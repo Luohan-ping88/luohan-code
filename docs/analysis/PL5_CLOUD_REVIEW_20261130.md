@@ -1,0 +1,274 @@
+# PL5 云端副本评估与自主优化记录（2026-11-30）
+
+> 评估对象：GitHub `Luohan-ping88/luohan-code` 的 `main` 分支（云端副本）
+> 同步源：本地 `F:\PL5`（仅只读复制一次，未启动、未修改）
+> 证据口径：云端副本代码/配置/状态 + 源端最近一轮运行台账（日志只读引用）
+> 本轮代码提交：`7b0d17a perf(features): vectorize rolling slope and rolling mode helpers`
+
+---
+
+## 0. 执行摘要
+
+| 维度 | 结论 |
+|---|---|
+| 仓库同步 | 旧仓库树已整体替换；`main` 从 `1b0e4db` 更新到 `0c2e7ab`，2031 个文件 / 41.62MB；旧 `PL5/` 目录已从当前树移除 |
+| 运行面 | 上一完整周期 **29/29 任务成功**；当前周期 `20261129` 在快照时仍处于训练阶段，无 FAILED/BLOCKED；最新期号 `2026319`，7794 条记录 |
+| 健康面 | `overall=degraded`，四维 SLO 综合 95.5，治理维 70；告警维不健康；周期不变量 6/6 通过 |
+| 模型面 | Top-8 准确率 0.8067（基线 0.80）；`copula` 退化、`hmm`/`bsts` 近冻结，三者读数不能当作有效预测信息 |
+| 工程面 | `src/` 341 个 Python 文件 / 144,370 行；`ruff` 344 条；`big_file_gate` 阻断 5 个文件；本轮聚焦回归 94 通过 / 2 跳过 |
+| 本轮优化 | 特征工程中最重的 `_add_pl5_specific_features` 从 **22.5s 降到 2.43s（9.3×）**，滚动众数与滚动斜率逐值等价 |
+| 边界 | 仅本地→云端单向；云端提交不回写 `F:\PL5`；本轮不修改任何生产模型权重/闸门/配置 |
+
+**总体判断**：系统“能跑、可观测、可回滚”的工程底座成立，但当前主要矛盾不是流程，而是
+（1）测试与运行态未彻底隔离，（2）巨型单体文件抬高回归成本，（3）模型边际未被统计证实。
+本轮先做收益确定、语义可验证的特征工程热点优化；模型有效性改进应走测量与校准，而不是继续堆模型。
+
+---
+
+## 1. 同步边界与云端副本状态
+
+### 1.1 同步结果
+
+| 项 | 值 |
+|---|---|
+| 云端工作副本 | `F:\cloud\luohan-code`（`origin/main`） |
+| 同步提交 | `0c2e7ab chore(sync): replace repository tree with PL5 project snapshot` |
+| 文件数 / 体积 | 2031 / 41.62MB |
+| 目录结构 | 保留 `src/ tests/ config/ docs/ scripts/ data/ models/ monitor/ frontend/ cpp_core/ knowledge_graph/ deliverables/ experiments/ results/ workflows/` 等 |
+| 排除项 | `logs/`（源端约 1.95GB）、`venv*`、`__pycache__`、`.pytest_cache`、模型 `pkl/joblib`（约 52MB）、`models/cache`、`.env` 等运行态/凭据/缓存 |
+| 保留项 | 源码、测试、配置、文档、`data/`（385 个小文件，供云端直接读取）、`models/*.json` 状态与学习产物 |
+
+> `models/*.pkl|joblib` 未入库是项目既有约定（二进制可重生成）。因此云端副本可直接 `status`、跑单测、
+> 做静态/性能分析；首次完整 `predict` 前需在云端执行一次 `python main.py train` 生成模型。
+
+### 1.2 可运行性证据（云端副本）
+
+```bash
+# 在 F:\cloud\luohan-code 下执行
+python main.py status
+# → 数据版本 20261129.232654 / 最新期号 2026319 / 记录 7794
+# → 模型文件 0 个（pkl 未入库，符合预期）
+
+python -m pytest tests/unit/test_feature_engineer.py tests/test_cross_period_state.py ... -q
+# → 94 passed, 2 skipped
+```
+
+### 1.3 单向性
+
+- 本地 `F:\PL5` 只执行了 `git ls-files` / `Read` / `Get-ChildItem` / 日志只读采样，**未运行、未写入**。
+- 云端各提交只修改 `F:\cloud\luohan-code` 并 `push` 到 GitHub；没有任何反向同步脚本。
+- 后续所有分析、优化、提交均在云端副本进行。
+
+---
+
+## 2. 实际运行情况
+
+### 2.1 周期执行
+
+| 指标 | 读数 | 证据 |
+|---|---|---|
+| 主链任务数 | 29（当前配置动态口径） | `logs/scheduler_v8_status.json` 的 `task_chain` |
+| 上一完整周期 | 29/29 成功，无失败/阻断 | `last_run_success=true`、`last_run_success_count=29` |
+| 当前周期 | `20261129` 已启动，快照时在训练/自进化阶段推进，无 FAILED/BLOCKED | `daily_cycle_run_PROD_20261129.log` 00:16–00:31 持续输出 |
+| 最新成功完成时间 | `2026-11-29T01:26:56`（对应 20261128 周期） | `last_successful_run` |
+| 数据 | 7794 条，最新 `2026319`，hash `2bdd03b19ee770af` | `models/data_version.json` |
+| 周期终态不变量 | 6/6 通过 | `logs/cycle_invariants.json` |
+| 健康 | `degraded`，SLO 95.5，治理 70 | `models/system_health.json` |
+| 告警 | `alerts.healthy=false`，3 条 active warning（`all_active=4`） | 同上 |
+
+**口径提醒**：29/29 成功只说明流程执行完整，不说明预测有统计边际；健康 `degraded` 的直接原因是
+`alerts_unhealthy`，而不是主链失败。
+
+### 2.2 模型质量与退化
+
+| 模型 | 判定 | unique_ratio | top8_hit_rate | 解读 |
+|---|---|---:|---:|---|
+| stacking | ACTIVE | 0.9167 | 0.7708 | 端到端使用 171 维契约特征 |
+| mamba | ACTIVE | 0.9167 | 0.7792 | 纯 numpy，仅训练分类头 |
+| itransformer | ACTIVE | 0.9167 | 0.8063 | 纯 numpy，block 参数冻结 |
+| hmm | NEAR_FROZEN | 0.1771 | 0.7937 | 输出接近恒定 |
+| bsts | NEAR_FROZEN | 0.0833 | 0.8063 | 近冻结 |
+| copula | DEGENERATE | 0.0521 | 0.8167 | 输出近数字斜坡，命中率是结构恒等式 |
+
+`system_health.model_degeneracy` 已明确标注：退化模型的 `top8_hit_rate` **不应读作预测信息**。
+当前 Top-8 0.8067 与基线 0.80 的差值不足以支撑“模型有效”的结论。
+
+---
+
+## 3. 架构评估
+
+### 3.1 做得好的部分
+
+- **单一执行器**：`AutoSchedulerV8` 是唯一主链执行器，回调链默认关闭，避免双执行器竞争。
+- **依赖门控**：上游 FAILED/BLOCKED → 下游 BLOCKED，不静默续跑。
+- **状态契约**：`config/state_registry.yaml` 登记 writer/reader/cadence，配合 `atomic_io` 原子写。
+- **特征契约**：训练保存列 + 预测侧对齐，避免 RFE 漂移与特征列错位。
+- **可观测底座**：健康聚合、周期不变量、统一告警、可观测中心均已挂主链末尾。
+
+### 3.2 主要结构与可维护性风险
+
+| # | 问题 | 证据 | 影响 |
+|---|---|---|---|
+| A1 | 巨型编排器 | `src/app/auto_scheduler_v8.py` 8,646 行；`enhanced_predictor.py` 6,287；`self_learning.py` 5,585；`engineer.py` 3,200 | 单点改动回归半径极大 |
+| A2 | 大文件门禁不通过 | `python scripts/lint/big_file_gate.py --check` 阻断 5 个文件（均为 GREW） | CI 无法作为“结构不退化”的硬门 |
+| A3 | 任务口径漂移 | README 写“主链 26 步”；实际 `task_chain=29`，`task_map=30`，`custom_tasks=19` | 文档/排障/验收口径不一致 |
+| A4 | 配置与运行态混用 | 源端工作树有 26 个 `models/*.json` + `config/scheduler_config_v8.json` 常态回写；云端测试也改写了 `data/quality/cross_validation_report.json`、`models/data_version.json` | 配置回滚与审计困难，测试可污染生产台账 |
+| A5 | 测试隔离不足 | 本轮聚焦回归触发 O-8 哨兵 6 项硬写入：`data/processed/pl5_processed.csv`、`data/quality/cross_validation_report.json`、`data/raw/pl5_history.txt`、`health/decorrelate_cond.json`、`models/data_version.json` 等 | 测试结果依赖并改变仓库状态，CI 不可复现 |
+| A6 | 日志路径依赖 cwd | `src/core/utils/logger.py:20` 使用 `Path("logs")`；`config.py` 使用绝对 `ROOT_DIR` | 非仓库根目录启动时日志落到错误位置 |
+| A7 | 调度器耦合中心 | `auto_scheduler_v8` 直接导入 25 个 `core` 子包；模块级 `TASK_DEPENDENCIES` 与实例级依赖图并存 | 改名/改签名影响面大，存在“两套依赖真源”误读 |
+| A8 | 部署链路错位 | `Dockerfile` 的 `CMD` 指向归档层 `src/ai/api.py`，`HEALTHCHECK` 依赖镜像内无 `curl` | Docker 路径不可作为生产部署物 |
+
+> A4/A5 是本轮在云端副本**实测复现**的，不是历史文档转述。
+
+### 3.3 扩展性
+
+新增任务需要同时改 `custom_tasks`、注册表、依赖图、`_build_task_map`，并处理 gated 插入；
+没有任务级单测模板，也没有“依赖图无环/任务存在性”的静态测试。建议先加契约测试，再做拆分。
+
+---
+
+## 4. 性能评估与本轮优化
+
+### 4.1 优化前热点
+
+源端 20261129 周期日志：`V10.0 特征工程完成: 1694 列, 耗时: 30.90s`。
+在云端副本用真实 7794 行数据逐组计时，得到：
+
+| 特征组 | 耗时 | 新增列 |
+|---|---:|---:|
+| `_add_pl5_specific_features` | **22.509s** | 139 |
+| `_add_cross_correlation_features_causal` | 3.513s | 10 |
+| `_add_time_series_features` | 2.192s | 209 |
+| `_add_entropy_features` | 0.935s | 15 |
+| `_add_centroid_features` | 0.914s | 246 |
+| `_add_time_series_features_simplified` | 0.522s | 35 |
+
+`_add_pl5_specific_features` 占特征工程约 73%。其内部两段逐行 pandas 调用是主因：
+
+1. `rolling_mode()`：15 次（3 窗口 × 5 位置）逐行 `Series.mode()`。
+2. `rolling.apply(lambda x: x.value_counts().idxmax())`：15 次逐行 `value_counts()`。
+
+### 4.2 本轮改动
+
+| 文件 | 改动 |
+|---|---|
+| `src/core/features/engineer.py` | ① `_vectorized_rolling_polyfit_trend` 改为前缀和闭式解 O(n)；② 新增 `_rolling_digit_counts` / `_rolling_mode_smallest` / `_rolling_mode_first_seen`；③ 替换历史开奖模式特征的逐行实现 |
+| `tests/test_cross_period_state.py` | 新增两组等价性测试：滚动众数（含并列分支）、滚动 OLS 斜率（含 NaN 窗口） |
+
+**语义保持**：
+
+- `mode()` 并列取**最小数字**；`value_counts().idxmax()` 并列取**窗口内最先出现**的数字；两者分别用
+  `argmax`（0→9）与“首次出现位置最小”复刻，逐值一致。
+- 斜率用 `Σxy - x̄Σy` 的闭式解，NaN 窗口通过有效计数掩码保持 NaN。
+- 原实现对窗口内任一 NaN 输出 NaN，新实现保持一致。
+
+### 4.3 优化结果
+
+| 指标 | 优化前 | 优化后 | 提升 |
+|---|---:|---:|---:|
+| `_add_pl5_specific_features`（7794 行） | 22.509s | **2.428s** | **9.3×** |
+| 滚动斜率（n=7800, w=5） | 103.1ms | 0.64ms | 161× |
+| 滚动斜率（n=7800, w=10） | 97.0ms | 0.40ms | 241× |
+| 与旧实现最大绝对误差 | — | ≤4.4e-16 | 数值等价 |
+| 整链特征工程（同口径线性估算） | 30.90s | 约 11s | 约 2.8× |
+
+> “整链约 11s”是按特征组占比的保守估算；未在云端重跑完整日循环，避免制造生产态写入。
+
+### 4.4 仍需关注
+
+- `_add_cross_correlation_features_causal`（3.5s）：10 个位置对 × 7794 行逐行 `np.corrcoef(20)`，可改滚动相关。
+- `_add_time_series_features`（2.2s）/ `_add_entropy_features`（0.94s）：仍有逐行窗口循环。
+- 调度器内多处新建 `FeatureEngineer()`，实例级缓存难跨任务命中（历史审计结论），建议进程级复用。
+- RFE 特征选择在带 cProfile 的云端跑中占大头；生产有缓存配置时较低，仍需单独基准。
+
+---
+
+## 5. 可维护性与质量门
+
+| 指标 | 读数 |
+|---|---:|
+| `src/` Python 文件 / 行 | 341 / 144,370 |
+| `tests/` Python 文件 / 行 | 282 / 62,712 |
+| `scripts/` Python 文件 / 行 | 304 / 69,987 |
+| `ruff check src scripts` | **344 条**（E402 174、I001 57、W292 34、E702 27、E701 10、F401 9…） |
+| `big_file_gate --check` | **阻断 5 个文件** |
+| 测试函数（`def test_`） | 3,233 |
+| 本次聚焦回归 | 94 passed / 2 skipped |
+| `src/` 宽泛 `except Exception`（本次扫描） | 565 处 |
+
+评价：
+
+- 测试数量充足，但 marker 分布与运行隔离不均；O-8 哨兵已经能抓到污染，应把“抓到即失败”纳入 CI。
+- `ruff` 344 条不是风格洁癖问题：`E402`（导入不在顶部）大量存在，说明 `sys.path` 引导仍在承担包管理职责。
+- 大文件不是“行数问题”，而是职责边界问题；应先冻结段、加黄金回放，再增量拆分。
+
+---
+
+## 6. 改进建议（按优先级）
+
+### P0 — 先消除“会污染/会误判”的问题
+
+| # | 动作 | 验收 | 回滚 |
+|---|---|---|---|
+| P0-1 | **测试隔离**：所有写 `data/`、`models/`、`health/`、`logs/` 的用例改用 `tmp_path`；O-8 硬失败改为 pytest 失败 | 全量 pytest 后 `git status` 为空；O-8 硬失败 0 | 按用例独立回退 |
+| P0-2 | **日志绝对路径**：`logger.py` 的 `LOG_DIR` 改为 `Path(__file__).parents[3] / "logs"` | 从 `C:\` 启动仍写仓库 `logs/`；日志隔离测试通过 | 单行回退 |
+| P0-3 | **配置/状态分家**：`scheduler_config_v8.json` 的运行态回写迁到 `models/` 或 `state/`，仓库内配置只读 | 周期运行后配置无 diff；生效快照仍可审计 | 双写一期后切换 |
+| P0-4 | **大文件止血**：先禁止继续增长，再按“段冻结 + 增量拆分”拆 `auto_scheduler_v8` | `big_file_gate --check` 通过 | 白名单临时豁免需登记到期日 |
+
+### P1 — 提升可维护性与性能
+
+| # | 动作 | 预期收益 | 风险控制 |
+|---|---|---|---|
+| P1-1 | 继续向量化：因果互相关、熵、时间序列窗口 | 特征工程再降 3–5s | 逐值等价测试 + 黄金回放 |
+| P1-2 | `FeatureEngineer` 进程级复用/缓存键含数据指纹 | 消除跨任务重复计算 | 先影子统计命中率 |
+| P1-3 | 任务图契约测试：任务存在性、依赖无环、主链全覆盖 | 防注册表漂移 | 只读测试 |
+| P1-4 | CI 扩展到所有分支：`ruff` + `big_file_gate` + 聚焦回归 | 防止“分支不受门禁” | 先 report-only 一周 |
+
+### P2 — 模型有效性与部署
+
+| # | 动作 | 说明 |
+|---|---|---|
+| P2-1 | 选择性预测与校准 | 先测量 coverage/risk，再决定是否输出；不要用 Top-8 单指标驱动 |
+| P2-2 | 退化模型隔离 | `copula`/`hmm`/`bsts` 标记 observation，权重冻结，禁止自动提权 |
+| P2-3 | Docker 修复或移除 | 与 README “非生产部署物”口径一致，避免误用 |
+| P2-4 | 文档口径自动化 | 任务数/健康读数从状态文件生成，不手写 26/29 |
+
+---
+
+## 7. 本轮变更与验证记录
+
+### 7.1 提交
+
+- `7b0d17a perf(features): vectorize rolling slope and rolling mode helpers`
+- 变更：`src/core/features/engineer.py`、`tests/test_cross_period_state.py`（+120 / −31）
+
+### 7.2 验证
+
+| 检查 | 结果 |
+|---|---|
+| 新旧滚动众数逐值比对（5 位置 × 3 窗口，真实 7794 行） | 全部一致（含并列） |
+| 新旧滚动斜率比对（5 位置 × 2 窗口，含 NaN） | `allclose(atol=1e-12)` |
+| 聚焦回归：feature engineer / cross-period / causal markov / contract / fingerprint 等 | 94 passed, 2 skipped |
+| `ruff check` 变更文件 | 通过 |
+| 测试污染 | 已用 `git restore` 还原 `data/quality/*`、`models/data_version.json`；提交中不含运行态写入 |
+
+### 7.3 回滚
+
+```bash
+git revert 7b0d17a
+```
+
+回滚后特征值与优化前逐值一致（新实现是等价替换，不依赖新增状态文件）。
+
+---
+
+## 8. 下一轮自动迭代队列
+
+1. **P0-1 测试隔离**（最高优先）：把本轮实测到的 6 项硬写入逐项修掉，并让哨兵失败即 CI 失败。
+2. **P0-2 日志绝对路径**：单行改动 + cwd 切换测试。
+3. **P1-1 因果互相关向量化**：目标 3.5s → <0.5s，逐值等价。
+4. **P1-1 熵/时间序列窗口向量化**：目标再降 2–3s。
+5. **P1-3 任务图契约测试**：锁死 29 步主链与依赖无环。
+6. **P2-1 选择性预测评估**：先只读测量，不自动改权重。
+
+> 以上迭代均在云端副本执行；每轮必须附带“等价性/回归/回滚”三件套，且不得把运行态产物提交入库。

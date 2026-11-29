@@ -42,6 +42,7 @@
 - [audit/self_learning_audit_20260913.md](audit/self_learning_audit_20260913.md)：变化感知语义依据（§11/§12）
 - [audit/config_single_source_20260912.md](audit/config_single_source_20260912.md)：配置单源（2026-10-25 已升级为 `src/core/config_effective.py` + `logs/effective_config.json`）
 - [INCIDENT_测试污染生产台账_20260927](INCIDENT_测试污染生产台账_20260927.md)（`docs/INCIDENT_测试污染生产台账_20260927.md`）：测试污染生产事故
+- [analysis/PL5_CLOUD_REVIEW_20261130.md](analysis/PL5_CLOUD_REVIEW_20261130.md)：云端副本运行态/架构/性能评估与本轮特征工程优化记录（2026-11-30）
 - 2026-10-25 系统协同性审计与修复：结论见 `fix_plan/system_design_integration_fix.md`；归档台账 `deliverables/module_archive_manifest.json`（28 模块 + 8 测试，可回滚）
 
 ## 四、运维/部署/测试（Operations）

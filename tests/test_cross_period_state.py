@@ -20,8 +20,11 @@ import pytest
 from src.core.features.engineer import (
     FeatureEngineerV9,
     _rolling_cond_prob,
+    _rolling_mode_first_seen,
+    _rolling_mode_smallest,
     _rolling_std_safe,
     _vectorized_omission,
+    _vectorized_rolling_polyfit_trend,
 )
 
 
@@ -87,6 +90,45 @@ def test_feature_group_dispatch_registered():
     partial = fe._compute_feature_group(_make_df(80), "cross_period_state")
     new_cols = [c for c in partial.columns if c not in ["wan", "qian", "bai", "shi", "ge"]]
     assert len(new_cols) == 420
+
+
+def test_rolling_mode_helpers_match_pandas():
+    """滚动众数向量化实现必须与 pandas 原语逐值一致（含并列分支）。"""
+    s = pd.Series([9, 2, 8, 8, 2, 0, 9, 9, 0, 1, 1, 2, 3, 3, 3, 4])
+    for window in (1, 3, 5, 10):
+        legacy_small = pd.Series(
+            [
+                (w.mode().iloc[0] if not w.mode().empty else 0)
+                for w in (s.iloc[max(0, i - window + 1) : i + 1] for i in range(len(s)))
+            ],
+            index=s.index,
+        )
+        legacy_first = s.rolling(window=window, min_periods=1).apply(
+            lambda x: x.value_counts().idxmax(), raw=False
+        )
+        assert _rolling_mode_smallest(s, window).equals(legacy_small)
+        assert np.allclose(
+            _rolling_mode_first_seen(s, window).to_numpy(),
+            legacy_first.to_numpy(),
+            equal_nan=True,
+        )
+
+
+def test_rolling_polyfit_trend_matches_naive():
+    """O(n) 前缀和斜率必须与逐窗 OLS 一致（NaN 窗口保持 NaN）。"""
+    rng = np.random.default_rng(11)
+    s = pd.Series(rng.integers(0, 10, size=120).astype(float))
+    s.iloc[30:33] = np.nan
+    for window in (5, 10):
+        x = np.arange(window, dtype=float)
+        x_mean = x.mean()
+        x_ss = ((x - x_mean) ** 2).sum()
+        expected = np.full(len(s), np.nan)
+        for i in range(window - 1, len(s)):
+            y = s.iloc[i - window + 1 : i + 1].to_numpy()
+            expected[i] = ((x - x_mean) * (y - y.mean())).sum() / x_ss
+        got = _vectorized_rolling_polyfit_trend(s, window).to_numpy()
+        assert np.allclose(got, expected, equal_nan=True, atol=1e-12)
 
 
 if __name__ == "__main__":

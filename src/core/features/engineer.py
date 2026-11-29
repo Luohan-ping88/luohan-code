@@ -106,19 +106,79 @@ def _vectorized_rolling_kurtosis(series: pd.Series, window: int) -> pd.Series:
 
 
 def _vectorized_rolling_polyfit_trend(series: pd.Series, window: int) -> pd.Series:
-    """向量化rolling trend (polyfit slope) - 使用cumsum技巧加速"""
+    """向量化 rolling OLS 斜率（闭式解 + 前缀和），O(n) 无 Python 逐窗循环。
+
+    斜率 = [Σxy - x̄·Σy] / Σ(x-x̄)²，其中 x=0..w-1。
+    对窗口 [i-w+1, i]，Σxy = Σ k·y_k - (i-w+1)·Σ y_k（k 为全局下标），
+    两项都可由前缀和相减得到；NaN 窗口通过有效计数掩码保持 NaN。
+    """
     n = len(series)
-    result = np.full(n, np.nan)
-    x = np.arange(window, dtype=np.float64)
-    x_mean = x.mean()
-    x_ss = ((x - x_mean) ** 2).sum()
-    if x_ss == 0:
-        return pd.Series(result, index=series.index)
-    for i in range(window - 1, n):
-        y = series.iloc[i - window + 1 : i + 1].values.astype(np.float64)
-        y_mean = y.mean()
-        result[i] = ((x - x_mean) * (y - y_mean)).sum() / x_ss
-    return pd.Series(result, index=series.index)
+    out = np.full(n, np.nan, dtype=np.float64)
+    if window <= 1 or n < window:
+        return pd.Series(out, index=series.index)
+    y = pd.to_numeric(series, errors="coerce").to_numpy(dtype=np.float64, copy=False)
+    valid = np.isfinite(y)
+    y0 = np.where(valid, y, 0.0)
+    pos = np.arange(n, dtype=np.float64)
+    csum = np.concatenate(([0.0], np.cumsum(y0)))
+    csum_k = np.concatenate(([0.0], np.cumsum(pos * y0)))
+    cvalid = np.concatenate(([0], np.cumsum(valid, dtype=np.int64)))
+    ends = np.arange(window - 1, n)
+    starts = ends - window + 1
+    sum_y = csum[ends + 1] - csum[starts]
+    sum_ky = csum_k[ends + 1] - csum_k[starts]
+    count = cvalid[ends + 1] - cvalid[starts]
+    x_mean = (window - 1) / 2.0
+    x_ss = window * (window * window - 1) / 12.0
+    slope = (sum_ky - starts * sum_y - x_mean * sum_y) / x_ss
+    out[window - 1 :] = np.where(count == window, slope, np.nan)
+    return pd.Series(out, index=series.index)
+
+
+def _rolling_digit_counts(series: pd.Series, window: int) -> np.ndarray:
+    """滚动窗口内 0-9 各数字出现次数，shape=(n,10)，窗口为 [max(0,i-w+1), i]。"""
+    s = pd.to_numeric(series, errors="coerce").to_numpy(dtype=np.float64, copy=False)
+    n = len(s)
+    counts = np.zeros((n, 10), dtype=np.int32)
+    if n == 0:
+        return counts
+    idx = np.arange(n)
+    starts = np.maximum(0, idx - window + 1)
+    for d in range(10):
+        ind = (s == d).astype(np.int32)
+        cs = np.concatenate(([0], np.cumsum(ind)))
+        counts[:, d] = cs[idx + 1] - cs[starts]
+    return counts
+
+
+def _rolling_mode_smallest(series: pd.Series, window: int) -> pd.Series:
+    """滚动众数（并列取最小值），等价 Series.mode().iloc[0]。"""
+    counts = _rolling_digit_counts(series, window)
+    if len(counts) == 0:
+        return pd.Series([], index=series.index, dtype=np.int64)
+    return pd.Series(counts.argmax(axis=1), index=series.index, dtype=np.int64)
+
+
+def _rolling_mode_first_seen(series: pd.Series, window: int) -> pd.Series:
+    """滚动众数（并列取窗口内最先出现者），等价 value_counts().idxmax()。"""
+    counts = _rolling_digit_counts(series, window)
+    n = len(counts)
+    if n == 0:
+        return pd.Series([], index=series.index, dtype=np.float64)
+    s = pd.to_numeric(series, errors="coerce").to_numpy(dtype=np.float64, copy=False)
+    idx = np.arange(n)
+    starts = np.maximum(0, idx - window + 1)
+    first_pos = np.full((n, 10), n, dtype=np.int64)
+    for d in range(10):
+        occ = np.flatnonzero(s == d)
+        if occ.size == 0:
+            continue
+        j = np.searchsorted(occ, starts, side="left")
+        valid = j < occ.size
+        first_pos[valid, d] = occ[j[valid]]
+    max_count = counts.max(axis=1, keepdims=True)
+    cand = np.where(counts == max_count, first_pos, n)
+    return pd.Series(cand.argmin(axis=1).astype(np.float64), index=series.index)
 
 
 def _vectorized_omission(series: pd.Series) -> pd.Series:
@@ -1623,27 +1683,14 @@ class FeatureEngineerV9:
                     )
 
         # 5. 历史开奖模式特征
-        # 最近n期的数字组合模式
-        def rolling_mode(series, window):
-            """计算滚动窗口的众数"""
-            result = []
-            for i in range(len(series)):
-                window_data = series.iloc[max(0, i - window + 1) : i + 1]
-                if len(window_data) > 0:
-                    mode_val = window_data.mode().iloc[0] if not window_data.mode().empty else 0
-                    result.append(mode_val)
-                else:
-                    result.append(0)
-            return pd.Series(result, index=series.index)
-
+        # 最近n期的数字组合模式（滚动众数）
+        # 【2026-11-30 性能】原实现逐行 Series.mode() 与 rolling.apply(value_counts)
+        # 在生产数据（7794 期 × 30 列）上占本特征组约 90% 时间；改为按数字 0-9
+        # 前缀和计数后一次性 argmax，语义逐值不变（并列分别取最小值/最先出现者）。
         for n in [3, 5, 10]:
             for pos in POSITIONS:
-                result[f"{pos}_last_{n}_mode"] = rolling_mode(df[pos], n)
-                result[f"{pos}_last_{n}_most_freq"] = (
-                    df[pos]
-                    .rolling(window=n, min_periods=1)
-                    .apply(lambda x: x.value_counts().idxmax() if len(x) > 0 else 0, raw=False)
-                )
+                result[f"{pos}_last_{n}_mode"] = _rolling_mode_smallest(df[pos], n)
+                result[f"{pos}_last_{n}_most_freq"] = _rolling_mode_first_seen(df[pos], n)
 
         # 6. 随机性类型特征
         # 认知随机特征：基于历史数据的主观认知模式

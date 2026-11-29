@@ -1,0 +1,748 @@
+{
+  "n_periods": 7690,
+  "windows": [
+    30,
+    60,
+    150,
+    500
+  ],
+  "results": {
+    "wan": {
+      "parity": {
+        "windows": {
+          "30": {
+            "W": 30,
+            "n_blocks": 256,
+            "mean_frac": 0.493,
+            "corr_lag1": 0.0481,
+            "perm_p_corr": 0.4545,
+            "two_by_two": {
+              "odd_odd": 42,
+              "odd_even": 58,
+              "even_odd": 58,
+              "even_even": 97
+            },
+            "chi2": 0.535,
+            "perm_p_chi": 0.463,
+            "effect_r_pass": false,
+            "effect_dev_pass": false
+          },
+          "60": {
+            "W": 60,
+            "n_blocks": 128,
+            "mean_frac": 0.493,
+            "corr_lag1": 0.0848,
+            "perm_p_corr": 0.3455,
+            "two_by_two": {
+              "odd_odd": 19,
+              "odd_even": 32,
+              "even_odd": 33,
+              "even_even": 43
+            },
+            "chi2": 0.4799,
+            "perm_p_chi": 0.5225,
+            "effect_r_pass": false,
+            "effect_dev_pass": false
+          },
+          "150": {
+            "W": 150,
+            "n_blocks": 51,
+            "mean_frac": 0.4925,
+            "corr_lag1": 0.104,
+            "perm_p_corr": 0.472,
+            "two_by_two": {
+              "odd_odd": 10,
+              "odd_even": 11,
+              "even_odd": 11,
+              "even_even": 18
+            },
+            "chi2": 0.4693,
+            "perm_p_chi": 0.571,
+            "effect_r_pass": true,
+            "effect_dev_pass": false
+          },
+          "500": {
+            "W": 500,
+            "n_blocks": 15,
+            "mean_frac": 0.4921,
+            "corr_lag1": -0.2087,
+            "perm_p_corr": 0.445,
+            "two_by_two": {
+              "odd_odd": 1,
+              "odd_even": 4,
+              "even_odd": 3,
+              "even_even": 6
+            },
+            "chi2": 0.28,
+            "perm_p_chi": 0.7905,
+            "effect_r_pass": true,
+            "effect_dev_pass": false
+          }
+        }
+      },
+      "bigsmall": {
+        "windows": {
+          "30": {
+            "W": 30,
+            "n_blocks": 256,
+            "mean_frac": 0.5026,
+            "corr_lag1": 0.0743,
+            "perm_p_corr": 0.2485,
+            "two_by_two": {
+              "odd_odd": 46,
+              "odd_even": 67,
+              "even_odd": 68,
+              "even_even": 74
+            },
+            "chi2": 1.3121,
+            "perm_p_chi": 0.239,
+            "effect_r_pass": false,
+            "effect_dev_pass": false
+          },
+          "60": {
+            "W": 60,
+            "n_blocks": 128,
+            "mean_frac": 0.5026,
+            "corr_lag1": 0.1042,
+            "perm_p_corr": 0.244,
+            "two_by_two": {
+              "odd_odd": 33,
+              "odd_even": 26,
+              "even_odd": 26,
+              "even_even": 42
+            },
+            "chi2": 3.9774,
+            "perm_p_chi": 0.0425,
+            "effect_r_pass": true,
+            "effect_dev_pass": false
+          },
+          "150": {
+            "W": 150,
+            "n_blocks": 51,
+            "mean_frac": 0.5025,
+            "corr_lag1": 0.0083,
+            "perm_p_corr": 0.9465,
+            "two_by_two": {
+              "odd_odd": 15,
+              "odd_even": 11,
+              "even_odd": 11,
+              "even_even": 13
+            },
+            "chi2": 0.7032,
+            "perm_p_chi": 0.483,
+            "effect_r_pass": false,
+            "effect_dev_pass": false
+          },
+          "500": {
+            "W": 500,
+            "n_blocks": 15,
+            "mean_frac": 0.5031,
+            "corr_lag1": -0.1553,
+            "perm_p_corr": 0.591,
+            "two_by_two": {
+              "odd_odd": 5,
+              "odd_even": 4,
+              "even_odd": 3,
+              "even_even": 2
+            },
+            "chi2": 0.0259,
+            "perm_p_chi": 1.0,
+            "effect_r_pass": true,
+            "effect_dev_pass": false
+          }
+        }
+      }
+    },
+    "qian": {
+      "parity": {
+        "windows": {
+          "30": {
+            "W": 30,
+            "n_blocks": 256,
+            "mean_frac": 0.5022,
+            "corr_lag1": -0.0603,
+            "perm_p_corr": 0.3285,
+            "two_by_two": {
+              "odd_odd": 42,
+              "odd_even": 65,
+              "even_odd": 65,
+              "even_even": 83
+            },
+            "chi2": 0.5553,
+            "perm_p_chi": 0.4655,
+            "effect_r_pass": false,
+            "effect_dev_pass": false
+          },
+          "60": {
+            "W": 60,
+            "n_blocks": 128,
+            "mean_frac": 0.5022,
+            "corr_lag1": -0.11,
+            "perm_p_corr": 0.2155,
+            "two_by_two": {
+              "odd_odd": 28,
+              "odd_even": 35,
+              "even_odd": 35,
+              "even_even": 29
+            },
+            "chi2": 1.3325,
+            "perm_p_chi": 0.2585,
+            "effect_r_pass": true,
+            "effect_dev_pass": false
+          },
+          "150": {
+            "W": 150,
+            "n_blocks": 51,
+            "mean_frac": 0.5026,
+            "corr_lag1": 0.1073,
+            "perm_p_corr": 0.4485,
+            "two_by_two": {
+              "odd_odd": 11,
+              "odd_even": 12,
+              "even_odd": 13,
+              "even_even": 14
+            },
+            "chi2": 0.0005,
+            "perm_p_chi": 1.0,
+            "effect_r_pass": true,
+            "effect_dev_pass": false
+          },
+          "500": {
+            "W": 500,
+            "n_blocks": 15,
+            "mean_frac": 0.5016,
+            "corr_lag1": -0.2219,
+            "perm_p_corr": 0.4145,
+            "two_by_two": {
+              "odd_odd": 3,
+              "odd_even": 3,
+              "even_odd": 4,
+              "even_even": 4
+            },
+            "chi2": 0.0,
+            "perm_p_chi": 1.0,
+            "effect_r_pass": true,
+            "effect_dev_pass": false
+          }
+        }
+      },
+      "bigsmall": {
+        "windows": {
+          "30": {
+            "W": 30,
+            "n_blocks": 256,
+            "mean_frac": 0.5012,
+            "corr_lag1": 0.0168,
+            "perm_p_corr": 0.784,
+            "two_by_two": {
+              "odd_odd": 51,
+              "odd_even": 63,
+              "even_odd": 64,
+              "even_even": 77
+            },
+            "chi2": 0.0109,
+            "perm_p_chi": 0.9485,
+            "effect_r_pass": false,
+            "effect_dev_pass": false
+          },
+          "60": {
+            "W": 60,
+            "n_blocks": 128,
+            "mean_frac": 0.5012,
+            "corr_lag1": -0.1697,
+            "perm_p_corr": 0.0535,
+            "two_by_two": {
+              "odd_odd": 30,
+              "odd_even": 30,
+              "even_odd": 30,
+              "even_even": 37
+            },
+            "chi2": 0.3466,
+            "perm_p_chi": 0.602,
+            "effect_r_pass": true,
+            "effect_dev_pass": false
+          },
+          "150": {
+            "W": 150,
+            "n_blocks": 51,
+            "mean_frac": 0.501,
+            "corr_lag1": -0.0457,
+            "perm_p_corr": 0.7465,
+            "two_by_two": {
+              "odd_odd": 10,
+              "odd_even": 12,
+              "even_odd": 12,
+              "even_even": 16
+            },
+            "chi2": 0.0337,
+            "perm_p_chi": 0.846,
+            "effect_r_pass": false,
+            "effect_dev_pass": false
+          },
+          "500": {
+            "W": 500,
+            "n_blocks": 15,
+            "mean_frac": 0.5019,
+            "corr_lag1": -0.3966,
+            "perm_p_corr": 0.1335,
+            "two_by_two": {
+              "odd_odd": 4,
+              "odd_even": 3,
+              "even_odd": 3,
+              "even_even": 4
+            },
+            "chi2": 0.2857,
+            "perm_p_chi": 0.71,
+            "effect_r_pass": true,
+            "effect_dev_pass": false
+          }
+        }
+      }
+    },
+    "bai": {
+      "parity": {
+        "windows": {
+          "30": {
+            "W": 30,
+            "n_blocks": 256,
+            "mean_frac": 0.4958,
+            "corr_lag1": 0.0748,
+            "perm_p_corr": 0.2245,
+            "two_by_two": {
+              "odd_odd": 48,
+              "odd_even": 56,
+              "even_odd": 55,
+              "even_even": 96
+            },
+            "chi2": 2.4216,
+            "perm_p_chi": 0.1425,
+            "effect_r_pass": false,
+            "effect_dev_pass": false
+          },
+          "60": {
+            "W": 60,
+            "n_blocks": 128,
+            "mean_frac": 0.4958,
+            "corr_lag1": 0.0579,
+            "perm_p_corr": 0.488,
+            "two_by_two": {
+              "odd_odd": 25,
+              "odd_even": 29,
+              "even_odd": 29,
+              "even_even": 44
+            },
+            "chi2": 0.5482,
+            "perm_p_chi": 0.4555,
+            "effect_r_pass": false,
+            "effect_dev_pass": false
+          },
+          "150": {
+            "W": 150,
+            "n_blocks": 51,
+            "mean_frac": 0.4958,
+            "corr_lag1": -0.3571,
+            "perm_p_corr": 0.009,
+            "two_by_two": {
+              "odd_odd": 4,
+              "odd_even": 15,
+              "even_odd": 15,
+              "even_even": 16
+            },
+            "chi2": 3.7359,
+            "perm_p_chi": 0.058,
+            "effect_r_pass": true,
+            "effect_dev_pass": false
+          },
+          "500": {
+            "W": 500,
+            "n_blocks": 15,
+            "mean_frac": 0.4951,
+            "corr_lag1": -0.4212,
+            "perm_p_corr": 0.122,
+            "two_by_two": {
+              "odd_odd": 1,
+              "odd_even": 4,
+              "even_odd": 4,
+              "even_even": 5
+            },
+            "chi2": 0.8365,
+            "perm_p_chi": 0.418,
+            "effect_r_pass": true,
+            "effect_dev_pass": false
+          }
+        }
+      },
+      "bigsmall": {
+        "windows": {
+          "30": {
+            "W": 30,
+            "n_blocks": 256,
+            "mean_frac": 0.4986,
+            "corr_lag1": -0.1277,
+            "perm_p_corr": 0.045,
+            "two_by_two": {
+              "odd_odd": 44,
+              "odd_even": 62,
+              "even_odd": 63,
+              "even_even": 86
+            },
+            "chi2": 0.0152,
+            "perm_p_chi": 0.9555,
+            "effect_r_pass": true,
+            "effect_dev_pass": false
+          },
+          "60": {
+            "W": 60,
+            "n_blocks": 128,
+            "mean_frac": 0.4986,
+            "corr_lag1": -0.0515,
+            "perm_p_corr": 0.554,
+            "two_by_two": {
+              "odd_odd": 21,
+              "odd_even": 30,
+              "even_odd": 31,
+              "even_even": 45
+            },
+            "chi2": 0.0019,
+            "perm_p_chi": 1.0,
+            "effect_r_pass": false,
+            "effect_dev_pass": false
+          },
+          "150": {
+            "W": 150,
+            "n_blocks": 51,
+            "mean_frac": 0.4983,
+            "corr_lag1": -0.0087,
+            "perm_p_corr": 0.953,
+            "two_by_two": {
+              "odd_odd": 11,
+              "odd_even": 12,
+              "even_odd": 12,
+              "even_even": 15
+            },
+            "chi2": 0.0572,
+            "perm_p_chi": 0.837,
+            "effect_r_pass": false,
+            "effect_dev_pass": false
+          },
+          "500": {
+            "W": 500,
+            "n_blocks": 15,
+            "mean_frac": 0.4985,
+            "corr_lag1": -0.2045,
+            "perm_p_corr": 0.4715,
+            "two_by_two": {
+              "odd_odd": 3,
+              "odd_even": 4,
+              "even_odd": 3,
+              "even_even": 4
+            },
+            "chi2": 0.0,
+            "perm_p_chi": 1.0,
+            "effect_r_pass": true,
+            "effect_dev_pass": false
+          }
+        }
+      }
+    },
+    "shi": {
+      "parity": {
+        "windows": {
+          "30": {
+            "W": 30,
+            "n_blocks": 256,
+            "mean_frac": 0.4927,
+            "corr_lag1": 0.0354,
+            "perm_p_corr": 0.585,
+            "two_by_two": {
+              "odd_odd": 43,
+              "odd_even": 61,
+              "even_odd": 60,
+              "even_even": 91
+            },
+            "chi2": 0.0664,
+            "perm_p_chi": 0.8345,
+            "effect_r_pass": false,
+            "effect_dev_pass": false
+          },
+          "60": {
+            "W": 60,
+            "n_blocks": 128,
+            "mean_frac": 0.4927,
+            "corr_lag1": 0.1654,
+            "perm_p_corr": 0.0535,
+            "two_by_two": {
+              "odd_odd": 27,
+              "odd_even": 28,
+              "even_odd": 27,
+              "even_even": 45
+            },
+            "chi2": 1.714,
+            "perm_p_chi": 0.2055,
+            "effect_r_pass": true,
+            "effect_dev_pass": false
+          },
+          "150": {
+            "W": 150,
+            "n_blocks": 51,
+            "mean_frac": 0.4932,
+            "corr_lag1": -0.0591,
+            "perm_p_corr": 0.677,
+            "two_by_two": {
+              "odd_odd": 9,
+              "odd_even": 12,
+              "even_odd": 13,
+              "even_even": 16
+            },
+            "chi2": 0.0192,
+            "perm_p_chi": 0.964,
+            "effect_r_pass": false,
+            "effect_dev_pass": false
+          },
+          "500": {
+            "W": 500,
+            "n_blocks": 15,
+            "mean_frac": 0.4924,
+            "corr_lag1": -0.0371,
+            "perm_p_corr": 0.8975,
+            "two_by_two": {
+              "odd_odd": 1,
+              "odd_even": 4,
+              "even_odd": 4,
+              "even_even": 5
+            },
+            "chi2": 0.8365,
+            "perm_p_chi": 0.433,
+            "effect_r_pass": false,
+            "effect_dev_pass": false
+          }
+        }
+      },
+      "bigsmall": {
+        "windows": {
+          "30": {
+            "W": 30,
+            "n_blocks": 256,
+            "mean_frac": 0.4936,
+            "corr_lag1": 0.0482,
+            "perm_p_corr": 0.418,
+            "two_by_two": {
+              "odd_odd": 37,
+              "odd_even": 62,
+              "even_odd": 62,
+              "even_even": 94
+            },
+            "chi2": 0.1432,
+            "perm_p_chi": 0.7415,
+            "effect_r_pass": false,
+            "effect_dev_pass": false
+          },
+          "60": {
+            "W": 60,
+            "n_blocks": 128,
+            "mean_frac": 0.4936,
+            "corr_lag1": -0.0381,
+            "perm_p_corr": 0.661,
+            "two_by_two": {
+              "odd_odd": 19,
+              "odd_even": 32,
+              "even_odd": 33,
+              "even_even": 43
+            },
+            "chi2": 0.4799,
+            "perm_p_chi": 0.529,
+            "effect_r_pass": false,
+            "effect_dev_pass": false
+          },
+          "150": {
+            "W": 150,
+            "n_blocks": 51,
+            "mean_frac": 0.4937,
+            "corr_lag1": -0.0474,
+            "perm_p_corr": 0.7485,
+            "two_by_two": {
+              "odd_odd": 11,
+              "odd_even": 11,
+              "even_odd": 11,
+              "even_even": 17
+            },
+            "chi2": 0.574,
+            "perm_p_chi": 0.428,
+            "effect_r_pass": false,
+            "effect_dev_pass": false
+          },
+          "500": {
+            "W": 500,
+            "n_blocks": 15,
+            "mean_frac": 0.494,
+            "corr_lag1": -0.161,
+            "perm_p_corr": 0.556,
+            "two_by_two": {
+              "odd_odd": 2,
+              "odd_even": 4,
+              "even_odd": 4,
+              "even_even": 4
+            },
+            "chi2": 0.3889,
+            "perm_p_chi": 0.5975,
+            "effect_r_pass": true,
+            "effect_dev_pass": false
+          }
+        }
+      }
+    },
+    "ge": {
+      "parity": {
+        "windows": {
+          "30": {
+            "W": 30,
+            "n_blocks": 256,
+            "mean_frac": 0.5018,
+            "corr_lag1": 0.0751,
+            "perm_p_corr": 0.227,
+            "two_by_two": {
+              "odd_odd": 55,
+              "odd_even": 59,
+              "even_odd": 59,
+              "even_even": 82
+            },
+            "chi2": 1.045,
+            "perm_p_chi": 0.3195,
+            "effect_r_pass": false,
+            "effect_dev_pass": false
+          },
+          "60": {
+            "W": 60,
+            "n_blocks": 128,
+            "mean_frac": 0.5018,
+            "corr_lag1": -0.1024,
+            "perm_p_corr": 0.249,
+            "two_by_two": {
+              "odd_odd": 27,
+              "odd_even": 32,
+              "even_odd": 32,
+              "even_even": 36
+            },
+            "chi2": 0.0213,
+            "perm_p_chi": 0.9285,
+            "effect_r_pass": true,
+            "effect_dev_pass": false
+          },
+          "150": {
+            "W": 150,
+            "n_blocks": 51,
+            "mean_frac": 0.5022,
+            "corr_lag1": -0.2434,
+            "perm_p_corr": 0.082,
+            "two_by_two": {
+              "odd_odd": 9,
+              "odd_even": 14,
+              "even_odd": 14,
+              "even_even": 13
+            },
+            "chi2": 0.8092,
+            "perm_p_chi": 0.407,
+            "effect_r_pass": true,
+            "effect_dev_pass": false
+          },
+          "500": {
+            "W": 500,
+            "n_blocks": 15,
+            "mean_frac": 0.5023,
+            "corr_lag1": 0.2112,
+            "perm_p_corr": 0.445,
+            "two_by_two": {
+              "odd_odd": 3,
+              "odd_even": 3,
+              "even_odd": 2,
+              "even_even": 6
+            },
+            "chi2": 0.9333,
+            "perm_p_chi": 0.409,
+            "effect_r_pass": true,
+            "effect_dev_pass": false
+          }
+        }
+      },
+      "bigsmall": {
+        "windows": {
+          "30": {
+            "W": 30,
+            "n_blocks": 256,
+            "mean_frac": 0.4982,
+            "corr_lag1": 0.1663,
+            "perm_p_corr": 0.007,
+            "two_by_two": {
+              "odd_odd": 43,
+              "odd_even": 63,
+              "even_odd": 62,
+              "even_even": 87
+            },
+            "chi2": 0.0279,
+            "perm_p_chi": 0.8995,
+            "effect_r_pass": true,
+            "effect_dev_pass": false
+          },
+          "60": {
+            "W": 60,
+            "n_blocks": 128,
+            "mean_frac": 0.4982,
+            "corr_lag1": -0.0748,
+            "perm_p_corr": 0.3995,
+            "two_by_two": {
+              "odd_odd": 36,
+              "odd_even": 28,
+              "even_odd": 27,
+              "even_even": 36
+            },
+            "chi2": 2.278,
+            "perm_p_chi": 0.163,
+            "effect_r_pass": false,
+            "effect_dev_pass": false
+          },
+          "150": {
+            "W": 150,
+            "n_blocks": 51,
+            "mean_frac": 0.4982,
+            "corr_lag1": -0.0193,
+            "perm_p_corr": 0.9055,
+            "two_by_two": {
+              "odd_odd": 13,
+              "odd_even": 10,
+              "even_odd": 10,
+              "even_even": 17
+            },
+            "chi2": 1.8983,
+            "perm_p_chi": 0.187,
+            "effect_r_pass": false,
+            "effect_dev_pass": false
+          },
+          "500": {
+            "W": 500,
+            "n_blocks": 15,
+            "mean_frac": 0.4997,
+            "corr_lag1": -0.0402,
+            "perm_p_corr": 0.8835,
+            "two_by_two": {
+              "odd_odd": 4,
+              "odd_even": 4,
+              "even_odd": 4,
+              "even_even": 2
+            },
+            "chi2": 0.3889,
+            "perm_p_chi": 0.5205,
+            "effect_r_pass": false,
+            "effect_dev_pass": false
+          }
+        }
+      }
+    }
+  },
+  "n_tests_corr": 40,
+  "n_tests_2x2": 40,
+  "fdr_reject_corr": 0,
+  "fdr_reject_2x2": 0,
+  "edges_detected": [],
+  "edge_flag": false,
+  "elapsed_sec": 5.8
+}

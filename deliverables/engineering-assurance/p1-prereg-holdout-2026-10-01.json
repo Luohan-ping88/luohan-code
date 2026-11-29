@@ -1,0 +1,47 @@
+{
+  "generated_at": "2026-10-01T10:01:09",
+  "prereg_file": "p1-prereg-holdout-2026-10-01.md",
+  "frozen_params": {
+    "W": 50,
+    "holdout": 1500,
+    "past": 1000,
+    "n_min": 500,
+    "perms": 200,
+    "boot": 2000,
+    "block": 50,
+    "seed": 20261001,
+    "topk": 8
+  },
+  "holdout_start_period": 2022169,
+  "n_obs": {
+    "low": 1918,
+    "mid": 3763,
+    "high": 1819,
+    "all": 7500
+  },
+  "observed": {
+    "low": -0.026590198123044837,
+    "mid": 0.011161307467446186,
+    "high": 0.0016492578339747114,
+    "all": -0.0008
+  },
+  "primary": {
+    "stat": "delta_mid",
+    "value": 0.011161307467446186,
+    "ci95": [
+      -0.006377889981397821,
+      0.028169014084507043
+    ],
+    "null_mean": 0.0033924213923091674,
+    "null_sd": 0.00882348152092426,
+    "z": 0.8804785340926546,
+    "p_one_sided": 0.19402985074626866,
+    "alpha": 0.05,
+    "passed": false
+  },
+  "secondary_descriptive": {
+    "delta_low": -0.026590198123044837,
+    "delta_high": 0.0016492578339747114,
+    "delta_all": -0.0008
+  }
+}

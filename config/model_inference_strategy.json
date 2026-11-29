@@ -1,0 +1,59 @@
+{
+  "schema": "model_inference_strategy.v1",
+  "enabled": true,
+  "generated_at": "2026-10-24T08:25:00+08:00",
+  "source": "scripts/model_inference_strength_audit.py",
+  "evidence": {
+    "n_records": 360,
+    "n_periods": 68,
+    "period_range": ["2026212", "2026282"],
+    "walk_forward": "训练窗 < 2026249 (34 期) / 样本外 >= 2026249 (34 期)",
+    "gates": "逐期 NLL 配对置换(n_perm=2000) + BH-FDR(q=0.05)，族 = 6 模型 x 4 候选策略",
+    "uniform_redline": {"nll": 2.302585, "brier": 0.9},
+    "key_findings": [
+      "itransformer as_is 样本外 NLL 2.9002（红线 2.3026）、ECE 0.2651、mean_max_p 0.3040（应 0.10）——唯一 BH 显著的可修缺陷（temperature/shrink/rank_unif/blend_half 四条独立策略同向，q=0.0030）",
+      "bsts (2.3005) / copula (2.3023) 原生校准已优于红线，as_is 即最优",
+      "stacking / hmm / mamba 轻微过度自信但无 BH 显著证据 ⇒ 按敌不动我不动保持 as_is",
+      "逐模型校准后融合 NLL 2.3041 vs 生产 2.3679（ΔNLL -0.0638，配对置换 p=0.0005），但仍未越过均匀红线 ⇒ 属减损而非增益"
+    ]
+  },
+  "note": "enabled=true 只作用于 itransformer 一条（其余 as_is）。关闭方式：把 enabled 改 false，或环境变量 PL5_MODEL_CALIB=0。任何异常/配置缺失自动 fail-open 回 as_is。",
+  "models": {
+    "itransformer": {
+      "enabled": true,
+      "strategy": "shrink",
+      "param": 0.95,
+      "reason": "过度自信（mean_max_p 0.3040 vs 0.10，ECE 0.2651）；shrink λ=0.95 使 OOS NLL 2.9002→2.3105（ΔNLL -0.5898，BH q=0.0030）。λ 扫描拐点在 0.80（已捕获 93% 收益），0.95 为证据最优点。"
+    },
+    "bsts": {
+      "enabled": false,
+      "strategy": "as_is",
+      "param": null,
+      "reason": "原生校准已最优（OOS NLL 2.3005 <= 红线），无需校准。"
+    },
+    "copula": {
+      "enabled": false,
+      "strategy": "as_is",
+      "param": null,
+      "reason": "原生校准已最优（OOS NLL 2.3023 <= 红线），无需校准。"
+    },
+    "stacking": {
+      "enabled": false,
+      "strategy": "as_is",
+      "param": null,
+      "reason": "轻微过度自信但校准无 BH 显著改善（q>0.05）⇒ 敌不动我不动。"
+    },
+    "hmm": {
+      "enabled": false,
+      "strategy": "as_is",
+      "param": null,
+      "reason": "轻微过度自信但校准无 BH 显著改善（q>0.05）⇒ 敌不动我不动。"
+    },
+    "mamba": {
+      "enabled": false,
+      "strategy": "as_is",
+      "param": null,
+      "reason": "轻微过度自信但校准无 BH 显著改善（q>0.05）⇒ 敌不动我不动。"
+    }
+  }
+}

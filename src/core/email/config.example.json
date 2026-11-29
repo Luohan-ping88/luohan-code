@@ -1,0 +1,9 @@
+{
+  "smtp_server": "smtp.gmail.com",
+  "smtp_port": 587,
+  "username": "",
+  "password": "",
+  "sender": "",
+  "receivers": [],
+  "subject": "PL5 预测模型训练报告"
+}

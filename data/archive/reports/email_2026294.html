@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>排列五第2026294期预测分析报告</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { 
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+            background: linear-gradient(135deg, #E8D5F2 0%, #D5E8F2 100%);
+            padding: 10px;
+        }
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: linear-gradient(180deg, #FFFAF5 0%, #FFF5F0 100%);
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 8px 32px rgba(139, 123, 232, 0.15);
+        }
+        /* 头部 - 温暖渐变 */
+        .header {
+            background: linear-gradient(135deg, #A8B5E8 0%, #D4A8E8 50%, #E8A8C8 100%);
+            color: white;
+            padding: 25px 20px;
+            text-align: center;
+        }
+        .header-title {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 6px;
+        }
+        .header-icon {
+            width: 32px;
+            height: 32px;
+            background: rgba(255,255,255,0.25);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        .header h1 {
+            font-size: 22px;
+            font-weight: 700;
+            margin: 0;
+            color: #FFFFFF;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.2);
+            letter-spacing: 1px;
+        }
+        .header-subtitle {
+            font-size: 14px;
+            margin-top: 6px;
+            color: #FFFFFF;
+            opacity: 0.95;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.1);
+        }
+        /* 内容区 */
+        .content {
+            padding: 18px;
+        }
+        /* 信息卡片 - 柔和背景 */
+        .info-card {
+            background: linear-gradient(135deg, #F0F4FF 0%, #F8F0FF 100%);
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 16px;
+            border: 1px solid rgba(168, 181, 232, 0.2);
+        }
+        .info-card h2 {
+            font-size: 15px;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            color: #7B68EE;
+            font-weight: 700;
+        }
+        .info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+        .info-item {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+        }
+        .info-label {
+            font-size: 12px;
+            color: #888888;
+            font-weight: 500;
+        }
+        .info-value {
+            font-size: 14px;
+            font-weight: 600;
+            color: #444444;
+        }
+        .info-value.highlight {
+            color: #7B68EE;
+            font-weight: 700;
+        }
+        /* 预测结果 */
+        .prediction-section {
+            margin-bottom: 16px;
+        }
+        .section-header {
+            background: linear-gradient(135deg, #A8B5E8 0%, #D4A8E8 100%);
+            color: white;
+            padding: 12px 16px;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 14px;
+            box-shadow: 0 4px 12px rgba(168, 181, 232, 0.3);
+        }
+        .position-card {
+            background: #FFFFFF;
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 14px;
+            border: 2px solid #E8E0F0;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+        .position-name {
+            font-size: 18px;
+            font-weight: 800;
+            margin-bottom: 14px;
+            color: #4A3FB5;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.05);
+        }
+        .prediction-rows {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .prediction-row {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+        .row-label {
+            font-size: 14px;
+            width: 55px;
+            flex-shrink: 0;
+            color: #555555;
+            font-weight: 700;
+        }
+        .number-list {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .number {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 15px;
+            color: #FFFFFF;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.2);
+            border: 2px solid rgba(255,255,255,0.5);
+        }
+        .number.top1 {
+            background: #FF7A9A;
+            box-shadow: 0 3px 8px rgba(255, 122, 154, 0.5);
+        }
+        .number.top3 {
+            background: #5A9AE8;
+            box-shadow: 0 3px 8px rgba(90, 154, 232, 0.5);
+        }
+        .number.top5 {
+            background: #4AC4C4;
+            box-shadow: 0 3px 8px rgba(74, 196, 196, 0.5);
+        }
+        .number.top8 {
+            background: #8CD65A;
+            box-shadow: 0 3px 8px rgba(140, 214, 90, 0.5);
+        }
+        /* 模型状态 */
+        .model-section {
+            background: linear-gradient(135deg, #F5FFF0 0%, #F0FFF5 100%);
+            border-radius: 12px;
+            padding: 14px;
+            margin-bottom: 16px;
+            border: 1px solid rgba(168, 232, 125, 0.2);
+        }
+        .model-section h3 {
+            font-size: 14px;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            color: #4A9A6A;
+            font-weight: 700;
+        }
+        .model-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .model-tag {
+            padding: 6px 14px;
+            border-radius: 14px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+        .model-tag.active {
+            background: #E8F5E9;
+            color: #2E7D32;
+            border: 2px solid #81C784;
+        }
+        .model-tag.inactive {
+            background: #FFEBEE;
+            color: #C62828;
+            border: 2px solid #EF9A9A;
+        }
+        /* 风险提示 */
+        .warning {
+            background: linear-gradient(135deg, #FFF9E8 0%, #FFF5D8 100%);
+            border: 1px solid #FFE8A0;
+            border-radius: 10px;
+            padding: 14px;
+            margin-top: 12px;
+        }
+        .warning-title {
+            font-size: 13px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            color: #E65100;
+        }
+        .warning-text {
+            font-size: 12px;
+            line-height: 1.7;
+            color: #5D4037;
+            font-weight: 500;
+        }
+        /* 底部 */
+        .footer {
+            background: linear-gradient(135deg, #F8F0FF 0%, #F0F8FF 100%);
+            padding: 16px;
+            text-align: center;
+            border-top: 1px solid rgba(168, 181, 232, 0.2);
+        }
+        .footer-text {
+            font-size: 12px;
+            line-height: 1.6;
+            color: #7A7A9A;
+            font-weight: 500;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 头部 -->
+        <div class="header">
+            <div class="header-title">
+                <div class="header-icon">🎯</div>
+                <h1>PL5智能预测系统</h1>
+            </div>
+            <div class="header-subtitle">排列五第2026294期预测分析报告</div>
+        </div>
+        
+        <div class="content">
+            <!-- 基本信息 -->
+            <div class="info-card">
+                <h2>📋 基本信息</h2>
+                <div class="info-grid">
+                    <div class="info-item">
+                        <span class="info-label">预测期号</span>
+                        <span class="info-value highlight">第2026294期</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">基于数据</span>
+                        <span class="info-value">第2026293期</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">历史数据量</span>
+                        <span class="info-value">7768期</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">分析时间</span>
+                        <span class="info-value">2026-11-04 06:18</span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 预测结果 -->
+            <div class="prediction-section">
+                <div class="section-header">🎯 预测结果 (Top 8 / 5 / 3)</div>
+
+                <div class="position-card">
+                    <div class="position-name">万位</div>
+                    <div class="prediction-rows">
+                        <div class="prediction-row">
+                            <span class="row-label">Top 1</span>
+                            <div class="number-list">
+                                <span class="number top1">6</span>
+                            </div>
+                        </div>
+                        <div class="prediction-row">
+                            <span class="row-label">Top 3</span>
+                            <div class="number-list">
+                                <span class="number top3">6</span><span class="number top3">2</span><span class="number top3">4</span>
+                            </div>
+                        </div>
+                        <div class="prediction-row">
+                            <span class="row-label">Top 5</span>
+                            <div class="number-list">
+                                <span class="number top5">6</span><span class="number top5">2</span><span class="number top5">4</span><span class="number top5">8</span><span class="number top5">5</span>
+                            </div>
+                        </div>
+                        <div class="prediction-row">
+                            <span class="row-label">Top 8</span>
+                            <div class="number-list">
+                                <span class="number top8">6</span><span class="number top8">2</span><span class="number top8">4</span><span class="number top8">8</span><span class="number top8">5</span><span class="number top8">3</span><span class="number top8">7</span><span class="number top8">1</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="position-card">
+                    <div class="position-name">千位</div>
+                    <div class="prediction-rows">
+                        <div class="prediction-row">
+                            <span class="row-label">Top 1</span>
+                            <div class="number-list">
+                                <span class="number top1">3</span>
+                            </div>
+                        </div>
+                        <div class="prediction-row">
+                            <span class="row-label">Top 3</span>
+                            <div class="number-list">
+                                <span class="number top3">3</span><span class="number top3">7</span><span class="number top3">1</span>
+                            </div>
+                        </div>
+                        <div class="prediction-row">
+                            <span class="row-label">Top 5</span>
+                            <div class="number-list">
+                                <span class="number top5">3</span><span class="number top5">7</span><span class="number top5">1</span><span class="number top5">4</span><span class="number top5">0</span>
+                            </div>
+                        </div>
+                        <div class="prediction-row">
+                            <span class="row-label">Top 8</span>
+                            <div class="number-list">
+                                <span class="number top8">3</span><span class="number top8">7</span><span class="number top8">1</span><span class="number top8">4</span><span class="number top8">0</span><span class="number top8">8</span><span class="number top8">9</span><span class="number top8">6</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="position-card">
+                    <div class="position-name">百位</div>
+                    <div class="prediction-rows">
+                        <div class="prediction-row">
+                            <span class="row-label">Top 1</span>
+                            <div class="number-list">
+                                <span class="number top1">4</span>
+                            </div>
+                        </div>
+                        <div class="prediction-row">
+                            <span class="row-label">Top 3</span>
+                            <div class="number-list">
+                                <span class="number top3">4</span><span class="number top3">3</span><span class="number top3">6</span>
+                            </div>
+                        </div>
+                        <div class="prediction-row">
+                            <span class="row-label">Top 5</span>
+                            <div class="number-list">
+                                <span class="number top5">4</span><span class="number top5">3</span><span class="number top5">6</span><span class="number top5">9</span><span class="number top5">8</span>
+                            </div>
+                        </div>
+                        <div class="prediction-row">
+                            <span class="row-label">Top 8</span>
+                            <div class="number-list">
+                                <span class="number top8">4</span><span class="number top8">3</span><span class="number top8">6</span><span class="number top8">9</span><span class="number top8">8</span><span class="number top8">7</span><span class="number top8">5</span><span class="number top8">2</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="position-card">
+                    <div class="position-name">十位</div>
+                    <div class="prediction-rows">
+                        <div class="prediction-row">
+                            <span class="row-label">Top 1</span>
+                            <div class="number-list">
+                                <span class="number top1">2</span>
+                            </div>
+                        </div>
+                        <div class="prediction-row">
+                            <span class="row-label">Top 3</span>
+                            <div class="number-list">
+                                <span class="number top3">2</span><span class="number top3">4</span><span class="number top3">1</span>
+                            </div>
+                        </div>
+                        <div class="prediction-row">
+                            <span class="row-label">Top 5</span>
+                            <div class="number-list">
+                                <span class="number top5">2</span><span class="number top5">4</span><span class="number top5">1</span><span class="number top5">5</span><span class="number top5">3</span>
+                            </div>
+                        </div>
+                        <div class="prediction-row">
+                            <span class="row-label">Top 8</span>
+                            <div class="number-list">
+                                <span class="number top8">2</span><span class="number top8">4</span><span class="number top8">1</span><span class="number top8">5</span><span class="number top8">3</span><span class="number top8">0</span><span class="number top8">8</span><span class="number top8">6</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="position-card">
+                    <div class="position-name">个位</div>
+                    <div class="prediction-rows">
+                        <div class="prediction-row">
+                            <span class="row-label">Top 1</span>
+                            <div class="number-list">
+                                <span class="number top1">2</span>
+                            </div>
+                        </div>
+                        <div class="prediction-row">
+                            <span class="row-label">Top 3</span>
+                            <div class="number-list">
+                                <span class="number top3">2</span><span class="number top3">3</span><span class="number top3">6</span>
+                            </div>
+                        </div>
+                        <div class="prediction-row">
+                            <span class="row-label">Top 5</span>
+                            <div class="number-list">
+                                <span class="number top5">2</span><span class="number top5">3</span><span class="number top5">6</span><span class="number top5">7</span><span class="number top5">4</span>
+                            </div>
+                        </div>
+                        <div class="prediction-row">
+                            <span class="row-label">Top 8</span>
+                            <div class="number-list">
+                                <span class="number top8">2</span><span class="number top8">3</span><span class="number top8">6</span><span class="number top8">7</span><span class="number top8">4</span><span class="number top8">8</span><span class="number top8">1</span><span class="number top8">5</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+            
+            <!-- 模型状态 -->
+            <div class="model-section">
+                <h3>🔧 模型状态</h3>
+                <div class="model-tags">
+                    <span class="model-tag active">Stacking</span>
+                    <span class="model-tag active">HMM</span>
+                    <span class="model-tag active">Copula</span>
+                    <span class="model-tag active">BSTS</span>
+<span class="model-tag inactive">Mamba</span><span class="model-tag inactive">iTransformer</span>
+                </div>
+            </div>
+    
+        <div class="info-card">
+            <h2>🧭 自学习方向指导（L0 观察）</h2>
+            <div class="info-grid">
+                
+        <div class="position-card">
+            <div class="position-name">方向卡 DC-20261104-K1-b0906699 · 旋钮 K1</div>
+            <div class="prediction-rows">
+                <div class="prediction-row"><span class="row-label">强度</span><div class="number-list">L0_OBSERVE</div></div>
+                <div class="prediction-row"><span class="row-label">闸门</span><div class="number-list">未达准入门（不提权/不纳入可信集/不锐化）</div></div>
+                <div class="prediction-row"><span class="row-label">方向</span><div class="number-list">{&quot;category&quot;: &quot;short_window_break&quot;, &quot;summary&quot;: &quot;短窗突变 [wan]: over 偏离, 加权 [2, 4, 6]&quot;, &quot;readings&quot;: {&quot;position&quot;: &quot;wan&quot;, &quot;direction&quot;: &quot;over&quot;, &quot;deviation_strength&quot;: 0.23570226039551587, &quot;action&quot;: &quot;set_short_window_bias&quot;}}</div></div>
+                <div class="prediction-row"><span class="row-label">证据</span><div class="number-list">{&quot;paired_diff&quot;: null, &quot;p_perm&quot;: null, &quot;fdr_q&quot;: null, &quot;n&quot;: null, &quot;n_perm&quot;: null, &quot;seed&quot;: null, &quot;note&quot;: &quot;L0 observe-only: 准入闸门(walk-forward 配对 + FDR-BH + 置换双门)不在 P0 运行；默认 BELOW_GATE（诚实报告：未达准入门）&quot;}</div></div>
+                <div class="prediction-row"><span class="row-label">反证</span><div class="number-list">无（本卡为 L0 观察，仅描述当前状态签名，不构成提权/落地依据；是否带来增益须由后续配对回测裁决，允许结论为未达准入门）。</div></div>
+                <div class="prediction-row"><span class="row-label">有效期</span><div class="number-list">2026-11-05T02:25:16.826498+08:00</div></div>
+            </div>
+        </div>
+        
+        <div class="position-card">
+            <div class="position-name">方向卡 DC-20261104-K1-faccae62 · 旋钮 K1</div>
+            <div class="prediction-rows">
+                <div class="prediction-row"><span class="row-label">强度</span><div class="number-list">L0_OBSERVE</div></div>
+                <div class="prediction-row"><span class="row-label">闸门</span><div class="number-list">未达准入门（不提权/不纳入可信集/不锐化）</div></div>
+                <div class="prediction-row"><span class="row-label">方向</span><div class="number-list">{&quot;category&quot;: &quot;changepoint_insight&quot;, &quot;summary&quot;: &quot;突破口候选 [ge]: 关闭后仍超频 (均值频率 0.5)&quot;, &quot;readings&quot;: {&quot;position&quot;: &quot;ge&quot;, &quot;action&quot;: &quot;breakthrough_candidate&quot;}}</div></div>
+                <div class="prediction-row"><span class="row-label">证据</span><div class="number-list">{&quot;paired_diff&quot;: null, &quot;p_perm&quot;: null, &quot;fdr_q&quot;: null, &quot;n&quot;: null, &quot;n_perm&quot;: null, &quot;seed&quot;: null, &quot;note&quot;: &quot;L0 observe-only: 准入闸门(walk-forward 配对 + FDR-BH + 置换双门)不在 P0 运行；默认 BELOW_GATE（诚实报告：未达准入门）&quot;}</div></div>
+                <div class="prediction-row"><span class="row-label">反证</span><div class="number-list">无（本卡为 L0 观察，仅描述当前状态签名，不构成提权/落地依据；是否带来增益须由后续配对回测裁决，允许结论为未达准入门）。</div></div>
+                <div class="prediction-row"><span class="row-label">有效期</span><div class="number-list">2026-11-05T02:25:17.078556+08:00</div></div>
+            </div>
+        </div>
+        
+        <div class="position-card">
+            <div class="position-name">方向卡 DC-20261104-K3-b0d7d707 · 旋钮 K3</div>
+            <div class="prediction-rows">
+                <div class="prediction-row"><span class="row-label">强度</span><div class="number-list">L0_OBSERVE</div></div>
+                <div class="prediction-row"><span class="row-label">闸门</span><div class="number-list">未达准入门（不提权/不纳入可信集/不锐化）</div></div>
+                <div class="prediction-row"><span class="row-label">方向</span><div class="number-list">{&quot;category&quot;: &quot;polarization_state&quot;, &quot;summary&quot;: &quot;偏振状态: 短期可观测 / 无记忆 / 无回复力（零假设参照常态）&quot;, &quot;readings&quot;: {}}</div></div>
+                <div class="prediction-row"><span class="row-label">证据</span><div class="number-list">{&quot;paired_diff&quot;: null, &quot;p_perm&quot;: null, &quot;fdr_q&quot;: null, &quot;n&quot;: null, &quot;n_perm&quot;: null, &quot;seed&quot;: null, &quot;note&quot;: &quot;L0 observe-only: 准入闸门(walk-forward 配对 + FDR-BH + 置换双门)不在 P0 运行；默认 BELOW_GATE（诚实报告：未达准入门）&quot;}</div></div>
+                <div class="prediction-row"><span class="row-label">反证</span><div class="number-list">无（本卡为 L0 观察，仅描述当前状态签名，不构成提权/落地依据；是否带来增益须由后续配对回测裁决，允许结论为未达准入门）。</div></div>
+                <div class="prediction-row"><span class="row-label">有效期</span><div class="number-list">2026-11-05T02:25:17.163646+08:00</div></div>
+            </div>
+        </div>
+        
+        <div class="position-card">
+            <div class="position-name">方向卡 DC-20261104-K2-640cd07d · 旋钮 K2</div>
+            <div class="prediction-rows">
+                <div class="prediction-row"><span class="row-label">强度</span><div class="number-list">L0_OBSERVE</div></div>
+                <div class="prediction-row"><span class="row-label">闸门</span><div class="number-list">未达准入门（不提权/不纳入可信集/不锐化）</div></div>
+                <div class="prediction-row"><span class="row-label">方向</span><div class="number-list">{&quot;category&quot;: &quot;direction_arbiter&quot;, &quot;summary&quot;: &quot;方向裁决: revert/momentum/drift 三方向均未达准入门（无方向边缘·未达准入门即不提权）&quot;, &quot;readings&quot;: {}}</div></div>
+                <div class="prediction-row"><span class="row-label">证据</span><div class="number-list">{&quot;paired_diff&quot;: null, &quot;p_perm&quot;: null, &quot;fdr_q&quot;: null, &quot;n&quot;: null, &quot;n_perm&quot;: null, &quot;seed&quot;: null, &quot;note&quot;: &quot;L0 observe-only: 准入闸门(walk-forward 配对 + FDR-BH + 置换双门)不在 P0 运行；默认 BELOW_GATE（诚实报告：未达准入门）&quot;}</div></div>
+                <div class="prediction-row"><span class="row-label">反证</span><div class="number-list">无（本卡为 L0 观察，仅描述当前状态签名，不构成提权/落地依据；是否带来增益须由后续配对回测裁决，允许结论为未达准入门）。</div></div>
+                <div class="prediction-row"><span class="row-label">有效期</span><div class="number-list">2026-11-05T02:25:17.229674+08:00</div></div>
+            </div>
+        </div>
+        
+        <div class="position-card">
+            <div class="position-name">方向卡 DC-20261104-K5-3aa8ce4f · 旋钮 K5</div>
+            <div class="prediction-rows">
+                <div class="prediction-row"><span class="row-label">强度</span><div class="number-list">L0_OBSERVE</div></div>
+                <div class="prediction-row"><span class="row-label">闸门</span><div class="number-list">未达准入门（不提权/不纳入可信集/不锐化）</div></div>
+                <div class="prediction-row"><span class="row-label">方向</span><div class="number-list">{&quot;category&quot;: &quot;local_state_kinetics&quot;, &quot;summary&quot;: &quot;LSK 读数: ge/parity 状态=0 连长=4 → 动能分位 21% [LOW], 延续条件不满足(动能已回落至同类状态中低位)&quot;, &quot;readings&quot;: {&quot;position&quot;: &quot;ge&quot;, &quot;feature&quot;: &quot;parity&quot;}}</div></div>
+                <div class="prediction-row"><span class="row-label">证据</span><div class="number-list">{&quot;paired_diff&quot;: null, &quot;p_perm&quot;: null, &quot;fdr_q&quot;: null, &quot;n&quot;: null, &quot;n_perm&quot;: null, &quot;seed&quot;: null, &quot;note&quot;: &quot;L0 observe-only: 准入闸门(walk-forward 配对 + FDR-BH + 置换双门)不在 P0 运行；默认 BELOW_GATE（诚实报告：未达准入门）&quot;}</div></div>
+                <div class="prediction-row"><span class="row-label">反证</span><div class="number-list">无（本卡为 L0 观察，仅描述当前状态签名，不构成提权/落地依据；是否带来增益须由后续配对回测裁决，允许结论为未达准入门）。</div></div>
+                <div class="prediction-row"><span class="row-label">有效期</span><div class="number-list">2026-11-05T02:25:17.718612+08:00</div></div>
+            </div>
+        </div>
+        
+            </div>
+        </div>
+    
+            <!-- 风险提示 -->
+            <div class="warning">
+                <div class="warning-title">⚠️ 风险提示</div>
+                <div class="warning-text">
+                    1. 彩票本质是概率游戏，任何模型均只能提升概率优势，无法保证100%中奖<br>
+                    2. 本报告仅用于数理研究与规律分析，不构成购彩建议<br>
+                    3. 请理性购彩，量力而行
+                </div>
+            </div>
+        </div>
+        
+        <!-- 底部 -->
+        <div class="footer">
+            <div class="footer-text">
+                PL5智能预测系统 V10.3 | 基于深度学习与数理统计<br>
+                本报告由系统自动生成
+            </div>
+        </div>
+    </div>
+<section style='margin-top:18px;padding-top:12px;border-top:1px solid #d8dee4;font-size:12px;color:#57606a;line-height:1.7'><div style='font-weight:600;margin-bottom:4px'>覆盖保证说明（非中奖率提升承诺）</div><div>本报告每位置给出 8 个不同号码 ⇒ 单位置命中概率 <b>80%</b>（=8/10），五位同时命中概率 <b>32.77%</b>（=0.8<sup>5</sup>）。</div><div>上述两值由组合数学决定，<b>与模型/算法无关</b>；任何 8 码方案的期望覆盖完全相同。</div><div>报告中的概率分布用于研究与审计，不构成投注建议。</div></section><section style='margin-top:16px;border-top:1px solid #ddd;padding-top:12px'><h2 style='font-size:15px;margin:0 0 8px'>科研平台摘要</h2><pre style='white-space:pre-wrap;font-family:monospace;font-size:12px'>累计假设 390 个, 通过四重门(OOS+二项+FDR-BH+置换零分布) 0 个。</pre></section><section style='margin-top:16px;border-top:1px solid #ddd;padding-top:12px'><h2 style='font-size:15px;margin:0 0 8px'>智能体知识简报（自学习跨周期积累）</h2><pre style='white-space:pre-wrap;font-family:monospace;font-size:12px'>简报生成时间: 2026-11-04T00:57:25+08:00
+  ▶ 近 10 期 Top-8 命中率均值 0.7600（基线 0.80，有效 n=150，95%CI 0.696~0.824，z=-1.22 ⇒ INDISTINGUISHABLE）；趋势 declining(未显著 p=0.531)（窗口极差 0.7533~0.7667）
+  ▶ 经验回放判定可信模型: bsts, copula, hmm, itransformer, mamba, stacking
+  ▶ 变化点观测中: 2 个事件未关闭；突破口候选 17 个
+  ▶ 偏振状态(Layer D): no_restoring_force(无回复力-&gt;机会不存在)（VR(q=10)=1.0013, Hurst=0.5032, 记忆=无）
+  ▶ 方向裁决(D2): no_edge(三方向均未达准入门 -&gt; 不提权, 不宣称边缘; 非判定为噪声/伪信号, 不得用于回溯否决局部时效性模式)（FDR通过=0/45, drift方向=未通过）
+  ▶ 体制利用(D5): 休眠（gate=direction_arbiter.drift_direction_passed；D2 drift 方向未通过 FDR(7768 期 · 裁决生成于 2026-11-04 00:25:10 · FDR 0/45 · hot|fire≈0.1062(=均匀); 本结论为第 56 次重估(首裁 2026-09-02 08:37:46, 最近重估 2026-11-04 00:25:10, 触发=structural_break), 历次重估中 drift 方向 FDR 累计通过 0 次) -&gt; 未达准入门即不提权, D5 休眠, 不产出候选）
+  ▶ 知识图谱元选择器最新裁定: NO_EDGE (仅未达准入门: FDR 通过但置换门未过 -&gt; 不提权, 非判定为噪声)
+  ▶ 变化点观测中 [wan]: 超频 [2, 4, 6]（已持续 1 个监测窗, 自动跟踪后验甄别）
+  ▶ 变化点观测中 [shi]: 超频 [1, 2, 4]（已持续 1 个监测窗, 自动跟踪后验甄别）</pre></section><section style='margin-top:16px;border-top:1px solid #ddd;padding-top:12px'><h2 style='font-size:15px;margin:0 0 8px'>校正建议待批准（方案A·人工评审入口）</h2><pre style='white-space:pre-wrap;font-family:monospace;font-size:12px'>待人工批准 correction_advisory ×13（批准: python scripts/approve_correction.py --id &lt;id&gt;，预览加 --dry-run，撤销用 --revoke）
+  ▶ [SUG-76A51697] ge位 digit4 neg（σ=-1.67，有效持续≈101期，确认尺度[50, 100]）→ evaluate_strategy_correction_for_ge_toward_neg_digit4
+  ▶ [SUG-8348C75A] wan位 digit1 pos（σ=1.89，有效持续≈51期，确认尺度[50, 100]）→ evaluate_strategy_correction_for_wan_toward_pos_digit1
+  ▶ [SUG-771784B1] qian位 digit7 pos（σ=2.36，有效持续≈52期，确认尺度[50, 100]）→ evaluate_strategy_correction_for_qian_toward_pos_digit7
+  ▶ [SUG-6DFA909E] shi位 digit1 neg（σ=-1.67，有效持续≈101期，确认尺度[50, 100]）→ evaluate_strategy_correction_for_shi_toward_neg_digit1
+  ▶ [SUG-EFFB3DDA] shi位 digit3 neg（σ=-1.67，有效持续≈116期，确认尺度[50, 100]）→ evaluate_strategy_correction_for_shi_toward_neg_digit3</pre></section><section style='margin-top:16px;border-top:1px solid #ddd;padding-top:12px'><h2 style='font-size:15px;margin:0 0 8px'>三轮佐证共识（排名稳健性）</h2><pre style='white-space:pre-wrap;font-family:monospace;font-size:12px'>共识生成时间: 2026-11-04T01:43:07.355170+08:00
+整体一致性: high
+  三轮独立方法排名高度一致=信号稳健，可置信；
+逐位共识 8 码（按稳健性排序，可谨慎参考）:
+  万位: 6 2 4 8 5 3 7 1  一致性=high  共识数字=8个（占10码80%）  头名一致=是  稳健数字=[6, 2, 4]
+      多数共识(top-8 命中≥2/3轮): [1, 2, 3, 4, 5, 6, 7, 8]
+  千位: 3 7 1 4 0 8 9 6  一致性=high  共识数字=8个（占10码80%）  头名一致=是  稳健数字=[3, 7, 1]
+      多数共识(top-8 命中≥2/3轮): [0, 1, 3, 4, 6, 7, 8, 9]
+  百位: 4 3 6 9 8 7 5 2  一致性=high  共识数字=8个（占10码80%）  头名一致=是  稳健数字=[4, 3, 6]
+      多数共识(top-8 命中≥2/3轮): [2, 3, 4, 5, 6, 7, 8, 9]
+  十位: 2 4 1 5 3 0 8 6  一致性=high  共识数字=8个（占10码80%）  头名一致=是  稳健数字=[2, 4, 1]
+      多数共识(top-8 命中≥2/3轮): [0, 1, 2, 3, 4, 5, 6, 8]
+  个位: 2 3 6 7 4 8 1 5  一致性=high  共识数字=8个（占10码80%）  头名一致=是  稳健数字=[2, 3, 6]
+      多数共识(top-8 命中≥2/3轮): [1, 2, 3, 4, 5, 6, 7, 8]
+平均共识数字: 8.0 个/位（占 10 码 80%）</pre></section></body>
+</html>

@@ -1,0 +1,17 @@
+{
+  "verdict": "BELOW_GATE",
+  "fdr_edge": false,
+  "edge_detected": false,
+  "gate_mode": "max",
+  "p_max": 0.553223388305847,
+  "max_stat": 1.161675426235041,
+  "mde_pp": 10.046875629295247,
+  "mde_basis_n": 98,
+  "perm_passed": null,
+  "best_threshold": 0.1453,
+  "coverage": 0.4016393442622951,
+  "flagged_hit_rate": 0.8469387755102041,
+  "baseline": 0.8,
+  "updated_at": "2026-11-29T01:26:22",
+  "period": "2026318"
+}

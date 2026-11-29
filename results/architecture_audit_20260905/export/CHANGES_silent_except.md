@@ -1,0 +1,105 @@
+# 静默吞异常 -> 留痕日志 变更清单
+
+共修改 64 个文件，插入 96 个留痕点（不含 src/core/utils/logger.py 的 L61/L71 刻意静默）。
+
+## 适用规则
+- 仅对「空体(pass/...)」与「仅 continue」两类明确静默 handler 加 `logger.warning(..., exc_info=True)`。
+- 有模块级 logger 用 logger；否则回退 `logging.getLogger(__name__)`（缺失则顶部注入 `import logging`，0 重复）。
+- 不改任何控制流、不 rebind 异常，零行为风险。
+
+## 逐点
+
+- `logs/validate_train_memory.py` L58: `logging.getLogger(__name__).warning('[silent-except] logs/validate_train_memory.py:L58 in _monitor: Exception 异常被静默吞掉，已留痕', exc_info=True)`
+- `main.py` L263: `logger.warning('[silent-except] main.py:L263 in cmd_schedule: Exception 异常被静默吞掉，已留痕', exc_info=True)`
+- `main.py` L269: `logger.warning('[silent-except] main.py:L263 in cmd_schedule: Exception 异常被静默吞掉，已留痕', exc_info=True)`
+- `scripts/_a2_higher_order.py` L23: `logging.getLogger(__name__).warning('[silent-except] scripts/_a2_higher_order.py:L23 in <module>: Exception 异常被静默吞掉，已留痕', exc_info=True)`
+- `scripts/_edge_reexam.py` L32: `logging.getLogger(__name__).warning('[silent-except] scripts/_edge_reexam.py:L32 in <module>: Exception 异常被静默吞掉，已留痕', exc_info=True)`
+- `scripts/_verify_feature_verdict_fix.py` L41: `logging.getLogger(__name__).warning('[silent-except] scripts/_verify_feature_verdict_fix.py:L41 in emit: Exception 异常被静默吞掉，已留痕', exc_info=True)`
+- `scripts/audit_gate_lock.py` L44: `logging.getLogger(__name__).warning('[silent-except] scripts/audit_gate_lock.py:L44 in cmd_release: Exception 异常被静默吞掉，已留痕', exc_info=True)`
+- `scripts/cps_ab_experiment.py` L102: `logging.getLogger(__name__).warning('[silent-except] scripts/cps_ab_experiment.py:L102 in run_verification: Exception 异常被静默吞掉，已留痕', exc_info=True)`
+- `scripts/cross_period_state_diagnostic.py` L61: `logging.getLogger(__name__).warning('[silent-except] scripts/cross_period_state_diagnostic.py:L61 in load_data: (ValueError, IndexError) 异常被静默吞掉，已留痕', exc_info=True)`
+- `scripts/cycle_ownership_probe.py` L25: `logging.getLogger(__name__).warning('[silent-except] scripts/cycle_ownership_probe.py:L25 in classify: Exception 异常被静默吞掉，已留痕', exc_info=True)`
+- `scripts/cycle_ownership_probe.py` L30: `logging.getLogger(__name__).warning('[silent-except] scripts/cycle_ownership_probe.py:L25 in classify: Exception 异常被静默吞掉，已留痕', exc_info=True)`
+- `scripts/cycle_ownership_probe.py` L35: `logging.getLogger(__name__).warning('[silent-except] scripts/cycle_ownership_probe.py:L25 in classify: Exception 异常被静默吞掉，已留痕', exc_info=True)`
+- `scripts/daily_check.py` L518: `logging.getLogger(__name__).warning('[silent-except] scripts/daily_check.py:L518 in check_credentials: Exception 异常被静默吞掉，已留痕', exc_info=True)`
+- `scripts/daily_check.py` L679: `logging.getLogger(__name__).warning('[silent-except] scripts/daily_check.py:L518 in check_credentials: Exception 异常被静默吞掉，已留痕', exc_info=True)`
+- `scripts/daily_check.py` L714: `logging.getLogger(__name__).warning('[silent-except] scripts/daily_check.py:L518 in check_credentials: Exception 异常被静默吞掉，已留痕', exc_info=True)`
+- `scripts/daily_check.py` L783: `logging.getLogger(__name__).warning('[silent-except] scripts/daily_check.py:L518 in check_credentials: Exception 异常被静默吞掉，已留痕', exc_info=True)`
+- `scripts/danger_scan_this_cycle.py` L34: `logging.getLogger(__name__).warning('[silent-except] scripts/danger_scan_this_cycle.py:L34 in <module>: ValueError 异常被静默吞掉，已留痕', exc_info=True)`
+- `scripts/deploy/check_environment.py` L192: `logging.getLogger(__name__).warning('[silent-except] scripts/deploy/check_environment.py:L192 in check_network: Exception 异常被静默吞掉，已留痕', exc_info=True)`
+- `scripts/deploy/process_watchdog.py` L202: `logger.warning('[silent-except] scripts/deploy/process_watchdog.py:L202 in is_process_running: (psutil.NoSuchProcess, psutil.AccessDenied, psutil.ZombieProcess) 异常被静默吞掉，已留痕', exc_info=True)`
+- `scripts/deploy/rollback.py` L449: `logging.getLogger(__name__).warning('[silent-except] scripts/deploy/rollback.py:L449 in _kill_pl5_processes: (psutil.NoSuchProcess, psutil.AccessDenied, psutil.ZombieProcess) 异常被静默吞掉，已留痕', exc_info=True)`
+- `scripts/diag_model_hit_rates.py` L30: `logging.getLogger(__name__).warning('[silent-except] scripts/diag_model_hit_rates.py:L30 in load_history: ValueError 异常被静默吞掉，已留痕', exc_info=True)`
+- `scripts/diag_position_attribution.py` L40: `logging.getLogger(__name__).warning('[silent-except] scripts/diag_position_attribution.py:L40 in load_draws: (ValueError, IndexError) 异常被静默吞掉，已留痕', exc_info=True)`
+- `scripts/diag_position_attribution.py` L66: `logging.getLogger(__name__).warning('[silent-except] scripts/diag_position_attribution.py:L40 in load_draws: (ValueError, IndexError) 异常被静默吞掉，已留痕', exc_info=True)`
+- `scripts/graph_refusion_backtest.py` L53: `logging.getLogger(__name__).warning('[silent-except] scripts/graph_refusion_backtest.py:L53 in load_digits: ValueError 异常被静默吞掉，已留痕', exc_info=True)`
+- `scripts/graph_refusion_backtest.py` L57: `logging.getLogger(__name__).warning('[silent-except] scripts/graph_refusion_backtest.py:L53 in load_digits: ValueError 异常被静默吞掉，已留痕', exc_info=True)`
+- `scripts/maintain_compress_logs.py` L26: `logging.getLogger(__name__).warning('[silent-except] scripts/maintain_compress_logs.py:L26 in <module>: OSError 异常被静默吞掉，已留痕', exc_info=True)`
+- `scripts/optimize_yield.py` L105: `logging.getLogger(__name__).warning('[silent-except] scripts/optimize_yield.py:L105 in run_verification: Exception 异常被静默吞掉，已留痕', exc_info=True)`
+- `scripts/optimize_yield.py` L130: `logging.getLogger(__name__).warning('[silent-except] scripts/optimize_yield.py:L105 in run_verification: Exception 异常被静默吞掉，已留痕', exc_info=True)`
+- `scripts/pre_cycle_deep_audit.py` L389: `logging.getLogger(__name__).warning('[silent-except] scripts/pre_cycle_deep_audit.py:L389 in phase_selflearn: Exception 异常被静默吞掉，已留痕', exc_info=True)`
+- `scripts/pre_cycle_deep_audit.py` L665: `logging.getLogger(__name__).warning('[silent-except] scripts/pre_cycle_deep_audit.py:L389 in phase_selflearn: Exception 异常被静默吞掉，已留痕', exc_info=True)`
+- `scripts/research/polarization_reversion_probe.py` L79: `logging.getLogger(__name__).warning('[silent-except] scripts/research/polarization_reversion_probe.py:L79 in load_series: (ValueError, IndexError) 异常被静默吞掉，已留痕', exc_info=True)`
+- `scripts/research/test_prefix_invariance.py` L116: `logging.getLogger(__name__).warning('[silent-except] scripts/research/test_prefix_invariance.py:L116 in main: (ValueError, TypeError) 异常被静默吞掉，已留痕', exc_info=True)`
+- `scripts/research/window_sweep_sensitivity.py` L55: `logging.getLogger(__name__).warning('[silent-except] scripts/research/window_sweep_sensitivity.py:L55 in load_series: (ValueError, IndexError) 异常被静默吞掉，已留痕', exc_info=True)`
+- `scripts/run_history_persistence_check.py` L304: `logging.getLogger(__name__).warning('[silent-except] scripts/run_history_persistence_check.py:L304 in _parse_ts: Exception 异常被静默吞掉，已留痕', exc_info=True)`
+- `scripts/structural_break_probe.py` L38: `logging.getLogger(__name__).warning('[silent-except] scripts/structural_break_probe.py:L38 in load_digits: (ValueError, IndexError) 异常被静默吞掉，已留痕', exc_info=True)`
+- `scripts/validate_feature_experiments.py` L162: `logging.getLogger(__name__).warning('[silent-except] scripts/validate_feature_experiments.py:L162 in _stability_metrics: (KeyError, TypeError, ValueError) 异常被静默吞掉，已留痕', exc_info=True)`
+- `scripts/verify_no_lost_zero.py` L185: `logging.getLogger(__name__).warning('[silent-except] scripts/verify_no_lost_zero.py:L185 in main: (KeyError, ValueError) 异常被静默吞掉，已留痕', exc_info=True)`
+- `scripts/wan_top8_backtest.py` L92: `logging.getLogger(__name__).warning('[silent-except] scripts/wan_top8_backtest.py:L92 in main: Exception 异常被静默吞掉，已留痕', exc_info=True)`
+- `scripts/window_scan.py` L35: `logging.getLogger(__name__).warning('[silent-except] scripts/window_scan.py:L35 in load_digits: (ValueError, IndexError) 异常被静默吞掉，已留痕', exc_info=True)`
+- `scripts/xgboost_ab_experiment.py` L177: `logging.getLogger(__name__).warning('[silent-except] scripts/xgboost_ab_experiment.py:L177 in run_mode: Exception 异常被静默吞掉，已留痕', exc_info=True)`
+- `src/ai/orchestrator.py` L166: `logging.getLogger(__name__).warning('[silent-except] src/ai/orchestrator.py:L166 in run_workflow: ImportError 异常被静默吞掉，已留痕', exc_info=True)`
+- `src/ai/orchestrator.py` L193: `logging.getLogger(__name__).warning('[silent-except] src/ai/orchestrator.py:L166 in run_workflow: ImportError 异常被静默吞掉，已留痕', exc_info=True)`
+- `src/ai/orchestrator.py` L214: `logging.getLogger(__name__).warning('[silent-except] src/ai/orchestrator.py:L166 in run_workflow: ImportError 异常被静默吞掉，已留痕', exc_info=True)`
+- `src/ai/tools/pl5.py` L24: `logging.getLogger(__name__).warning('[silent-except] src/ai/tools/pl5.py:L24 in <module>: ImportError 异常被静默吞掉，已留痕', exc_info=True)`
+- `src/core/adaptive/horizon_drift.py` L80: `logging.getLogger(__name__).warning('[silent-except] src/core/adaptive/horizon_drift.py:L80 in load_history_series: (ValueError, IndexError) 异常被静默吞掉，已留痕', exc_info=True)`
+- `src/core/adaptive/interpreter.py` L95: `logger.warning('[silent-except] src/core/adaptive/interpreter.py:L95 in explain_position: Exception 异常被静默吞掉，已留痕', exc_info=True)`
+- `src/core/adaptive/period_calendar.py` L58: `logging.getLogger(__name__).warning('[silent-except] src/core/adaptive/period_calendar.py:L58 in _suspension_ranges: (KeyError, ValueError, TypeError) 异常被静默吞掉，已留痕', exc_info=True)`
+- `src/core/adaptive/pl5_basic_features.py` L76: `logger.warning('[silent-except] src/core/adaptive/pl5_basic_features.py:L76 in _load_history: Exception 异常被静默吞掉，已留痕', exc_info=True)`
+- `src/core/adaptive/pl5_basic_features_comprehensive.py` L73: `logger.warning('[silent-except] src/core/adaptive/pl5_basic_features_comprehensive.py:L73 in _load_history: (ValueError, IndexError) 异常被静默吞掉，已留痕', exc_info=True)`
+- `src/core/adaptive/pl5_state_conditional.py` L70: `logger.warning('[silent-except] src/core/adaptive/pl5_state_conditional.py:L70 in _load_history: ValueError 异常被静默吞掉，已留痕', exc_info=True)`
+- `src/core/adaptive/pl5_state_conditional.py` L80: `logger.warning('[silent-except] src/core/adaptive/pl5_state_conditional.py:L70 in _load_history: ValueError 异常被静默吞掉，已留痕', exc_info=True)`
+- `src/core/adaptive/pl5_state_conditional.py` L82: `logger.warning('[silent-except] src/core/adaptive/pl5_state_conditional.py:L70 in _load_history: ValueError 异常被静默吞掉，已留痕', exc_info=True)`
+- `src/core/adaptive/pl5_state_run_report.py` L61: `logger.warning('[silent-except] src/core/adaptive/pl5_state_run_report.py:L61 in _load_history: ValueError 异常被静默吞掉，已留痕', exc_info=True)`
+- `src/core/adaptive/pl5_state_run_report.py` L71: `logger.warning('[silent-except] src/core/adaptive/pl5_state_run_report.py:L61 in _load_history: ValueError 异常被静默吞掉，已留痕', exc_info=True)`
+- `src/core/adaptive/pl5_state_run_report.py` L73: `logger.warning('[silent-except] src/core/adaptive/pl5_state_run_report.py:L61 in _load_history: ValueError 异常被静默吞掉，已留痕', exc_info=True)`
+- `src/core/adaptive/pl5_streak_normality_fallacy.py` L71: `logger.warning('[silent-except] src/core/adaptive/pl5_streak_normality_fallacy.py:L71 in _load_history: ValueError 异常被静默吞掉，已留痕', exc_info=True)`
+- `src/core/adaptive/pl5_streak_normality_fallacy.py` L81: `logger.warning('[silent-except] src/core/adaptive/pl5_streak_normality_fallacy.py:L71 in _load_history: ValueError 异常被静默吞掉，已留痕', exc_info=True)`
+- `src/core/adaptive/pl5_streak_normality_fallacy.py` L83: `logger.warning('[silent-except] src/core/adaptive/pl5_streak_normality_fallacy.py:L71 in _load_history: ValueError 异常被静默吞掉，已留痕', exc_info=True)`
+- `src/core/adaptive/signal_gate.py` L300: `logging.getLogger(__name__).warning('[silent-except] src/core/adaptive/signal_gate.py:L300 in _load_history: (ValueError, IndexError) 异常被静默吞掉，已留痕', exc_info=True)`
+- `src/core/adaptive/signal_gate.py` L333: `logging.getLogger(__name__).warning('[silent-except] src/core/adaptive/signal_gate.py:L300 in _load_history: (ValueError, IndexError) 异常被静默吞掉，已留痕', exc_info=True)`
+- `src/core/adaptive/signal_gate.py` L361: `logging.getLogger(__name__).warning('[silent-except] src/core/adaptive/signal_gate.py:L300 in _load_history: (ValueError, IndexError) 异常被静默吞掉，已留痕', exc_info=True)`
+- `src/core/analysis/changepoint_ledger.py` L127: `logger.warning('[silent-except] src/core/analysis/changepoint_ledger.py:L127 in _load_periods_digits: (ValueError, IndexError) 异常被静默吞掉，已留痕', exc_info=True)`
+- `src/core/analysis/direction_arbiter.py` L77: `logger.warning('[silent-except] src/core/analysis/direction_arbiter.py:L77 in _load_series: (ValueError, IndexError) 异常被静默吞掉，已留痕', exc_info=True)`
+- `src/core/analysis/polarization_state.py` L72: `logger.warning('[silent-except] src/core/analysis/polarization_state.py:L72 in _load_series: (ValueError, IndexError) 异常被静默吞掉，已留痕', exc_info=True)`
+- `src/core/analysis/regime_exploiter.py` L64: `logger.warning('[silent-except] src/core/analysis/regime_exploiter.py:L64 in _load_series: (ValueError, IndexError) 异常被静默吞掉，已留痕', exc_info=True)`
+- `src/core/analysis/structural_break_monitor.py` L207: `logger.warning('[silent-except] src/core/analysis/structural_break_monitor.py:L207 in _load_digits: (ValueError, IndexError) 异常被静默吞掉，已留痕', exc_info=True)`
+- `src/core/analysis/structural_dynamics.py` L510: `logging.getLogger(__name__).warning('[silent-except] src/core/analysis/structural_dynamics.py:L510 in load_digits: (ValueError, IndexError) 异常被静默吞掉，已留痕', exc_info=True)`
+- `src/core/features/engineer.py` L2767: `logger.warning('[silent-except] src/core/features/engineer.py:L2767 in _extract_short_window_break_features: (ValueError, IndexError) 异常被静默吞掉，已留痕', exc_info=True)`
+- `src/core/features/exploration/validator.py` L132: `logger.warning('[silent-except] src/core/features/exploration/validator.py:L132 in analyze_correlation: Exception 异常被静默吞掉，已留痕', exc_info=True)`
+- `src/core/features/group_ablation.py` L195: `logger.warning('[silent-except] src/core/features/group_ablation.py:L195 in _predict_topk: Exception 异常被静默吞掉，已留痕', exc_info=True)`
+- `src/core/learning/counterfactual_ledger.py` L107: `logging.getLogger(__name__).warning('[silent-except] src/core/learning/counterfactual_ledger.py:L107 in _read_jsonl: Exception 异常被静默吞掉，已留痕', exc_info=True)`
+- `src/core/learning/counterfactual_ledger.py` L201: `logging.getLogger(__name__).warning('[silent-except] src/core/learning/counterfactual_ledger.py:L107 in _read_jsonl: Exception 异常被静默吞掉，已留痕', exc_info=True)`
+- `src/core/learning/counterfactual_ledger.py` L244: `logging.getLogger(__name__).warning('[silent-except] src/core/learning/counterfactual_ledger.py:L107 in _read_jsonl: Exception 异常被静默吞掉，已留痕', exc_info=True)`
+- `src/core/learning/counterfactual_ledger.py` L357: `logging.getLogger(__name__).warning('[silent-except] src/core/learning/counterfactual_ledger.py:L107 in _read_jsonl: Exception 异常被静默吞掉，已留痕', exc_info=True)`
+- `src/core/learning/experience_replay.py` L231: `logging.getLogger(__name__).warning('[silent-except] src/core/learning/experience_replay.py:L231 in _read_jsonl: Exception 异常被静默吞掉，已留痕', exc_info=True)`
+- `src/core/models/advanced_sequence.py` L175: `logger.warning('[silent-except] src/core/models/advanced_sequence.py:L175 in select_optimal_mixtures: Exception 异常被静默吞掉，已留痕', exc_info=True)`
+- `src/core/models/model_version_manager.py` L471: `logger.warning('[silent-except] src/core/models/model_version_manager.py:L471 in rollback_to_version: Exception 异常被静默吞掉，已留痕', exc_info=True)`
+- `src/core/rl/bayesian_inference.py` L104: `logger.warning('[silent-except] src/core/rl/bayesian_inference.py:L104 in fit: ImportError 异常被静默吞掉，已留痕', exc_info=True)`
+- `src/core/self_learning.py` L610: `logger.warning('[silent-except] src/core/self_learning.py:L610 in diagnose_weaknesses: (TypeError, ValueError) 异常被静默吞掉，已留痕', exc_info=True)`
+- `src/core/self_learning.py` L633: `logger.warning('[silent-except] src/core/self_learning.py:L610 in diagnose_weaknesses: (TypeError, ValueError) 异常被静默吞掉，已留痕', exc_info=True)`
+- `src/core/self_learning.py` L1398: `logger.warning('[silent-except] src/core/self_learning.py:L610 in diagnose_weaknesses: (TypeError, ValueError) 异常被静默吞掉，已留痕', exc_info=True)`
+- `src/research/continuous_review.py` L540: `logging.getLogger(__name__).warning('[silent-except] src/research/continuous_review.py:L540 in track: Exception 异常被静默吞掉，已留痕', exc_info=True)`
+- `src/research/production_logics.py` L78: `logger.warning('[silent-except] src/research/production_logics.py:L78 in production_archive_baseline: (ValueError, TypeError, IndexError) 异常被静默吞掉，已留痕', exc_info=True)`
+- `src/research/research_ledger.py` L42: `logger.warning('[silent-except] src/research/research_ledger.py:L42 in load_ledger: json.JSONDecodeError 异常被静默吞掉，已留痕', exc_info=True)`
+- `src/research/research_to_training_bridge.py` L58: `logging.getLogger(__name__).warning('[silent-except] src/research/research_to_training_bridge.py:L58 in _load_ledger_edges: Exception 异常被静默吞掉，已留痕', exc_info=True)`
+- `src/tools/api_layer.py` L34: `logger.warning('[silent-except] src/tools/api_layer.py:L34 in <module>: ImportError 异常被静默吞掉，已留痕', exc_info=True)`
+- `src/tools/api_layer.py` L42: `logger.warning('[silent-except] src/tools/api_layer.py:L34 in <module>: ImportError 异常被静默吞掉，已留痕', exc_info=True)`
+- `src/tools/api_layer.py` L49: `logger.warning('[silent-except] src/tools/api_layer.py:L34 in <module>: ImportError 异常被静默吞掉，已留痕', exc_info=True)`
+- `src/utils/pl5_process_identity.py` L204: `logging.getLogger(__name__).warning('[silent-except] src/utils/pl5_process_identity.py:L204 in get_pl5_processes: (psutil.NoSuchProcess, psutil.AccessDenied) 异常被静默吞掉，已留痕', exc_info=True)`
+- `src/utils/process_guardian.py` L141: `logger.warning('[silent-except] src/utils/process_guardian.py:L141 in is_process_running: (psutil.NoSuchProcess, psutil.AccessDenied) 异常被静默吞掉，已留痕', exc_info=True)`
+- `src/utils/process_guardian.py` L167: `logger.warning('[silent-except] src/utils/process_guardian.py:L141 in is_process_running: (psutil.NoSuchProcess, psutil.AccessDenied) 异常被静默吞掉，已留痕', exc_info=True)`
+- `src/utils/process_guardian.py` L186: `logger.warning('[silent-except] src/utils/process_guardian.py:L141 in is_process_running: (psutil.NoSuchProcess, psutil.AccessDenied) 异常被静默吞掉，已留痕', exc_info=True)`
+- `tests/test_adaptive_self_evolution.py` L59: `logging.getLogger(__name__).warning('[silent-except] tests/test_adaptive_self_evolution.py:L59 in test_lr_attach_to_clf_real_booster: ImportError 异常被静默吞掉，已留痕', exc_info=True)`
+- `tests/test_adaptive_self_evolution.py` L72: `logging.getLogger(__name__).warning('[silent-except] tests/test_adaptive_self_evolution.py:L59 in test_lr_attach_to_clf_real_booster: ImportError 异常被静默吞掉，已留痕', exc_info=True)`

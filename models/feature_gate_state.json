@@ -1,0 +1,220 @@
+{
+  "schema_version": "1.0",
+  "generated_at": "2026-11-29T00:19:27+08:00",
+  "alpha": 0.05,
+  "n_rows": 7792,
+  "n_groups": 4,
+  "n_tests": 20,
+  "tests": [
+    {
+      "group": "volatility_range",
+      "position": "wan",
+      "n_features": 119,
+      "min_p": 0.005888,
+      "group_p": 0.700718,
+      "verdict": "BELOW_GATE",
+      "q_value": 1.0
+    },
+    {
+      "group": "volatility_range",
+      "position": "qian",
+      "n_features": 119,
+      "min_p": 0.044575,
+      "group_p": 1.0,
+      "verdict": "BELOW_GATE",
+      "q_value": 1.0
+    },
+    {
+      "group": "volatility_range",
+      "position": "bai",
+      "n_features": 119,
+      "min_p": 0.020562,
+      "group_p": 1.0,
+      "verdict": "BELOW_GATE",
+      "q_value": 1.0
+    },
+    {
+      "group": "volatility_range",
+      "position": "shi",
+      "n_features": 119,
+      "min_p": 0.024869,
+      "group_p": 1.0,
+      "verdict": "BELOW_GATE",
+      "q_value": 1.0
+    },
+    {
+      "group": "volatility_range",
+      "position": "ge",
+      "n_features": 119,
+      "min_p": 0.015311,
+      "group_p": 1.0,
+      "verdict": "BELOW_GATE",
+      "q_value": 1.0
+    },
+    {
+      "group": "ungrouped",
+      "position": "wan",
+      "n_features": 1,
+      "min_p": 1.0,
+      "group_p": 1.0,
+      "verdict": "STRUCTURALLY_UNREACHABLE"
+    },
+    {
+      "group": "ungrouped",
+      "position": "qian",
+      "n_features": 1,
+      "min_p": 1.0,
+      "group_p": 1.0,
+      "verdict": "STRUCTURALLY_UNREACHABLE"
+    },
+    {
+      "group": "ungrouped",
+      "position": "bai",
+      "n_features": 1,
+      "min_p": 1.0,
+      "group_p": 1.0,
+      "verdict": "STRUCTURALLY_UNREACHABLE"
+    },
+    {
+      "group": "ungrouped",
+      "position": "shi",
+      "n_features": 1,
+      "min_p": 1.0,
+      "group_p": 1.0,
+      "verdict": "STRUCTURALLY_UNREACHABLE"
+    },
+    {
+      "group": "ungrouped",
+      "position": "ge",
+      "n_features": 1,
+      "min_p": 1.0,
+      "group_p": 1.0,
+      "verdict": "STRUCTURALLY_UNREACHABLE"
+    },
+    {
+      "group": "centroid",
+      "position": "wan",
+      "n_features": 26,
+      "min_p": 0.017999,
+      "group_p": 0.467976,
+      "verdict": "BELOW_GATE",
+      "q_value": 0.945056
+    },
+    {
+      "group": "centroid",
+      "position": "qian",
+      "n_features": 26,
+      "min_p": 0.103337,
+      "group_p": 1.0,
+      "verdict": "BELOW_GATE",
+      "q_value": 1.0
+    },
+    {
+      "group": "centroid",
+      "position": "bai",
+      "n_features": 26,
+      "min_p": 0.013451,
+      "group_p": 0.349735,
+      "verdict": "BELOW_GATE",
+      "q_value": 0.945056
+    },
+    {
+      "group": "centroid",
+      "position": "shi",
+      "n_features": 26,
+      "min_p": 0.019386,
+      "group_p": 0.50403,
+      "verdict": "BELOW_GATE",
+      "q_value": 0.945056
+    },
+    {
+      "group": "centroid",
+      "position": "ge",
+      "n_features": 26,
+      "min_p": 0.008371,
+      "group_p": 0.217658,
+      "verdict": "BELOW_GATE",
+      "q_value": 0.945056
+    },
+    {
+      "group": "swb_short_window",
+      "position": "wan",
+      "n_features": 25,
+      "min_p": 0.011016,
+      "group_p": 0.275408,
+      "verdict": "BELOW_GATE",
+      "q_value": 0.945056
+    },
+    {
+      "group": "swb_short_window",
+      "position": "qian",
+      "n_features": 25,
+      "min_p": 0.005217,
+      "group_p": 0.130421,
+      "verdict": "BELOW_GATE",
+      "q_value": 0.945056
+    },
+    {
+      "group": "swb_short_window",
+      "position": "bai",
+      "n_features": 25,
+      "min_p": 0.018642,
+      "group_p": 0.466059,
+      "verdict": "BELOW_GATE",
+      "q_value": 0.945056
+    },
+    {
+      "group": "swb_short_window",
+      "position": "shi",
+      "n_features": 25,
+      "min_p": 0.082233,
+      "group_p": 1.0,
+      "verdict": "BELOW_GATE",
+      "q_value": 1.0
+    },
+    {
+      "group": "swb_short_window",
+      "position": "ge",
+      "n_features": 25,
+      "min_p": 0.019716,
+      "group_p": 0.4929,
+      "verdict": "BELOW_GATE",
+      "q_value": 0.945056
+    }
+  ],
+  "group_summary": {
+    "volatility_range": {
+      "PASSED_GATE": 0,
+      "BELOW_GATE": 5,
+      "STRUCTURALLY_UNREACHABLE": 0,
+      "SKIPPED": 0,
+      "group_verdict": "BELOW_GATE"
+    },
+    "ungrouped": {
+      "PASSED_GATE": 0,
+      "BELOW_GATE": 0,
+      "STRUCTURALLY_UNREACHABLE": 5,
+      "SKIPPED": 0,
+      "group_verdict": "STRUCTURALLY_UNREACHABLE"
+    },
+    "centroid": {
+      "PASSED_GATE": 0,
+      "BELOW_GATE": 5,
+      "STRUCTURALLY_UNREACHABLE": 0,
+      "SKIPPED": 0,
+      "group_verdict": "BELOW_GATE"
+    },
+    "swb_short_window": {
+      "PASSED_GATE": 0,
+      "BELOW_GATE": 5,
+      "STRUCTURALLY_UNREACHABLE": 0,
+      "SKIPPED": 0,
+      "group_verdict": "BELOW_GATE"
+    }
+  },
+  "meta": {
+    "method": "chi2_independence_quantile_bucket5_vs_next_digit + within-group Bonferroni (min_p*n_feat) + BH-FDR",
+    "reachability": "cochran_expected_freq",
+    "leakage_guard": "label=shift(-1)"
+  }
+}

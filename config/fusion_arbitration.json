@@ -1,0 +1,44 @@
+{
+  "schema": "fusion_arbitration.v1",
+  "enabled": true,
+  "mode": "strategy_override",
+  "note": "融合权重仲裁层（P0-1）。enabled=false ⇒ 走 _legacy_resolve_fusion_weights（原 :3006-3033 if/elif 逐字保留），构成 A9 档1 代码级回滚；enabled=true 且 mode=strategy_override ⇒ 仍与 10-27 基线浮点逐位一致（R-N1 identity passthrough，A3）。mode 三值：strategy_override(默认,位等价) / learned_delta / arbitrated。代码内建兜底 ArbitrationConfig.default() 为 enabled=false（fail-closed，L3）。",
+  "collect_dynamic_shadow": false,
+  "candidate_sources": {
+    "explicit_model_weights": true,
+    "strategy_weights": true,
+    "rl_weights": true,
+    "dynamic_weights": true,
+    "weight_set_recommendation": true,
+    "applied_strategy_weights": true,
+    "evaluation_feedback_weights": true
+  },
+  "weight_set": {
+    "apply": false,
+    "path": "models/weight_set_recommendation.json",
+    "q_threshold": 0.05,
+    "perm_threshold": 0.01,
+    "perm_is_hard_gate": false,
+    "stable_windows_required": 2,
+    "freshness_limit_hours": 720,
+    "refresh_each_cycle": true,
+    "preferred_scheme": "best_by_nll"
+  },
+  "bounds": {
+    "w_min_floor": 0.02,
+    "max_abs_delta": 0.05,
+    "max_linf_delta": 0.10
+  },
+  "arbitrated_scoring": {
+    "w_q": 0.5,
+    "w_stab": 0.3,
+    "w_fresh": 0.2,
+    "min_score_margin": 0.15
+  },
+  "ledger": {
+    "enabled": true,
+    "dir": "logs",
+    "filename_template": "fusion_weight_arbitration_{cycle}.jsonl",
+    "fsync": true
+  }
+}

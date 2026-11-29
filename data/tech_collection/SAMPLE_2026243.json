@@ -1,0 +1,84 @@
+{
+  "_schema_note": "SAMPLE 文件 —— 仅展示 data contract 形状，非真实邮件内容。真实『科研平台技术集合』指标需由用户提供图片/文本后如实转录。字段含义见 src/core/knowledge_graph_tech_collection.py 模块 docstring。",
+  "source_id": "2026243",
+  "source_label": "科研平台技术集合",
+  "period": "2026243",
+  "received_at": "2026-09-10T21:00:00",
+  "channel": "email",
+  "indicators": [
+    {
+      "domain": "position",
+      "position": "wan",
+      "metric": "training_loss",
+      "value": 0.218,
+      "unit": "nats",
+      "direction": "lower_better",
+      "period": "2026243",
+      "raw_text": "（示例）万位 本轮训练最终 loss=0.218",
+      "confidence": 1.0
+    },
+    {
+      "domain": "model",
+      "model": "stacking",
+      "metric": "inference_top8_hit",
+      "value": 0.794,
+      "unit": "rate",
+      "direction": "higher_better",
+      "period": "2026243",
+      "raw_text": "（示例）stacking 模型 Top-8 命中率 0.794（≈ i.i.d. 伯努利噪声基线，仅作效验，非硬顶）",
+      "confidence": 1.0
+    },
+    {
+      "domain": "model",
+      "model": "itransformer",
+      "metric": "inference_top2_hit",
+      "value": 0.84,
+      "unit": "rate",
+      "direction": "higher_better",
+      "period": "2026243",
+      "raw_text": "（示例）itransformer 信息量 Top-2 达 0.84",
+      "confidence": 0.9
+    },
+    {
+      "domain": "signal_gate",
+      "position": "shi",
+      "metric": "fdr_edge",
+      "value": false,
+      "unit": "bool",
+      "direction": "neutral",
+      "period": "2026243",
+      "raw_text": "（示例）十位 FDR 边缘未检出（与 i.i.d. 检验基线一致：未显出可拒绝 i.i.d. 的证据，非『判定为噪声』）",
+      "confidence": 1.0
+    },
+    {
+      "domain": "regime",
+      "metric": "structural_break_flag",
+      "value": false,
+      "unit": "bool",
+      "direction": "neutral",
+      "period": "2026243",
+      "raw_text": "（示例）本轮未检测到结构性变点",
+      "confidence": 0.95
+    },
+    {
+      "domain": "self_learning",
+      "metric": "suggestions_generated",
+      "value": 13,
+      "unit": "count",
+      "direction": "neutral",
+      "period": "2026243",
+      "raw_text": "（示例）本周期生成 13 类自学习建议（含第13类 local_state_kinetics）",
+      "confidence": 1.0
+    },
+    {
+      "domain": "resource",
+      "metric": "peak_rss_mb",
+      "value": 3200,
+      "unit": "MB",
+      "direction": "lower_better",
+      "period": "2026243",
+      "raw_text": "（示例）本轮峰值内存 3200MB（本机 7907MB，门限 85%）",
+      "confidence": 1.0
+    }
+  ]
+}

@@ -1,0 +1,1229 @@
+#!/usr/bin/env python3
+"""预测归档 + 对账 + 位置达成率审计
+
+解决痛点: 日循环只保留最新一期预测(固定文件名每日覆盖), 过去预测被覆盖,
+导致无法核验客户"最近N期某位置命中率"等说法, 也无法在优化时回看各位置强弱。
+
+设计:
+  - save_prediction(): 邮件发送时调用, 把邮件含的全部有效信息(每位置 top_k 候选集 +
+    analysis_data + 模型信息)写入【按期号键控】的储存文档:
+      * data/archive/prediction_archive.json   (机器可读索引, 键=period)
+      * data/archive/reports/prediction_{period}.html  (人类可读, 镜像邮件内容)
+      * data/archive/reports/email_{period}.html       (原始邮件 HTML 备份)
+  - reconcile_all(csv): 次日 data_fetch 后调用, 按 period 查真实开奖(wan..ge),
+    计算每位置 top8/5/3 命中并写回归档与每期 HTML 的"对账"区块。
+  - build_audit(window): 读取已对账记录, 生成位置达成率审计:
+      对比顺序 = 【Top8 为基数核验】 → Top5 → Top3 (对照 i.i.d. 基线 0.80/0.50/0.30)
+      给出最佳/最差位置、根因分析、优化建议(坚持"以实际数据为准")。
+
+所有写操作均防御式, 绝不抛异常影响调用方(邮件/日循环)。
+"""
+
+import json
+import logging
+import sys
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+logger = logging.getLogger("PL5.scripts.prediction_archive")
+# 【2026-09-30 修复】日志器必须挂在 "PL5.*" 命名空间下，否则 INFO 级日志会被静默丢弃。
+# 依据 src/core/utils/logger.py：仅 "PL5" 根日志器挂了 INFO 级 system.log 文件 handler
+# (L131-133, propagate=False)；而 Python 根 logger 的 handler 级别被设为 WARNING
+# (L147「非 PL5 日志只记录 WARNING 及以上」)。原写法 getLogger(__name__) 得到
+# "scripts.prediction_archive"，不在 PL5.* 下 → 走根 handler → INFO 全丢。
+# 实测现象(2026-09-29)：历史归档只见 WARNING「regret权重更新失败」，
+# 而 22:22:03 更新成功时打的 INFO「[增强] regret权重更新」在 system.log 中查无此行。
+# 改为 PL5.* 前缀后，本模块 INFO 与其余主链模块一样正常落盘；
+# 未做日志初始化的独立运行场景则维持原行为(不退化)。
+
+# 保证 scripts 可作为命名空间包导入
+ROOT = Path(__file__).resolve().parent.parent
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+POSITIONS = ["wan", "qian", "bai", "shi", "ge"]
+POS_NAMES = {"wan": "万位", "qian": "千位", "bai": "百位", "shi": "十位", "ge": "个位"}
+
+# i.i.d. 检验基线(随机猜即可达到) —— 来自 src/core/feedback_learning.py
+HIT_BASELINE = {"top1": 0.10, "top3": 0.30, "top5": 0.50, "top8": 0.80}
+# 业务目标阈值(理想目标；与无信息基线并列展示，**不设上限**)
+# 【2026-11-03 客户决策】不得以「实际受 i.i.d. 天花板约束」为由降低目标。
+TARGET = {"top8": 0.95, "top5": 0.70, "top3": 0.50}
+
+ARCHIVE_DIR = ROOT / "data" / "archive"
+ARCHIVE_JSON = ARCHIVE_DIR / "prediction_archive.json"
+REPORTS_DIR = ARCHIVE_DIR / "reports"
+AUDIT_HTML = ARCHIVE_DIR / "audit_report.html"
+AUDIT_JSON = ARCHIVE_DIR / "audit_report.json"
+
+# 【H-2 2026-11-04】「重跑覆盖」拦截阈值（秒）：显式预测时刻比已归档时刻**晚**超过
+# 该时长时，判定为重跑覆盖（新产物时间冒充原始预测时间），保留原值不采纳。
+# 取值 600s（10 分钟）的理由：
+#   · 同一次日循环内 final_prediction / pre_sale / send_report 多次归档的时间抖动
+#     在**秒级**（实测 02:01:45 → 02:02:52，67s），远小于阈值，不会被误拦；
+#   · 本次 R-3 事故差值为 4h17m（15428s），运维「重跑整轮」产生的新 final 时间
+#     同样会是数小时级差距 —— 均远大于阈值，可稳定拦截；
+#   · 若将来出现「预测确实重算且只差几分钟」的合法场景，600s 留出了容忍带，
+#     不至于把真实修正一并拦死（审计可通过 archived_at + WARNING 事后复核）。
+PREDICTED_AT_REWIND_TOLERANCE_S = 600
+
+# 【H-2-R1 2026-11-04】归档时间比较所用的**固定**本地时区（PL5 全机单时区 +08:00）。
+# 刻意不采用 `datetime.now().astimezone()`（依赖宿主机时区，跨机/CI 会变），
+# 也不复用 src.core.utils.time_utils._pl5_tz()（可被 PL5_TZ 环境变量覆盖、解析失败
+# 回退 UTC ⇒ 非确定）。此处按业务事实硬编码 +08:00，保证跨环境比较结果一致。
+ARCHIVE_LOCAL_TZ = timezone(timedelta(hours=8), "UTC+08:00")
+
+
+# ─────────────────────────────────────────────
+# 工具
+# ─────────────────────────────────────────────
+def _to_jsonable(o):
+    """递归把 numpy / 其他非原生类型转成 JSON 可序列化对象。"""
+    if isinstance(o, dict):
+        return {k: _to_jsonable(v) for k, v in o.items()}
+    if isinstance(o, (list, tuple)):
+        return [_to_jsonable(v) for v in o]
+    if isinstance(o, (bool,)):
+        return bool(o)
+    if isinstance(o, (int,)):
+        return int(o)
+    if isinstance(o, (float,)):
+        return None if (o != o) else round(float(o), 6)  # NaN -> None
+    if isinstance(o, str):
+        return o
+    if o is None:
+        return None
+    try:
+        import numpy as np
+
+        if isinstance(o, np.integer):
+            return int(o)
+        if isinstance(o, np.floating):
+            v = float(o)
+            return None if (v != v) else round(v, 6)
+        if isinstance(o, np.ndarray):
+            return _to_jsonable(o.tolist())
+    except Exception as e:
+        logger.warning(f"[prediction_archive.py:L80] 静默异常已留痕: {e!r}")
+    try:
+        return str(o)
+    except Exception as _e:
+        logger.warning(f"[prediction_archive] 对象序列化失败(降级为 None): {_e}")
+        return None
+
+
+def _load_archive():
+    if ARCHIVE_JSON.exists():
+        try:
+            return json.loads(ARCHIVE_JSON.read_text(encoding="utf-8"))
+        except Exception as _e:
+            logger.warning(f"[prediction_archive] 归档读取失败(降级为 {{}}): {_e}")
+            return {}
+    return {}
+
+
+def _save_archive(arch):
+    ARCHIVE_DIR.mkdir(parents=True, exist_ok=True)
+    # 原子写：先写临时文件再 rename，避免进程崩溃/并发写导致 canonical JSON 损坏。
+    # 客户原则要求"每期预测结果保存"是决策依据 → 归档数据完整性优先。
+    _tmp = ARCHIVE_JSON.with_suffix(".tmp")
+    try:
+        _tmp.write_text(json.dumps(arch, indent=2, ensure_ascii=False), encoding="utf-8")
+        _tmp.replace(ARCHIVE_JSON)  # os.replace：同文件系统内原子替换
+    except Exception:
+        # 兜底：仍尝试直接写，保证不丢数据；失败则上抛交由调用方防御式吞掉
+        try:
+            ARCHIVE_JSON.write_text(
+                json.dumps(arch, indent=2, ensure_ascii=False), encoding="utf-8"
+            )
+        except Exception as e:
+            logger.warning(f"[prediction_archive.py:L111] 静默异常已留痕: {e!r}")
+        raise
+
+
+# ─────────────────────────────────────────────
+# 1. 保存预测(邮件发送时调用)
+# ─────────────────────────────────────────────
+MODELS_DIR = ROOT / "models"
+_PARAM_SRC_FILES = {
+    "hyperparams": MODELS_DIR / "best_hyperparams.json",
+    "lr_state": MODELS_DIR / "adaptive_lr_state.json",
+    "eval_feedback": MODELS_DIR / "evaluation_feedback.json",
+    "self_evolution": MODELS_DIR / "self_evolution_log.json",
+}
+
+
+def _safe_json(p):
+    """只读 JSON；任何异常返回 None（参数快照属旁路，禁止影响归档主流程）。"""
+    try:
+        return json.loads(Path(p).read_text(encoding="utf-8"))
+    except Exception:
+        return None
+
+
+def _parse_iso_datetime(value):
+    """把归档里的 ISO 时间串解析为 datetime；失败返回 None（防御式，绝不抛）。"""
+    if not isinstance(value, str) or not value.strip():
+        return None
+    try:
+        return datetime.fromisoformat(value.strip().replace("Z", "+00:00"))
+    except Exception:
+        return None
+
+
+def _seconds_between(later_dt, earlier_dt):
+    """返回 ``later_dt - earlier_dt`` 的**真实时刻**差（秒，浮点）；无法比较返回 None。
+
+    【H-2-R1 2026-11-04 修复】原实现遇到「一侧 naive、一侧 aware」时**双侧剥掉
+    tzinfo** 再相减，等于把 +08:00 的墙钟当 UTC 用 ⇒ 同一真实时刻会被算成 −28800s
+    （漏拦/误拦，取决于哪一侧带时区，方向不对称）。实测三例：
+      · 归档 naive 本地 + 显式 ``+00:00``（同一真实时刻）→ −28800s ⇒ 漏拦；
+      · 归档 naive 本地 + 显式 ``+00:00``（真实晚 1200s）→ −27600s ⇒ 漏拦（守卫静默失效）；
+      · 归档 naive(UTC 渲染) + 显式 ``+08:00``（真实差 195s）→ +28995s ⇒ 误拦。
+    正确语义：**naive 一侧按既定本地时区补齐**（PL5 全机单时区 = 固定 +08:00，
+    见 :data:`ARCHIVE_LOCAL_TZ`），补齐后两侧都是 aware，差值即真实时刻差。
+    任一步异常 → None（调用方沿用「不拦截」的宽容行为，绝不让归档主流程降级）。
+    """
+    try:
+        if later_dt is None or earlier_dt is None:
+            return None
+        if later_dt.tzinfo is None:
+            later_dt = later_dt.replace(tzinfo=ARCHIVE_LOCAL_TZ)
+        if earlier_dt.tzinfo is None:
+            earlier_dt = earlier_dt.replace(tzinfo=ARCHIVE_LOCAL_TZ)
+        return (later_dt - earlier_dt).total_seconds()
+    except Exception:
+        return None
+
+
+def _age_hours(p, now):
+    """文件距 now 的小时数；用于判断该参数源本轮是否刷新过。"""
+    try:
+        return round((now - datetime.fromtimestamp(Path(p).stat().st_mtime)).total_seconds() / 3600.0, 2)
+    except Exception:
+        return None
+
+
+# ─────────────────────────────────────────────
+# 【对账有效性 2026-11-07】盘前预测 vs 回溯补录的单一判据
+# ─────────────────────────────────────────────
+# 背景：归档同时承载两类记录 —— ①真实盘前预测（`predicted_at` 早于该期开奖）；
+# ②回溯补录（开奖已知后用"看过开奖的模型"生成的回放，如 2026070–2026189 共 120 期
+# `predicted_at` 全为 2026-07-19，晚于各自开奖 22–2878h）。两者在同一文件里都带
+# `reconciled/actual/hits`，**下游消费者只看 `reconciled` 无法区分**。
+# 实测污染（2026-11-07）：补录期 Top-8 命中率恰为 0.8000（120 期），有效盘前期仅
+# 0.7608（102 期）；conformal window=150 内混入 42 个补录期把校准覆盖抬高。
+# 因此把「`predicted_at` 是否严格早于该期开奖 21:25」固化为单一判据，
+# 在对账时打标到 `rec["reconciliation"]`，消费者按 `valid` 过滤（无标记默认有效，
+# 向后兼容历史记录——回填脚本会为全部历史记录补标）。
+DRAW_HOUR = 21
+DRAW_MINUTE = 25
+RECONCILIATION_BASIS = "predicted_at_strictly_before_draw_2125"
+
+
+def period_draw_datetime(period):
+    """期号 → 该期开奖时刻（本地 naive，``DRAW_HOUR:DRAW_MINUTE``）；无法推导返回 None。
+
+    期号语义 = ``YYYYNNN``，``NNN`` 为该期内第几个开奖日（1 起）。
+    用 ``src.core.adaptive.period_calendar.is_draw_day`` 逐日逆推，与
+    ``scripts/accuracy_reconciliation.py::_seq_to_date`` 同一真源。
+    """
+    try:
+        text = str(period).strip()
+        if len(text) != 7 or not text.isdigit():
+            return None
+        year, seq = int(text[:4]), int(text[4:])
+        if seq <= 0:
+            return None
+        from datetime import date as _date
+
+        from src.core.adaptive.period_calendar import is_draw_day
+
+        day = _date(year, 1, 1)
+        end = _date(year, 12, 31)
+        count = 0
+        while day <= end:
+            if is_draw_day(day):
+                count += 1
+                if count == seq:
+                    return datetime(day.year, day.month, day.day, DRAW_HOUR, DRAW_MINUTE)
+            day += timedelta(days=1)
+        return None
+    except Exception:
+        return None
+
+
+def reconciliation_validity(rec):
+    """对单条归档记录判定「对账有效性」（纯函数，绝不抛异常）。
+
+    Returns:
+        dict::
+
+            {
+              "valid": bool,          # predicted_at 严格早于该期开奖 21:25
+              "lead_hours": float|None,  # 预测提前于开奖的小时数（负 = 晚于，即回溯）
+              "basis": str,           # 判据标识（RECONCILIATION_BASIS）
+              "reason": str,          # 人类可读原因
+            }
+
+    缺 `predicted_at` / 期号无法推导开奖日时 **不猜测**：`valid=False` 且 reason
+    写明缺失项 —— 宁可把无法证明盘前的记录剔除，也不让回溯记录混进校准输入。
+    """
+    out = {"valid": False, "lead_hours": None, "basis": RECONCILIATION_BASIS, "reason": ""}
+    try:
+        predicted_dt = _parse_iso_datetime(rec.get("predicted_at"))
+        if predicted_dt is None:
+            out["reason"] = "predicted_at 缺失或不可解析，无法证明盘前"
+            return out
+        draw_dt = period_draw_datetime(rec.get("period"))
+        if draw_dt is None:
+            out["reason"] = f"期号 {rec.get('period')!r} 无法推导开奖日"
+            return out
+        seconds = _seconds_between(draw_dt, predicted_dt)  # >0 = 预测早于开奖
+        if seconds is None:
+            out["reason"] = "时间比较不可用"
+            return out
+        out["lead_hours"] = round(seconds / 3600.0, 2)
+        if seconds > 0:
+            out["valid"] = True
+            out["reason"] = f"盘前预测（提前 {out['lead_hours']:.1f}h）"
+        else:
+            out["reason"] = f"预测晚于开奖 {abs(out['lead_hours']):.1f}h（回溯补录/回放）"
+        return out
+    except Exception as e:  # 判定失败绝不阻断对账主链
+        out["reason"] = f"有效性判定异常: {e!r}"
+        return out
+
+
+def collect_param_snapshot(now=None):
+    """采集「训推参数指标」快照（只读、逐源降级、绝不抛异常）。
+
+    【2026-11-03 A1】在此之前的归档只有 6 个元数据字段
+    （model_version / training_time / feature_count / data_count / latest_period /
+    training_status），**0/218 期** 含超参或 CV 分 ⇒ 开奖后无法做「参数 vs 命中」
+    归因，客户的「步骤③ 参数合理性」因此无从落地。本函数把训练侧真实参数
+    钉到每期归档记录上。
+
+    诚实标注：这些是**归档时刻**读到的值，不是训练时刻的内存快照 ⇒
+    ``snapshot_kind="at_archive_time"``，并附各源 ``staleness_hours``：
+    该值 <2h 可视为本周期产出；更大说明该源本轮未刷新，**不可当作当期参数**。
+    """
+    now = now or datetime.now()
+    snap = {
+        "snapshot_kind": "at_archive_time",
+        "captured_at": now.isoformat(timespec="seconds"),
+        "sources": {},
+    }
+
+    hp = _safe_json(_PARAM_SRC_FILES["hyperparams"])
+    if isinstance(hp, dict):
+        bc = ((hp.get("best_config") or {}).get("stacking") or {}).get("base_config") or {}
+        snap["hyperparams"] = {
+            k: bc.get(k)
+            for k in (
+                "n_estimators", "max_depth", "learning_rate", "reg_alpha",
+                "reg_lambda", "min_child_weight", "subsample",
+                "colsample_bytree", "num_leaves",
+            )
+        }
+        snap["best_cv_score"] = hp.get("best_cv_score")
+        snap["hyperparams_updated_at"] = hp.get("last_updated")
+        snap["hyperparams_applied"] = hp.get("applied")
+        snap["sources"]["hyperparams"] = _age_hours(_PARAM_SRC_FILES["hyperparams"], now)
+
+    lr = _safe_json(_PARAM_SRC_FILES["lr_state"])
+    if isinstance(lr, dict):
+        fh = [x for x in (lr.get("feedback_history") or []) if isinstance(x, dict)]
+
+        def _cyc_key(rec):
+            try:
+                return int(str(rec.get("cycle")))
+            except Exception:
+                return -1
+
+        # 列表非严格时序（历史 append/截断），取 cycle 最大的一条而非盲取 [-1]
+        last = max(fh, key=_cyc_key) if fh else None
+        if isinstance(last, dict):
+            snap["lr"] = {
+                k: last.get(k)
+                for k in (
+                    "cycle", "base_lr", "schedule_type", "n_estimators",
+                    "oof_val_score", "train_val_gap", "overfit",
+                )
+            }
+        snap["sources"]["lr_state"] = _age_hours(_PARAM_SRC_FILES["lr_state"], now)
+
+    ev = _safe_json(_PARAM_SRC_FILES["eval_feedback"])
+    if isinstance(ev, dict):
+        snap["ensemble"] = {
+            "strategy": ev.get("best_strategy_name"),
+            "method": ev.get("ensemble_method"),
+            "feature_selection": ev.get("feature_selection"),
+            "model_weights": ev.get("model_weights"),
+            "top8_accuracy": ev.get("top8_accuracy"),
+            # 【口径标注 2026-11-07】evaluation_feedback.top8_accuracy 来自
+            # StrategyEvaluator.evaluate_all_strategies(test_window=30)，是
+            # **30 期策略回测**，不是实盘对账（实盘口径见 scripts/accuracy_reconciliation.py，
+            # 2026-11-07 实测两者差 4.6pp：0.8067 vs 0.7604）。无此标注时下游会把
+            # 回测数当实盘数引用（2026-11-07 客户对账时即被此误导）。
+            "top8_accuracy_kind": "strategy_backtest_30p",
+            "top5_accuracy": ev.get("top5_accuracy"),
+            "timestamp": ev.get("timestamp"),
+        }
+        snap["sources"]["eval_feedback"] = _age_hours(_PARAM_SRC_FILES["eval_feedback"], now)
+
+    se = _safe_json(_PARAM_SRC_FILES["self_evolution"])
+    if isinstance(se, list) and se and isinstance(se[-1], dict):
+        last = se[-1]
+        lrrec = last.get("lr_recommendation") or {}
+        snap["evolution"] = {
+            "cycle": last.get("cycle"),
+            "strategy": last.get("strategy"),
+            "learning_mode": last.get("learning_mode"),
+            "drift_level": last.get("drift_level"),
+            "lr_explored": lrrec.get("explored"),
+            "rationale": lrrec.get("rationale"),
+        }
+        snap["sources"]["self_evolution"] = _age_hours(_PARAM_SRC_FILES["self_evolution"], now)
+
+    return snap
+
+
+def _with_param_snapshot(training_info):
+    """把参数快照并入 training_info（保持原有字段不变，仅新增 param_snapshot）。"""
+    base = _to_jsonable(training_info or {})
+    if not isinstance(base, dict):
+        base = {"_raw": base}
+    try:
+        base["param_snapshot"] = collect_param_snapshot()
+    except Exception as e:  # 快照失败绝不阻断归档
+        base["param_snapshot"] = {"error": repr(e)}
+    return base
+
+
+def save_prediction(
+    period,
+    predictions,
+    analysis_data=None,
+    email_html=None,
+    model_info=None,
+    training_info=None,
+    source="email",
+    strategy=None,
+    predicted_at=None,
+):
+    """把一期预测写入按期号键控的归档 + 每期 HTML 储存文档。
+
+    Args:
+        period: 被预测的期号(字符串或int, 即 next_period)
+        predictions: EnhancedPL5Predictor.predict() 的返回值 {pos:{top_k,probabilities,uncertainty,weights_used}}
+        analysis_data: 邮件里的深度分析数据(copula/hmm/形态)
+        email_html: 邮件 HTML(原始备份)
+        model_info / training_info: 模型版本/超参/训练状态等
+        predicted_at: 【R-3 2026-11-04】预测**实际产生**时刻的 ISO 字符串
+            ("YYYY-MM-DDTHH:MM:SS"，允许带时区偏移)。仅当调用方能提供原始
+            预测时间(如日循环 final_prediction.json 的 prediction_time)时才传；
+            不传/传空一律按下面的三档语义推导。默认 None = 未提供。
+            **非 ISO 无法解析的值会被拒绝**（等同未传，见 H-2-R3）。
+
+    Returns:
+        rec 字典(落盘后的记录)
+
+    【R-3 时间戳语义修正 2026-11-04】
+    事故：02:03 send_report 因 `datetime` 未定义崩溃 → 06:18 补发邮件后，
+    2026294 期归档的 ``predicted_at`` 从真实的 02:01 被改写成 06:18，历史
+    预测时间被"重跑"篡改（客户核对"何时出的号"时事实失真）。
+    原实现在此无条件 ``datetime.now()`` 覆盖，正是根因。
+
+    现语义严格区分两个时刻，杜绝重复归档改写历史：
+      1. ``predicted_at``  = 预测**产生**时刻 —— 三档推导（见下），重复归档**保留原值**；
+      2. ``archived_at``   = 本次**落盘**时刻 —— 每次调用都更新（"这份记录何时被写"
+         仍可审计，且不污染历史预测时间）。
+    三档推导优先级（显式 > 保留 > 兜底）：
+      ① 调用方显式传了非空且**可解析**的 ``predicted_at`` → 以其为准（真实预测时刻
+         的最强证据）；
+      ② 该期已有归档记录且其 ``predicted_at`` 非空 → **保留原值**
+         （补发/重跑/二次归档不得改写原始预测时间，这是本修复的核心）；
+      ③ 首次归档且未传（或显式值被拒）→ 用当前时刻兜底（旧行为，向后兼容）。
+
+    【H-2 2026-11-04 补充·重跑覆盖拦截】上述 ① 与 ② 之间再加一道**时间合理性校验**
+    （阈值 :data:`PREDICTED_AT_REWIND_TOLERANCE_S` = 600s）：
+      · 显式值比已归档值**晚**超过 600s → 判定为"重跑覆盖"（例如运维重跑整个日循环
+        后 ``logs/final_prediction.json`` 的 ``prediction_time`` 变成重跑时刻，被 ① 采信
+        后又会把历史预测时间往后推）⇒ **保留原值**，WARNING 留痕；
+      · 显式值**更早**、或与已归档值相差 ≤600s（同一次运行内的正常抖动）→ 采信显式值；
+      · 时间比较不可用（如已归档值本身是历史垃圾串）→ 沿用旧行为（显式优先），DEBUG 留痕。
+    该校验**只在 ``predicted_at`` 显式传入时生效**：③ 与"未传值的 ②"完全不受影响。
+    ``archived_at`` 在以上任何分支下都照常更新（"本次确实又写了一次"仍可审计）。
+
+    【H-2-R3 2026-11-04·不可解析值必须拒绝】显式值 ``fromisoformat`` 失败时**不写入**
+    ``predicted_at``（回落到 ②/③），并记 WARNING。原因：一旦把垃圾串写进归档，该期
+    ``_prev_dt`` 将永远为 None ⇒ H-2 重跑覆盖守卫对该期**永久失效**（污染后的下一次
+    重跑会被直接采纳且无 WARNING）。**不做"清洗后写入"**——截断/猜测都可能写错时间。
+    【H-2-R1 2026-11-04·时区】时间比较统一把 naive 侧按固定 +08:00
+    (:data:`ARCHIVE_LOCAL_TZ`) 补齐后比较真实时刻，见 :func:`_seconds_between`。
+    """
+    period = int(period)
+    arch = _load_archive()
+
+    preds = {}
+    for pos in POSITIONS:
+        p = predictions.get(pos, {})
+        tk = [int(x) for x in p.get("top_k", [])[:8]]
+        preds[pos] = {
+            "top_k": tk,
+            # [O-59/C-3 2026-10-11 修补] 原实现 probabilities 由原始浮点直接 round 4 位，
+            # 而 fused_probs 先 round 6 位 —— 复检恒等式对已舍到 6 位的值再舍 4 位，
+            # 在第五位恰为 5 的边界会掉 1 个末位 => 构造性 ≤1e-4 残差，
+            # 实测已触发 10 期（含 2026267/2026268）。改为双次舍入对齐：
+            # 先舍到与 fused_probs 同为 5 位，再舍到 4 位 => 恒等式残差恒为 0。
+            "probabilities": [
+                round(round(float(x), 5), 4) for x in p.get("probabilities", [])[:8]
+            ],
+            "uncertainty": (
+                round(float(p["uncertainty"]), 4)
+                if isinstance(p.get("uncertainty"), (int, float))
+                else None
+            ),
+            "weights_used": _to_jsonable(p.get("weights_used")),
+            # 【A/C 增强】融合概率向量 + 逐模型Top-k，供保形校准与在线regret权重更新
+            # [O-59/C-3 2026-10-11 修补] 精度 6 位 -> 5 位：第五位为 5 的边界概率
+            # 降至 1/10。仍是保形校准/regret 所需的充分精度（模型原始概率分辨率
+            # 远粗于 1e-5）。与上面 probabilities 的双次舍入同批改动。
+            "fused_probs": [round(float(x), 5) for x in p.get("fused_probs", [])[:10]],
+            # 【F4 口径统一 2026-09-20】逐模型候选统一 clamp 8 位：历史批次
+            # （如 2026222 前后）曾落盘 top3，导致 by_model 口径与其余期不一致
+            # （docs/audit/计算精度排查_20260920.md §7.4）。数字来源不变、仅截齐位数。
+            "model_top_k": _to_jsonable({
+                _mk: (list(_mv) if isinstance(_mv, (list, tuple)) else [])[:8]
+                for _mk, _mv in (p.get("model_top_k") or {}).items()
+            }),
+        }
+
+    # 【2026-10-06·防两份预测加固】同期覆盖前保留对账事实：send_report 若异常
+    # 延迟到开奖后重跑，二次归档覆盖不得抹掉已写入的 reconciled/actual/hits
+    # （对账字段是命中评估唯一事实源，覆盖即失真）。
+    _old = arch.get(str(period))
+
+    # 【R-3 2026-11-04】predicted_at / archived_at 双字段（语义见 docstring）：
+    #   显式传入 > 保留本期既有值 > 当前时刻兜底。任一步异常都不得影响归档主流程。
+    _now = datetime.now()
+    _prev_predicted_at = None
+    if isinstance(_old, dict):
+        _prev = _old.get("predicted_at")
+        if isinstance(_prev, str) and _prev.strip():
+            _prev_predicted_at = _prev.strip()
+    _explicit_raw = predicted_at.strip() if isinstance(predicted_at, str) else None
+    # 【H-2-R3 2026-11-04】不可解析的显式值一律**拒绝**（等同未传），绝不写入
+    # predicted_at。根因：tier① 一旦把 "not-a-time" 之类写进归档，该期此后的
+    # `_prev_dt` 永远为 None ⇒ H-2 重跑覆盖守卫对该期**永久失效**（实测：污染后
+    # 一次 06:18:53 重跑被直接采纳且无 WARNING）。也**不做"清洗后写入"**（截断取
+    # 前 19 位等任何猜测都可能写错时间）—— 宁可不用，让流程回落到 tier②/tier③。
+    _explicit_predicted_at = None
+    if _explicit_raw:
+        if _parse_iso_datetime(_explicit_raw) is not None:
+            _explicit_predicted_at = _explicit_raw
+        else:
+            logger.warning(
+                "[归档] 第%d期显式预测时刻 %r 不可解析(非 ISO) → 拒绝采用，"
+                "未写入 predicted_at（回落「保留原值 / 当前时刻」）",
+                period,
+                _explicit_raw,
+            )
+    if _explicit_predicted_at:
+        _predicted_at = _explicit_predicted_at
+        # 【H-2 2026-11-04】重跑覆盖拦截：显式值比已归档值**晚**超过阈值 ⇒ 判定为重跑
+        # 覆盖（新产物时间冒充原始预测时间），保留原值。只有"显式 + 已有原值"才校验，
+        # tier③（首次归档）与纯 tier②（未传值）完全不受影响。
+        # 不采纳的分支一律 WARNING 留痕；时间比较不可用则沿用旧行为（显式优先）。
+        if _prev_predicted_at:
+            _explicit_dt = _parse_iso_datetime(_explicit_predicted_at)
+            _prev_dt = _parse_iso_datetime(_prev_predicted_at)
+            _delta_s = (
+                _seconds_between(_explicit_dt, _prev_dt)
+                if (_explicit_dt is not None and _prev_dt is not None)
+                else None
+            )
+            if _delta_s is None:
+                logger.debug(
+                    "[归档] 第%d期 predicted_at 时间比较不可用(显式=%s, 已归档=%s) → 沿用显式值",
+                    period,
+                    _explicit_predicted_at,
+                    _prev_predicted_at,
+                )
+            elif _delta_s > PREDICTED_AT_REWIND_TOLERANCE_S:
+                logger.warning(
+                    "[归档] 第%d期显式预测时刻 %s 晚于已归档 %s 达 %.1f 分钟(>阈值 %ds) "
+                    "→ 判定为重跑覆盖，保留原值",
+                    period,
+                    _explicit_predicted_at,
+                    _prev_predicted_at,
+                    _delta_s / 60.0,
+                    PREDICTED_AT_REWIND_TOLERANCE_S,
+                )
+                _predicted_at = _prev_predicted_at
+    elif _prev_predicted_at:
+        _predicted_at = _prev_predicted_at
+        logger.info(
+            "[归档] 第%d期重复归档，保留原始 predicted_at=%s（仅更新 archived_at）",
+            period,
+            _prev_predicted_at,
+        )
+    else:
+        _predicted_at = _now.isoformat(timespec="seconds")
+
+    rec = {
+        "period": period,
+        "predicted_at": _predicted_at,
+        # 本次落盘时刻：永远更新，用于区分"预测时间"与"归档时间"
+        "archived_at": _now.isoformat(timespec="seconds"),
+        "source": source,
+        "strategy": strategy,  # 真实逐期策略(预测时适配器选定的最优策略);None=未记录
+        "predictions": preds,
+        "analysis_data": _to_jsonable(analysis_data),
+        "model_info": _to_jsonable(model_info or {}),
+        "training_info": _with_param_snapshot(training_info),
+        "reconciled": False,
+        "actual": None,
+        "hits": None,
+        "reconciled_at": None,
+    }
+    if _old is not None and _old.get("reconciled"):
+        rec["reconciled"] = _old.get("reconciled")
+        rec["actual"] = _old.get("actual")
+        rec["hits"] = _old.get("hits")
+        rec["reconciled_at"] = _old.get("reconciled_at")
+        logger.warning(
+            "[归档] 第%d期已对账，二次归档(来源=%s)覆盖预测内容但保留对账字段",
+            period,
+            source,
+        )
+
+    arch[str(period)] = rec
+    _save_archive(arch)
+
+    REPORTS_DIR.mkdir(parents=True, exist_ok=True)
+    html = render_prediction_doc(rec)
+    (REPORTS_DIR / f"prediction_{period}.html").write_text(html, encoding="utf-8")
+    if email_html:
+        (REPORTS_DIR / f"email_{period}.html").write_text(email_html, encoding="utf-8")
+    return rec
+
+
+# ─────────────────────────────────────────────
+# 1b. 幂等归档入口（O-25 P1 2026-09-28）
+# ─────────────────────────────────────────────
+def archive_prediction_if_absent(
+    period,
+    predictions,
+    analysis_data=None,
+    email_html=None,
+    model_info=None,
+    training_info=None,
+    source="email",
+    strategy=None,
+    predicted_at=None,
+):
+    """幂等归档：该期已在台账中则跳过（DEBUG 留痕），否则委托 save_prediction 落盘。
+
+    背景（O-25 根因 2026-09-28）：唯一归档点原在 send_report 内，周期在
+    final_prediction 之后、send_report 之前中断时，预测永不入库 → 目标期号被
+    下一周期按「最新已开奖期+1」推进而永久跳过 → 台账断号。本入口供
+    final_prediction 产出后提前调用；send_report 原位置的 save_prediction
+    调用保留（用完整邮件信息覆盖同一条记录，语义不变），本入口的
+    「已存在即跳过」使二次调用无害。
+
+    Returns:
+        {"action": "archived"|"skipped", "rec": rec|None}
+        绝不抛异常（写盘失败降级为 {"action": "failed", "error": ...}）。
+    """
+    try:
+        period = int(period)
+        arch = _load_archive()
+        if str(period) in arch:
+            logger.debug(
+                f"[归档] 第{period}期已存在台账，跳过重复归档（幂等保护）"
+            )
+            return {"action": "skipped", "rec": None}
+        rec = save_prediction(
+            period=period,
+            predictions=predictions,
+            analysis_data=analysis_data,
+            email_html=email_html,
+            model_info=model_info,
+            training_info=training_info,
+            source=source,
+            strategy=strategy,
+            # 【R-3 2026-11-04】透传原始预测时刻（不传则沿用 save_prediction 的三档推导）
+            predicted_at=predicted_at,
+        )
+        return {"action": "archived", "rec": rec}
+    except Exception as e:  # 边界统一捕获异常并记录（含异常对象），绝不影响调用方
+        logger.warning(f"[归档] 幂等归档失败(不影响调用方): {e!r}")
+        return {"action": "failed", "rec": None, "error": repr(e)}
+
+
+# ─────────────────────────────────────────────
+# 2. 对账(次日 data_fetch 后调用)
+# ─────────────────────────────────────────────
+def reconcile_all(processed_csv):
+    """按计划号查真实开奖, 对已归档但未对账的预测计算每位置 top8/5/3 命中。
+
+    Returns: {"reconciled":n, "pending":n, "total":n}
+    """
+    import pandas as pd
+
+    df = pd.read_csv(processed_csv)
+    df["period"] = df["period"].astype(int)
+    actual_map = {
+        int(r["period"]): {pos: int(r[pos]) for pos in POSITIONS} for _, r in df.iterrows()
+    }
+
+    arch = _load_archive()
+    reconciled = 0
+    pending = 0
+    for key, rec in arch.items():
+        if rec.get("reconciled"):
+            continue
+        per = rec.get("period")
+        if per in actual_map:
+            actual = actual_map[per]
+            preds = rec.get("predictions", {})
+            hits = {}
+            for pos in POSITIONS:
+                tk = preds.get(pos, {}).get("top_k", [])
+                av = actual[pos]
+                hits[pos] = {
+                    "top8": int(av in tk[:8]),
+                    "top5": int(av in tk[:5]),
+                    "top3": int(av in tk[:3]),
+                }
+            rec["actual"] = actual
+            rec["hits"] = hits
+            rec["reconciled"] = True
+            rec["reconciled_at"] = datetime.now().isoformat(timespec="seconds")
+            # 【对账有效性 2026-11-07】盘前/回溯补录单一判据，消费者按 valid 过滤。
+            rec["reconciliation"] = reconciliation_validity(rec)
+            reconciled += 1
+            html = render_prediction_doc(rec)
+            (REPORTS_DIR / f"prediction_{per}.html").write_text(html, encoding="utf-8")
+        else:
+            pending += 1
+
+    _save_archive(arch)
+
+    # 【A/C/E 增强】对账完成后防御式更新保形校准 / regret权重 / 漂移熔断评估
+    # 任何异常仅告警，绝不影响归档主链。仅当配置开启对应开关时才执行。
+    try:
+        from src.core.models.prediction_enhancements_config import load_cfg as _enh
+
+        _cfg = _enh()
+        if _cfg.get("conformal_enabled") or _cfg.get("regret_enabled") or _cfg.get("drift_enabled"):
+            _run_enhancement_updates(ARCHIVE_JSON, _cfg)
+    except Exception as _ue:
+        logger.warning(f"[归档] 增强更新失败(不影响主链): {_ue}")
+
+    return {"reconciled": reconciled, "pending": pending, "total": len(arch)}
+
+
+# ─────────────────────────────────────────────
+# 2b. 增强更新（A 保形 / C 在线regret权重 / E 漂移熔断）
+# ─────────────────────────────────────────────
+def _run_enhancement_updates(archive_json, cfg):
+    """对账后按配置防御式触发三项增强更新。"""
+    from src.core.models.prediction_enhancements_config import load_cfg as _enh
+
+    cfg = cfg or _enh()
+
+    if cfg.get("conformal_enabled"):
+        try:
+            from src.core.models.conformal_set_builder import (
+                update_calibration_from_archive,
+            )
+
+            _r = update_calibration_from_archive(
+                archive_json,
+                window=int(cfg.get("conformal_cal_window", 150)),
+                target_coverage=float(cfg.get("conformal_target_coverage", 0.85)),
+            )
+            logger.info(f"[增强] 保形校准更新: {_r}")
+        except Exception as _e:
+            logger.warning(f"[增强] 保形校准更新失败: {_e}")
+
+    if cfg.get("regret_enabled"):
+        try:
+            from src.core.models.online_regret_weights import update_from_archive
+
+            _r = update_from_archive(
+                archive_json,
+                window=int(cfg.get("regret_window", 60)),
+                eta=float(cfg.get("regret_eta", 0.10)),
+                floor=float(cfg.get("regret_floor", 0.05)),
+                forgetting=float(cfg.get("regret_forgetting", 0.95)),
+                min_periods=int(cfg.get("regret_min_periods", 10)),
+            )
+            logger.info(f"[增强] regret权重更新: {_r}")
+        except Exception as _e:
+            logger.warning(f"[增强] regret权重更新失败: {_e}")
+
+    if cfg.get("drift_enabled"):
+        try:
+            from src.core.monitor.calibration_drift_guard import evaluate as _eval_drift
+
+            _conf_state = None
+            try:
+                from src.core.models.conformal_set_builder import load_state as _cs
+
+                _conf_state = _cs()
+            except Exception:
+                _conf_state = None
+            _r = _eval_drift(
+                archive_json,
+                window=int(cfg.get("drift_window", 60)),
+                expected_coverage=float(cfg.get("drift_expected_coverage", 0.80)),
+                coverage_tolerance=float(cfg.get("drift_coverage_tolerance", 0.10)),
+                ece_threshold=float(cfg.get("drift_ece_threshold", 0.05)),
+                min_periods=int(cfg.get("drift_min_periods", 15)),
+                conformal_state=_conf_state,
+            )
+            logger.info(f"[增强] 漂移熔断评估: halt={_r.get('halt')} reasons={_r.get('reasons')}")
+        except Exception as _e:
+            logger.warning(f"[增强] 漂移熔断评估失败: {_e}")
+
+
+# ─────────────────────────────────────────────
+# 3. 审计(优化时调用)
+# ─────────────────────────────────────────────
+def analyze_root_cause(pos, d):
+    """对单位置给出根因 + 优化建议。d={n,top8,top5,top3}。"""
+    t8, t5, t3 = d["top8"], d["top5"], d["top3"]
+
+    if t8 is None:
+        return {
+            "level": "未知",
+            "causes": ["样本不足"],
+            "suggestions": ["积累更多已对账期数(≥20期)后再判定"],
+        }
+
+    # ① Top8 = 基数核验门
+    if t8 < HIT_BASELINE["top8"] - 0.05:
+        level = "严重"
+        notes = [
+            f"Top8命中率 {t8:.1%} 显著低于 i.i.d. 基线 {HIT_BASELINE['top8']:.0%}："
+            f"模型连'覆盖正确数字'都未达标, 疑似该位置特征工程或集成权重系统性失效。"
+        ]
+        suggestions = [
+            "检查该位置特征(奇偶/大小/冷热/跨位置转移)",
+            "复核该位置集成模型权重(stacking/hmm/copula/mamba/itransformer)",
+            "考虑位置专属正则化或定向重训练",
+        ]
+    elif t8 < HIT_BASELINE["top8"]:
+        level = "轻度"
+        notes = [
+            f"Top8命中率 {t8:.1%} 略低于 i.i.d. 基线 {HIT_BASELINE['top8']:.0%}, "
+            f"落在随机波动范围内, 暂不构成问题。"
+        ]
+        suggestions = ["持续观察, 待 ≥30 期后再判定是否系统性偏低"]
+    else:
+        # ② Top8 达标 -> 看排序能力(Top5/Top3)
+        if (t5 or 0) < HIT_BASELINE["top5"] - 0.05 or (t3 or 0) < HIT_BASELINE["top3"] - 0.05:
+            level = "中等(排序技能弱)"
+            notes = [
+                f"Top8 达标({t8:.1%}), 但 Top5 {t5:.1%} / Top3 {t3:.1%} 明显偏低: "
+                f"模型能'覆盖'正确数字, 却无法把它排到前列 → 概率校准/排序能力不足。"
+            ]
+            suggestions = [
+                "做概率校准(Platt/等温/Bayesian Quantification)",
+                "重新平衡 6 模型融合权重",
+                "启用置信度门控投注以降成本(纯 i.i.d. 下仅省成本, 需奖池赔率才显增益)",
+            ]
+        else:
+            level = "健康"
+            notes = ["Top8/5/3 均达/超 i.i.d. 基线, 该位置预测健康。"]
+            suggestions = [
+                "维持现状; 各位置已达/超无信息基线, 但**不等于已到顶**: "
+                "精度提升仍可沿 参数/融合口径/特征子集 三个方向继续验证"
+            ]
+
+    return {"level": level, "causes": notes, "suggestions": suggestions}
+
+
+def build_audit(window=None, min_periods=5):
+    """生成位置达成率审计。对比顺序: Top8(基数) → Top5 → Top3。
+
+    Returns: report 字典
+    """
+    arch = _load_archive()
+    recs = [r for r in arch.values() if r.get("reconciled") and r.get("hits")]
+    recs.sort(key=lambda r: r["period"])
+    if window:
+        recs = recs[-window:]
+    n = len(recs)
+
+    report = {
+        "generated_at": datetime.now().isoformat(timespec="seconds"),
+        "window": window,
+        "n_reconciled": n,
+        "hit_baseline": HIT_BASELINE,
+        "target": TARGET,
+        "positions": {},
+        "best_position": None,
+        "worst_position": None,
+        "root_causes": {},
+        "verdict": None,
+        "recent_records": [],
+    }
+
+    per_pos = {}
+    for pos in POSITIONS:
+        t8 = t5 = t3 = 0
+        for r in recs:
+            h = r["hits"][pos]
+            t8 += h["top8"]
+            t5 += h["top5"]
+            t3 += h["top3"]
+        per_pos[pos] = {
+            "n": n,
+            "top8": round(t8 / n, 4) if n else None,
+            "top5": round(t5 / n, 4) if n else None,
+            "top3": round(t3 / n, 4) if n else None,
+        }
+    report["positions"] = per_pos
+
+    if n >= 1:
+
+        def score(p):
+            d = per_pos[p]
+            return (d["top8"] or 0, d["top5"] or 0, d["top3"] or 0)
+
+        ordered = sorted(POSITIONS, key=score, reverse=True)
+        report["best_position"] = ordered[0]
+        report["worst_position"] = ordered[-1]
+        for pos in POSITIONS:
+            report["root_causes"][pos] = analyze_root_cause(pos, per_pos[pos])
+        report["verdict"] = _build_verdict(per_pos, n, min_periods)
+
+    # 最近已对账记录(用于趋势表)
+    for r in recs[-30:]:
+        report["recent_records"].append(
+            {
+                "period": r["period"],
+                "actual": r.get("actual"),
+                "hits": r.get("hits"),
+            }
+        )
+
+    # 落盘
+    html = render_audit_report(report)
+    ARCHIVE_DIR.mkdir(parents=True, exist_ok=True)
+    AUDIT_HTML.write_text(html, encoding="utf-8")
+    AUDIT_JSON.write_text(
+        json.dumps(_to_jsonable(report), indent=2, ensure_ascii=False), encoding="utf-8"
+    )
+    return report
+
+
+def _build_verdict(per_pos, n, min_periods):
+    if n < min_periods:
+        return (
+            f"已对账 {n} 期, 样本不足(建议≥{min_periods}期)暂不下结论; "
+            f"系统已从本期起自动归档每日预测, 积累后即可稳定审计。"
+        )
+    lines = []
+    worst = min(
+        POSITIONS,
+        key=lambda p: (per_pos[p]["top8"] or 0, per_pos[p]["top5"] or 0, per_pos[p]["top3"] or 0),
+    )
+    best = max(
+        POSITIONS,
+        key=lambda p: (per_pos[p]["top8"] or 0, per_pos[p]["top5"] or 0, per_pos[p]["top3"] or 0),
+    )
+    lines.append(
+        f"共 {n} 期已对账。以 Top8 为基数核验: "
+        f"最强={POS_NAMES[best]}(Top8 {per_pos[best]['top8']:.1%}), "
+        f"最弱={POS_NAMES[worst]}(Top8 {per_pos[worst]['top8']:.1%})。"
+    )
+    # 是否整体触顶
+    all_ok = all((per_pos[p]["top8"] or 0) >= HIT_BASELINE["top8"] - 0.02 for p in POSITIONS)
+    if all_ok:
+        lines.append(
+            "各位置 Top8 均达/近 i.i.d. 基线 0.80, 整体已触随机基线; "
+            "精度层面无系统性短板, 优化重心应转向【成本/奖金结构】(门控投注/覆盖优化)。"
+        )
+    else:
+        lines.append("存在 Top8 低于基线的位置, 属可优化短板, 见下方根因与建议。")
+    return " ".join(lines)
+
+
+# ─────────────────────────────────────────────
+# 渲染
+# ─────────────────────────────────────────────
+CSS = """
+* { box-sizing: border-box; }
+body { font-family: -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif;
+       margin: 0; padding: 24px; color: #1f2937; background: #f7f8fa; }
+.card { background: #fff; border-radius: 10px; padding: 20px 24px; margin-bottom: 18px;
+        box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+h1 { font-size: 22px; margin: 0 0 4px; color: #0f766e; }
+h2 { font-size: 17px; margin: 18px 0 10px; color: #111827; border-left: 4px solid #0d9488; padding-left: 10px; }
+.meta { color: #6b7280; font-size: 13px; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th, td { border: 1px solid #e5e7eb; padding: 8px 10px; text-align: center; }
+th { background: #f1f5f9; color: #334155; }
+td.pos { text-align: left; font-weight: 600; }
+.hit { background: #dcfce7; color: #166534; font-weight: 700; }
+.miss { background: #fee2e2; color: #991b1b; }
+.base { background: #fffbeb; }
+.badge { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+.b-ok { background: #dcfce7; color: #166534; }
+.b-warn { background: #fef9c3; color: #854d0e; }
+.b-bad { background: #fee2e2; color: #991b1b; }
+.note { background: #ecfeff; border-left: 4px solid #06b6d4; padding: 10px 14px;
+        border-radius: 6px; font-size: 13px; color: #155e75; margin: 10px 0; }
+.cols { display: flex; gap: 16px; flex-wrap: wrap; }
+.col { flex: 1; min-width: 220px; }
+ul { margin: 6px 0 6px 18px; padding: 0; }
+li { margin: 3px 0; }
+.code { font-family: ui-monospace, Menlo, Consolas, monospace; background: #f1f5f9;
+        padding: 1px 5px; border-radius: 4px; }
+"""
+
+
+def render_prediction_doc(rec):
+    per = rec["period"]
+    preds = rec["predictions"]
+    reconciled = rec.get("reconciled")
+
+    rows = ""
+    for pos in POSITIONS:
+        p = preds.get(pos, {})
+        tk = p.get("top_k", [])
+        t8 = tk[:8]
+        t5 = tk[:5]
+        t3 = tk[:3]
+        prob = p.get("probabilities", [])
+        prob_s = " / ".join(f"{x:.1%}" for x in prob) if prob else "-"
+        rows += (
+            f"<tr><td class='pos'>{POS_NAMES[pos]}</td>"
+            f"<td class='base'>{_fmt(t8)}</td><td>{_fmt(t5)}</td><td>{_fmt(t3)}</td>"
+            f"<td>{prob_s}</td></tr>"
+        )
+
+    # 对账区块
+    if reconciled and rec.get("actual") and rec.get("hits"):
+        act = rec["actual"]
+        hits = rec["hits"]
+        arows = ""
+        for pos in POSITIONS:
+            h = hits[pos]
+            arows += (
+                f"<tr><td class='pos'>{POS_NAMES[pos]}</td>"
+                f"<td><b>{act[pos]}</b></td>"
+                f"<td class='{'hit' if h['top8'] else 'miss'}'>{'命中' if h['top8'] else '未中'}</td>"
+                f"<td class='{'hit' if h['top5'] else 'miss'}'>{'命中' if h['top5'] else '未中'}</td>"
+                f"<td class='{'hit' if h['top3'] else 'miss'}'>{'命中' if h['top3'] else '未中'}</td></tr>"
+            )
+        recon_html = f"""
+        <h2>✅ 开奖对账 (第{per}期)</h2>
+        <table>
+          <tr><th>位置</th><th>真实开奖</th><th>Top8</th><th>Top5</th><th>Top3</th></tr>
+          {arows}
+        </table>
+        <div class='note'>核验顺序: <b>Top8 为基数</b> → Top5 → Top3。
+        万位/各位置 Top8 随机基线 = 0.80(10选8), 故短窗口出现 100% 属 1/6 偶然, 不证明技能。</div>
+        """
+    else:
+        recon_html = (
+            f"<div class='note'>⏳ 第{per}期尚未开奖, 待次日 data_fetch 后由"
+            f"<span class='code'>reconcile_archive</span> 自动对账并回填本区块。</div>"
+        )
+
+    # 分析数据(简化展示)
+    ad = rec.get("analysis_data") or {}
+    ad_html = ""
+    if ad:
+        form = ad.get("form_analysis", {})
+        if form:
+            frows = ""
+            for pos in POSITIONS:
+                f = form.get(pos, {})
+                frows += (
+                    f"<tr><td class='pos'>{POS_NAMES[pos]}</td>"
+                    f"<td>{f.get('hot_numbers','-')}</td><td>{f.get('cold_numbers','-')}</td>"
+                    f"<td>{f.get('odd_ratio','-')}</td><td>{f.get('big_ratio','-')}</td>"
+                    f"<td>{f.get('trend','-')}</td></tr>"
+                )
+            ad_html = f"""
+            <h2>深度分析(邮件内含)</h2>
+            <table>
+              <tr><th>位置</th><th>热号</th><th>冷号</th><th>奇偶比</th><th>大小比</th><th>趋势</th></tr>
+              {frows}
+            </table>
+            """
+
+    return f"""<!doctype html><html lang="zh"><head><meta charset="utf-8">
+<title>预测储存文档 第{per}期</title><style>{CSS}</style></head>
+<body>
+<div class="card">
+  <h1>排列五预测储存文档 · 第{per}期</h1>
+  <div class="meta">预测时间: {rec.get('predicted_at','-')} ｜ 归档时间: {rec.get('archived_at','-')}
+  ｜ 来源: {rec.get('source','-')}
+  ｜ 对账: {'已对账' if reconciled else '待对账'}</div>
+</div>
+<div class="card">
+  <h2>推荐号码(邮件有效信息)</h2>
+  <table>
+    <tr><th>位置</th><th>Top8(基数)</th><th>Top5</th><th>Top3</th><th>概率(降序)</th></tr>
+    {rows}
+  </table>
+  {recon_html}
+</div>
+{ad_html}
+<div class="card">
+  <div class="meta">本文件由 <span class="code">scripts/prediction_archive.py</span> 自动生成,
+  与邮件同步存档。模型需优化时, 运行 <span class="code">python scripts/prediction_archive.py audit</span>
+  即可查看各位置 Top8→Top5→Top3 达成率与根因。</div>
+</div>
+</body></html>"""
+
+
+def render_audit_report(report):
+    n = report["n_reconciled"]
+    pos = report["positions"]
+    iid = report["hit_baseline"]
+    worst = report.get("worst_position")
+    best = report.get("best_position")
+
+    # 位置达成率表(以 Top8 为基数)
+    prows = ""
+    for p in POSITIONS:
+        d = pos.get(p, {})
+        t8 = d.get("top8")
+        t5 = d.get("top5")
+        t3 = d.get("top3")
+        # 评级(以 top8 为基数)
+        if t8 is None:
+            lvl, cls = "未知", "b-warn"
+        elif t8 < iid["top8"] - 0.05:
+            lvl, cls = "严重", "b-bad"
+        elif t8 < iid["top8"]:
+            lvl, cls = "轻度", "b-warn"
+        elif (t5 or 0) < iid["top5"] - 0.05 or (t3 or 0) < iid["top3"] - 0.05:
+            lvl, cls = "排序弱", "b-warn"
+        else:
+            lvl, cls = "健康", "b-ok"
+        tag = " ←最弱" if p == worst else (" ←最强" if p == best else "")
+        prows += (
+            f"<tr><td class='pos'>{POS_NAMES[p]}{tag}</td>"
+            f"<td class='base'><b>{_pct(t8)}</b></td>"
+            f"<td>{_pct(t5)}</td><td>{_pct(t3)}</td>"
+            f"<td>{_pct(iid['top8'])} / {_pct(iid['top5'])} / {_pct(iid['top3'])}</td>"
+            f"<td><span class='badge {cls}'>{lvl}</span></td></tr>"
+        )
+
+    # 根因
+    rcards = ""
+    for p in POSITIONS:
+        rc = report.get("root_causes", {}).get(p, {})
+        if not rc:
+            continue
+        causes = "".join(f"<li>{c}</li>" for c in rc.get("causes", []))
+        sugg = "".join(f"<li>{s}</li>" for s in rc.get("suggestions", []))
+        rcards += f"""
+        <div class="col">
+          <h3 style="margin:6px 0;color:#0f766e;">{POS_NAMES[p]}
+            <span class="badge {'b-ok' if rc['level']=='健康' else ('b-bad' if rc['level']=='严重' else 'b-warn')}">{rc['level']}</span></h3>
+          <b>根因:</b><ul>{causes}</ul>
+          <b>优化建议:</b><ul>{sugg}</ul>
+        </div>"""
+
+    # 近期逐期命中(趋势)
+    recs = report.get("recent_records", [])
+    trend = ""
+    if recs:
+        trows = ""
+        for r in recs:
+            cells = ""
+            for p in POSITIONS:
+                h = r["hits"][p]
+                cells += (
+                    f"<td class='{'hit' if h['top8'] else 'miss'}'>{r['actual'][p]}"
+                    f"{'✓' if h['top8'] else '✗'}</td>"
+                )
+            trows += f"<tr><td>{r['period']}</td>{cells}</tr>"
+        trend = f"""
+        <h2>近期逐期 Top8 命中(✓=中 ✗=未中)</h2>
+        <table>
+          <tr><th>期号</th><th>万位</th><th>千位</th><th>百位</th><th>十位</th><th>个位</th></tr>
+          {trows}
+        </table>"""
+
+    return f"""<!doctype html><html lang="zh"><head><meta charset="utf-8">
+<title>位置达成率审计</title><style>{CSS}</style></head>
+<body>
+<div class="card">
+  <h1>位置达成率审计 (优化决策依据)</h1>
+  <div class="meta">生成时间: {report.get('generated_at','-')} ｜ 已对账期数: {n}
+  ｜ 窗口: {report.get('window') or '全部'}</div>
+  <div class="note"><b>核验顺序(用户要求):</b> 先以 <b>Top8 为基数</b> 核验(随机基线 0.80),
+  再考虑 Top5(基线 0.50)、Top3(基线 0.30)。位置评级与"最弱位置"均以 Top8→Top5→Top3 复合排序。</div>
+</div>
+<div class="card">
+  <h2>各位置达成率对照</h2>
+  <table>
+    <tr><th>位置</th><th>Top8(基数)</th><th>Top5</th><th>Top3</th>
+        <th>无信息基线 8/5/3</th><th>评级</th></tr>
+    {prows}
+  </table>
+  <div class="meta">最强位置: {POS_NAMES.get(best,'-')} ｜ 最弱位置: {POS_NAMES.get(worst,'-')}</div>
+</div>
+<div class="card">
+  <h2>诊断结论</h2>
+  <div style="font-size:14px;line-height:1.7;">{report.get('verdict') or '样本不足, 暂无结论。'}</div>
+</div>
+<div class="card">
+  <h2>根因与优化建议(按位置)</h2>
+  <div class="cols">{rcards}</div>
+</div>
+{trend}
+<div class="card">
+  <div class="meta">本审计由 <span class="code">scripts/prediction_archive.py build_audit</span>
+  自动生成。原则: 以实际数据为准, 不强行依赖主观设想, 但在 i.i.d. 现实下仍压榨【数据支持】的合法优化。</div>
+</div>
+</body></html>"""
+
+
+def _fmt(lst):
+    return " ".join(str(x) for x in lst) if lst else "-"
+
+
+def _pct(v):
+    return f"{v:.1%}" if isinstance(v, (int, float)) else "-"
+
+
+# ─────────────────────────────────────────────
+# CLI
+# ─────────────────────────────────────────────
+if __name__ == "__main__":
+    import argparse
+
+    ap = argparse.ArgumentParser(description="预测归档 / 对账 / 审计")
+    sub = ap.add_subparsers(dest="cmd")
+
+    pr = sub.add_parser("reconcile", help="按 pl5_processed.csv 对账所有未对账记录")
+    pa = sub.add_parser("audit", help="生成位置达成率审计")
+    pa.add_argument("--window", type=int, default=None, help="仅统计最近N期已对账记录")
+
+    args = ap.parse_args()
+    if args.cmd == "reconcile":
+        try:
+            from src.core.config import PROCESSED_DATA_DIR
+        except Exception:
+            PROCESSED_DATA_DIR = ROOT / "data" / "processed"
+        csv = PROCESSED_DATA_DIR / "pl5_processed.csv"
+        print("reconcile:", json.dumps(reconcile_all(str(csv)), ensure_ascii=False))
+    elif args.cmd == "audit":
+        rep = build_audit(window=args.window)
+        print(json.dumps(rep, ensure_ascii=False, indent=2, default=str))
+    else:
+        ap.print_help()

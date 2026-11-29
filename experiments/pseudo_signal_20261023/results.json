@@ -1,0 +1,990 @@
+{
+  "A_fpr": {
+    "edge_count_dual_gate": 2,
+    "edge_count_wan_dual": 2,
+    "edge_count_wan_fdr_only": 4,
+    "fpr_dual_gate": 0.006667,
+    "fpr_dual_gate_ci95": [
+      0.00183,
+      0.023978
+    ],
+    "fpr_wan_dual": 0.006667,
+    "fpr_wan_fdr_only": 0.013333,
+    "n_origins": 300,
+    "n_periods": 600,
+    "nominal_alpha": 0.05,
+    "note": "fpr_dual_gate 为生产同构判定（5 位 FDR 任一显著 且 总体置换 p<α）；其余为诊断用单门读数。",
+    "reps": 300
+  },
+  "B_fpr": {
+    "3000": {
+      "chi2_rolling_threshold": 10.965384,
+      "fpr_chi2_pooled": 0.05,
+      "fpr_chi2_pooled_ci95": [
+        0.030532,
+        0.080847
+      ],
+      "fpr_chi2_rolling": 0.053333,
+      "fpr_chi2_rolling_ci95": [
+        0.033092,
+        0.084869
+      ],
+      "n_periods": 3000,
+      "reps": 300
+    },
+    "600": {
+      "chi2_rolling_threshold": 14.451678,
+      "fpr_chi2_pooled": 0.033333,
+      "fpr_chi2_pooled_ci95": [
+        0.018205,
+        0.060262
+      ],
+      "fpr_chi2_rolling": 0.04,
+      "fpr_chi2_rolling_ci95": [
+        0.023027,
+        0.068604
+      ],
+      "n_periods": 600,
+      "reps": 300
+    }
+  },
+  "B_power": {
+    "by_n": {
+      "3000": {
+        "chi2_alpha": 0.05,
+        "chi2_rolling_threshold": 10.965384,
+        "chi2_window": 300,
+        "gate_pvalue_diagnostics": {
+          "k8": {
+            "binding_gate": "perm_edge_overall",
+            "binomial_p_wan": {
+              "frac_lt_alpha": 0.308333,
+              "median": 0.14221,
+              "min": 9.6e-05,
+              "n": 120,
+              "p10": 0.009353,
+              "resolution_floor": 0.004975
+            },
+            "delta": 0.05,
+            "k": 8,
+            "n_perm": 200,
+            "pass_rate": {
+              "perm_edge_overall": 0.05,
+              "perm_p_wan_lt_alpha": 0.058333,
+              "wan_fdr_bh": 0.108333
+            },
+            "perm_p_overall": {
+              "frac_lt_alpha": 0.05,
+              "median": 0.467662,
+              "min": 0.004975,
+              "n": 120,
+              "p10": 0.10398,
+              "resolution_floor": 0.004975
+            },
+            "perm_p_wan": {
+              "frac_lt_alpha": 0.058333,
+              "median": 0.475125,
+              "min": 0.00995,
+              "n": 120,
+              "p10": 0.088557,
+              "resolution_floor": 0.004975
+            },
+            "reps": 120
+          }
+        },
+        "mc_sims": 20000,
+        "mde": {
+          "chi2_pooled": "0.03",
+          "chi2_rolling": "0.05",
+          "top8_dual_gate": ">0.05",
+          "top8_wan_dual": ">0.05",
+          "top8_wan_fdr": ">0.05"
+        },
+        "methods": [
+          "top8_dual_gate",
+          "top8_wan_fdr",
+          "top8_wan_dual",
+          "chi2_rolling",
+          "chi2_pooled"
+        ],
+        "n_origins": 2700,
+        "n_periods": 3000,
+        "per_delta": {
+          "0.005": {
+            "delta": 0.005,
+            "diagnostics": {
+              "chi2_rolling_mean_stat": 9.071545,
+              "chi2_rolling_threshold": 10.965384,
+              "null_se_top8": 0.007698,
+              "theory_excess_top8": 0.001111,
+              "wan_mean_excess_top8": 0.001824,
+              "wan_z_mean_top8": 2.595633,
+              "wan_z_per_experiment_top8": 0.236948
+            },
+            "injected_p_planted": 0.105,
+            "n_periods": 3000,
+            "power": {
+              "chi2_pooled": 0.091667,
+              "chi2_rolling": 0.025,
+              "top8_dual_gate": 0.0,
+              "top8_wan_dual": 0.0,
+              "top8_wan_fdr": 0.008333
+            },
+            "power_ci95": {
+              "chi2_pooled": [
+                0.051957,
+                0.156708
+              ],
+              "chi2_rolling": [
+                0.008538,
+                0.07093
+              ],
+              "top8_dual_gate": [
+                0.0,
+                0.031019
+              ],
+              "top8_wan_dual": [
+                0.0,
+                0.031019
+              ],
+              "top8_wan_fdr": [
+                0.001473,
+                0.045696
+              ]
+            }
+          },
+          "0.01": {
+            "delta": 0.01,
+            "diagnostics": {
+              "chi2_rolling_mean_stat": 9.320366,
+              "chi2_rolling_threshold": 10.965384,
+              "null_se_top8": 0.007698,
+              "theory_excess_top8": 0.002222,
+              "wan_mean_excess_top8": 0.002062,
+              "wan_z_mean_top8": 2.933862,
+              "wan_z_per_experiment_top8": 0.267824
+            },
+            "injected_p_planted": 0.11,
+            "n_periods": 3000,
+            "power": {
+              "chi2_pooled": 0.158333,
+              "chi2_rolling": 0.066667,
+              "top8_dual_gate": 0.0,
+              "top8_wan_dual": 0.0,
+              "top8_wan_fdr": 0.016667
+            },
+            "power_ci95": {
+              "chi2_pooled": [
+                0.10377,
+                0.234093
+              ],
+              "chi2_rolling": [
+                0.034165,
+                0.126051
+              ],
+              "top8_dual_gate": [
+                0.0,
+                0.031019
+              ],
+              "top8_wan_dual": [
+                0.0,
+                0.031019
+              ],
+              "top8_wan_fdr": [
+                0.004583,
+                0.058736
+              ]
+            }
+          },
+          "0.02": {
+            "delta": 0.02,
+            "diagnostics": {
+              "chi2_rolling_mean_stat": 10.310288,
+              "chi2_rolling_threshold": 10.965384,
+              "null_se_top8": 0.007698,
+              "theory_excess_top8": 0.004444,
+              "wan_mean_excess_top8": 0.003194,
+              "wan_z_mean_top8": 4.545841,
+              "wan_z_per_experiment_top8": 0.414977
+            },
+            "injected_p_planted": 0.12,
+            "n_periods": 3000,
+            "power": {
+              "chi2_pooled": 0.75,
+              "chi2_rolling": 0.283333,
+              "top8_dual_gate": 0.008333,
+              "top8_wan_dual": 0.008333,
+              "top8_wan_fdr": 0.008333
+            },
+            "power_ci95": {
+              "chi2_pooled": [
+                0.665589,
+                0.818902
+              ],
+              "chi2_rolling": [
+                0.210406,
+                0.369702
+              ],
+              "top8_dual_gate": [
+                0.001473,
+                0.045696
+              ],
+              "top8_wan_dual": [
+                0.001473,
+                0.045696
+              ],
+              "top8_wan_fdr": [
+                0.001473,
+                0.045696
+              ]
+            }
+          },
+          "0.03": {
+            "delta": 0.03,
+            "diagnostics": {
+              "chi2_rolling_mean_stat": 11.899093,
+              "chi2_rolling_threshold": 10.965384,
+              "null_se_top8": 0.007698,
+              "theory_excess_top8": 0.006667,
+              "wan_mean_excess_top8": 0.006398,
+              "wan_z_mean_top8": 9.10468,
+              "wan_z_per_experiment_top8": 0.83114
+            },
+            "injected_p_planted": 0.13,
+            "n_periods": 3000,
+            "power": {
+              "chi2_pooled": 0.991667,
+              "chi2_rolling": 0.741667,
+              "top8_dual_gate": 0.008333,
+              "top8_wan_dual": 0.0,
+              "top8_wan_fdr": 0.016667
+            },
+            "power_ci95": {
+              "chi2_pooled": [
+                0.954304,
+                0.998527
+              ],
+              "chi2_rolling": [
+                0.656715,
+                0.811626
+              ],
+              "top8_dual_gate": [
+                0.001473,
+                0.045696
+              ],
+              "top8_wan_dual": [
+                0.0,
+                0.031019
+              ],
+              "top8_wan_fdr": [
+                0.004583,
+                0.058736
+              ]
+            }
+          },
+          "0.05": {
+            "delta": 0.05,
+            "diagnostics": {
+              "chi2_rolling_mean_stat": 17.427949,
+              "chi2_rolling_threshold": 10.965384,
+              "null_se_top8": 0.007698,
+              "theory_excess_top8": 0.011111,
+              "wan_mean_excess_top8": 0.010713,
+              "wan_z_mean_top8": 15.244783,
+              "wan_z_per_experiment_top8": 1.391652
+            },
+            "injected_p_planted": 0.15,
+            "n_periods": 3000,
+            "power": {
+              "chi2_pooled": 1.0,
+              "chi2_rolling": 1.0,
+              "top8_dual_gate": 0.0,
+              "top8_wan_dual": 0.008333,
+              "top8_wan_fdr": 0.108333
+            },
+            "power_ci95": {
+              "chi2_pooled": [
+                0.968981,
+                1.0
+              ],
+              "chi2_rolling": [
+                0.968981,
+                1.0
+              ],
+              "top8_dual_gate": [
+                0.0,
+                0.031019
+              ],
+              "top8_wan_dual": [
+                0.001473,
+                0.045696
+              ],
+              "top8_wan_fdr": [
+                0.064411,
+                0.176554
+              ]
+            }
+          }
+        },
+        "reps": 120
+      },
+      "600": {
+        "chi2_alpha": 0.05,
+        "chi2_rolling_threshold": 14.451678,
+        "chi2_window": 300,
+        "gate_pvalue_diagnostics": {
+          "k1": {
+            "binding_gate": "perm_p_wan_lt_alpha",
+            "binomial_p_wan": {
+              "frac_lt_alpha": 0.78,
+              "median": 0.003682,
+              "min": 0.0,
+              "n": 100,
+              "p10": 4.3e-05,
+              "resolution_floor": 0.004975
+            },
+            "delta": 0.05,
+            "k": 1,
+            "n_perm": 200,
+            "pass_rate": {
+              "perm_edge_overall": 0.05,
+              "perm_p_wan_lt_alpha": 0.04,
+              "wan_fdr_bh": 0.59
+            },
+            "perm_p_overall": {
+              "frac_lt_alpha": 0.05,
+              "median": 0.567164,
+              "min": 0.034826,
+              "n": 100,
+              "p10": 0.102488,
+              "resolution_floor": 0.004975
+            },
+            "perm_p_wan": {
+              "frac_lt_alpha": 0.04,
+              "median": 0.559702,
+              "min": 0.004975,
+              "n": 100,
+              "p10": 0.132835,
+              "resolution_floor": 0.004975
+            },
+            "reps": 100
+          },
+          "k8": {
+            "binding_gate": "wan_fdr_bh",
+            "binomial_p_wan": {
+              "frac_lt_alpha": 0.05,
+              "median": 0.42728,
+              "min": 0.009176,
+              "n": 100,
+              "p10": 0.095184,
+              "resolution_floor": 0.004975
+            },
+            "delta": 0.05,
+            "k": 8,
+            "n_perm": 200,
+            "pass_rate": {
+              "perm_edge_overall": 0.02,
+              "perm_p_wan_lt_alpha": 0.05,
+              "wan_fdr_bh": 0.01
+            },
+            "perm_p_overall": {
+              "frac_lt_alpha": 0.02,
+              "median": 0.437811,
+              "min": 0.024876,
+              "n": 100,
+              "p10": 0.124378,
+              "resolution_floor": 0.004975
+            },
+            "perm_p_wan": {
+              "frac_lt_alpha": 0.05,
+              "median": 0.470149,
+              "min": 0.004975,
+              "n": 100,
+              "p10": 0.136816,
+              "resolution_floor": 0.004975
+            },
+            "reps": 100
+          }
+        },
+        "mc_sims": 20000,
+        "mde": {
+          "chi2_pooled": "0.05",
+          "chi2_rolling": ">0.05",
+          "top1_dual_gate": ">0.05",
+          "top1_wan_dual": ">0.05",
+          "top1_wan_fdr": ">0.05",
+          "top8_dual_gate": ">0.05",
+          "top8_wan_dual": ">0.05",
+          "top8_wan_fdr": ">0.05"
+        },
+        "methods": [
+          "top8_dual_gate",
+          "top1_dual_gate",
+          "top8_wan_fdr",
+          "top1_wan_fdr",
+          "top8_wan_dual",
+          "top1_wan_dual",
+          "chi2_rolling",
+          "chi2_pooled"
+        ],
+        "n_origins": 300,
+        "n_periods": 600,
+        "per_delta": {
+          "0.005": {
+            "delta": 0.005,
+            "diagnostics": {
+              "chi2_rolling_mean_stat": 8.925844,
+              "chi2_rolling_threshold": 14.451678,
+              "null_se_top8": 0.023094,
+              "theory_excess_top8": 0.001111,
+              "wan_mean_excess_top8": -0.000333,
+              "wan_z_mean_top8": -0.144332,
+              "wan_z_per_experiment_top8": -0.014433
+            },
+            "injected_p_planted": 0.105,
+            "n_periods": 600,
+            "power": {
+              "chi2_pooled": 0.05,
+              "chi2_rolling": 0.05,
+              "top1_dual_gate": 0.0,
+              "top1_wan_dual": 0.0,
+              "top1_wan_fdr": 0.0,
+              "top8_dual_gate": 0.0,
+              "top8_wan_dual": 0.01,
+              "top8_wan_fdr": 0.01
+            },
+            "power_ci95": {
+              "chi2_pooled": [
+                0.021544,
+                0.11175
+              ],
+              "chi2_rolling": [
+                0.021544,
+                0.11175
+              ],
+              "top1_dual_gate": [
+                0.0,
+                0.036993
+              ],
+              "top1_wan_dual": [
+                0.0,
+                0.036993
+              ],
+              "top1_wan_fdr": [
+                0.0,
+                0.036993
+              ],
+              "top8_dual_gate": [
+                0.0,
+                0.036993
+              ],
+              "top8_wan_dual": [
+                0.001767,
+                0.054486
+              ],
+              "top8_wan_fdr": [
+                0.001767,
+                0.054486
+              ]
+            }
+          },
+          "0.01": {
+            "delta": 0.01,
+            "diagnostics": {
+              "chi2_rolling_mean_stat": 9.651293,
+              "chi2_rolling_threshold": 14.451678,
+              "null_se_top8": 0.023094,
+              "theory_excess_top8": 0.002222,
+              "wan_mean_excess_top8": 0.0066,
+              "wan_z_mean_top8": 2.857914,
+              "wan_z_per_experiment_top8": 0.285791
+            },
+            "injected_p_planted": 0.11,
+            "n_periods": 600,
+            "power": {
+              "chi2_pooled": 0.07,
+              "chi2_rolling": 0.05,
+              "top1_dual_gate": 0.0,
+              "top1_wan_dual": 0.01,
+              "top1_wan_fdr": 0.03,
+              "top8_dual_gate": 0.01,
+              "top8_wan_dual": 0.01,
+              "top8_wan_fdr": 0.01
+            },
+            "power_ci95": {
+              "chi2_pooled": [
+                0.034319,
+                0.137495
+              ],
+              "chi2_rolling": [
+                0.021544,
+                0.11175
+              ],
+              "top1_dual_gate": [
+                0.0,
+                0.036993
+              ],
+              "top1_wan_dual": [
+                0.001767,
+                0.054486
+              ],
+              "top1_wan_fdr": [
+                0.010255,
+                0.084519
+              ],
+              "top8_dual_gate": [
+                0.001767,
+                0.054486
+              ],
+              "top8_wan_dual": [
+                0.001767,
+                0.054486
+              ],
+              "top8_wan_fdr": [
+                0.001767,
+                0.054486
+              ]
+            }
+          },
+          "0.02": {
+            "delta": 0.02,
+            "diagnostics": {
+              "chi2_rolling_mean_stat": 10.387224,
+              "chi2_rolling_threshold": 14.451678,
+              "null_se_top8": 0.023094,
+              "theory_excess_top8": 0.004444,
+              "wan_mean_excess_top8": 0.0028,
+              "wan_z_mean_top8": 1.212414,
+              "wan_z_per_experiment_top8": 0.121241
+            },
+            "injected_p_planted": 0.12,
+            "n_periods": 600,
+            "power": {
+              "chi2_pooled": 0.23,
+              "chi2_rolling": 0.16,
+              "top1_dual_gate": 0.0,
+              "top1_wan_dual": 0.01,
+              "top1_wan_fdr": 0.04,
+              "top8_dual_gate": 0.0,
+              "top8_wan_dual": 0.0,
+              "top8_wan_fdr": 0.01
+            },
+            "power_ci95": {
+              "chi2_pooled": [
+                0.158433,
+                0.321544
+              ],
+              "chi2_rolling": [
+                0.100953,
+                0.244203
+              ],
+              "top1_dual_gate": [
+                0.0,
+                0.036993
+              ],
+              "top1_wan_dual": [
+                0.001767,
+                0.054486
+              ],
+              "top1_wan_fdr": [
+                0.015663,
+                0.098371
+              ],
+              "top8_dual_gate": [
+                0.0,
+                0.036993
+              ],
+              "top8_wan_dual": [
+                0.0,
+                0.036993
+              ],
+              "top8_wan_fdr": [
+                0.001767,
+                0.054486
+              ]
+            }
+          },
+          "0.03": {
+            "delta": 0.03,
+            "diagnostics": {
+              "chi2_rolling_mean_stat": 12.130071,
+              "chi2_rolling_threshold": 14.451678,
+              "null_se_top8": 0.023094,
+              "theory_excess_top8": 0.006667,
+              "wan_mean_excess_top8": 0.0083,
+              "wan_z_mean_top8": 3.593997,
+              "wan_z_per_experiment_top8": 0.3594
+            },
+            "injected_p_planted": 0.13,
+            "n_periods": 600,
+            "power": {
+              "chi2_pooled": 0.37,
+              "chi2_rolling": 0.28,
+              "top1_dual_gate": 0.01,
+              "top1_wan_dual": 0.02,
+              "top1_wan_fdr": 0.15,
+              "top8_dual_gate": 0.0,
+              "top8_wan_dual": 0.02,
+              "top8_wan_fdr": 0.03
+            },
+            "power_ci95": {
+              "chi2_pooled": [
+                0.281824,
+                0.467795
+              ],
+              "chi2_rolling": [
+                0.201397,
+                0.37488
+              ],
+              "top1_dual_gate": [
+                0.001767,
+                0.054486
+              ],
+              "top1_wan_dual": [
+                0.005502,
+                0.070012
+              ],
+              "top1_wan_fdr": [
+                0.09306,
+                0.232836
+              ],
+              "top8_dual_gate": [
+                0.0,
+                0.036993
+              ],
+              "top8_wan_dual": [
+                0.005502,
+                0.070012
+              ],
+              "top8_wan_fdr": [
+                0.010255,
+                0.084519
+              ]
+            }
+          },
+          "0.05": {
+            "delta": 0.05,
+            "diagnostics": {
+              "chi2_rolling_mean_stat": 17.705431,
+              "chi2_rolling_threshold": 14.451678,
+              "null_se_top8": 0.023094,
+              "theory_excess_top8": 0.011111,
+              "wan_mean_excess_top8": 0.011267,
+              "wan_z_mean_top8": 4.878624,
+              "wan_z_per_experiment_top8": 0.487862
+            },
+            "injected_p_planted": 0.15,
+            "n_periods": 600,
+            "power": {
+              "chi2_pooled": 0.81,
+              "chi2_rolling": 0.64,
+              "top1_dual_gate": 0.03,
+              "top1_wan_dual": 0.04,
+              "top1_wan_fdr": 0.59,
+              "top8_dual_gate": 0.0,
+              "top8_wan_dual": 0.0,
+              "top8_wan_fdr": 0.01
+            },
+            "power_ci95": {
+              "chi2_pooled": [
+                0.722212,
+                0.874852
+              ],
+              "chi2_rolling": [
+                0.542354,
+                0.727288
+              ],
+              "top1_dual_gate": [
+                0.010255,
+                0.084519
+              ],
+              "top1_wan_dual": [
+                0.015663,
+                0.098371
+              ],
+              "top1_wan_fdr": [
+                0.492014,
+                0.681327
+              ],
+              "top8_dual_gate": [
+                0.0,
+                0.036993
+              ],
+              "top8_wan_dual": [
+                0.0,
+                0.036993
+              ],
+              "top8_wan_fdr": [
+                0.001767,
+                0.054486
+              ]
+            }
+          }
+        },
+        "reps": 100
+      }
+    },
+    "deltas": [
+      0.005,
+      0.01,
+      0.02,
+      0.03,
+      0.05
+    ],
+    "note": "MDE=power>=0.8 的最小 Δ。top8_* = 生产同构的 top-8 覆盖率路；chi2_rolling = 新加的边际卡方路（滚动 300 期）；chi2_pooled = 全样本卡方（功效上界）。N=3000 只跑 k=8，省时；k=1 诊断仅在 N=600 给出。",
+    "reps_by_n": {
+      "3000": 120,
+      "600": 100
+    },
+    "threshold": 0.8
+  },
+  "C_fusion": {
+    "alphas": [
+      0.6,
+      0.3,
+      0.3,
+      0.3,
+      0.1,
+      0.1
+    ],
+    "analytic_snr": {
+      "equal": {
+        "aggregate_noise_sd": 0.408248,
+        "planted_boost": 0.283333,
+        "snr": 0.694022
+      },
+      "oracle_strongest": {
+        "aggregate_noise_sd": 1.0,
+        "planted_boost": 0.6,
+        "snr": 0.6
+      },
+      "production": {
+        "aggregate_noise_sd": 0.44711,
+        "planted_boost": 0.35599,
+        "snr": 0.796202
+      }
+    },
+    "chunk": 50000,
+    "hit_rates": {
+      "equal": {
+        "0": {
+          "top1": 0.09967,
+          "top8": 0.800007
+        },
+        "0.02": {
+          "top1": 0.103443,
+          "top8": 0.803597
+        },
+        "0.05": {
+          "top1": 0.109107,
+          "top8": 0.807137
+        }
+      },
+      "oracle_strongest": {
+        "0": {
+          "top1": 0.099845,
+          "top8": 0.800647
+        },
+        "0.02": {
+          "top1": 0.102652,
+          "top8": 0.803565
+        },
+        "0.05": {
+          "top1": 0.1069,
+          "top8": 0.807078
+        }
+      },
+      "production": {
+        "0": {
+          "top1": 0.099845,
+          "top8": 0.799318
+        },
+        "0.02": {
+          "top1": 0.10463,
+          "top8": 0.803523
+        },
+        "0.05": {
+          "top1": 0.111013,
+          "top8": 0.80764
+        }
+      },
+      "production_jitter": {
+        "0": {
+          "top1": 0.099638,
+          "top8": 0.800042
+        },
+        "0.02": {
+          "top1": 0.103623,
+          "top8": 0.803338
+        },
+        "0.05": {
+          "top1": 0.109882,
+          "top8": 0.807235
+        }
+      }
+    },
+    "jitter_sd": 0.085,
+    "models": [
+      "stacking",
+      "bsts",
+      "mamba",
+      "itransformer",
+      "hmm",
+      "copula"
+    ],
+    "n_holdout": 400000,
+    "note": "retention=(hit_w−基线_w)/(hit_oracle−基线_oracle)，基线=同权重组 Δ=0 命中率；retention_snr=SNR_w/SNR_oracle（解析值，无抽样噪声）。>1 表示该权重聚合优于单模型（方差缩减），<0.6 表示显著稀释信号。",
+    "retention": {
+      "equal": {
+        "0.02": {
+          "top1": 1.34414,
+          "top1_gain": 0.003773,
+          "top1_oracle_gain": 0.002807,
+          "top8": 1.230295,
+          "top8_gain": 0.00359,
+          "top8_oracle_gain": 0.002918
+        },
+        "0.05": {
+          "top1": 1.337633,
+          "top1_gain": 0.009437,
+          "top1_oracle_gain": 0.007055,
+          "top8": 1.108692,
+          "top8_gain": 0.00713,
+          "top8_oracle_gain": 0.006431
+        }
+      },
+      "oracle_strongest": {
+        "0.02": {
+          "top1": 1.0,
+          "top1_gain": 0.002807,
+          "top1_oracle_gain": 0.002807,
+          "top8": 1.0,
+          "top8_gain": 0.002918,
+          "top8_oracle_gain": 0.002918
+        },
+        "0.05": {
+          "top1": 1.0,
+          "top1_gain": 0.007055,
+          "top1_oracle_gain": 0.007055,
+          "top8": 1.0,
+          "top8_gain": 0.006431,
+          "top8_oracle_gain": 0.006431
+        }
+      },
+      "production": {
+        "0.02": {
+          "top1": 1.704667,
+          "top1_gain": 0.004785,
+          "top1_oracle_gain": 0.002807,
+          "top8": 1.441056,
+          "top8_gain": 0.004205,
+          "top8_oracle_gain": 0.002918
+        },
+        "0.05": {
+          "top1": 1.582991,
+          "top1_gain": 0.011168,
+          "top1_oracle_gain": 0.007055,
+          "top8": 1.294044,
+          "top8_gain": 0.008322,
+          "top8_oracle_gain": 0.006431
+        }
+      },
+      "production_jitter": {
+        "0.02": {
+          "top1": 1.419665,
+          "top1_gain": 0.003985,
+          "top1_oracle_gain": 0.002807,
+          "top8": 1.129541,
+          "top8_gain": 0.003296,
+          "top8_oracle_gain": 0.002918
+        },
+        "0.05": {
+          "top1": 1.45202,
+          "top1_gain": 0.010244,
+          "top1_oracle_gain": 0.007055,
+          "top8": 1.118489,
+          "top8_gain": 0.007193,
+          "top8_oracle_gain": 0.006431
+        }
+      }
+    },
+    "retention_snr": {
+      "equal": 1.156703,
+      "oracle_strongest": 1.0,
+      "production": 1.327003
+    },
+    "weights": {
+      "equal": [
+        0.16666666666666666,
+        0.16666666666666666,
+        0.16666666666666666,
+        0.16666666666666666,
+        0.16666666666666666,
+        0.16666666666666666
+      ],
+      "oracle_strongest": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "production": [
+        0.2933,
+        0.1533,
+        0.1867,
+        0.2067,
+        0.08,
+        0.08
+      ]
+    }
+  },
+  "meta": {
+    "chi2_alpha": 0.05,
+    "chi2_seed": 20261026,
+    "chi2_window": 300,
+    "detector_path": "F:\\PL5\\src\\core\\evaluation\\walkforward_evaluator.py",
+    "experiment": "pseudo_signal_positive_control",
+    "harness_bytes": 62047,
+    "harness_lines": 970,
+    "harness_md5": "4f0fb6353c21b1616197a37a6c099a21",
+    "harness_md5_32": "4f0fb6353c21b1616197a37a6c099a21",
+    "harness_md5_sha256_12": "f7ed97b9a9c8",
+    "harness_sha256": "f7ed97b9a9c86309d0991c31c16bb8759a4ab3accb1f87d8098dc22ac57aab23",
+    "injection_note": "P(7)=0.10+Δ，其余 9 数字各 (0.90-Δ)/9，保证 sum=1；任务书写「其余总和=0.90」会使总和=1+Δ 非归一，此处按归一实现。",
+    "mc_sims": 20000,
+    "n_long": 3000,
+    "n_periods": 600,
+    "n_perm": 200,
+    "nominal_alpha": 0.05,
+    "numpy": "2.4.4",
+    "python": "3.12.9",
+    "reps_a": 300,
+    "reps_b": 100,
+    "reps_b_long": 120,
+    "runtime": "F:/PL5/venv/Scripts/python.exe",
+    "sandbox_dir": "F:\\PL5\\experiments\\pseudo_signal_20261023",
+    "seeds": {
+      "A": 20261023,
+      "B": 20261024,
+      "C": 20261025,
+      "detector": 7
+    },
+    "smoke_detail": [],
+    "smoke_min": {
+      "mc_sims": 20000,
+      "reps_a": 300,
+      "reps_b": 100,
+      "reps_b_long": 120
+    },
+    "smoke_test": false,
+    "step": 1,
+    "window": 300
+  },
+  "sandbox_only": true,
+  "timing": {
+    "note": "wall-clock 是唯一非确定性的量，故**不内嵌**进 results.json（否则无法逐字节复现），统一写 timings.json 并打印到 stdout。stage_seconds 的实际值见该文件。",
+    "wall_clock_file": "timings.json"
+  }
+}

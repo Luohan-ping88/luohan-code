@@ -1,0 +1,70 @@
+{
+  "best_config": {
+    "stacking": {
+      "base_config": {
+        "n_estimators": 150,
+        "max_depth": 4,
+        "learning_rate": 0.08,
+        "reg_alpha": 0.7,
+        "reg_lambda": 0.686,
+        "min_child_weight": 3.43,
+        "subsample": 0.9,
+        "colsample_bytree": 0.9,
+        "num_leaves": 31
+      }
+    }
+  },
+  "best_cv_score": 0.1036618754277892,
+  "method": "random_search_timeseries_stability_aware",
+  "primary_model": "LGBMClassifier",
+  "n_iterations": 10,
+  "search_space": {
+    "n_estimators": [
+      100,
+      150,
+      200
+    ],
+    "max_depth": [
+      4,
+      6
+    ],
+    "learning_rate": [
+      0.056,
+      0.08
+    ],
+    "reg_alpha": [
+      0.49,
+      0.7,
+      0.98
+    ],
+    "reg_lambda": [
+      0.686,
+      0.9604
+    ],
+    "min_child_weight": [
+      3.43,
+      4.802
+    ],
+    "subsample": [
+      0.8,
+      0.9
+    ],
+    "colsample_bytree": [
+      0.8,
+      0.9
+    ],
+    "num_leaves": [
+      23,
+      31
+    ]
+  },
+  "positions": [
+    "wan",
+    "qian",
+    "bai",
+    "shi",
+    "ge"
+  ],
+  "last_updated": "2026-11-30T00:01:45.415549+08:00",
+  "applied": true
+}

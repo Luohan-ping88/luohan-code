@@ -1,0 +1,1402 @@
+[
+  {
+    "level": "stable",
+    "drift_score": 0.0,
+    "label_drift": 0.0,
+    "cycle": "2026243",
+    "timestamp": "2026-09-10T23:59:23.884971"
+  },
+  {
+    "level": "stable",
+    "drift_score": 0.0,
+    "label_drift": 0.0,
+    "cycle": "stable",
+    "timestamp": "2026-09-11T22:14:41.580279"
+  },
+  {
+    "level": "severe",
+    "drift_score": 4.49631,
+    "label_drift": 0.0,
+    "cycle": "shift",
+    "timestamp": "2026-09-11T22:14:41.610079"
+  },
+  {
+    "level": "mild",
+    "drift_score": 0.20806,
+    "label_drift": 0.0,
+    "cycle": "t1",
+    "timestamp": "2026-09-11T22:14:41.676426"
+  },
+  {
+    "level": "stable",
+    "drift_score": 0.0,
+    "label_drift": 0.0,
+    "cycle": "2026244",
+    "timestamp": "2026-09-12T00:00:25.202101"
+  },
+  {
+    "level": "stable",
+    "drift_score": 0.0,
+    "label_drift": 0.0,
+    "cycle": "stable",
+    "timestamp": "2026-09-12T06:24:02.709406"
+  },
+  {
+    "level": "severe",
+    "drift_score": 4.49631,
+    "label_drift": 0.0,
+    "cycle": "shift",
+    "timestamp": "2026-09-12T06:24:02.767758"
+  },
+  {
+    "level": "mild",
+    "drift_score": 0.20806,
+    "label_drift": 0.0,
+    "cycle": "t1",
+    "timestamp": "2026-09-12T06:24:02.845876"
+  },
+  {
+    "level": "stable",
+    "drift_score": 0.0,
+    "label_drift": 0.0,
+    "cycle": "stable",
+    "timestamp": "2026-09-12T06:45:24.828789"
+  },
+  {
+    "level": "severe",
+    "drift_score": 4.49631,
+    "label_drift": 0.0,
+    "cycle": "shift",
+    "timestamp": "2026-09-12T06:45:24.860103"
+  },
+  {
+    "level": "mild",
+    "drift_score": 0.20806,
+    "label_drift": 0.0,
+    "cycle": "t1",
+    "timestamp": "2026-09-12T06:45:24.922648"
+  },
+  {
+    "level": "stable",
+    "drift_score": 0.0,
+    "label_drift": 0.0,
+    "cycle": "stable",
+    "timestamp": "2026-09-12T08:40:52.332804"
+  },
+  {
+    "level": "severe",
+    "drift_score": 4.49631,
+    "label_drift": 0.0,
+    "cycle": "shift",
+    "timestamp": "2026-09-12T08:40:52.362696"
+  },
+  {
+    "level": "mild",
+    "drift_score": 0.20806,
+    "label_drift": 0.0,
+    "cycle": "t1",
+    "timestamp": "2026-09-12T08:40:52.436606"
+  },
+  {
+    "level": "stable",
+    "drift_score": 0.0,
+    "label_drift": 0.0,
+    "cycle": "stable",
+    "timestamp": "2026-09-12T09:32:02.557004"
+  },
+  {
+    "level": "severe",
+    "drift_score": 4.49631,
+    "label_drift": 0.0,
+    "cycle": "shift",
+    "timestamp": "2026-09-12T09:32:02.575996"
+  },
+  {
+    "level": "mild",
+    "drift_score": 0.20806,
+    "label_drift": 0.0,
+    "cycle": "t1",
+    "timestamp": "2026-09-12T09:32:02.643438"
+  },
+  {
+    "level": "stable",
+    "drift_score": 0.0,
+    "label_drift": 0.0,
+    "cycle": "stable",
+    "timestamp": "2026-09-12T14:20:02.681458"
+  },
+  {
+    "level": "severe",
+    "drift_score": 4.49631,
+    "label_drift": 0.0,
+    "cycle": "shift",
+    "timestamp": "2026-09-12T14:20:02.710525"
+  },
+  {
+    "level": "mild",
+    "drift_score": 0.20806,
+    "label_drift": 0.0,
+    "cycle": "t1",
+    "timestamp": "2026-09-12T14:20:02.861889"
+  },
+  {
+    "level": "stable",
+    "drift_score": 0.0,
+    "label_drift": 0.0,
+    "cycle": "stable",
+    "timestamp": "2026-09-12T14:36:20.002034"
+  },
+  {
+    "level": "severe",
+    "drift_score": 4.49631,
+    "label_drift": 0.0,
+    "cycle": "shift",
+    "timestamp": "2026-09-12T14:36:20.033556"
+  },
+  {
+    "level": "mild",
+    "drift_score": 0.20806,
+    "label_drift": 0.0,
+    "cycle": "t1",
+    "timestamp": "2026-09-12T14:36:20.136510"
+  },
+  {
+    "level": "stable",
+    "drift_score": 0.0,
+    "label_drift": 0.0,
+    "cycle": "stable",
+    "timestamp": "2026-09-12T15:14:11.249679"
+  },
+  {
+    "level": "severe",
+    "drift_score": 4.49631,
+    "label_drift": 0.0,
+    "cycle": "shift",
+    "timestamp": "2026-09-12T15:14:11.450361"
+  },
+  {
+    "level": "mild",
+    "drift_score": 0.20806,
+    "label_drift": 0.0,
+    "cycle": "t1",
+    "timestamp": "2026-09-12T15:14:11.672994"
+  },
+  {
+    "level": "stable",
+    "drift_score": 0.0,
+    "label_drift": 0.0,
+    "cycle": "stable",
+    "timestamp": "2026-09-12T15:34:49.061980"
+  },
+  {
+    "level": "severe",
+    "drift_score": 4.49631,
+    "label_drift": 0.0,
+    "cycle": "shift",
+    "timestamp": "2026-09-12T15:34:49.103427"
+  },
+  {
+    "level": "mild",
+    "drift_score": 0.20806,
+    "label_drift": 0.0,
+    "cycle": "t1",
+    "timestamp": "2026-09-12T15:34:49.232349"
+  },
+  {
+    "level": "stable",
+    "drift_score": 0.0,
+    "label_drift": 0.0,
+    "cycle": "stable",
+    "timestamp": "2026-09-12T22:13:55.197504"
+  },
+  {
+    "level": "severe",
+    "drift_score": 4.49631,
+    "label_drift": 0.0,
+    "cycle": "shift",
+    "timestamp": "2026-09-12T22:13:55.201504"
+  },
+  {
+    "level": "mild",
+    "drift_score": 0.20806,
+    "label_drift": 0.0,
+    "cycle": "t1",
+    "timestamp": "2026-09-12T22:13:55.220506"
+  },
+  {
+    "level": "stable",
+    "drift_score": 0.0,
+    "label_drift": 0.0,
+    "cycle": "2026245",
+    "timestamp": "2026-09-12T23:46:37.962948"
+  },
+  {
+    "level": "stable",
+    "drift_score": 0.0,
+    "label_drift": 0.0,
+    "cycle": "stable",
+    "timestamp": "2026-09-13T09:46:03.212009"
+  },
+  {
+    "level": "severe",
+    "drift_score": 4.49631,
+    "label_drift": 0.0,
+    "cycle": "shift",
+    "timestamp": "2026-09-13T09:46:03.224539"
+  },
+  {
+    "level": "mild",
+    "drift_score": 0.20806,
+    "label_drift": 0.0,
+    "cycle": "t1",
+    "timestamp": "2026-09-13T09:46:03.592923"
+  },
+  {
+    "level": "stable",
+    "drift_score": 0.0,
+    "label_drift": 0.0,
+    "cycle": "stable",
+    "timestamp": "2026-09-13T22:39:13.648278"
+  },
+  {
+    "level": "severe",
+    "drift_score": 4.49631,
+    "label_drift": 0.0,
+    "cycle": "shift",
+    "timestamp": "2026-09-13T22:39:13.663898"
+  },
+  {
+    "level": "mild",
+    "drift_score": 0.20806,
+    "label_drift": 0.0,
+    "cycle": "t1",
+    "timestamp": "2026-09-13T22:39:13.742031"
+  },
+  {
+    "level": "stable",
+    "drift_score": 0.0,
+    "label_drift": 0.0,
+    "cycle": "2026246",
+    "timestamp": "2026-09-14T00:18:58.410392"
+  },
+  {
+    "level": "stable",
+    "drift_score": 0.0,
+    "label_drift": 0.0,
+    "cycle": "stable",
+    "timestamp": "2026-09-14T11:38:21.628776"
+  },
+  {
+    "level": "severe",
+    "drift_score": 4.49631,
+    "label_drift": 0.0,
+    "cycle": "shift",
+    "timestamp": "2026-09-14T11:38:21.680719"
+  },
+  {
+    "level": "mild",
+    "drift_score": 0.20806,
+    "label_drift": 0.0,
+    "cycle": "t1",
+    "timestamp": "2026-09-14T11:38:21.849607"
+  },
+  {
+    "level": "stable",
+    "drift_score": 0.0,
+    "label_drift": 0.0,
+    "cycle": "stable",
+    "timestamp": "2026-09-14T22:27:54.369990"
+  },
+  {
+    "level": "severe",
+    "drift_score": 4.49631,
+    "label_drift": 0.0,
+    "cycle": "shift",
+    "timestamp": "2026-09-14T22:27:54.385681"
+  },
+  {
+    "level": "mild",
+    "drift_score": 0.20806,
+    "label_drift": 0.0,
+    "cycle": "t1",
+    "timestamp": "2026-09-14T22:27:54.432505"
+  },
+  {
+    "level": "stable",
+    "drift_score": 0.0,
+    "label_drift": 0.0,
+    "cycle": "stable",
+    "timestamp": "2026-09-14T22:59:04.526916"
+  },
+  {
+    "level": "severe",
+    "drift_score": 4.49631,
+    "label_drift": 0.0,
+    "cycle": "shift",
+    "timestamp": "2026-09-14T22:59:04.526916"
+  },
+  {
+    "level": "mild",
+    "drift_score": 0.20806,
+    "label_drift": 0.0,
+    "cycle": "t1",
+    "timestamp": "2026-09-14T22:59:04.608094"
+  },
+  {
+    "level": "stable",
+    "drift_score": 0.0,
+    "label_drift": 0.0,
+    "cycle": "2026247",
+    "timestamp": "2026-09-15T00:29:45.152333"
+  },
+  {
+    "level": "stable",
+    "drift_score": 0.0,
+    "label_drift": 0.0,
+    "cycle": "stable",
+    "timestamp": "2026-09-15T08:46:27.425306"
+  },
+  {
+    "level": "severe",
+    "drift_score": 4.49631,
+    "label_drift": 0.0,
+    "cycle": "shift",
+    "timestamp": "2026-09-15T08:46:27.462025"
+  },
+  {
+    "level": "mild",
+    "drift_score": 0.20806,
+    "label_drift": 0.0,
+    "cycle": "t1",
+    "timestamp": "2026-09-15T08:46:27.638625"
+  },
+  {
+    "level": "stable",
+    "drift_score": 0.0,
+    "label_drift": 0.0,
+    "cycle": "stable",
+    "timestamp": "2026-09-15T09:07:35.406149"
+  },
+  {
+    "level": "severe",
+    "drift_score": 4.49631,
+    "label_drift": 0.0,
+    "cycle": "shift",
+    "timestamp": "2026-09-15T09:07:35.444434"
+  },
+  {
+    "level": "mild",
+    "drift_score": 0.20806,
+    "label_drift": 0.0,
+    "cycle": "t1",
+    "timestamp": "2026-09-15T09:07:35.598173"
+  },
+  {
+    "level": "stable",
+    "drift_score": 0.0,
+    "label_drift": 0.0,
+    "cycle": "stable",
+    "timestamp": "2026-09-15T09:51:37.743162"
+  },
+  {
+    "level": "severe",
+    "drift_score": 4.49631,
+    "label_drift": 0.0,
+    "cycle": "shift",
+    "timestamp": "2026-09-15T09:51:37.773316"
+  },
+  {
+    "level": "mild",
+    "drift_score": 0.20806,
+    "label_drift": 0.0,
+    "cycle": "t1",
+    "timestamp": "2026-09-15T09:51:37.911369"
+  },
+  {
+    "level": "stable",
+    "drift_score": 0.0,
+    "label_drift": 0.0,
+    "cycle": "stable",
+    "timestamp": "2026-09-15T10:05:38.318213"
+  },
+  {
+    "level": "severe",
+    "drift_score": 4.49631,
+    "label_drift": 0.0,
+    "cycle": "shift",
+    "timestamp": "2026-09-15T10:05:38.340356"
+  },
+  {
+    "level": "mild",
+    "drift_score": 0.20806,
+    "label_drift": 0.0,
+    "cycle": "t1",
+    "timestamp": "2026-09-15T10:05:38.441714"
+  },
+  {
+    "level": "stable",
+    "drift_score": 0.0,
+    "label_drift": 0.0,
+    "cycle": "stable",
+    "timestamp": "2026-09-15T10:29:24.273697"
+  },
+  {
+    "level": "severe",
+    "drift_score": 4.49631,
+    "label_drift": 0.0,
+    "cycle": "shift",
+    "timestamp": "2026-09-15T10:29:24.308990"
+  },
+  {
+    "level": "mild",
+    "drift_score": 0.20806,
+    "label_drift": 0.0,
+    "cycle": "t1",
+    "timestamp": "2026-09-15T10:29:24.552747"
+  },
+  {
+    "level": "stable",
+    "drift_score": 0.0,
+    "label_drift": 0.0,
+    "cycle": "stable",
+    "timestamp": "2026-09-15T14:48:44.617685"
+  },
+  {
+    "level": "severe",
+    "drift_score": 4.49631,
+    "label_drift": 0.0,
+    "cycle": "shift",
+    "timestamp": "2026-09-15T14:48:44.631983"
+  },
+  {
+    "level": "mild",
+    "drift_score": 0.20806,
+    "label_drift": 0.0,
+    "cycle": "t1",
+    "timestamp": "2026-09-15T14:48:44.726444"
+  },
+  {
+    "level": "stable",
+    "drift_score": 0.0,
+    "label_drift": 0.0,
+    "cycle": "stable",
+    "timestamp": "2026-09-15T15:49:26.143024"
+  },
+  {
+    "level": "severe",
+    "drift_score": 4.49631,
+    "label_drift": 0.0,
+    "cycle": "shift",
+    "timestamp": "2026-09-15T15:49:26.164610"
+  },
+  {
+    "level": "mild",
+    "drift_score": 0.20806,
+    "label_drift": 0.0,
+    "cycle": "t1",
+    "timestamp": "2026-09-15T15:49:26.295120"
+  },
+  {
+    "level": "stable",
+    "drift_score": 0.0,
+    "label_drift": 0.0,
+    "cycle": "stable",
+    "timestamp": "2026-09-15T16:02:58.380079"
+  },
+  {
+    "level": "severe",
+    "drift_score": 4.49631,
+    "label_drift": 0.0,
+    "cycle": "shift",
+    "timestamp": "2026-09-15T16:02:58.390088"
+  },
+  {
+    "level": "mild",
+    "drift_score": 0.20806,
+    "label_drift": 0.0,
+    "cycle": "t1",
+    "timestamp": "2026-09-15T16:02:58.467088"
+  },
+  {
+    "level": "stable",
+    "drift_score": 0.0,
+    "label_drift": 0.0,
+    "cycle": "stable",
+    "timestamp": "2026-09-15T22:13:30.322593"
+  },
+  {
+    "level": "severe",
+    "drift_score": 4.49631,
+    "label_drift": 0.0,
+    "cycle": "shift",
+    "timestamp": "2026-09-15T22:13:30.338219"
+  },
+  {
+    "level": "mild",
+    "drift_score": 0.20806,
+    "label_drift": 0.0,
+    "cycle": "t1",
+    "timestamp": "2026-09-15T22:13:30.434111"
+  },
+  {
+    "level": "stable",
+    "drift_score": 0.0,
+    "label_drift": 0.0,
+    "cycle": "stable",
+    "timestamp": "2026-09-15T22:27:07.518605"
+  },
+  {
+    "level": "severe",
+    "drift_score": 4.49631,
+    "label_drift": 0.0,
+    "cycle": "shift",
+    "timestamp": "2026-09-15T22:27:07.518605"
+  },
+  {
+    "level": "mild",
+    "drift_score": 0.20806,
+    "label_drift": 0.0,
+    "cycle": "t1",
+    "timestamp": "2026-09-15T22:27:07.549936"
+  },
+  {
+    "level": "stable",
+    "drift_score": 0.0,
+    "label_drift": 0.0,
+    "cycle": "stable",
+    "timestamp": "2026-09-15T22:44:34.438999"
+  },
+  {
+    "level": "severe",
+    "drift_score": 4.49631,
+    "label_drift": 0.0,
+    "cycle": "shift",
+    "timestamp": "2026-09-15T22:44:34.438999"
+  },
+  {
+    "level": "mild",
+    "drift_score": 0.20806,
+    "label_drift": 0.0,
+    "cycle": "t1",
+    "timestamp": "2026-09-15T22:44:34.470331"
+  },
+  {
+    "level": "stable",
+    "drift_score": 0.0,
+    "label_drift": 0.0,
+    "cycle": "stable",
+    "timestamp": "2026-09-15T23:13:41.684120"
+  },
+  {
+    "level": "severe",
+    "drift_score": 4.49631,
+    "label_drift": 0.0,
+    "cycle": "shift",
+    "timestamp": "2026-09-15T23:13:41.699743"
+  },
+  {
+    "level": "mild",
+    "drift_score": 0.20806,
+    "label_drift": 0.0,
+    "cycle": "t1",
+    "timestamp": "2026-09-15T23:13:41.794924"
+  },
+  {
+    "level": "stable",
+    "drift_score": 0.0,
+    "label_drift": 0.0,
+    "cycle": "2026248",
+    "timestamp": "2026-09-16T00:45:34.668727"
+  },
+  {
+    "level": "stable",
+    "drift_score": 0.0,
+    "label_drift": 0.0,
+    "cycle": "2026249",
+    "timestamp": "2026-09-17T00:11:26.676438"
+  },
+  {
+    "level": "stable",
+    "drift_score": 0.0,
+    "label_drift": 0.0,
+    "cycle": "stable",
+    "timestamp": "2026-09-17T22:16:05.775881"
+  },
+  {
+    "level": "severe",
+    "drift_score": 4.49631,
+    "label_drift": 0.0,
+    "cycle": "shift",
+    "timestamp": "2026-09-17T22:16:05.807206"
+  },
+  {
+    "level": "mild",
+    "drift_score": 0.20806,
+    "label_drift": 0.0,
+    "cycle": "t1",
+    "timestamp": "2026-09-17T22:16:05.885269"
+  },
+  {
+    "level": "stable",
+    "drift_score": 0.0,
+    "label_drift": 0.0,
+    "cycle": "2026250",
+    "timestamp": "2026-09-17T23:47:28.817406"
+  },
+  {
+    "level": "stable",
+    "drift_score": 0.0,
+    "label_drift": 0.0,
+    "cycle": "stable",
+    "timestamp": "2026-09-18T10:46:16.276739"
+  },
+  {
+    "level": "severe",
+    "drift_score": 4.49631,
+    "label_drift": 0.0,
+    "cycle": "shift",
+    "timestamp": "2026-09-18T10:46:16.299791"
+  },
+  {
+    "level": "mild",
+    "drift_score": 0.20806,
+    "label_drift": 0.0,
+    "cycle": "t1",
+    "timestamp": "2026-09-18T10:46:16.446002"
+  },
+  {
+    "level": "stable",
+    "drift_score": 0.0,
+    "label_drift": 0.0,
+    "cycle": "stable",
+    "timestamp": "2026-09-18T22:15:14.529255"
+  },
+  {
+    "level": "severe",
+    "drift_score": 4.49631,
+    "label_drift": 0.0,
+    "cycle": "shift",
+    "timestamp": "2026-09-18T22:15:14.575991"
+  },
+  {
+    "level": "mild",
+    "drift_score": 0.20806,
+    "label_drift": 0.0,
+    "cycle": "t1",
+    "timestamp": "2026-09-18T22:15:14.685506"
+  },
+  {
+    "level": "stable",
+    "drift_score": 0.0,
+    "label_drift": 0.0,
+    "cycle": "2026251",
+    "timestamp": "2026-09-18T23:47:28.143263"
+  },
+  {
+    "level": "stable",
+    "drift_score": 0.0,
+    "label_drift": 0.0,
+    "cycle": "stable",
+    "timestamp": "2026-09-19T12:39:54.183698"
+  },
+  {
+    "level": "severe",
+    "drift_score": 4.49631,
+    "label_drift": 0.0,
+    "cycle": "shift",
+    "timestamp": "2026-09-19T12:39:54.210350"
+  },
+  {
+    "level": "mild",
+    "drift_score": 0.20806,
+    "label_drift": 0.0,
+    "cycle": "t1",
+    "timestamp": "2026-09-19T12:39:54.490459"
+  },
+  {
+    "level": "stable",
+    "drift_score": 0.0,
+    "label_drift": 0.0,
+    "cycle": "stable",
+    "timestamp": "2026-09-19T15:58:11.931760"
+  },
+  {
+    "level": "severe",
+    "drift_score": 4.49631,
+    "label_drift": 0.0,
+    "cycle": "shift",
+    "timestamp": "2026-09-19T15:58:11.980660"
+  },
+  {
+    "level": "mild",
+    "drift_score": 0.20806,
+    "label_drift": 0.0,
+    "cycle": "t1",
+    "timestamp": "2026-09-19T15:58:12.476464"
+  },
+  {
+    "level": "stable",
+    "drift_score": 0.0,
+    "label_drift": 0.0,
+    "cycle": "stable",
+    "timestamp": "2026-09-19T22:15:12.046531"
+  },
+  {
+    "level": "severe",
+    "drift_score": 4.49631,
+    "label_drift": 0.0,
+    "cycle": "shift",
+    "timestamp": "2026-09-19T22:15:12.062224"
+  },
+  {
+    "level": "mild",
+    "drift_score": 0.20806,
+    "label_drift": 0.0,
+    "cycle": "t1",
+    "timestamp": "2026-09-19T22:15:12.171528"
+  },
+  {
+    "level": "stable",
+    "drift_score": 0.0,
+    "label_drift": 0.0,
+    "cycle": "2026252",
+    "timestamp": "2026-09-19T23:45:51.703529"
+  },
+  {
+    "level": "stable",
+    "drift_score": 0.0,
+    "label_drift": 0.0,
+    "cycle": "stable",
+    "timestamp": "2026-09-20T22:15:03.723678"
+  },
+  {
+    "level": "severe",
+    "drift_score": 4.49631,
+    "label_drift": 0.0,
+    "cycle": "shift",
+    "timestamp": "2026-09-20T22:15:03.723678"
+  },
+  {
+    "level": "mild",
+    "drift_score": 0.20806,
+    "label_drift": 0.0,
+    "cycle": "t1",
+    "timestamp": "2026-09-20T22:15:03.820020"
+  },
+  {
+    "level": "stable",
+    "drift_score": 0.0,
+    "label_drift": 0.0,
+    "cycle": "stable",
+    "timestamp": "2026-09-20T23:07:50.437894"
+  },
+  {
+    "level": "severe",
+    "drift_score": 4.49631,
+    "label_drift": 0.0,
+    "cycle": "shift",
+    "timestamp": "2026-09-20T23:07:50.453538"
+  },
+  {
+    "level": "mild",
+    "drift_score": 0.20806,
+    "label_drift": 0.0,
+    "cycle": "t1",
+    "timestamp": "2026-09-20T23:07:50.580850"
+  },
+  {
+    "level": "stable",
+    "drift_score": 0.0,
+    "label_drift": 0.0,
+    "cycle": "2026253",
+    "timestamp": "2026-09-21T01:08:01.175106"
+  },
+  {
+    "level": "stable",
+    "drift_score": 0.0,
+    "label_drift": 0.0,
+    "cycle": "stable",
+    "timestamp": "2026-09-21T22:16:01.349293"
+  },
+  {
+    "level": "severe",
+    "drift_score": 4.49631,
+    "label_drift": 0.0,
+    "cycle": "shift",
+    "timestamp": "2026-09-21T22:16:01.364854"
+  },
+  {
+    "level": "mild",
+    "drift_score": 0.20806,
+    "label_drift": 0.0,
+    "cycle": "t1",
+    "timestamp": "2026-09-21T22:16:01.466166"
+  },
+  {
+    "level": "stable",
+    "drift_score": 0.0,
+    "label_drift": 0.0,
+    "cycle": "2026254",
+    "timestamp": "2026-09-22T00:01:28.784713"
+  },
+  {
+    "level": "stable",
+    "drift_score": 0.0,
+    "label_drift": 0.0,
+    "cycle": "stable",
+    "timestamp": "2026-09-22T22:16:00.309624"
+  },
+  {
+    "level": "severe",
+    "drift_score": 4.49631,
+    "label_drift": 0.0,
+    "cycle": "shift",
+    "timestamp": "2026-09-22T22:16:00.325251"
+  },
+  {
+    "level": "mild",
+    "drift_score": 0.20806,
+    "label_drift": 0.0,
+    "cycle": "t1",
+    "timestamp": "2026-09-22T22:16:00.419001"
+  },
+  {
+    "level": "stable",
+    "drift_score": 0.0,
+    "label_drift": 0.0,
+    "cycle": "2026255",
+    "timestamp": "2026-09-23T00:02:59.079707"
+  },
+  {
+    "level": "stable",
+    "drift_score": 0.0,
+    "label_drift": 0.0,
+    "cycle": "stable",
+    "timestamp": "2026-09-23T22:16:29.633270"
+  },
+  {
+    "level": "severe",
+    "drift_score": 4.49631,
+    "label_drift": 0.0,
+    "cycle": "shift",
+    "timestamp": "2026-09-23T22:16:29.652091"
+  },
+  {
+    "level": "mild",
+    "drift_score": 0.20806,
+    "label_drift": 0.0,
+    "cycle": "t1",
+    "timestamp": "2026-09-23T22:16:29.796108"
+  },
+  {
+    "level": "stable",
+    "drift_score": 0.0,
+    "label_drift": 0.0,
+    "cycle": "2026256",
+    "timestamp": "2026-09-24T00:05:12.331003"
+  },
+  {
+    "level": "stable",
+    "drift_score": 0.0,
+    "label_drift": 0.0,
+    "cycle": "stable",
+    "timestamp": "2026-09-24T22:15:19.356950"
+  },
+  {
+    "level": "severe",
+    "drift_score": 4.49631,
+    "label_drift": 0.0,
+    "cycle": "shift",
+    "timestamp": "2026-09-24T22:15:19.382225"
+  },
+  {
+    "level": "mild",
+    "drift_score": 0.20806,
+    "label_drift": 0.0,
+    "cycle": "t1",
+    "timestamp": "2026-09-24T22:15:19.504390"
+  },
+  {
+    "level": "stable",
+    "drift_score": 0.0,
+    "label_drift": 0.0,
+    "cycle": "2026257",
+    "timestamp": "2026-09-25T00:15:02.789272"
+  },
+  {
+    "level": "stable",
+    "drift_score": 0.0,
+    "label_drift": 0.0,
+    "cycle": "stable",
+    "timestamp": "2026-09-25T22:15:54.471892"
+  },
+  {
+    "level": "severe",
+    "drift_score": 4.49631,
+    "label_drift": 0.0,
+    "cycle": "shift",
+    "timestamp": "2026-09-25T22:15:54.487544"
+  },
+  {
+    "level": "mild",
+    "drift_score": 0.20806,
+    "label_drift": 0.0,
+    "cycle": "t1",
+    "timestamp": "2026-09-25T22:15:54.581365"
+  },
+  {
+    "level": "stable",
+    "drift_score": 0.0,
+    "label_drift": 0.0,
+    "cycle": "2026258",
+    "timestamp": "2026-09-26T00:14:35.166862"
+  },
+  {
+    "level": "stable",
+    "drift_score": 0.0,
+    "label_drift": 0.0,
+    "cycle": "stable",
+    "timestamp": "2026-09-26T22:16:03.615418"
+  },
+  {
+    "level": "severe",
+    "drift_score": 4.49631,
+    "label_drift": 0.0,
+    "cycle": "shift",
+    "timestamp": "2026-09-26T22:16:03.631121"
+  },
+  {
+    "level": "mild",
+    "drift_score": 0.20806,
+    "label_drift": 0.0,
+    "cycle": "t1",
+    "timestamp": "2026-09-26T22:16:03.784193"
+  },
+  {
+    "level": "stable",
+    "drift_score": 0.0,
+    "label_drift": 0.0,
+    "cycle": "stable",
+    "timestamp": "2026-09-26T22:30:38.944897"
+  },
+  {
+    "level": "severe",
+    "drift_score": 4.49631,
+    "label_drift": 0.0,
+    "cycle": "shift",
+    "timestamp": "2026-09-26T22:30:38.980897"
+  },
+  {
+    "level": "mild",
+    "drift_score": 0.20806,
+    "label_drift": 0.0,
+    "cycle": "t1",
+    "timestamp": "2026-09-26T22:30:39.114363"
+  },
+  {
+    "level": "stable",
+    "drift_score": 0.08682,
+    "label_drift": 0.00453,
+    "cycle": "2026259",
+    "timestamp": "2026-09-27T06:38:40.140481"
+  },
+  {
+    "level": "stable",
+    "drift_score": 0.08738,
+    "label_drift": 0.00436,
+    "cycle": "2026260",
+    "timestamp": "2026-09-28T00:02:25.890033"
+  },
+  {
+    "level": "stable",
+    "drift_score": 0.08748,
+    "label_drift": 0.00431,
+    "cycle": "2026261",
+    "timestamp": "2026-09-29T00:02:42.657057"
+  },
+  {
+    "level": "stable",
+    "drift_score": 0.08723,
+    "label_drift": 0.0042,
+    "cycle": "2026262",
+    "timestamp": "2026-09-30T00:05:09.195477"
+  },
+  {
+    "level": "stable",
+    "drift_score": 0.087,
+    "label_drift": 0.00411,
+    "cycle": "2026263",
+    "timestamp": "2026-10-05T00:33:12.898834"
+  },
+  {
+    "level": "stable",
+    "drift_score": 0.08593,
+    "label_drift": 0.00423,
+    "cycle": "2026266",
+    "timestamp": "2026-10-08T00:10:36.992777"
+  },
+  {
+    "level": "stable",
+    "drift_score": 0.08542,
+    "label_drift": 0.00442,
+    "cycle": "2026267",
+    "timestamp": "2026-10-09T00:58:33.351171"
+  },
+  {
+    "level": "stable",
+    "drift_score": 0.08491,
+    "label_drift": 0.00445,
+    "cycle": "2026268",
+    "timestamp": "2026-10-10T01:02:26.561251"
+  },
+  {
+    "level": "stable",
+    "drift_score": 0.08397,
+    "label_drift": 0.00442,
+    "cycle": "2026269",
+    "timestamp": "2026-10-11T01:14:04.402592"
+  },
+  {
+    "level": "stable",
+    "drift_score": 0.08323,
+    "label_drift": 0.00443,
+    "cycle": "2026270",
+    "timestamp": "2026-10-12T01:14:09.965844"
+  },
+  {
+    "level": "stable",
+    "drift_score": 0.0829,
+    "label_drift": 0.00452,
+    "cycle": "2026271",
+    "timestamp": "2026-10-13T01:13:45.151872"
+  },
+  {
+    "level": "stable",
+    "drift_score": 0.08221,
+    "label_drift": 0.00438,
+    "cycle": "2026272",
+    "timestamp": "2026-10-14T01:00:25.794749"
+  },
+  {
+    "level": "stable",
+    "drift_score": 0.08159,
+    "label_drift": 0.00421,
+    "cycle": "2026273",
+    "timestamp": "2026-10-15T01:21:00.748183"
+  },
+  {
+    "level": "stable",
+    "drift_score": 0.08118,
+    "label_drift": 0.00402,
+    "cycle": "2026274",
+    "timestamp": "2026-10-16T01:06:48.234014"
+  },
+  {
+    "level": "stable",
+    "drift_score": 0.08085,
+    "label_drift": 0.00419,
+    "cycle": "2026275",
+    "timestamp": "2026-10-17T00:52:08.309481"
+  },
+  {
+    "level": "stable",
+    "drift_score": 0.08043,
+    "label_drift": 0.00428,
+    "cycle": "2026276",
+    "timestamp": "2026-10-18T07:56:17.650523"
+  },
+  {
+    "level": "stable",
+    "drift_score": 0.08004,
+    "label_drift": 0.00407,
+    "cycle": "2026277",
+    "timestamp": "2026-10-19T01:53:58.531566"
+  },
+  {
+    "level": "stable",
+    "drift_score": 0.07955,
+    "label_drift": 0.00406,
+    "cycle": "2026278",
+    "timestamp": "2026-10-20T02:05:23.995437"
+  },
+  {
+    "level": "stable",
+    "drift_score": 0.07906,
+    "label_drift": 0.0041,
+    "cycle": "2026279",
+    "timestamp": "2026-10-21T01:16:17.119935"
+  },
+  {
+    "level": "stable",
+    "drift_score": 0.0787,
+    "label_drift": 0.00424,
+    "cycle": "2026280",
+    "timestamp": "2026-10-22T01:56:32.187543"
+  },
+  {
+    "level": "stable",
+    "drift_score": 0.0783,
+    "label_drift": 0.00434,
+    "cycle": "2026281",
+    "timestamp": "2026-10-23T01:05:11.239228"
+  },
+  {
+    "level": "stable",
+    "drift_score": 0.0776,
+    "label_drift": 0.00414,
+    "cycle": "2026282",
+    "timestamp": "2026-10-24T01:11:32.066187"
+  },
+  {
+    "level": "stable",
+    "drift_score": 0.07701,
+    "label_drift": 0.00391,
+    "cycle": "2026283",
+    "timestamp": "2026-10-25T02:02:03.007758"
+  },
+  {
+    "level": "stable",
+    "drift_score": 0.07644,
+    "label_drift": 0.0041,
+    "cycle": "2026284",
+    "timestamp": "2026-10-26T01:54:39.510834"
+  },
+  {
+    "level": "stable",
+    "drift_score": 0.07567,
+    "label_drift": 0.00408,
+    "cycle": "2026285",
+    "timestamp": "2026-10-27T00:53:29.802929"
+  },
+  {
+    "level": "stable",
+    "drift_score": 0.0754,
+    "label_drift": 0.00403,
+    "cycle": "2026286",
+    "timestamp": "2026-10-28T00:40:03.688851"
+  },
+  {
+    "level": "stable",
+    "drift_score": 0.07466,
+    "label_drift": 0.00411,
+    "cycle": "2026287",
+    "timestamp": "2026-10-29T00:14:43.379798"
+  },
+  {
+    "level": "stable",
+    "drift_score": 0.0741,
+    "label_drift": 0.00418,
+    "cycle": "2026288",
+    "timestamp": "2026-10-30T00:19:51.701375"
+  },
+  {
+    "level": "stable",
+    "drift_score": 0.07371,
+    "label_drift": 0.00403,
+    "cycle": "2026289",
+    "timestamp": "2026-10-31T00:39:41.126641"
+  },
+  {
+    "level": "stable",
+    "drift_score": 0.07371,
+    "label_drift": 0.00405,
+    "cycle": "2026290",
+    "timestamp": "2026-11-01T00:21:48.535620"
+  },
+  {
+    "level": "stable",
+    "drift_score": 0.0737,
+    "label_drift": 0.0041,
+    "cycle": "2026291",
+    "timestamp": "2026-11-02T01:11:50.454785"
+  },
+  {
+    "level": "stable",
+    "drift_score": 0.0737,
+    "label_drift": 0.00411,
+    "cycle": "2026292",
+    "timestamp": "2026-11-03T00:14:09.924204"
+  },
+  {
+    "level": "stable",
+    "drift_score": 0.07338,
+    "label_drift": 0.00415,
+    "cycle": "2026293",
+    "timestamp": "2026-11-04T00:56:41.812185"
+  },
+  {
+    "level": "stable",
+    "drift_score": 0.07308,
+    "label_drift": 0.00407,
+    "cycle": "2026294",
+    "timestamp": "2026-11-05T00:13:32.741477"
+  },
+  {
+    "level": "stable",
+    "drift_score": 0.07278,
+    "label_drift": 0.00396,
+    "cycle": "2026295",
+    "timestamp": "2026-11-06T00:13:52.183909"
+  },
+  {
+    "level": "stable",
+    "drift_score": 0.07247,
+    "label_drift": 0.00404,
+    "cycle": "2026296",
+    "timestamp": "2026-11-07T01:13:46.944147"
+  },
+  {
+    "level": "stable",
+    "drift_score": 0.07218,
+    "label_drift": 0.00398,
+    "cycle": "2026297",
+    "timestamp": "2026-11-08T01:26:28.370312"
+  },
+  {
+    "level": "stable",
+    "drift_score": 0.07218,
+    "label_drift": 0.00392,
+    "cycle": "2026298",
+    "timestamp": "2026-11-09T00:11:46.042410"
+  },
+  {
+    "level": "stable",
+    "drift_score": 0.07218,
+    "label_drift": 0.00378,
+    "cycle": "2026299",
+    "timestamp": "2026-11-10T00:19:18.412957"
+  },
+  {
+    "level": "stable",
+    "drift_score": 0.07218,
+    "label_drift": 0.00372,
+    "cycle": "2026300",
+    "timestamp": "2026-11-11T00:19:12.268984"
+  },
+  {
+    "level": "stable",
+    "drift_score": 0.07217,
+    "label_drift": 0.00382,
+    "cycle": "2026301",
+    "timestamp": "2026-11-12T00:33:35.532787"
+  },
+  {
+    "level": "stable",
+    "drift_score": 0.07217,
+    "label_drift": 0.00375,
+    "cycle": "2026302",
+    "timestamp": "2026-11-13T00:18:58.525800"
+  },
+  {
+    "level": "stable",
+    "drift_score": 0.07217,
+    "label_drift": 0.00369,
+    "cycle": "2026303",
+    "timestamp": "2026-11-14T00:14:39.902401"
+  },
+  {
+    "level": "stable",
+    "drift_score": 0.07217,
+    "label_drift": 0.00369,
+    "cycle": "2026304",
+    "timestamp": "2026-11-15T00:33:28.156841"
+  },
+  {
+    "level": "stable",
+    "drift_score": 0.07217,
+    "label_drift": 0.00378,
+    "cycle": "2026305",
+    "timestamp": "2026-11-16T00:31:46.653963"
+  },
+  {
+    "level": "stable",
+    "drift_score": 0.07186,
+    "label_drift": 0.00389,
+    "cycle": "2026306",
+    "timestamp": "2026-11-17T00:22:39.466478"
+  },
+  {
+    "level": "stable",
+    "drift_score": 0.07158,
+    "label_drift": 0.00393,
+    "cycle": "2026307",
+    "timestamp": "2026-11-18T00:53:44.775804"
+  },
+  {
+    "level": "stable",
+    "drift_score": 0.07131,
+    "label_drift": 0.00393,
+    "cycle": "2026308",
+    "timestamp": "2026-11-19T02:12:43.966662"
+  },
+  {
+    "level": "stable",
+    "drift_score": 0.07114,
+    "label_drift": 0.00385,
+    "cycle": "2026309",
+    "timestamp": "2026-11-20T00:26:39.474060"
+  },
+  {
+    "level": "stable",
+    "drift_score": 0.07097,
+    "label_drift": 0.00374,
+    "cycle": "2026310",
+    "timestamp": "2026-11-21T00:51:21.683994"
+  },
+  {
+    "level": "stable",
+    "drift_score": 0.07096,
+    "label_drift": 0.00365,
+    "cycle": "2026311",
+    "timestamp": "2026-11-22T00:47:12.830939"
+  },
+  {
+    "level": "stable",
+    "drift_score": 0.0708,
+    "label_drift": 0.00372,
+    "cycle": "2026312",
+    "timestamp": "2026-11-23T00:34:34.976789"
+  },
+  {
+    "level": "stable",
+    "drift_score": 0.07066,
+    "label_drift": 0.00354,
+    "cycle": "2026313",
+    "timestamp": "2026-11-24T00:18:46.118000"
+  },
+  {
+    "level": "stable",
+    "drift_score": 0.07094,
+    "label_drift": 0.00356,
+    "cycle": "2026314",
+    "timestamp": "2026-11-25T00:15:35.726643"
+  },
+  {
+    "level": "stable",
+    "drift_score": 0.07123,
+    "label_drift": 0.00356,
+    "cycle": "2026315",
+    "timestamp": "2026-11-26T00:19:51.342139"
+  },
+  {
+    "level": "stable",
+    "drift_score": 0.07122,
+    "label_drift": 0.00364,
+    "cycle": "2026316",
+    "timestamp": "2026-11-27T00:33:30.549407"
+  },
+  {
+    "level": "stable",
+    "drift_score": 0.07151,
+    "label_drift": 0.00371,
+    "cycle": "2026317",
+    "timestamp": "2026-11-28T00:21:35.514322"
+  },
+  {
+    "level": "stable",
+    "drift_score": 0.07181,
+    "label_drift": 0.00371,
+    "cycle": "2026318",
+    "timestamp": "2026-11-29T00:20:01.098954"
+  }
+]

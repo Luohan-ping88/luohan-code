@@ -1,0 +1,1442 @@
+[
+  {
+    "id": "WIRE-TEST-1",
+    "category": "feature_selection",
+    "status": "applied",
+    "confidence_level": 0.9,
+    "priority": 3,
+    "timestamp": "2026-09-22T02:20:09.009631",
+    "applied_at": "2026-09-22T02:20:09.009631+08:00",
+    "applied_params": {},
+    "rollback_available": false
+  },
+  {
+    "id": "WIRE-TEST-2",
+    "category": "model_weights",
+    "status": "applied",
+    "confidence_level": 0.8,
+    "priority": 2,
+    "timestamp": "2026-09-22T02:20:09.009631",
+    "applied_at": "2026-09-22T02:20:09.040860+08:00",
+    "applied_params": {},
+    "rollback_available": false
+  },
+  {
+    "id": "SUG-0252F9D2",
+    "timestamp": "2026-09-22T22:19:17.583261+08:00",
+    "category": "experience_replay",
+    "priority": 2,
+    "priority_label": "重要",
+    "status": "pending",
+    "title": "经验回放: feature_group[fg:volatility_range] 实战战绩稳定超基线",
+    "description": "feature_group [fg:volatility_range] 跨 22 次部署的样本外 Top-8 命中率 92.6% (Wilson 下界 85.1% > 基线 80%)。即便曾被 FDR/置换门判为噪声，经验证据显示其为可信任信号，建议提升融合权重(Δw=+0.03)或重新纳入可信信号集。",
+    "confidence_level": 0.7,
+    "reasoning": "经验回放 merit_ledger: n=22, hits=22, wilson_lower=0.8513 > baseline; 先验否决被经验证据覆盖。",
+    "effect_estimation": {
+      "improvement_range": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "expected_gain_pct": 0.0
+    },
+    "source_metrics": {
+      "dim": "feature_group",
+      "name": "fg:volatility_range",
+      "action": "boost",
+      "weight_adjust": 0.026,
+      "oos_hit_rate": 0.9257,
+      "wilson_lower": 0.8513,
+      "deployments": 22
+    }
+  },
+  {
+    "id": "SUG-604C6A67",
+    "timestamp": "2026-09-22T22:19:17.583261+08:00",
+    "category": "experience_replay",
+    "priority": 2,
+    "priority_label": "重要",
+    "status": "pending",
+    "title": "经验回放: feature_group[fg:entropy] 实战战绩稳定超基线",
+    "description": "feature_group [fg:entropy] 跨 22 次部署的样本外 Top-8 命中率 92.6% (Wilson 下界 85.1% > 基线 80%)。即便曾被 FDR/置换门判为噪声，经验证据显示其为可信任信号，建议提升融合权重(Δw=+0.03)或重新纳入可信信号集。",
+    "confidence_level": 0.7,
+    "reasoning": "经验回放 merit_ledger: n=22, hits=22, wilson_lower=0.8513 > baseline; 先验否决被经验证据覆盖。",
+    "effect_estimation": {
+      "improvement_range": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "expected_gain_pct": 0.0
+    },
+    "source_metrics": {
+      "dim": "feature_group",
+      "name": "fg:entropy",
+      "action": "boost",
+      "weight_adjust": 0.026,
+      "oos_hit_rate": 0.9257,
+      "wilson_lower": 0.8513,
+      "deployments": 22
+    }
+  },
+  {
+    "id": "SUG-394AB1D3",
+    "timestamp": "2026-09-22T22:19:17.583261+08:00",
+    "category": "experience_replay",
+    "priority": 2,
+    "priority_label": "重要",
+    "status": "pending",
+    "title": "经验回放: feature_group[fg:markov] 实战战绩稳定超基线",
+    "description": "feature_group [fg:markov] 跨 22 次部署的样本外 Top-8 命中率 92.6% (Wilson 下界 85.1% > 基线 80%)。即便曾被 FDR/置换门判为噪声，经验证据显示其为可信任信号，建议提升融合权重(Δw=+0.03)或重新纳入可信信号集。",
+    "confidence_level": 0.7,
+    "reasoning": "经验回放 merit_ledger: n=22, hits=22, wilson_lower=0.8513 > baseline; 先验否决被经验证据覆盖。",
+    "effect_estimation": {
+      "improvement_range": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "expected_gain_pct": 0.0
+    },
+    "source_metrics": {
+      "dim": "feature_group",
+      "name": "fg:markov",
+      "action": "boost",
+      "weight_adjust": 0.026,
+      "oos_hit_rate": 0.9257,
+      "wilson_lower": 0.8513,
+      "deployments": 22
+    }
+  },
+  {
+    "id": "SUG-2D0BFAE5",
+    "timestamp": "2026-09-22T22:19:17.583261+08:00",
+    "category": "experience_replay",
+    "priority": 2,
+    "priority_label": "重要",
+    "status": "pending",
+    "title": "经验回放: feature_group[fg:chaos] 实战战绩稳定超基线",
+    "description": "feature_group [fg:chaos] 跨 22 次部署的样本外 Top-8 命中率 92.6% (Wilson 下界 85.1% > 基线 80%)。即便曾被 FDR/置换门判为噪声，经验证据显示其为可信任信号，建议提升融合权重(Δw=+0.03)或重新纳入可信信号集。",
+    "confidence_level": 0.7,
+    "reasoning": "经验回放 merit_ledger: n=22, hits=22, wilson_lower=0.8513 > baseline; 先验否决被经验证据覆盖。",
+    "effect_estimation": {
+      "improvement_range": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "expected_gain_pct": 0.0
+    },
+    "source_metrics": {
+      "dim": "feature_group",
+      "name": "fg:chaos",
+      "action": "boost",
+      "weight_adjust": 0.026,
+      "oos_hit_rate": 0.9257,
+      "wilson_lower": 0.8513,
+      "deployments": 22
+    }
+  },
+  {
+    "id": "SUG-C42AEDCE",
+    "timestamp": "2026-09-22T22:19:17.583261+08:00",
+    "category": "experience_replay",
+    "priority": 2,
+    "priority_label": "重要",
+    "status": "pending",
+    "title": "经验回放: feature_group[fg:fourier] 实战战绩稳定超基线",
+    "description": "feature_group [fg:fourier] 跨 22 次部署的样本外 Top-8 命中率 92.6% (Wilson 下界 85.1% > 基线 80%)。即便曾被 FDR/置换门判为噪声，经验证据显示其为可信任信号，建议提升融合权重(Δw=+0.03)或重新纳入可信信号集。",
+    "confidence_level": 0.7,
+    "reasoning": "经验回放 merit_ledger: n=22, hits=22, wilson_lower=0.8513 > baseline; 先验否决被经验证据覆盖。",
+    "effect_estimation": {
+      "improvement_range": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "expected_gain_pct": 0.0
+    },
+    "source_metrics": {
+      "dim": "feature_group",
+      "name": "fg:fourier",
+      "action": "boost",
+      "weight_adjust": 0.026,
+      "oos_hit_rate": 0.9257,
+      "wilson_lower": 0.8513,
+      "deployments": 22
+    }
+  },
+  {
+    "id": "SUG-09326894",
+    "timestamp": "2026-09-22T22:19:17.583261+08:00",
+    "category": "experience_replay",
+    "priority": 2,
+    "priority_label": "重要",
+    "status": "pending",
+    "title": "经验回放: feature_group[fg:cross_correlation] 实战战绩稳定超基线",
+    "description": "feature_group [fg:cross_correlation] 跨 22 次部署的样本外 Top-8 命中率 92.6% (Wilson 下界 85.1% > 基线 80%)。即便曾被 FDR/置换门判为噪声，经验证据显示其为可信任信号，建议提升融合权重(Δw=+0.03)或重新纳入可信信号集。",
+    "confidence_level": 0.7,
+    "reasoning": "经验回放 merit_ledger: n=22, hits=22, wilson_lower=0.8513 > baseline; 先验否决被经验证据覆盖。",
+    "effect_estimation": {
+      "improvement_range": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "expected_gain_pct": 0.0
+    },
+    "source_metrics": {
+      "dim": "feature_group",
+      "name": "fg:cross_correlation",
+      "action": "boost",
+      "weight_adjust": 0.026,
+      "oos_hit_rate": 0.9257,
+      "wilson_lower": 0.8513,
+      "deployments": 22
+    }
+  },
+  {
+    "id": "SUG-B4E97550",
+    "timestamp": "2026-09-22T22:19:17.583261+08:00",
+    "category": "experience_replay",
+    "priority": 2,
+    "priority_label": "重要",
+    "status": "pending",
+    "title": "经验回放: feature_group[fg:extreme] 实战战绩稳定超基线",
+    "description": "feature_group [fg:extreme] 跨 22 次部署的样本外 Top-8 命中率 92.6% (Wilson 下界 85.1% > 基线 80%)。即便曾被 FDR/置换门判为噪声，经验证据显示其为可信任信号，建议提升融合权重(Δw=+0.03)或重新纳入可信信号集。",
+    "confidence_level": 0.7,
+    "reasoning": "经验回放 merit_ledger: n=22, hits=22, wilson_lower=0.8513 > baseline; 先验否决被经验证据覆盖。",
+    "effect_estimation": {
+      "improvement_range": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "expected_gain_pct": 0.0
+    },
+    "source_metrics": {
+      "dim": "feature_group",
+      "name": "fg:extreme",
+      "action": "boost",
+      "weight_adjust": 0.026,
+      "oos_hit_rate": 0.9257,
+      "wilson_lower": 0.8513,
+      "deployments": 22
+    }
+  },
+  {
+    "id": "SUG-8193FFDC",
+    "timestamp": "2026-09-22T22:19:17.583261+08:00",
+    "category": "experience_replay",
+    "priority": 2,
+    "priority_label": "重要",
+    "status": "pending",
+    "title": "经验回放: feature_group[fg:pattern] 实战战绩稳定超基线",
+    "description": "feature_group [fg:pattern] 跨 22 次部署的样本外 Top-8 命中率 92.6% (Wilson 下界 85.1% > 基线 80%)。即便曾被 FDR/置换门判为噪声，经验证据显示其为可信任信号，建议提升融合权重(Δw=+0.03)或重新纳入可信信号集。",
+    "confidence_level": 0.7,
+    "reasoning": "经验回放 merit_ledger: n=22, hits=22, wilson_lower=0.8513 > baseline; 先验否决被经验证据覆盖。",
+    "effect_estimation": {
+      "improvement_range": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "expected_gain_pct": 0.0
+    },
+    "source_metrics": {
+      "dim": "feature_group",
+      "name": "fg:pattern",
+      "action": "boost",
+      "weight_adjust": 0.026,
+      "oos_hit_rate": 0.9257,
+      "wilson_lower": 0.8513,
+      "deployments": 22
+    }
+  },
+  {
+    "id": "SUG-7AF878D1",
+    "timestamp": "2026-09-22T22:19:17.583261+08:00",
+    "category": "experience_replay",
+    "priority": 2,
+    "priority_label": "重要",
+    "status": "pending",
+    "title": "经验回放: feature_group[fg:momentum] 实战战绩稳定超基线",
+    "description": "feature_group [fg:momentum] 跨 22 次部署的样本外 Top-8 命中率 92.6% (Wilson 下界 85.1% > 基线 80%)。即便曾被 FDR/置换门判为噪声，经验证据显示其为可信任信号，建议提升融合权重(Δw=+0.03)或重新纳入可信信号集。",
+    "confidence_level": 0.7,
+    "reasoning": "经验回放 merit_ledger: n=22, hits=22, wilson_lower=0.8513 > baseline; 先验否决被经验证据覆盖。",
+    "effect_estimation": {
+      "improvement_range": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "expected_gain_pct": 0.0
+    },
+    "source_metrics": {
+      "dim": "feature_group",
+      "name": "fg:momentum",
+      "action": "boost",
+      "weight_adjust": 0.026,
+      "oos_hit_rate": 0.9257,
+      "wilson_lower": 0.8513,
+      "deployments": 22
+    }
+  },
+  {
+    "id": "SUG-C35CB142",
+    "timestamp": "2026-09-22T22:19:17.583261+08:00",
+    "category": "experience_replay",
+    "priority": 2,
+    "priority_label": "重要",
+    "status": "pending",
+    "title": "经验回放: feature_group[fg:garch] 实战战绩稳定超基线",
+    "description": "feature_group [fg:garch] 跨 22 次部署的样本外 Top-8 命中率 92.6% (Wilson 下界 85.1% > 基线 80%)。即便曾被 FDR/置换门判为噪声，经验证据显示其为可信任信号，建议提升融合权重(Δw=+0.03)或重新纳入可信信号集。",
+    "confidence_level": 0.7,
+    "reasoning": "经验回放 merit_ledger: n=22, hits=22, wilson_lower=0.8513 > baseline; 先验否决被经验证据覆盖。",
+    "effect_estimation": {
+      "improvement_range": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "expected_gain_pct": 0.0
+    },
+    "source_metrics": {
+      "dim": "feature_group",
+      "name": "fg:garch",
+      "action": "boost",
+      "weight_adjust": 0.026,
+      "oos_hit_rate": 0.9257,
+      "wilson_lower": 0.8513,
+      "deployments": 22
+    }
+  },
+  {
+    "id": "SUG-EFB7EA06",
+    "timestamp": "2026-09-22T22:19:17.583261+08:00",
+    "category": "experience_replay",
+    "priority": 2,
+    "priority_label": "重要",
+    "status": "pending",
+    "title": "经验回放: feature_group[fg:granger] 实战战绩稳定超基线",
+    "description": "feature_group [fg:granger] 跨 22 次部署的样本外 Top-8 命中率 92.6% (Wilson 下界 85.1% > 基线 80%)。即便曾被 FDR/置换门判为噪声，经验证据显示其为可信任信号，建议提升融合权重(Δw=+0.03)或重新纳入可信信号集。",
+    "confidence_level": 0.7,
+    "reasoning": "经验回放 merit_ledger: n=22, hits=22, wilson_lower=0.8513 > baseline; 先验否决被经验证据覆盖。",
+    "effect_estimation": {
+      "improvement_range": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "expected_gain_pct": 0.0
+    },
+    "source_metrics": {
+      "dim": "feature_group",
+      "name": "fg:granger",
+      "action": "boost",
+      "weight_adjust": 0.026,
+      "oos_hit_rate": 0.9257,
+      "wilson_lower": 0.8513,
+      "deployments": 22
+    }
+  },
+  {
+    "id": "SUG-7ADB6F70",
+    "timestamp": "2026-09-22T22:19:17.583261+08:00",
+    "category": "experience_replay",
+    "priority": 2,
+    "priority_label": "重要",
+    "status": "pending",
+    "title": "经验回放: feature_group[fg:time_series] 实战战绩稳定超基线",
+    "description": "feature_group [fg:time_series] 跨 22 次部署的样本外 Top-8 命中率 92.6% (Wilson 下界 85.1% > 基线 80%)。即便曾被 FDR/置换门判为噪声，经验证据显示其为可信任信号，建议提升融合权重(Δw=+0.03)或重新纳入可信信号集。",
+    "confidence_level": 0.7,
+    "reasoning": "经验回放 merit_ledger: n=22, hits=22, wilson_lower=0.8513 > baseline; 先验否决被经验证据覆盖。",
+    "effect_estimation": {
+      "improvement_range": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "expected_gain_pct": 0.0
+    },
+    "source_metrics": {
+      "dim": "feature_group",
+      "name": "fg:time_series",
+      "action": "boost",
+      "weight_adjust": 0.026,
+      "oos_hit_rate": 0.9257,
+      "wilson_lower": 0.8513,
+      "deployments": 22
+    }
+  },
+  {
+    "id": "SUG-041F9361",
+    "timestamp": "2026-09-22T22:19:17.583261+08:00",
+    "category": "experience_replay",
+    "priority": 2,
+    "priority_label": "重要",
+    "status": "pending",
+    "title": "经验回放: feature_group[fg:statistical] 实战战绩稳定超基线",
+    "description": "feature_group [fg:statistical] 跨 22 次部署的样本外 Top-8 命中率 92.6% (Wilson 下界 85.1% > 基线 80%)。即便曾被 FDR/置换门判为噪声，经验证据显示其为可信任信号，建议提升融合权重(Δw=+0.03)或重新纳入可信信号集。",
+    "confidence_level": 0.7,
+    "reasoning": "经验回放 merit_ledger: n=22, hits=22, wilson_lower=0.8513 > baseline; 先验否决被经验证据覆盖。",
+    "effect_estimation": {
+      "improvement_range": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "expected_gain_pct": 0.0
+    },
+    "source_metrics": {
+      "dim": "feature_group",
+      "name": "fg:statistical",
+      "action": "boost",
+      "weight_adjust": 0.026,
+      "oos_hit_rate": 0.9257,
+      "wilson_lower": 0.8513,
+      "deployments": 22
+    }
+  },
+  {
+    "id": "SUG-D805B41F",
+    "timestamp": "2026-09-22T22:19:17.583261+08:00",
+    "category": "experience_replay",
+    "priority": 2,
+    "priority_label": "重要",
+    "status": "pending",
+    "title": "经验回放: feature_group[fg:nonlinear] 实战战绩稳定超基线",
+    "description": "feature_group [fg:nonlinear] 跨 22 次部署的样本外 Top-8 命中率 92.6% (Wilson 下界 85.1% > 基线 80%)。即便曾被 FDR/置换门判为噪声，经验证据显示其为可信任信号，建议提升融合权重(Δw=+0.03)或重新纳入可信信号集。",
+    "confidence_level": 0.7,
+    "reasoning": "经验回放 merit_ledger: n=22, hits=22, wilson_lower=0.8513 > baseline; 先验否决被经验证据覆盖。",
+    "effect_estimation": {
+      "improvement_range": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "expected_gain_pct": 0.0
+    },
+    "source_metrics": {
+      "dim": "feature_group",
+      "name": "fg:nonlinear",
+      "action": "boost",
+      "weight_adjust": 0.026,
+      "oos_hit_rate": 0.9257,
+      "wilson_lower": 0.8513,
+      "deployments": 22
+    }
+  },
+  {
+    "id": "SUG-0441615B",
+    "timestamp": "2026-09-22T22:19:17.583261+08:00",
+    "category": "experience_replay",
+    "priority": 2,
+    "priority_label": "重要",
+    "status": "pending",
+    "title": "经验回放: feature_group[fg:pattern_recognition] 实战战绩稳定超基线",
+    "description": "feature_group [fg:pattern_recognition] 跨 22 次部署的样本外 Top-8 命中率 92.6% (Wilson 下界 85.1% > 基线 80%)。即便曾被 FDR/置换门判为噪声，经验证据显示其为可信任信号，建议提升融合权重(Δw=+0.03)或重新纳入可信信号集。",
+    "confidence_level": 0.7,
+    "reasoning": "经验回放 merit_ledger: n=22, hits=22, wilson_lower=0.8513 > baseline; 先验否决被经验证据覆盖。",
+    "effect_estimation": {
+      "improvement_range": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "expected_gain_pct": 0.0
+    },
+    "source_metrics": {
+      "dim": "feature_group",
+      "name": "fg:pattern_recognition",
+      "action": "boost",
+      "weight_adjust": 0.026,
+      "oos_hit_rate": 0.9257,
+      "wilson_lower": 0.8513,
+      "deployments": 22
+    }
+  },
+  {
+    "id": "SUG-2798B1E4",
+    "timestamp": "2026-09-22T22:19:17.583261+08:00",
+    "category": "experience_replay",
+    "priority": 2,
+    "priority_label": "重要",
+    "status": "pending",
+    "title": "经验回放: feature_group[fg:pl5_specific] 实战战绩稳定超基线",
+    "description": "feature_group [fg:pl5_specific] 跨 22 次部署的样本外 Top-8 命中率 92.6% (Wilson 下界 85.1% > 基线 80%)。即便曾被 FDR/置换门判为噪声，经验证据显示其为可信任信号，建议提升融合权重(Δw=+0.03)或重新纳入可信信号集。",
+    "confidence_level": 0.7,
+    "reasoning": "经验回放 merit_ledger: n=22, hits=22, wilson_lower=0.8513 > baseline; 先验否决被经验证据覆盖。",
+    "effect_estimation": {
+      "improvement_range": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "expected_gain_pct": 0.0
+    },
+    "source_metrics": {
+      "dim": "feature_group",
+      "name": "fg:pl5_specific",
+      "action": "boost",
+      "weight_adjust": 0.026,
+      "oos_hit_rate": 0.9257,
+      "wilson_lower": 0.8513,
+      "deployments": 22
+    }
+  },
+  {
+    "id": "SUG-F940B65B",
+    "timestamp": "2026-09-22T22:19:17.583261+08:00",
+    "category": "experience_replay",
+    "priority": 2,
+    "priority_label": "重要",
+    "status": "pending",
+    "title": "经验回放: feature_group[fg:cross_period_state] 实战战绩稳定超基线",
+    "description": "feature_group [fg:cross_period_state] 跨 22 次部署的样本外 Top-8 命中率 92.6% (Wilson 下界 85.1% > 基线 80%)。即便曾被 FDR/置换门判为噪声，经验证据显示其为可信任信号，建议提升融合权重(Δw=+0.03)或重新纳入可信信号集。",
+    "confidence_level": 0.7,
+    "reasoning": "经验回放 merit_ledger: n=22, hits=22, wilson_lower=0.8513 > baseline; 先验否决被经验证据覆盖。",
+    "effect_estimation": {
+      "improvement_range": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "expected_gain_pct": 0.0
+    },
+    "source_metrics": {
+      "dim": "feature_group",
+      "name": "fg:cross_period_state",
+      "action": "boost",
+      "weight_adjust": 0.026,
+      "oos_hit_rate": 0.9257,
+      "wilson_lower": 0.8513,
+      "deployments": 22
+    }
+  },
+  {
+    "id": "SUG-20852A2C",
+    "timestamp": "2026-09-22T22:19:17.583261+08:00",
+    "category": "experience_replay",
+    "priority": 2,
+    "priority_label": "重要",
+    "status": "pending",
+    "title": "经验回放: feature_group[fg:cross_period_dynamic] 实战战绩稳定超基线",
+    "description": "feature_group [fg:cross_period_dynamic] 跨 22 次部署的样本外 Top-8 命中率 92.6% (Wilson 下界 85.1% > 基线 80%)。即便曾被 FDR/置换门判为噪声，经验证据显示其为可信任信号，建议提升融合权重(Δw=+0.03)或重新纳入可信信号集。",
+    "confidence_level": 0.7,
+    "reasoning": "经验回放 merit_ledger: n=22, hits=22, wilson_lower=0.8513 > baseline; 先验否决被经验证据覆盖。",
+    "effect_estimation": {
+      "improvement_range": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "expected_gain_pct": 0.0
+    },
+    "source_metrics": {
+      "dim": "feature_group",
+      "name": "fg:cross_period_dynamic",
+      "action": "boost",
+      "weight_adjust": 0.026,
+      "oos_hit_rate": 0.9257,
+      "wilson_lower": 0.8513,
+      "deployments": 22
+    }
+  },
+  {
+    "id": "SUG-5ECAC6EB",
+    "timestamp": "2026-09-22T22:19:17.583261+08:00",
+    "category": "experience_replay",
+    "priority": 2,
+    "priority_label": "重要",
+    "status": "pending",
+    "title": "经验回放: feature_group[fg:centroid] 实战战绩稳定超基线",
+    "description": "feature_group [fg:centroid] 跨 22 次部署的样本外 Top-8 命中率 92.6% (Wilson 下界 85.1% > 基线 80%)。即便曾被 FDR/置换门判为噪声，经验证据显示其为可信任信号，建议提升融合权重(Δw=+0.03)或重新纳入可信信号集。",
+    "confidence_level": 0.7,
+    "reasoning": "经验回放 merit_ledger: n=22, hits=22, wilson_lower=0.8513 > baseline; 先验否决被经验证据覆盖。",
+    "effect_estimation": {
+      "improvement_range": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "expected_gain_pct": 0.0
+    },
+    "source_metrics": {
+      "dim": "feature_group",
+      "name": "fg:centroid",
+      "action": "boost",
+      "weight_adjust": 0.026,
+      "oos_hit_rate": 0.9257,
+      "wilson_lower": 0.8513,
+      "deployments": 22
+    }
+  },
+  {
+    "id": "SUG-959B4C10",
+    "timestamp": "2026-09-22T22:19:17.583261+08:00",
+    "category": "experience_replay",
+    "priority": 2,
+    "priority_label": "重要",
+    "status": "pending",
+    "title": "经验回放: feature_group[fg:pl5_basic_patterns] 实战战绩稳定超基线",
+    "description": "feature_group [fg:pl5_basic_patterns] 跨 22 次部署的样本外 Top-8 命中率 92.6% (Wilson 下界 85.1% > 基线 80%)。即便曾被 FDR/置换门判为噪声，经验证据显示其为可信任信号，建议提升融合权重(Δw=+0.03)或重新纳入可信信号集。",
+    "confidence_level": 0.7,
+    "reasoning": "经验回放 merit_ledger: n=22, hits=22, wilson_lower=0.8513 > baseline; 先验否决被经验证据覆盖。",
+    "effect_estimation": {
+      "improvement_range": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "expected_gain_pct": 0.0
+    },
+    "source_metrics": {
+      "dim": "feature_group",
+      "name": "fg:pl5_basic_patterns",
+      "action": "boost",
+      "weight_adjust": 0.026,
+      "oos_hit_rate": 0.9257,
+      "wilson_lower": 0.8513,
+      "deployments": 22
+    }
+  },
+  {
+    "id": "SUG-B83BC006",
+    "timestamp": "2026-11-19T23:53:56.935361+08:00",
+    "category": "experience_replay",
+    "priority": 2,
+    "priority_label": "重要",
+    "status": "pending",
+    "title": "经验回放: model[copula] 实战战绩稳定超基线",
+    "description": "model [copula] 跨 88 次部署的样本外 Top-8 命中率 96.8% (Wilson 下界 93.8% > 基线 80%)。即便曾被 FDR/置换门判为噪声，经验证据显示其为可信任信号，建议提升融合权重(Δw=+0.07)或重新纳入可信信号集。",
+    "confidence_level": 0.88,
+    "reasoning": "经验回放 merit_ledger: n=88, hits=87, wilson_lower=0.9384 > baseline; 先验否决被经验证据覆盖。",
+    "effect_estimation": {
+      "improvement_range": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "expected_gain_pct": 0.0
+    },
+    "source_metrics": {
+      "dim": "model",
+      "name": "copula",
+      "action": "boost",
+      "weight_adjust": 0.069,
+      "oos_hit_rate": 0.9682,
+      "wilson_lower": 0.9384,
+      "deployments": 88
+    }
+  },
+  {
+    "id": "SUG-51DA7F26",
+    "timestamp": "2026-11-19T23:53:56.935361+08:00",
+    "category": "experience_replay",
+    "priority": 2,
+    "priority_label": "重要",
+    "status": "pending",
+    "title": "经验回放: model[itransformer] 实战战绩稳定超基线",
+    "description": "model [itransformer] 跨 88 次部署的样本外 Top-8 命中率 97.9% (Wilson 下界 95.8% > 基线 80%)。即便曾被 FDR/置换门判为噪声，经验证据显示其为可信任信号，建议提升融合权重(Δw=+0.08)或重新纳入可信信号集。",
+    "confidence_level": 0.92,
+    "reasoning": "经验回放 merit_ledger: n=88, hits=88, wilson_lower=0.9582 > baseline; 先验否决被经验证据覆盖。",
+    "effect_estimation": {
+      "improvement_range": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "expected_gain_pct": 0.0
+    },
+    "source_metrics": {
+      "dim": "model",
+      "name": "itransformer",
+      "action": "boost",
+      "weight_adjust": 0.079,
+      "oos_hit_rate": 0.9791,
+      "wilson_lower": 0.9582,
+      "deployments": 88
+    }
+  },
+  {
+    "id": "SUG-467C75DE",
+    "timestamp": "2026-11-19T23:53:56.935361+08:00",
+    "category": "experience_replay",
+    "priority": 2,
+    "priority_label": "重要",
+    "status": "pending",
+    "title": "经验回放: model[bsts] 实战战绩稳定超基线",
+    "description": "model [bsts] 跨 88 次部署的样本外 Top-8 命中率 96.8% (Wilson 下界 93.8% > 基线 80%)。即便曾被 FDR/置换门判为噪声，经验证据显示其为可信任信号，建议提升融合权重(Δw=+0.07)或重新纳入可信信号集。",
+    "confidence_level": 0.88,
+    "reasoning": "经验回放 merit_ledger: n=88, hits=87, wilson_lower=0.9384 > baseline; 先验否决被经验证据覆盖。",
+    "effect_estimation": {
+      "improvement_range": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "expected_gain_pct": 0.0
+    },
+    "source_metrics": {
+      "dim": "model",
+      "name": "bsts",
+      "action": "boost",
+      "weight_adjust": 0.069,
+      "oos_hit_rate": 0.9682,
+      "wilson_lower": 0.9384,
+      "deployments": 88
+    }
+  },
+  {
+    "id": "SUG-5BA7957C",
+    "timestamp": "2026-09-22T22:19:17.224336+08:00",
+    "category": "parameter_n_estimators",
+    "priority": 2,
+    "priority_label": "重要",
+    "status": "pending",
+    "title": "Adjust n_estimators: 100 -> 130",
+    "description": "[基线比对: 近期未检出超越基线的稳定边缘] Top-8 轻度低于基线(<0.77)->适度增加树数提升稳定性",
+    "confidence_level": 0.65,
+    "reasoning": "Current accuracy=0.7647(peak=0.8000, drop=4.4%), volatility(std)=0.0052, trend=improving. Matched rule: Top-8 轻度低于基线(<0.77)->适度增加树数提升稳定性",
+    "parameter": {
+      "name": "n_estimators",
+      "current_value": 100,
+      "recommended_value": 130.0,
+      "range": [
+        50,
+        220.0
+      ],
+      "unit": ""
+    },
+    "effect_estimation": {
+      "improvement_range": [
+        0.014,
+        0.042,
+        0.084
+      ],
+      "expected_gain_pct": 4.2
+    },
+    "source_metrics": {
+      "accuracy": 0.764667,
+      "peak": 0.8,
+      "drop_pct": 0.044167,
+      "std": 0.005207,
+      "trend": "improving"
+    },
+    "deferred_reason": "phase2 A/B 实验进行中(status=running), 自动写入暂缓, 待实验结束后重评",
+    "deferred_at": "2026-09-28T22:22:39.525707+08:00"
+  },
+  {
+    "id": "SUG-F577FDEC",
+    "timestamp": "2026-11-11T23:45:12.347138+08:00",
+    "category": "feature_enhancement",
+    "priority": 2,
+    "priority_label": "重要",
+    "status": "applied",
+    "title": "Expand feature engineering or try different base models (accuracy=0.7680)",
+    "description": "[基线比对: 近期未检出超越基线的稳定边缘] Accuracy at low level. Recommendations: (1) Introduce more temporal features (lag terms, rolling statistics) (2) Try deep learning methods (3) Adjust ensemble weight allocation strategy",
+    "confidence_level": 0.65,
+    "reasoning": "Accuracy below warning line, significant room for improvement",
+    "effect_estimation": {
+      "improvement_range": [
+        0.028,
+        0.07,
+        0.168
+      ],
+      "expected_gain_pct": 7.0
+    },
+    "source_metrics": {
+      "accuracy": 0.768
+    },
+    "applied_at": "2026-11-14T23:16:48.832246+08:00",
+    "applied_params": {},
+    "rollback_available": false
+  },
+  {
+    "id": "SUG-CE0EEAF3",
+    "timestamp": "2026-09-22T22:19:17.224336+08:00",
+    "category": "edge_report",
+    "priority": 1,
+    "priority_label": "常规",
+    "status": "pending",
+    "title": "无稳定可预判边缘: 维持随机基线",
+    "description": "walk-forward 样本外评估未检出 FDR 显著的可预判边缘 (top8 均值 0.7647，基线 0.8)。系统保持诚实: 不强行拟合伪信号。",
+    "confidence_level": 0.8,
+    "reasoning": "近期 0/10 次边缘检测为正; top8 均值 0.7647",
+    "effect_estimation": {
+      "improvement_range": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "expected_gain_pct": 0.0
+    }
+  },
+  {
+    "id": "SUG-C3537B2C",
+    "timestamp": "2026-11-19T23:53:56.935361+08:00",
+    "category": "experience_replay",
+    "priority": 2,
+    "priority_label": "重要",
+    "status": "pending",
+    "title": "经验回放: model[stacking] 实战战绩稳定超基线",
+    "description": "model [stacking] 跨 88 次部署的样本外 Top-8 命中率 95.7% (Wilson 下界 92.1% > 基线 80%)。即便曾被 FDR/置换门判为噪声，经验证据显示其为可信任信号，建议提升融合权重(Δw=+0.06)或重新纳入可信信号集。",
+    "confidence_level": 0.84,
+    "reasoning": "经验回放 merit_ledger: n=88, hits=86, wilson_lower=0.9209 > baseline; 先验否决被经验证据覆盖。",
+    "effect_estimation": {
+      "improvement_range": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "expected_gain_pct": 0.0
+    },
+    "source_metrics": {
+      "dim": "model",
+      "name": "stacking",
+      "action": "boost",
+      "weight_adjust": 0.06,
+      "oos_hit_rate": 0.9573,
+      "wilson_lower": 0.9209,
+      "deployments": 88
+    }
+  },
+  {
+    "id": "SUG-C97C5A8D",
+    "timestamp": "2026-11-19T23:53:56.935361+08:00",
+    "category": "experience_replay",
+    "priority": 2,
+    "priority_label": "重要",
+    "status": "pending",
+    "title": "经验回放: model[hmm] 实战战绩稳定超基线",
+    "description": "model [hmm] 跨 88 次部署的样本外 Top-8 命中率 95.7% (Wilson 下界 92.1% > 基线 80%)。即便曾被 FDR/置换门判为噪声，经验证据显示其为可信任信号，建议提升融合权重(Δw=+0.06)或重新纳入可信信号集。",
+    "confidence_level": 0.84,
+    "reasoning": "经验回放 merit_ledger: n=88, hits=86, wilson_lower=0.9209 > baseline; 先验否决被经验证据覆盖。",
+    "effect_estimation": {
+      "improvement_range": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "expected_gain_pct": 0.0
+    },
+    "source_metrics": {
+      "dim": "model",
+      "name": "hmm",
+      "action": "boost",
+      "weight_adjust": 0.06,
+      "oos_hit_rate": 0.9573,
+      "wilson_lower": 0.9209,
+      "deployments": 88
+    }
+  },
+  {
+    "id": "SUG-6173F513",
+    "timestamp": "2026-11-15T23:43:16.253407+08:00",
+    "category": "strategy_incremental",
+    "priority": 2,
+    "priority_label": "重要",
+    "status": "applied",
+    "title": "Enable incremental learning strategy to counter declining trend",
+    "description": "[基线比对: 近期未检出超越基线的稳定边缘] Detected accuracy declining trend (tau=-0.1778), recommend enabling incremental or online learning to continuously adapt to data distribution changes.",
+    "confidence_level": 0.55,
+    "reasoning": "Mann-Kendall tau=-0.1778, p=0.5312, trend=declining",
+    "effect_estimation": {
+      "improvement_range": [
+        0.005,
+        0.02,
+        0.05
+      ],
+      "expected_gain_pct": 2.0
+    },
+    "source_metrics": {
+      "tau": -0.177778,
+      "p_value": 0.53125,
+      "trend": "declining",
+      "significant": false
+    },
+    "applied_at": "2026-11-19T23:23:51.949132+08:00",
+    "applied_params": {},
+    "rollback_available": false
+  },
+  {
+    "id": "SUG-BA901EC8",
+    "timestamp": "2026-09-27T22:19:21.029127+08:00",
+    "category": "parameter_learning_rate",
+    "priority": 2,
+    "priority_label": "重要",
+    "status": "pending",
+    "title": "Adjust learning_rate: 0.1 -> 0.06999999999999999",
+    "description": "[基线比对: 近期未检出超越基线的稳定边缘] Top-8 轻度退化(<0.77)+下降趋->降学习率",
+    "confidence_level": 0.5,
+    "reasoning": "Current accuracy=0.7660(peak=0.8000, drop=4.3%), volatility(std)=0.0070, trend=declining. Matched rule: Top-8 轻度退化(<0.77)+下降趋->降学习率",
+    "parameter": {
+      "name": "learning_rate",
+      "current_value": 0.1,
+      "recommended_value": 0.06999999999999999,
+      "range": [
+        0.012,
+        0.128
+      ],
+      "unit": ""
+    },
+    "effect_estimation": {
+      "improvement_range": [
+        0.014,
+        0.042,
+        0.084
+      ],
+      "expected_gain_pct": 4.2
+    },
+    "source_metrics": {
+      "accuracy": 0.766,
+      "peak": 0.8,
+      "drop_pct": 0.0425,
+      "std": 0.00696,
+      "trend": "declining"
+    }
+  },
+  {
+    "id": "SUG-F117F0BF",
+    "timestamp": "2026-09-27T22:19:53.437688+08:00",
+    "category": "correction_advisory",
+    "priority": 1,
+    "priority_label": "常规",
+    "status": "pending",
+    "title": "偏振校正建议 [bai位 digit8 neg]",
+    "description": "跨 3 尺度确认同向偏差，有效持续≈236 期（重叠窗位移 66）；建议评估策略校正（影子，不自动落地）。",
+    "confidence_level": 0.294,
+    "reasoning": "跨 3 尺度确认同向持续（重叠窗位移）66 期(>=2)，有效持续≈236 期；建议评估策略校正（影子，不自动改权重）",
+    "effect_estimation": {
+      "improvement_range": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "expected_gain_pct": 0.0
+    },
+    "source_metrics": {
+      "position": "bai",
+      "digit": 8,
+      "direction": "neg",
+      "confirmed_scales": [
+        50,
+        100,
+        200
+      ],
+      "sustained_periods": 66,
+      "approx_persistence_draws": 236,
+      "sigma": -2.12,
+      "recent_deviation": -0.045,
+      "recommended_action": "evaluate_strategy_correction_for_bai_toward_neg_digit8"
+    }
+  },
+  {
+    "id": "SUG-56DA87D7",
+    "timestamp": "2026-09-27T22:19:53.437688+08:00",
+    "category": "correction_advisory",
+    "priority": 1,
+    "priority_label": "常规",
+    "status": "pending",
+    "title": "偏振校正建议 [shi位 digit4 pos]",
+    "description": "跨 3 尺度确认同向偏差，有效持续≈104 期（重叠窗位移 5）；建议评估策略校正（影子，不自动落地）。",
+    "confidence_level": 0.5,
+    "reasoning": "跨 3 尺度确认同向持续（重叠窗位移）5 期(>=2)，有效持续≈104 期；建议评估策略校正（影子，不自动改权重）",
+    "effect_estimation": {
+      "improvement_range": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "expected_gain_pct": 0.0
+    },
+    "source_metrics": {
+      "position": "shi",
+      "digit": 4,
+      "direction": "pos",
+      "confirmed_scales": [
+        50,
+        100,
+        200
+      ],
+      "sustained_periods": 5,
+      "approx_persistence_draws": 104,
+      "sigma": 2.0,
+      "recent_deviation": 0.06,
+      "recommended_action": "evaluate_strategy_correction_for_shi_toward_pos_digit4"
+    }
+  },
+  {
+    "id": "SUG-6C0E40EE",
+    "timestamp": "2026-09-27T22:19:53.437688+08:00",
+    "category": "correction_advisory",
+    "priority": 1,
+    "priority_label": "常规",
+    "status": "pending",
+    "title": "偏振校正建议 [shi位 digit7 pos]",
+    "description": "跨 2 尺度确认同向偏差，有效持续≈187 期（重叠窗位移 88）；建议评估策略校正（影子，不自动落地）。",
+    "confidence_level": 0.55,
+    "reasoning": "跨 2 尺度确认同向持续（重叠窗位移）88 期(>=2)，有效持续≈187 期；建议评估策略校正（影子，不自动改权重）",
+    "effect_estimation": {
+      "improvement_range": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "expected_gain_pct": 0.0
+    },
+    "source_metrics": {
+      "position": "shi",
+      "digit": 7,
+      "direction": "pos",
+      "confirmed_scales": [
+        100,
+        200
+      ],
+      "sustained_periods": 88,
+      "approx_persistence_draws": 187,
+      "sigma": 3.0,
+      "recent_deviation": 0.09,
+      "recommended_action": "evaluate_strategy_correction_for_shi_toward_pos_digit7"
+    }
+  },
+  {
+    "id": "SUG-D2A8A545",
+    "timestamp": "2026-09-27T22:19:53.437688+08:00",
+    "category": "correction_advisory",
+    "priority": 1,
+    "priority_label": "常规",
+    "status": "pending",
+    "title": "偏振校正建议 [ge位 digit1 pos]",
+    "description": "跨 2 尺度确认同向偏差，有效持续≈57 期（重叠窗位移 8）；建议评估策略校正（影子，不自动落地）。",
+    "confidence_level": 0.495,
+    "reasoning": "跨 2 尺度确认同向持续（重叠窗位移）8 期(>=2)，有效持续≈57 期；建议评估策略校正（影子，不自动改权重）",
+    "effect_estimation": {
+      "improvement_range": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "expected_gain_pct": 0.0
+    },
+    "source_metrics": {
+      "position": "ge",
+      "digit": 1,
+      "direction": "pos",
+      "confirmed_scales": [
+        50,
+        100
+      ],
+      "sustained_periods": 8,
+      "approx_persistence_draws": 57,
+      "sigma": 1.89,
+      "recent_deviation": 0.08,
+      "recommended_action": "evaluate_strategy_correction_for_ge_toward_pos_digit1"
+    }
+  },
+  {
+    "id": "SUG-2AB3DE09",
+    "timestamp": "2026-09-27T22:19:53.437688+08:00",
+    "category": "correction_advisory",
+    "priority": 1,
+    "priority_label": "常规",
+    "status": "pending",
+    "title": "偏振校正建议 [ge位 digit3 pos]",
+    "description": "跨 2 尺度确认同向偏差，有效持续≈237 期（重叠窗位移 38）；建议评估策略校正（影子，不自动落地）。",
+    "confidence_level": 0.553,
+    "reasoning": "跨 2 尺度确认同向持续（重叠窗位移）38 期(>=2)，有效持续≈237 期；建议评估策略校正（影子，不自动改权重）",
+    "effect_estimation": {
+      "improvement_range": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "expected_gain_pct": 0.0
+    },
+    "source_metrics": {
+      "position": "ge",
+      "digit": 3,
+      "direction": "pos",
+      "confirmed_scales": [
+        50,
+        200
+      ],
+      "sustained_periods": 38,
+      "approx_persistence_draws": 237,
+      "sigma": 3.06,
+      "recent_deviation": 0.065,
+      "recommended_action": "evaluate_strategy_correction_for_ge_toward_pos_digit3"
+    }
+  },
+  {
+    "id": "SUG-4734DDEE",
+    "timestamp": "2026-09-27T22:19:53.437688+08:00",
+    "category": "correction_advisory",
+    "priority": 1,
+    "priority_label": "常规",
+    "status": "pending",
+    "title": "偏振校正建议 [ge位 digit7 neg]",
+    "description": "跨 2 尺度确认同向偏差，有效持续≈51 期（重叠窗位移 18）；建议评估策略校正（影子，不自动落地）。",
+    "confidence_level": 0.305,
+    "reasoning": "跨 2 尺度确认同向持续（重叠窗位移）18 期(>=2)，有效持续≈51 期；建议评估策略校正（影子，不自动改权重）",
+    "effect_estimation": {
+      "improvement_range": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "expected_gain_pct": 0.0
+    },
+    "source_metrics": {
+      "position": "ge",
+      "digit": 7,
+      "direction": "neg",
+      "confirmed_scales": [
+        50,
+        200
+      ],
+      "sustained_periods": 18,
+      "approx_persistence_draws": 51,
+      "sigma": -1.89,
+      "recent_deviation": -0.08,
+      "recommended_action": "evaluate_strategy_correction_for_ge_toward_neg_digit7"
+    }
+  },
+  {
+    "id": "SUG-7985E9E8",
+    "timestamp": "2026-09-28T22:22:37.738723+08:00",
+    "category": "correction_advisory",
+    "priority": 1,
+    "priority_label": "常规",
+    "status": "pending",
+    "title": "偏振校正建议 [bai位 digit9 pos]",
+    "description": "跨 2 尺度确认同向偏差，有效持续≈51 期（重叠窗位移 2）；建议评估策略校正（影子，不自动落地）。",
+    "confidence_level": 0.495,
+    "reasoning": "跨 2 尺度确认同向持续（重叠窗位移）2 期(>=2)，有效持续≈51 期；建议评估策略校正（影子，不自动改权重）",
+    "effect_estimation": {
+      "improvement_range": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "expected_gain_pct": 0.0
+    },
+    "source_metrics": {
+      "position": "bai",
+      "digit": 9,
+      "direction": "pos",
+      "confirmed_scales": [
+        50,
+        100
+      ],
+      "sustained_periods": 2,
+      "approx_persistence_draws": 51,
+      "sigma": 1.89,
+      "recent_deviation": 0.08,
+      "recommended_action": "evaluate_strategy_correction_for_bai_toward_pos_digit9"
+    }
+  },
+  {
+    "id": "SUG-9EF2B2A5",
+    "timestamp": "2026-09-28T22:22:37.738723+08:00",
+    "category": "correction_advisory",
+    "priority": 1,
+    "priority_label": "常规",
+    "status": "pending",
+    "title": "偏振校正建议 [ge位 digit0 pos]",
+    "description": "跨 3 尺度确认同向偏差，有效持续≈51 期（重叠窗位移 5）；建议评估策略校正（影子，不自动落地）。",
+    "confidence_level": 0.495,
+    "reasoning": "跨 3 尺度确认同向持续（重叠窗位移）5 期(>=2)，有效持续≈51 期；建议评估策略校正（影子，不自动改权重）",
+    "effect_estimation": {
+      "improvement_range": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "expected_gain_pct": 0.0
+    },
+    "source_metrics": {
+      "position": "ge",
+      "digit": 0,
+      "direction": "pos",
+      "confirmed_scales": [
+        50,
+        100,
+        200
+      ],
+      "sustained_periods": 5,
+      "approx_persistence_draws": 51,
+      "sigma": 1.89,
+      "recent_deviation": 0.08,
+      "recommended_action": "evaluate_strategy_correction_for_ge_toward_pos_digit0"
+    }
+  },
+  {
+    "id": "SUG-76A51697",
+    "timestamp": "2026-09-28T22:22:37.738723+08:00",
+    "category": "correction_advisory",
+    "priority": 1,
+    "priority_label": "常规",
+    "status": "pending",
+    "title": "偏振校正建议 [ge位 digit4 neg]",
+    "description": "跨 2 尺度确认同向偏差，有效持续≈101 期（重叠窗位移 5）；建议评估策略校正（影子，不自动落地）。",
+    "confidence_level": 0.317,
+    "reasoning": "跨 2 尺度确认同向持续（重叠窗位移）5 期(>=2)，有效持续≈101 期；建议评估策略校正（影子，不自动改权重）",
+    "effect_estimation": {
+      "improvement_range": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "expected_gain_pct": 0.0
+    },
+    "source_metrics": {
+      "position": "ge",
+      "digit": 4,
+      "direction": "neg",
+      "confirmed_scales": [
+        50,
+        100
+      ],
+      "sustained_periods": 5,
+      "approx_persistence_draws": 101,
+      "sigma": -1.67,
+      "recent_deviation": -0.05,
+      "recommended_action": "evaluate_strategy_correction_for_ge_toward_neg_digit4"
+    }
+  },
+  {
+    "id": "SUG-95FE6645",
+    "timestamp": "2026-11-19T23:53:56.935361+08:00",
+    "category": "experience_replay",
+    "priority": 2,
+    "priority_label": "重要",
+    "status": "pending",
+    "title": "经验回放: model[mamba] 实战战绩稳定超基线",
+    "description": "model [mamba] 跨 88 次部署的样本外 Top-8 命中率 94.6% (Wilson 下界 90.5% > 基线 80%)。即便曾被 FDR/置换门判为噪声，经验证据显示其为可信任信号，建议提升融合权重(Δw=+0.05)或重新纳入可信信号集。",
+    "confidence_level": 0.81,
+    "reasoning": "经验回放 merit_ledger: n=88, hits=85, wilson_lower=0.9045 > baseline; 先验否决被经验证据覆盖。",
+    "effect_estimation": {
+      "improvement_range": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "expected_gain_pct": 0.0
+    },
+    "source_metrics": {
+      "dim": "model",
+      "name": "mamba",
+      "action": "boost",
+      "weight_adjust": 0.052,
+      "oos_hit_rate": 0.9464,
+      "wilson_lower": 0.9045,
+      "deployments": 88
+    }
+  },
+  {
+    "id": "SUG-8348C75A",
+    "timestamp": "2026-10-05T22:24:18.703839+08:00",
+    "category": "correction_advisory",
+    "priority": 1,
+    "priority_label": "常规",
+    "status": "pending",
+    "title": "偏振校正建议 [wan位 digit1 pos]",
+    "description": "跨 2 尺度确认同向偏差，有效持续≈51 期（重叠窗位移 2）；建议评估策略校正（影子，不自动落地）。",
+    "confidence_level": 0.495,
+    "reasoning": "跨 2 尺度确认同向持续（重叠窗位移）2 期(>=2)，有效持续≈51 期；建议评估策略校正（影子，不自动改权重）",
+    "effect_estimation": {
+      "improvement_range": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "expected_gain_pct": 0.0
+    },
+    "source_metrics": {
+      "position": "wan",
+      "digit": 1,
+      "direction": "pos",
+      "confirmed_scales": [
+        50,
+        100
+      ],
+      "sustained_periods": 2,
+      "approx_persistence_draws": 51,
+      "sigma": 1.89,
+      "recent_deviation": 0.08,
+      "recommended_action": "evaluate_strategy_correction_for_wan_toward_pos_digit1"
+    }
+  },
+  {
+    "id": "SUG-771784B1",
+    "timestamp": "2026-10-05T22:24:18.703839+08:00",
+    "category": "correction_advisory",
+    "priority": 1,
+    "priority_label": "常规",
+    "status": "pending",
+    "title": "偏振校正建议 [qian位 digit7 pos]",
+    "description": "跨 2 尺度确认同向偏差，有效持续≈52 期（重叠窗位移 3）；建议评估策略校正（影子，不自动落地）。",
+    "confidence_level": 0.518,
+    "reasoning": "跨 2 尺度确认同向持续（重叠窗位移）3 期(>=2)，有效持续≈52 期；建议评估策略校正（影子，不自动改权重）",
+    "effect_estimation": {
+      "improvement_range": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "expected_gain_pct": 0.0
+    },
+    "source_metrics": {
+      "position": "qian",
+      "digit": 7,
+      "direction": "pos",
+      "confirmed_scales": [
+        50,
+        100
+      ],
+      "sustained_periods": 3,
+      "approx_persistence_draws": 52,
+      "sigma": 2.36,
+      "recent_deviation": 0.1,
+      "recommended_action": "evaluate_strategy_correction_for_qian_toward_pos_digit7"
+    }
+  },
+  {
+    "id": "SUG-6DFA909E",
+    "timestamp": "2026-10-14T23:23:32.184294+08:00",
+    "category": "correction_advisory",
+    "priority": 1,
+    "priority_label": "常规",
+    "status": "pending",
+    "title": "偏振校正建议 [shi位 digit1 neg]",
+    "description": "跨 2 尺度确认同向偏差，有效持续≈101 期（重叠窗位移 5）；建议评估策略校正（影子，不自动落地）。",
+    "confidence_level": 0.317,
+    "reasoning": "跨 2 尺度确认同向持续（重叠窗位移）5 期(>=2)，有效持续≈101 期；建议评估策略校正（影子，不自动改权重）",
+    "effect_estimation": {
+      "improvement_range": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "expected_gain_pct": 0.0
+    },
+    "source_metrics": {
+      "position": "shi",
+      "digit": 1,
+      "direction": "neg",
+      "confirmed_scales": [
+        50,
+        100
+      ],
+      "sustained_periods": 5,
+      "approx_persistence_draws": 101,
+      "sigma": -1.67,
+      "recent_deviation": -0.05,
+      "recommended_action": "evaluate_strategy_correction_for_shi_toward_neg_digit1"
+    }
+  },
+  {
+    "id": "SUG-EFFB3DDA",
+    "timestamp": "2026-10-24T23:22:33.910121+08:00",
+    "category": "correction_advisory",
+    "priority": 1,
+    "priority_label": "常规",
+    "status": "pending",
+    "title": "偏振校正建议 [shi位 digit3 neg]",
+    "description": "跨 2 尺度确认同向偏差，有效持续≈116 期（重叠窗位移 17）；建议评估策略校正（影子，不自动落地）。",
+    "confidence_level": 0.317,
+    "reasoning": "跨 2 尺度确认同向持续（重叠窗位移）17 期(>=2)，有效持续≈116 期；建议评估策略校正（影子，不自动改权重）",
+    "effect_estimation": {
+      "improvement_range": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "expected_gain_pct": 0.0
+    },
+    "source_metrics": {
+      "position": "shi",
+      "digit": 3,
+      "direction": "neg",
+      "confirmed_scales": [
+        50,
+        100
+      ],
+      "sustained_periods": 17,
+      "approx_persistence_draws": 116,
+      "sigma": -1.67,
+      "recent_deviation": -0.05,
+      "recommended_action": "evaluate_strategy_correction_for_shi_toward_neg_digit3"
+    }
+  },
+  {
+    "id": "SUG-C5B095FC",
+    "timestamp": "2026-11-07T00:12:38.367858+08:00",
+    "category": "correction_advisory",
+    "priority": 1,
+    "priority_label": "常规",
+    "status": "pending",
+    "title": "偏振校正建议 [wan位 digit2 pos]",
+    "description": "跨 2 尺度确认同向偏差，有效持续≈60 期（重叠窗位移 11）；建议评估策略校正（影子，不自动落地）。",
+    "confidence_level": 0.518,
+    "reasoning": "跨 2 尺度确认同向持续（重叠窗位移）11 期(>=2)，有效持续≈60 期；建议评估策略校正（影子，不自动改权重）",
+    "effect_estimation": {
+      "improvement_range": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "expected_gain_pct": 0.0
+    },
+    "source_metrics": {
+      "position": "wan",
+      "digit": 2,
+      "direction": "pos",
+      "confirmed_scales": [
+        50,
+        100
+      ],
+      "sustained_periods": 11,
+      "approx_persistence_draws": 60,
+      "sigma": 2.36,
+      "recent_deviation": 0.1,
+      "recommended_action": "evaluate_strategy_correction_for_wan_toward_pos_digit2"
+    }
+  },
+  {
+    "id": "SUG-331591D9",
+    "timestamp": "2026-11-14T23:16:44.376466+08:00",
+    "category": "correction_advisory",
+    "priority": 1,
+    "priority_label": "常规",
+    "status": "pending",
+    "title": "偏振校正建议 [bai位 digit5 neg]",
+    "description": "跨 2 尺度确认同向偏差，有效持续≈101 期（重叠窗位移 5）；建议评估策略校正（影子，不自动落地）。",
+    "confidence_level": 0.317,
+    "reasoning": "跨 2 尺度确认同向持续（重叠窗位移）5 期(>=2)，有效持续≈101 期；建议评估策略校正（影子，不自动改权重）",
+    "effect_estimation": {
+      "improvement_range": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "expected_gain_pct": 0.0
+    },
+    "source_metrics": {
+      "position": "bai",
+      "digit": 5,
+      "direction": "neg",
+      "confirmed_scales": [
+        50,
+        100
+      ],
+      "sustained_periods": 5,
+      "approx_persistence_draws": 101,
+      "sigma": -1.67,
+      "recent_deviation": -0.05,
+      "recommended_action": "evaluate_strategy_correction_for_bai_toward_neg_digit5"
+    }
+  }
+]

@@ -1,0 +1,26 @@
+# V6 确定性与性能
+
+| 检查项 | 结论 | 证据 |
+|---|---|---|
+| max 模式同输入两次逐字段相同 | PASS | 差异=无 |
+| legacy 模式同输入两次逐字段相同 | PASS | p_perm=1.0（种子固定应可复现） |
+| 跨进程重算结果一致 | PASS | {"max_stat": 0.6201736729460423, "n_cells": 10, "null_q95": 2.319062047571775, "p_max": 0.9080459770114943, "verdict": " |
+| 207 期 n_sim=2000 单次 < 5s | PASS | median=19ms max=20ms |
+
+# V7 代码质量
+
+| 检查项 | 结论 | 证据 |
+|---|---|---|
+| 无裸 except | PASS | 裸 except 行号=无 |
+| 本次新增代码的 except 均留日志 | PASS | 新增代码中无日志的 except 行号=无 |
+| 既存（HEAD 已有）无日志 except 行号 [1051] 未被本次改动触碰 | PASS | 位于 load_runtime_conclusions._rd（容错读盘返回 None），本次未修改，非回归 |
+| 不 import monitor.* / auto_scheduler_v8 | PASS | 命中=无；全部 import=12 项 |
+| 无 TF/torch 等重框架 | PASS | 命中=无 |
+| 运行进程内未加载 torch/tensorflow/monitor | PASS | 命中=无 |
+| _permutation_gate 与 HEAD 零改动 | PASS | co_code+co_names+co_consts(递归) 逐字节一致 |
+| _derive_grid 与 HEAD 零改动 | PASS | co_code+co_names+co_consts(递归) 逐字节一致 |
+| selective_sharpen 与 HEAD 零改动 | PASS | co_code+co_names+co_consts(递归) 逐字节一致 |
+| validate_max_gate.py 调用生产函数 | PASS | 生产函数调用点=['build_historical_pairs', 'evaluate_signal_gate'] |
+| validate_max_gate.py 未复刻统计量 | PASS | 自建同名实现=无；analytic_mde_pp 仅用 sg 常量 |
+
+**V6: PASS** / **V7: PASS**

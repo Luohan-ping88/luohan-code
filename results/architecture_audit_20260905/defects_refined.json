@@ -1,0 +1,7618 @@
+{
+ "except_D_handled": [
+  {
+   "file": "src/agents/base_agent.py",
+   "lineno": 126,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/agents/data_agent.py",
+   "lineno": 96,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/agents/data_agent.py",
+   "lineno": 137,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/agents/data_agent.py",
+   "lineno": 345,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/agents/data_agent.py",
+   "lineno": 367,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/agents/evaluation_agent.py",
+   "lineno": 117,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/agents/evaluation_agent.py",
+   "lineno": 496,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/agents/experiment_agent.py",
+   "lineno": 127,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/agents/monitor.py",
+   "lineno": 146,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/agents/monitor.py",
+   "lineno": 681,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/agents/monitor.py",
+   "lineno": 724,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/agents/monitor.py",
+   "lineno": 752,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/agents/monitor.py",
+   "lineno": 563,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/agents/optimization_agent.py",
+   "lineno": 465,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/agents/optimization_agent.py",
+   "lineno": 524,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/agents/optimization_agent.py",
+   "lineno": 161,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/agents/orchestrator.py",
+   "lineno": 148,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/agents/orchestrator.py",
+   "lineno": 265,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/agents/orchestrator.py",
+   "lineno": 471,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/agents/orchestrator.py",
+   "lineno": 590,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/agents/orchestrator.py",
+   "lineno": 605,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/agents/orchestrator.py",
+   "lineno": 702,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/agents/orchestrator.py",
+   "lineno": 711,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/agents/orchestrator.py",
+   "lineno": 727,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/agents/orchestrator.py",
+   "lineno": 746,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/agents/orchestrator.py",
+   "lineno": 761,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/agents/orchestrator.py",
+   "lineno": 773,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/agents/training_agent.py",
+   "lineno": 110,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/agents/training_agent.py",
+   "lineno": 331,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/agents/training_agent.py",
+   "lineno": 367,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/agents/coordination/memory.py",
+   "lineno": 179,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/agents/coordination/memory.py",
+   "lineno": 192,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/agents/coordination/protocol.py",
+   "lineno": 122,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/agents/coordination/protocol.py",
+   "lineno": 202,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/ai/api.py",
+   "lineno": 698,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/ai/api.py",
+   "lineno": 836,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/ai/api.py",
+   "lineno": 888,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/ai/api.py",
+   "lineno": 931,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/ai/api.py",
+   "lineno": 970,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/ai/api.py",
+   "lineno": 1001,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/ai/api.py",
+   "lineno": 1050,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/ai/api.py",
+   "lineno": 1085,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/ai/api.py",
+   "lineno": 1159,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/ai/api.py",
+   "lineno": 1531,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/ai/api.py",
+   "lineno": 1823,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/ai/api.py",
+   "lineno": 1892,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/ai/api.py",
+   "lineno": 2082,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/ai/api.py",
+   "lineno": 2250,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/ai/api.py",
+   "lineno": 2279,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/ai/api.py",
+   "lineno": 1242,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/ai/api.py",
+   "lineno": 1265,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/ai/api.py",
+   "lineno": 1434,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/ai/api.py",
+   "lineno": 1549,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/ai/async_support.py",
+   "lineno": 112,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/ai/error_handling.py",
+   "lineno": 243,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/ai/model_protection.py",
+   "lineno": 54,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/ai/model_protection.py",
+   "lineno": 113,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/ai/monitoring.py",
+   "lineno": 451,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/ai/orchestrator.py",
+   "lineno": 142,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/ai/performance.py",
+   "lineno": 609,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/ai/performance.py",
+   "lineno": 1003,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/ai/security.py",
+   "lineno": 985,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/ai/security.py",
+   "lineno": 1733,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/ai/security.py",
+   "lineno": 2107,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/ai/security.py",
+   "lineno": 1000,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/ai/system_health.py",
+   "lineno": 275,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/ai/system_health.py",
+   "lineno": 116,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/ai/system_health.py",
+   "lineno": 401,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/ai/system_health.py",
+   "lineno": 147,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/ai/system_health.py",
+   "lineno": 229,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/ai/system_health.py",
+   "lineno": 334,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/ai/memory/long_term_memory.py",
+   "lineno": 30,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/ai/memory/long_term_memory.py",
+   "lineno": 56,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/ai/tools/calculator_tool.py",
+   "lineno": 114,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/app/analyze_and_send.py",
+   "lineno": 230,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/app/analyze_and_send.py",
+   "lineno": 590,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/app/analyze_and_send.py",
+   "lineno": 738,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/app/analyze_and_send.py",
+   "lineno": 799,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/app/analyze_and_send.py",
+   "lineno": 814,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/app/analyze_and_send.py",
+   "lineno": 1002,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/app/analyze_and_send.py",
+   "lineno": 405,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/app/analyze_and_send.py",
+   "lineno": 545,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/app/analyze_and_send.py",
+   "lineno": 630,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/app/analyze_and_send.py",
+   "lineno": 750,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/app/analyze_and_send.py",
+   "lineno": 900,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/app/analyze_and_send.py",
+   "lineno": 913,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/app/analyze_and_send.py",
+   "lineno": 249,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/app/analyze_and_send.py",
+   "lineno": 299,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/app/analyze_and_send.py",
+   "lineno": 488,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/app/analyze_and_send.py",
+   "lineno": 570,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/app/analyze_and_send.py",
+   "lineno": 847,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/app/auto_scheduler_v8.py",
+   "lineno": 81,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/app/auto_scheduler_v8.py",
+   "lineno": 69,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/app/auto_scheduler_v8.py",
+   "lineno": 182,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/app/auto_scheduler_v8.py",
+   "lineno": 196,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/app/auto_scheduler_v8.py",
+   "lineno": 264,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/app/auto_scheduler_v8.py",
+   "lineno": 660,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/app/auto_scheduler_v8.py",
+   "lineno": 856,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/app/auto_scheduler_v8.py",
+   "lineno": 865,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/app/auto_scheduler_v8.py",
+   "lineno": 951,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/app/auto_scheduler_v8.py",
+   "lineno": 984,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/app/auto_scheduler_v8.py",
+   "lineno": 1039,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/app/auto_scheduler_v8.py",
+   "lineno": 1051,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/app/auto_scheduler_v8.py",
+   "lineno": 1071,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/app/auto_scheduler_v8.py",
+   "lineno": 1145,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/app/auto_scheduler_v8.py",
+   "lineno": 1212,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/app/auto_scheduler_v8.py",
+   "lineno": 1248,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/app/auto_scheduler_v8.py",
+   "lineno": 1354,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/app/auto_scheduler_v8.py",
+   "lineno": 1475,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/app/auto_scheduler_v8.py",
+   "lineno": 1614,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/app/auto_scheduler_v8.py",
+   "lineno": 1706,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/app/auto_scheduler_v8.py",
+   "lineno": 1731,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/app/auto_scheduler_v8.py",
+   "lineno": 1891,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/app/auto_scheduler_v8.py",
+   "lineno": 1911,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/app/auto_scheduler_v8.py",
+   "lineno": 1955,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/app/auto_scheduler_v8.py",
+   "lineno": 1969,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/app/auto_scheduler_v8.py",
+   "lineno": 2232,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/app/auto_scheduler_v8.py",
+   "lineno": 2265,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/app/auto_scheduler_v8.py",
+   "lineno": 2309,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/app/auto_scheduler_v8.py",
+   "lineno": 2475,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/app/auto_scheduler_v8.py",
+   "lineno": 2546,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/app/auto_scheduler_v8.py",
+   "lineno": 2609,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/app/auto_scheduler_v8.py",
+   "lineno": 3113,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/app/auto_scheduler_v8.py",
+   "lineno": 3167,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/app/auto_scheduler_v8.py",
+   "lineno": 3471,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/app/auto_scheduler_v8.py",
+   "lineno": 3659,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/app/auto_scheduler_v8.py",
+   "lineno": 3707,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/app/auto_scheduler_v8.py",
+   "lineno": 3748,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/app/auto_scheduler_v8.py",
+   "lineno": 3832,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/app/auto_scheduler_v8.py",
+   "lineno": 3889,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/app/auto_scheduler_v8.py",
+   "lineno": 4310,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/app/auto_scheduler_v8.py",
+   "lineno": 4346,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/app/auto_scheduler_v8.py",
+   "lineno": 4506,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/app/auto_scheduler_v8.py",
+   "lineno": 4749,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/app/auto_scheduler_v8.py",
+   "lineno": 4776,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/app/auto_scheduler_v8.py",
+   "lineno": 5067,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/app/auto_scheduler_v8.py",
+   "lineno": 5212,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/app/auto_scheduler_v8.py",
+   "lineno": 5372,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/app/auto_scheduler_v8.py",
+   "lineno": 5737,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/app/auto_scheduler_v8.py",
+   "lineno": 6131,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/app/auto_scheduler_v8.py",
+   "lineno": 6238,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/app/auto_scheduler_v8.py",
+   "lineno": 6432,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/app/auto_scheduler_v8.py",
+   "lineno": 6496,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/app/auto_scheduler_v8.py",
+   "lineno": 6591,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/app/auto_scheduler_v8.py",
+   "lineno": 376,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/app/auto_scheduler_v8.py",
+   "lineno": 449,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/app/auto_scheduler_v8.py",
+   "lineno": 551,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/app/auto_scheduler_v8.py",
+   "lineno": 908,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/app/auto_scheduler_v8.py",
+   "lineno": 1013,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/app/auto_scheduler_v8.py",
+   "lineno": 1382,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/app/auto_scheduler_v8.py",
+   "lineno": 1463,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/app/auto_scheduler_v8.py",
+   "lineno": 1783,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/app/auto_scheduler_v8.py",
+   "lineno": 2014,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/app/auto_scheduler_v8.py",
+   "lineno": 2543,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/app/auto_scheduler_v8.py",
+   "lineno": 2669,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/app/auto_scheduler_v8.py",
+   "lineno": 2819,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/app/auto_scheduler_v8.py",
+   "lineno": 3011,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/app/auto_scheduler_v8.py",
+   "lineno": 3063,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/app/auto_scheduler_v8.py",
+   "lineno": 3165,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/app/auto_scheduler_v8.py",
+   "lineno": 3301,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/app/auto_scheduler_v8.py",
+   "lineno": 3317,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/app/auto_scheduler_v8.py",
+   "lineno": 3454,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/app/auto_scheduler_v8.py",
+   "lineno": 3549,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/app/auto_scheduler_v8.py",
+   "lineno": 3635,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/app/auto_scheduler_v8.py",
+   "lineno": 3647,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/app/auto_scheduler_v8.py",
+   "lineno": 3768,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/app/auto_scheduler_v8.py",
+   "lineno": 3813,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/app/auto_scheduler_v8.py",
+   "lineno": 4009,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/app/auto_scheduler_v8.py",
+   "lineno": 4026,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/app/auto_scheduler_v8.py",
+   "lineno": 4099,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/app/auto_scheduler_v8.py",
+   "lineno": 4107,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/app/auto_scheduler_v8.py",
+   "lineno": 4188,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/app/auto_scheduler_v8.py",
+   "lineno": 4202,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/app/auto_scheduler_v8.py",
+   "lineno": 4246,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/app/auto_scheduler_v8.py",
+   "lineno": 4294,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/app/auto_scheduler_v8.py",
+   "lineno": 4303,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/app/auto_scheduler_v8.py",
+   "lineno": 4380,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/app/auto_scheduler_v8.py",
+   "lineno": 4416,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/app/auto_scheduler_v8.py",
+   "lineno": 4479,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/app/auto_scheduler_v8.py",
+   "lineno": 4744,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/app/auto_scheduler_v8.py",
+   "lineno": 4837,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/app/auto_scheduler_v8.py",
+   "lineno": 5049,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/app/auto_scheduler_v8.py",
+   "lineno": 5273,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/app/auto_scheduler_v8.py",
+   "lineno": 6314,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/app/auto_scheduler_v8.py",
+   "lineno": 6509,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/app/auto_scheduler_v8.py",
+   "lineno": 954,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/app/auto_scheduler_v8.py",
+   "lineno": 1137,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/app/auto_scheduler_v8.py",
+   "lineno": 1142,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/app/auto_scheduler_v8.py",
+   "lineno": 1196,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/app/auto_scheduler_v8.py",
+   "lineno": 1227,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/app/auto_scheduler_v8.py",
+   "lineno": 1246,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/app/auto_scheduler_v8.py",
+   "lineno": 1543,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/app/auto_scheduler_v8.py",
+   "lineno": 2079,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/app/auto_scheduler_v8.py",
+   "lineno": 2770,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/app/auto_scheduler_v8.py",
+   "lineno": 2787,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/app/auto_scheduler_v8.py",
+   "lineno": 2802,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/app/auto_scheduler_v8.py",
+   "lineno": 2876,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/app/auto_scheduler_v8.py",
+   "lineno": 2918,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/app/auto_scheduler_v8.py",
+   "lineno": 2962,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/app/auto_scheduler_v8.py",
+   "lineno": 3049,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/app/auto_scheduler_v8.py",
+   "lineno": 3427,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/app/auto_scheduler_v8.py",
+   "lineno": 3824,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/app/auto_scheduler_v8.py",
+   "lineno": 3829,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/app/auto_scheduler_v8.py",
+   "lineno": 4153,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/app/auto_scheduler_v8.py",
+   "lineno": 4244,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/app/auto_scheduler_v8.py",
+   "lineno": 4292,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/app/auto_scheduler_v8.py",
+   "lineno": 4352,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/app/auto_scheduler_v8.py",
+   "lineno": 4664,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/app/auto_scheduler_v8.py",
+   "lineno": 5034,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/app/auto_scheduler_v8.py",
+   "lineno": 5727,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/app/auto_scheduler_v8.py",
+   "lineno": 5774,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/app/auto_scheduler_v8.py",
+   "lineno": 1840,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/app/auto_scheduler_v8.py",
+   "lineno": 2730,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/app/auto_scheduler_v8.py",
+   "lineno": 3249,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/app/auto_scheduler_v8.py",
+   "lineno": 3271,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/app/auto_scheduler_v8.py",
+   "lineno": 3450,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/app/auto_scheduler_v8.py",
+   "lineno": 3538,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/app/auto_scheduler_v8.py",
+   "lineno": 3837,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/app/auto_scheduler_v8.py",
+   "lineno": 4035,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/app/auto_scheduler_v8.py",
+   "lineno": 4046,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/app/auto_scheduler_v8.py",
+   "lineno": 1314,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/app/auto_scheduler_v8.py",
+   "lineno": 2436,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/app/auto_scheduler_v8.py",
+   "lineno": 4621,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/app/auto_scheduler_v8.py",
+   "lineno": 6709,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/app/auto_scheduler_v8.py",
+   "lineno": 1814,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/app/auto_scheduler_v8.py",
+   "lineno": 2536,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/app/intelligent_scheduler_integration.py",
+   "lineno": 160,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/app/intelligent_scheduler_integration.py",
+   "lineno": 149,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/config.py",
+   "lineno": 563,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/feedback_learning.py",
+   "lineno": 46,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/feedback_learning.py",
+   "lineno": 56,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/feedback_learning.py",
+   "lineno": 68,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/feedback_learning.py",
+   "lineno": 79,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/feedback_learning.py",
+   "lineno": 422,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/feedback_learning.py",
+   "lineno": 768,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/feedback_learning.py",
+   "lineno": 813,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/knowledge_graph.py",
+   "lineno": 60,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/self_learning.py",
+   "lineno": 476,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/self_learning.py",
+   "lineno": 488,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/self_learning.py",
+   "lineno": 505,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/self_learning.py",
+   "lineno": 517,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/self_learning.py",
+   "lineno": 1266,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/self_learning.py",
+   "lineno": 2007,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/self_learning.py",
+   "lineno": 2183,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/self_learning.py",
+   "lineno": 2261,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/self_learning.py",
+   "lineno": 2347,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/self_learning.py",
+   "lineno": 2430,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/self_learning.py",
+   "lineno": 2502,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/self_learning.py",
+   "lineno": 2581,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/self_learning.py",
+   "lineno": 2588,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/self_learning.py",
+   "lineno": 2598,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/self_learning.py",
+   "lineno": 2606,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/self_learning.py",
+   "lineno": 2614,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/self_learning.py",
+   "lineno": 2624,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/self_learning.py",
+   "lineno": 2636,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/self_learning.py",
+   "lineno": 2648,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/self_learning.py",
+   "lineno": 2660,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/self_learning.py",
+   "lineno": 2709,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/self_learning.py",
+   "lineno": 2719,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/self_learning.py",
+   "lineno": 2804,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/self_learning.py",
+   "lineno": 2985,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/self_learning.py",
+   "lineno": 2998,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/self_learning.py",
+   "lineno": 3007,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/self_learning.py",
+   "lineno": 3474,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/self_learning.py",
+   "lineno": 3516,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/self_learning.py",
+   "lineno": 2858,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/self_learning.py",
+   "lineno": 2890,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/self_learning.py",
+   "lineno": 3598,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/self_learning.py",
+   "lineno": 3627,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/strategy_evaluator.py",
+   "lineno": 79,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/strategy_evaluator.py",
+   "lineno": 105,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/strategy_evaluator.py",
+   "lineno": 223,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/strategy_evaluator.py",
+   "lineno": 259,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/strategy_evaluator.py",
+   "lineno": 381,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/strategy_evaluator.py",
+   "lineno": 394,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/strategy_evaluator.py",
+   "lineno": 425,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/strategy_evaluator.py",
+   "lineno": 652,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/strategy_evaluator.py",
+   "lineno": 675,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/strategy_evaluator.py",
+   "lineno": 1116,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/strategy_evaluator.py",
+   "lineno": 135,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/strategy_evaluator.py",
+   "lineno": 793,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/adaptive/adaptive_lr.py",
+   "lineno": 99,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/adaptive/adaptive_lr.py",
+   "lineno": 144,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/adaptive/adaptive_lr.py",
+   "lineno": 252,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/adaptive/adaptive_lr.py",
+   "lineno": 372,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/adaptive/drift_detector.py",
+   "lineno": 86,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/adaptive/drift_detector.py",
+   "lineno": 272,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/adaptive/engine.py",
+   "lineno": 77,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/adaptive/engine.py",
+   "lineno": 132,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/adaptive/engine.py",
+   "lineno": 165,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/adaptive/engine.py",
+   "lineno": 181,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/adaptive/engine.py",
+   "lineno": 212,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/adaptive/engine.py",
+   "lineno": 256,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/adaptive/engine.py",
+   "lineno": 272,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/adaptive/engine.py",
+   "lineno": 297,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/adaptive/engine.py",
+   "lineno": 235,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/adaptive/integration.py",
+   "lineno": 51,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/adaptive/integration.py",
+   "lineno": 63,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/adaptive/integration.py",
+   "lineno": 136,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/adaptive/integration.py",
+   "lineno": 86,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/adaptive/interpreter.py",
+   "lineno": 191,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/adaptive/interpreter.py",
+   "lineno": 282,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/adaptive/pl5_basic_features.py",
+   "lineno": 60,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/adaptive/pl5_basic_features.py",
+   "lineno": 332,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/adaptive/pl5_basic_features_comprehensive.py",
+   "lineno": 58,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/adaptive/pl5_state_conditional.py",
+   "lineno": 58,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/adaptive/pl5_state_run_report.py",
+   "lineno": 49,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/adaptive/pl5_streak_normality_fallacy.py",
+   "lineno": 59,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/adaptive/regime_router.py",
+   "lineno": 131,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/adaptive/regime_router.py",
+   "lineno": 140,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/adaptive/signal_gate.py",
+   "lineno": 470,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/adaptive/signal_gate.py",
+   "lineno": 474,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/adaptive/strategy_adaptor.py",
+   "lineno": 69,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/adaptive/strategy_adaptor.py",
+   "lineno": 92,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/adaptive/strategy_adaptor.py",
+   "lineno": 150,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/adaptive/super_learning.py",
+   "lineno": 49,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/adaptive/super_learning.py",
+   "lineno": 69,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/adaptive/super_learning.py",
+   "lineno": 73,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/backup/backup_manager.py",
+   "lineno": 134,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/backup/backup_manager.py",
+   "lineno": 254,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/backup/backup_manager.py",
+   "lineno": 294,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/backup/backup_manager.py",
+   "lineno": 333,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/backup/backup_manager.py",
+   "lineno": 348,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/backup/backup_manager.py",
+   "lineno": 369,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/backup/backup_manager.py",
+   "lineno": 401,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/backup/backup_manager.py",
+   "lineno": 427,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/backup/backup_manager.py",
+   "lineno": 449,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/backup/backup_manager.py",
+   "lineno": 532,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/backup/backup_manager.py",
+   "lineno": 562,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/backup/backup_manager.py",
+   "lineno": 102,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/backup/backup_manager.py",
+   "lineno": 227,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/backup/backup_manager.py",
+   "lineno": 275,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/backup/backup_manager.py",
+   "lineno": 287,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/backup/backup_manager.py",
+   "lineno": 242,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/cache/multi_level_cache.py",
+   "lineno": 168,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/cache/multi_level_cache.py",
+   "lineno": 241,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/cache/multi_level_cache.py",
+   "lineno": 160,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/cache/multi_level_cache.py",
+   "lineno": 204,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/cache/multi_level_cache.py",
+   "lineno": 229,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/curriculum/adapter.py",
+   "lineno": 362,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/curriculum/difficulty.py",
+   "lineno": 236,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/curriculum/progress.py",
+   "lineno": 335,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/curriculum/testing.py",
+   "lineno": 501,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/email/sender.py",
+   "lineno": 93,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/email/sender.py",
+   "lineno": 272,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/email/sender.py",
+   "lineno": 31,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/evaluation/evaluator.py",
+   "lineno": 97,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/evaluation/evaluator.py",
+   "lineno": 205,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/evaluation/evaluator.py",
+   "lineno": 34,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/evaluation/evaluator.py",
+   "lineno": 76,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/evaluation/evaluator.py",
+   "lineno": 72,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/evaluation/walkforward_evaluator.py",
+   "lineno": 196,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/events/event_bus.py",
+   "lineno": 171,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/events/event_bus.py",
+   "lineno": 196,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/events/event_bus.py",
+   "lineno": 166,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/events/event_bus.py",
+   "lineno": 191,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/features/auto_feature_learner.py",
+   "lineno": 120,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/features/auto_feature_learner.py",
+   "lineno": 164,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/features/decorrelate.py",
+   "lineno": 286,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/features/decorrelate.py",
+   "lineno": 337,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/features/decorrelate.py",
+   "lineno": 376,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/features/dynamic_validator.py",
+   "lineno": 221,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/features/dynamic_validator.py",
+   "lineno": 379,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/features/dynamic_validator.py",
+   "lineno": 405,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/features/dynamic_validator.py",
+   "lineno": 468,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/features/dynamic_validator.py",
+   "lineno": 346,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/features/engineer.py",
+   "lineno": 1630,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/features/engineer.py",
+   "lineno": 2085,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/features/engineer.py",
+   "lineno": 2299,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/features/engineer.py",
+   "lineno": 1230,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/features/engineer.py",
+   "lineno": 2261,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/features/engineer.py",
+   "lineno": 2310,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/features/engineer.py",
+   "lineno": 2335,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/features/engineer.py",
+   "lineno": 2434,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/features/engineer.py",
+   "lineno": 2524,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/features/engineer.py",
+   "lineno": 2539,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/features/engineer.py",
+   "lineno": 2636,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/features/engineer.py",
+   "lineno": 1577,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/features/engineer.py",
+   "lineno": 2771,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/features/engineer.py",
+   "lineno": 2644,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/features/engineer.py",
+   "lineno": 1585,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/features/feature_config_manager.py",
+   "lineno": 123,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/features/feature_config_manager.py",
+   "lineno": 201,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/features/feature_version_manager.py",
+   "lineno": 46,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/features/feature_version_manager.py",
+   "lineno": 179,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/features/group_ablation.py",
+   "lineno": 84,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/features/group_ablation.py",
+   "lineno": 149,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/features/group_ablation.py",
+   "lineno": 162,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/features/group_ablation.py",
+   "lineno": 407,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/features/group_ablation.py",
+   "lineno": 125,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/features/exploration/genetic.py",
+   "lineno": 114,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/features/exploration/importance.py",
+   "lineno": 266,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/features/exploration/symbolic.py",
+   "lineno": 190,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/features/exploration/symbolic.py",
+   "lineno": 427,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/fusion/window_winners_fusion.py",
+   "lineno": 68,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/fusion/window_winners_fusion.py",
+   "lineno": 214,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/fusion/window_winners_fusion.py",
+   "lineno": 309,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/fusion/window_winners_fusion.py",
+   "lineno": 336,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/fusion/window_winners_fusion.py",
+   "lineno": 249,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/learning/counterfactual_ledger.py",
+   "lineno": 444,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/learning/counterfactual_ledger.py",
+   "lineno": 448,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/learning/experience_replay.py",
+   "lineno": 452,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/modules/loader.py",
+   "lineno": 128,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/modules/loader.py",
+   "lineno": 195,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/modules/loader.py",
+   "lineno": 235,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/monitor/calibration_drift_guard.py",
+   "lineno": 78,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/monitor/calibration_drift_guard.py",
+   "lineno": 191,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/monitor/calibration_drift_guard.py",
+   "lineno": 217,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/monitor/calibration_drift_guard.py",
+   "lineno": 226,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/monitor/calibration_drift_guard.py",
+   "lineno": 238,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/monitor/calibration_drift_guard.py",
+   "lineno": 168,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/monitor/calibration_drift_guard.py",
+   "lineno": 172,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/monitoring/alerting.py",
+   "lineno": 466,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/monitoring/alerting.py",
+   "lineno": 496,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/monitoring/alerting.py",
+   "lineno": 519,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/monitoring/alerting.py",
+   "lineno": 558,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/monitoring/alerting.py",
+   "lineno": 118,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/monitoring/bottleneck_detector.py",
+   "lineno": 394,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/monitoring/health_check.py",
+   "lineno": 536,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/monitoring/health_check.py",
+   "lineno": 80,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/monitoring/health_check.py",
+   "lineno": 261,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/monitoring/health_check.py",
+   "lineno": 447,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/monitoring/health_check.py",
+   "lineno": 224,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/monitoring/health_check.py",
+   "lineno": 481,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/monitoring/health_check.py",
+   "lineno": 519,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/monitoring/performance_monitor.py",
+   "lineno": 253,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/monitoring/performance_monitor.py",
+   "lineno": 264,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/monitoring/performance_monitor.py",
+   "lineno": 578,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/monitoring/performance_monitor.py",
+   "lineno": 600,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/monitoring/performance_monitor.py",
+   "lineno": 167,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/monitoring/performance_monitor.py",
+   "lineno": 623,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/monitoring/performance_monitor.py",
+   "lineno": 201,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/monitoring/performance_monitor.py",
+   "lineno": 236,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/policies/evaluator.py",
+   "lineno": 182,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/policies/fusion.py",
+   "lineno": 201,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/policies/library.py",
+   "lineno": 304,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/recovery/failure_recovery.py",
+   "lineno": 162,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/recovery/failure_recovery.py",
+   "lineno": 115,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/recovery/failure_recovery.py",
+   "lineno": 137,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/recovery/failure_recovery.py",
+   "lineno": 178,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/recovery/failure_recovery.py",
+   "lineno": 201,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/recovery/failure_recovery.py",
+   "lineno": 238,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/recovery/failure_recovery.py",
+   "lineno": 73,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/recovery/failure_recovery.py",
+   "lineno": 92,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/recovery/failure_recovery.py",
+   "lineno": 220,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/rl/__init__.py",
+   "lineno": 18,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/training/hyperparam_tuner.py",
+   "lineno": 175,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/training/hyperparam_tuner.py",
+   "lineno": 186,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/training/hyperparam_tuner.py",
+   "lineno": 198,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/training/hyperparam_tuner.py",
+   "lineno": 251,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/training/hyperparam_tuner.py",
+   "lineno": 433,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/training/hyperparam_tuner.py",
+   "lineno": 499,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/training/hyperparam_tuner.py",
+   "lineno": 460,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/training/hyperparam_tuner.py",
+   "lineno": 557,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/training/hyperparam_tuner.py",
+   "lineno": 518,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/training/hyperparam_tuner.py",
+   "lineno": 539,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/training/optimizer.py",
+   "lineno": 243,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/training/optimizer.py",
+   "lineno": 391,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/utils/atomic_io.py",
+   "lineno": 49,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/utils/atomic_io.py",
+   "lineno": 75,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/utils/atomic_io.py",
+   "lineno": 112,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/utils/atomic_io.py",
+   "lineno": 79,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/utils/atomic_io.py",
+   "lineno": 116,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/utils/errors.py",
+   "lineno": 544,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/utils/error_handler.py",
+   "lineno": 773,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/utils/error_handler.py",
+   "lineno": 561,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/utils/logger.py",
+   "lineno": 208,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/utils/logger.py",
+   "lineno": 222,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/utils/log_manager.py",
+   "lineno": 84,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/utils/log_manager.py",
+   "lineno": 67,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/utils/log_manager.py",
+   "lineno": 191,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/utils/log_manager.py",
+   "lineno": 229,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/utils/log_manager.py",
+   "lineno": 131,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/utils/log_manager.py",
+   "lineno": 383,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/utils/parallel.py",
+   "lineno": 102,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/utils/parallel.py",
+   "lineno": 117,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/utils/parallel.py",
+   "lineno": 139,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/utils/parallel.py",
+   "lineno": 132,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/utils/resource_manager.py",
+   "lineno": 54,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/utils/resource_manager.py",
+   "lineno": 125,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/utils/sklearn_compat.py",
+   "lineno": 35,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/utils/sklearn_compat.py",
+   "lineno": 64,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/utils/unified_error_handler.py",
+   "lineno": 383,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/workflow/orchestrator.py",
+   "lineno": 342,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/workflow/orchestrator.py",
+   "lineno": 187,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/workflow/orchestrator.py",
+   "lineno": 236,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/workflow/orchestrator.py",
+   "lineno": 246,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/core/workflow/orchestrator.py",
+   "lineno": 440,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/platforms/artifact_bus.py",
+   "lineno": 172,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/platforms/artifact_bus.py",
+   "lineno": 186,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/research/continuous_review.py",
+   "lineno": 66,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/research/continuous_review.py",
+   "lineno": 151,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/research/continuous_review.py",
+   "lineno": 899,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/research/continuous_review.py",
+   "lineno": 266,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/research/continuous_review.py",
+   "lineno": 686,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/research/continuous_review.py",
+   "lineno": 441,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/research/continuous_review.py",
+   "lineno": 459,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/research/experiment_runner.py",
+   "lineno": 128,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/research/hyperparam_validator.py",
+   "lineno": 68,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/research/hyperparam_validator.py",
+   "lineno": 214,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/research/hyperparam_validator.py",
+   "lineno": 152,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/research/hyperparam_validator.py",
+   "lineno": 254,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/research/legacy_yield_audit.py",
+   "lineno": 117,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/research/legacy_yield_audit.py",
+   "lineno": 155,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/research/legacy_yield_audit.py",
+   "lineno": 258,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/research/production_logics.py",
+   "lineno": 42,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/research/research_to_training_bridge.py",
+   "lineno": 141,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/tools/application_tools.py",
+   "lineno": 164,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/tools/application_tools.py",
+   "lineno": 209,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/tools/application_tools.py",
+   "lineno": 248,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/tools/application_tools.py",
+   "lineno": 654,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/tools/application_tools.py",
+   "lineno": 948,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/tools/application_tools.py",
+   "lineno": 963,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/tools/application_tools.py",
+   "lineno": 1033,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/tools/application_tools.py",
+   "lineno": 1449,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/tools/application_tools.py",
+   "lineno": 1821,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/tools/application_tools.py",
+   "lineno": 2693,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/tools/application_tools.py",
+   "lineno": 264,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/tools/application_tools.py",
+   "lineno": 279,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/tools/application_tools.py",
+   "lineno": 1029,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/tools/async_support.py",
+   "lineno": 223,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/tools/async_support.py",
+   "lineno": 112,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/tools/async_support.py",
+   "lineno": 477,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/tools/async_support.py",
+   "lineno": 825,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/tools/async_support.py",
+   "lineno": 731,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/tools/base.py",
+   "lineno": 443,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/tools/base.py",
+   "lineno": 504,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/tools/core_tools.py",
+   "lineno": 104,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/tools/core_tools.py",
+   "lineno": 218,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/tools/core_tools.py",
+   "lineno": 351,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/tools/core_tools.py",
+   "lineno": 453,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/tools/core_tools.py",
+   "lineno": 575,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/tools/core_tools.py",
+   "lineno": 683,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/tools/core_tools.py",
+   "lineno": 835,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/tools/core_tools.py",
+   "lineno": 953,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/tools/core_tools.py",
+   "lineno": 500,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/tools/infrastructure.py",
+   "lineno": 224,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/tools/infrastructure.py",
+   "lineno": 870,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/tools/infrastructure.py",
+   "lineno": 180,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/tools/orchestrator.py",
+   "lineno": 409,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/tools/orchestrator.py",
+   "lineno": 879,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/tools/orchestrator.py",
+   "lineno": 943,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/tools/orchestrator.py",
+   "lineno": 1026,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/tools/orchestrator.py",
+   "lineno": 639,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/utils/pl5_process_identity.py",
+   "lineno": 284,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/utils/pl5_process_identity.py",
+   "lineno": 308,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/utils/process_guardian.py",
+   "lineno": 109,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/utils/process_guardian.py",
+   "lineno": 234,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/utils/process_guardian.py",
+   "lineno": 99,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/utils/process_guardian.py",
+   "lineno": 248,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/utils/process_guardian.py",
+   "lineno": 276,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "src/utils/process_guardian.py",
+   "lineno": 350,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "scripts/analyze_feature_importance.py",
+   "lineno": 60,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "scripts/analyze_round_diversity.py",
+   "lineno": 51,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "scripts/backfill_archive.py",
+   "lineno": 64,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "scripts/check_feature_contract.py",
+   "lineno": 122,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "scripts/danger_scan_this_cycle.py",
+   "lineno": 41,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "scripts/diagnose_system.py",
+   "lineno": 102,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "scripts/graph_refusion_backtest.py",
+   "lineno": 237,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "scripts/maintain_compress_logs.py",
+   "lineno": 67,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "scripts/prediction_archive.py",
+   "lineno": 79,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "scripts/prediction_archive.py",
+   "lineno": 104,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "scripts/prediction_archive.py",
+   "lineno": 241,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "scripts/prediction_archive.py",
+   "lineno": 266,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "scripts/prediction_archive.py",
+   "lineno": 282,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "scripts/prediction_archive.py",
+   "lineno": 306,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "scripts/prediction_archive.py",
+   "lineno": 110,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "scripts/preflight_check.py",
+   "lineno": 254,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "scripts/preflight_check.py",
+   "lineno": 268,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "scripts/preflight_check.py",
+   "lineno": 310,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "scripts/pre_cycle_deep_audit.py",
+   "lineno": 561,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "scripts/pre_cycle_deep_audit.py",
+   "lineno": 636,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "scripts/pre_cycle_deep_audit.py",
+   "lineno": 667,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "scripts/pre_cycle_deep_audit.py",
+   "lineno": 599,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "scripts/pre_cycle_deep_audit.py",
+   "lineno": 631,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "scripts/run_history_persistence_check.py",
+   "lineno": 38,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "scripts/run_history_persistence_check.py",
+   "lineno": 660,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "scripts/run_history_persistence_check.py",
+   "lineno": 173,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "scripts/run_history_persistence_check.py",
+   "lineno": 497,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "scripts/smoke_self_evolution.py",
+   "lineno": 121,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "scripts/snapshot_workflow_state.py",
+   "lineno": 55,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "scripts/test_cross_period_features.py",
+   "lineno": 170,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "scripts/test_cross_period_features.py",
+   "lineno": 233,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "scripts/test_cross_period_features.py",
+   "lineno": 75,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "scripts/test_cross_period_features_compare.py",
+   "lineno": 123,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "scripts/test_cross_period_features_compare.py",
+   "lineno": 148,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "scripts/test_cross_period_features_compare.py",
+   "lineno": 43,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "scripts/test_cross_period_features_effect.py",
+   "lineno": 153,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "scripts/test_cross_period_features_quick.py",
+   "lineno": 97,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "scripts/test_cross_period_final.py",
+   "lineno": 125,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "scripts/test_cross_period_final.py",
+   "lineno": 150,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "scripts/test_cross_period_fixed.py",
+   "lineno": 180,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "scripts/test_cross_period_fixed.py",
+   "lineno": 208,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "scripts/test_cross_period_quick.py",
+   "lineno": 108,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "scripts/test_cross_period_quick.py",
+   "lineno": 125,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "scripts/test_quick_compare.py",
+   "lineno": 127,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "scripts/test_quick_compare.py",
+   "lineno": 154,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "scripts/test_simple_compare.py",
+   "lineno": 80,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "scripts/test_train_basic.py",
+   "lineno": 72,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "scripts/test_with_importance.py",
+   "lineno": 181,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "scripts/test_with_importance.py",
+   "lineno": 205,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "scripts/validate_p1_fixes.py",
+   "lineno": 90,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "scripts/verify_kg_landing.py",
+   "lineno": 84,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "scripts/wan_top8_backtest.py",
+   "lineno": 117,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "scripts/xgboost_ab_experiment.py",
+   "lineno": 352,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "scripts/_b_graph_backtest.py",
+   "lineno": 108,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "scripts/_b_graph_backtest.py",
+   "lineno": 121,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "scripts/_observe_launch.py",
+   "lineno": 43,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "scripts/_observe_launch.py",
+   "lineno": 60,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "scripts/_observe_launch.py",
+   "lineno": 116,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "scripts/_repro_record_prediction.py",
+   "lineno": 78,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "scripts/_verify_decorrelate_fix.py",
+   "lineno": 101,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "scripts/deploy/check_pl5_processes.py",
+   "lineno": 33,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "scripts/deploy/pre_deploy_check.py",
+   "lineno": 293,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "scripts/deploy/process_watchdog.py",
+   "lineno": 51,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "scripts/deploy/process_watchdog.py",
+   "lineno": 167,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "scripts/deploy/process_watchdog.py",
+   "lineno": 237,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "scripts/deploy/process_watchdog.py",
+   "lineno": 292,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "scripts/deploy/process_watchdog.py",
+   "lineno": 153,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "scripts/deploy/process_watchdog.py",
+   "lineno": 225,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "scripts/deploy/rollback.py",
+   "lineno": 217,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "scripts/deploy/stop_pl5_processes.py",
+   "lineno": 54,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "scripts/research/diag_dup_columns_20260903.py",
+   "lineno": 61,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "scripts/research/diag_dup_columns_20260903.py",
+   "lineno": 83,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "scripts/research/diag_self_evolve_feature_rebuild_20260903.py",
+   "lineno": 59,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "scripts/research/diag_self_evolve_feature_rebuild_20260903.py",
+   "lineno": 80,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "scripts/research/test_prefix_invariance.py",
+   "lineno": 100,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "scripts/utility/auto_backup.py",
+   "lineno": 271,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "scripts/utility/auto_backup.py",
+   "lineno": 304,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "scripts/utility/auto_backup.py",
+   "lineno": 333,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "scripts/utility/auto_backup.py",
+   "lineno": 370,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "scripts/utility/auto_backup.py",
+   "lineno": 417,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "scripts/utility/auto_backup.py",
+   "lineno": 515,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "scripts/utility/auto_backup.py",
+   "lineno": 584,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "scripts/utility/auto_backup.py",
+   "lineno": 599,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "scripts/utility/auto_backup.py",
+   "lineno": 666,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "scripts/utility/auto_backup.py",
+   "lineno": 228,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "scripts/utility/auto_backup.py",
+   "lineno": 414,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "scripts/utility/auto_backup.py",
+   "lineno": 505,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "scripts/utility/auto_backup.py",
+   "lineno": 633,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "scripts/utility/auto_backup.py",
+   "lineno": 642,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "scripts/utility/restore_backup.py",
+   "lineno": 89,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "scripts/utility/restore_backup.py",
+   "lineno": 212,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "scripts/utility/restore_backup.py",
+   "lineno": 293,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "scripts/utility/restore_backup.py",
+   "lineno": 262,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "scripts/utility/restore_backup.py",
+   "lineno": 233,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "scripts/utility/retrain_model_v11.py",
+   "lineno": 61,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "scripts/utility/retrain_model_v11.py",
+   "lineno": 125,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "monitor/agent_monitor.py",
+   "lineno": 116,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "monitor/agent_monitor.py",
+   "lineno": 139,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "monitor/agent_monitor.py",
+   "lineno": 165,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "monitor/agent_monitor.py",
+   "lineno": 192,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "monitor/agent_monitor.py",
+   "lineno": 203,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "monitor/agent_monitor.py",
+   "lineno": 227,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "monitor/agent_monitor.py",
+   "lineno": 248,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "monitor/agent_monitor.py",
+   "lineno": 375,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "monitor/agent_monitor.py",
+   "lineno": 414,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "monitor/agent_monitor.py",
+   "lineno": 458,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "monitor/agent_monitor.py",
+   "lineno": 493,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "monitor/agent_monitor.py",
+   "lineno": 512,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "monitor/agent_monitor.py",
+   "lineno": 83,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "monitor/agent_monitor.py",
+   "lineno": 324,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "monitor/alert_system.py",
+   "lineno": 227,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "monitor/alert_system.py",
+   "lineno": 365,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "monitor/alert_system.py",
+   "lineno": 384,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "monitor/alert_system.py",
+   "lineno": 264,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "monitor/alert_system.py",
+   "lineno": 275,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "monitor/alert_system.py",
+   "lineno": 339,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "monitor/cycle_sentinel.py",
+   "lineno": 107,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "monitor/cycle_sentinel.py",
+   "lineno": 231,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "monitor/perfect_monitor.py",
+   "lineno": 159,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "monitor/perfect_monitor.py",
+   "lineno": 176,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "monitor/perfect_monitor.py",
+   "lineno": 191,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "monitor/performance_monitor.py",
+   "lineno": 53,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "monitor/performance_monitor.py",
+   "lineno": 94,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "monitor/performance_monitor.py",
+   "lineno": 129,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "monitor/performance_monitor.py",
+   "lineno": 148,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "monitor/performance_monitor.py",
+   "lineno": 162,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "monitor/performance_monitor.py",
+   "lineno": 212,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "monitor/performance_monitor.py",
+   "lineno": 293,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "monitor/performance_monitor.py",
+   "lineno": 321,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "monitor/pl5_guard.py",
+   "lineno": 221,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "monitor/pl5_guard.py",
+   "lineno": 321,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "monitor/pl5_guard.py",
+   "lineno": 216,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "monitor/sentinel_service.py",
+   "lineno": 210,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "monitor/sentinel_service.py",
+   "lineno": 227,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "monitor/sentinel_service.py",
+   "lineno": 257,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "monitor/sentinel_service.py",
+   "lineno": 271,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "monitor/sentinel_service.py",
+   "lineno": 333,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "monitor/sentinel_service.py",
+   "lineno": 361,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "monitor/sentinel_service.py",
+   "lineno": 77,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "monitor/sentinel_service.py",
+   "lineno": 130,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "monitor/sentinel_service.py",
+   "lineno": 169,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "monitor/sentinel_service.py",
+   "lineno": 287,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "monitor/stop_stale_cycle.py",
+   "lineno": 49,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "monitor/system_monitor.py",
+   "lineno": 88,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "main.py",
+   "lineno": 384,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "pl5_launcher.py",
+   "lineno": 93,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "pl5_intelligent_system.py",
+   "lineno": 98,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "pl5_intelligent_system.py",
+   "lineno": 457,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "pl5_intelligent_system.py",
+   "lineno": 478,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "pl5_intelligent_system.py",
+   "lineno": 494,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "pl5_intelligent_system.py",
+   "lineno": 216,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "pl5_intelligent_system.py",
+   "lineno": 157,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  },
+  {
+   "file": "launch_simple.py",
+   "lineno": 36,
+   "severity": "info",
+   "detail": "except Exception: 有日志/re-raise（合规）"
+  }
+ ],
+ "except_C_swallow": [
+  {
+   "file": "src/agents/monitor.py",
+   "lineno": 486,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "src/agents/monitor.py",
+   "lineno": 500,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "src/agents/monitor.py",
+   "lineno": 592,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "src/agents/monitor.py",
+   "lineno": 624,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "src/agents/optimization_agent.py",
+   "lineno": 408,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "src/agents/research_agent.py",
+   "lineno": 435,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "src/ai/ai_types.py",
+   "lineno": 156,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "src/ai/api.py",
+   "lineno": 575,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "src/ai/async_support.py",
+   "lineno": 258,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "src/ai/monitoring.py",
+   "lineno": 551,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "src/ai/monitoring.py",
+   "lineno": 564,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "src/ai/monitoring.py",
+   "lineno": 576,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "src/ai/monitoring.py",
+   "lineno": 229,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "src/ai/orchestrator.py",
+   "lineno": 99,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "src/ai/orchestrator.py",
+   "lineno": 203,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "src/ai/orchestrator.py",
+   "lineno": 514,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "src/ai/orchestrator.py",
+   "lineno": 480,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "src/ai/orchestrator.py",
+   "lineno": 536,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "src/ai/orchestrator.py",
+   "lineno": 569,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "src/ai/performance.py",
+   "lineno": 1129,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "src/ai/registry.py",
+   "lineno": 141,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "src/ai/security.py",
+   "lineno": 815,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "src/ai/security.py",
+   "lineno": 935,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "src/ai/security.py",
+   "lineno": 1058,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "src/ai/security.py",
+   "lineno": 2156,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "src/ai/agents/agent_orchestrator.py",
+   "lineno": 130,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "src/ai/agents/agent_orchestrator.py",
+   "lineno": 171,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "src/ai/agents/conversation_agent.py",
+   "lineno": 48,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "src/ai/agents/react.py",
+   "lineno": 88,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "src/ai/agents/react.py",
+   "lineno": 121,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "src/ai/agents/tool_calling.py",
+   "lineno": 100,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "src/ai/agents/tool_calling.py",
+   "lineno": 133,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "src/ai/memory/long_term_memory.py",
+   "lineno": 78,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "src/ai/memory/long_term_memory.py",
+   "lineno": 94,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "src/ai/memory/long_term_memory.py",
+   "lineno": 122,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "src/ai/memory/long_term_memory.py",
+   "lineno": 131,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "src/ai/memory/vector_memory.py",
+   "lineno": 52,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "src/ai/memory/vector_memory.py",
+   "lineno": 80,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "src/ai/memory/vector_memory.py",
+   "lineno": 106,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "src/ai/memory/vector_memory.py",
+   "lineno": 117,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "src/ai/memory/vector_memory.py",
+   "lineno": 155,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "src/ai/memory/vector_memory.py",
+   "lineno": 221,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "src/ai/tools/base.py",
+   "lineno": 110,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "src/ai/tools/builtin.py",
+   "lineno": 42,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "src/ai/tools/builtin.py",
+   "lineno": 78,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "src/ai/tools/builtin.py",
+   "lineno": 181,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "src/ai/tools/calculator_tool.py",
+   "lineno": 84,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "src/ai/tools/code_tool.py",
+   "lineno": 69,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "src/ai/tools/code_tool.py",
+   "lineno": 133,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "src/ai/tools/code_tool.py",
+   "lineno": 165,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "src/ai/tools/code_tool.py",
+   "lineno": 191,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "src/ai/tools/pl5.py",
+   "lineno": 86,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "src/ai/tools/pl5.py",
+   "lineno": 112,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "src/ai/tools/pl5.py",
+   "lineno": 134,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "src/ai/tools/pl5_tool.py",
+   "lineno": 80,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "src/ai/tools/search_tool.py",
+   "lineno": 76,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "src/app/analyze_and_send.py",
+   "lineno": 980,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "src/app/analyze_and_send.py",
+   "lineno": 723,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "src/app/auto_scheduler_v8.py",
+   "lineno": 888,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "src/app/auto_scheduler_v8.py",
+   "lineno": 923,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "src/app/auto_scheduler_v8.py",
+   "lineno": 972,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "src/app/auto_scheduler_v8.py",
+   "lineno": 1029,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "src/app/auto_scheduler_v8.py",
+   "lineno": 1162,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "src/app/auto_scheduler_v8.py",
+   "lineno": 2552,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "src/app/auto_scheduler_v8.py",
+   "lineno": 4073,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "src/app/auto_scheduler_v8.py",
+   "lineno": 4916,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "src/app/auto_scheduler_v8.py",
+   "lineno": 5339,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "src/app/auto_scheduler_v8.py",
+   "lineno": 1117,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "src/core/knowledge_graph.py",
+   "lineno": 241,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "src/core/self_learning.py",
+   "lineno": 1838,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "src/core/self_learning.py",
+   "lineno": 1847,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "src/core/self_learning.py",
+   "lineno": 1856,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "src/core/self_learning.py",
+   "lineno": 1878,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "src/core/self_learning.py",
+   "lineno": 3174,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "src/core/self_learning.py",
+   "lineno": 3226,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "src/core/self_learning.py",
+   "lineno": 3283,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "src/core/self_learning.py",
+   "lineno": 3340,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "src/core/self_learning.py",
+   "lineno": 3425,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "src/core/self_learning.py",
+   "lineno": 1398,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "src/core/strategy_evaluator.py",
+   "lineno": 327,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "src/core/strategy_evaluator.py",
+   "lineno": 227,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "src/core/adaptive/adaptive_lr.py",
+   "lineno": 240,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "src/core/adaptive/drift_detector.py",
+   "lineno": 68,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "src/core/adaptive/drift_detector.py",
+   "lineno": 78,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "src/core/adaptive/drift_detector.py",
+   "lineno": 205,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "src/core/adaptive/engine.py",
+   "lineno": 69,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "src/core/adaptive/horizon_drift.py",
+   "lineno": 379,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "src/core/adaptive/interpreter.py",
+   "lineno": 95,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "src/core/adaptive/interpreter.py",
+   "lineno": 166,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "src/core/adaptive/period_calendar.py",
+   "lineno": 130,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "src/core/adaptive/pl5_basic_features.py",
+   "lineno": 273,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "src/core/adaptive/pl5_basic_features.py",
+   "lineno": 76,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "src/core/adaptive/signal_gate.py",
+   "lineno": 499,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "src/core/adaptive/strategy_adaptor.py",
+   "lineno": 75,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "src/core/evaluation/walkforward_evaluator.py",
+   "lineno": 72,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "src/core/features/auto_feature_learner.py",
+   "lineno": 455,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "src/core/features/auto_feature_learner.py",
+   "lineno": 349,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "src/core/features/decorrelate.py",
+   "lineno": 117,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "src/core/features/decorrelate.py",
+   "lineno": 77,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "src/core/features/decorrelate.py",
+   "lineno": 198,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "src/core/features/decorrelate.py",
+   "lineno": 85,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "src/core/features/decorrelate.py",
+   "lineno": 99,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "src/core/features/engineer.py",
+   "lineno": 614,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "src/core/features/engineer.py",
+   "lineno": 2158,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "src/core/features/engineer.py",
+   "lineno": 1106,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "src/core/features/experiments_state.py",
+   "lineno": 36,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "src/core/features/feature_selector.py",
+   "lineno": 302,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "src/core/features/feature_version_manager.py",
+   "lineno": 131,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "src/core/features/feature_version_manager.py",
+   "lineno": 76,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "src/core/features/group_ablation.py",
+   "lineno": 50,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "src/core/features/group_ablation.py",
+   "lineno": 113,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "src/core/features/group_ablation.py",
+   "lineno": 272,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "src/core/features/group_ablation.py",
+   "lineno": 354,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "src/core/features/group_ablation.py",
+   "lineno": 363,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "src/core/features/group_ablation.py",
+   "lineno": 195,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "src/core/features/exploration/validator.py",
+   "lineno": 132,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "src/core/fusion/window_winners_fusion.py",
+   "lineno": 323,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "src/core/learning/counterfactual_ledger.py",
+   "lineno": 109,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "src/core/learning/counterfactual_ledger.py",
+   "lineno": 124,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "src/core/learning/counterfactual_ledger.py",
+   "lineno": 204,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "src/core/learning/counterfactual_ledger.py",
+   "lineno": 430,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "src/core/learning/counterfactual_ledger.py",
+   "lineno": 368,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "src/core/learning/counterfactual_ledger.py",
+   "lineno": 357,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "src/core/learning/counterfactual_ledger.py",
+   "lineno": 107,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "src/core/learning/experience_replay.py",
+   "lineno": 76,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "src/core/learning/experience_replay.py",
+   "lineno": 233,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "src/core/learning/experience_replay.py",
+   "lineno": 517,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "src/core/learning/experience_replay.py",
+   "lineno": 568,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "src/core/learning/experience_replay.py",
+   "lineno": 231,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "src/core/monitor/calibration_drift_guard.py",
+   "lineno": 95,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "src/core/monitoring/health_check.py",
+   "lineno": 163,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "src/core/monitoring/health_check.py",
+   "lineno": 266,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "src/core/monitoring/health_check.py",
+   "lineno": 297,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "src/core/monitoring/health_check.py",
+   "lineno": 328,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "src/core/monitoring/health_check.py",
+   "lineno": 365,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "src/core/monitoring/health_check.py",
+   "lineno": 389,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "src/core/monitoring/health_check.py",
+   "lineno": 409,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "src/core/monitoring/health_check.py",
+   "lineno": 523,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "src/core/monitoring/health_monitor.py",
+   "lineno": 91,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "src/core/monitoring/health_monitor.py",
+   "lineno": 106,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "src/core/monitoring/health_monitor.py",
+   "lineno": 123,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "src/core/training/hyperparam_tuner.py",
+   "lineno": 147,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "src/core/training/hyperparam_tuner.py",
+   "lineno": 213,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "src/research/continuous_review.py",
+   "lineno": 1052,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "src/research/continuous_review.py",
+   "lineno": 105,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "src/research/continuous_review.py",
+   "lineno": 279,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "src/research/continuous_review.py",
+   "lineno": 374,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "src/research/continuous_review.py",
+   "lineno": 410,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "src/research/continuous_review.py",
+   "lineno": 515,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "src/research/continuous_review.py",
+   "lineno": 603,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "src/research/continuous_review.py",
+   "lineno": 849,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "src/research/continuous_review.py",
+   "lineno": 1013,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "src/research/continuous_review.py",
+   "lineno": 1125,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "src/research/continuous_review.py",
+   "lineno": 1184,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "src/research/continuous_review.py",
+   "lineno": 1210,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "src/research/continuous_review.py",
+   "lineno": 1229,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "src/research/continuous_review.py",
+   "lineno": 1324,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "src/research/continuous_review.py",
+   "lineno": 540,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "src/research/continuous_review.py",
+   "lineno": 1156,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "src/research/hyperparam_validator.py",
+   "lineno": 84,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "src/research/production_logics.py",
+   "lineno": 65,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "src/research/research_to_training_bridge.py",
+   "lineno": 58,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "src/research/review_to_research_bridge.py",
+   "lineno": 72,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "src/research/review_to_research_bridge.py",
+   "lineno": 110,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "src/research/review_to_research_bridge.py",
+   "lineno": 144,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "src/research/rolling_window_monitor.py",
+   "lineno": 75,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "src/research/rolling_window_monitor.py",
+   "lineno": 87,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "src/research/rolling_window_monitor.py",
+   "lineno": 282,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "src/tools/api_layer.py",
+   "lineno": 284,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "src/tools/api_layer.py",
+   "lineno": 381,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "src/tools/api_layer.py",
+   "lineno": 238,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "src/tools/api_layer.py",
+   "lineno": 332,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "src/tools/api_layer.py",
+   "lineno": 519,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "src/tools/api_layer.py",
+   "lineno": 489,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "src/tools/async_support.py",
+   "lineno": 286,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "src/tools/orchestrator.py",
+   "lineno": 300,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "src/tools/orchestrator.py",
+   "lineno": 1092,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "src/tools/orchestrator.py",
+   "lineno": 1211,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "src/utils/pl5_process_identity.py",
+   "lineno": 261,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "src/utils/process_guardian.py",
+   "lineno": 134,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "src/utils/process_guardian.py",
+   "lineno": 156,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "src/utils/process_guardian.py",
+   "lineno": 180,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "scripts/check_feature_contract.py",
+   "lineno": 50,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "scripts/check_feature_contract.py",
+   "lineno": 100,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "scripts/cps_ab_experiment.py",
+   "lineno": 102,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "scripts/cycle_ownership_probe.py",
+   "lineno": 70,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "scripts/daily_check.py",
+   "lineno": 75,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "scripts/daily_check.py",
+   "lineno": 296,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "scripts/daily_check.py",
+   "lineno": 518,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "scripts/daily_check.py",
+   "lineno": 679,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "scripts/daily_check.py",
+   "lineno": 714,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "scripts/daily_check.py",
+   "lineno": 783,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "scripts/feature_diversity_diagnostic.py",
+   "lineno": 70,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "scripts/optimize_yield.py",
+   "lineno": 105,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "scripts/optimize_yield.py",
+   "lineno": 130,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "scripts/optimize_yield.py",
+   "lineno": 229,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "scripts/phase2_ab_gate.py",
+   "lineno": 72,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "scripts/prediction_archive.py",
+   "lineno": 83,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "scripts/prediction_archive.py",
+   "lineno": 91,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "scripts/prediction_archive.py",
+   "lineno": 737,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "scripts/prediction_archive.py",
+   "lineno": 294,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "scripts/preflight_check.py",
+   "lineno": 85,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "scripts/preflight_check.py",
+   "lineno": 168,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "scripts/preflight_check.py",
+   "lineno": 293,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "scripts/preflight_check.py",
+   "lineno": 76,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "scripts/preflight_check.py",
+   "lineno": 152,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "scripts/preflight_check.py",
+   "lineno": 183,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "scripts/preflight_check.py",
+   "lineno": 234,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "scripts/preflight_check.py",
+   "lineno": 279,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "scripts/preflight_check.py",
+   "lineno": 330,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "scripts/preflight_check.py",
+   "lineno": 128,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "scripts/pre_cycle_deep_audit.py",
+   "lineno": 127,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "scripts/pre_cycle_deep_audit.py",
+   "lineno": 195,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "scripts/pre_cycle_deep_audit.py",
+   "lineno": 293,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "scripts/pre_cycle_deep_audit.py",
+   "lineno": 395,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "scripts/pre_cycle_deep_audit.py",
+   "lineno": 315,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "scripts/pre_cycle_deep_audit.py",
+   "lineno": 472,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "scripts/pre_cycle_deep_audit.py",
+   "lineno": 480,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "scripts/pre_cycle_deep_audit.py",
+   "lineno": 380,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "scripts/pre_cycle_deep_audit.py",
+   "lineno": 322,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "scripts/pre_cycle_deep_audit.py",
+   "lineno": 341,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "scripts/restart_daily_cycle.py",
+   "lineno": 59,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "scripts/restart_daily_cycle.py",
+   "lineno": 70,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "scripts/restart_daily_cycle.py",
+   "lineno": 76,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "scripts/restart_daily_cycle.py",
+   "lineno": 81,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "scripts/run_history_persistence_check.py",
+   "lineno": 79,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "scripts/run_history_persistence_check.py",
+   "lineno": 87,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "scripts/run_history_persistence_check.py",
+   "lineno": 97,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "scripts/run_history_persistence_check.py",
+   "lineno": 104,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "scripts/run_history_persistence_check.py",
+   "lineno": 127,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "scripts/run_history_persistence_check.py",
+   "lineno": 476,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "scripts/run_history_persistence_check.py",
+   "lineno": 572,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "scripts/run_history_persistence_check.py",
+   "lineno": 304,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "scripts/run_history_persistence_check.py",
+   "lineno": 325,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "scripts/run_history_persistence_check.py",
+   "lineno": 133,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "scripts/run_history_persistence_check.py",
+   "lineno": 210,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "scripts/run_history_persistence_check.py",
+   "lineno": 398,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "scripts/run_history_persistence_check.py",
+   "lineno": 415,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "scripts/snapshot_workflow_state.py",
+   "lineno": 66,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "scripts/snapshot_workflow_state.py",
+   "lineno": 129,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "scripts/test_audit_gate_lock.py",
+   "lineno": 141,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "scripts/test_audit_gate_lock.py",
+   "lineno": 148,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "scripts/test_run_lock_hardening.py",
+   "lineno": 181,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "scripts/validate_feature_experiments.py",
+   "lineno": 144,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "scripts/validate_group1_fixes.py",
+   "lineno": 38,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "scripts/validate_group1_fixes.py",
+   "lineno": 85,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "scripts/validate_p1_fixes.py",
+   "lineno": 46,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "scripts/validate_p1_fixes.py",
+   "lineno": 108,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "scripts/validate_p1_fixes.py",
+   "lineno": 116,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "scripts/validate_p1_fixes.py",
+   "lineno": 122,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "scripts/validate_p1_fixes.py",
+   "lineno": 130,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "scripts/wan_top8_backtest.py",
+   "lineno": 92,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "scripts/xgboost_ab_experiment.py",
+   "lineno": 97,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "scripts/xgboost_ab_experiment.py",
+   "lineno": 177,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "scripts/_verify_decorrelate_e2e.py",
+   "lineno": 87,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "scripts/_verify_decorrelate_fix.py",
+   "lineno": 129,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "scripts/_verify_decorrelate_fix.py",
+   "lineno": 140,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "scripts/_verify_decorrelate_fix.py",
+   "lineno": 66,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "scripts/_verify_feature_verdict_fix.py",
+   "lineno": 75,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "scripts/_verify_feature_verdict_fix.py",
+   "lineno": 144,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "scripts/deploy/check_environment.py",
+   "lineno": 129,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "scripts/deploy/check_environment.py",
+   "lineno": 170,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "scripts/deploy/check_environment.py",
+   "lineno": 205,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "scripts/deploy/check_environment.py",
+   "lineno": 259,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "scripts/deploy/check_environment.py",
+   "lineno": 282,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "scripts/deploy/check_environment.py",
+   "lineno": 350,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "scripts/deploy/check_environment.py",
+   "lineno": 225,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "scripts/deploy/check_environment.py",
+   "lineno": 344,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "scripts/deploy/check_environment.py",
+   "lineno": 379,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "scripts/deploy/deploy.py",
+   "lineno": 102,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "scripts/deploy/deploy.py",
+   "lineno": 188,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "scripts/deploy/deploy.py",
+   "lineno": 272,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "scripts/deploy/deploy.py",
+   "lineno": 373,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "scripts/deploy/deploy.py",
+   "lineno": 329,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "scripts/deploy/init_config.py",
+   "lineno": 210,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "scripts/deploy/init_config.py",
+   "lineno": 356,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "scripts/deploy/init_config.py",
+   "lineno": 167,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "scripts/deploy/init_config.py",
+   "lineno": 195,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "scripts/deploy/init_config.py",
+   "lineno": 276,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "scripts/deploy/init_config.py",
+   "lineno": 316,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "scripts/deploy/init_config.py",
+   "lineno": 381,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "scripts/deploy/install_dependencies.py",
+   "lineno": 64,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "scripts/deploy/install_dependencies.py",
+   "lineno": 123,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "scripts/deploy/install_dependencies.py",
+   "lineno": 282,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "scripts/deploy/install_dependencies.py",
+   "lineno": 157,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "scripts/deploy/install_dependencies.py",
+   "lineno": 238,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "scripts/deploy/install_dependencies.py",
+   "lineno": 309,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "scripts/deploy/pre_deploy_check.py",
+   "lineno": 64,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "scripts/deploy/pre_deploy_check.py",
+   "lineno": 254,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "scripts/deploy/pre_deploy_check.py",
+   "lineno": 410,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "scripts/deploy/rollback.py",
+   "lineno": 202,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "scripts/deploy/rollback.py",
+   "lineno": 293,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "scripts/deploy/rollback.py",
+   "lineno": 319,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "scripts/deploy/rollback.py",
+   "lineno": 470,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "scripts/deploy/rollback.py",
+   "lineno": 89,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "scripts/deploy/rollback.py",
+   "lineno": 404,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "scripts/deploy/rollback.py",
+   "lineno": 106,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "scripts/research/test_nan_guard_dup_safe_20260903.py",
+   "lineno": 182,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "scripts/research/test_nan_guard_dup_safe_20260903.py",
+   "lineno": 133,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "scripts/research/test_task_mutex_20260902.py",
+   "lineno": 163,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "scripts/utility/run_smoke.py",
+   "lineno": 117,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "scripts/utility/run_smoke.py",
+   "lineno": 143,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "scripts/utility/run_smoke.py",
+   "lineno": 196,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "scripts/utility/run_smoke.py",
+   "lineno": 281,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "scripts/utility/run_smoke.py",
+   "lineno": 295,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "scripts/utility/run_smoke.py",
+   "lineno": 314,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "scripts/utility/run_smoke.py",
+   "lineno": 71,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "scripts/utility/run_smoke.py",
+   "lineno": 217,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "scripts/utility/run_smoke.py",
+   "lineno": 255,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "scripts/utility/run_smoke.py",
+   "lineno": 186,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "monitor/agent_monitor.py",
+   "lineno": 36,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "monitor/cycle_sentinel.py",
+   "lineno": 93,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "monitor/cycle_sentinel.py",
+   "lineno": 100,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "monitor/perfect_monitor.py",
+   "lineno": 59,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "monitor/perfect_monitor.py",
+   "lineno": 68,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "monitor/pl5_guard.py",
+   "lineno": 60,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "monitor/pl5_guard.py",
+   "lineno": 158,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "monitor/pl5_guard.py",
+   "lineno": 168,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "monitor/pl5_guard.py",
+   "lineno": 206,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "monitor/pl5_proc_utils.py",
+   "lineno": 24,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "monitor/pl5_proc_utils.py",
+   "lineno": 46,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "monitor/pl5_proc_utils.py",
+   "lineno": 131,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "monitor/pl5_proc_utils.py",
+   "lineno": 214,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "monitor/pl5_proc_utils.py",
+   "lineno": 265,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "monitor/pl5_proc_utils.py",
+   "lineno": 346,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "monitor/pl5_proc_utils.py",
+   "lineno": 373,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "monitor/stop_stale_cycle.py",
+   "lineno": 80,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "monitor/stop_stale_cycle.py",
+   "lineno": 94,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "monitor/stop_stale_cycle.py",
+   "lineno": 104,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "monitor/system_checker.py",
+   "lineno": 233,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "monitor/system_checker.py",
+   "lineno": 143,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "monitor/system_checker.py",
+   "lineno": 162,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "monitor/system_checker.py",
+   "lineno": 189,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "monitor/system_checker.py",
+   "lineno": 208,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  },
+  {
+   "file": "monitor/system_checker.py",
+   "lineno": 261,
+   "severity": "medium",
+   "detail": "except Exception: 无日志无 re-raise（静默失败）"
+  }
+ ],
+ "module_mutable_global": [
+  {
+   "file": "src/ai/api.py",
+   "lineno": 105,
+   "severity": "low",
+   "detail": "模块级可变对象 SESSION_CONFIG（未被写入，常量性质，风险低）"
+  },
+  {
+   "file": "src/ai/api.py",
+   "lineno": 331,
+   "severity": "low",
+   "detail": "模块级可变对象 rate_limit_config（未被写入，常量性质，风险低）"
+  },
+  {
+   "file": "src/app/auto_scheduler_v8.py",
+   "lineno": 112,
+   "severity": "low",
+   "detail": "模块级可变对象 TASK_DEPENDENCIES（未被写入，常量性质，风险低）"
+  },
+  {
+   "file": "src/core/feedback_learning.py",
+   "lineno": 24,
+   "severity": "low",
+   "detail": "模块级可变对象 IID_BASELINE（未被写入，常量性质，风险低）"
+  },
+  {
+   "file": "src/core/knowledge_graph.py",
+   "lineno": 37,
+   "severity": "low",
+   "detail": "模块级可变对象 POSITIONS（未被写入，常量性质，风险低）"
+  },
+  {
+   "file": "src/core/self_learning.py",
+   "lineno": 182,
+   "severity": "low",
+   "detail": "模块级可变对象 _PARAM_BOUNDS（未被写入，常量性质，风险低）"
+  },
+  {
+   "file": "src/core/self_learning.py",
+   "lineno": 353,
+   "severity": "low",
+   "detail": "模块级可变对象 _PARAMETER_KNOWLEDGE_BASE（未被写入，常量性质，风险低）"
+  },
+  {
+   "file": "src/core/strategy_evaluator.py",
+   "lineno": 33,
+   "severity": "low",
+   "detail": "模块级可变对象 POSITION_NAMES（未被写入，常量性质，风险低）"
+  },
+  {
+   "file": "src/core/strategy_evaluator.py",
+   "lineno": 35,
+   "severity": "low",
+   "detail": "模块级可变对象 NON_FEATURE_COLS（未被写入，常量性质，风险低）"
+  },
+  {
+   "file": "src/core/adaptive/engine.py",
+   "lineno": 32,
+   "severity": "low",
+   "detail": "模块级可变对象 _POSITIONS（未被写入，常量性质，风险低）"
+  },
+  {
+   "file": "src/core/adaptive/integration.py",
+   "lineno": 26,
+   "severity": "low",
+   "detail": "模块级可变对象 _POSITIONS（未被写入，常量性质，风险低）"
+  },
+  {
+   "file": "src/core/adaptive/interpreter.py",
+   "lineno": 28,
+   "severity": "low",
+   "detail": "模块级可变对象 _GROUP_KEYWORDS（未被写入，常量性质，风险低）"
+  },
+  {
+   "file": "src/core/adaptive/pl5_basic_features.py",
+   "lineno": 45,
+   "severity": "low",
+   "detail": "模块级可变对象 POSITIONS（未被写入，常量性质，风险低）"
+  },
+  {
+   "file": "src/core/adaptive/pl5_basic_features.py",
+   "lineno": 47,
+   "severity": "low",
+   "detail": "模块级可变对象 PRIMES（未被写入，常量性质，风险低）"
+  },
+  {
+   "file": "src/core/adaptive/pl5_basic_features_comprehensive.py",
+   "lineno": 38,
+   "severity": "low",
+   "detail": "模块级可变对象 POSITIONS（未被写入，常量性质，风险低）"
+  },
+  {
+   "file": "src/core/adaptive/pl5_basic_features_comprehensive.py",
+   "lineno": 39,
+   "severity": "low",
+   "detail": "模块级可变对象 POS_CN（未被写入，常量性质，风险低）"
+  },
+  {
+   "file": "src/core/adaptive/pl5_local_window_predictive.py",
+   "lineno": 33,
+   "severity": "low",
+   "detail": "模块级可变对象 POSITIONS（未被写入，常量性质，风险低）"
+  },
+  {
+   "file": "src/core/adaptive/pl5_local_window_predictive.py",
+   "lineno": 34,
+   "severity": "low",
+   "detail": "模块级可变对象 POS_CN（未被写入，常量性质，风险低）"
+  },
+  {
+   "file": "src/core/adaptive/pl5_pattern_horizon.py",
+   "lineno": 45,
+   "severity": "low",
+   "detail": "模块级可变对象 DEFAULT_HORIZONS（未被写入，常量性质，风险低）"
+  },
+  {
+   "file": "src/core/adaptive/pl5_pattern_horizon.py",
+   "lineno": 76,
+   "severity": "low",
+   "detail": "模块级可变对象 FAMILIES（未被写入，常量性质，风险低）"
+  },
+  {
+   "file": "src/core/adaptive/pl5_state_conditional.py",
+   "lineno": 39,
+   "severity": "low",
+   "detail": "模块级可变对象 POSITIONS（未被写入，常量性质，风险低）"
+  },
+  {
+   "file": "src/core/adaptive/pl5_state_conditional.py",
+   "lineno": 40,
+   "severity": "low",
+   "detail": "模块级可变对象 POS_CN（未被写入，常量性质，风险低）"
+  },
+  {
+   "file": "src/core/adaptive/pl5_state_run_report.py",
+   "lineno": 33,
+   "severity": "low",
+   "detail": "模块级可变对象 POSITIONS（未被写入，常量性质，风险低）"
+  },
+  {
+   "file": "src/core/adaptive/pl5_state_run_report.py",
+   "lineno": 34,
+   "severity": "low",
+   "detail": "模块级可变对象 POS_CN（未被写入，常量性质，风险低）"
+  },
+  {
+   "file": "src/core/adaptive/pl5_streak_normality_fallacy.py",
+   "lineno": 37,
+   "severity": "low",
+   "detail": "模块级可变对象 POSITIONS（未被写入，常量性质，风险低）"
+  },
+  {
+   "file": "src/core/adaptive/pl5_streak_normality_fallacy.py",
+   "lineno": 38,
+   "severity": "low",
+   "detail": "模块级可变对象 POS_CN（未被写入，常量性质，风险低）"
+  },
+  {
+   "file": "src/core/adaptive/regime_router.py",
+   "lineno": 56,
+   "severity": "low",
+   "detail": "模块级可变对象 _IID_WEIGHTS（未被写入，常量性质，风险低）"
+  },
+  {
+   "file": "src/core/adaptive/regime_router.py",
+   "lineno": 61,
+   "severity": "low",
+   "detail": "模块级可变对象 _WEAK_WEIGHTS（未被写入，常量性质，风险低）"
+  },
+  {
+   "file": "src/core/adaptive/regime_router.py",
+   "lineno": 66,
+   "severity": "low",
+   "detail": "模块级可变对象 _BREAKOUT_WEIGHTS（未被写入，常量性质，风险低）"
+  },
+  {
+   "file": "src/core/adaptive/signal_gate.py",
+   "lineno": 40,
+   "severity": "low",
+   "detail": "模块级可变对象 MODEL_KEYS（未被写入，常量性质，风险低）"
+  },
+  {
+   "file": "src/core/evaluation/walkforward_evaluator.py",
+   "lineno": 27,
+   "severity": "low",
+   "detail": "模块级可变对象 POSITIONS（未被写入，常量性质，风险低）"
+  },
+  {
+   "file": "src/core/evaluation/walkforward_evaluator.py",
+   "lineno": 28,
+   "severity": "low",
+   "detail": "模块级可变对象 K_LIST（未被写入，常量性质，风险低）"
+  },
+  {
+   "file": "src/core/evaluation/walkforward_evaluator.py",
+   "lineno": 30,
+   "severity": "low",
+   "detail": "模块级可变对象 BASELINE（未被写入，常量性质，风险低）"
+  },
+  {
+   "file": "src/core/features/auto_feature_learner.py",
+   "lineno": 36,
+   "severity": "low",
+   "detail": "模块级可变对象 PROTECTED_COLS（未被写入，常量性质，风险低）"
+  },
+  {
+   "file": "src/core/features/cyclic_features.py",
+   "lineno": 31,
+   "severity": "low",
+   "detail": "模块级可变对象 DEFAULT_CYCLIC_CANDIDATES（未被写入，常量性质，风险低）"
+  },
+  {
+   "file": "src/core/features/cyclic_features.py",
+   "lineno": 36,
+   "severity": "low",
+   "detail": "模块级可变对象 HARMONICS（未被写入，常量性质，风险低）"
+  },
+  {
+   "file": "src/core/features/decorrelate.py",
+   "lineno": 32,
+   "severity": "low",
+   "detail": "模块级可变对象 BASIC_COLS（未被写入，常量性质，风险低）"
+  },
+  {
+   "file": "src/core/features/elimination_engineer.py",
+   "lineno": 20,
+   "severity": "low",
+   "detail": "模块级可变对象 POSITIONS（未被写入，常量性质，风险低）"
+  },
+  {
+   "file": "src/core/features/engineer.py",
+   "lineno": 859,
+   "severity": "low",
+   "detail": "模块级可变对象 POSITIONS（未被写入，常量性质，风险低）"
+  },
+  {
+   "file": "src/core/features/group_ablation.py",
+   "lineno": 54,
+   "severity": "low",
+   "detail": "模块级可变对象 POSITIONS（未被写入，常量性质，风险低）"
+  },
+  {
+   "file": "src/core/fusion/window_winners_fusion.py",
+   "lineno": 38,
+   "severity": "low",
+   "detail": "模块级可变对象 POSITION_NAMES（未被写入，常量性质，风险低）"
+  },
+  {
+   "file": "src/core/monitor/calibration_drift_guard.py",
+   "lineno": 26,
+   "severity": "low",
+   "detail": "模块级可变对象 POSITIONS（未被写入，常量性质，风险低）"
+  },
+  {
+   "file": "src/core/training/hyperparam_tuner.py",
+   "lineno": 67,
+   "severity": "low",
+   "detail": "模块级可变对象 _STATIC_SEARCH_SPACE（未被写入，常量性质，风险低）"
+  },
+  {
+   "file": "src/core/training/hyperparam_tuner.py",
+   "lineno": 84,
+   "severity": "low",
+   "detail": "模块级可变对象 _HP_CAPS（未被写入，常量性质，风险低）"
+  },
+  {
+   "file": "src/core/utils/safe_eval.py",
+   "lineno": 17,
+   "severity": "low",
+   "detail": "模块级可变对象 _BIN_OPS（未被写入，常量性质，风险低）"
+  },
+  {
+   "file": "src/core/utils/safe_eval.py",
+   "lineno": 28,
+   "severity": "low",
+   "detail": "模块级可变对象 _UNARY_OPS（未被写入，常量性质，风险低）"
+  },
+  {
+   "file": "src/core/utils/safe_eval.py",
+   "lineno": 35,
+   "severity": "low",
+   "detail": "模块级可变对象 _CMP_OPS（未被写入，常量性质，风险低）"
+  },
+  {
+   "file": "src/core/utils/safe_eval.py",
+   "lineno": 64,
+   "severity": "low",
+   "detail": "模块级可变对象 _CONST_NAMES（未被写入，常量性质，风险低）"
+  },
+  {
+   "file": "src/core/workflow/orchestrator.py",
+   "lineno": 17,
+   "severity": "low",
+   "detail": "模块级可变对象 TASK_SCHEDULED_TIMES（未被写入，常量性质，风险低）"
+  },
+  {
+   "file": "src/research/continuous_review.py",
+   "lineno": 86,
+   "severity": "low",
+   "detail": "模块级可变对象 _POSITIONS（未被写入，常量性质，风险低）"
+  },
+  {
+   "file": "src/research/continuous_review.py",
+   "lineno": 874,
+   "severity": "low",
+   "detail": "模块级可变对象 _HP_BOUNDS（未被写入，常量性质，风险低）"
+  },
+  {
+   "file": "src/research/hyperparam_validator.py",
+   "lineno": 44,
+   "severity": "low",
+   "detail": "模块级可变对象 _KEYMAP（未被写入，常量性质，风险低）"
+  },
+  {
+   "file": "src/research/legacy_yield_audit.py",
+   "lineno": 45,
+   "severity": "low",
+   "detail": "模块级可变对象 META_COLS（未被写入，常量性质，风险低）"
+  },
+  {
+   "file": "src/research/logic_registry.py",
+   "lineno": 28,
+   "severity": "low",
+   "detail": "模块级可变对象 POSITIONS（未被写入，常量性质，风险低）"
+  },
+  {
+   "file": "src/research/research_to_training_bridge.py",
+   "lineno": 35,
+   "severity": "low",
+   "detail": "模块级可变对象 _ALLOWED_HP_KEYS（未被写入，常量性质，风险低）"
+  },
+  {
+   "file": "src/research/rolling_window_monitor.py",
+   "lineno": 36,
+   "severity": "low",
+   "detail": "模块级可变对象 _POSITIONS（未被写入，常量性质，风险低）"
+  },
+  {
+   "file": "scripts/analyze_feature_importance.py",
+   "lineno": 19,
+   "severity": "low",
+   "detail": "模块级可变对象 POSITIONS（未被写入，常量性质，风险低）"
+  },
+  {
+   "file": "scripts/analyze_position_accuracy_20260819.py",
+   "lineno": 14,
+   "severity": "low",
+   "detail": "模块级可变对象 POS（未被写入，常量性质，风险低）"
+  },
+  {
+   "file": "scripts/analyze_position_accuracy_20260819.py",
+   "lineno": 17,
+   "severity": "low",
+   "detail": "模块级可变对象 WINDOWS（未被写入，常量性质，风险低）"
+  },
+  {
+   "file": "scripts/analyze_round_diversity.py",
+   "lineno": 36,
+   "severity": "low",
+   "detail": "模块级可变对象 POS_NAMES（未被写入，常量性质，风险低）"
+  },
+  {
+   "file": "scripts/analyze_round_diversity.py",
+   "lineno": 37,
+   "severity": "low",
+   "detail": "模块级可变对象 ROUND_FILES（未被写入，常量性质，风险低）"
+  },
+  {
+   "file": "scripts/bsts_spectral_diagnostic.py",
+   "lineno": 34,
+   "severity": "low",
+   "detail": "模块级可变对象 POSITIONS（未被写入，常量性质，风险低）"
+  },
+  {
+   "file": "scripts/compare_predictors.py",
+   "lineno": 23,
+   "severity": "low",
+   "detail": "模块级可变对象 POSITIONS（未被写入，常量性质，风险低）"
+  },
+  {
+   "file": "scripts/cps_ab_experiment.py",
+   "lineno": 49,
+   "severity": "low",
+   "detail": "模块级可变对象 POSITIONS（未被写入，常量性质，风险低）"
+  },
+  {
+   "file": "scripts/cps_ab_experiment.py",
+   "lineno": 50,
+   "severity": "low",
+   "detail": "模块级可变对象 TARGET_COLS（未被写入，常量性质，风险低）"
+  },
+  {
+   "file": "scripts/cps_ab_experiment.py",
+   "lineno": 51,
+   "severity": "low",
+   "detail": "模块级可变对象 IID_CEILING（未被写入，常量性质，风险低）"
+  },
+  {
+   "file": "scripts/cps_internal_features_report.py",
+   "lineno": 45,
+   "severity": "low",
+   "detail": "模块级可变对象 POSITIONS（未被写入，常量性质，风险低）"
+  },
+  {
+   "file": "scripts/cps_internal_features_report.py",
+   "lineno": 46,
+   "severity": "low",
+   "detail": "模块级可变对象 WINDOWS（未被写入，常量性质，风险低）"
+  },
+  {
+   "file": "scripts/cps_internal_features_report.py",
+   "lineno": 47,
+   "severity": "low",
+   "detail": "模块级可变对象 LAGS（未被写入，常量性质，风险低）"
+  },
+  {
+   "file": "scripts/cps_internal_features_report.py",
+   "lineno": 50,
+   "severity": "low",
+   "detail": "模块级可变对象 COLORS（未被写入，常量性质，风险低）"
+  },
+  {
+   "file": "scripts/cross_period_state_diagnostic.py",
+   "lineno": 35,
+   "severity": "low",
+   "detail": "模块级可变对象 POSITIONS（未被写入，常量性质，风险低）"
+  },
+  {
+   "file": "scripts/daily_check.py",
+   "lineno": 41,
+   "severity": "low",
+   "detail": "模块级可变对象 EXCLUDE_DIRS（未被写入，常量性质，风险低）"
+  },
+  {
+   "file": "scripts/daily_check.py",
+   "lineno": 492,
+   "severity": "low",
+   "detail": "模块级可变对象 CREDENTIAL_PATTERNS（未被写入，常量性质，风险低）"
+  },
+  {
+   "file": "scripts/diag_model_hit_rates.py",
+   "lineno": 17,
+   "severity": "low",
+   "detail": "模块级可变对象 MODELS（未被写入，常量性质，风险低）"
+  },
+  {
+   "file": "scripts/diag_model_hit_rates.py",
+   "lineno": 18,
+   "severity": "low",
+   "detail": "模块级可变对象 POSITIONS（未被写入，常量性质，风险低）"
+  },
+  {
+   "file": "scripts/diag_position_attribution.py",
+   "lineno": 25,
+   "severity": "low",
+   "detail": "模块级可变对象 MODELS（未被写入，常量性质，风险低）"
+  },
+  {
+   "file": "scripts/diag_position_attribution.py",
+   "lineno": 26,
+   "severity": "low",
+   "detail": "模块级可变对象 POSITIONS（未被写入，常量性质，风险低）"
+  },
+  {
+   "file": "scripts/feature_diversity_diagnostic.py",
+   "lineno": 37,
+   "severity": "low",
+   "detail": "模块级可变对象 EXCLUDE（未被写入，常量性质，风险低）"
+  },
+  {
+   "file": "scripts/full_evaluation.py",
+   "lineno": 14,
+   "severity": "low",
+   "detail": "模块级可变对象 POSITIONS（未被写入，常量性质，风险低）"
+  },
+  {
+   "file": "scripts/graph_refusion_backtest.py",
+   "lineno": 36,
+   "severity": "low",
+   "detail": "模块级可变对象 MODELS（未被写入，常量性质，风险低）"
+  },
+  {
+   "file": "scripts/graph_refusion_backtest.py",
+   "lineno": 37,
+   "severity": "low",
+   "detail": "模块级可变对象 POSITIONS（未被写入，常量性质，风险低）"
+  },
+  {
+   "file": "scripts/grid_transition_parity.py",
+   "lineno": 34,
+   "severity": "low",
+   "detail": "模块级可变对象 POS（未被写入，常量性质，风险低）"
+  },
+  {
+   "file": "scripts/grid_transition_parity.py",
+   "lineno": 35,
+   "severity": "low",
+   "detail": "模块级可变对象 W_LIST（未被写入，常量性质，风险低）"
+  },
+  {
+   "file": "scripts/hot_digit_persistence.py",
+   "lineno": 25,
+   "severity": "low",
+   "detail": "模块级可变对象 POS（未被写入，常量性质，风险低）"
+  },
+  {
+   "file": "scripts/hot_reversion_all10.py",
+   "lineno": 24,
+   "severity": "low",
+   "detail": "模块级可变对象 POS（未被写入，常量性质，风险低）"
+  },
+  {
+   "file": "scripts/hot_reversion_all10.py",
+   "lineno": 237,
+   "severity": "low",
+   "detail": "模块级可变对象 result（未被写入，常量性质，风险低）"
+  },
+  {
+   "file": "scripts/machine_bias_detection.py",
+   "lineno": 28,
+   "severity": "low",
+   "detail": "模块级可变对象 POS（未被写入，常量性质，风险低）"
+  },
+  {
+   "file": "scripts/multiwindow_periodic_analysis.py",
+   "lineno": 33,
+   "severity": "low",
+   "detail": "模块级可变对象 POS（未被写入，常量性质，风险低）"
+  },
+  {
+   "file": "scripts/multiwindow_periodic_analysis.py",
+   "lineno": 34,
+   "severity": "low",
+   "detail": "模块级可变对象 LAGS（未被写入，常量性质，风险低）"
+  },
+  {
+   "file": "scripts/multiwindow_periodic_analysis.py",
+   "lineno": 35,
+   "severity": "low",
+   "detail": "模块级可变对象 CYCLES（未被写入，常量性质，风险低）"
+  },
+  {
+   "file": "scripts/prediction_archive.py",
+   "lineno": 35,
+   "severity": "low",
+   "detail": "模块级可变对象 POSITIONS（未被写入，常量性质，风险低）"
+  },
+  {
+   "file": "scripts/prediction_archive.py",
+   "lineno": 36,
+   "severity": "low",
+   "detail": "模块级可变对象 POS_NAMES（未被写入，常量性质，风险低）"
+  },
+  {
+   "file": "scripts/prediction_archive.py",
+   "lineno": 39,
+   "severity": "low",
+   "detail": "模块级可变对象 IID_CEILING（未被写入，常量性质，风险低）"
+  },
+  {
+   "file": "scripts/prediction_archive.py",
+   "lineno": 41,
+   "severity": "low",
+   "detail": "模块级可变对象 TARGET（未被写入，常量性质，风险低）"
+  },
+  {
+   "file": "scripts/preflight_check.py",
+   "lineno": 54,
+   "severity": "low",
+   "detail": "模块级可变对象 CORE_DEPS（未被写入，常量性质，风险低）"
+  },
+  {
+   "file": "scripts/preflight_check.py",
+   "lineno": 91,
+   "severity": "low",
+   "detail": "模块级可变对象 KEY_MODULES（未被写入，常量性质，风险低）"
+  },
+  {
+   "file": "scripts/render_grid_transition_report.py",
+   "lineno": 8,
+   "severity": "low",
+   "detail": "模块级可变对象 POS（未被写入，常量性质，风险低）"
+  },
+  {
+   "file": "scripts/render_hot_reversion_report.py",
+   "lineno": 7,
+   "severity": "low",
+   "detail": "模块级可变对象 POS（未被写入，常量性质，风险低）"
+  },
+  {
+   "file": "scripts/sample_size_saturation.py",
+   "lineno": 38,
+   "severity": "low",
+   "detail": "模块级可变对象 POSITIONS（未被写入，常量性质，风险低）"
+  },
+  {
+   "file": "scripts/sample_size_saturation.py",
+   "lineno": 39,
+   "severity": "low",
+   "detail": "模块级可变对象 TRAIN_NS（未被写入，常量性质，风险低）"
+  },
+  {
+   "file": "scripts/sample_size_saturation.py",
+   "lineno": 40,
+   "severity": "low",
+   "detail": "模块级可变对象 SEEDS（未被写入，常量性质，风险低）"
+  },
+  {
+   "file": "scripts/short_window_signal_test.py",
+   "lineno": 31,
+   "severity": "low",
+   "detail": "模块级可变对象 POSITIONS（未被写入，常量性质，风险低）"
+  },
+  {
+   "file": "scripts/short_window_signal_test.py",
+   "lineno": 32,
+   "severity": "low",
+   "detail": "模块级可变对象 UNIFORM（未被写入，常量性质，风险低）"
+  },
+  {
+   "file": "scripts/test_cross_period_final.py",
+   "lineno": 21,
+   "severity": "low",
+   "detail": "模块级可变对象 POSITIONS（未被写入，常量性质，风险低）"
+  },
+  {
+   "file": "scripts/test_cross_period_fixed.py",
+   "lineno": 23,
+   "severity": "low",
+   "detail": "模块级可变对象 POSITIONS（未被写入，常量性质，风险低）"
+  },
+  {
+   "file": "scripts/test_optimization_compare.py",
+   "lineno": 17,
+   "severity": "low",
+   "detail": "模块级可变对象 POSITIONS（未被写入，常量性质，风险低）"
+  },
+  {
+   "file": "scripts/test_quick_compare.py",
+   "lineno": 21,
+   "severity": "low",
+   "detail": "模块级可变对象 POSITIONS（未被写入，常量性质，风险低）"
+  },
+  {
+   "file": "scripts/test_simple_compare.py",
+   "lineno": 21,
+   "severity": "low",
+   "detail": "模块级可变对象 POSITIONS（未被写入，常量性质，风险低）"
+  },
+  {
+   "file": "scripts/test_train_basic.py",
+   "lineno": 21,
+   "severity": "low",
+   "detail": "模块级可变对象 POSITIONS（未被写入，常量性质，风险低）"
+  },
+  {
+   "file": "scripts/test_with_importance.py",
+   "lineno": 21,
+   "severity": "low",
+   "detail": "模块级可变对象 POSITIONS（未被写入，常量性质，风险低）"
+  },
+  {
+   "file": "scripts/validate_contract_lock.py",
+   "lineno": 41,
+   "severity": "low",
+   "detail": "模块级可变对象 BASIC_COLS（未被写入，常量性质，风险低）"
+  },
+  {
+   "file": "scripts/validate_feature_experiments.py",
+   "lineno": 44,
+   "severity": "low",
+   "detail": "模块级可变对象 POSITIONS（未被写入，常量性质，风险低）"
+  },
+  {
+   "file": "scripts/validate_group1_fixes.py",
+   "lineno": 54,
+   "severity": "low",
+   "detail": "模块级可变对象 zs（未被写入，常量性质，风险低）"
+  },
+  {
+   "file": "scripts/validate_group1_fixes.py",
+   "lineno": 119,
+   "severity": "low",
+   "detail": "模块级可变对象 cached_result（未被写入，常量性质，风险低）"
+  },
+  {
+   "file": "scripts/validate_vbasic_enable.py",
+   "lineno": 64,
+   "severity": "low",
+   "detail": "模块级可变对象 POS（未被写入，常量性质，风险低）"
+  },
+  {
+   "file": "scripts/verify_knowledge_graph.py",
+   "lineno": 48,
+   "severity": "low",
+   "detail": "模块级可变对象 report（未被写入，常量性质，风险低）"
+  },
+  {
+   "file": "scripts/verify_no_lost_zero.py",
+   "lineno": 35,
+   "severity": "low",
+   "detail": "模块级可变对象 POS（未被写入，常量性质，风险低）"
+  },
+  {
+   "file": "scripts/wan_top8_backtest.py",
+   "lineno": 43,
+   "severity": "low",
+   "detail": "模块级可变对象 WINDOWS（未被写入，常量性质，风险低）"
+  },
+  {
+   "file": "scripts/windowed_structure_analysis.py",
+   "lineno": 20,
+   "severity": "low",
+   "detail": "模块级可变对象 POS（未被写入，常量性质，风险低）"
+  },
+  {
+   "file": "scripts/window_scan.py",
+   "lineno": 21,
+   "severity": "low",
+   "detail": "模块级可变对象 POSITIONS（未被写入，常量性质，风险低）"
+  },
+  {
+   "file": "scripts/window_scan.py",
+   "lineno": 23,
+   "severity": "low",
+   "detail": "模块级可变对象 CANDIDATE_WINDOWS（未被写入，常量性质，风险低）"
+  },
+  {
+   "file": "scripts/xgboost_ab_experiment.py",
+   "lineno": 80,
+   "severity": "low",
+   "detail": "模块级可变对象 POSITIONS（未被写入，常量性质，风险低）"
+  },
+  {
+   "file": "scripts/_a2_higher_order.py",
+   "lineno": 45,
+   "severity": "low",
+   "detail": "模块级可变对象 POS（未被写入，常量性质，风险低）"
+  },
+  {
+   "file": "scripts/_audit_model_vs_random.py",
+   "lineno": 5,
+   "severity": "low",
+   "detail": "模块级可变对象 positions（未被写入，常量性质，风险低）"
+  },
+  {
+   "file": "scripts/_audit_top8_ceiling.py",
+   "lineno": 4,
+   "severity": "low",
+   "detail": "模块级可变对象 positions（未被写入，常量性质，风险低）"
+  },
+  {
+   "file": "scripts/_audit_uniformity.py",
+   "lineno": 5,
+   "severity": "low",
+   "detail": "模块级可变对象 positions（未被写入，常量性质，风险低）"
+  },
+  {
+   "file": "scripts/_b_graph_backtest.py",
+   "lineno": 17,
+   "severity": "low",
+   "detail": "模块级可变对象 POS（未被写入，常量性质，风险低）"
+  },
+  {
+   "file": "scripts/_b_graph_backtest.py",
+   "lineno": 18,
+   "severity": "low",
+   "detail": "模块级可变对象 MODELS（未被写入，常量性质，风险低）"
+  },
+  {
+   "file": "scripts/_edge_reexam.py",
+   "lineno": 16,
+   "severity": "low",
+   "detail": "模块级可变对象 POS（未被写入，常量性质，风险低）"
+  },
+  {
+   "file": "scripts/_edge_reexam.py",
+   "lineno": 17,
+   "severity": "low",
+   "detail": "模块级可变对象 POSIDX（未被写入，常量性质，风险低）"
+  },
+  {
+   "file": "scripts/_observe_launch.py",
+   "lineno": 18,
+   "severity": "low",
+   "detail": "模块级可变对象 FEATURE_MARKERS（未被写入，常量性质，风险低）"
+  },
+  {
+   "file": "scripts/_observe_launch.py",
+   "lineno": 23,
+   "severity": "low",
+   "detail": "模块级可变对象 ERR_KEYS（未被写入，常量性质，风险低）"
+  },
+  {
+   "file": "scripts/_perm_grid_parity.py",
+   "lineno": 14,
+   "severity": "low",
+   "detail": "模块级可变对象 POS（未被写入，常量性质，风险低）"
+  },
+  {
+   "file": "scripts/_perm_grid_parity.py",
+   "lineno": 15,
+   "severity": "low",
+   "detail": "模块级可变对象 W_LIST（未被写入，常量性质，风险低）"
+  },
+  {
+   "file": "scripts/_smoke_decorrelate_integration.py",
+   "lineno": 65,
+   "severity": "low",
+   "detail": "模块级可变对象 out（未被写入，常量性质，风险低）"
+  },
+  {
+   "file": "scripts/_smoke_prediction_enhancements.py",
+   "lineno": 22,
+   "severity": "low",
+   "detail": "模块级可变对象 POSITIONS（未被写入，常量性质，风险低）"
+  },
+  {
+   "file": "scripts/_smoke_recheck_optimizations.py",
+   "lineno": 82,
+   "severity": "low",
+   "detail": "模块级可变对象 allr（未被写入，常量性质，风险低）"
+  },
+  {
+   "file": "scripts/_smoke_recheck_optimizations.py",
+   "lineno": 107,
+   "severity": "low",
+   "detail": "模块级可变对象 allr2（未被写入，常量性质，风险低）"
+  },
+  {
+   "file": "scripts/_test_cross_window_select.py",
+   "lineno": 27,
+   "severity": "low",
+   "detail": "模块级可变对象 WIN（未被写入，常量性质，风险低）"
+  },
+  {
+   "file": "scripts/_test_cross_window_select.py",
+   "lineno": 44,
+   "severity": "low",
+   "detail": "模块级可变对象 A（未被写入，常量性质，风险低）"
+  },
+  {
+   "file": "scripts/_test_cross_window_select.py",
+   "lineno": 54,
+   "severity": "low",
+   "detail": "模块级可变对象 B（未被写入，常量性质，风险低）"
+  },
+  {
+   "file": "scripts/_test_fix_abc.py",
+   "lineno": 32,
+   "severity": "low",
+   "detail": "模块级可变对象 PASS（未被写入，常量性质，风险低）"
+  },
+  {
+   "file": "scripts/_test_fix_abc.py",
+   "lineno": 33,
+   "severity": "low",
+   "detail": "模块级可变对象 FAIL（未被写入，常量性质，风险低）"
+  },
+  {
+   "file": "scripts/_verify_coverage_opt.py",
+   "lineno": 10,
+   "severity": "low",
+   "detail": "模块级可变对象 positions（未被写入，常量性质，风险低）"
+  },
+  {
+   "file": "scripts/_verify_coverage_opt.py",
+   "lineno": 26,
+   "severity": "low",
+   "detail": "模块级可变对象 configs（未被写入，常量性质，风险低）"
+  },
+  {
+   "file": "scripts/_verify_decorrelate_fix.py",
+   "lineno": 53,
+   "severity": "low",
+   "detail": "模块级可变对象 cases（未被写入，常量性质，风险低）"
+  },
+  {
+   "file": "scripts/_verify_feature_verdict_fix.py",
+   "lineno": 83,
+   "severity": "low",
+   "detail": "模块级可变对象 GOOD（未被写入，常量性质，风险低）"
+  },
+  {
+   "file": "scripts/_verify_structbreak.py",
+   "lineno": 14,
+   "severity": "low",
+   "detail": "模块级可变对象 positions（未被写入，常量性质，风险低）"
+  },
+  {
+   "file": "scripts/deploy/check_environment.py",
+   "lineno": 24,
+   "severity": "low",
+   "detail": "模块级可变对象 REQUIREMENTS（未被写入，常量性质，风险低）"
+  },
+  {
+   "file": "scripts/deploy/deploy.py",
+   "lineno": 33,
+   "severity": "low",
+   "detail": "模块级可变对象 DEPLOY_STEPS（未被写入，常量性质，风险低）"
+  },
+  {
+   "file": "scripts/deploy/init_config.py",
+   "lineno": 22,
+   "severity": "low",
+   "detail": "模块级可变对象 DEFAULT_CONFIGS（未被写入，常量性质，风险低）"
+  },
+  {
+   "file": "scripts/deploy/process_watchdog.py",
+   "lineno": 59,
+   "severity": "low",
+   "detail": "模块级可变对象 PL5_SPECIFIC_IDENTIFIERS（未被写入，常量性质，风险低）"
+  },
+  {
+   "file": "scripts/lint/check_no_new_broad_except.py",
+   "lineno": 27,
+   "severity": "low",
+   "detail": "模块级可变对象 _SKIP_DIRS（未被写入，常量性质，风险低）"
+  },
+  {
+   "file": "scripts/lint/check_no_new_broad_except.py",
+   "lineno": 33,
+   "severity": "low",
+   "detail": "模块级可变对象 _SKIP_FILES（未被写入，常量性质，风险低）"
+  },
+  {
+   "file": "scripts/lint/check_no_new_broad_except.py",
+   "lineno": 35,
+   "severity": "low",
+   "detail": "模块级可变对象 _BLIND_BASES（未被写入，常量性质，风险低）"
+  },
+  {
+   "file": "scripts/research/gen_draw_calendar_20260903.py",
+   "lineno": 24,
+   "severity": "low",
+   "detail": "模块级可变对象 KNOWN_SUSPENSIONS（未被写入，常量性质，风险低）"
+  },
+  {
+   "file": "scripts/research/polarization_reversion_probe.py",
+   "lineno": 57,
+   "severity": "low",
+   "detail": "模块级可变对象 POSITIONS（未被写入，常量性质，风险低）"
+  },
+  {
+   "file": "scripts/research/polarization_reversion_probe.py",
+   "lineno": 58,
+   "severity": "low",
+   "detail": "模块级可变对象 POS_CN（未被写入，常量性质，风险低）"
+  },
+  {
+   "file": "scripts/research/test_prefix_invariance.py",
+   "lineno": 37,
+   "severity": "low",
+   "detail": "模块级可变对象 K_LIST（未被写入，常量性质，风险低）"
+  },
+  {
+   "file": "scripts/research/window_sweep_sensitivity.py",
+   "lineno": 39,
+   "severity": "low",
+   "detail": "模块级可变对象 POSITIONS（未被写入，常量性质，风险低）"
+  },
+  {
+   "file": "scripts/utility/retrain_model_v11.py",
+   "lineno": 50,
+   "severity": "low",
+   "detail": "模块级可变对象 non_feature_cols（未被写入，常量性质，风险低）"
+  },
+  {
+   "file": "scripts/utility/retrain_model_v11.py",
+   "lineno": 83,
+   "severity": "low",
+   "detail": "模块级可变对象 new_model_state（未被写入，常量性质，风险低）"
+  },
+  {
+   "file": "scripts/utility/run_smoke.py",
+   "lineno": 52,
+   "severity": "low",
+   "detail": "模块级可变对象 import_tests（未被写入，常量性质，风险低）"
+  },
+  {
+   "file": "scripts/utility/run_smoke.py",
+   "lineno": 164,
+   "severity": "low",
+   "detail": "模块级可变对象 feat_cols（未被写入，常量性质，风险低）"
+  }
+ ],
+ "except_specific_silent": [
+  {
+   "file": "src/ai/orchestrator.py",
+   "lineno": 166,
+   "severity": "medium",
+   "detail": "except ImportError: 静默吞掉（无日志）"
+  },
+  {
+   "file": "src/ai/orchestrator.py",
+   "lineno": 193,
+   "severity": "medium",
+   "detail": "except ImportError: 静默吞掉（无日志）"
+  },
+  {
+   "file": "src/ai/orchestrator.py",
+   "lineno": 214,
+   "severity": "medium",
+   "detail": "except ImportError: 静默吞掉（无日志）"
+  },
+  {
+   "file": "src/ai/tools/pl5.py",
+   "lineno": 24,
+   "severity": "medium",
+   "detail": "except ImportError: 静默吞掉（无日志）"
+  },
+  {
+   "file": "src/core/adaptive/pl5_state_conditional.py",
+   "lineno": 82,
+   "severity": "medium",
+   "detail": "except FileNotFoundError: 静默吞掉（无日志）"
+  },
+  {
+   "file": "src/core/adaptive/pl5_state_run_report.py",
+   "lineno": 73,
+   "severity": "medium",
+   "detail": "except FileNotFoundError: 静默吞掉（无日志）"
+  },
+  {
+   "file": "src/core/adaptive/pl5_streak_normality_fallacy.py",
+   "lineno": 83,
+   "severity": "medium",
+   "detail": "except FileNotFoundError: 静默吞掉（无日志）"
+  },
+  {
+   "file": "src/core/rl/bayesian_inference.py",
+   "lineno": 104,
+   "severity": "medium",
+   "detail": "except ImportError: 静默吞掉（无日志）"
+  },
+  {
+   "file": "src/core/utils/logger.py",
+   "lineno": 61,
+   "severity": "medium",
+   "detail": "except (PermissionError, OSError): 静默吞掉（无日志）"
+  },
+  {
+   "file": "src/core/utils/logger.py",
+   "lineno": 71,
+   "severity": "medium",
+   "detail": "except (PermissionError, OSError): 静默吞掉（无日志）"
+  },
+  {
+   "file": "src/tools/api_layer.py",
+   "lineno": 34,
+   "severity": "medium",
+   "detail": "except ImportError: 静默吞掉（无日志）"
+  },
+  {
+   "file": "src/tools/api_layer.py",
+   "lineno": 42,
+   "severity": "medium",
+   "detail": "except ImportError: 静默吞掉（无日志）"
+  },
+  {
+   "file": "src/tools/api_layer.py",
+   "lineno": 49,
+   "severity": "medium",
+   "detail": "except ImportError: 静默吞掉（无日志）"
+  },
+  {
+   "file": "scripts/danger_scan_this_cycle.py",
+   "lineno": 34,
+   "severity": "medium",
+   "detail": "except ValueError: 静默吞掉（无日志）"
+  },
+  {
+   "file": "scripts/pre_cycle_deep_audit.py",
+   "lineno": 665,
+   "severity": "medium",
+   "detail": "except FileNotFoundError: 静默吞掉（无日志）"
+  }
+ ],
+ "except_B_silent_broad": [
+  {
+   "file": "scripts/audit_gate_lock.py",
+   "lineno": 44,
+   "severity": "high",
+   "detail": "except Exception: 完全静默（体为空/pass）"
+  },
+  {
+   "file": "scripts/cycle_ownership_probe.py",
+   "lineno": 25,
+   "severity": "high",
+   "detail": "except Exception: 完全静默（体为空/pass）"
+  },
+  {
+   "file": "scripts/cycle_ownership_probe.py",
+   "lineno": 30,
+   "severity": "high",
+   "detail": "except Exception: 完全静默（体为空/pass）"
+  },
+  {
+   "file": "scripts/cycle_ownership_probe.py",
+   "lineno": 35,
+   "severity": "high",
+   "detail": "except Exception: 完全静默（体为空/pass）"
+  },
+  {
+   "file": "scripts/pre_cycle_deep_audit.py",
+   "lineno": 389,
+   "severity": "high",
+   "detail": "except Exception: 完全静默（体为空/pass）"
+  },
+  {
+   "file": "scripts/_verify_feature_verdict_fix.py",
+   "lineno": 41,
+   "severity": "high",
+   "detail": "except Exception: 完全静默（体为空/pass）"
+  },
+  {
+   "file": "main.py",
+   "lineno": 263,
+   "severity": "high",
+   "detail": "except Exception: 完全静默（体为空/pass）"
+  },
+  {
+   "file": "main.py",
+   "lineno": 269,
+   "severity": "high",
+   "detail": "except Exception: 完全静默（体为空/pass）"
+  }
+ ],
+ "unbounded_global_cache": [
+  {
+   "file": "scripts/danger_scan_this_cycle.py",
+   "lineno": 17,
+   "severity": "high",
+   "detail": "模块级容器 hits 在函数内被写入(1 处: setdefault)，文件内未见 clear/上界检查 → 无界增长风险"
+  },
+  {
+   "file": "scripts/machine_bias_detection.py",
+   "lineno": 59,
+   "severity": "high",
+   "detail": "模块级容器 results 在函数内被写入(2 处: subscript_assign)，文件内未见 clear/上界检查 → 无界增长风险"
+  },
+  {
+   "file": "scripts/maintain_compress_logs.py",
+   "lineno": 18,
+   "severity": "high",
+   "detail": "模块级容器 targets 在函数内被写入(1 处: append)，文件内未见 clear/上界检查 → 无界增长风险"
+  },
+  {
+   "file": "scripts/multiwindow_periodic_analysis.py",
+   "lineno": 313,
+   "severity": "high",
+   "detail": "模块级容器 report 在函数内被写入(1 处: subscript_assign)，文件内未见 clear/上界检查 → 无界增长风险"
+  },
+  {
+   "file": "scripts/multiwindow_periodic_analysis.py",
+   "lineno": 120,
+   "severity": "high",
+   "detail": "模块级容器 pos_model_rates 在函数内被写入(1 处: subscript_assign)，文件内未见 clear/上界检查 → 无界增长风险"
+  },
+  {
+   "file": "scripts/multiwindow_periodic_analysis.py",
+   "lineno": 229,
+   "severity": "high",
+   "detail": "模块级容器 stability 在函数内被写入(1 处: subscript_assign)，文件内未见 clear/上界检查 → 无界增长风险"
+  },
+  {
+   "file": "scripts/multiwindow_periodic_analysis.py",
+   "lineno": 375,
+   "severity": "high",
+   "detail": "模块级容器 conclusion 在函数内被写入(3 处: subscript_assign)，文件内未见 clear/上界检查 → 无界增长风险"
+  },
+  {
+   "file": "scripts/multiwindow_periodic_analysis.py",
+   "lineno": 405,
+   "severity": "high",
+   "detail": "模块级容器 L 在函数内被写入(36 处: append)，文件内未见 clear/上界检查 → 无界增长风险"
+  },
+  {
+   "file": "scripts/multiwindow_periodic_analysis.py",
+   "lineno": 161,
+   "severity": "high",
+   "detail": "模块级容器 periodic_raw 在函数内被写入(2 处: append)，文件内未见 clear/上界检查 → 无界增长风险"
+  },
+  {
+   "file": "scripts/multiwindow_periodic_analysis.py",
+   "lineno": 138,
+   "severity": "high",
+   "detail": "模块级容器 serial_raw 在函数内被写入(1 处: append)，文件内未见 clear/上界检查 → 无界增长风险"
+  },
+  {
+   "file": "scripts/pre_cycle_deep_audit.py",
+   "lineno": 65,
+   "severity": "high",
+   "detail": "模块级容器 G_ALERTS 在函数内被写入(1 处: extend)，文件内未见 clear/上界检查 → 无界增长风险"
+  },
+  {
+   "file": "scripts/pre_cycle_deep_audit.py",
+   "lineno": 66,
+   "severity": "high",
+   "detail": "模块级容器 G_REPAIRS 在函数内被写入(1 处: extend)，文件内未见 clear/上界检查 → 无界增长风险"
+  },
+  {
+   "file": "scripts/run_history_persistence_check.py",
+   "lineno": 68,
+   "severity": "high",
+   "detail": "模块级容器 ROWS 在函数内被写入(1 处: append)，文件内未见 clear/上界检查 → 无界增长风险"
+  },
+  {
+   "file": "scripts/test_run_lock_hardening.py",
+   "lineno": 26,
+   "severity": "high",
+   "detail": "模块级容器 FAILED_CASES 在函数内被写入(1 处: append)，文件内未见 clear/上界检查 → 无界增长风险"
+  },
+  {
+   "file": "scripts/validate_feature_experiments.py",
+   "lineno": 63,
+   "severity": "high",
+   "detail": "模块级容器 CYCLIC_BY_POS 在函数内被写入(1 处: setdefault)，文件内未见 clear/上界检查 → 无界增长风险"
+  },
+  {
+   "file": "scripts/validate_s8_guardrails.py",
+   "lineno": 41,
+   "severity": "high",
+   "detail": "模块级容器 RESULTS 在函数内被写入(1 处: append)，文件内未见 clear/上界检查 → 无界增长风险"
+  },
+  {
+   "file": "scripts/validate_self_learning_fixes.py",
+   "lineno": 29,
+   "severity": "high",
+   "detail": "模块级容器 RESULTS 在函数内被写入(1 处: append)，文件内未见 clear/上界检查 → 无界增长风险"
+  },
+  {
+   "file": "scripts/verify_knowledge_graph.py",
+   "lineno": 70,
+   "severity": "high",
+   "detail": "模块级容器 lines 在函数内被写入(28 处: append)，文件内未见 clear/上界检查 → 无界增长风险"
+  },
+  {
+   "file": "scripts/_a2_higher_order.py",
+   "lineno": 31,
+   "severity": "high",
+   "detail": "模块级容器 X 在函数内被写入(1 处: append)，文件内未见 clear/上界检查 → 无界增长风险"
+  },
+  {
+   "file": "scripts/_a2_higher_order.py",
+   "lineno": 32,
+   "severity": "high",
+   "detail": "模块级容器 Y 在函数内被写入(1 处: append)，文件内未见 clear/上界检查 → 无界增长风险"
+  },
+  {
+   "file": "scripts/_a2_higher_order.py",
+   "lineno": 14,
+   "severity": "high",
+   "detail": "模块级容器 rows 在函数内被写入(1 处: append)，文件内未见 clear/上界检查 → 无界增长风险"
+  },
+  {
+   "file": "scripts/_audit_compile_sweep.py",
+   "lineno": 8,
+   "severity": "high",
+   "detail": "模块级容器 targets 在函数内被写入(1 处: extend)，文件内未见 clear/上界检查 → 无界增长风险"
+  },
+  {
+   "file": "scripts/_audit_compile_sweep.py",
+   "lineno": 19,
+   "severity": "high",
+   "detail": "模块级容器 fail 在函数内被写入(1 处: append)，文件内未见 clear/上界检查 → 无界增长风险"
+  },
+  {
+   "file": "scripts/_audit_top8_ceiling.py",
+   "lineno": 10,
+   "severity": "high",
+   "detail": "模块级容器 hits_top8 在函数内被写入(1 处: append)，文件内未见 clear/上界检查 → 无界增长风险"
+  },
+  {
+   "file": "scripts/_b_graph_backtest.py",
+   "lineno": 21,
+   "severity": "high",
+   "detail": "模块级容器 rows 在函数内被写入(1 处: append)，文件内未见 clear/上界检查 → 无界增长风险"
+  },
+  {
+   "file": "scripts/_edge_reexam.py",
+   "lineno": 67,
+   "severity": "high",
+   "detail": "模块级容器 tests 在函数内被写入(4 处: append)，文件内未见 clear/上界检查 → 无界增长风险"
+  },
+  {
+   "file": "scripts/_edge_reexam.py",
+   "lineno": 20,
+   "severity": "high",
+   "detail": "模块级容器 rows 在函数内被写入(1 处: append)，文件内未见 clear/上界检查 → 无界增长风险"
+  },
+  {
+   "file": "scripts/_smoke_recheck_optimizations.py",
+   "lineno": 10,
+   "severity": "high",
+   "detail": "模块级容器 ok 在函数内被写入(7 处: append)，文件内未见 clear/上界检查 → 无界增长风险"
+  },
+  {
+   "file": "scripts/_verify_continuous_review_integration.py",
+   "lineno": 24,
+   "severity": "high",
+   "detail": "模块级容器 registry_handlers 在函数内被写入(1 处: append)，文件内未见 clear/上界检查 → 无界增长风险"
+  },
+  {
+   "file": "scripts/_verify_decorrelate_e2e.py",
+   "lineno": 46,
+   "severity": "high",
+   "detail": "模块级容器 FAILS 在函数内被写入(1 处: append)，文件内未见 clear/上界检查 → 无界增长风险"
+  },
+  {
+   "file": "scripts/_verify_decorrelate_e2e.py",
+   "lineno": 23,
+   "severity": "high",
+   "detail": "模块级容器 CAUGHT 在函数内被写入(1 处: append)，文件内未见 clear/上界检查 → 无界增长风险"
+  },
+  {
+   "file": "scripts/_verify_decorrelate_fix.py",
+   "lineno": 22,
+   "severity": "high",
+   "detail": "模块级容器 FAILS 在函数内被写入(1 处: append)，文件内未见 clear/上界检查 → 无界增长风险"
+  },
+  {
+   "file": "scripts/_verify_structbreak.py",
+   "lineno": 32,
+   "severity": "high",
+   "detail": "模块级容器 fa 在函数内被写入(1 处: subscript_assign)，文件内未见 clear/上界检查 → 无界增长风险"
+  },
+  {
+   "file": "scripts/deploy/process_watchdog.py",
+   "lineno": 125,
+   "severity": "high",
+   "detail": "模块级容器 WATCHDOG_CONFIG 在函数内被写入(1 处: update)，文件内未见 clear/上界检查 → 无界增长风险"
+  },
+  {
+   "file": "scripts/research/test_backtest_feature_reuse.py",
+   "lineno": 28,
+   "severity": "high",
+   "detail": "模块级容器 REPORT 在函数内被写入(1 处: append)，文件内未见 clear/上界检查 → 无界增长风险"
+  },
+  {
+   "file": "scripts/utility/run_smoke.py",
+   "lineno": 19,
+   "severity": "high",
+   "detail": "模块级容器 results 在函数内被写入(1 处: append)，文件内未见 clear/上界检查 → 无界增长风险"
+  }
+ ],
+ "except_A_bare": [
+  {
+   "file": "scripts/_a2_higher_order.py",
+   "lineno": 23,
+   "severity": "high",
+   "detail": "bare except: 吞掉 KeyboardInterrupt/SystemExit"
+  },
+  {
+   "file": "scripts/_edge_reexam.py",
+   "lineno": 32,
+   "severity": "high",
+   "detail": "bare except: 吞掉 KeyboardInterrupt/SystemExit"
+  },
+  {
+   "file": "scripts/deploy/check_environment.py",
+   "lineno": 192,
+   "severity": "high",
+   "detail": "bare except: 吞掉 KeyboardInterrupt/SystemExit"
+  },
+  {
+   "file": "scripts/utility/auto_backup.py",
+   "lineno": 395,
+   "severity": "high",
+   "detail": "bare except: 吞掉 KeyboardInterrupt/SystemExit"
+  }
+ ]
+}

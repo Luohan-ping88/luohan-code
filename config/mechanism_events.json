@@ -1,0 +1,44 @@
+{
+  "schema_version": "1.1",
+  "created_at": "2026-10-30T08:35:00+08:00",
+  "updated_at": "2026-10-30T11:50:00+08:00",
+  "purpose": "记录影响开奖随机机制的物理/规则事件。i.i.d. 的适用前提是『摇奖机制不变』，而该前提无法用统计检验自证，只能靠事件台账。任何事件登记后，其之前的观测数据在 i.i.d. 检验中应视作『不同机制』，不得与新数据池化平均。",
+  "discipline": [
+    "台账为空 ≠ 机制未变更，而是『变更情况未知』。空台账下所有 i.i.d. 结论必须附带此不确定性。",
+    "confidence=confirmed 的事件会硬性截断稳定窗口；confidence=suspected 只降级标记，不截断。",
+    "本文件只由人工或授权脚本写入，分析模块一律只读。",
+    "⛔ 只有 ball_change / machine_maintenance / venue_change / operator_change 可置 confirmed。rule_change 与 other 一律 suspected —— 因为奖级、销售、停售类规则变更并不改变摇奖物理机制，若置 confirmed 会把稳定窗口截断到该日（2020-03-12），直接作废此前 22 年分析基座。这条是行政约束，不是代码约束：stable_window() 对所有 confirmed 事件一律截断。",
+    "登记任何 confirmed 事件前，必须先确认它改变的是『球/机/场地/操作流程』中的至少一项；否则只能记 suspected 并在 description 写明不影响物理机制。"
+  ],
+  "event_types": {
+    "ball_change": "球组更换（新旧球重量/弹性差异，最可能的异质性来源）",
+    "machine_maintenance": "摇奖机维修/校准/更换",
+    "rule_change": "开奖规则变更（期号编排、开奖频率、摇奖流程）",
+    "venue_change": "摇奖场地变更",
+    "operator_change": "操作流程或人员变更",
+    "other": "其它可能影响随机机制的事件"
+  },
+  "scope_values": ["all", "wan", "qian", "bai", "shi", "ge"],
+  "confidence_values": ["confirmed", "suspected"],
+  "source_values": ["official_notice", "operator_log", "inferred", "media_report"],
+  "events": [
+    {
+      "event_id": "ME-0001",
+      "date": "2014-08-26",
+      "type": "rule_change",
+      "scope": "all",
+      "description": "浮动奖规则上线（2014-08-26~2014-09-24 共 42 期，prize 列出现 23 种取值）。属奖级/奖金分配变更，不改变球与摇奖机，故 confidence=suspected，不截断稳定窗口。",
+      "source": "inferred",
+      "confidence": "suspected"
+    },
+    {
+      "event_id": "ME-0002",
+      "date": "2020-03-12",
+      "type": "other",
+      "scope": "all",
+      "description": "疫情期间停售 51 天（2020-03-12 起）。仅影响期号节奏与样本连续性，不涉及球/机/场地/操作流程变更，故不截断稳定窗口；跨该断点的序列比较须单独处理（见 d2_exogenous 的跨休市 Hamming 检验）。",
+      "source": "inferred",
+      "confidence": "suspected"
+    }
+  ]
+}

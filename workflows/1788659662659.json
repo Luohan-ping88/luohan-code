@@ -1,0 +1,50 @@
+{
+  "name": "测试工作流",
+  "description": "测试工作流执行",
+  "steps": [
+    {
+      "name": "计算1",
+      "tool_name": "calculator",
+      "parameters": {
+        "expression": "1 + 1"
+      },
+      "condition_expr": null,
+      "retry_count": 0,
+      "retry_delay": 1.0,
+      "parallel_group": null
+    },
+    {
+      "name": "计算2",
+      "tool_name": "calculator",
+      "parameters": {
+        "expression": "2 + 2"
+      },
+      "condition_expr": null,
+      "retry_count": 0,
+      "retry_delay": 1.0,
+      "parallel_group": null
+    }
+  ],
+  "status": "success",
+  "variables": {
+    "计算1": 2,
+    "计算2": 4
+  },
+  "created_at": "2026-09-06T09:54:22.659129",
+  "started_at": "2026-09-06T09:54:22.727128",
+  "completed_at": "2026-09-06T09:54:22.728133",
+  "execution_id": "1788659662659",
+  "current_step": 2,
+  "step_results": {
+    "计算1": {
+      "success": true,
+      "data": 2,
+      "error": null
+    },
+    "计算2": {
+      "success": true,
+      "data": 4,
+      "error": null
+    }
+  }
+}

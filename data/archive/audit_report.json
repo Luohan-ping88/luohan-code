@@ -1,0 +1,1210 @@
+{
+  "generated_at": "2026-11-29T23:27:18",
+  "window": null,
+  "n_reconciled": 245,
+  "hit_baseline": {
+    "top1": 0.1,
+    "top3": 0.3,
+    "top5": 0.5,
+    "top8": 0.8
+  },
+  "target": {
+    "top8": 0.95,
+    "top5": 0.7,
+    "top3": 0.5
+  },
+  "positions": {
+    "wan": {
+      "n": 245,
+      "top8": 0.751,
+      "top5": 0.502,
+      "top3": 0.2857
+    },
+    "qian": {
+      "n": 245,
+      "top8": 0.8,
+      "top5": 0.5102,
+      "top3": 0.2939
+    },
+    "bai": {
+      "n": 245,
+      "top8": 0.7714,
+      "top5": 0.5388,
+      "top3": 0.3143
+    },
+    "shi": {
+      "n": 245,
+      "top8": 0.8082,
+      "top5": 0.4898,
+      "top3": 0.3673
+    },
+    "ge": {
+      "n": 245,
+      "top8": 0.7837,
+      "top5": 0.4612,
+      "top3": 0.3184
+    }
+  },
+  "best_position": "shi",
+  "worst_position": "wan",
+  "root_causes": {
+    "wan": {
+      "level": "轻度",
+      "causes": [
+        "Top8命中率 75.1% 略低于 i.i.d. 基线 80%, 落在随机波动范围内, 暂不构成问题。"
+      ],
+      "suggestions": [
+        "持续观察, 待 ≥30 期后再判定是否系统性偏低"
+      ]
+    },
+    "qian": {
+      "level": "健康",
+      "causes": [
+        "Top8/5/3 均达/超 i.i.d. 基线, 该位置预测健康。"
+      ],
+      "suggestions": [
+        "维持现状; 各位置已达/超无信息基线, 但**不等于已到顶**: 精度提升仍可沿 参数/融合口径/特征子集 三个方向继续验证"
+      ]
+    },
+    "bai": {
+      "level": "轻度",
+      "causes": [
+        "Top8命中率 77.1% 略低于 i.i.d. 基线 80%, 落在随机波动范围内, 暂不构成问题。"
+      ],
+      "suggestions": [
+        "持续观察, 待 ≥30 期后再判定是否系统性偏低"
+      ]
+    },
+    "shi": {
+      "level": "健康",
+      "causes": [
+        "Top8/5/3 均达/超 i.i.d. 基线, 该位置预测健康。"
+      ],
+      "suggestions": [
+        "维持现状; 各位置已达/超无信息基线, 但**不等于已到顶**: 精度提升仍可沿 参数/融合口径/特征子集 三个方向继续验证"
+      ]
+    },
+    "ge": {
+      "level": "轻度",
+      "causes": [
+        "Top8命中率 78.4% 略低于 i.i.d. 基线 80%, 落在随机波动范围内, 暂不构成问题。"
+      ],
+      "suggestions": [
+        "持续观察, 待 ≥30 期后再判定是否系统性偏低"
+      ]
+    }
+  },
+  "verdict": "共 245 期已对账。以 Top8 为基数核验: 最强=十位(Top8 80.8%), 最弱=万位(Top8 75.1%)。 存在 Top8 低于基线的位置, 属可优化短板, 见下方根因与建议。",
+  "recent_records": [
+    {
+      "period": 2026290,
+      "actual": {
+        "wan": 0,
+        "qian": 3,
+        "bai": 9,
+        "shi": 3,
+        "ge": 6
+      },
+      "hits": {
+        "wan": {
+          "top8": 0,
+          "top5": 0,
+          "top3": 0
+        },
+        "qian": {
+          "top8": 1,
+          "top5": 0,
+          "top3": 0
+        },
+        "bai": {
+          "top8": 1,
+          "top5": 0,
+          "top3": 0
+        },
+        "shi": {
+          "top8": 1,
+          "top5": 1,
+          "top3": 1
+        },
+        "ge": {
+          "top8": 1,
+          "top5": 1,
+          "top3": 1
+        }
+      }
+    },
+    {
+      "period": 2026291,
+      "actual": {
+        "wan": 2,
+        "qian": 7,
+        "bai": 6,
+        "shi": 2,
+        "ge": 4
+      },
+      "hits": {
+        "wan": {
+          "top8": 1,
+          "top5": 1,
+          "top3": 0
+        },
+        "qian": {
+          "top8": 1,
+          "top5": 0,
+          "top3": 0
+        },
+        "bai": {
+          "top8": 0,
+          "top5": 0,
+          "top3": 0
+        },
+        "shi": {
+          "top8": 1,
+          "top5": 1,
+          "top3": 1
+        },
+        "ge": {
+          "top8": 1,
+          "top5": 0,
+          "top3": 0
+        }
+      }
+    },
+    {
+      "period": 2026292,
+      "actual": {
+        "wan": 4,
+        "qian": 4,
+        "bai": 6,
+        "shi": 1,
+        "ge": 0
+      },
+      "hits": {
+        "wan": {
+          "top8": 1,
+          "top5": 0,
+          "top3": 0
+        },
+        "qian": {
+          "top8": 1,
+          "top5": 1,
+          "top3": 0
+        },
+        "bai": {
+          "top8": 0,
+          "top5": 0,
+          "top3": 0
+        },
+        "shi": {
+          "top8": 1,
+          "top5": 0,
+          "top3": 0
+        },
+        "ge": {
+          "top8": 1,
+          "top5": 0,
+          "top3": 0
+        }
+      }
+    },
+    {
+      "period": 2026293,
+      "actual": {
+        "wan": 8,
+        "qian": 1,
+        "bai": 1,
+        "shi": 4,
+        "ge": 6
+      },
+      "hits": {
+        "wan": {
+          "top8": 1,
+          "top5": 1,
+          "top3": 0
+        },
+        "qian": {
+          "top8": 1,
+          "top5": 0,
+          "top3": 0
+        },
+        "bai": {
+          "top8": 0,
+          "top5": 0,
+          "top3": 0
+        },
+        "shi": {
+          "top8": 1,
+          "top5": 1,
+          "top3": 1
+        },
+        "ge": {
+          "top8": 1,
+          "top5": 1,
+          "top3": 1
+        }
+      }
+    },
+    {
+      "period": 2026294,
+      "actual": {
+        "wan": 3,
+        "qian": 2,
+        "bai": 9,
+        "shi": 3,
+        "ge": 8
+      },
+      "hits": {
+        "wan": {
+          "top8": 1,
+          "top5": 0,
+          "top3": 0
+        },
+        "qian": {
+          "top8": 0,
+          "top5": 0,
+          "top3": 0
+        },
+        "bai": {
+          "top8": 1,
+          "top5": 1,
+          "top3": 0
+        },
+        "shi": {
+          "top8": 1,
+          "top5": 1,
+          "top3": 0
+        },
+        "ge": {
+          "top8": 1,
+          "top5": 0,
+          "top3": 0
+        }
+      }
+    },
+    {
+      "period": 2026295,
+      "actual": {
+        "wan": 2,
+        "qian": 9,
+        "bai": 1,
+        "shi": 2,
+        "ge": 9
+      },
+      "hits": {
+        "wan": {
+          "top8": 1,
+          "top5": 1,
+          "top3": 1
+        },
+        "qian": {
+          "top8": 0,
+          "top5": 0,
+          "top3": 0
+        },
+        "bai": {
+          "top8": 0,
+          "top5": 0,
+          "top3": 0
+        },
+        "shi": {
+          "top8": 1,
+          "top5": 1,
+          "top3": 1
+        },
+        "ge": {
+          "top8": 1,
+          "top5": 1,
+          "top3": 1
+        }
+      }
+    },
+    {
+      "period": 2026296,
+      "actual": {
+        "wan": 3,
+        "qian": 2,
+        "bai": 0,
+        "shi": 5,
+        "ge": 1
+      },
+      "hits": {
+        "wan": {
+          "top8": 1,
+          "top5": 1,
+          "top3": 0
+        },
+        "qian": {
+          "top8": 1,
+          "top5": 0,
+          "top3": 0
+        },
+        "bai": {
+          "top8": 0,
+          "top5": 0,
+          "top3": 0
+        },
+        "shi": {
+          "top8": 1,
+          "top5": 1,
+          "top3": 0
+        },
+        "ge": {
+          "top8": 1,
+          "top5": 1,
+          "top3": 0
+        }
+      }
+    },
+    {
+      "period": 2026297,
+      "actual": {
+        "wan": 7,
+        "qian": 7,
+        "bai": 7,
+        "shi": 8,
+        "ge": 7
+      },
+      "hits": {
+        "wan": {
+          "top8": 1,
+          "top5": 0,
+          "top3": 0
+        },
+        "qian": {
+          "top8": 1,
+          "top5": 0,
+          "top3": 0
+        },
+        "bai": {
+          "top8": 1,
+          "top5": 1,
+          "top3": 0
+        },
+        "shi": {
+          "top8": 1,
+          "top5": 1,
+          "top3": 1
+        },
+        "ge": {
+          "top8": 1,
+          "top5": 0,
+          "top3": 0
+        }
+      }
+    },
+    {
+      "period": 2026298,
+      "actual": {
+        "wan": 5,
+        "qian": 9,
+        "bai": 7,
+        "shi": 0,
+        "ge": 8
+      },
+      "hits": {
+        "wan": {
+          "top8": 1,
+          "top5": 1,
+          "top3": 1
+        },
+        "qian": {
+          "top8": 1,
+          "top5": 1,
+          "top3": 0
+        },
+        "bai": {
+          "top8": 0,
+          "top5": 0,
+          "top3": 0
+        },
+        "shi": {
+          "top8": 1,
+          "top5": 1,
+          "top3": 0
+        },
+        "ge": {
+          "top8": 1,
+          "top5": 0,
+          "top3": 0
+        }
+      }
+    },
+    {
+      "period": 2026299,
+      "actual": {
+        "wan": 1,
+        "qian": 7,
+        "bai": 0,
+        "shi": 2,
+        "ge": 9
+      },
+      "hits": {
+        "wan": {
+          "top8": 1,
+          "top5": 0,
+          "top3": 0
+        },
+        "qian": {
+          "top8": 1,
+          "top5": 1,
+          "top3": 1
+        },
+        "bai": {
+          "top8": 0,
+          "top5": 0,
+          "top3": 0
+        },
+        "shi": {
+          "top8": 1,
+          "top5": 1,
+          "top3": 1
+        },
+        "ge": {
+          "top8": 1,
+          "top5": 1,
+          "top3": 1
+        }
+      }
+    },
+    {
+      "period": 2026300,
+      "actual": {
+        "wan": 3,
+        "qian": 9,
+        "bai": 8,
+        "shi": 7,
+        "ge": 0
+      },
+      "hits": {
+        "wan": {
+          "top8": 1,
+          "top5": 1,
+          "top3": 1
+        },
+        "qian": {
+          "top8": 1,
+          "top5": 0,
+          "top3": 0
+        },
+        "bai": {
+          "top8": 1,
+          "top5": 1,
+          "top3": 0
+        },
+        "shi": {
+          "top8": 0,
+          "top5": 0,
+          "top3": 0
+        },
+        "ge": {
+          "top8": 0,
+          "top5": 0,
+          "top3": 0
+        }
+      }
+    },
+    {
+      "period": 2026301,
+      "actual": {
+        "wan": 5,
+        "qian": 4,
+        "bai": 4,
+        "shi": 6,
+        "ge": 3
+      },
+      "hits": {
+        "wan": {
+          "top8": 1,
+          "top5": 1,
+          "top3": 0
+        },
+        "qian": {
+          "top8": 1,
+          "top5": 1,
+          "top3": 0
+        },
+        "bai": {
+          "top8": 1,
+          "top5": 1,
+          "top3": 1
+        },
+        "shi": {
+          "top8": 1,
+          "top5": 0,
+          "top3": 0
+        },
+        "ge": {
+          "top8": 1,
+          "top5": 1,
+          "top3": 0
+        }
+      }
+    },
+    {
+      "period": 2026302,
+      "actual": {
+        "wan": 9,
+        "qian": 8,
+        "bai": 2,
+        "shi": 9,
+        "ge": 2
+      },
+      "hits": {
+        "wan": {
+          "top8": 1,
+          "top5": 0,
+          "top3": 0
+        },
+        "qian": {
+          "top8": 1,
+          "top5": 0,
+          "top3": 0
+        },
+        "bai": {
+          "top8": 1,
+          "top5": 0,
+          "top3": 0
+        },
+        "shi": {
+          "top8": 1,
+          "top5": 0,
+          "top3": 0
+        },
+        "ge": {
+          "top8": 1,
+          "top5": 1,
+          "top3": 1
+        }
+      }
+    },
+    {
+      "period": 2026303,
+      "actual": {
+        "wan": 2,
+        "qian": 8,
+        "bai": 6,
+        "shi": 7,
+        "ge": 2
+      },
+      "hits": {
+        "wan": {
+          "top8": 1,
+          "top5": 1,
+          "top3": 1
+        },
+        "qian": {
+          "top8": 1,
+          "top5": 0,
+          "top3": 0
+        },
+        "bai": {
+          "top8": 0,
+          "top5": 0,
+          "top3": 0
+        },
+        "shi": {
+          "top8": 1,
+          "top5": 1,
+          "top3": 0
+        },
+        "ge": {
+          "top8": 1,
+          "top5": 0,
+          "top3": 0
+        }
+      }
+    },
+    {
+      "period": 2026304,
+      "actual": {
+        "wan": 2,
+        "qian": 9,
+        "bai": 0,
+        "shi": 1,
+        "ge": 7
+      },
+      "hits": {
+        "wan": {
+          "top8": 1,
+          "top5": 1,
+          "top3": 1
+        },
+        "qian": {
+          "top8": 1,
+          "top5": 0,
+          "top3": 0
+        },
+        "bai": {
+          "top8": 0,
+          "top5": 0,
+          "top3": 0
+        },
+        "shi": {
+          "top8": 0,
+          "top5": 0,
+          "top3": 0
+        },
+        "ge": {
+          "top8": 1,
+          "top5": 1,
+          "top3": 1
+        }
+      }
+    },
+    {
+      "period": 2026305,
+      "actual": {
+        "wan": 2,
+        "qian": 6,
+        "bai": 0,
+        "shi": 8,
+        "ge": 1
+      },
+      "hits": {
+        "wan": {
+          "top8": 1,
+          "top5": 1,
+          "top3": 1
+        },
+        "qian": {
+          "top8": 1,
+          "top5": 1,
+          "top3": 1
+        },
+        "bai": {
+          "top8": 0,
+          "top5": 0,
+          "top3": 0
+        },
+        "shi": {
+          "top8": 1,
+          "top5": 1,
+          "top3": 1
+        },
+        "ge": {
+          "top8": 1,
+          "top5": 1,
+          "top3": 1
+        }
+      }
+    },
+    {
+      "period": 2026306,
+      "actual": {
+        "wan": 0,
+        "qian": 3,
+        "bai": 2,
+        "shi": 4,
+        "ge": 3
+      },
+      "hits": {
+        "wan": {
+          "top8": 1,
+          "top5": 0,
+          "top3": 0
+        },
+        "qian": {
+          "top8": 1,
+          "top5": 1,
+          "top3": 0
+        },
+        "bai": {
+          "top8": 1,
+          "top5": 0,
+          "top3": 0
+        },
+        "shi": {
+          "top8": 1,
+          "top5": 1,
+          "top3": 0
+        },
+        "ge": {
+          "top8": 1,
+          "top5": 1,
+          "top3": 1
+        }
+      }
+    },
+    {
+      "period": 2026307,
+      "actual": {
+        "wan": 0,
+        "qian": 6,
+        "bai": 7,
+        "shi": 4,
+        "ge": 7
+      },
+      "hits": {
+        "wan": {
+          "top8": 0,
+          "top5": 0,
+          "top3": 0
+        },
+        "qian": {
+          "top8": 1,
+          "top5": 0,
+          "top3": 0
+        },
+        "bai": {
+          "top8": 1,
+          "top5": 1,
+          "top3": 1
+        },
+        "shi": {
+          "top8": 1,
+          "top5": 1,
+          "top3": 1
+        },
+        "ge": {
+          "top8": 1,
+          "top5": 0,
+          "top3": 0
+        }
+      }
+    },
+    {
+      "period": 2026308,
+      "actual": {
+        "wan": 3,
+        "qian": 6,
+        "bai": 2,
+        "shi": 9,
+        "ge": 1
+      },
+      "hits": {
+        "wan": {
+          "top8": 1,
+          "top5": 1,
+          "top3": 0
+        },
+        "qian": {
+          "top8": 1,
+          "top5": 0,
+          "top3": 0
+        },
+        "bai": {
+          "top8": 1,
+          "top5": 1,
+          "top3": 1
+        },
+        "shi": {
+          "top8": 0,
+          "top5": 0,
+          "top3": 0
+        },
+        "ge": {
+          "top8": 1,
+          "top5": 0,
+          "top3": 0
+        }
+      }
+    },
+    {
+      "period": 2026309,
+      "actual": {
+        "wan": 0,
+        "qian": 3,
+        "bai": 3,
+        "shi": 0,
+        "ge": 9
+      },
+      "hits": {
+        "wan": {
+          "top8": 0,
+          "top5": 0,
+          "top3": 0
+        },
+        "qian": {
+          "top8": 1,
+          "top5": 1,
+          "top3": 1
+        },
+        "bai": {
+          "top8": 1,
+          "top5": 1,
+          "top3": 1
+        },
+        "shi": {
+          "top8": 0,
+          "top5": 0,
+          "top3": 0
+        },
+        "ge": {
+          "top8": 0,
+          "top5": 0,
+          "top3": 0
+        }
+      }
+    },
+    {
+      "period": 2026310,
+      "actual": {
+        "wan": 1,
+        "qian": 6,
+        "bai": 2,
+        "shi": 6,
+        "ge": 9
+      },
+      "hits": {
+        "wan": {
+          "top8": 1,
+          "top5": 1,
+          "top3": 1
+        },
+        "qian": {
+          "top8": 1,
+          "top5": 0,
+          "top3": 0
+        },
+        "bai": {
+          "top8": 1,
+          "top5": 0,
+          "top3": 0
+        },
+        "shi": {
+          "top8": 1,
+          "top5": 1,
+          "top3": 1
+        },
+        "ge": {
+          "top8": 1,
+          "top5": 1,
+          "top3": 0
+        }
+      }
+    },
+    {
+      "period": 2026311,
+      "actual": {
+        "wan": 8,
+        "qian": 4,
+        "bai": 0,
+        "shi": 5,
+        "ge": 7
+      },
+      "hits": {
+        "wan": {
+          "top8": 1,
+          "top5": 0,
+          "top3": 0
+        },
+        "qian": {
+          "top8": 1,
+          "top5": 1,
+          "top3": 0
+        },
+        "bai": {
+          "top8": 1,
+          "top5": 0,
+          "top3": 0
+        },
+        "shi": {
+          "top8": 1,
+          "top5": 1,
+          "top3": 1
+        },
+        "ge": {
+          "top8": 1,
+          "top5": 0,
+          "top3": 0
+        }
+      }
+    },
+    {
+      "period": 2026312,
+      "actual": {
+        "wan": 7,
+        "qian": 7,
+        "bai": 1,
+        "shi": 4,
+        "ge": 4
+      },
+      "hits": {
+        "wan": {
+          "top8": 1,
+          "top5": 0,
+          "top3": 0
+        },
+        "qian": {
+          "top8": 1,
+          "top5": 1,
+          "top3": 1
+        },
+        "bai": {
+          "top8": 1,
+          "top5": 1,
+          "top3": 0
+        },
+        "shi": {
+          "top8": 1,
+          "top5": 1,
+          "top3": 1
+        },
+        "ge": {
+          "top8": 1,
+          "top5": 0,
+          "top3": 0
+        }
+      }
+    },
+    {
+      "period": 2026313,
+      "actual": {
+        "wan": 0,
+        "qian": 3,
+        "bai": 6,
+        "shi": 6,
+        "ge": 7
+      },
+      "hits": {
+        "wan": {
+          "top8": 1,
+          "top5": 0,
+          "top3": 0
+        },
+        "qian": {
+          "top8": 1,
+          "top5": 1,
+          "top3": 1
+        },
+        "bai": {
+          "top8": 1,
+          "top5": 1,
+          "top3": 1
+        },
+        "shi": {
+          "top8": 1,
+          "top5": 1,
+          "top3": 1
+        },
+        "ge": {
+          "top8": 0,
+          "top5": 0,
+          "top3": 0
+        }
+      }
+    },
+    {
+      "period": 2026314,
+      "actual": {
+        "wan": 8,
+        "qian": 4,
+        "bai": 3,
+        "shi": 4,
+        "ge": 3
+      },
+      "hits": {
+        "wan": {
+          "top8": 1,
+          "top5": 1,
+          "top3": 1
+        },
+        "qian": {
+          "top8": 1,
+          "top5": 1,
+          "top3": 1
+        },
+        "bai": {
+          "top8": 1,
+          "top5": 1,
+          "top3": 1
+        },
+        "shi": {
+          "top8": 1,
+          "top5": 1,
+          "top3": 1
+        },
+        "ge": {
+          "top8": 1,
+          "top5": 1,
+          "top3": 1
+        }
+      }
+    },
+    {
+      "period": 2026315,
+      "actual": {
+        "wan": 4,
+        "qian": 0,
+        "bai": 2,
+        "shi": 2,
+        "ge": 7
+      },
+      "hits": {
+        "wan": {
+          "top8": 1,
+          "top5": 0,
+          "top3": 0
+        },
+        "qian": {
+          "top8": 0,
+          "top5": 0,
+          "top3": 0
+        },
+        "bai": {
+          "top8": 1,
+          "top5": 1,
+          "top3": 1
+        },
+        "shi": {
+          "top8": 0,
+          "top5": 0,
+          "top3": 0
+        },
+        "ge": {
+          "top8": 1,
+          "top5": 0,
+          "top3": 0
+        }
+      }
+    },
+    {
+      "period": 2026316,
+      "actual": {
+        "wan": 1,
+        "qian": 4,
+        "bai": 0,
+        "shi": 0,
+        "ge": 6
+      },
+      "hits": {
+        "wan": {
+          "top8": 0,
+          "top5": 0,
+          "top3": 0
+        },
+        "qian": {
+          "top8": 1,
+          "top5": 1,
+          "top3": 1
+        },
+        "bai": {
+          "top8": 0,
+          "top5": 0,
+          "top3": 0
+        },
+        "shi": {
+          "top8": 0,
+          "top5": 0,
+          "top3": 0
+        },
+        "ge": {
+          "top8": 1,
+          "top5": 1,
+          "top3": 0
+        }
+      }
+    },
+    {
+      "period": 2026317,
+      "actual": {
+        "wan": 5,
+        "qian": 5,
+        "bai": 3,
+        "shi": 4,
+        "ge": 8
+      },
+      "hits": {
+        "wan": {
+          "top8": 0,
+          "top5": 0,
+          "top3": 0
+        },
+        "qian": {
+          "top8": 0,
+          "top5": 0,
+          "top3": 0
+        },
+        "bai": {
+          "top8": 1,
+          "top5": 1,
+          "top3": 1
+        },
+        "shi": {
+          "top8": 1,
+          "top5": 1,
+          "top3": 1
+        },
+        "ge": {
+          "top8": 1,
+          "top5": 0,
+          "top3": 0
+        }
+      }
+    },
+    {
+      "period": 2026318,
+      "actual": {
+        "wan": 5,
+        "qian": 0,
+        "bai": 4,
+        "shi": 0,
+        "ge": 8
+      },
+      "hits": {
+        "wan": {
+          "top8": 1,
+          "top5": 1,
+          "top3": 1
+        },
+        "qian": {
+          "top8": 0,
+          "top5": 0,
+          "top3": 0
+        },
+        "bai": {
+          "top8": 1,
+          "top5": 1,
+          "top3": 1
+        },
+        "shi": {
+          "top8": 1,
+          "top5": 1,
+          "top3": 1
+        },
+        "ge": {
+          "top8": 1,
+          "top5": 0,
+          "top3": 0
+        }
+      }
+    },
+    {
+      "period": 2026319,
+      "actual": {
+        "wan": 9,
+        "qian": 7,
+        "bai": 2,
+        "shi": 7,
+        "ge": 7
+      },
+      "hits": {
+        "wan": {
+          "top8": 0,
+          "top5": 0,
+          "top3": 0
+        },
+        "qian": {
+          "top8": 1,
+          "top5": 1,
+          "top3": 1
+        },
+        "bai": {
+          "top8": 1,
+          "top5": 1,
+          "top3": 1
+        },
+        "shi": {
+          "top8": 0,
+          "top5": 0,
+          "top3": 0
+        },
+        "ge": {
+          "top8": 1,
+          "top5": 1,
+          "top3": 1
+        }
+      }
+    }
+  ]
+}

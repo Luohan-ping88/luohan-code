@@ -1,0 +1,48 @@
+{
+ "files_by_group": {
+  "scripts": 146,
+  "core": 142,
+  "root": 70,
+  "ai": 41,
+  "monitor": 14,
+  "research": 12,
+  "app": 5,
+  "utils": 4,
+  "main": 1,
+  "pl5_daily": 1,
+  "pl5_launcher": 1
+ },
+ "edges": {
+  "main": [
+   "app",
+   "core"
+  ],
+  "app": [
+   "core",
+   "research",
+   "scripts",
+   "utils"
+  ],
+  "ai": [
+   "core"
+  ],
+  "utils": [
+   "core"
+  ],
+  "research": [
+   "core",
+   "research"
+  ],
+  "scripts": [
+   "ai",
+   "app",
+   "core",
+   "monitor",
+   "research",
+   "utils"
+  ],
+  "monitor": [
+   "core"
+  ]
+ }
+}

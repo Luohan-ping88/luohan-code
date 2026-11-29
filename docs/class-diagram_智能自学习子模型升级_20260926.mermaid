@@ -1,0 +1,102 @@
+classDiagram
+    class BucketDef {
+        +str bucket_id
+        +str source
+        +dict predicate
+        +int priority
+        +bool enabled
+        +str strength
+        +str since_period
+        +matches(sources) bool
+    }
+    class StateBucketRegistry {
+        +str registry_version
+        +list~BucketDef~ buckets
+        +str default_bucket
+        +int min_sources_for_ok
+        +load(path) StateBucketRegistry
+        +resolve(signature) ResolvedBucket
+        +coverage_report(records) dict
+    }
+    class ResolvedBucket {
+        +str bucket_id
+        +list~str~ matched_sources
+        +float coverage_ratio
+        +dict missing_reasons
+        +str status
+        +to_dict() dict
+    }
+    class EntropyReport {
+        +float h_a
+        +float h_a_given_s
+        +float mi
+        +float h_a_norm
+        +float h_a_given_s_norm
+        +int distinct_buckets
+        +int n
+        +str status
+    }
+    class EntropyMeter {
+        +compute(records, window) EntropyReport
+    }
+    class CalibrationReport {
+        +float ece
+        +dict by_position
+        +int n_periods
+        +str status
+    }
+    class CalibrationMeter {
+        +compute(archive, n_bins) CalibrationReport
+    }
+    class StationarityReport {
+        +dict by_scale
+        +bool drift_declared
+        +str status
+    }
+    class StationarityScanner {
+        +scan(series, scales) StationarityReport
+    }
+    class MeritQualityGuard {
+        +assess(merit_ledger) MeritQualityReport
+    }
+    class MeritQualityReport {
+        +bool discriminative
+        +int distinct_rate_values
+        +float proxy_ratio
+        +bool consumable
+    }
+    class HealthAggregator {
+        +collect() HealthBlock
+    }
+    class HealthBlock {
+        +str period
+        +dict metrics
+        +list~str~ insufficient_fields
+        +render_markdown() str
+    }
+    class NullMcHarness {
+        +run(fn, n_perm, alpha, seed) McReport
+    }
+    class McReport {
+        +float false_positive_rate
+        +tuple ci
+        +str verdict
+    }
+    class SelfLearningEngine {
+        +decide_learning_action() dict
+        +produce_direction_cards(suggestions) None
+    }
+    StateBucketRegistry "1" --> "*" BucketDef : 持有
+    StateBucketRegistry ..> ResolvedBucket : 产出
+    EntropyMeter ..> EntropyReport : 产出
+    EntropyMeter --> ResolvedBucket : 消费 bucket_id
+    CalibrationMeter ..> CalibrationReport : 产出
+    StationarityScanner ..> StationarityReport : 产出
+    MeritQualityGuard ..> MeritQualityReport : 产出
+    HealthAggregator --> EntropyMeter : 组合
+    HealthAggregator --> CalibrationMeter : 组合
+    HealthAggregator --> StationarityScanner : 组合
+    HealthAggregator --> MeritQualityGuard : 组合
+    HealthAggregator ..> HealthBlock : 产出
+    NullMcHarness ..> McReport : 产出
+    SelfLearningEngine --> StateBucketRegistry : 旁路调用(try/except)

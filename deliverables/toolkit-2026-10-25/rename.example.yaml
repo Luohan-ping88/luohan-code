@@ -1,0 +1,20 @@
+path: _sandbox/files
+pattern: "CON*"
+recursive: false
+include_dirs: false
+regex:
+  pattern: '\\s+'
+  replace: '_'
+  apply_to: stem
+case:
+  style: none
+index:
+  enabled: true
+  start: 1
+  width: 3
+  position: suffix
+  separator: '_'
+date_prefix:
+  enabled: false
+  format: '%Y%m%d'
+  source: now

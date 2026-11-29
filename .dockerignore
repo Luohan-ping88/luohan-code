@@ -1,0 +1,61 @@
+# 版本控制
+.git
+.gitignore
+
+# Python 环境
+venv/
+env/
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+.eggs/
+
+# 测试与报告
+tests/
+.pytest_cache/
+htmlcov/
+coverage.xml
+allure-results/
+reports/
+.dumate/
+
+# 数据与模型（镜像无需预装数据/模型，运行时自行获取）
+data/*.csv
+data/*.txt
+data/*.html
+models/*.pkl
+models/*.json
+models/*.joblib
+models/*.cache
+backups/
+archived_*/ 
+
+# 敏感配置
+.env
+.env.*
+config/email_config.json
+config/model_config.yaml
+
+# IDE 与工具
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# 文档
+*.md
+docs/
+LICENSE
+debug-*.md
+reports/
+
+# CI/CD
+.github/
+
+# Docker 自身
+Dockerfile
+.dockerignore
+docker-compose*.yml

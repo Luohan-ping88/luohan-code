@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PL5 项目结构与代码质量分析报告（2026-11-05）</title>
+<style>
+  :root{
+    --bg:#f5f7fa; --card:#ffffff; --ink:#1f2937; --muted:#6b7280;
+    --line:#e5e7eb; --brand:#1d4ed8; --brand-soft:#eef2ff;
+    --critical:#b91c1c; --critical-bg:#fee2e2;
+    --major:#c2410c; --major-bg:#ffedd5;
+    --minor:#a16207; --minor-bg:#fef9c3;
+    --nit:#4b5563; --nit-bg:#f3f4f6;
+    --ok:#15803d; --ok-bg:#dcfce7;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:"Segoe UI","Microsoft YaHei","PingFang SC",Helvetica,Arial,sans-serif;
+    line-height:1.7;font-size:15px;}
+  .wrap{max-width:1080px;margin:0 auto;padding:32px 22px 80px;}
+  header.doc{background:linear-gradient(135deg,#1e3a8a,#1d4ed8);color:#fff;
+    border-radius:14px;padding:30px 32px;box-shadow:0 6px 22px rgba(30,58,138,.25);}
+  header.doc h1{margin:0 0 8px;font-size:25px;letter-spacing:.3px;}
+  header.doc p.sub{margin:0;opacity:.9;font-size:14px;}
+  .meta{margin-top:16px;display:flex;flex-wrap:wrap;gap:10px;}
+  .meta span{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);
+    border-radius:999px;padding:4px 12px;font-size:12.5px;}
+  h2{font-size:19px;margin:38px 0 12px;padding-left:12px;border-left:4px solid var(--brand);}
+  h3{font-size:16px;margin:24px 0 8px;}
+  p{margin:8px 0;}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;
+    padding:18px 20px;box-shadow:0 1px 3px rgba(0,0,0,.04);margin:14px 0;}
+  .grid{display:grid;gap:12px;}
+  .g4{grid-template-columns:repeat(4,1fr);}
+  .g3{grid-template-columns:repeat(3,1fr);}
+  @media(max-width:820px){.g4,.g3{grid-template-columns:repeat(2,1fr);}}
+  @media(max-width:520px){.g4,.g3{grid-template-columns:1fr;}}
+  .kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 16px;}
+  .kpi .n{font-size:24px;font-weight:700;color:var(--brand);line-height:1.25;}
+  .kpi .l{font-size:12.5px;color:var(--muted);margin-top:4px;}
+  table{width:100%;border-collapse:collapse;margin:12px 0;font-size:13.5px;}
+  th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top;}
+  th{background:var(--brand-soft);font-weight:600;}
+  tbody tr:nth-child(even){background:#fafbfc;}
+  code{background:#eef1f5;border-radius:4px;padding:1px 5px;font-size:12.5px;
+    font-family:Consolas,"Courier New",monospace;}
+  .sev{display:inline-block;border-radius:5px;padding:1px 8px;font-size:12px;
+    font-weight:700;white-space:nowrap;}
+  .s-crit{background:var(--critical-bg);color:var(--critical);}
+  .s-maj{background:var(--major-bg);color:var(--major);}
+  .s-min{background:var(--minor-bg);color:var(--minor);}
+  .s-nit{background:var(--nit-bg);color:var(--nit);}
+  .s-ok{background:var(--ok-bg);color:var(--ok);}
+  .finding{border:1px solid var(--line);border-left:5px solid var(--brand);
+    border-radius:10px;padding:14px 18px;margin:14px 0;background:var(--card);}
+  .finding.crit{border-left-color:var(--critical);}
+  .finding.maj{border-left-color:var(--major);}
+  .finding.min{border-left-color:var(--minor);}
+  .finding.nit{border-left-color:var(--nit);}
+  .finding h4{margin:0 0 6px;font-size:15px;}
+  .evidence{font-size:12.5px;color:var(--muted);margin-top:8px;}
+  .evidence b{color:#374151;}
+  ul.tight{margin:8px 0 8px 18px;padding:0;}
+  ul.tight li{margin:4px 0;}
+  .toc{columns:2;column-gap:26px;font-size:13.5px;}
+  @media(max-width:600px){.toc{columns:1;}}
+  .toc a{color:var(--brand);text-decoration:none;}
+  .toc a:hover{text-decoration:underline;}
+  .layer{display:flex;flex-direction:column;gap:8px;margin:10px 0;}
+  .layer .box{background:#fff;border:1px solid var(--line);border-radius:9px;
+    padding:9px 14px;font-size:13.5px;}
+  .layer .box b{color:var(--brand);}
+  .note{background:#fffbeb;border:1px solid #fde68a;border-radius:10px;
+    padding:12px 16px;font-size:13.5px;}
+  footer{margin-top:44px;color:var(--muted);font-size:12.5px;text-align:center;}
+  .pill{display:inline-block;background:var(--brand-soft);color:var(--brand);
+    border-radius:6px;padding:1px 8px;font-size:12px;margin-right:6px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div style="margin:18px 0 6px;padding:14px 18px;border-left:4px solid #ffb020;border-radius:0 8px 8px 0;background:rgba(255,176,32,.10);color:#e8e8f0;font-size:13px;line-height:1.7">
+  <b style="color:#ffb020">勘误（2026-11-05 09:20 复核）</b><br>
+  ① 第 1 节「特征工程占主链 70.6%」<b>不成立</b>：827s 段对应 OP 标签 <code>FEATURE_ENGINEERING</code>，其 result 含 <code>positions_trained/models</code>，实为「训练 6 模型×5 位置」整段；真特征工程（engineer 完成打点）为 <b>51 次 / 1444.3s / 18.6% wall / p50 28.96s</b>（11-04 周期，wall 7750s）。16,550s &gt; 周期总墙钟，算术上不可能。第 10 节 <b>P1-2 前提随之撤销</b>（51 次对应 39 个不同指纹，滚动 15 窗口回测属设计内，同键冗余仅 ≈2–3%）。<br>
+  ② 第 1 节「质量门禁为红、最紧急 P0」<b>定性需修正</b>：<code>big_file_gate.py</code> 全仓唯一引用方是 <code>.github/workflows/ci-cd.yml:34</code>，而本仓库 <code>git remote -v</code> 为空 ⇒ CI/Actions 永不执行；唯一真实生效的是 22:45 审计（ruff 计 DEBT，仅 P0 阻塞）。<br>
+  ③ 其余 14 项量化主张（310 模块 / 134,471 行、157/36/7、1,242 处 <code>except Exception</code>、ruff 160、5 文件超基线等）<b>实测全部成立</b>。<br>
+  处置：批次 A（<code>src</code> ruff 160 → 0 + 纠正错注释）已入库 <code>41d2a06</code>；完整证据与债务台账见 <code>deliverables/engineering-assurance/closeout-2026-11-05.md</code>。
+</div>
+
+<header class="doc">
+  <h1>PL5 项目结构与代码质量分析报告</h1>
+  <p class="sub">排列五高阶数理分析预测系统 · 面向开发者的架构、性能与可维护性审查</p>
+  <div class="meta">
+    <span>生成日期：2026-11-05</span>
+    <span>代码版本：commit <code style="background:rgba(255,255,255,.18);color:#fff">cc0589b</code></span>
+    <span>分支：fix/dtz-stage1-nonhotpath</span>
+    <span>审查范围：src/ 310 模块 · 134,471 行</span>
+    <span>依据：源码实测 + ruff + 门禁脚本</span>
+  </div>
+</header>
+
+<div class="card" style="margin-top:18px;">
+  <h3 style="margin-top:0;">目录</h3>
+  <nav class="toc">
+    <a href="#summary">1. 执行摘要</a><br>
+    <a href="#metrics">2. 量化概览</a><br>
+    <a href="#structure">3. 项目结构与分层</a><br>
+    <a href="#arch">4. 架构问题</a><br>
+    <a href="#perf">5. 性能问题</a><br>
+    <a href="#maint">6. 可维护性问题</a><br>
+    <a href="#sec">7. 安全与依赖</a><br>
+    <a href="#test">8. 测试与质量门禁</a><br>
+    <a href="#hygiene">9. 仓库工程卫生</a><br>
+    <a href="#plan">10. 改进建议与优先级</a><br>
+    <a href="#appendix">11. 附录：度量方法</a>
+  </nav>
+</div>
+
+<h2 id="summary">1. 执行摘要</h2>
+<div class="card">
+  <p>本项目是一套成熟度较高、工程治理意识很强的单机预测系统：文档体系（CODE_WIKI / ARCHITECTURE / state_registry 等）完备，安全封装（<code>safe_eval</code> / <code>safe_pickle</code> / 静态门禁）到位，测试规模可观（228 个测试文件、2,619 个用例）。<b>整体结论：功能覆盖与治理框架属于中上水平，但"体量失控 + 门禁与现状背离"是当前最突出的两个系统性问题。</b></p>
+  <ul class="tight">
+    <li><b>最紧急（P0）：项目自设的质量门禁当前为红。</b>大文件"只减不增"门禁 <code>BLOCK</code>（5 个文件超基线），ruff 默认口径在 <code>src</code> 报 160 项；而 CI 只在 <code>main</code> 分支触发，当前特性分支不受任何门禁保护。</li>
+    <li><b>体量失控（P1）：核心文件已成"上帝类/单片"。</b><code>auto_scheduler_v8.py</code> 9,922 行（单类 105 方法）、<code>enhanced_predictor.py</code> 6,203 行（<code>predict()</code> 单方法 1,159 行）、<code>analyze_and_send.py</code> 单函数 1,260 行；全仓 157 个函数 &gt;100 行、36 个 &gt;200 行、7 个 &gt;500 行。</li>
+    <li><b>性能瓶颈已被代码自证（P1）：特征工程占主链 70.6% 墙钟时间。</b><code>engineer.py:2366</code> 的成本审计记录"顶层特征工程 <b>20 次/期</b>、单次约 827s、合计约 16,550s"，而推理仅占 0.6%——重复计算是主要浪费。</li>
+    <li><b>架构债（P1）：核心层反向依赖工具层</b>（<code>src/core/models/enhanced_predictor.py</code> 导入 <code>src/tools/core_tools</code>）；同时存在 4 个同名 <code>orchestrator.py</code>、5 个 <code>base.py</code> 等命名冲突。</li>
+    <li><b>本次修订的首要动作：让门禁重新变绿，并停止以"重设基线"替代真实拆分。</b>建议按 P0→P2 路线推进（见第 10 节）。</li>
+  </ul>
+</div>
+
+<h2 id="metrics">2. 量化概览</h2>
+<div class="grid g4">
+  <div class="kpi"><div class="n">310</div><div class="l">src 下 Python 模块</div></div>
+  <div class="kpi"><div class="n">134,471</div><div class="l">src 代码总行数</div></div>
+  <div class="kpi"><div class="n">30</div><div class="l">单文件 &gt;800 行</div></div>
+  <div class="kpi"><div class="n">157</div><div class="l">函数 &gt;100 行</div></div>
+  <div class="kpi"><div class="n">160</div><div class="l">ruff 默认口径告警（src）</div></div>
+  <div class="kpi"><div class="n">1,165</div><div class="l">BLE001 裸异常捕获</div></div>
+  <div class="kpi"><div class="n">2,619</div><div class="l">pytest 用例数</div></div>
+  <div class="kpi"><div class="n">5</div><div class="l">大文件门禁超标文件</div></div>
+</div>
+<div class="card">
+<table>
+  <thead><tr><th>维度</th><th>指标</th><th>实测值</th><th>评价</th></tr></thead>
+  <tbody>
+    <tr><td>规模</td><td>src 模块 / 行数</td><td>310 / 134,471</td><td>中大型单机系统</td></tr>
+    <tr><td>复杂度</td><td>C901 / PLR0912 / PLR0915 / PLR0913</td><td>187 / 118 / 104 / 114</td><td>较高</td></tr>
+    <tr><td>函数长度</td><td>&gt;100 / &gt;200 / &gt;500 行</td><td>157 / 36 / 7</td><td>偏离健康区间</td></tr>
+    <tr><td>异常处理</td><td><code>except Exception</code> 出现次数</td><td>1,242</td><td>宽泛（有留痕但偏多）</td></tr>
+    <tr><td>日志规范</td><td>G004 日志 f-string / T201 print</td><td>1,683 / 237</td><td>待收敛</td></tr>
+    <tr><td>类型/文档</td><td>ANN 系列缺失 / D 系列缺失</td><td>≈1,200+ / 7,584</td><td>可读性债（D 已按口径排除）</td></tr>
+    <tr><td>测试</td><td>测试文件 / 用例</td><td>228 / 2,619</td><td>覆盖良好</td></tr>
+    <tr><td>仓库</td><td>git 跟踪文件数</td><td>1,462</td><td>含较多运行态产物</td></tr>
+  </tbody>
+</table>
+<p style="font-size:12.5px;color:var(--muted);margin-bottom:0;">说明：ruff 采用仓库自带 <code>ruff.toml</code> 默认口径（E4/E7/E9/F/I/W/RUF100），版本 ruff 0.15.7；"盘点口径"（<code>--select ALL</code>）用于量化技术债规模，二者口径严格区分（与项目 SDD 的"双口径"设计一致）。</p>
+</div>
+
+<h2 id="structure">3. 项目结构与分层</h2>
+<div class="card">
+  <p>系统采用"入口 → 应用/调度 → 核心引擎 → 智能体 → AI 服务 → 平台/研究"的六层结构，以 <code>src/app/auto_scheduler_v8.py</code> 作为<b>唯一执行器</b>驱动 26 任务的日循环流水线，配进程守护（<code>monitor/</code>）与 C++ 加速（<code>cpp_core/</code>）。分层方向总体清晰，但存在个别反向依赖。</p>
+  <div class="layer">
+    <div class="box"><b>入口/启动层</b> main.py · pl5_launcher · pl5_daily · start_*.bat · start_sentinel.py</div>
+    <div class="box"><b>应用/调度层</b> src/app/auto_scheduler_v8（唯一执行器）· analyze_and_send · email_sender</div>
+    <div class="box"><b>核心引擎层</b> src/core/*（data · features · models · adaptive · self_learning · learning · analysis · training · rl · workflow · knowledge · fusion · policies · monitoring · stats · utils）</div>
+    <div class="box"><b>智能体层</b> src/agents/* （实验态，未接入生产主链）</div>
+    <div class="box"><b>AI 服务层</b> src/ai/* （已归档声明：零生产引用，禁止从生产代码导入）</div>
+    <div class="box"><b>平台/研究层</b> src/platforms/artifact_bus · src/research/* · src/tools/* · src/utils/*</div>
+  </div>
+  <h3>src 一级模块规模（按文件数）</h3>
+  <table>
+    <thead><tr><th>模块</th><th>职责</th><th>规模特征</th></tr></thead>
+    <tbody>
+      <tr><td><code>src/core</code></td><td>核心引擎，绝大多数业务逻辑</td><td>贡献了全仓最多的超大文件（features/models/self_learning 等）</td></tr>
+      <tr><td><code>src/app</code></td><td>调度与邮件</td><td>2 个超大文件即占主链绝大部分体量</td></tr>
+      <tr><td><code>src/tools</code></td><td>工具层</td><td>application_tools.py 2,838 行</td></tr>
+      <tr><td><code>src/ai</code></td><td>AI 服务（已归档）</td><td>约 5,800+ 行，零生产引用但仍在 src 下</td></tr>
+      <tr><td><code>src/agents</code></td><td>多 Agent 编排（实验态）</td><td>未接入生产主链</td></tr>
+      <tr><td><code>src/research</code></td><td>研究验证平台（四重门裁定）</td><td>continuous_review.py 1,431 行</td></tr>
+    </tbody>
+  </table>
+  <p class="note" style="margin-bottom:0;">仓库另含大量非源码目录：<code>scripts/</code> 290 个脚本、<code>models/</code> 2,381 个文件、<code>logs/</code> 1,284 个文件、<code>results/</code> 769 个文件、<code>deliverables/</code> 227 个文件——运行态与交付态产物同源码共处一个工作目录，是后文"工程卫生"问题的根源。</p>
+</div>
+
+<h2 id="arch">4. 架构问题</h2>
+
+<div class="finding maj">
+  <h4><span class="sev s-maj">高</span> A1 核心文件已成"上帝类 / 单片函数"</h4>
+  <p>单一类或函数承担了过多职责，横跨任务编排、门控、告警、状态写入、影子扫描等，内聚性低，导致难以独立测试、并行开发和精准回归定位。</p>
+  <table>
+    <thead><tr><th>文件</th><th>行数</th><th>结构特征</th></tr></thead>
+    <tbody>
+      <tr><td><code>src/app/auto_scheduler_v8.py</code></td><td>9,922</td><td>单类 <code>AutoSchedulerV8</code>，105 个方法；含 <code>_build_task_map(326 行)</code>、<code>task_train(535 行)</code>、<code>task_final_prediction(643 行)</code>、<code>run_full_pipeline(411 行)</code></td></tr>
+      <tr><td><code>src/core/models/enhanced_predictor.py</code></td><td>6,203</td><td><code>predict()</code> 单方法 <b>1,159 行</b>、<code>predict_position(743 行)</code>、<code>fit(430 行)</code></td></tr>
+      <tr><td><code>src/core/self_learning.py</code></td><td>5,583</td><td>单类 <code>SelfLearningSystem</code>，71 个方法；<code>apply_suggestion(565 行)</code></td></tr>
+      <tr><td><code>src/app/analyze_and_send.py</code></td><td>1,809</td><td>0 个类、10 个函数，其中 <code>analyze_and_send</code> 单函数 <b>1,260 行</b></td></tr>
+      <tr><td><code>src/core/features/engineer.py</code></td><td>3,150</td><td><code>extract_all_features(546 行)</code>，内含多组特征计算与缓存/契约/选择逻辑</td></tr>
+    </tbody>
+  </table>
+  <div class="evidence"><b>证据：</b>AST 结构分析（src/，310 文件，134,471 行）；全仓函数长度分布 157/36/7（&gt;100/&gt;200/&gt;500 行）。<b>影响：</b>变更风险高、代码评审与 IDE 索引成本大、热点优化难以隔离。</div>
+</div>
+
+<div class="finding maj">
+  <h4><span class="sev s-maj">高</span> A2 质量门禁与代码现状背离，且未覆盖特性分支</h4>
+  <p>项目已建立完善的门禁设计（ruff 默认口径、大文件"只减不增"、AM 半提交、pytest 覆盖率 80%），但当前工作树并不达标，且 CI 触发条件过窄。</p>
+  <ul class="tight">
+    <li>大文件门禁实测 <code>BLOCK</code>：<code>auto_scheduler_v8.py</code> 9,922 行（基线 6,927，<b>+2,995</b>）、<code>enhanced_predictor.py</code> +1,406、<code>self_learning.py</code> +1,263、<code>engineer.py</code> +336、<code>advanced_sequence.py</code> +50。</li>
+    <li>ruff 默认口径在 <code>src</code> 报 <b>160 项</b>：I001 64、E402 34、F401 23、W292 13、W293 11、E741 7、F841 4 等。</li>
+    <li>CI（<code>.github/workflows/ci-cd.yml</code>）仅在 <code>push/pull_request → main</code> 触发；当前在 <code>fix/dtz-stage1-nonhotpath</code> 分支，<b>不受门禁保护</b>。</li>
+  </ul>
+  <div class="evidence"><b>证据：</b><code>python scripts/lint/big_file_gate.py --check</code> 输出 BLOCK；<code>ruff check src --statistics</code>=160；<code>.github/workflows/ci-cd.yml:4-7</code>。<b>影响：</b>门禁形同虚设，体量持续膨胀无人拦截。</div>
+</div>
+
+<div class="finding maj">
+  <h4><span class="sev s-maj">高</span> A3 核心层反向依赖工具层（分层方向被破坏）</h4>
+  <p><code>src/core/models/enhanced_predictor.py</code> 反向导入了 <code>src/tools/core_tools.PredictorTool</code> 与 <code>src/tools/base</code>，而工具层本应位于核心层之上。核心模型层依赖工具层会引入循环依赖风险，并使模型模块无法脱离工具框架独立测试/复用。</p>
+  <div class="evidence"><b>证据：</b><code>src/core/models/enhanced_predictor.py:18 / :6061 / :6087</code>（<code>from src.tools.core_tools import PredictorTool</code>、<code>from src.tools.base import ToolLayer, get_registry</code>）。<b>修复方向：</b>改为可选注入（依赖倒置），或把工具适配下沉为独立可插拔层。</div>
+</div>
+
+<div class="finding min">
+  <h4><span class="sev s-min">中</span> A4 跨层同名模块，命名与职责重叠</h4>
+  <p>全仓存在 <b>4 个</b> <code>orchestrator.py</code>（<code>src/agents</code>、<code>src/ai</code>、<code>src/core/workflow</code>、<code>src/tools</code>）、<b>5 个</b> <code>base.py</code>、<b>3 个</b> <code>registry.py</code>、<b>3 个</b> <code>config.py</code>。<code>src/core/workflow/orchestrator.py</code>（任务编排）与 <code>src/tools/orchestrator.py</code>（工具编排）职责相近却分处不同层，检索与引用时极易混淆。</p>
+  <div class="evidence"><b>证据：</b><code>find src -name orchestrator.py</code>；同名模块统计 Top（base×5 / registry×3 / config×3）。</div>
+</div>
+
+<div class="finding min">
+  <h4><span class="sev s-min">中</span> A5 实验/归档层未被物理隔离</h4>
+  <p><code>src/ai/</code>（REST API 层，含 <code>api.py</code> 2,333 行、<code>security.py</code> 2,104 行、<code>performance.py</code> 1,354 行）经审计确认对生产<b>零引用</b>，却仍保留在 <code>src/</code> 下并计入 lint/盘点口径；<code>src/agents/</code> 同为未接入主链的实验态；<code>_archive/</code> 另有 761 个文件。这些"名存实亡"的代码抬高了仓库的规模指标与误引用风险。</p>
+  <div class="evidence"><b>证据：</b><code>grep -rn 'src\.ai' src --include=*.py | grep -v '^src/ai/'</code> 无结果；<code>docs/CODE_WIKI.md §3.5</code> 明示禁止生产引用。<b>改进：</b>移出 <code>src/</code>（如 <code>legacy/</code> 或独立仓库），而非仅靠文档约束。</div>
+</div>
+
+<div class="finding min">
+  <h4><span class="sev s-min">中</span> A6 配置来源分散与路径硬编码</h4>
+  <p>配置面广且缺少集中入口：<code>config/</code> 下 25 个文件（json/yaml 混用），另有 <code>src/core/email/config.json</code>、<code>src/core/evaluation/evaluation_history.json</code> 等散落在源码内；同时存在 <b>26 处</b>硬编码盘符路径、<b>27 处</b> <code>sys.path.insert</code>、<b>94 处</b>直接读取 <code>os.environ</code>。虽有 <code>config_effective.py</code> 做单源合并快照，但覆盖不全。</p>
+  <div class="evidence"><b>证据：</b><code>ls config/</code>；<code>grep -rEn "[A-Za-z]:[\\\\/]" src</code>≈26；<code>sys.path.insert</code>=27；<code>os.environ|os.getenv</code>=94。</div>
+</div>
+
+<h2 id="perf">5. 性能问题</h2>
+
+<div class="finding maj">
+  <h4><span class="sev s-maj">高</span> P1 特征工程是主链瓶颈，且在同一周期内被重复执行</h4>
+  <p>代码内部的成本审计插桩直接记录：<b>"顶层特征工程 20 次/期、单次约 827s、合计约 16,550s ≈ 70.6% 主链 wall；而推理仅 0.6%"</b>。也就是说，日循环的绝大部分耗时消耗在特征计算上，且同一份输入被反复计算。代码已加入输入指纹（<code>[FE-FP]</code>）与缓存键来探测可复用性，说明"缓存命中不足"是已知痛点但尚未根治。</p>
+  <div class="evidence"><b>证据：</b><code>src/core/features/engineer.py:2362-2434</code>（成本审计注释 + <code>cache.get_key</code> / <code>cache.get</code> 命中分支）。<b>影响：</b>单日墙钟约 6 小时量级，特征工程即占七成，直接压缩验证/影子任务的可用时间预算。<b>优化方向见第 10 节 P1-2。</b></div>
+</div>
+
+<div class="finding min">
+  <h4><span class="sev s-min">中</span> P2 I/O 与阻塞调用分散在热路径</h4>
+  <p><code>src</code> 内共 <b>264 处</b> <code>open()</code>、<b>24 处</b> <code>time.sleep</code>、<b>94 处</b>环境变量直读。其中确有合理的重试退避（如 <code>auto_scheduler_v8.py:1621</code> 的 <code>time.sleep(delay)</code>），但缺乏统一的"路径/配置/IO 缓存"层，重复读文件与重复读环境变量会造成不必要开销，也增加一致性风险。</p>
+  <div class="evidence"><b>证据：</b>grep 计数（open=264 / time.sleep=24 / os.environ+getenv=94）。</div>
+</div>
+
+<div class="finding min">
+  <h4><span class="sev s-min">中</span> P3 超长函数阻碍性能剖析与热点替换</h4>
+  <p><code>predict()</code>（1,159 行）、<code>extract_all_features()</code>（546 行）、<code>analyze_and_send()</code>（1,260 行）等超长函数内部耦合了 I/O、模型推理、权重计算、渲染与发送，难以单独 profile 或对某个子步骤做缓存/并行替换——这是 P1 难以被持续优化的结构性原因。</p>
+  <div class="evidence"><b>证据：</b>函数长度分布（7 个 &gt;500 行、36 个 &gt;200 行）。</div>
+</div>
+
+<h2 id="maint">6. 可维护性问题</h2>
+
+<div class="finding maj">
+  <h4><span class="sev s-maj">高</span> M1 圈复杂度与分支/参数规模偏高</h4>
+  <p>盘点口径下 <code>C901</code>（复杂结构）187 处、<code>PLR0912</code>（分支过多）118 处、<code>PLR0915</code>（语句过多）104 处、<code>PLR0913</code>（参数过多）114 处，叠加 734 处魔法值比较（<code>PLR2004</code>）。分支密集处正是线上故障高发区，也因此难以被单测覆盖。</p>
+  <div class="evidence"><b>证据：</b><code>ruff check src --select ALL --statistics</code>。</div>
+</div>
+
+<div class="finding maj">
+  <h4><span class="sev s-maj">高</span> M2 宽泛异常捕获过多，真实故障易被掩盖</h4>
+  <p><code>except Exception</code> 共 <b>1,242 处</b>（<code>BLE001</code> 1,165 处）。项目已用 <code>check_no_new_broad_except.py</code> 与"silent-except 留痕"（统一 <code>logger.warning('[silent-except] …')</code>）做了治理，方向正确；但绝对数量仍然庞大，使得字段缺失、契约断裂等本可快速定位的问题被"边界统一捕获"淹没。</p>
+  <div class="evidence"><b>证据：</b>grep <code>except Exception</code>=1,242；<code>src/app/auto_scheduler_v8.py:5522/5540</code> 等 <code>[SWALLOW]</code> 分支。<b>改进：</b>核心边界按异常类型收敛，仅在进程/IO 顶层保留宽捕获。</div>
+</div>
+
+<div class="finding min">
+  <h4><span class="sev s-min">中</span> M3 日志与打印规范待收敛</h4>
+  <p>日志 f-string（<code>G004</code>）1,683 处；生产代码仍存在 <code>print()</code>，如 <code>src/app/auto_scheduler_v8.py:9865/9886/9889</code>（唤醒占位与状态打印）、<code>src/app/email_sender.py:594</code>。打印绕过日志分级/落盘，不利于统一告警与排障。</p>
+  <div class="evidence"><b>证据：</b><code>grep -rn 'print(' src</code>=257；<code>T201</code>=237。</div>
+</div>
+
+<div class="finding min">
+  <h4><span class="sev s-min">中</span> M4 类型注解与文档缺失（可读性债）</h4>
+  <p>公共函数缺类型注解：<code>ANN001</code> 447、<code>ANN201</code> 348、<code>ANN401</code>（any）305、<code>ANN204/202/003</code> 等合计约 1,200+。docstring 缺失（<code>D400/D415</code>）7,584 条。虽项目按 Q-01 口径刻意排除 D/ANN 出 CI 门禁，但从长期可维护性和 IDE/静态检查收益看，仍应增量补齐（优先公共 API）。</p>
+  <div class="evidence"><b>证据：</b><code>ruff.toml:19</code>（ignore D,ANN）；盘点口径统计。</div>
+</div>
+
+<div class="finding min">
+  <h4><span class="sev s-min">中</span> M5 ruff 默认口径 160 项中混有真实缺陷</h4>
+  <ul class="tight">
+    <li><code>F401</code> 未使用导入含真实遗留：<code>src/core/models/enhanced_predictor.py:95/97</code> 导入 <code>safe_pickle_load</code> 与 <code>_ALLOWED_UNPICKLE_PREFIXES</code> 却未使用；<code>src/core/evidence_guard.py:18</code> 的 <code>time</code> 未用；<code>src/app/auto_scheduler_v8.py:7726</code> 的 <code>record_prediction</code> 未用。</li>
+    <li>另有可选依赖探测型导入（<code>tensorflow</code>、<code>shap</code>、<code>lime</code>），宜用 <code>importlib.util.find_spec</code> 显式化，避免与真实遗留混为一谈。</li>
+    <li><code>E402</code> 34 处多为延迟导入（如 <code>src/core/adaptive/super_learning.py:23/26</code>），可加显式 noqa 或移入函数内。</li>
+  </ul>
+  <div class="evidence"><b>证据：</b><code>ruff check src --select F401/E402 --output-format concise</code>。</div>
+</div>
+
+<div class="finding min">
+  <h4><span class="sev s-min">中</span> M6 一次性脚本膨胀与测试/脚本命名冲突</h4>
+  <p><code>scripts/</code> 下有 <b>290 个</b> Python 脚本，其中约 <b>120 个</b>为 <code>_verify_*</code>/<code>_smoke_*</code>/<code>_test_*</code>/诊断类一次性脚本。更关键的是，<code>scripts/</code> 下存在以 <code>test_</code> 命名的脚本在模块顶层调用 <code>sys.exit</code>，导致 <code>pytest</code> 采集器崩溃——项目只能用 <code>pytest.ini</code> 的 <code>norecursedirs</code> 把 <code>scripts</code>/<code>results</code>/<code>_archive</code> 一并排除来兜底（结构性妥协）。</p>
+  <div class="evidence"><b>证据：</b><code>pytest.ini:12-15</code> 注释；<code>find scripts -name '*.py'</code>=290。</div>
+</div>
+
+<h2 id="sec">7. 安全与依赖</h2>
+<div class="card">
+  <p><b>总体安全基线良好，仅有少量例外点需要收敛。</b></p>
+  <table>
+    <thead><tr><th>检查项</th><th>结论</th><th>证据</th></tr></thead>
+    <tbody>
+      <tr><td>代码执行类（eval/exec）</td><td><span class="sev s-ok">通过</span> 无真实裸 <code>eval</code>；仅 <code>torch_model_.eval()</code> 与 AST 白名单 <code>safe_eval</code>；<code>exec</code> 0 处</td><td><code>src/core/utils/safe_eval.py</code>；<code>grep eval/exec</code></td></tr>
+      <tr><td>反序列化</td><td><span class="sev s-min">中</span> 全仓已改用 <code>safe_pickle</code>（RestrictedUnpickler），仅 1 处保留裸 <code>pickle.load</code></td><td><code>src/core/utils/safe_pickle.py</code>；<code>auto_scheduler_v8.py:5530</code>（<code># nosec B301</code>，来源自产 pkl、只读影子旁路）</td></tr>
+      <tr><td>命令执行</td><td><span class="sev s-ok">通过</span> 30 处 subprocess 均无 <code>shell=True</code>，无 <code>os.system</code></td><td>grep <code>shell=True</code>=0、<code>os.system</code>=0</td></tr>
+      <tr><td>凭据入库</td><td><span class="sev s-ok">通过</span> <code>.env</code> 未被 git 跟踪；config 下凭据文件已在 .gitignore</td><td><code>git ls-files .env</code> 无匹配；<code>.gitignore:76-84</code></td></tr>
+      <tr><td>凭据落盘</td><td><span class="sev s-nit">低</span> <code>config/.jwt_secret</code>、<code>config/.secrets_salt</code> 存在于工作目录（未入 git）</td><td><code>ls -la config/</code></td></tr>
+      <tr><td>依赖环境</td><td><span class="sev s-min">中</span> <code>requirements.txt</code> 明示 numpy 2.4.4 与 TensorFlow 不兼容的硬约束，需在文档与部署检查中持续把关</td><td><code>requirements.txt:9-12</code></td></tr>
+    </tbody>
+  </table>
+</div>
+
+<h2 id="test">8. 测试与质量门禁</h2>
+<div class="card">
+  <p><span class="pill">规模良好</span> <span class="pill">门禁未生效</span></p>
+  <ul class="tight">
+    <li><b>测试规模：</b>228 个测试文件、2,619 个用例，分 unit / integration / e2e / performance 四层（<code>tests/</code>）。</li>
+    <li><b>覆盖率门禁：</b>CI 配置 <code>--cov-fail-under=80</code>；工作区存在 <code>.coverage</code> 文件，但需在 CI 上实际执行才能验证是否达标（本轮未运行全量 pytest）。</li>
+    <li><b>门禁覆盖缺口：</b>CI 仅在 <code>main</code> 分支触发，特性分支（含当前分支）的 ruff / 大文件 / 覆盖率门禁均不生效；同时大文件门禁在本地已 <code>BLOCK</code>、ruff 默认口径 160 项未清。</li>
+    <li><b>采集脆弱点：</b><code>pytest.ini</code> 需通过 <code>norecursedirs</code> 排除 <code>scripts</code>，源于 <code>scripts/</code> 下 <code>test_*.py</code> 顶层 <code>sys.exit</code>（见 M6）。</li>
+  </ul>
+  <div class="evidence"><b>证据：</b><code>find tests -name 'test_*.py'</code>=228；<code>grep 'def test_'</code>=2,619；<code>.github/workflows/ci-cd.yml:40-60</code>。</div>
+</div>
+
+<h2 id="hygiene">9. 仓库工程卫生</h2>
+<div class="finding min">
+  <h4><span class="sev s-min">中</span> H1 运行态产物大量入库，日常提交噪声大</h4>
+  <p>git 共跟踪 1,462 个文件，其中：<code>models/</code> 45 个（含 <code>*_state.json</code> 等每日变动的运行态）、<code>results/</code> 145 个、<code>deliverables/</code> 226 个、<code>workflows/</code> 10 个。当前 <code>git status</code> 即显示 <b>25 个 <code>models/*.json</code> 处于修改态</b>——每次提交都夹带大量状态噪声，且历史上的 <code>results/</code> 跟踪项与现行 <code>.gitignore</code>（已忽略 <code>results/</code>）规则并存，属未清理的历史遗留。</p>
+  <div class="evidence"><b>证据：</b><code>git ls-files</code> 计数；<code>git status --short</code>（25 × M models/*.json）；<code>.gitignore:17-18/103</code>。</div>
+</div>
+<div class="finding nit">
+  <h4><span class="sev s-nit">低</span> H2 根目录堆积多版本历史规格与报告</h4>
+  <p>根目录保留了 <code>PL5_系统全面重新解析_SDD_Spec_v3~v6</code> 等多版本规格、多份 <code>超智能自学习系统_SDD_Spec_vX</code>，以及 1.1 MB 的 <code>PL5代码审查报告与优化建议方案_20261005.docx</code>。虽有 <code>docs/DOCUMENTATION_INDEX.md</code> 做分类导航，但物理上仍留在根目录，建议归档进 <code>docs/</code> 对应子目录。</p>
+  <div class="evidence"><b>证据：</b>根目录 <code>ls</code>。</div>
+</div>
+
+<div class="card" style="border-left:5px solid var(--ok);">
+  <h4 style="color:var(--ok);margin-top:0;">值得肯定（应在优化中保留）</h4>
+  <ul class="tight">
+    <li>特征契约锁（<code>honor_contract</code>）与训推一致性红线设计，规避了特征漂移/数据泄漏类高风险缺陷。</li>
+    <li>证据守卫（<code>EvidenceGuard</code>，fail-closed）与状态注册表（<code>state_registry.yaml</code>，43 项 owner/writer/reader 契约）。</li>
+    <li>安全封装（<code>safe_eval</code> / <code>safe_pickle</code> / <code>RestrictedUnpickler</code>）与"silent-except 留痕"门禁已落地。</li>
+    <li>文档治理（CODE_WIKI / DOCUMENTATION_INDEX 的"活性 vs 历史"分类）、配置单源快照（<code>effective_config.json</code>）、日循环终态不变量验真。</li>
+  </ul>
+</div>
+
+<h2 id="plan">10. 改进建议与优先级</h2>
+
+<h3>P0 · 立即（恢复门禁可信度）</h3>
+<table>
+  <thead><tr><th>编号</th><th>动作</th><th>做法与验收</th></tr></thead>
+  <tbody>
+    <tr>
+      <td>P0-1</td>
+      <td>让门禁重新变绿，且禁止用"重设基线"替代真实拆分</td>
+      <td>① <code>ruff check src --fix</code> 先清净可自动修复项（I001/W292/W293/E702 等）；② F401 区分真实遗留（删除）与可选依赖探测（改 <code>importlib.util.find_spec</code>）；③ E402 延迟导入加显式 noqa 或入函数。验收：<code>ruff check src scripts</code> 零告警。<b>大文件门禁：</b>按下述 P1-1 真实拆分后再推进基线，而非直接改数字。</td>
+    </tr>
+    <tr>
+      <td>P0-2</td>
+      <td>把 CI 门禁扩展到所有分支并设为必过</td>
+      <td><code>ci-cd.yml</code> 触发条件改为 <code>on: [push, pull_request]</code>（不限 main）；把 <code>ruff</code>、<code>big_file_gate.py</code>、<code>pytest --cov-fail-under=80</code> 纳入 PR 必须通过的检查。</td>
+    </tr>
+  </tbody>
+</table>
+
+<h3>P1 · 近期（架构与性能的结构性改善）</h3>
+<table>
+  <thead><tr><th>编号</th><th>动作</th><th>做法与验收</th></tr></thead>
+  <tbody>
+    <tr>
+      <td>P1-1</td>
+      <td>按"分段冻结 + 增量拆分"化解巨型文件</td>
+      <td>① <code>auto_scheduler_v8.py</code>：把 26 个 <code>task_*</code> 按域抽到 <code>src/app/tasks/</code> 独立模块，调度器只保留依赖图与门控；告警/状态写入下沉为协作组件。② <code>enhanced_predictor.predict()</code>（1,159 行）拆为"特征对齐 / 基础融合 / RL 权重 / 不确定性 / 后处理"子方法。③ <code>analyze_and_send()</code>（1,260 行）拆为"加载 / 渲染 / 去重 / 发送"阶段函数。<b>阶段性验收：</b>无单函数 &gt;200 行、无单文件 &gt;2,000 行（逐文件递减，纳入大文件门禁）。</td>
+    </tr>
+    <tr>
+      <td>P1-2</td>
+      <td>把"特征工程 20 次/期"降为"每期一次"</td>
+      <td>在流水线内传递特征结果句柄或共享只读缓存，使同一输入指纹（<code>[FE-FP]</code>）只计算一次；对 <code>select_top</code>/契约开关等不同参数造成的缓存击穿做专门统计与收敛。<b>验收：</b>以现有插桩为基线，度量特征工程占主链 wall 比例的下降（当前 70.6%）。</td>
+    </tr>
+    <tr>
+      <td>P1-3</td>
+      <td>消除核心层反向依赖</td>
+      <td>去除 <code>enhanced_predictor.py</code> 对 <code>src.tools.*</code> 的导入，改为依赖注入或把工具适配上移到 <code>app</code> 层。<b>验收：</b><code>src/core</code> 不再 import <code>src.{app,tools,agents,ai}</code>（当前 3 处）。</td>
+    </tr>
+    <tr>
+      <td>P1-4</td>
+      <td>物理隔离实验/归档层</td>
+      <td>将 <code>src/ai</code>、<code>src/agents</code> 移出 <code>src/</code>（如 <code>legacy/</code> 或独立仓库），使 lint 与规模指标只反映生产代码。<b>验收：</b><code>src/</code> 规模与告警数明显下降，且不引入新的生产引用。</td>
+    </tr>
+  </tbody>
+</table>
+
+<h3>P2 · 中期（可维护性与工程卫生）</h3>
+<table>
+  <thead><tr><th>编号</th><th>动作</th><th>做法与验收</th></tr></thead>
+  <tbody>
+    <tr><td>P2-1</td><td>收敛异常处理</td><td>核心边界按具体异常类型捕获并附上下文；仅进程/IO 顶层保留宽捕获。将 <code>BLE001</code> "只减不增"纳入门禁。<b>验收：</b>1,165 → 持续下降。</td></tr>
+    <tr><td>P2-2</td><td>统一日志</td><td>消除生产 <code>print()</code>（<code>auto_scheduler_v8.py:9865</code>、<code>email_sender.py:594</code> 等），统一走 logger；f-string 日志改结构化/惰性格式化。<b>验收：</b>T201 归零、G004 递减。</td></tr>
+    <tr><td>P2-3</td><td>增量补类型注解与 docstring</td><td>优先公共 API，引入 <code>mypy</code>/<code>pyright</code> 增量检查（可先只锁新增代码）。</td></tr>
+    <tr><td>P2-4</td><td>配置集中化</td><td>消除硬编码盘符路径与散落 <code>os.environ</code> 读取，统一到 config 层 + 启动期校验（扩大 <code>config_effective</code> 覆盖面）。</td></tr>
+    <tr><td>P2-5</td><td>收敛跨层同名模块</td><td>为 4 个 <code>orchestrator.py</code> 等按职责改名（如 <code>task_orchestrator</code> / <code>tool_orchestrator</code>），消除检索歧义。</td></tr>
+    <tr><td>P2-6</td><td>脚本与测试分家</td><td><code>scripts/</code> 下 <code>test_*.py</code> 改名（如 <code>check_*</code>）或移入 <code>scripts/tests/</code>，使 <code>pytest.ini</code> 无需 <code>norecursedirs</code> 兜底。</td></tr>
+    <tr><td>P2-7</td><td>仓库卫生</td><td>把 <code>models/*_state.json</code> 等运行态文件移出 git 跟踪，改由发布/快照流程管理；清理遗留的 <code>results/</code> 跟踪项；归档根目录历史规格与报告到 <code>docs/</code>。</td></tr>
+  </tbody>
+</table>
+
+<div class="note">
+  <b>推进节奏建议：</b>先做 P0-1 / P0-2 让门禁可信（1–2 天）→ 再以 P1-2（特征工程复用）换取主链时间预算（收益最直观）→ 同步推进 P1-1/P1-3/P1-4 的架构拆分（按文件逐个"冻结 + 拆分"，配合大文件门禁逐项下调基线）→ 最后由 P2 系列清偿可维护性债。每一项都应绑定一个可复核的量化验收指标。
+</div>
+
+<h2 id="appendix">11. 附录：度量方法</h2>
+<div class="card">
+  <ul class="tight">
+    <li><b>结构/规模：</b>对 <code>src/**/*.py</code>（排除 <code>__pycache__</code>）做 Python <code>ast</code> 解析，统计文件行数、类/函数数量、函数长度分布、语法错误（0 个）。</li>
+    <li><b>静态检查：</b><code>ruff 0.15.7 check src --statistics</code>（默认口径，读仓库 <code>ruff.toml</code>）与 <code>--select ALL --statistics</code>（盘点口径），二者严格区分。</li>
+    <li><b>门禁现状：</b>直接运行仓库自带脚本 <code>scripts/lint/big_file_gate.py --check</code>、<code>am_gate.py --check</code>、<code>check_no_new_broad_except.py</code>。</li>
+    <li><b>代码异味：</b><code>grep -rEn</code> 对 <code>except</code> / <code>print</code> / <code>eval</code> / <code>pickle.load</code> / <code>os.environ</code> / <code>subprocess</code> / 硬编码路径等模式计数与定位。</li>
+    <li><b>仓库/依赖：</b><code>git ls-files</code> / <code>git status</code> / <code>.gitignore</code> / <code>requirements*.txt</code> / <code>pyproject.toml</code> / <code>pytest.ini</code> / <code>.github/workflows/ci-cd.yml</code> 核对。</li>
+    <li><b>未覆盖项：</b>本轮未运行全量 <code>pytest</code>（2,619 用例），故覆盖率 80% 是否达标未实测；运行时性能数据引用自代码内 2026-10-20 成本审计插桩，未在本轮重跑基准。</li>
+  </ul>
+</div>
+
+<footer>
+  PL5 项目结构与代码质量分析报告 · 2026-11-05 · 基于 commit cc0589b 工作树实测生成
+</footer>
+
+</div>
+</body>
+</html>

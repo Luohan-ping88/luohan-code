@@ -1,0 +1,116 @@
+{
+  "volatility_range": {
+    "enabled": true,
+    "windows": [5, 8, 13, 21],
+    "description": "波动率移动范围识别模块(黄金分割+波动率+极值/动量整合, 替代独立黄金分割特征)"
+  },
+  "entropy": {
+    "enabled": true,
+    "windows": [10, 20, 30],
+    "description": "熵值特征"
+  },
+  "markov": {
+    "enabled": true,
+    "order": 2,
+    "description": "马尔可夫特征"
+  },
+  "chaos": {
+    "enabled": true,
+    "hurst_windows": [10, 20, 50],
+    "lyapunov": true,
+    "description": "混沌特征"
+  },
+  "fourier": {
+    "enabled": true,
+    "n_components": 3,
+    "description": "傅里叶特征"
+  },
+  "cross_correlation": {
+    "enabled": true,
+    "max_lag": 5,
+    "description": "互相关特征"
+  },
+  "extreme": {
+    "enabled": true,
+    "windows": [10, 20],
+    "description": "极值特征"
+  },
+  "pattern": {
+    "enabled": true,
+    "patterns": ["consecutive", "repeat"],
+    "description": "形态模式特征"
+  },
+  "momentum": {
+    "enabled": true,
+    "windows": [3, 5],
+    "description": "动量特征"
+  },
+  "garch": {
+    "enabled": true,
+    "windows": [20, 50],
+    "description": "GARCH波动率特征"
+  },
+  "granger": {
+    "enabled": true,
+    "maxlag": 5,
+    "description": "格兰杰因果特征"
+  },
+  "time_series": {
+    "enabled": true,
+    "windows": [3, 5, 10, 20, 30, 50],
+    "description": "时间序列统计特征(MA/EMA/std/skew/kurt/趋势斜率/波动率)"
+  },
+  "statistical": {
+    "enabled": true,
+    "windows": [5, 10, 20],
+    "description": "统计特征(偏度/峰度/分位数)"
+  },
+  "nonlinear": {
+    "enabled": true,
+    "description": "非线性特征(平方/立方/开方/log/exp/两两组合/三元组合)"
+  },
+  "pattern_recognition": {
+    "enabled": true,
+    "description": "模式识别特征(重复/增/减/连续/交替)"
+  },
+  "pl5_specific": {
+    "enabled": true,
+    "description": "排列五特定特征"
+  },
+  "deep_learning": {
+    "enabled": false,
+    "description": "深度学习特征提取(LSTM; 依赖 tensorflow, 缺失时自动跳过)——契约外特征组，按用户准则默认关闭；误装 TF 也不自动激活"
+  },
+  "cross_period_state": {
+    "enabled": true,
+    "lags": [1, 2, 3, 5],
+    "window": 60,
+    "fluct_window": 30,
+    "hc_window": 50,
+    "include_hc": true,
+    "cross_position": true,
+    "description": "跨期位置动态交互依赖特征(客户建议V-cps; 已强制开启)"
+  },
+  "cross_period_dynamic": {
+    "enabled": true,
+    "lags": [1],
+    "window": 30,
+    "fluct_window": 15,
+    "hc_window": 50,
+    "include_hc": true,
+    "include_multi_period": true,
+    "description": "跨期位置间动态交互依赖特征增强版(客户建议V2)"
+  },
+  "centroid": {
+    "enabled": true,
+    "windows": [5, 10, 20, 30],
+    "direction_windows": [10, 20],
+    "zscore_windows": [10, 20],
+    "correlation_windows": [10, 20],
+    "description": "帕普斯定理质心特征(客户建议V3)"
+  },
+  "pl5_basic_patterns": {
+    "enabled": true,
+    "description": "排列五基本模式特征组(客户要求V-basic; 已强制开启)"
+  }
+}

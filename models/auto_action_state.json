@@ -1,0 +1,64 @@
+{
+  "schema": "pl5.auto_action/1.2",
+  "mode": "apply",
+  "updated_at": "2026-11-29T01:26:54.609872+08:00",
+  "decision_count": 7,
+  "consecutive_degraded": 0,
+  "last_decision": {
+    "mode": "apply",
+    "super_action": "full_retrain",
+    "final_action": "observe",
+    "decision": "blocked",
+    "would_execute": false,
+    "will_execute": false,
+    "requires_human_confirm": false,
+    "reason": "链路不健康(overall=FAIL, closed_loop=WARN)，阻断训练",
+    "confidence": 0.7614,
+    "auto_apply_allowed": false,
+    "health_exempted": false,
+    "gates": {
+      "evidence": true,
+      "signal": false,
+      "risk": false,
+      "cooldown": true,
+      "context": true
+    },
+    "guard": {
+      "open_actions": [],
+      "reason": ""
+    },
+    "supervisor_overall": "FAIL",
+    "supervisor_closed_loop": "WARN",
+    "supervisor_training": "FAIL",
+    "cycle": "2026318",
+    "timestamp": "2026-11-29T01:26:54.609872+08:00"
+  },
+  "last_execution": {
+    "action": "observe",
+    "cycle": "2026318",
+    "executed": false,
+    "result": "skipped",
+    "detail": "仲裁未通过或影子模式",
+    "skipped_reason": "not_will_execute",
+    "duration_s": 0.0,
+    "timestamp": "2026-11-29T01:26:54.656831+08:00"
+  },
+  "last_verify": {
+    "action": "validate_signal",
+    "status": "verified",
+    "detail": "信号门重评估已落盘 verdict=BELOW_GATE",
+    "evidence": {
+      "verdict": "BELOW_GATE",
+      "fdr_edge": false,
+      "edge_detected": false,
+      "period": "2026318",
+      "updated_at": "2026-11-29T01:26:22"
+    },
+    "exec_cycle": "2026317"
+  },
+  "guard": {
+    "open_actions": [],
+    "all_closed": true,
+    "reason": ""
+  }
+}

@@ -1,0 +1,208 @@
+{
+  "period": "2026318",
+  "meta": {
+    "generated_at": "2026-11-29 01:26:32",
+    "N": 7793,
+    "period_min": 2004001,
+    "period_max": 2026318,
+    "k": 8,
+    "baseline": 0.8,
+    "alpha": 0.05,
+    "horizons": {
+      "short": 30,
+      "medium": 150,
+      "long": 500,
+      "ultra": 2000
+    },
+    "n_perm": 300,
+    "elapsed_sec": 7.82
+  },
+  "partA_horizon_near_recency": {
+    "part": "A_horizon_near_recency",
+    "k": 8,
+    "baseline": 0.8,
+    "min_hist": 50,
+    "per_horizon": {
+      "short": {
+        "horizon": 30,
+        "hit_rate": 0.8000258297817383,
+        "per_position": [
+          0.8009815317060571,
+          0.796848766627922,
+          0.7942657884540876,
+          0.8025313186103578,
+          0.8055017435102674
+        ],
+        "hits": 30973,
+        "n": 38715,
+        "p": 0.9949311955723322,
+        "start": 50,
+        "fdr_reject": false,
+        "fdr_adj_p": 0.9949311955723322
+      },
+      "medium": {
+        "horizon": 150,
+        "hit_rate": 0.801413057699856,
+        "per_position": [
+          0.8042653408347508,
+          0.7915739892712286,
+          0.8024335993719743,
+          0.805181211566139,
+          0.8036111474551878
+        ],
+        "hits": 30626,
+        "n": 38215,
+        "p": 0.4938555411710749,
+        "start": 150,
+        "fdr_reject": false,
+        "fdr_adj_p": 0.6584740548947665
+      },
+      "long": {
+        "horizon": 500,
+        "hit_rate": 0.7985191279308926,
+        "per_position": [
+          0.7996709173179761,
+          0.7974770327711505,
+          0.793089263677499,
+          0.8013163307280954,
+          0.8010420951597422
+        ],
+        "hits": 29118,
+        "n": 36465,
+        "p": 0.47959091635045215,
+        "start": 500,
+        "fdr_reject": false,
+        "fdr_adj_p": 0.6584740548947665
+      },
+      "ultra": {
+        "horizon": 2000,
+        "hit_rate": 0.7970308993612981,
+        "per_position": [
+          0.7944070429829104,
+          0.8004488175384085,
+          0.7949249093733817,
+          0.7971689970654238,
+          0.7982047298463663
+        ],
+        "hits": 23086,
+        "n": 28965,
+        "p": 0.2064882386575796,
+        "start": 2000,
+        "fdr_reject": false,
+        "fdr_adj_p": 0.6584740548947665
+      }
+    },
+    "best_horizon": "medium",
+    "best_hit_rate": 0.801413057699856,
+    "fdr_edge": false,
+    "p_perm": 0.21,
+    "perm_passed": false,
+    "edge_detected": false,
+    "perm_n": 300,
+    "n_perm": 300
+  },
+  "partB_drift_subset": {
+    "part": "B_drift_subset",
+    "short_H": 30,
+    "long_H": 2000,
+    "k": 8,
+    "baseline": 0.8,
+    "drift_quantile": 0.8,
+    "flagged_n_periods": 1159,
+    "flagged_coverage": 0.20006904885206284,
+    "flagged_overall_hit_rate": 0.7965487489214841,
+    "flagged_overall_hits": 4616,
+    "flagged_overall_n": 5795,
+    "flagged_overall_p": 0.5113019284854694,
+    "per_position": {
+      "wan": {
+        "hit_rate": 0.7981018119068162,
+        "hits": 925,
+        "n": 1159,
+        "p": 0.8832252703235316,
+        "fdr_reject": false,
+        "fdr_adj_p": 0.8832252703235316
+      },
+      "qian": {
+        "hit_rate": 0.7817083692838654,
+        "hits": 906,
+        "n": 1159,
+        "p": 0.12298016561402074,
+        "fdr_reject": false,
+        "fdr_adj_p": 0.20496694269003457
+      },
+      "bai": {
+        "hit_rate": 0.7799827437446074,
+        "hits": 904,
+        "n": 1159,
+        "p": 0.09117258428406111,
+        "fdr_reject": false,
+        "fdr_adj_p": 0.20496694269003457
+      },
+      "shi": {
+        "hit_rate": 0.818809318377912,
+        "hits": 949,
+        "n": 1159,
+        "p": 0.11431341892717971,
+        "fdr_reject": false,
+        "fdr_adj_p": 0.20496694269003457
+      },
+      "ge": {
+        "hit_rate": 0.8041415012942191,
+        "hits": 932,
+        "n": 1159,
+        "p": 0.7411929959076493,
+        "fdr_reject": false,
+        "fdr_adj_p": 0.8832252703235316
+      }
+    },
+    "fdr_edge": false,
+    "p_perm": 0.67,
+    "perm_passed": false,
+    "edge_detected": false,
+    "perm_n": 300,
+    "n_perm": 300
+  },
+  "partC_stationarity": {
+    "part": "C_stationarity",
+    "N": 7793,
+    "half_split": 3896,
+    "half_chi2": {
+      "wan": {
+        "chi2": 8.163097288771858,
+        "p": 0.5177973015155095,
+        "fdr_reject": false,
+        "fdr_adj_p": 0.576327158904514
+      },
+      "qian": {
+        "chi2": 11.134549405107318,
+        "p": 0.2665989342756201,
+        "fdr_reject": false,
+        "fdr_adj_p": 0.576327158904514
+      },
+      "bai": {
+        "chi2": 7.767728333410904,
+        "p": 0.5577125877497136,
+        "fdr_reject": false,
+        "fdr_adj_p": 0.576327158904514
+      },
+      "shi": {
+        "chi2": 12.480175471064554,
+        "p": 0.1875722458377888,
+        "fdr_reject": false,
+        "fdr_adj_p": 0.576327158904514
+      },
+      "ge": {
+        "chi2": 7.586162358024367,
+        "p": 0.576327158904514,
+        "fdr_reject": false,
+        "fdr_adj_p": 0.576327158904514
+      }
+    },
+    "fdr_significant": false,
+    "max_quarter_drift_magnitude": 0.02228552946122004,
+    "verdict": "半段分布无显著 FDR 差异 —— 超超长期视角下未见显著历时漂移(未显出可拒绝平稳性的证据)。"
+  },
+  "edge_detected": false,
+  "verdict": "未检测到可用信号: 多视界近因命中率均≈0.80 基线, 高漂移子集亦未突破, 且(超超长期)平稳性结论见 Part C。分布漂移在此数据上不构成可 exploit 的预测信号, 机制已活, 未来出现 FDR 通过边缘会自动动作。"
+}

@@ -1,0 +1,67 @@
+sequenceDiagram
+    autonumber
+    participant Sched as auto_scheduler_v8.py<br/>主链
+    participant Pred as EnhancedPredictor<br/>enhanced_predictor.py
+    participant DW as _apply_dynamic_weights_if_enabled<br/>:2375
+    participant Ledger as ArbitrationLedger<br/>src/core/fusion/ledger.py
+    participant Arb as FusionWeightArbiter<br/>src/core/fusion/weight_arbiter.py
+    participant WSE as weight_set_evaluator<br/>:128 default_schemes
+    participant FS as logs/fusion_weight_arbitration_CYCLE.jsonl
+
+    Sched->>Pred: predict() :2611
+    Pred->>DW: _apply_dynamic_weights_if_enabled() :2628
+    Note over DW: 1) regret :2398-2405<br/>2) regime :2412-2422<br/>3) applied_strategy_weights :2434-2452<br/>4) experience_replay :2465-2481
+    DW->>Ledger: _note_weight_mutation("regret", before, after) 新增 @ :2405
+    DW->>Ledger: _note_weight_mutation("experience_replay", before, after) 新增 @ :2481
+    Note over DW,Ledger: 仅记录 delta_linf，零数值改动。<br/>regime 分支 10-27 未生效：<br/>regime_state.json apply_custom_weights=false
+
+    loop 每个位置 pos ∈ {wan,qian,bai,shi,ge}
+        Pred->>Pred: predict_position(pos) :2784 调用点 :3477
+        Note over Pred: 逐模型推理 + 校准 :2980-3004
+
+        rect rgb(240,248,255)
+        Note over Pred,Arb: 原位替换 :3006-3033（四选一 if/elif → 单点仲裁）
+        Pred->>Pred: _resolve_fusion_weights(ctx) 新增
+        alt enabled == false （A9 回滚位）
+            Pred->>Pred: _legacy_resolve_fusion_weights(ctx)<br/>原 :3006-3033 逐字保留
+        else enabled == true
+            Pred->>Arb: collect_candidates(ctx)
+            Arb->>Arb: 1 explicit_model_weights（arg 非 None?）
+            Arb->>Arb: 2 strategy_weights（self._strategy_weights @ :3010）
+            Arb->>Arb: 3 rl_weights（is_rl_experimental_enabled @ :3019）
+            Arb-->>Arb: 4 dynamic_weights：mode==strategy_override 且<br/>collect_dynamic_shadow=false 不调用 :4081<br/>（避免写 self._prev_weights @ :4170 · D2）
+            Arb->>WSE: 5 rebuild_weight_set(anchor, scheme) 复用 :128
+            WSE-->>Arb: weights dict（drop_* 会置 0 · D5）
+            Arb->>Arb: gate_weight_set() 双门<br/>q 0.05 ∧ stable_windows>=2 ∧ freshness<720h ∧ apply=true
+            Arb->>Arb: 6 applied_strategy_weights ⇒ DEADLOCK_AB_PAUSED
+            Arb->>Arb: 7 evaluation_feedback_weights（D8 :4934-4936，默认判负）
+            Arb-->>Pred: candidates[7]（恒 7 条，零缺条 · A1）
+
+            Pred->>Arb: arbitrate(candidates)
+            Arb->>Arb: mode=strategy_override ⇒ identity passthrough（R-N1，禁止再归一化 · D1）
+            Arb->>Arb: R-N2..R-N5 硬契约校验<br/>sum≈1 / min>=0.02 / |Delta|inf<=0.10
+            alt 校验失败
+                Arb-->>Pred: fail-closed 回退锚 + reject_reason 非空（绝不抛异常）
+            end
+            Arb-->>Pred: ArbitrationDecision(final_weights, adopted[], rejected[])
+
+            Pred->>Ledger: append(decision.to_ledger_record(cycle, period, pos, mutations))
+            Ledger->>FS: 追加写 + flush + os.fsync（对齐 oc_control.py:661-667）
+        end
+        end
+
+        Pred->>Pred: p_fused = Σ w_i · p_i  【:3036-3043 · 零改动】
+        Pred->>Pred: _compute_temperature :3046→:4208
+        Pred->>Pred: _top_k_voting :3059→:4213
+        Pred->>Pred: 混合系数 :3096-3099（voting .35/.65）
+        Pred->>Pred: 反饥饿校正 :3145-3149（constants.py:19-20）
+        Pred->>Pred: pos_result["weights_used"] :3325-3332
+    end
+
+    Pred-->>Sched: predictions{pos: {top_k, weights_used, ...}}
+    Sched->>Sched: 写 logs/final_prediction.json / pre_sale_prediction.json
+
+    Note over Sched,FS: 主链末端统一评估点（config:287-289 learning_contract）
+    Sched->>Sched: task_learning_contract :4798 追加两步
+    Sched->>WSE: 1 刷新 weight_set_recommendation（P0-4 产出侧）
+    Sched->>Sched: 2 artifact_registry.emit() → logs/artifact_consumption_registry.json

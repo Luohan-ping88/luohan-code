@@ -1,0 +1,510 @@
+{
+  "source_id": "2026243",
+  "source_label": "科研平台技术集合",
+  "period": "2026243",
+  "received_at": "2026-09-10T00:02:58",
+  "channel": "email",
+  "indicators": [
+    {
+      "domain": "signal_gate",
+      "metric": "cumulative_hypotheses",
+      "value": 144,
+      "unit": "count",
+      "direction": "neutral",
+      "raw_text": "累计假设144个",
+      "confidence": 1.0
+    },
+    {
+      "domain": "signal_gate",
+      "metric": "quadruple_gate_pass_count",
+      "value": 0,
+      "unit": "count",
+      "direction": "neutral",
+      "raw_text": "通过四重门(00S+二项+FDR-BH+置换零分布)0个",
+      "confidence": 1.0
+    },
+    {
+      "domain": "model",
+      "metric": "top8_hit_rate_10cycle_mean",
+      "value": 0.7633,
+      "unit": "rate",
+      "direction": "higher_better",
+      "raw_text": "近10期Top-8命中率均值0.7633(基线0.80),趋势 decreasing (区间 0.7533~0.7733)",
+      "confidence": 1.0
+    },
+    {
+      "domain": "model",
+      "metric": "top8_hit_rate_10cycle_baseline",
+      "value": 0.8,
+      "unit": "rate",
+      "direction": "higher_better",
+      "raw_text": "基线0.80（i.i.d. 伯努利噪声数学上限，仅作效验基线，非推理硬顶）",
+      "confidence": 1.0
+    },
+    {
+      "domain": "model",
+      "metric": "top8_hit_rate_10cycle_trend",
+      "value": "decreasing",
+      "direction": "neutral",
+      "raw_text": "趋势 decreasing",
+      "confidence": 1.0
+    },
+    {
+      "domain": "model",
+      "metric": "top8_hit_rate_10cycle_range_low",
+      "value": 0.7533,
+      "unit": "rate",
+      "direction": "neutral",
+      "raw_text": "区间低 0.7533",
+      "confidence": 1.0
+    },
+    {
+      "domain": "model",
+      "metric": "top8_hit_rate_10cycle_range_high",
+      "value": 0.7733,
+      "unit": "rate",
+      "direction": "neutral",
+      "raw_text": "区间高 0.7733",
+      "confidence": 1.0
+    },
+    {
+      "domain": "self_learning",
+      "metric": "experience_replay_trusted_models",
+      "value": ["bsts", "copula", "hmm", "itransformer", "mamba", "stacking"],
+      "direction": "neutral",
+      "raw_text": "经验回放判定可信模型:bsts,copula,hmm,itransformer,mamba,stacking",
+      "confidence": 1.0
+    },
+    {
+      "domain": "regime",
+      "metric": "polarization_state_layer_d",
+      "value": "no_restoring_force",
+      "direction": "neutral",
+      "raw_text": "偏振状态(Layer D):no_restoring_force(无回复力->机会不存在)",
+      "confidence": 1.0
+    },
+    {
+      "domain": "regime",
+      "metric": "polarization_VR_q10",
+      "value": 1.0022,
+      "direction": "neutral",
+      "raw_text": "VR(q=10)=1.0022",
+      "confidence": 1.0
+    },
+    {
+      "domain": "regime",
+      "metric": "polarization_Hurst",
+      "value": 0.5041,
+      "direction": "neutral",
+      "raw_text": "Hurst=0.5041",
+      "confidence": 1.0
+    },
+    {
+      "domain": "regime",
+      "metric": "polarization_memory",
+      "value": "none",
+      "direction": "neutral",
+      "raw_text": "记忆=无",
+      "confidence": 1.0
+    },
+    {
+      "domain": "signal_gate",
+      "metric": "direction_arbitration_D2_verdict",
+      "value": "no_edge",
+      "direction": "neutral",
+      "raw_text": "方向裁决(D2):no_edge(三方向均被证伪 ->证伪收手，不宣称边缘)",
+      "confidence": 1.0
+    },
+    {
+      "domain": "signal_gate",
+      "metric": "direction_arbitration_D2_fdr_pass",
+      "value": 0,
+      "unit": "0/45",
+      "direction": "neutral",
+      "raw_text": "FDR通过=0/45",
+      "confidence": 1.0
+    },
+    {
+      "domain": "signal_gate",
+      "metric": "direction_arbitration_D2_drift_direction",
+      "value": "not_passed",
+      "direction": "neutral",
+      "raw_text": "drift方向=未通过",
+      "confidence": 1.0
+    },
+    {
+      "domain": "signal_gate",
+      "metric": "regime_exploitation_D5_state",
+      "value": "dormant",
+      "direction": "neutral",
+      "raw_text": "体制利用(D5):休眠(gate=direction_arbiter.drift_direction_passed;D2drift方向未通过)",
+      "confidence": 1.0
+    },
+    {
+      "domain": "signal_gate",
+      "metric": "regime_exploitation_D5_hot_fire_ratio",
+      "value": 0.1064,
+      "direction": "neutral",
+      "raw_text": "hot|fire≈0.1064(=均匀)",
+      "confidence": 1.0
+    },
+    {
+      "domain": "signal_gate",
+      "metric": "regime_exploitation_D5_fdr_pass",
+      "value": 0,
+      "unit": "0/45",
+      "direction": "neutral",
+      "raw_text": "FDR 0/45",
+      "confidence": 1.0
+    },
+    {
+      "domain": "signal_gate",
+      "metric": "regime_exploitation_D5_first_verdict_time",
+      "value": "2026-09-02T08:37:46",
+      "direction": "neutral",
+      "raw_text": "首裁2026-09-02 08:37:46",
+      "confidence": 1.0
+    },
+    {
+      "domain": "signal_gate",
+      "metric": "regime_exploitation_D5_recent_reestimate_time",
+      "value": "2026-09-09T22:20:47",
+      "direction": "neutral",
+      "raw_text": "最近重估 2026-09-09 22:20:47",
+      "confidence": 1.0
+    },
+    {
+      "domain": "signal_gate",
+      "metric": "regime_exploitation_D5_trigger",
+      "value": "stale",
+      "direction": "neutral",
+      "raw_text": "触发=stale",
+      "confidence": 1.0
+    },
+    {
+      "domain": "signal_gate",
+      "metric": "regime_exploitation_D5_cumulative_fdr_pass",
+      "value": 0,
+      "unit": "count",
+      "direction": "neutral",
+      "raw_text": "历次重估中 drift 方向 FDR累计通过 0次",
+      "confidence": 1.0
+    },
+    {
+      "domain": "signal_gate",
+      "metric": "kg_meta_selector_verdict",
+      "value": "NO_EDGE",
+      "direction": "neutral",
+      "raw_text": "知识图谱元选择器最新裁定:NO_EDGE(FDR-only, fails permutation gate)",
+      "confidence": 1.0
+    },
+    {
+      "domain": "signal_gate",
+      "metric": "kg_meta_selector_note",
+      "value": "FDR-only, fails permutation gate",
+      "direction": "neutral",
+      "raw_text": "FDR-only, fails permutation gate",
+      "confidence": 1.0
+    },
+    {
+      "domain": "self_learning",
+      "metric": "tri_round_consensus_consistency",
+      "value": "medium",
+      "direction": "neutral",
+      "raw_text": "整体一致性: medium三轮部分一致，以consensus_top10稳健排序为准",
+      "confidence": 1.0
+    },
+    {
+      "domain": "self_learning",
+      "metric": "tri_round_consensus_generated_at",
+      "value": "2026-09-10T01:45:46.504592",
+      "direction": "neutral",
+      "raw_text": "共识生成时间:2026-09-10T01:45:46.504592",
+      "confidence": 1.0
+    },
+    {
+      "domain": "self_learning",
+      "metric": "avg_consensus_coverage",
+      "value": 105,
+      "unit": "percent",
+      "direction": "neutral",
+      "raw_text": "平均共识覆盖率:105%",
+      "confidence": 1.0
+    },
+    {
+      "domain": "consensus",
+      "position": "wan",
+      "metric": "consensus_8code",
+      "value": "47089235",
+      "direction": "neutral",
+      "raw_text": "万位:47089235",
+      "confidence": 1.0
+    },
+    {
+      "domain": "consensus",
+      "position": "wan",
+      "metric": "consensus_consistency",
+      "value": "medium",
+      "direction": "neutral",
+      "raw_text": "一致性=medium",
+      "confidence": 1.0
+    },
+    {
+      "domain": "consensus",
+      "position": "wan",
+      "metric": "consensus_coverage",
+      "value": 100,
+      "unit": "percent",
+      "direction": "neutral",
+      "raw_text": "覆盖=100%",
+      "confidence": 1.0
+    },
+    {
+      "domain": "consensus",
+      "position": "wan",
+      "metric": "consensus_head_agree",
+      "value": false,
+      "direction": "neutral",
+      "raw_text": "头名一致=否",
+      "confidence": 1.0
+    },
+    {
+      "domain": "consensus",
+      "position": "wan",
+      "metric": "consensus_robust_digits",
+      "value": [4],
+      "direction": "neutral",
+      "raw_text": "稳健数字=[4]",
+      "confidence": 1.0
+    },
+    {
+      "domain": "consensus",
+      "position": "wan",
+      "metric": "consensus_majority_top8",
+      "value": [0, 2, 3, 4, 5, 7, 8, 9],
+      "direction": "neutral",
+      "raw_text": "多数共识(top-8 命中≥2/3轮):[0,2,3,4,5,7,8,9]",
+      "confidence": 1.0
+    },
+    {
+      "domain": "consensus",
+      "position": "qian",
+      "metric": "consensus_8code",
+      "value": "24839716",
+      "direction": "neutral",
+      "raw_text": "干位(千位):24839716",
+      "confidence": 1.0
+    },
+    {
+      "domain": "consensus",
+      "position": "qian",
+      "metric": "consensus_consistency",
+      "value": "medium",
+      "direction": "neutral",
+      "raw_text": "一致性=medium",
+      "confidence": 1.0
+    },
+    {
+      "domain": "consensus",
+      "position": "qian",
+      "metric": "consensus_coverage",
+      "value": 100,
+      "unit": "percent",
+      "direction": "neutral",
+      "raw_text": "覆盖=100%",
+      "confidence": 1.0
+    },
+    {
+      "domain": "consensus",
+      "position": "qian",
+      "metric": "consensus_head_agree",
+      "value": false,
+      "direction": "neutral",
+      "raw_text": "头名一致=否",
+      "confidence": 1.0
+    },
+    {
+      "domain": "consensus",
+      "position": "qian",
+      "metric": "consensus_robust_digits",
+      "value": [2, 4, 8],
+      "direction": "neutral",
+      "raw_text": "稳健数字=[2,4,8]",
+      "confidence": 1.0
+    },
+    {
+      "domain": "consensus",
+      "position": "qian",
+      "metric": "consensus_majority_top8",
+      "value": [1, 2, 3, 4, 6],
+      "direction": "neutral",
+      "raw_text": "多数共识(top-8 命中≥2/3轮):[1,2,3,4,6]",
+      "confidence": 1.0
+    },
+    {
+      "domain": "consensus",
+      "position": "bai",
+      "metric": "consensus_8code",
+      "value": "64201739",
+      "direction": "neutral",
+      "raw_text": "百位:64201739",
+      "confidence": 1.0
+    },
+    {
+      "domain": "consensus",
+      "position": "bai",
+      "metric": "consensus_consistency",
+      "value": "medium",
+      "direction": "neutral",
+      "raw_text": "一致性=medium",
+      "confidence": 1.0
+    },
+    {
+      "domain": "consensus",
+      "position": "bai",
+      "metric": "consensus_coverage",
+      "value": 112,
+      "unit": "percent",
+      "direction": "neutral",
+      "raw_text": "覆盖=112%",
+      "confidence": 1.0
+    },
+    {
+      "domain": "consensus",
+      "position": "bai",
+      "metric": "consensus_head_agree",
+      "value": false,
+      "direction": "neutral",
+      "raw_text": "头名一致=否",
+      "confidence": 1.0
+    },
+    {
+      "domain": "consensus",
+      "position": "bai",
+      "metric": "consensus_robust_digits",
+      "value": [6, 4],
+      "direction": "neutral",
+      "raw_text": "稳健数字=[6,4]",
+      "confidence": 1.0
+    },
+    {
+      "domain": "consensus",
+      "position": "bai",
+      "metric": "consensus_majority_top8",
+      "value": [0, 1, 2, 3, 4, 6, 7, 8, 9],
+      "direction": "neutral",
+      "raw_text": "多数共识(top-8 命中≥2/3轮):[0,1,2,3,4,6,7,8,9]",
+      "confidence": 1.0
+    },
+    {
+      "domain": "consensus",
+      "position": "shi",
+      "metric": "consensus_8code",
+      "value": "82497603",
+      "direction": "neutral",
+      "raw_text": "十位:82497603",
+      "confidence": 1.0
+    },
+    {
+      "domain": "consensus",
+      "position": "shi",
+      "metric": "consensus_consistency",
+      "value": "high",
+      "direction": "neutral",
+      "raw_text": "一致性=high",
+      "confidence": 1.0
+    },
+    {
+      "domain": "consensus",
+      "position": "shi",
+      "metric": "consensus_coverage",
+      "value": 100,
+      "unit": "percent",
+      "direction": "neutral",
+      "raw_text": "覆盖=100%",
+      "confidence": 1.0
+    },
+    {
+      "domain": "consensus",
+      "position": "shi",
+      "metric": "consensus_head_agree",
+      "value": true,
+      "direction": "neutral",
+      "raw_text": "头名一致=是",
+      "confidence": 1.0
+    },
+    {
+      "domain": "consensus",
+      "position": "shi",
+      "metric": "consensus_robust_digits",
+      "value": [8, 2],
+      "direction": "neutral",
+      "raw_text": "稳健数字=[8,2]",
+      "confidence": 1.0
+    },
+    {
+      "domain": "consensus",
+      "position": "shi",
+      "metric": "consensus_majority_top8",
+      "value": [0, 2, 3, 4, 6, 7, 8, 9],
+      "direction": "neutral",
+      "raw_text": "多数共识(top-8 命中≥2/3轮):[0,2,3,4,6,7,8,9]",
+      "confidence": 1.0
+    },
+    {
+      "domain": "consensus",
+      "position": "ge",
+      "metric": "consensus_8code",
+      "value": "23594760",
+      "direction": "neutral",
+      "raw_text": "个位:23594760",
+      "confidence": 1.0
+    },
+    {
+      "domain": "consensus",
+      "position": "ge",
+      "metric": "consensus_consistency",
+      "value": "medium",
+      "direction": "neutral",
+      "raw_text": "一致性=medium",
+      "confidence": 1.0
+    },
+    {
+      "domain": "consensus",
+      "position": "ge",
+      "metric": "consensus_coverage",
+      "value": 112,
+      "unit": "percent",
+      "direction": "neutral",
+      "raw_text": "覆盖=112%",
+      "confidence": 1.0
+    },
+    {
+      "domain": "consensus",
+      "position": "ge",
+      "metric": "consensus_head_agree",
+      "value": false,
+      "direction": "neutral",
+      "raw_text": "头名一致=否",
+      "confidence": 1.0
+    },
+    {
+      "domain": "consensus",
+      "position": "ge",
+      "metric": "consensus_robust_digits",
+      "value": [2, 3],
+      "direction": "neutral",
+      "raw_text": "稳健数字=[2,3]",
+      "confidence": 1.0
+    },
+    {
+      "domain": "consensus",
+      "position": "ge",
+      "metric": "consensus_majority_top8",
+      "value": [0, 1, 2, 3, 4, 5, 6, 7, 9],
+      "direction": "neutral",
+      "raw_text": "多数共识(top-8 命中≥2/3轮):[0,1,2,3,4,5,6,7,9]",
+      "confidence": 1.0
+    }
+  ]
+}

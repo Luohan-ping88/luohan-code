@@ -1,0 +1,15 @@
+{
+  "schema_version": "1.0",
+  "generated_at": "2026-11-29T23:26:54+08:00",
+  "n_primary": 7794,
+  "n_secondary": 7793,
+  "n_matched": 7793,
+  "n_mismatch": 0,
+  "mismatch": [],
+  "n_primary_only": 1,
+  "primary_only": [
+    2026319
+  ],
+  "n_secondary_only": 0,
+  "secondary_only": []
+}

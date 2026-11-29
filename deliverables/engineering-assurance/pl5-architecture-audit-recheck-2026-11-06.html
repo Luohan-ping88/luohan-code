@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PL5 架构与代码质量评估报告 · 复检勘误与只读验证 · 2026-11-06</title>
+<style>
+  :root{
+    --bg-primary:#0a0a0f; --bg-secondary:#14141c; --bg-tertiary:#1c1c28;
+    --border:#2a2a38; --text-primary:#e8e8f0; --text-secondary:#9a9ab0;
+    --accent-primary:#ff6b35; --accent-secondary:#4a9eff;
+    --success:#34c759; --warning:#ffb020; --danger:#ff453a;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg-primary);color:var(--text-primary);
+    font-family:-apple-system,'Segoe UI',Roboto,'PingFang SC','Microsoft YaHei',sans-serif;
+    line-height:1.6;padding:32px 20px}
+  .wrap{max-width:1040px;margin:0 auto}
+  h1{font-size:24px;font-weight:700;margin-bottom:4px}
+  .sub{color:var(--text-secondary);font-size:13px;margin-bottom:24px}
+  .card{background:var(--bg-secondary);border:1px solid var(--border);
+    border-radius:12px;padding:20px 22px;margin-bottom:16px}
+  .verdict{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+  .badge{display:inline-flex;align-items:center;padding:4px 12px;border-radius:999px;
+    font-weight:700;font-size:13px}
+  .badge.pass{background:rgba(52,199,89,.15);color:var(--success);border:1px solid var(--success)}
+  .badge.block{background:rgba(255,69,58,.15);color:var(--danger);border:1px solid var(--danger)}
+  .badge.fix{background:rgba(74,158,255,.15);color:var(--accent-secondary);border:1px solid var(--accent-secondary)}
+  .badge.warn{background:rgba(255,176,32,.15);color:var(--warning);border:1px solid var(--warning)}
+  h2{font-size:16px;color:var(--accent-primary);margin-bottom:12px;
+     border-left:3px solid var(--accent-primary);padding-left:10px}
+  table{width:100%;border-collapse:collapse;font-size:12.5px}
+  th,td{text-align:left;padding:7px 9px;border-bottom:1px solid var(--border);vertical-align:top}
+  th{color:var(--text-secondary);font-weight:600}
+  td.ok{color:var(--success)} td.warn{color:var(--warning)} td.bad{color:var(--danger)}
+  code{background:var(--bg-tertiary);padding:2px 6px;border-radius:4px;
+    font-family:'SF Mono',Consolas,monospace;font-size:12px;color:var(--accent-secondary)}
+  pre{background:var(--bg-tertiary);padding:12px 14px;border-radius:8px;font-size:12px;
+    font-family:'SF Mono',Consolas,monospace;color:var(--text-secondary);
+    overflow-x:auto;white-space:pre-wrap;word-break:break-all;margin:10px 0}
+  ul{margin:6px 0 0 18px;font-size:13px;color:var(--text-secondary)}
+  ul li{margin-bottom:4px}
+  .kv{display:flex;gap:10px;font-size:13px;margin:4px 0}
+  .kv b{color:var(--text-secondary);min-width:168px;font-weight:600}
+  .foot{color:var(--text-secondary);font-size:12px;margin-top:18px;text-align:center}
+  .note{border-left:3px solid var(--accent-secondary);background:var(--bg-tertiary);
+    padding:10px 14px;border-radius:0 8px 8px 0;font-size:12px;color:var(--text-secondary);margin-bottom:16px}
+  .alert{border-left:3px solid var(--danger);background:rgba(255,69,58,.08);
+    padding:10px 14px;border-radius:0 8px 8px 0;font-size:12px;color:var(--text-primary);margin-bottom:16px}
+  .okbox{border-left:3px solid var(--success);background:rgba(52,199,89,.07);
+    padding:10px 14px;border-radius:0 8px 8px 0;font-size:12px;color:var(--text-primary);margin-bottom:16px}
+  .flow{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:12px;margin:10px 0}
+  .step{background:var(--bg-tertiary);border:1px solid var(--border);border-radius:8px;
+    padding:6px 10px;color:var(--text-secondary)}
+  .step.p{border-color:var(--success);color:var(--success)}
+  .step.b{border-color:var(--danger);color:var(--danger)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>PL5 架构与代码质量评估报告 · 复检勘误与只读验证</h1>
+  <div class="sub">复检对象 <code>docs/ARCHITECTURE_CODE_QUALITY_AUDIT_20261106.md</code>（421 行）· 2026-11-06 10:2x 复检 / 10:5x 收尾完善 / <b>11:5x 拍板轮收口</b> ·
+    三轮授权：自主最优方案 → 收尾完善 → 客户拍板 1–3 项（第 4 项委托 AI）· <b style="color:var(--success)">零 .py / 配置 / 权重 / 锁改动</b></div>
+
+  <div class="note">
+    <b>执行边界</b>：只读验证 + 交付物 + README 三处文档修订 + 层 B-1 隔离回归 + <b>层 B-2 全量 <code>pytest tests</code> + <code>--cov-fail-under=80</code></b>（严格隔离、门限原样）；
+    ⛔ 未构建/启动 Docker（AI 裁决不做）、未改任何 <code>.py</code> / 生产配置 / 权重 / 锁、未 commit/push、未清理 <code>backups/</code>。
+    验证产物统一落 <code>.tmp/audit_recheck_20261106/</code>（在 <code>SENTINEL_WALK_EXCLUDES</code> 内，⛔ 未落 <code>logs/</code>）。
+  </div>
+
+  <div class="card">
+    <div class="verdict">
+      <span class="badge pass">数值层可信</span>
+      <span class="badge block">定性层系统性放大</span>
+      <span class="badge pass">ruff src/ = 0 条</span>
+      <span class="badge fix">2623/2624 差异已定位</span>
+      <span class="badge warn">O-126 决策污染当前已修</span>
+      <span class="badge pass">待验证项收敛 7/9</span>
+      <span class="badge pass">B-1 硬门 344 passed</span>
+      <span class="badge pass">B-2 全量 2868 passed</span>
+      <span class="badge block">覆盖率 42.60% &lt; 80%（有效证伪）</span>
+    </div>
+    <div class="flow">
+      <span class="step">层 A 只读验证 V0/V1</span>→
+      <span class="step">运行态只读盘点</span>→
+      <span class="step p">勘误报告 md + html</span>→
+      <span class="step p">B-1 硬门 344 passed / 生产零写入</span>→
+      <span class="step p">README 三处修订</span>→
+      <span class="step p">B-2 全量覆盖率 42.60% 未达标</span>→
+      <span class="step b">P3 / 配置写入式切换：阶段 0 / S0 止</span>
+    </div>
+    <div class="kv"><b>B-2 三层判读</b><span>① 覆盖率 <b>42.60%</b>（25048/58795）是<b style="color:var(--success)">有效证伪</b>；② <code>rc=124 / 2400.39s</code> 是 <b>wrapper 收尾超时</b>（pytest 本体 1519.36s 已跑完、&lt;1900s 预算）⇒ <b>INCONCLUSIVE，不外推 22:45 P3</b>；③ <code>models/cache/</code> +12 属 <code>conftest.py:993</code> 设计内 <code>warn</code> 豁免，<b>不得虚报零写入</b></span></div>
+    <div class="kv"><b>门禁真实拓扑</b><span><code>ruff check src/</code> = <b style="color:var(--success)">0 条</b>；341 条全在 <code>scripts/</code>；真门禁 P0 仅 E9*/F821（本次 0）；无远端 + 非 main ⇒ CI 永不执行 ⇒ <b>条件性 CI 债务，非生产阻断</b></span></div>
+    <div class="kv"><b>FE 成本真值</b><span>本轮 <b>51 次 / 1460.278s / 18.645%</b>（<code>cycles_detected=1</code>、<code>last_cycle</code>）；74% 的 OP 标签是训练整段 ⇒ 「最大头」措辞错误</span></div>
+    <div class="kv"><b>缓存方案</b><span><b style="color:var(--danger)">否决</b> —— 收益是 U5 已兑现账目；<code>engineer.py:2396-2398</code> 明确契约锁必须入缓存键否则破坏确定性</span></div>
+    <div class="kv"><b>当前生产状态</b><span><b style="color:var(--success)">无阻断</b> —— 2026-11-05 23:01 GATE_PASS / 23:10:50 主链正常启动；<code>ruff check src/</code> 0 条、覆盖率 80% 门只在永不执行的 CI 上、P3 体检不带 <code>--cov</code></span></div>
+    <div class="kv"><b>第 4 项裁决</b><span><b style="color:var(--danger)">不做</b> —— 本地单机 Windows 生产，Docker 从未参与；修它需重定义入口 / 探活 / 运行态目录 / Windows 依赖四者，compose <code>volumes: .:/app</code> 使忽略规则近乎无效 ⇒ 收益零、风险正</span></div>
+  </div>
+
+  <div class="card">
+    <h2>一、执行范围（自主判定的最优方案）</h2>
+    <table>
+      <tr><th>批次</th><th>动作</th><th>状态</th></tr>
+      <tr><td>1</td><td>层 A 只读验证集 V0-1~V0-4 / V1-1~V1-6</td><td class="ok">✅ 已执行</td></tr>
+      <tr><td>2</td><td>P0-1 运行态只读盘点（回退锚点留痕）</td><td class="ok">✅ 已执行</td></tr>
+      <tr><td>3</td><td>产出本勘误与验证报告（md + 暗色 html）</td><td class="ok">✅ 本文件</td></tr>
+      <tr><td>4</td><td>README 三处文档-实现修订（唯一已确认零回归面）</td><td class="ok">✅ <b>已执行</b>（§7，含完整 diff 与只读核对；未提交）</td></tr>
+      <tr><td>5</td><td>层 B-1：19 个 <code>PYTEST_CRITICAL_FILES</code> 硬门 + 总闸（严格隔离）</td><td class="ok">✅ <b>已执行：344 passed / 31.19s / rc=0</b>，生产根零新增零删除</td></tr>
+      <tr><td>6</td><td>层 B-2：全量 <code>pytest tests</code> + <code>--cov-fail-under=80</code>（客户拍板 ①）</td><td class="ok">✅ <b>已执行：2868 passed / 4 skipped / 1519.36s；覆盖率 42.60% &lt; 80% 有效证伪</b>；wrapper 2400s 超时（详见九·补·2）</td></tr>
+      <tr><td>7</td><td>P3 阶段 0（锚点基线 + 五批设计） / 运行态 S0（34 份备份 + 三阶段设计）</td><td class="ok">✅ 设计与备份已交付，实际切换需独立窗口</td></tr>
+      <tr><td>8</td><td>第 4 项「可运行 Docker 另立项」</td><td class="ok">✅ <b>AI 裁决：不做</b></td></tr>
+    </table>
+    <div class="alert"><b>明确未执行</b>：任何 <code>.py</code> 改动、<code>ruff --fix</code> / <code>big_file_gate --snapshot</code>、P3 生产 <code>.py</code> 切换（Batch 1+）、运行态配置物理迁移（S1–S3）、Docker 构建/启动、契约/权重/锁改动、自动 commit / push、<code>backups/</code> 清理。覆盖率门限 <b>80 一字未改</b>，未因未达标而下调。</div>
+  </div>
+
+  <div class="card">
+    <h2>二、报告勘误表（可直接引用）</h2>
+    <table>
+      <tr><th>#</th><th>报告原表述</th><th>复检真值 / 应改为</th><th>证据</th></tr>
+      <tr><td>1</td><td class="bad">「质量门禁当前不通过」「B1/B2 阻断(P0)」</td><td>数值全对（exit=1 / 5 GREW / 341 条），但 <code>ruff check src/</code> = <b>0</b>，<code>daily_check.py:582</code> 只扫 <code>src/</code>；<code>git remote -v</code> 空、分支非 main ⇒ CI 永不执行。改为「<b>条件性 CI 债务</b>」，P0 → 条件性 P2</td><td><code>v0_ruff_src.json</code> / <code>v0_ruff_all.json</code> / <code>v0_git.txt</code></td></tr>
+      <tr><td>2</td><td class="warn">「Docker 跑不起来，决定能否上线」</td><td>CMD/curl/<code>model_config.yaml</code> 属实；但 <code>data/*.txt</code> 的 <code>*</code> 不跨 <code>/</code> ⇒ 主数据文件未被排除；<code>docker-compose.yml:13 volumes: .:/app</code> 使排除失效并把 <code>.env</code> 带进容器。改为「实验路径损坏，<b>不决定上线</b>」</td><td><code>v1_docker_static.txt</code></td></tr>
+      <tr><td>3</td><td class="bad">「FE 1444.3s/18.6%/51 次 = 最大头；单例可压 20%」</td><td>本轮 1460.278s/18.645%/51 次（同口径）；OP 标签 74% 实为训练整段。改为「最大可复用候选，非最大头」；<b>缓存共享否决</b></td><td><code>logs/cycle_cost_audit.json</code></td></tr>
+      <tr><td>4</td><td>「2,623 个 <code>test_*</code>」</td><td>AST walk = <b>2624</b>，文本 <code>def test_</code> = 2623 ⇒ 差值 = <b>唯一 1 个 <code>async def test_workflow_execution</code></b>（<code>tests/test_ai_system.py:210</code>）。非漏测</td><td><code>v0_ast_text_compare.txt</code></td></tr>
+      <tr><td>5</td><td>附录 A 的 <code>.coverage</code> 复现 SQL</td><td><code>file</code> 表 2 行 ✅，但 <code>fetchone()</code> 只返回 <code>(1,)</code> ⇒ <b>结论对、自证命令作废</b></td><td><code>v0_coverage.txt</code></td></tr>
+      <tr><td>6</td><td>「未执行 pytest ⇒ 通过率未验证」</td><td>台账已有 <code>pytest tests/unit</code> <b>2506 passed / 3 skipped / EXIT=0</b>（436.12s）⇒ 仅全量 + 覆盖率仍待验证</td><td><code>recheck-...-2026-11-06.md:202</code></td></tr>
+      <tr><td>7</td><td>§5.1 超长函数清单</td><td class="warn">漏了 <code>enhanced_predictor.predict</code> <b>1159 行@L2688</b>（全仓第 2 大）、<code>predict_position</code> 743、<code>fit</code> 430；该文件正是 o37 钉行号锁锚点</td><td>AST 全量扫描</td></tr>
+      <tr><td>8</td><td>「CI lint 排除 <code>src/ai</code>」（M7）</td><td><code>ruff.toml:21-30</code> exclude 不含 <code>src/ai</code> ⇒ <code>ci-cd.yml:25-27</code> <b>注释与实现漂移</b>（CI 侧）</td><td><code>ruff.toml</code></td></tr>
+      <tr><td>9</td><td>CI lint job 仅 2 门</td><td>实为 <b>3 门</b>：:29 ruff / :34 big_file_gate / <b>:38 am_gate.py --check（报告漏提）</b></td><td><code>ci-cd.yml:28-38</code></td></tr>
+      <tr><td>10</td><td class="bad">「运行态与模板配置分开」= 低风险</td><td>甲使 <code>check_config_progress_consistency</code> 退化恒 pass；乙有 4 处假绿/fail-open；27 个 <code> M</code> 消失 = 可见信号消失 ⇒ <b>风险转移非消解</b></td><td>QA 第 4 部分</td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <h2>三、层 A 只读验证结果（本轮新实测）</h2>
+    <table>
+      <tr><th>步骤</th><th>结果</th><th>收敛项</th></tr>
+      <tr><td>V0-1 Git</td><td>远端空 / 分支 <code>fix/dtz-stage1-nonhotpath</code> / <b>27 <code> M</code> + 3 <code>??</code></b> / 被跟踪 <code>models/*.json</code> 45 个 / 4 密钥文件被 ignore 且未入库</td><td class="ok">密钥管理 ✅</td></tr>
+      <tr><td>V0-2 <code>.coverage</code></td><td><code>file</code> 表 2 行；附录 A SQL <code>fetchone()</code> = <code>(1,)</code> ⇒ 作废</td><td class="ok">产物范围 ✅</td></tr>
+      <tr><td>V0-3 AST</td><td>231 文件 / walk 2624 / 顶层 1499 / 类方法 1121 / 嵌套 4 / <b>async 1</b> / parse 错误 0</td><td class="ok">2623/2624 ✅</td></tr>
+      <tr><td><b>V0-4 ruff</b></td><td class="ok"><b><code>ruff check src/</code> = 0 条（exit 0）</b>；<code>src scripts</code> = 341 条全在 <code>scripts/</code>；两组 E9*/F821 均 0</td><td class="ok">门禁红证伪 ✅</td></tr>
+      <tr><td>V1-1 <code>users.db</code></td><td>3 表（users 3 行 / user_sessions 0 行）；3 个账号 <code>password_hash</code> <b>全部 bcrypt</b>（len=60）；未导明文哈希</td><td class="ok">哈希强度 ✅</td></tr>
+      <tr><td>V1-2 日志</td><td>昨夜主链 <b>0 命中</b>；guard 累计 4897 / sentinel 1087 属跨月累计，<b>tail 300 行抽样 0 命中</b> ⇒ 标注抽样，非 1.2GB 全量</td><td class="ok">抽样收敛 ✅</td></tr>
+      <tr><td>V1-3 <code>src/ai</code></td><td><b>生产 <code>src/</code> 零引用</b>（README 声明成立）；tests 20 / scripts 24 / monitor 4 / .workbuddy 18 / results 7</td><td class="ok">静态口径 ✅</td></tr>
+      <tr><td>V1-4 scripts</td><td><code>git log</code> 去重 <b>281 个 .py</b>（当前 291）≈96.6%，「被提交口径」非逐份审查</td><td class="ok">部分收敛 ✅</td></tr>
+      <tr><td>V1-5 Docker</td><td>compose 无 <code>command</code>/<code>healthcheck</code> 覆写 ⇒ 沿用 Dockerfile CMD/HEALTHCHECK</td><td class="warn">静态冲突 ✅</td></tr>
+      <tr><td><b>V1-6 KB 闭环</b></td><td class="ok"><b>O-126/O-127 历史事故当前已修</b>（详见下卡）</td><td class="ok">决策污染状态 ✅</td></tr>
+      <tr><td><b>层 B-1</b>（收尾追加）</td><td class="ok">19 个硬门 + 总闸：<b>344 passed / 31.19s / rc=0</b>；O-8 哨兵硬失败 <b>0</b>；5 个生产根文件数跑前跑后完全一致</td><td class="ok">回归网有效 + 生产零写入 ✅</td></tr>
+    </table>
+    <div class="okbox"><b>层 B-1 实证</b>：脚本 <code>.tmp/audit_recheck_20261106/run_hard_gate.py</code> 用 AST 提取 19 个 <code>PYTEST_CRITICAL_FILES</code>（不 import <code>daily_check</code>），首选 <code>build_clean_env()</code> 剥离 <code>PYTHONPATH</code>/<code>CODEBUDDY_SAFE_DELETE_*</code>，第二防线 <code>CODEBUDDY_SAFE_DELETE_BULK_THRESHOLD=100000</code>（<b>两条不可混</b>），加 <code>PYTHONDONTWRITEBYTECODE=1</code> / <code>-p no:cacheprovider</code> / <code>--basetemp</code> / <code>-o log_file</code> / <code>COVERAGE_FILE</code> 全重定向，⛔ 不带 <code>--cov</code>。结果：总闸 <code>test_production_write_isolation.py</code> 已执行、<code>test_src_tree_has_zero_f821</code> PASSED；logs 1297 / models 2431 / data 339 / health 16 / config 27 <b>跑前跑后完全一致</b>，新增/删除文件 <b>0/0</b>；<code>git status</code> 在 B-1 跑前跑后零差异，唯一新增 <code> M README.md</code> 发生于 B-1 <b>之后</b>。⇒ 「回归网有效且生产零写入」由推断升级为实测。</div>
+  </div>
+
+  <div class="card">
+    <h2>四、V1-6：O-126/O-127「复盘→科研闭环未跑通」当前状态（本轮最高价值）</h2>
+    <table>
+      <tr><th>检查点</th><th>历史事故记载</th><th>本轮只读实测</th><th>判定</th></tr>
+      <tr><td>信封结构</td><td><code>publish()</code> 写 <code>{data:{...}}</code>，读取侧读顶层 <code>.get("hypotheses")</code> ⇒ 永远 <code>[]</code></td><td><code>review_hypotheses.json</code> 顶层 <code>['schema_version','published_at','producer','data']</code>，<code>data.hypotheses</code> = <b>2 条</b>；<code>artifact_bus.py:180-186 consume()</code> 返回 <code>d.get("data", d)</code> <b>自动解包</b>；<code>auto_scheduler_v8.py:4239</code> 已改走 <code>consume()</code>，<code>:4227-4236</code> 注释明确记录 <b>O-127 于 2026-11-01 修复</b></td><td class="ok">❌ 已修</td></tr>
+      <tr><td><code>kg_attribution.json</code></td><td><code>KeyError(0)</code> 被静默吞 ⇒ 停更 2.5 个月</td><td>mtime = <b>2026-11-06 01:21:06</b>（昨夜刚更新，7479B）</td><td class="ok">❌ 不成立</td></tr>
+      <tr><td>超参提案污染</td><td>伪崩塌 → 41 条 q&lt;0.05 → <b>2 条 <code>lockable:True</code></b></td><td><code>review_hyperparam_proposals.json</code>：<code>n=0 / lockable=0</code>；<code>n_significant_links=0</code>；note 明示「无显著信号时仅保留 baseline_anchor，不伪造参数」</td><td class="ok">❌ 当前无污染</td></tr>
+      <tr><td>对账进度</td><td>22/217 期 hits 全 0（连续 8 期）</td><td><code>knowledge_base.json</code>：<code>n_inferences=221</code>、<code>n_reconciled=221</code></td><td class="ok">✅ 全部对账</td></tr>
+      <tr><td>策略命中率</td><td>0.5189（真值 0.7825）</td><td><code>rolling_window.json</code>: <code>ok=true</code>、<code>n_total=7770</code>、<code>alert_windows=21/50</code>；<b>3 个策略 hits 字段仍全 0</b>；0.5189/0.7825 本轮未复现也未证伪</td><td class="warn">⚠️ 保留观察</td></tr>
+    </table>
+    <div class="okbox"><b>结论</b>：架构师 R2 的「数值/决策污染比 Docker 高一个量级」基于回归锁 docstring 的<b>历史事故</b>；本轮运行态证据显示主要缺陷已修、产物新鲜、无污染提案。应从「当前高风险」降级为「<b>历史事故已修，回归锁持续守护</b>」，并把「策略 hits 全 0 与命中率口径」列为后续只读专项。<b>不得</b>把历史事故记录当当前生产缺陷引用。</div>
+  </div>
+
+  <div class="card">
+    <h2>五、回归网双向失效（元结论）</h2>
+    <table>
+      <tr><th>方向</th><th>机制</th><th>后果</th></tr>
+      <tr><td class="bad"><b>假红</b></td><td>钉行号锁 <code>test_o37_logger_namespace.py:62-114</code>（<code>:68-71</code>/<code>:76-79</code> 两次真实漂移实证）、逐字锁 <code>test_o126_review_kb_reconciled.py</code>、<code>PYTEST_CRITICAL_FILES</code> 加载期断言、U5 回归锁</td><td class="bad">22:45 硬门 GATE_BLOCK ≈ 跳过一整轮（≈23h）</td></tr>
+      <tr><td class="bad"><b>假绿</b></td><td><code>ISOLATION_TARGET_MODULES</code> 因 <code>production_roots()</code> 不含新目录而静默恒真、O-8 哨兵盲区、<code>before==after</code> 恒真、<code>check_config_progress_consistency</code> 物理迁移后 fail-open 永久 skip</td><td class="bad">带病放行</td></tr>
+    </table>
+    <div class="alert">报告 §7「阶段一先 <code>ruff --fix</code> 103 条 + 更新基线 + 拆文件」属<b>高风险写入式改动</b>；而 341 条本就不阻断生产，<b>不存在紧急修绿的正当性</b>。统一口径：<b>评估报告 §7.1(:342)/B2(:299) 的全量 <code>--fix</code> 建议 vs 项目既有硬约束（<code>skill-draft-pl5-daily-recheck.md</code> §6.1/:117、§8/:175「ruff 只 check，绝不 --fix」）冲突</b>；<code>pre_cycle_deep_audit.py:444-466</code> 的 <code>_repair_ruf100()</code> 是仅 RUF100、纯注释删除、timeout=120 的窄口径修复，与全量 <code>--fix</code> 不是一回事（本轮 RVR 修复 0 未触发）。</div>
+  </div>
+
+  <div class="card">
+    <h2>六、P0-1 运行态只读盘点（回退锚点）</h2>
+    <table>
+      <tr><th>项</th><th>值</th></tr>
+      <tr><td><code>git status --porcelain</code></td><td><b>27 <code> M</code> + 3 <code>??</code></b></td></tr>
+      <tr><td>modified JSON 可解析性</td><td class="ok"><b>27/27 全部 <code>json.load</code> 成功，0 错误</b></td></tr>
+      <tr><td><code>config/scheduler_config_v8.json</code></td><td><code>last_completed_period="2026295"</code> · <code>skip_recovery=True</code></td></tr>
+      <tr><td><code>logs/restart_cap.json</code></td><td><code>{"restart_day":"2026-11-05","restart_count":1,"corrupt_events":0,"last_restart_at":"2026-11-05T23:10:50"}</code></td></tr>
+      <tr><td>回退边界</td><td class="warn">无远端、禁 push、无 CI/PR 基线；<code>git checkout</code> <b>回不了</b> <code>last_completed_period</code> 与 26 个 <code>models/*.json</code>；<code>latest.json</code> 是符号链接、pkl 逐夜回写 ⇒ <b>「git revert 可回退」在本仓库不普遍成立</b></td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <h2>七、README 三处文档-实现修订（已执行 · 唯一已确认零回归面）</h2>
+    <div class="note"><b>执行依据</b>：架构师末轮自查 + QA 关闭前补报两轮独立确认 —— 纯文档标注不引入写路径常量、不新增目录、不进 <code>production_roots()</code> 判定、不触发 <code>check_config_progress_consistency</code> 的 skip、不撞 o37（只 <code>rglob("*.py")</code>）、CI 无文档校验、<code>.dockerignore:49-50</code> 已排除 <code>*.md</code>/<code>docs/</code>。客户随后授权「收尾完善」⇒ 落笔执行，<b>+15/−2，未提交</b>。</div>
+    <table>
+      <tr><th>#</th><th>修订前</th><th>修订后</th><th>真源</th></tr>
+      <tr><td>1</td><td><code>README.md:13</code> 称 <code>PL5_DailyCycle</code>「每日 23:16」拉起</td><td>周期锚点 <b>23:01</b> + 22:45 <code>PL5_PreCycleAuditGate</code> 判 <code>GATE_PASS</code> 后 guard/keepalive 自愈拉起；注明常驻 <code>Disabled</code>、<code>267011</code> 属预期</td><td><code>pl5_guard.log</code> 22:45:58 首 defer → <b>23:10:50 launched pid=2784</b>（按 O-54 切日界）</td></tr>
+      <tr><td>2</td><td><code>README.md:14</code> 称「按 26 任务依赖图执行」</td><td>「主链 <b>26 步</b>（<code>workflow_state.tasks</code>）、任务映射 <b>30 项</b>（<code>task_map</code>，含非逐期挂载处理器，两者口径不同）」</td><td><code>pre_cycle_audit_20261105.md:88</code> <code>task_map=30 custom_tasks=19</code> / <code>ALL_SELFCHECK_PASS</code></td></tr>
+      <tr><td>3</td><td class="warn"><b>无 Docker 段落</b></td><td>新增「## 部署形态说明」：生产 = Windows 计划任务 + 本地 venv；Docker/compose 为<b>实验路径非生产部署物</b>，点名 <code>CMD</code> 归档层、<code>HEALTHCHECK</code> 缺 curl、<code>volumes: .:/app</code> 口径不一致</td><td><code>Dockerfile:41-42/:45</code>、<code>docker-compose.yml:13</code>、<code>.dockerignore:24-38</code></td></tr>
+    </table>
+    <div class="okbox"><b>配套只读核对</b>（<code>doc_consistency.txt</code>）：README 声明 ↔ <code>workflow_state.tasks=26</code> ↔ P1.4 <code>task_map=30</code> ↔ <code>Dockerfile:45</code> ↔ <code>compose:13</code> 全部一致。<code>grep -c '"task_'</code> 得 44 是<b>字面量计数非注册数</b>，已注明；guard 取证按 O-54 用 <code>tail -n 3000</code> 切日界。副作用：<code>git status</code> 仅新增 <code> M README.md</code>，漂移复检 ✅ 无漂移（生产路径 .py 0、已进入生产：否）。</div>
+  </div>
+
+  <div class="card">
+    <h2>八、待验证项收敛状态</h2>
+    <table>
+      <tr><th>报告 §8 项</th><th>状态</th><th>依据</th></tr>
+      <tr><td>真实覆盖率 ≥80%</td><td class="ok">✅ <b>已实测：未达标（有效证伪）</b></td><td>B-2 全量 <code>pytest tests --cov=src --cov-fail-under=80</code> ⇒ <b>42.6023%</b>（25048/58795）、<code>FAIL Required test coverage of 80% not reached</code>、2868 passed / 1519.36s；<code>coverage.json</code> 完整 308 文件。门限 80 原样未调。⚠️ wrapper 2400s 超时 ⇒ 不外推 22:45 P3</td></tr>
+      <tr><td>单周期 FE 耗时/占比</td><td class="ok">✅ 已验证</td><td><code>cycle_cost_audit.py --log</code> 取 <code>last_cycle</code>（纠正 QA「只读不可收敛」的零实测判断）</td></tr>
+      <tr><td>FeatureCacheManager 命中率</td><td class="ok">✅ 已验证（打点口径）</td><td>51 次 / 49 全量 / <b>2 命中 = 3.9%</b>；后续应核对 <code>system-audit-2026-10-27.md:351</code> 已设计的打点是否落地，而非另加埋点</td></tr>
+      <tr><td>非根 cwd 日志落点</td><td class="warn">⛔ 仍待验证</td><td><code>schtasks</code> 被会话安全策略拒绝；建议改纯单测 <code>monkeypatch.chdir(tmp_path)</code></td></tr>
+      <tr><td>Docker 构建/启动</td><td class="warn">⛔ 仍待验证</td><td>本轮只收敛到静态口径冲突</td></tr>
+      <tr><td>logs 高频错误</td><td class="ok">✅ 抽样收敛</td><td>昨夜主链 0 命中；guard/sentinel 累计命中属历史段，tail 300 行 0 命中；非 1.2GB 全量</td></tr>
+      <tr><td><code>users.db</code> 账号安全</td><td class="ok">✅ 已验证</td><td>3 表 / 3 用户全 bcrypt / sessions 0 行（未导明文哈希）</td></tr>
+      <tr><td>scripts 301 使用率</td><td class="ok">✅ 部分收敛</td><td>281/291 个 .py 曾在提交历史出现（被提交口径）</td></tr>
+      <tr><td><code>src/ai</code> 零生产引用</td><td class="ok">✅ 静态口径已验证</td><td>生产 <code>src/</code> 0 处；动态导入未测</td></tr>
+    </table>
+    <div class="okbox"><b>收敛 7/9</b>；仅剩 2 项（非根 cwd 日志落点 / Docker 构建启动，后者已裁决不做）。收尾与拍板轮额外完成 <b>层 B-1 硬门实证</b>（344 passed / 生产零写入）与 <b>层 B-2 全量覆盖率实测</b>（2868 passed / 42.60% 未达标）。所有结论允许是证伪，但<b>不得</b>通过调门限、缩小 <code>--cov</code> 作用域、跳过总闸来换绿 —— 本轮 <code>--cov-fail-under=80</code> 原样保留、未达标即为有效结论。</div>
+  </div>
+
+  <div class="card">
+    <h2>九、建议的后续决策（性价比排序）</h2>
+    <table>
+      <tr><th>序</th><th>动作</th><th>改 .py</th><th>状态</th></tr>
+      <tr><td>P0-0</td><td>本报告作为勘误表交付并引用</td><td>❌</td><td class="ok">✅ 已完成</td></tr>
+      <tr><td>P0-1</td><td>运行态只读盘点锚点</td><td>❌</td><td class="ok">✅ 已完成</td></tr>
+      <tr><td>P1</td><td>层 A 只读验证集 V0/V1</td><td>❌</td><td class="ok">✅ 已完成</td></tr>
+      <tr><td>P1</td><td><b>层 B-1 硬门 + 总闸（隔离执行）</b></td><td>❌</td><td class="ok">✅ <b>344 passed / rc=0 / 生产零写入</b></td></tr>
+      <tr><td>P1</td><td><b>README 三处文档-实现修订</b></td><td>❌</td><td class="ok">✅ <b>已完成</b>（含 diff 与核对；未提交）</td></tr>
+      <tr><td>P2</td><td><b>缓存方案否决 / 降 L0 观察</b>（只记录零改动）</td><td>—</td><td class="ok">✅ 结论已定</td></tr>
+      <tr><td>P4</td><td>层 B-2 覆盖率实测（真实 <code>coverage.json</code>，门限 80 原样）</td><td>❌</td><td class="ok">✅ <b>已完成：2868 passed / 42.60% 未达标 / 308 文件 / 53 个 0% 文件</b></td></tr>
+      <tr><td>P4'</td><td>覆盖率治理（53 个 0% 模块：剔除未加载模块 or 补有效测试）</td><td>少量</td><td class="warn">⏸ 新立项；⛔ 不为凑 80% 放宽门限</td></tr>
+      <tr><td>P3</td><td>原 3+4 合并为跨周期受控专项：先拆 <code>email_sender.generate_html_report</code>，只搬不改，⛔ 不 <code>--fix</code>、⛔ 不 <code>--snapshot</code></td><td>✅</td><td class="ok">✅ 阶段 0 完成；Batch 1+ 需独立窗口</td></tr>
+      <tr><td>挂起</td><td>运行态配置实施（直接关联 GATE_BLOCK）</td><td>✅</td><td class="ok">✅ S0 完成（34 份备份）；S1–S3 需独立窗口</td></tr>
+      <tr><td>另立项</td><td>可运行 Docker 镜像</td><td>✅</td><td class="warn">❌ <b>AI 裁决：不做</b>（本地单机 Windows 生产）</td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <h2>九·补、客户拍板 1–3 项与第 4 项裁决</h2>
+    <table>
+      <tr><th>项</th><th>裁决 / 执行</th><th>状态</th></tr>
+      <tr><td><b>④ 可运行 Docker 另立项</b></td><td class="ok"><b>不做（AI 决定）</b> —— 本地单机 Windows 生产，Docker 从未参与且 README 已标注为实验路径；修它需重定义入口语义 / 探活模型 / 运行态目录 / Windows 依赖四者，且 compose <code>volumes: .:/app</code> 使 <code>.dockerignore</code> 修改近乎无效 ⇒ 收益为零、风险为正</td><td class="ok">✅ 已裁决</td></tr>
+      <tr><td><b>① B-2 全量覆盖率</b></td><td>已执行 <code>run_coverage_gate.py</code>：<code>build_clean_env()</code> + 两条防线 + 全重定向，<code>--cov=src --cov-fail-under=80</code> 门限原样。<b>结果：2868 passed / 4 skipped / 1519.36s；42.60% &lt; 80% 有效证伪；wrapper 2400s 超时 rc=124 属收尾挂起、不外推 P3</b></td><td class="ok">✅ 已完成（详见九·补·2）</td></tr>
+      <tr><td><b>② P3 瘦身专项</b></td><td class="ok"><b>阶段 0 已完成</b>：锚点快照工具 + 基线（o37 豁免 14 / 硬门 19 / 隔离模块 46 / 大文件基线 6 / state_registry 43 条 path / 契约锁 md5 / 12 个巨型函数）+ 五批「只搬不改」设计与每批三件套验收；生产 <code>.py</code> 改动留 Batch 1（需字节级 HTML oracle + 独立窗口）</td><td class="ok">✅ 阶段 0</td></tr>
+      <tr><td><b>③ 运行态配置实施</b></td><td class="ok"><b>S0 已完成</b>：27 个运行态文件盘点 + <b>34 份带 md5 备份</b> + 甲/乙风险矩阵 + S1 影子目录 → S2 双写 → S3 切真源三阶段设计与回滚预案；实际切换不在本轮（43 条 <code>path:</code> + 3 个硬编码点 + 豁免表须同批，关联 22:45 GATE_BLOCK）</td><td class="ok">✅ S0</td></tr>
+    </table>
+    <div class="note">设计文档：<code>deliverables/engineering-assurance/pl5-p3-refactor-plan-2026-11-06.md</code>、<code>pl5-runtime-state-governance-plan-2026-11-06.md</code>。B-2 结论以 <code>b2_result.json</code> 的 rc / verdict / cov_totals 为准回填。</div>
+  </div>
+
+  <div class="card">
+    <h2>九·补·2、B-2 结论回填（真源 b2_result.json + coverage.json）</h2>
+    <table>
+      <tr><th>字段</th><th>值</th><th>判读</th></tr>
+      <tr><td><code>rc / verdict</code></td><td><b>124</b> / <code>BELOW_80_VALID_CONCLUSION</code></td><td class="ok">覆盖率数值是<b>有效证伪</b></td></tr>
+      <tr><td><code>duration_s / timeout / budget</code></td><td><b>2400.39</b> / 2400 / 1900</td><td class="warn">wrapper 超时 ⇒ <b>INCONCLUSIVE，不外推 22:45 P3</b></td></tr>
+      <tr><td><code>percent_covered</code></td><td><b>42.6023%</b>（25048 / 58795，missing 33747）</td><td class="ok">差 37.40pp；<code>coverage.json</code> 2.83 MB / <b>308 文件</b>完整落盘</td></tr>
+      <tr><td><code>cov_fail_under</code></td><td><b>80（原样，未下调）</b></td><td class="ok">⛔ 未缩小 <code>--cov=src</code>、未跳过总闸</td></tr>
+      <tr><td>用例</td><td><code>2868 passed, 4 skipped, 3617 warnings in 1519.36s</code></td><td class="ok"><b>全绿</b>；pytest 本体未超 1900s 预算</td></tr>
+      <tr><td>判定行</td><td><code>FAIL Required test coverage of 80% not reached. Total coverage: 42.60%</code></td><td class="ok">覆盖率插件确定性判定</td></tr>
+      <tr><td>生产根 前→后</td><td>logs 1297→1297 · models <b>2431→2443</b> · data 339 · health 16 · config 27</td><td class="warn">新增 <b>12</b> / 删除 <b>0</b></td></tr>
+      <tr><td>覆盖率分布</td><td><b>53 个文件 0%</b>（src/core 41 / agents 6 / ai 2 / research 2 / utils 2）；100% 37 个、≥80% 106 个</td><td>治理优先「剔除未加载模块」，⛔ 不补无效测试凑数</td></tr>
+    </table>
+    <div class="alert"><b>rc=124 三层判读，勿误读成用例失败</b>：① <b>数值层有效</b> —— stdout 有完整 summary 与 <code>Coverage JSON written to file</code>，<code>coverage.json</code> 11:32 完整写完 ⇒ 「CI 的 80% 门会红」是已验证事实，报告 §5.5「无法证实」升级为「实测 42.60%」。② <b>wrapper 层 INCONCLUSIVE</b> —— <code>rc=124</code> 来自 <code>subprocess.run(timeout=2400)</code> 的 <code>TimeoutExpired</code>（stderr = <code>TIMEOUT_2400s</code>）；pytest 打印完 summary 后进程未退出（推测并行 worker / 非守护线程收尾挂起，<b>未确证</b>）。按 QA 纪律不外推生产门禁；且 P3 体检本身不带 <code>--cov</code> ⇒ <b>仍不构成生产阻断</b>。③ <b>12 个 <code>models/cache/*.cache</code></b>（各 1628 B，mtime 11:12/11:19）由训练用例触发 U5 内容寻址缓存；<code>.gitignore:46</code> 忽略 ⇒ 不进 git status；<code>conftest.py:993</code> 硬编码归 <code>warn</code> ⇒ O-8「硬失败 0 / 观察 13」属<b>设计内豁免</b>，<b>⛔ 不得把 B-1 零写入外推到全量套件</b>。超时后 PowerShell 复核：仅 10/31 常驻 guard/keepalive，<b>无 pytest 子进程残留</b>。</div>
+    <div class="okbox"><b>后续建议</b>：① 把「全量 pytest 生产零写入」写成硬承诺前，先将 <code>models/cache/</code> 纳入 basetemp 重定向或显式豁免台账（L1 观察项）；② 覆盖率治理单独立项，优先 <code>src/core</code> 41 个 0% 模块中确认未加载者；③ 复跑时把 wrapper timeout 提到 3000s + 进程组 kill，消除 rc=124。</div>
+  </div>
+
+  <div class="card">
+    <h2>十、附录与副作用</h2>
+    <div class="kv"><b>验证产物</b><span><code>.tmp/audit_recheck_20261106/</code>：v0_* / v1_* / p0_runtime_inventory（层 A）；<code>run_hard_gate.py</code> / <code>b1_result.json</code> / <code>b1_*</code> / <code>doc_consistency.txt</code>（收尾轮）；<code>run_coverage_gate.py</code> / <code>b2_result.json</code> / <code>b2_pytest_out.txt</code> / <code>coverage.json</code> 2.83 MB(308 文件) / <code>pytest_coverage.log</code> 1.62 MB / <code>p3_anchor_snapshot.py</code> / <code>p3_anchor_baseline.json</code>（拍板轮）。备份 <code>.tmp/backup_runtime_state_20261106/</code> 34 份带 md5 + <code>_manifest.json</code>；设计文档 2 份见九·补</span></div>
+    <div class="kv"><b>本轮写入</b><span>本报告（md + html）+ 2 份设计文档、<code>.tmp/</code> 验证产物与备份、<b><code>README.md</code> 三处文档修订（+15/−2，未提交）</b>；<code>logs/cycle_cost_audit.json</code> 由前置复检 09:38 覆盖，属审计产物非生产状态</span></div>
+    <div class="kv"><b>B-1 零写入</b><span><code>build_clean_env()</code> + 全重定向；5 个生产根文件数完全一致、<b>零新增零删除</b>、O-8 硬失败 0；<code>git status</code> 跑前跑后零差异，唯一 <code> M README.md</code> 发生于 B-1 之后</span></div>
+    <div class="kv"><b>B-2 非零写入</b><span><code>models</code> 根 <b>2431→2443（+12 个 <code>models/cache/*.cache</code>，各 1628 B）</b>，logs/data/health/config 四根不变、删除 0；O-8 硬失败 0 / 观察 13（<code>conftest.py:993</code> 设计内豁免）。<b>⛔ 未清理这 12 个缓存</b>；<code>git status</code> 仍 28 <code>M</code> + 7 <code>??</code>（<code>??</code> 全为交付物 md / 原始评估报告）</span></div>
+    <div class="kv"><b>未触碰</b><span><code>backups/</code>（mtime 仍 11-02 06:40）· <code>users.db</code> 数据（仅 <code>mode=ro</code> schema 与哈希算法前缀）· 任何凭据或明文哈希 · 任何 <code>.py</code> / 配置 / 权重 / 锁 · ⛔ commit / push</span></div>
+    <div class="kv"><b>漂移</b><span><code>_recheck_worktree_drift.py --launch "2026-11-06 11:49"</code> ⇒ ✅ 无漂移（生产路径 <code>.py</code> <b>0</b>、已进入生产：<b>否</b>）；guard 正常（<code>today's cycle already succeeded</code> + keep-alive alive）；PowerShell 复核无 pytest 子进程残留</span></div>
+  </div>
+
+  <div class="foot">PL5 科研平台 · 架构与代码质量评估复检 · 2026-11-06 11:5x 最终收口 · 数据均取自本机真源，未做任何推测性放行；覆盖率 42.60% 未达标为有效证伪，门限 80 原样保留</div>
+</div>
+</body>
+</html>

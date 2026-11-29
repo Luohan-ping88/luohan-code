@@ -1,0 +1,198 @@
+{
+  "generated_at": "2026-10-10T06:33:10",
+  "t_periods": 7743,
+  "period_range": [
+    "2004001",
+    "2026268"
+  ],
+  "warmup": 500,
+  "expected_n": 36215,
+  "se_pp": 0.21,
+  "null_verify": {
+    "trials": 40,
+    "ok": true
+  },
+  "harness_const_rate": 0.7966312301532514,
+  "candidates": [
+    {
+      "candidate": "hot_w100:high",
+      "family": "hot_w100",
+      "is_control": false,
+      "n": 36215,
+      "hits": 29085,
+      "rate": 0.8031202540383818,
+      "delta_pp": 0.31202540383817867,
+      "p_one_sided": 0.06950573593672096,
+      "q_bh": 0.9700710606169826
+    },
+    {
+      "candidate": "phase7:low",
+      "family": "phase7",
+      "is_control": false,
+      "n": 36215,
+      "hits": 29047,
+      "rate": 0.8020709650697225,
+      "delta_pp": 0.20709650697224857,
+      "p_one_sided": 0.16387587495677536,
+      "q_bh": 0.9700710606169826
+    },
+    {
+      "candidate": "omission:high",
+      "family": "omission",
+      "is_control": false,
+      "n": 36215,
+      "hits": 28996,
+      "rate": 0.8006627088223112,
+      "delta_pp": 0.066270882231112,
+      "p_one_sided": 0.37922014019401085,
+      "q_bh": 0.9700710606169826
+    },
+    {
+      "candidate": "hot_w30:high",
+      "family": "hot_w30",
+      "is_control": false,
+      "n": 36215,
+      "hits": 28996,
+      "rate": 0.8006627088223112,
+      "delta_pp": 0.066270882231112,
+      "p_one_sided": 0.37922014019401085,
+      "q_bh": 0.9700710606169826
+    },
+    {
+      "candidate": "omission:low",
+      "family": "omission",
+      "is_control": false,
+      "n": 36215,
+      "hits": 28995,
+      "rate": 0.8006350959547149,
+      "delta_pp": 0.06350959547148927,
+      "p_one_sided": 0.38423292039042706,
+      "q_bh": 0.9700710606169826
+    },
+    {
+      "candidate": "repeat_nbr:low",
+      "family": "repeat_nbr",
+      "is_control": false,
+      "n": 36215,
+      "hits": 28968,
+      "rate": 0.7998895485296148,
+      "delta_pp": -0.011045147038524217,
+      "p_one_sided": 0.5240915604879574,
+      "q_bh": 0.9700710606169826
+    },
+    {
+      "candidate": "hot_w30:low",
+      "family": "hot_w30",
+      "is_control": false,
+      "n": 36215,
+      "hits": 28964,
+      "rate": 0.7997790970592296,
+      "delta_pp": -0.022090294077048434,
+      "p_one_sided": 0.5449693783167238,
+      "q_bh": 0.9700710606169826
+    },
+    {
+      "candidate": "regime:high",
+      "family": "regime",
+      "is_control": false,
+      "n": 36215,
+      "hits": 28951,
+      "rate": 0.7994201297804777,
+      "delta_pp": -0.05798702195223271,
+      "p_one_sided": 0.611661900440403,
+      "q_bh": 0.9700710606169826
+    },
+    {
+      "candidate": "regime:low",
+      "family": "regime",
+      "is_control": false,
+      "n": 36215,
+      "hits": 28932,
+      "rate": 0.798895485296148,
+      "delta_pp": -0.11045147038520886,
+      "p_one_sided": 0.702979288451952,
+      "q_bh": 0.9700710606169826
+    },
+    {
+      "candidate": "phase10:low",
+      "family": "phase10",
+      "is_control": false,
+      "n": 36215,
+      "hits": 28892,
+      "rate": 0.797790970592296,
+      "delta_pp": -0.22090294077040662,
+      "p_one_sided": 0.8548298770073087,
+      "q_bh": 0.9700710606169826
+    },
+    {
+      "candidate": "phase7:high",
+      "family": "phase7",
+      "is_control": false,
+      "n": 36215,
+      "hits": 28875,
+      "rate": 0.7973215518431589,
+      "delta_pp": -0.2678448156841151,
+      "p_one_sided": 0.8997315403062438,
+      "q_bh": 0.9700710606169826
+    },
+    {
+      "candidate": "phase10:high",
+      "family": "phase10",
+      "is_control": false,
+      "n": 36215,
+      "hits": 28865,
+      "rate": 0.797045423167196,
+      "delta_pp": -0.295457683280409,
+      "p_one_sided": 0.9208677583090931,
+      "q_bh": 0.9700710606169826
+    },
+    {
+      "candidate": "repeat_nbr:high",
+      "family": "repeat_nbr",
+      "is_control": false,
+      "n": 36215,
+      "hits": 28854,
+      "rate": 0.7967416816236366,
+      "delta_pp": -0.3258318376363478,
+      "p_one_sided": 0.9400128564365459,
+      "q_bh": 0.9700710606169826
+    },
+    {
+      "candidate": "hot_w100:low",
+      "family": "hot_w100",
+      "is_control": false,
+      "n": 36215,
+      "hits": 28829,
+      "rate": 0.7960513599337291,
+      "delta_pp": -0.39486400662709364,
+      "p_one_sided": 0.9700710606169826,
+      "q_bh": 0.9700710606169826
+    }
+  ],
+  "controls": [
+    {
+      "candidate": "ctrl_const",
+      "family": "ctrl_const",
+      "is_control": true,
+      "n": 36215,
+      "hits": 28850,
+      "rate": 0.7966312301532514,
+      "delta_pp": -0.33687698467486094,
+      "p_one_sided": 0.9459962065637538
+    },
+    {
+      "candidate": "ctrl_random",
+      "family": "ctrl_random",
+      "is_control": true,
+      "n": 36215,
+      "hits": 29066,
+      "rate": 0.8025956095540522,
+      "delta_pp": 0.2595609554052136,
+      "p_one_sided": 0.10953891202246174
+    }
+  ],
+  "n_pass_gate": 0,
+  "winner_curse_note": "M=14, E[max]≈1.62, 表观虚高≈0.34pp",
+  "gate": false,
+  "verdict": "全部候选未达准入门（锁住 = 正确稳态，继续观察）"
+}

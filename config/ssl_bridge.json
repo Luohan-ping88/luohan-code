@@ -1,0 +1,16 @@
+{
+  "_comment": "SSL 产物桥接层单一参数真源（2026-11-07 建；2026-11-08 客户令「智能决策为主，无需客户拍板」修订 verdict 白名单）。启用需两步同时成立：运行期 env PL5_SSL_BRIDGE=1 且本文件 enabled=true；两者冲突时桥接层显式抛 SSLBridgeError，绝不静默降级。",
+  "_created": "2026-11-07",
+  "_boundary": "SSL 门自动裁决终态（NOT_ADMITTED=未过门 / PASS=过门即自动准入）均可固化进桥；apply_to_prediction 恒 false：参数只用于训练/预测口径一致性守护与审计留痕，不参与任何预测数值计算（D6 验证=SSL 门本身、171 列契约锁定）。关掉 env 开关即逐字节等价（D5 可回退）。",
+  "_switch_semantics": "PL5_SSL_BRIDGE 未设或为 0/false/off/no/空 => 立即返回 None，零文件 I/O、零重模块 import、零日志写入；为 1/true/on/yes => 读取本配置；其它非空值 => 显式抛错。",
+  "enabled": false,
+  "schema_version": "1.0",
+  "artifact_path": ".tmp/ssl_bridge/active.json",
+  "artifact_sha256": "",
+  "expected_report_version": "1.0.0",
+  "verdict_allowlist": ["NOT_ADMITTED", "PASS"],
+  "require_contract_cols": 171,
+  "feature_contract_source": "models/enhanced_predictor_v10.pkl",
+  "apply_to_prediction": false,
+  "on_error": "raise"
+}

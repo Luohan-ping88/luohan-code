@@ -1,0 +1,42 @@
+{
+  "verdict": "KEEP_IDLE",
+  "n_opportunities": 1000,
+  "operating_points": [
+    {
+      "theta_quantile": 0.3,
+      "theta": 0.049272,
+      "trigger_rate": 0.3,
+      "kill_precision_global": 0.5367,
+      "kill_precision_positional": 0.9,
+      "n_triggered": 300
+    },
+    {
+      "theta_quantile": 0.5,
+      "theta": 0.05535,
+      "trigger_rate": 0.5,
+      "kill_precision_global": 0.58,
+      "kill_precision_positional": 0.91,
+      "n_triggered": 500
+    },
+    {
+      "theta_quantile": 0.7,
+      "theta": 0.059665,
+      "trigger_rate": 0.7,
+      "kill_precision_global": 0.5843,
+      "kill_precision_positional": 0.9186,
+      "n_triggered": 700
+    }
+  ],
+  "primary": {
+    "theta_quantile": 0.3,
+    "theta": 0.049272,
+    "trigger_rate": 0.3,
+    "kill_precision_global": 0.5367,
+    "kill_precision_positional": 0.9,
+    "n_triggered": 300
+  },
+  "gate_precision": 0.8,
+  "gate_trigger_rate": 0.3,
+  "random_baseline_global": 0.5,
+  "random_baseline_positional": 0.9
+}

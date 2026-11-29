@@ -1,0 +1,35 @@
+# 编码规范单一权威源 = PL5_Python编码规范报告_v1.md（SDD Q-07/a）。本 ruff.toml 为其在 CI 的落地选择器（默认口径 gate）。
+# Ruff 配置（2026-09-06 SDD Spec Phase 2 新增）
+# 行宽与 CI 的 flake8(--max-line-length=127) 及 [tool.black] line-length=100 对齐
+line-length = 100
+target-version = "py312"
+
+[lint]
+# SDD Spec v5.0 (2026-09-12) Task-02 / Q-01: 默认口径 = ruff.toml 生效 (CI gate)。
+# 显式选定 ruff 0.16 内置默认规则集（trust-but-verify 实测：isolated default
+# = E4,E7,E9,F,I,W + RUF100；C90 不在默认集，刻意排除以免 C901 复杂度 150
+# 处使门控变红——复杂度属盘点口径 inventory，不计入 CI gate）。
+# D (docstrings) 与 ANN (type annotations) 按 Q-01 排除。
+# 注意：T/S/G/PL/COM/PTH/PD/NPY/PGH/FURB/PERF/FIX/RSE/SLF/TCH/YTT/ASYNC/INP/
+# PYI/FBT/LOG/N/UP/B/A/C4/PIE/PT/Q/TID/ARG 等 benefit 家族属「盘点口径」
+# (--select ALL) 的债务盘点范围，NOT 计入默认口径 gate（双口径设计铁律）。
+select = [
+    "E4", "E7", "E9", "F", "I", "W", "RUF100",
+]
+ignore = ["D", "ANN"]
+
+exclude = [
+    ".git",
+    ".venv",
+    "venv",
+    "_archive",
+    "backups",
+    "node_modules",
+    ".workbuddy",
+    "results",
+]
+
+[lint.per-file-ignores]
+# RL 包 __init__ 为再导出门面（from .bandit import ... 供 src.core.rl.X 使用），
+# F401 属再导出约定而非遗漏；RL 为实验性门控模块（PL5_RL_EXPERIMENTAL，默认关闭）
+"src/core/rl/__init__.py" = ["F401"]

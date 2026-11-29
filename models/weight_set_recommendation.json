@@ -1,0 +1,166 @@
+{
+  "schema": "weight_set_recommendation.v1",
+  "generated_at": "2026-10-19T06:25:06+08:00",
+  "n_records": 335,
+  "periods": 63,
+  "uniform_redline": {
+    "brier": 0.9,
+    "nll": 2.302585
+  },
+  "baseline_current": {
+    "n": 335,
+    "hit1": 0.06865671641791045,
+    "hit3": 0.28059701492537314,
+    "hit8": 0.7582089552238805,
+    "ece": 0.0869071226224881,
+    "brier": 0.9100760912545486,
+    "nll": 2.345372686935177,
+    "mean_max_p": 0.15556383904039853
+  },
+  "candidates": [
+    {
+      "scheme": "drop_itransformer",
+      "brier": 0.901479,
+      "nll": 2.310266,
+      "ece": 0.001232,
+      "hit1": 0.1075,
+      "hit8": 0.7403,
+      "mean_max_p": 0.1087,
+      "delta_nll_vs_current": -0.035107,
+      "beats_uniform": false,
+      "perm_p": 0.013993,
+      "bh_q": 0.041979,
+      "bh_reject": true
+    },
+    {
+      "scheme": "cap_itransformer_0.1",
+      "brier": 0.902737,
+      "nll": 2.31576,
+      "ece": 0.052136,
+      "hit1": 0.0687,
+      "hit8": 0.7522,
+      "mean_max_p": 0.1208,
+      "delta_nll_vs_current": -0.029613,
+      "beats_uniform": false,
+      "perm_p": 0.007996,
+      "bh_q": 0.035982,
+      "bh_reject": true
+    },
+    {
+      "scheme": "equal",
+      "brier": 0.904932,
+      "nll": 2.324525,
+      "ece": 0.068733,
+      "hit1": 0.0657,
+      "hit8": 0.7761,
+      "mean_max_p": 0.1344,
+      "delta_nll_vs_current": -0.020848,
+      "beats_uniform": false,
+      "perm_p": 0.023488,
+      "bh_q": 0.052849,
+      "bh_reject": false
+    },
+    {
+      "scheme": "shrink_uniform_0.5",
+      "brier": 0.90669,
+      "nll": 2.331676,
+      "ece": 0.079094,
+      "hit1": 0.0657,
+      "hit8": 0.7642,
+      "mean_max_p": 0.1448,
+      "delta_nll_vs_current": -0.013696,
+      "beats_uniform": false,
+      "perm_p": 0.007996,
+      "bh_q": 0.035982,
+      "bh_reject": true
+    },
+    {
+      "scheme": "drop_copula",
+      "brier": 0.912004,
+      "nll": 2.352114,
+      "ece": 0.094175,
+      "hit1": 0.0687,
+      "hit8": 0.7642,
+      "mean_max_p": 0.1628,
+      "delta_nll_vs_current": 0.006741,
+      "beats_uniform": false,
+      "perm_p": 0.997001,
+      "bh_q": 1.0,
+      "bh_reject": false
+    },
+    {
+      "scheme": "drop_bsts",
+      "brier": 0.912161,
+      "nll": 2.35413,
+      "ece": 0.09287,
+      "hit1": 0.0687,
+      "hit8": 0.7642,
+      "mean_max_p": 0.1615,
+      "delta_nll_vs_current": 0.008757,
+      "beats_uniform": false,
+      "perm_p": 1.0,
+      "bh_q": 1.0,
+      "bh_reject": false
+    },
+    {
+      "scheme": "drop_hmm",
+      "brier": 0.912381,
+      "nll": 2.354919,
+      "ece": 0.090835,
+      "hit1": 0.0716,
+      "hit8": 0.7731,
+      "mean_max_p": 0.1625,
+      "delta_nll_vs_current": 0.009546,
+      "beats_uniform": false,
+      "perm_p": 0.998501,
+      "bh_q": 1.0,
+      "bh_reject": false
+    },
+    {
+      "scheme": "drop_mamba",
+      "brier": 0.912578,
+      "nll": 2.355002,
+      "ece": 0.099005,
+      "hit1": 0.0657,
+      "hit8": 0.7672,
+      "mean_max_p": 0.1636,
+      "delta_nll_vs_current": 0.009629,
+      "beats_uniform": false,
+      "perm_p": 1.0,
+      "bh_q": 1.0,
+      "bh_reject": false
+    },
+    {
+      "scheme": "drop_stacking",
+      "brier": 0.913924,
+      "nll": 2.360269,
+      "ece": 0.09485,
+      "hit1": 0.0746,
+      "hit8": 0.7612,
+      "mean_max_p": 0.1687,
+      "delta_nll_vs_current": 0.014896,
+      "beats_uniform": false,
+      "perm_p": 1.0,
+      "bh_q": 1.0,
+      "bh_reject": false
+    }
+  ],
+  "recommendation": {
+    "best_by_nll": "drop_itransformer",
+    "improves_over_current": [
+      "drop_itransformer",
+      "cap_itransformer_0.1",
+      "equal",
+      "shrink_uniform_0.5"
+    ],
+    "any_beats_uniform": [],
+    "bh_significant": [
+      "drop_itransformer",
+      "cap_itransformer_0.1",
+      "shrink_uniform_0.5"
+    ],
+    "conclusion": "没有任何权重方案越过均匀红线"
+  },
+  "applied": false,
+  "note": "applied=false：是否写入 models/evaluation_feedback.json 需人工拍板"
+}

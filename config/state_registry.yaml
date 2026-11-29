@@ -1,0 +1,560 @@
+# PL5 状态文件注册表（唯一清单）
+#
+# 目的：终结“每个模块自建 state 文件、无 owner / 无消费者 / 无过期契约”的现状。
+# 约束：
+#   1) 任何新状态文件必须在此登记，否则 CI / 巡检视为未注册；
+#   2) writers / readers 使用模块路径（便于静态追踪）；
+#   3) max_age_days 是“允许被生产消费的最大年龄”，超过即视为陈旧；
+#   4) mode:
+#        production_input  生产输入，必须新鲜且可追踪消费者
+#        production_state  生产状态/台账，允许较长保留
+#        observation       只读观测，不得宣称影响预测
+#        archive           历史/已停用，不参与新鲜度告警
+schema_version: "1.0"
+
+# 监控职责边界（机器可读契约）
+#
+# 目的：监控能力分散在 observability / monitoring / monitor 三处，边界此前只存在于
+# 代码注释里。本段把「谁负责什么、禁止做什么」固化为契约，新成员可据此判断归属。
+# state_registry --check 会校验 owner_dir 是否存在，缺失即 layer_missing。
+monitoring_layers:
+  observability_center:
+    owner_dir: src/core/observability
+    responsibility: [决策产物, 影子对照, hypothesis 池, genome 回放, 轨迹]
+    must_not: [进程保活, 系统资源采样, 健康评分]
+  health_and_alerts:
+    owner_dir: src/core/monitoring
+    responsibility: [四维SLO健康, 告警生命周期, 周期不变量, PSI, 状态契约, 模型退化]
+    must_not: [进程保活, 预测权重, 决策产物]
+  process_supervision:
+    owner_dir: monitor
+    responsibility: [进程保活, 看门狗, 日循环哨兵, 防休眠, 停滞清理]
+    must_not: [业务决策, 预测权重, 健康评分]
+
+states:
+  - name: signal_gate
+    path: models/signal_gate_state.json
+    owner: src.core.adaptive.signal_gate
+    writers: [src.core.adaptive.signal_gate]
+    readers: [src.core.models.enhanced_predictor, src.core.adaptive.super_learning, src.core.observability.oc_decision]
+    cadence: daily
+    max_age_days: 2
+    atomic: true
+    mode: production_input
+    notes: 信号门控扫描结论；预测端 auto_apply 当前为 false，仅元数据。
+
+  - name: horizon_drift
+    path: models/horizon_drift_state.json
+    owner: src.core.adaptive.horizon_drift
+    writers: [src.core.adaptive.horizon_drift]
+    readers: [src.core.adaptive.signal_gate, src.core.observability.oc_control]
+    cadence: daily
+    max_age_days: 2
+    atomic: false
+    mode: observation
+    notes: 多视界漂移扫描；当前只作为 signal_gate runtime conclusions 的输入。
+
+  - name: structural_break
+    path: models/structural_break_state.json
+    owner: src.core.analysis.structural_break_monitor
+    writers: [src.core.analysis.structural_break_monitor]
+    readers: [src.core.models.enhanced_predictor, src.app.auto_scheduler_v8, src.core.analysis.d2_reeval_policy, src.core.analysis.changepoint_ledger]
+    cadence: daily
+    max_age_days: 2
+    atomic: false
+    mode: production_input
+    notes: 短窗结构突变；breakout 时通过 swb 特征/后验混合进入预测。
+
+  - name: iid_breakout
+    path: models/iid_breakout_state.json
+    owner: src.core.analysis.iid_breakout_monitor
+    writers: [src.core.analysis.iid_breakout_monitor]
+    readers: [src.core.adaptive.signal_gate]
+    cadence: daily
+    max_age_days: 2
+    atomic: false
+    mode: observation
+
+  - name: polarization
+    path: models/polarization_state.json
+    owner: src.core.analysis.polarization_state
+    writers: [src.core.analysis.polarization_state]
+    readers: [src.core.self_learning, src.core.self_learn_guidance.state_signature]
+    cadence: daily
+    max_age_days: 7
+    atomic: false
+    mode: observation
+
+  - name: direction_arbiter
+    path: models/direction_arbiter_state.json
+    owner: src.core.analysis.direction_arbiter
+    writers: [src.core.analysis.direction_arbiter]
+    readers: [src.core.self_learning, src.core.analysis.regime_exploiter, src.core.analysis.d2_reeval_policy]
+    cadence: daily
+    max_age_days: 7
+    atomic: false
+    mode: observation
+
+  - name: regime_exploiter
+    path: models/regime_exploiter_state.json
+    owner: src.core.analysis.regime_exploiter
+    writers: [src.core.analysis.regime_exploiter]
+    readers: [src.core.self_learning, src.core.observability.oc_control]
+    cadence: daily
+    max_age_days: 7
+    atomic: false
+    mode: observation
+
+  - name: adaptive_lr
+    path: models/adaptive_lr_state.json
+    owner: src.core.adaptive.adaptive_lr
+    writers: [src.core.adaptive.adaptive_lr]
+    readers: [src.core.observability.oc_exploration, src.app.auto_scheduler_v8]
+    cadence: daily
+    max_age_days: 2
+    atomic: true
+    mode: observation
+    notes: 学习率建议未进入训练；OC 观测 + learning_contract 可选回退（周期 1~2 内才采用）。
+
+  - name: super_learning
+    path: models/super_learning_state.json
+    owner: src.core.adaptive.super_learning
+    writers: [src.core.adaptive.super_learning]
+    readers: [src.app.auto_scheduler_v8, scripts.pre_cycle_deep_audit]
+    cadence: daily
+    max_age_days: 2
+    atomic: true
+    mode: production_state
+    notes: 统一学习契约；每周期应仅一条记录。
+
+  - name: strategy_adaptor
+    path: models/strategy_adaptor_state.json
+    owner: src.core.adaptive.strategy_adaptor
+    writers: [src.core.adaptive.strategy_adaptor]
+    readers: [src.core.knowledge_graph, src.app.analyze_and_send]
+    cadence: daily
+    max_age_days: 7
+    atomic: false
+    mode: observation
+
+  - name: strategy_combo_weights
+    path: models/strategy_combo_weights.json
+    owner: src.core.adaptive.strategy_adaptor
+    writers: [src.core.adaptive.strategy_adaptor]
+    readers: [src.core.knowledge_graph, scripts.commit_learning_artifacts, src.app.auto_scheduler_v8]
+    cadence: daily
+    max_age_days: 7
+    atomic: true
+    mode: observation
+
+  - name: weight_set_recommendation
+    path: models/weight_set_recommendation.json
+    owner: src.core.evaluation.weight_set_evaluator
+    writers: [src.core.evaluation.weight_set_evaluator]
+    readers: [scripts.commit_learning_artifacts, scripts.learning_artifact_observatory]
+    cadence: weekly
+    max_age_days: 14
+    atomic: true
+    mode: archive
+    notes: applied=false；写者 weight_set_evaluator 无调度入口（全仓零调用），2026-10-19 起断供；按 archive 保留供追溯，不再参与新鲜度告警。
+
+  - name: self_evolution_log
+    path: models/self_evolution_log.json
+    owner: src.core.adaptive.engine
+    writers: [src.core.adaptive.engine]
+    readers: [src.app.auto_scheduler_v8, src.core.observability.oc_control]
+    cadence: daily
+    max_age_days: 2
+    atomic: false
+    mode: production_state
+
+  - name: drift_history
+    path: models/drift_history.json
+    owner: src.core.adaptive.drift_detector
+    writers: [src.core.adaptive.drift_detector]
+    readers: [src.core.adaptive.engine, src.core.adaptive.signal_gate]
+    cadence: daily
+    max_age_days: 2
+    atomic: false
+    mode: observation
+
+  - name: feature_gate
+    path: models/feature_gate_state.json
+    owner: src.core.features.feature_group_gate
+    writers: [src.core.features.feature_group_gate]
+    readers: [src.core.observability.oc_collectors]
+    cadence: daily
+    max_age_days: 7
+    atomic: false
+    mode: observation
+    notes: OC 的 collect_subsystem_states 会聚合 models/*_state.json（只读）。
+
+  - name: observability_center_state
+    path: models/observability_center_state.json
+    owner: scripts.build_observability_center
+    writers: [scripts.build_observability_center]
+    readers: [scripts.daily_check, scripts.learning_artifact_observatory]
+    cadence: daily
+    max_age_days: 2
+    atomic: true
+    mode: observation
+
+  - name: observability_center_decisions
+    path: models/observability_center_decisions.json
+    owner: src.core.observability.oc_decision
+    writers: [src.core.observability.oc_decision]
+    readers: [src.app.auto_scheduler_v8, src.core.adaptive.super_learning]
+    cadence: daily
+    max_age_days: 2
+    atomic: true
+    mode: observation
+
+  - name: shadow_tracks
+    path: models/shadow_tracks.json
+    owner: src.core.analysis.shadow_track_registry
+    writers: [src.core.analysis.shadow_track_registry]
+    readers: [src.core.observability.oc_shadow_to_hypothesis]
+    cadence: daily
+    max_age_days: 7
+    atomic: true
+    mode: observation
+
+  - name: regime_state
+    path: logs/regime_state.json
+    owner: src.core.adaptive.regime_router
+    writers: [src.core.adaptive.regime_router]
+    readers: [src.core.models.enhanced_predictor, src.core.observability.oc_control]
+    cadence: daily
+    max_age_days: 2
+    atomic: false
+    mode: production_input
+    notes: 仅当 apply_custom_weights=true 时影响预测权重。
+
+  - name: regret_weights
+    path: logs/regret_weights.json
+    owner: src.core.models.online_regret_weights
+    writers: [src.core.models.online_regret_weights]
+    readers: [src.core.models.enhanced_predictor, src.core.observability.oc_control]
+    cadence: daily
+    max_age_days: 2
+    atomic: true
+    mode: production_input
+
+  - name: experience_replay_policy
+    path: logs/experience_replay_policy.json
+    owner: src.core.self_learning
+    writers: [src.core.self_learning]
+    readers: [src.core.models.enhanced_predictor]
+    cadence: daily
+    max_age_days: 2
+    atomic: true
+    mode: production_input
+
+  - name: conformal_state
+    path: logs/conformal_state.json
+    owner: src.core.models.conformal_set_builder
+    writers: [src.core.models.conformal_set_builder]
+    readers: [src.core.models.enhanced_predictor]
+    cadence: daily
+    max_age_days: 2
+    atomic: false
+    mode: production_input
+
+  - name: applied_strategy_weights
+    path: logs/applied_strategy_weights.json
+    owner: src.core.self_learning
+    writers: [src.core.self_learning]
+    readers: [src.core.models.enhanced_predictor]
+    cadence: on_change
+    max_age_days: 0
+    atomic: true
+    mode: observation
+    notes: 受 phase2 A/B 护栏；A/B 未激活时 predictor 不应用，故当前为观测态（不参与陈旧告警）。
+
+  - name: calibration_matrix
+    path: models/calibration_matrix.json
+    owner: src.core.models.calibration_matrix
+    writers: [src.core.models.calibration_matrix]
+    readers: [src.app.auto_scheduler_v8]
+    cadence: monthly
+    max_age_days: 45
+    atomic: true
+    mode: production_input
+    notes: 当前 34.8 天，接近阈值；超过阈值必须拒绝消费。
+
+  - name: prediction_history
+    path: models/prediction_history.json
+    owner: src.core.feedback_learning
+    writers: [src.core.feedback_learning]
+    readers: [src.core.calibration.calibration_loop, src.core.models.base_model]
+    cadence: daily
+    max_age_days: 2
+    atomic: true
+    mode: production_state
+
+  - name: feedback_learning_history
+    path: models/feedback_learning_history.json
+    owner: src.core.feedback_learning
+    writers: [src.core.feedback_learning]
+    readers: [src.core.knowledge_graph]
+    cadence: daily
+    max_age_days: 2
+    atomic: true
+    mode: production_state
+
+  - name: learning_history
+    path: models/learning_history.json
+    owner: src.core.feedback_learning
+    writers: [src.core.feedback_learning]
+    readers: [src.core.adaptive.engine, src.core.self_learning, src.app.auto_scheduler_v8]
+    cadence: daily
+    max_age_days: 2
+    atomic: true
+    mode: production_state
+
+  - name: suggestion_history
+    path: models/suggestion_history.json
+    owner: src.core.self_learning
+    writers: [src.core.self_learning]
+    readers: [src.app.analyze_and_send, scripts.approve_correction]
+    cadence: daily
+    max_age_days: 2
+    atomic: true
+    mode: production_state
+
+  - name: learning_decision_history
+    path: models/learning_decision_history.json
+    owner: src.core.self_learning
+    writers: [src.core.self_learning]
+    readers: [src.app.auto_scheduler_v8]
+    cadence: daily
+    max_age_days: 2
+    atomic: true
+    mode: production_state
+
+  - name: model_version_log
+    path: models/model_version_log.json
+    owner: src.core.models.model_version_manager
+    writers: [src.core.models.model_version_manager]
+    readers: [scripts.learning_artifact_observatory]
+    cadence: daily
+    max_age_days: 7
+    atomic: true
+    mode: production_state
+
+  - name: detection_report
+    path: logs/detection_report.json
+    owner: src.core.detection.framework
+    writers: [src.core.detection.framework]
+    readers: [src.core.observability.oc_collectors]
+    cadence: daily
+    max_age_days: 2
+    atomic: false
+    mode: observation
+    notes: 只读检测架构；当前无生产消费者，OC 已登记为读者。
+
+  - name: workflow_state
+    path: logs/workflow_state.json
+    owner: src.core.workflow.orchestrator
+    writers: [src.core.workflow.orchestrator]
+    readers: [src.app.auto_scheduler_v8, monitor.pl5_guard, monitor.cycle_sentinel]
+    cadence: realtime
+    max_age_days: 2
+    atomic: true
+    mode: production_state
+
+  - name: scheduler_status
+    path: logs/scheduler_v8_status.json
+    owner: src.app.auto_scheduler_v8
+    writers: [src.app.auto_scheduler_v8]
+    readers: [monitor.pl5_guard, monitor.cycle_sentinel, scripts.daily_check]
+    cadence: realtime
+    max_age_days: 2
+    atomic: true
+    mode: production_state
+
+  - name: task_history
+    path: logs/task_history_v8.json
+    owner: src.app.auto_scheduler_v8
+    writers: [src.app.auto_scheduler_v8]
+    readers: [src.app.auto_scheduler_v8]
+    cadence: realtime
+    max_age_days: 7
+    atomic: true
+    mode: production_state
+
+  - name: alert_state
+    path: models/alert_state.json
+    owner: src.core.monitoring.alert_center
+    writers: [src.core.monitoring.alert_center]
+    readers: [monitor.pl5_guard, monitor.cycle_sentinel, src.app.auto_scheduler_v8]
+    cadence: realtime
+    max_age_days: 2
+    atomic: true
+    mode: production_state
+    notes: 唯一写者为 alert_center；guard/sentinel/scheduler 只经 raise_alert / resolve_alert API 读写，不得直接改文件。
+
+  - name: system_health
+    path: models/system_health.json
+    owner: src.core.monitoring.health_aggregator
+    writers: [src.core.monitoring.health_aggregator]
+    readers: [monitor.cycle_sentinel, scripts.daily_check]
+    cadence: daily
+    max_age_days: 2
+    atomic: true
+    mode: production_state
+
+  - name: cycle_invariants
+    path: logs/cycle_invariants.json
+    owner: src.core.monitoring.cycle_invariants
+    writers: [src.core.monitoring.cycle_invariants]
+    readers: [scripts.daily_check]
+    cadence: daily
+    max_age_days: 2
+    atomic: true
+    mode: observation
+    notes: 日循环终态不变量（workflow/scheduler/学习契约/健康/告警）自动验真。
+
+  - name: effective_config
+    path: logs/effective_config.json
+    owner: src.core.config_effective
+    writers: [src.core.config_effective]
+    readers: [src.app.auto_scheduler_v8, src.core.models.enhanced_predictor]
+    cadence: realtime
+    max_age_days: 2
+    atomic: true
+    mode: production_state
+
+  - name: pl5_local_window_predictive
+    path: models/pl5_local_window_predictive_state.json
+    owner: src.core.adaptive.pl5_basic_features
+    writers: []
+    readers: []
+    cadence: none
+    max_age_days: 0
+    atomic: false
+    mode: archive
+    notes: 71.8 天未更新且无代码引用，归档候选。
+
+  - name: pl5_pattern_horizon
+    path: models/pl5_pattern_horizon_state.json
+    owner: src.core.adaptive.pl5_basic_features
+    writers: []
+    readers: []
+    cadence: none
+    max_age_days: 0
+    atomic: false
+    mode: archive
+
+  - name: pl5_state_conditional
+    path: models/pl5_state_conditional_state.json
+    owner: src.core.adaptive.pl5_basic_features
+    writers: []
+    readers: []
+    cadence: none
+    max_age_days: 0
+    atomic: false
+    mode: archive
+
+  - name: pl5_state_run_report
+    path: models/pl5_state_run_report_state.json
+    owner: src.core.adaptive.pl5_basic_features
+    writers: []
+    readers: []
+    cadence: none
+    max_age_days: 0
+    atomic: false
+    mode: archive
+
+  - name: pl5_streak_normality_fallacy
+    path: models/pl5_streak_normality_fallacy_state.json
+    owner: src.core.adaptive.pl5_basic_features
+    writers: []
+    readers: []
+    cadence: none
+    max_age_days: 0
+    atomic: false
+    mode: archive
+
+  - name: lockbox
+    path: experiments/lockbox/latest.json
+    owner: src.core.evaluation.lockbox
+    writers: [scripts.experiments.freeze_lockbox]
+    readers: [scripts.experiments.run_baseline_report]
+    cadence: manual
+    max_age_days: 3650
+    atomic: true
+    mode: observation
+    notes: 封存评测集；只用于最终验收，调参/特征选择/模型选择不得读取。消费端应调用 assert_unlocked。
+
+  - name: lockbox_prospective
+    path: experiments/lockbox/prospective_20261113.json
+    owner: src.core.evaluation.lockbox
+    writers: [scripts.experiments.build_prospective_lockbox]
+    readers: [scripts.experiments.run_prospective_lockbox_eval]
+    cadence: manual
+    max_age_days: 3650
+    atomic: true
+    mode: observation
+    notes: Prospective lockbox（未来期号）；start_period=2026303，min_periods=30。评估前先 --sync。
+
+  - name: supervisor_snapshot
+    path: logs/supervisor_snapshot.json
+    owner: scripts.supervisor.build_supervisor_report
+    writers: [scripts.supervisor.build_supervisor_report]
+    readers: [src.app.auto_scheduler_v8, scripts.supervisor.run_auto_action]
+    cadence: daily
+    max_age_days: 2
+    atomic: true
+    mode: observation
+    notes: 六维监督子系统结构化快照（训练推理/逻辑策略/学习回灌/函数应用/超参激活/闭环态）；只读观测态势感知，不影响预测，不替代 recheck 与审计门；atomic_write_text 落盘。
+  - name: auto_action_state
+    path: models/auto_action_state.json
+    owner: scripts.supervisor.run_auto_action
+    writers: [scripts.supervisor.run_auto_action]
+    readers: [src.app.auto_scheduler_v8]
+    cadence: daily
+    max_age_days: 2
+    atomic: true
+    mode: observation
+    notes: 闭环监督动作仲裁与执行状态（阶段2）：最新决策+执行结果+计数；生产默认 apply、按白名单执行；状态本身不直接驱动生产；atomic_write_text 落盘。
+  - name: auto_action_ledger
+    path: logs/auto_action_ledger.jsonl
+    owner: scripts.supervisor.run_auto_action
+    writers: [scripts.supervisor.run_auto_action]
+    readers: [scripts.supervisor.run_auto_action]
+    cadence: daily
+    max_age_days: 2
+    atomic: false
+    mode: observation
+    notes: 闭环监督动作台账（jsonl 追加）：每周期一条「决策依据→动作→执行结果」，供决策矩阵与真实执行审计；shadow 模式 execution=null。
+  - name: auto_action_directive
+    path: models/auto_action_directive.json
+    owner: scripts.supervisor.run_auto_action
+    writers: [scripts.supervisor.run_auto_action]
+    readers: []
+    cadence: daily
+    max_age_days: 2
+    atomic: false
+    mode: observation
+    notes: 闭环监督执行指令（阶段2）：collect_more_data 补数据指令 / incremental_retrain 重训确认指令；当前仅留痕、尚无自动消费者，真实回补由主链 data_fetch 承担，重训需主链 auto_apply 消费方生效（默认不开）。
+  - name: auto_action_verify_state
+    path: models/auto_action_verify_state.json
+    owner: scripts.supervisor.run_auto_action
+    writers: [scripts.supervisor.run_auto_action]
+    readers: [scripts.supervisor.run_auto_action]
+    cadence: daily
+    max_age_days: 2
+    atomic: true
+    mode: observation
+    notes: 闭环监督 Verify+Learn（阶段3）：逐动作验证结果、累计统计与熔断状态；回灌下一周期仲裁/执行，不直接改预测、不改生产权重；atomic_write_text 落盘。
+  - name: auto_action_verify_ledger
+    path: logs/auto_action_verify_ledger.jsonl
+    owner: scripts.supervisor.run_auto_action
+    writers: [scripts.supervisor.run_auto_action]
+    readers: []
+    cadence: daily
+    max_age_days: 2
+    atomic: false
+    mode: observation
+    notes: 闭环监督验证台账（jsonl 追加）：每周期一条「上一周期执行 → 验证结论 → 熔断守卫」，仅审计写、当前无生产读取点；回灌消费 auto_action_verify_state.json。

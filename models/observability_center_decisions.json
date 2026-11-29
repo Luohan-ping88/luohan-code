@@ -1,0 +1,59 @@
+{
+  "schema_version": "oc.decision/1.0",
+  "built_at": "2026-11-29T01:26:32.490646+08:00",
+  "date": "20261129",
+  "count": 1,
+  "decisions": [
+    {
+      "schema_version": "oc.decision/1.0",
+      "decision_id": "ocd-20261129-nodata",
+      "created_at": "2026-11-29T01:26:32.475018+08:00",
+      "knob": null,
+      "direction": null,
+      "card_candidate": null,
+      "oc_evidence": {
+        "n_sources": 4,
+        "sources_supporting": [
+          "regret",
+          "experience_replay",
+          "orientation_head",
+          "signal_gate"
+        ],
+        "sources_contradicting": [],
+        "channel_summary": {
+          "regret": {
+            "present": true,
+            "note": "REAL 生效中：predictor :2263 self.weights = rw",
+            "verdict": null,
+            "updated_at": "2026-11-28T23:17:39+08:00"
+          },
+          "experience_replay": {
+            "present": true,
+            "note": "REAL 无条件：enhanced_predictor.py:2330+ 第 4 步",
+            "verdict": null,
+            "updated_at": "2026-11-28T23:47:02+08:00"
+          },
+          "orientation_head": {
+            "present": true,
+            "note": "SHADOW：apply_weight=0.0 双熔断，不改预测",
+            "verdict": null,
+            "updated_at": null
+          },
+          "signal_gate": {
+            "present": true,
+            "note": "sweep 在跑；predictor :3284-3315 双条件锐化（当前不触发）",
+            "verdict": "BELOW_GATE",
+            "updated_at": "2026-11-29T01:26:22"
+          }
+        }
+      },
+      "suggested_strength": "L0_OBSERVE",
+      "suggested_verdict": "BELOW_GATE",
+      "admission": null,
+      "confidence": 0.8,
+      "self_supervision_hint": null,
+      "rollback_token": null,
+      "rationale": "主链 oc_decision_sweep: 当日无方向卡候选, 仅登记通道证据"
+    }
+  ]
+}

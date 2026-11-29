@@ -1,0 +1,93 @@
+#!/usr/bin/env python3
+"""cross_period_state 特征组单元测试 (客户建议 V-cps)
+
+验证:
+  - 辅助函数(遗漏/滚动条件概率/滚动波动)正确性
+  - 特征组方法不崩溃、列名规范、数量符合预期、非全 NaN
+  - 默认关闭(DEFAULT_CONFIG.enabled=False)
+"""
+
+import os
+import sys
+
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
+
+import numpy as np
+import pandas as pd
+import pytest
+
+from src.core.features.engineer import (
+    FeatureEngineerV9,
+    _rolling_cond_prob,
+    _rolling_std_safe,
+    _vectorized_omission,
+)
+
+
+def _make_df(n: int = 80, seed: int = 7) -> pd.DataFrame:
+    rng = np.random.default_rng(seed)
+    cols = {p: rng.integers(0, 10, size=n) for p in ["wan", "qian", "bai", "shi", "ge"]}
+    return pd.DataFrame(cols)
+
+
+def test_omission_helper():
+    s = pd.Series([9, 2, 8, 8, 2])
+    out = _vectorized_omission(s)
+    # 9:首现→0; 2:首现→1; 8:首现→2; 8:距上次(2)→0; 2:距上次(1)→2
+    assert out.tolist() == [0.0, 1.0, 2.0, 0.0, 2.0], out.tolist()
+
+
+def test_rolling_cond_prob():
+    target = pd.Series([1.0, 0.0, 1.0, 1.0, 0.0])
+    cond = pd.Series([1.0, 1.0, 0.0, 1.0, 0.0])
+    p = _rolling_cond_prob(target, cond, 1.0, 1.0, window=5)
+    # 当 cond==1 的位置: idx0(1, target1), idx1(1, target0), idx3(1, target1)
+    # P(target==1 | cond==1) 全局 = 2/3
+    assert abs(p.dropna().iloc[-1] - 2 / 3) < 1e-9
+
+
+def test_rolling_std_safe():
+    s = pd.Series([0.5, 0.5, 0.5, 0.9, 0.1])
+    out = _rolling_std_safe(s, window=3)
+    assert out.dropna().iloc[-1] > 0.0
+
+
+def test_feature_group_default_off():
+    FeatureEngineerV9(use_config=False).config
+    # use_config=False -> config is None；改为加载默认配置校验
+    from src.core.features.engineer import FeatureConfig
+
+    assert FeatureConfig.DEFAULT_CONFIG["cross_period_state"]["enabled"] is False
+
+
+def test_feature_group_columns():
+    fe = FeatureEngineerV9(use_config=False, enable_parallel=False)
+    df = _make_df(80)
+    out = fe._add_cross_period_state_features(df)
+    new_cols = [c for c in out.columns if c not in df.columns]
+    # 5位置×4lag×9 + 20跨位置对×4lag×3 = 180 + 240 = 420
+    assert len(new_cols) == 420, f"got {len(new_cols)}"
+
+    # 列名规范
+    assert any(c.startswith("wan_oe_trans_odd_given_odd_lag1") for c in new_cols)
+    assert any(c.startswith("xpos_wan_to_qian_num_repeat_prob_lag1") for c in new_cols)
+
+    # 非全 NaN(滚动序列仅在头部有 NaN)
+    sample = out["wan_oe_trans_odd_given_odd_lag1"]
+    assert sample.notna().sum() > len(df) * 0.5
+    # 取值应在 [0,1] 概率区间
+    finite = sample.dropna()
+    assert finite.min() >= 0.0 and finite.max() <= 1.0
+
+
+def test_feature_group_dispatch_registered():
+    fe = FeatureEngineerV9(use_config=False, enable_parallel=False)
+    # 通过 _compute_feature_group 校验 dispatch 含 cross_period_state
+    partial = fe._compute_feature_group(_make_df(80), "cross_period_state")
+    new_cols = [c for c in partial.columns if c not in ["wan", "qian", "bai", "shi", "ge"]]
+    assert len(new_cols) == 420
+
+
+if __name__ == "__main__":
+    raise SystemExit(pytest.main([__file__, "-v"]))

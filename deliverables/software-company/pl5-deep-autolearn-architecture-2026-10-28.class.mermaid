@@ -1,0 +1,114 @@
+classDiagram
+    class ArbitrationConfig {
+        +bool enabled
+        +str mode
+        +bool collect_dynamic_shadow
+        +bool weight_set_apply
+        +float q_threshold
+        +int stable_windows_required
+        +int freshness_limit_hours
+        +float w_min_floor
+        +float max_abs_delta
+        +float max_linf_delta
+        +float min_score_margin
+        +bool ledger_enabled
+        +str ledger_dir
+        +from_dict(d: dict) ArbitrationConfig
+        +default() ArbitrationConfig
+    }
+
+    class FusionCandidate {
+        +str source
+        +bool available
+        +str unavailable_reason
+        +np_ndarray weights
+        +dict evidence
+        +bool adopted
+        +str reject_reason
+        +to_ledger() dict
+    }
+
+    class RejectedCandidate {
+        +str source
+        +str reason_code
+        +str detail
+    }
+
+    class ArbitrationDecision {
+        +np_ndarray final_weights
+        +str mode
+        +str anchor_source
+        +bool bit_identical_to_anchor
+        +list adopted
+        +list rejected
+        +list delta_attribution
+        +np_ndarray anchor_weights
+        +to_ledger_record(cycle, period, pos, mutations) dict
+    }
+
+    class FusionContext {
+        +str position
+        +np_ndarray explicit_weights
+        +np_ndarray strategy_weights
+        +bool rl_available
+        +callable rl_getter
+        +dict probes
+        +EnhancedPredictor predictor
+    }
+
+    class FusionWeightArbiter {
+        -ArbitrationConfig _cfg
+        +collect_candidates(ctx: FusionContext) list~FusionCandidate~
+        +arbitrate(cands: list~FusionCandidate~) ArbitrationDecision
+        +_validate(dec: ArbitrationDecision) tuple~bool,str~
+        +_rebuild_weight_set(anchor: np_ndarray) FusionCandidate
+        +_gate_weight_set(cand: FusionCandidate) dict
+    }
+
+    class ArbitrationLedger {
+        +str cycle
+        +Path path
+        +append(record: dict) None
+        +note_weight_mutation(source, before, after) None
+        +drain_mutations() list
+    }
+
+    class ArtifactConsumptionRegistry {
+        +list~ArtifactEntry~ entries
+        +register(entry: ArtifactEntry) None
+        +evaluate() dict
+        +emit(out_path: Path) dict
+    }
+
+    class ArtifactEntry {
+        +str artifact
+        +str producer_file
+        +int producer_line
+        +str producer_symbol
+        +str consumer_file
+        +int consumer_line
+        +bool consumed_at_fusion_point
+        +str reported_status
+        +str truth_status
+    }
+
+    class EnhancedPredictor {
+        +np_ndarray _strategy_weights
+        +dict weights
+        +_resolve_fusion_weights(ctx) tuple~np_ndarray,ArbitrationDecision~
+        +_legacy_resolve_fusion_weights(ctx) np_ndarray
+        +_note_weight_mutation(source, before, after) None
+        +_get_dynamic_weights(...) np_ndarray
+    }
+
+    FusionWeightArbiter --> ArbitrationConfig : uses
+    FusionWeightArbiter ..> FusionCandidate : produces
+    FusionWeightArbiter ..> ArbitrationDecision : produces
+    FusionWeightArbiter --> FusionContext : consumes
+    ArbitrationDecision o-- FusionCandidate : adopted/rejected
+    ArbitrationDecision o-- RejectedCandidate
+    ArbitrationLedger ..> ArbitrationDecision : serializes to_ledger_record()
+    EnhancedPredictor --> FusionWeightArbiter : 单一调用点 (enhanced_predictor.py:3006)
+    EnhancedPredictor --> ArbitrationLedger : note_weight_mutation (:2405/:2422/:2452/:2481)
+    ArtifactConsumptionRegistry o-- ArtifactEntry
+    ArtifactConsumptionRegistry ..> FusionWeightArbiter : 读取 truth_status 来源

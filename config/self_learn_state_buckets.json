@@ -1,0 +1,291 @@
+{
+  "schema_version": "1.0",
+  "registry_version": "2026-09-26.1",
+  "default_bucket": "UNCLASSIFIED",
+  "min_sources_for_ok": 3,
+  "predicate_op_vocabulary": [
+    "eq",
+    "ne",
+    "ge",
+    "gt",
+    "le",
+    "lt",
+    "is_true",
+    "is_false",
+    "exists",
+    "len_ge",
+    "len_le",
+    "len_eq",
+    "str_contains"
+  ],
+  "note": "【S4 旁路观测面·状态桶注册表真源】桶定义的可 diff / 可版本化载体（Q-3 选 A：静态 JSON 人工定义 + 版本化；B 数据驱动分箱在 i.i.d. 下会把噪声分位数固化成'结构'且不可复现，故不采用）。field 支持点分路径（如 restoring_force.wan.verdict）；缺源/取不到值一律 null + missing_reason（缺数不补零）。enabled=false 的桶不参与判别（形态影子位默认 OFF，须连过四重门 G-A/G-B/G-C/G-D 才准开）。多桶命中取 priority 最大者（确定性）。",
+  "buckets": [
+    {
+      "bucket_id": "SWB_BREAKOUT_MULTI",
+      "source": "short_window_break",
+      "predicate": {
+        "field": "breakout_positions",
+        "op": "len_ge",
+        "threshold": 2
+      },
+      "priority": 20,
+      "enabled": true,
+      "strength": "L0_OBSERVE",
+      "since_period": "2026-09-26"
+    },
+    {
+      "bucket_id": "SWB_BREAKOUT_SINGLE",
+      "source": "short_window_break",
+      "predicate": {
+        "field": "breakout_positions",
+        "op": "len_eq",
+        "threshold": 1
+      },
+      "priority": 15,
+      "enabled": true,
+      "strength": "L0_OBSERVE",
+      "since_period": "2026-09-26"
+    },
+    {
+      "bucket_id": "SWB_NO_BREAKOUT",
+      "source": "short_window_break",
+      "predicate": {
+        "field": "breakout_detected",
+        "op": "is_false"
+      },
+      "priority": 10,
+      "enabled": true,
+      "strength": "L0_OBSERVE",
+      "since_period": "2026-09-26"
+    },
+    {
+      "bucket_id": "CPI_PRIMARY_SIGNIFICANT",
+      "source": "changepoint_insight",
+      "predicate": {
+        "field": "n_primary_significant",
+        "op": "ge",
+        "threshold": 2
+      },
+      "priority": 18,
+      "enabled": true,
+      "strength": "L0_OBSERVE",
+      "since_period": "2026-09-26"
+    },
+    {
+      "bucket_id": "CPI_NO_SIGNIFICANT",
+      "source": "changepoint_insight",
+      "predicate": {
+        "field": "n_primary_significant",
+        "op": "eq",
+        "threshold": 0
+      },
+      "priority": 12,
+      "enabled": true,
+      "strength": "L0_OBSERVE",
+      "since_period": "2026-09-26"
+    },
+    {
+      "bucket_id": "POL_RANDOM_WALK",
+      "source": "polarization_state",
+      "predicate": {
+        "field": "restoring_force.wan.verdict",
+        "op": "str_contains",
+        "threshold": "random_walk"
+      },
+      "priority": 14,
+      "enabled": true,
+      "strength": "L0_OBSERVE",
+      "since_period": "2026-09-26"
+    },
+    {
+      "bucket_id": "ARB_EDGE_DETECTED",
+      "source": "direction_arbiter",
+      "predicate": {
+        "field": "any_edge",
+        "op": "is_true"
+      },
+      "priority": 22,
+      "enabled": true,
+      "strength": "L0_OBSERVE",
+      "since_period": "2026-09-26"
+    },
+    {
+      "bucket_id": "ARB_NO_EDGE",
+      "source": "direction_arbiter",
+      "predicate": {
+        "field": "any_edge",
+        "op": "is_false"
+      },
+      "priority": 11,
+      "enabled": true,
+      "strength": "L0_OBSERVE",
+      "since_period": "2026-09-26"
+    },
+    {
+      "bucket_id": "REGIME_ACTIVE",
+      "source": "regime_exploiter",
+      "predicate": {
+        "field": "active",
+        "op": "is_true"
+      },
+      "priority": 16,
+      "enabled": true,
+      "strength": "L0_OBSERVE",
+      "since_period": "2026-09-26"
+    },
+    {
+      "bucket_id": "LSK_READY",
+      "source": "local_state_kinetics",
+      "predicate": {
+        "field": "status",
+        "op": "eq",
+        "threshold": "OK"
+      },
+      "priority": 9,
+      "enabled": true,
+      "strength": "L0_OBSERVE",
+      "since_period": "2026-09-26"
+    },
+    {
+      "bucket_id": "HZ_EDGE_DETECTED",
+      "source": "horizon_drift",
+      "predicate": {
+        "field": "edge_detected",
+        "op": "is_true"
+      },
+      "priority": 17,
+      "enabled": true,
+      "strength": "L0_OBSERVE",
+      "since_period": "2026-09-26"
+    },
+    {
+      "bucket_id": "KG_FULL_COVERAGE",
+      "source": "knowledge_consensus",
+      "predicate": {
+        "field": "consensus_by_position",
+        "op": "len_ge",
+        "threshold": 5
+      },
+      "priority": 8,
+      "enabled": true,
+      "strength": "L0_OBSERVE",
+      "since_period": "2026-09-26"
+    },
+    {
+      "bucket_id": "PATTERN_PARITY_SKEW",
+      "source": "SHADOW_DISCRETE_PATTERN",
+      "predicate": {
+        "field": "parity_ratio",
+        "op": "ge",
+        "threshold": 0.8
+      },
+      "priority": 5,
+      "enabled": false,
+      "strength": "L0_OBSERVE",
+      "since_period": "2026-09-26"
+    },
+    {
+      "bucket_id": "PATTERN_SIZE_SKEW",
+      "source": "SHADOW_DISCRETE_PATTERN",
+      "predicate": {
+        "field": "size_ratio",
+        "op": "ge",
+        "threshold": 0.8
+      },
+      "priority": 5,
+      "enabled": false,
+      "strength": "L0_OBSERVE",
+      "since_period": "2026-09-26"
+    },
+    {
+      "bucket_id": "PATTERN_SPAN_WIDE",
+      "source": "SHADOW_DISCRETE_PATTERN",
+      "predicate": {
+        "field": "span",
+        "op": "ge",
+        "threshold": 7
+      },
+      "priority": 5,
+      "enabled": false,
+      "strength": "L0_OBSERVE",
+      "since_period": "2026-09-26"
+    },
+    {
+      "bucket_id": "PATTERN_SUM_EXTREME",
+      "source": "SHADOW_DISCRETE_PATTERN",
+      "predicate": {
+        "field": "sum_value",
+        "op": "ge",
+        "threshold": 32
+      },
+      "priority": 5,
+      "enabled": false,
+      "strength": "L0_OBSERVE",
+      "since_period": "2026-09-26"
+    },
+    {
+      "bucket_id": "PATTERN_PRIME_SKEW",
+      "source": "SHADOW_DISCRETE_PATTERN",
+      "predicate": {
+        "field": "prime_ratio",
+        "op": "ge",
+        "threshold": 0.8
+      },
+      "priority": 5,
+      "enabled": false,
+      "strength": "L0_OBSERVE",
+      "since_period": "2026-09-26"
+    },
+    {
+      "bucket_id": "PATTERN_CONSECUTIVE_RUN",
+      "source": "SHADOW_DISCRETE_PATTERN",
+      "predicate": {
+        "field": "consecutive_run",
+        "op": "ge",
+        "threshold": 3
+      },
+      "priority": 5,
+      "enabled": false,
+      "strength": "L0_OBSERVE",
+      "since_period": "2026-09-26"
+    },
+    {
+      "bucket_id": "PATTERN_PALINDROME",
+      "source": "SHADOW_DISCRETE_PATTERN",
+      "predicate": {
+        "field": "is_palindrome",
+        "op": "is_true"
+      },
+      "priority": 5,
+      "enabled": false,
+      "strength": "L0_OBSERVE",
+      "since_period": "2026-09-26"
+    },
+    {
+      "bucket_id": "PATTERN_012ROAD_SKEW",
+      "source": "SHADOW_DISCRETE_PATTERN",
+      "predicate": {
+        "field": "road012_max_ratio",
+        "op": "ge",
+        "threshold": 0.6
+      },
+      "priority": 5,
+      "enabled": false,
+      "strength": "L0_OBSERVE",
+      "since_period": "2026-09-26"
+    },
+    {
+      "bucket_id": "PATTERN_COMBINATION_DUP",
+      "source": "SHADOW_DISCRETE_PATTERN",
+      "predicate": {
+        "field": "duplicate_digits",
+        "op": "ge",
+        "threshold": 2
+      },
+      "priority": 5,
+      "enabled": false,
+      "strength": "L0_OBSERVE",
+      "since_period": "2026-09-26"
+    }
+  ]
+}

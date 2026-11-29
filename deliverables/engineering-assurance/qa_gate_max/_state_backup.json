@@ -1,0 +1,10 @@
+{
+  "verdict": "BELOW_GATE",
+  "fdr_edge": false,
+  "perm_passed": false,
+  "best_threshold": 0.1559,
+  "coverage": 0.3140096618357488,
+  "flagged_hit_rate": 0.676923076923077,
+  "baseline": 0.8,
+  "updated_at": "2026-10-23T05:35:50"
+}

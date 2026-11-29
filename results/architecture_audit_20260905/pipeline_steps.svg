@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 360" font-family="Segoe UI, Arial, sans-serif">
+<rect width="920" height="360" fill="#f7f8fa"/>
+<text x="460" y="30" font-size="18" font-weight="bold" fill="#1a2b4a" text-anchor="middle">PL5 16 步日循环主链（auto_scheduler_v8.expected_order）</text>
+<rect x="30" y="56" width="168" height="44" rx="7" fill="#2f6fed"/>
+<text x="114" y="83" font-size="11" fill="#fff" text-anchor="middle">1. data_fetch</text>
+<text x="207" y="83" font-size="16" fill="#9aa7bd" text-anchor="middle">&#8594;</text>
+<rect x="212" y="56" width="168" height="44" rx="7" fill="#2f6fed"/>
+<text x="296" y="83" font-size="11" fill="#fff" text-anchor="middle">2. reconcile_archive</text>
+<text x="389" y="83" font-size="16" fill="#9aa7bd" text-anchor="middle">&#8594;</text>
+<rect x="394" y="56" width="168" height="44" rx="7" fill="#2f6fed"/>
+<text x="478" y="83" font-size="11" fill="#fff" text-anchor="middle">3. evaluation</text>
+<text x="571" y="83" font-size="16" fill="#9aa7bd" text-anchor="middle">&#8594;</text>
+<rect x="576" y="56" width="168" height="44" rx="7" fill="#2f6fed"/>
+<text x="660" y="83" font-size="11" fill="#fff" text-anchor="middle">4. optimization</text>
+<text x="753" y="83" font-size="16" fill="#9aa7bd" text-anchor="middle">&#8594;</text>
+<rect x="758" y="56" width="168" height="44" rx="7" fill="#2f6fed"/>
+<text x="842" y="83" font-size="11" fill="#fff" text-anchor="middle">5. training</text>
+<text x="842" y="116" font-size="16" fill="#9aa7bd" text-anchor="middle">&#8595;</text>
+<rect x="30" y="144" width="168" height="44" rx="7" fill="#2f6fed"/>
+<text x="114" y="171" font-size="11" fill="#fff" text-anchor="middle">6. self_evolve</text>
+<text x="207" y="171" font-size="16" fill="#9aa7bd" text-anchor="middle">&#8594;</text>
+<rect x="212" y="144" width="168" height="44" rx="7" fill="#2f6fed"/>
+<text x="296" y="171" font-size="11" fill="#fff" text-anchor="middle">7. incremental_training</text>
+<text x="389" y="171" font-size="16" fill="#9aa7bd" text-anchor="middle">&#8594;</text>
+<rect x="394" y="144" width="168" height="44" rx="7" fill="#c2410c"/>
+<text x="478" y="171" font-size="11" fill="#fff" text-anchor="middle">8. first_prediction_verification</text>
+<text x="571" y="171" font-size="16" fill="#9aa7bd" text-anchor="middle">&#8594;</text>
+<rect x="576" y="144" width="168" height="44" rx="7" fill="#c2410c"/>
+<text x="660" y="171" font-size="11" fill="#fff" text-anchor="middle">9. second_prediction_verification</text>
+<text x="753" y="171" font-size="16" fill="#9aa7bd" text-anchor="middle">&#8594;</text>
+<rect x="758" y="144" width="168" height="44" rx="7" fill="#c2410c"/>
+<text x="842" y="171" font-size="11" fill="#fff" text-anchor="middle">10. third_prediction_verification</text>
+<rect x="30" y="232" width="168" height="44" rx="7" fill="#6b46c1"/>
+<text x="114" y="259" font-size="11" fill="#fff" text-anchor="middle">11. deep_strategy_optimization</text>
+<text x="207" y="259" font-size="16" fill="#9aa7bd" text-anchor="middle">&#8594;</text>
+<rect x="212" y="232" width="168" height="44" rx="7" fill="#6b46c1"/>
+<text x="296" y="259" font-size="11" fill="#fff" text-anchor="middle">12. prediction_preview</text>
+<text x="389" y="259" font-size="16" fill="#9aa7bd" text-anchor="middle">&#8594;</text>
+<rect x="394" y="232" width="168" height="44" rx="7" fill="#6b46c1"/>
+<text x="478" y="259" font-size="11" fill="#fff" text-anchor="middle">13. final_prediction</text>
+<text x="571" y="259" font-size="16" fill="#9aa7bd" text-anchor="middle">&#8594;</text>
+<rect x="576" y="232" width="168" height="44" rx="7" fill="#6b46c1"/>
+<text x="660" y="259" font-size="11" fill="#fff" text-anchor="middle">14. final_prediction_verification</text>
+<text x="753" y="259" font-size="16" fill="#9aa7bd" text-anchor="middle">&#8594;</text>
+<rect x="758" y="232" width="168" height="44" rx="7" fill="#6b46c1"/>
+<text x="842" y="259" font-size="11" fill="#fff" text-anchor="middle">15. pre_sale_prediction</text>
+<rect x="30" y="320" width="168" height="44" rx="7" fill="#6b46c1"/>
+<text x="114" y="347" font-size="11" fill="#fff" text-anchor="middle">16. send_report</text>
+</svg>

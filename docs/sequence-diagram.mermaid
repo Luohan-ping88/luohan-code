@@ -1,0 +1,26 @@
+sequenceDiagram
+    participant SCH as auto_scheduler_v8.task_feedback_learning (:4242)
+    participant CFG as scheduler_config_v8.json (orientation_head 段)
+    participant OH as orientation_head.run_shadow()
+    participant CSV as data/processed/pl5_processed.csv (只读)
+    participant LRN as OrientationHeadLearner
+    participant SF as logs/shadow/orientation_head/<YYYYMMDD>.jsonl
+    participant SL as SelfLearningSystem._log_observation (:3469)
+    participant OBS as logs/self_learning_observations.jsonl
+
+    SCH->>CFG: is_enabled() [仅读配置, C4 零开销]
+    alt enabled=false (默认)
+        CFG-->>SCH: False → 立即跳过 (不 import 重路径/不读数据)
+    else enabled=true (影子)
+        SCH->>OH: run_shadow(period=next_period)
+        OH->>CSV: 只读历史 (截至上一期, 不含当期)
+        OH->>OH: extract_features(): 5位置×8窗口×3统计量(120维, 因果)
+        OH->>LRN: predict(f): p ∝ p_base·exp(Δ) → per-position Δ + Top-8
+        OH->>LRN: update(上一期真实开奖): 梯度 + shrink=0.30
+        OH->>SF: 追加一条 JSON (applied=false)
+        OH-->>SCH: observation record
+        SCH->>SL: _log_observation({category:"orientation_head_shadow", ...})
+        SL->>OBS: 追加一条 (绝不入 apply, C3)
+        Note over SCH,SF: 全程 fused_probs / 生产台账 / 权重零改动 (C2)
+    end
+    Note over SCH: 任何异常 → _LOGGER.warning 后放行 (fail-open, C5)

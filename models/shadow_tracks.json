@@ -1,0 +1,8688 @@
+{
+  "tracks": [
+    {
+      "track_id": "direction_arbiter_d2__1792426920",
+      "site_id": "direction_arbiter_d2",
+      "hypothesis": "D2 重算触发=stale n_sig=0 drift_pass=0",
+      "created_period": 1792426920,
+      "hit_spec": "top5_4pos",
+      "p0": 0.0625,
+      "looks": [
+        10,
+        20,
+        30
+      ],
+      "alpha_tier": "alpha=0.050(M=1)",
+      "crit": [
+        3,
+        5,
+        5
+      ],
+      "status": "RESET",
+      "observations": [],
+      "preregistered": true,
+      "shared_with": [],
+      "created_at": 1792426920.4459538,
+      "last_updated": 1792426920.4459538,
+      "note": "window reset @ structural_break | token={\"breakout_detected\":true,\"breakout_layer\":\"C_change_aware\",\"breakout_positions\":[\"bai\",\"wan\"],\"high_structure_positions\":[\"bai\",\"wan\"],\"n_conditional_significant\":2,\"n_primary_significant\":0,\"structure_level_consensus\":true}"
+    },
+    {
+      "track_id": "signal_gate__1792448806",
+      "site_id": "signal_gate",
+      "hypothesis": "signal_gate verdict=BELOW_GATE fdr_edge=False perm_passed=False",
+      "created_period": 1792448806,
+      "hit_spec": "top5_4pos",
+      "p0": 0.0625,
+      "looks": [
+        10,
+        20,
+        30
+      ],
+      "alpha_tier": "alpha=0.050(M=1)",
+      "crit": [
+        3,
+        5,
+        5
+      ],
+      "status": "DEMOTED",
+      "observations": [
+        [
+          2026070,
+          true
+        ],
+        [
+          2026071,
+          true
+        ],
+        [
+          2026072,
+          false
+        ],
+        [
+          2026073,
+          false
+        ],
+        [
+          2026074,
+          false
+        ],
+        [
+          2026075,
+          false
+        ],
+        [
+          2026076,
+          false
+        ],
+        [
+          2026077,
+          false
+        ],
+        [
+          2026078,
+          false
+        ],
+        [
+          2026079,
+          false
+        ],
+        [
+          2026080,
+          false
+        ],
+        [
+          2026081,
+          true
+        ],
+        [
+          2026082,
+          false
+        ],
+        [
+          2026083,
+          false
+        ],
+        [
+          2026084,
+          false
+        ],
+        [
+          2026085,
+          false
+        ],
+        [
+          2026086,
+          false
+        ],
+        [
+          2026087,
+          false
+        ],
+        [
+          2026088,
+          false
+        ],
+        [
+          2026089,
+          false
+        ],
+        [
+          2026090,
+          false
+        ],
+        [
+          2026091,
+          false
+        ],
+        [
+          2026092,
+          false
+        ],
+        [
+          2026093,
+          false
+        ],
+        [
+          2026094,
+          true
+        ],
+        [
+          2026095,
+          false
+        ],
+        [
+          2026096,
+          false
+        ],
+        [
+          2026097,
+          false
+        ],
+        [
+          2026098,
+          false
+        ],
+        [
+          2026099,
+          false
+        ]
+      ],
+      "preregistered": true,
+      "shared_with": [],
+      "created_at": 1792448806.5825999,
+      "last_updated": 1792510180.6338336,
+      "note": "auto-opened by shadow adapter"
+    },
+    {
+      "track_id": "direction_arbiter_d2__1792512884",
+      "site_id": "direction_arbiter_d2",
+      "hypothesis": "D2 重算触发=structural_break n_sig=0 drift_pass=0",
+      "created_period": 1792512884,
+      "hit_spec": "top5_4pos",
+      "p0": 0.0625,
+      "looks": [
+        10,
+        20,
+        30
+      ],
+      "alpha_tier": "alpha=0.050(M=1)",
+      "crit": [
+        3,
+        5,
+        5
+      ],
+      "status": "RESET",
+      "observations": [],
+      "preregistered": true,
+      "shared_with": [],
+      "created_at": 1792512884.1765006,
+      "last_updated": 1792512884.1765006,
+      "note": "window reset @ structural_break | token={\"breakout_detected\":true,\"breakout_layer\":\"C_change_aware\",\"breakout_positions\":[\"shi\",\"wan\"],\"high_structure_positions\":[\"shi\",\"wan\"],\"n_conditional_significant\":2,\"n_primary_significant\":0,\"structure_level_consensus\":true}"
+    },
+    {
+      "track_id": "signal_gate__1792532495",
+      "site_id": "signal_gate",
+      "hypothesis": "signal_gate verdict=BELOW_GATE fdr_edge=False perm_passed=False",
+      "created_period": 1792532495,
+      "hit_spec": "top5_4pos",
+      "p0": 0.0625,
+      "looks": [
+        10,
+        20,
+        30
+      ],
+      "alpha_tier": "alpha=0.050(M=1)",
+      "crit": [
+        3,
+        5,
+        5
+      ],
+      "status": "DEMOTED",
+      "observations": [
+        [
+          2026070,
+          true
+        ],
+        [
+          2026071,
+          true
+        ],
+        [
+          2026072,
+          false
+        ],
+        [
+          2026073,
+          false
+        ],
+        [
+          2026074,
+          false
+        ],
+        [
+          2026075,
+          false
+        ],
+        [
+          2026076,
+          false
+        ],
+        [
+          2026077,
+          false
+        ],
+        [
+          2026078,
+          false
+        ],
+        [
+          2026079,
+          false
+        ],
+        [
+          2026080,
+          false
+        ],
+        [
+          2026081,
+          true
+        ],
+        [
+          2026082,
+          false
+        ],
+        [
+          2026083,
+          false
+        ],
+        [
+          2026084,
+          false
+        ],
+        [
+          2026085,
+          false
+        ],
+        [
+          2026086,
+          false
+        ],
+        [
+          2026087,
+          false
+        ],
+        [
+          2026088,
+          false
+        ],
+        [
+          2026089,
+          false
+        ],
+        [
+          2026090,
+          false
+        ],
+        [
+          2026091,
+          false
+        ],
+        [
+          2026092,
+          false
+        ],
+        [
+          2026093,
+          false
+        ],
+        [
+          2026094,
+          true
+        ],
+        [
+          2026095,
+          false
+        ],
+        [
+          2026096,
+          false
+        ],
+        [
+          2026097,
+          false
+        ],
+        [
+          2026098,
+          false
+        ],
+        [
+          2026099,
+          false
+        ]
+      ],
+      "preregistered": true,
+      "shared_with": [],
+      "created_at": 1792532495.4069862,
+      "last_updated": 1792598876.1922903,
+      "note": "auto-opened by shadow adapter"
+    },
+    {
+      "track_id": "direction_arbiter_d2__1792601666",
+      "site_id": "direction_arbiter_d2",
+      "hypothesis": "D2 重算触发=structural_break n_sig=0 drift_pass=0",
+      "created_period": 1792601666,
+      "hit_spec": "top5_4pos",
+      "p0": 0.0625,
+      "looks": [
+        10,
+        20,
+        30
+      ],
+      "alpha_tier": "alpha=0.050(M=1)",
+      "crit": [
+        3,
+        5,
+        5
+      ],
+      "status": "RESET",
+      "observations": [],
+      "preregistered": true,
+      "shared_with": [],
+      "created_at": 1792601666.6319938,
+      "last_updated": 1792601666.6319938,
+      "note": "window reset @ structural_break | token={\"breakout_detected\":true,\"breakout_layer\":\"C_change_aware\",\"breakout_positions\":[\"ge\",\"shi\",\"wan\"],\"high_structure_positions\":[\"ge\",\"shi\",\"wan\"],\"n_conditional_significant\":3,\"n_primary_significant\":0,\"structure_level_consensus\":true}"
+    },
+    {
+      "track_id": "signal_gate__1792622001",
+      "site_id": "signal_gate",
+      "hypothesis": "signal_gate verdict=BELOW_GATE fdr_edge=False perm_passed=False",
+      "created_period": 1792622001,
+      "hit_spec": "top5_4pos",
+      "p0": 0.0625,
+      "looks": [
+        10,
+        20,
+        30
+      ],
+      "alpha_tier": "alpha=0.050(M=1)",
+      "crit": [
+        3,
+        5,
+        5
+      ],
+      "status": "DEMOTED",
+      "observations": [
+        [
+          2026070,
+          true
+        ],
+        [
+          2026071,
+          true
+        ],
+        [
+          2026072,
+          false
+        ],
+        [
+          2026073,
+          false
+        ],
+        [
+          2026074,
+          false
+        ],
+        [
+          2026075,
+          false
+        ],
+        [
+          2026076,
+          false
+        ],
+        [
+          2026077,
+          false
+        ],
+        [
+          2026078,
+          false
+        ],
+        [
+          2026079,
+          false
+        ],
+        [
+          2026080,
+          false
+        ],
+        [
+          2026081,
+          true
+        ],
+        [
+          2026082,
+          false
+        ],
+        [
+          2026083,
+          false
+        ],
+        [
+          2026084,
+          false
+        ],
+        [
+          2026085,
+          false
+        ],
+        [
+          2026086,
+          false
+        ],
+        [
+          2026087,
+          false
+        ],
+        [
+          2026088,
+          false
+        ],
+        [
+          2026089,
+          false
+        ],
+        [
+          2026090,
+          false
+        ],
+        [
+          2026091,
+          false
+        ],
+        [
+          2026092,
+          false
+        ],
+        [
+          2026093,
+          false
+        ],
+        [
+          2026094,
+          true
+        ],
+        [
+          2026095,
+          false
+        ],
+        [
+          2026096,
+          false
+        ],
+        [
+          2026097,
+          false
+        ],
+        [
+          2026098,
+          false
+        ],
+        [
+          2026099,
+          false
+        ]
+      ],
+      "preregistered": true,
+      "shared_with": [],
+      "created_at": 1792622001.9168499,
+      "last_updated": 1792682300.5317962,
+      "note": "auto-opened by shadow adapter"
+    },
+    {
+      "track_id": "signal_gate__1792704950",
+      "site_id": "signal_gate",
+      "hypothesis": "signal_gate verdict=BELOW_GATE fdr_edge=False perm_passed=False",
+      "created_period": 1792704950,
+      "hit_spec": "top5_4pos",
+      "p0": 0.0625,
+      "looks": [
+        10,
+        20,
+        30
+      ],
+      "alpha_tier": "alpha=0.050(M=1)",
+      "crit": [
+        3,
+        5,
+        5
+      ],
+      "status": "DEMOTED",
+      "observations": [
+        [
+          2026070,
+          true
+        ],
+        [
+          2026071,
+          true
+        ],
+        [
+          2026072,
+          false
+        ],
+        [
+          2026073,
+          false
+        ],
+        [
+          2026074,
+          false
+        ],
+        [
+          2026075,
+          false
+        ],
+        [
+          2026076,
+          false
+        ],
+        [
+          2026077,
+          false
+        ],
+        [
+          2026078,
+          false
+        ],
+        [
+          2026079,
+          false
+        ],
+        [
+          2026080,
+          false
+        ],
+        [
+          2026081,
+          true
+        ],
+        [
+          2026082,
+          false
+        ],
+        [
+          2026083,
+          false
+        ],
+        [
+          2026084,
+          false
+        ],
+        [
+          2026085,
+          false
+        ],
+        [
+          2026086,
+          false
+        ],
+        [
+          2026087,
+          false
+        ],
+        [
+          2026088,
+          false
+        ],
+        [
+          2026089,
+          false
+        ],
+        [
+          2026090,
+          false
+        ],
+        [
+          2026091,
+          false
+        ],
+        [
+          2026092,
+          false
+        ],
+        [
+          2026093,
+          false
+        ],
+        [
+          2026094,
+          true
+        ],
+        [
+          2026095,
+          false
+        ],
+        [
+          2026096,
+          false
+        ],
+        [
+          2026097,
+          false
+        ],
+        [
+          2026098,
+          false
+        ],
+        [
+          2026099,
+          false
+        ]
+      ],
+      "preregistered": true,
+      "shared_with": [],
+      "created_at": 1792704950.0517435,
+      "last_updated": 1792768147.9802132,
+      "note": "auto-opened by shadow adapter"
+    },
+    {
+      "track_id": "direction_arbiter_d2__1792768270",
+      "site_id": "direction_arbiter_d2",
+      "hypothesis": "D2 重算触发=stale n_sig=0 drift_pass=0",
+      "created_period": 1792768270,
+      "hit_spec": "top5_4pos",
+      "p0": 0.0625,
+      "looks": [
+        10,
+        20,
+        30
+      ],
+      "alpha_tier": "alpha=0.050(M=1)",
+      "crit": [
+        3,
+        5,
+        5
+      ],
+      "status": "RESET",
+      "observations": [],
+      "preregistered": true,
+      "shared_with": [],
+      "created_at": 1792768270.8762321,
+      "last_updated": 1792768270.8762321,
+      "note": "window reset @ structural_break | token={\"breakout_detected\":true,\"breakout_layer\":\"C_change_aware\",\"breakout_positions\":[\"bai\",\"wan\"],\"high_structure_positions\":[\"bai\",\"wan\"],\"n_conditional_significant\":2,\"n_primary_significant\":0,\"structure_level_consensus\":true}"
+    },
+    {
+      "track_id": "signal_gate__1792791680",
+      "site_id": "signal_gate",
+      "hypothesis": "signal_gate verdict=BELOW_GATE gate_mode=max fdr_edge=False p_max=0.8860569715142429",
+      "created_period": 1792791680,
+      "hit_spec": "top5_4pos",
+      "p0": 0.0625,
+      "looks": [
+        10,
+        20,
+        30
+      ],
+      "alpha_tier": "alpha=0.050(M=1)",
+      "crit": [
+        3,
+        5,
+        5
+      ],
+      "status": "DEMOTED",
+      "observations": [
+        [
+          2026070,
+          true
+        ],
+        [
+          2026071,
+          true
+        ],
+        [
+          2026072,
+          false
+        ],
+        [
+          2026073,
+          false
+        ],
+        [
+          2026074,
+          false
+        ],
+        [
+          2026075,
+          false
+        ],
+        [
+          2026076,
+          false
+        ],
+        [
+          2026077,
+          false
+        ],
+        [
+          2026078,
+          false
+        ],
+        [
+          2026079,
+          false
+        ],
+        [
+          2026080,
+          false
+        ],
+        [
+          2026081,
+          true
+        ],
+        [
+          2026082,
+          false
+        ],
+        [
+          2026083,
+          false
+        ],
+        [
+          2026084,
+          false
+        ],
+        [
+          2026085,
+          false
+        ],
+        [
+          2026086,
+          false
+        ],
+        [
+          2026087,
+          false
+        ],
+        [
+          2026088,
+          false
+        ],
+        [
+          2026089,
+          false
+        ],
+        [
+          2026090,
+          false
+        ],
+        [
+          2026091,
+          false
+        ],
+        [
+          2026092,
+          false
+        ],
+        [
+          2026093,
+          false
+        ],
+        [
+          2026094,
+          true
+        ],
+        [
+          2026095,
+          false
+        ],
+        [
+          2026096,
+          false
+        ],
+        [
+          2026097,
+          false
+        ],
+        [
+          2026098,
+          false
+        ],
+        [
+          2026099,
+          false
+        ]
+      ],
+      "preregistered": true,
+      "shared_with": [],
+      "created_at": 1792791680.4305298,
+      "last_updated": 1792855264.3775232,
+      "note": "auto-opened by shadow adapter"
+    },
+    {
+      "track_id": "direction_arbiter_d2__1792860312",
+      "site_id": "direction_arbiter_d2",
+      "hypothesis": "D2 重算触发=stale n_sig=0 drift_pass=0",
+      "created_period": 1792860312,
+      "hit_spec": "top5_4pos",
+      "p0": 0.0625,
+      "looks": [
+        10,
+        20,
+        30
+      ],
+      "alpha_tier": "alpha=0.025(M=2)",
+      "crit": [
+        4,
+        5,
+        6
+      ],
+      "status": "DEMOTED",
+      "observations": [
+        [
+          2026070,
+          true
+        ],
+        [
+          2026071,
+          true
+        ],
+        [
+          2026072,
+          false
+        ],
+        [
+          2026073,
+          false
+        ],
+        [
+          2026074,
+          false
+        ],
+        [
+          2026075,
+          false
+        ],
+        [
+          2026076,
+          false
+        ],
+        [
+          2026077,
+          false
+        ],
+        [
+          2026078,
+          false
+        ],
+        [
+          2026079,
+          false
+        ],
+        [
+          2026080,
+          false
+        ],
+        [
+          2026081,
+          true
+        ],
+        [
+          2026082,
+          false
+        ],
+        [
+          2026083,
+          false
+        ],
+        [
+          2026084,
+          false
+        ],
+        [
+          2026085,
+          false
+        ],
+        [
+          2026086,
+          false
+        ],
+        [
+          2026087,
+          false
+        ],
+        [
+          2026088,
+          false
+        ],
+        [
+          2026089,
+          false
+        ],
+        [
+          2026090,
+          false
+        ],
+        [
+          2026091,
+          false
+        ],
+        [
+          2026092,
+          false
+        ],
+        [
+          2026093,
+          false
+        ],
+        [
+          2026094,
+          true
+        ],
+        [
+          2026095,
+          false
+        ],
+        [
+          2026096,
+          false
+        ],
+        [
+          2026097,
+          false
+        ],
+        [
+          2026098,
+          false
+        ],
+        [
+          2026099,
+          false
+        ]
+      ],
+      "preregistered": true,
+      "shared_with": [],
+      "created_at": 1792860312.8788118,
+      "last_updated": 1792943878.159039,
+      "note": "auto-opened by shadow adapter"
+    },
+    {
+      "track_id": "signal_gate__1792880962",
+      "site_id": "signal_gate",
+      "hypothesis": "signal_gate verdict=BELOW_GATE gate_mode=max fdr_edge=False p_max=0.8708145927036481",
+      "created_period": 1792880962,
+      "hit_spec": "top5_4pos",
+      "p0": 0.0625,
+      "looks": [
+        10,
+        20,
+        30
+      ],
+      "alpha_tier": "alpha=0.050(M=1)",
+      "crit": [
+        3,
+        5,
+        5
+      ],
+      "status": "DEMOTED",
+      "observations": [
+        [
+          2026070,
+          true
+        ],
+        [
+          2026071,
+          true
+        ],
+        [
+          2026072,
+          false
+        ],
+        [
+          2026073,
+          false
+        ],
+        [
+          2026074,
+          false
+        ],
+        [
+          2026075,
+          false
+        ],
+        [
+          2026076,
+          false
+        ],
+        [
+          2026077,
+          false
+        ],
+        [
+          2026078,
+          false
+        ],
+        [
+          2026079,
+          false
+        ],
+        [
+          2026080,
+          false
+        ],
+        [
+          2026081,
+          true
+        ],
+        [
+          2026082,
+          false
+        ],
+        [
+          2026083,
+          false
+        ],
+        [
+          2026084,
+          false
+        ],
+        [
+          2026085,
+          false
+        ],
+        [
+          2026086,
+          false
+        ],
+        [
+          2026087,
+          false
+        ],
+        [
+          2026088,
+          false
+        ],
+        [
+          2026089,
+          false
+        ],
+        [
+          2026090,
+          false
+        ],
+        [
+          2026091,
+          false
+        ],
+        [
+          2026092,
+          false
+        ],
+        [
+          2026093,
+          false
+        ],
+        [
+          2026094,
+          true
+        ],
+        [
+          2026095,
+          false
+        ],
+        [
+          2026096,
+          false
+        ],
+        [
+          2026097,
+          false
+        ],
+        [
+          2026098,
+          false
+        ],
+        [
+          2026099,
+          false
+        ]
+      ],
+      "preregistered": true,
+      "shared_with": [],
+      "created_at": 1792880962.267487,
+      "last_updated": 1792943878.159039,
+      "note": "auto-opened by shadow adapter"
+    },
+    {
+      "track_id": "direction_arbiter_d2__1792946452",
+      "site_id": "direction_arbiter_d2",
+      "hypothesis": "D2 重算触发=structural_break n_sig=0 drift_pass=0",
+      "created_period": 1792946452,
+      "hit_spec": "top5_4pos",
+      "p0": 0.0625,
+      "looks": [
+        10,
+        20,
+        30
+      ],
+      "alpha_tier": "alpha=0.050(M=1)",
+      "crit": [
+        3,
+        5,
+        5
+      ],
+      "status": "RESET",
+      "observations": [],
+      "preregistered": true,
+      "shared_with": [],
+      "created_at": 1792946452.9186532,
+      "last_updated": 1792946452.9186532,
+      "note": "window reset @ structural_break | token={\"breakout_detected\":true,\"breakout_layer\":\"C_change_aware\",\"breakout_positions\":[\"bai\",\"qian\",\"shi\"],\"high_structure_positions\":[\"bai\",\"qian\",\"shi\"],\"n_conditional_significant\":3,\"n_primary_significant\":0,\"structure_level_consensus\":true}"
+    },
+    {
+      "track_id": "signal_gate__1792966435",
+      "site_id": "signal_gate",
+      "hypothesis": "signal_gate verdict=BELOW_GATE gate_mode=max fdr_edge=False p_max=0.875312343828086",
+      "created_period": 1792966435,
+      "hit_spec": "top5_4pos",
+      "p0": 0.0625,
+      "looks": [
+        10,
+        20,
+        30
+      ],
+      "alpha_tier": "alpha=0.050(M=1)",
+      "crit": [
+        3,
+        5,
+        5
+      ],
+      "status": "DEMOTED",
+      "observations": [
+        [
+          2026070,
+          true
+        ],
+        [
+          2026071,
+          true
+        ],
+        [
+          2026072,
+          false
+        ],
+        [
+          2026073,
+          false
+        ],
+        [
+          2026074,
+          false
+        ],
+        [
+          2026075,
+          false
+        ],
+        [
+          2026076,
+          false
+        ],
+        [
+          2026077,
+          false
+        ],
+        [
+          2026078,
+          false
+        ],
+        [
+          2026079,
+          false
+        ],
+        [
+          2026080,
+          false
+        ],
+        [
+          2026081,
+          true
+        ],
+        [
+          2026082,
+          false
+        ],
+        [
+          2026083,
+          false
+        ],
+        [
+          2026084,
+          false
+        ],
+        [
+          2026085,
+          false
+        ],
+        [
+          2026086,
+          false
+        ],
+        [
+          2026087,
+          false
+        ],
+        [
+          2026088,
+          false
+        ],
+        [
+          2026089,
+          false
+        ],
+        [
+          2026090,
+          false
+        ],
+        [
+          2026091,
+          false
+        ],
+        [
+          2026092,
+          false
+        ],
+        [
+          2026093,
+          false
+        ],
+        [
+          2026094,
+          true
+        ],
+        [
+          2026095,
+          false
+        ],
+        [
+          2026096,
+          false
+        ],
+        [
+          2026097,
+          false
+        ],
+        [
+          2026098,
+          false
+        ],
+        [
+          2026099,
+          false
+        ]
+      ],
+      "preregistered": true,
+      "shared_with": [],
+      "created_at": 1792966435.2284055,
+      "last_updated": 1793027427.2886586,
+      "note": "auto-opened by shadow adapter"
+    },
+    {
+      "track_id": "signal_gate__1793049216",
+      "site_id": "signal_gate",
+      "hypothesis": "signal_gate verdict=BELOW_GATE gate_mode=max fdr_edge=False p_max=0.868815592203898",
+      "created_period": 1793049216,
+      "hit_spec": "top5_4pos",
+      "p0": 0.0625,
+      "looks": [
+        10,
+        20,
+        30
+      ],
+      "alpha_tier": "alpha=0.050(M=1)",
+      "crit": [
+        3,
+        5,
+        5
+      ],
+      "status": "DEMOTED",
+      "observations": [
+        [
+          2026070,
+          true
+        ],
+        [
+          2026071,
+          true
+        ],
+        [
+          2026072,
+          false
+        ],
+        [
+          2026073,
+          false
+        ],
+        [
+          2026074,
+          false
+        ],
+        [
+          2026075,
+          false
+        ],
+        [
+          2026076,
+          false
+        ],
+        [
+          2026077,
+          false
+        ],
+        [
+          2026078,
+          false
+        ],
+        [
+          2026079,
+          false
+        ],
+        [
+          2026080,
+          false
+        ],
+        [
+          2026081,
+          true
+        ],
+        [
+          2026082,
+          false
+        ],
+        [
+          2026083,
+          false
+        ],
+        [
+          2026084,
+          false
+        ],
+        [
+          2026085,
+          false
+        ],
+        [
+          2026086,
+          false
+        ],
+        [
+          2026087,
+          false
+        ],
+        [
+          2026088,
+          false
+        ],
+        [
+          2026089,
+          false
+        ],
+        [
+          2026090,
+          false
+        ],
+        [
+          2026091,
+          false
+        ],
+        [
+          2026092,
+          false
+        ],
+        [
+          2026093,
+          false
+        ],
+        [
+          2026094,
+          true
+        ],
+        [
+          2026095,
+          false
+        ],
+        [
+          2026096,
+          false
+        ],
+        [
+          2026097,
+          false
+        ],
+        [
+          2026098,
+          false
+        ],
+        [
+          2026099,
+          false
+        ]
+      ],
+      "preregistered": true,
+      "shared_with": [],
+      "created_at": 1793049216.9045916,
+      "last_updated": 1793115474.2262862,
+      "note": "auto-opened by shadow adapter"
+    },
+    {
+      "track_id": "direction_arbiter_d2__1793115440",
+      "site_id": "direction_arbiter_d2",
+      "hypothesis": "D2 重算触发=stale n_sig=0 drift_pass=0",
+      "created_period": 1793115440,
+      "hit_spec": "top5_4pos",
+      "p0": 0.0625,
+      "looks": [
+        10,
+        20,
+        30
+      ],
+      "alpha_tier": "alpha=0.025(M=2)",
+      "crit": [
+        4,
+        5,
+        6
+      ],
+      "status": "DEMOTED",
+      "observations": [
+        [
+          2026070,
+          true
+        ],
+        [
+          2026071,
+          true
+        ],
+        [
+          2026072,
+          false
+        ],
+        [
+          2026073,
+          false
+        ],
+        [
+          2026074,
+          false
+        ],
+        [
+          2026075,
+          false
+        ],
+        [
+          2026076,
+          false
+        ],
+        [
+          2026077,
+          false
+        ],
+        [
+          2026078,
+          false
+        ],
+        [
+          2026079,
+          false
+        ],
+        [
+          2026080,
+          false
+        ],
+        [
+          2026081,
+          true
+        ],
+        [
+          2026082,
+          false
+        ],
+        [
+          2026083,
+          false
+        ],
+        [
+          2026084,
+          false
+        ],
+        [
+          2026085,
+          false
+        ],
+        [
+          2026086,
+          false
+        ],
+        [
+          2026087,
+          false
+        ],
+        [
+          2026088,
+          false
+        ],
+        [
+          2026089,
+          false
+        ],
+        [
+          2026090,
+          false
+        ],
+        [
+          2026091,
+          false
+        ],
+        [
+          2026092,
+          false
+        ],
+        [
+          2026093,
+          false
+        ],
+        [
+          2026094,
+          true
+        ],
+        [
+          2026095,
+          false
+        ],
+        [
+          2026096,
+          false
+        ],
+        [
+          2026097,
+          false
+        ],
+        [
+          2026098,
+          false
+        ],
+        [
+          2026099,
+          false
+        ]
+      ],
+      "preregistered": true,
+      "shared_with": [],
+      "created_at": 1793115440.970678,
+      "last_updated": 1793115474.2262862,
+      "note": "auto-opened by shadow adapter"
+    },
+    {
+      "track_id": "direction_arbiter_d2__1793117232",
+      "site_id": "direction_arbiter_d2",
+      "hypothesis": "D2 重算触发=structural_break n_sig=0 drift_pass=0",
+      "created_period": 1793117232,
+      "hit_spec": "top5_4pos",
+      "p0": 0.0625,
+      "looks": [
+        10,
+        20,
+        30
+      ],
+      "alpha_tier": "alpha=0.050(M=1)",
+      "crit": [
+        3,
+        5,
+        5
+      ],
+      "status": "RESET",
+      "observations": [],
+      "preregistered": true,
+      "shared_with": [],
+      "created_at": 1793117232.2905838,
+      "last_updated": 1793117232.2905838,
+      "note": "window reset @ structural_break | token={\"breakout_detected\":true,\"breakout_layer\":\"C_change_aware\",\"breakout_positions\":[\"bai\",\"qian\",\"shi\"],\"high_structure_positions\":[\"bai\",\"qian\",\"shi\"],\"n_conditional_significant\":3,\"n_primary_significant\":0,\"structure_level_consensus\":true}"
+    },
+    {
+      "track_id": "signal_gate__1793123220",
+      "site_id": "signal_gate",
+      "hypothesis": "signal_gate verdict=BELOW_GATE gate_mode=max fdr_edge=False p_max=0.8593203398300849",
+      "created_period": 1793123220,
+      "hit_spec": "top5_4pos",
+      "p0": 0.0625,
+      "looks": [
+        10,
+        20,
+        30
+      ],
+      "alpha_tier": "alpha=0.050(M=1)",
+      "crit": [
+        3,
+        5,
+        5
+      ],
+      "status": "DEMOTED",
+      "observations": [
+        [
+          2026070,
+          true
+        ],
+        [
+          2026071,
+          true
+        ],
+        [
+          2026072,
+          false
+        ],
+        [
+          2026073,
+          false
+        ],
+        [
+          2026074,
+          false
+        ],
+        [
+          2026075,
+          false
+        ],
+        [
+          2026076,
+          false
+        ],
+        [
+          2026077,
+          false
+        ],
+        [
+          2026078,
+          false
+        ],
+        [
+          2026079,
+          false
+        ],
+        [
+          2026080,
+          false
+        ],
+        [
+          2026081,
+          true
+        ],
+        [
+          2026082,
+          false
+        ],
+        [
+          2026083,
+          false
+        ],
+        [
+          2026084,
+          false
+        ],
+        [
+          2026085,
+          false
+        ],
+        [
+          2026086,
+          false
+        ],
+        [
+          2026087,
+          false
+        ],
+        [
+          2026088,
+          false
+        ],
+        [
+          2026089,
+          false
+        ],
+        [
+          2026090,
+          false
+        ],
+        [
+          2026091,
+          false
+        ],
+        [
+          2026092,
+          false
+        ],
+        [
+          2026093,
+          false
+        ],
+        [
+          2026094,
+          true
+        ],
+        [
+          2026095,
+          false
+        ],
+        [
+          2026096,
+          false
+        ],
+        [
+          2026097,
+          false
+        ],
+        [
+          2026098,
+          false
+        ],
+        [
+          2026099,
+          false
+        ]
+      ],
+      "preregistered": true,
+      "shared_with": [],
+      "created_at": 1793123220.2143254,
+      "last_updated": 1793200332.2813618,
+      "note": "auto-opened by shadow adapter"
+    },
+    {
+      "track_id": "direction_arbiter_d2__1793202135",
+      "site_id": "direction_arbiter_d2",
+      "hypothesis": "D2 重算触发=structural_break n_sig=0 drift_pass=0",
+      "created_period": 1793202135,
+      "hit_spec": "top5_4pos",
+      "p0": 0.0625,
+      "looks": [
+        10,
+        20,
+        30
+      ],
+      "alpha_tier": "alpha=0.050(M=1)",
+      "crit": [
+        3,
+        5,
+        5
+      ],
+      "status": "RESET",
+      "observations": [],
+      "preregistered": true,
+      "shared_with": [],
+      "created_at": 1793202135.8259933,
+      "last_updated": 1793202135.8259933,
+      "note": "window reset @ structural_break | token={\"breakout_detected\":true,\"breakout_layer\":\"C_change_aware\",\"breakout_positions\":[\"bai\",\"shi\"],\"high_structure_positions\":[\"bai\",\"shi\"],\"n_conditional_significant\":2,\"n_primary_significant\":0,\"structure_level_consensus\":true}"
+    },
+    {
+      "track_id": "signal_gate__1793208153",
+      "site_id": "signal_gate",
+      "hypothesis": "signal_gate verdict=BELOW_GATE gate_mode=max fdr_edge=False p_max=0.8638180909545228",
+      "created_period": 1793208153,
+      "hit_spec": "top5_4pos",
+      "p0": 0.0625,
+      "looks": [
+        10,
+        20,
+        30
+      ],
+      "alpha_tier": "alpha=0.050(M=1)",
+      "crit": [
+        3,
+        5,
+        5
+      ],
+      "status": "DEMOTED",
+      "observations": [
+        [
+          2026070,
+          true
+        ],
+        [
+          2026071,
+          true
+        ],
+        [
+          2026072,
+          false
+        ],
+        [
+          2026073,
+          false
+        ],
+        [
+          2026074,
+          false
+        ],
+        [
+          2026075,
+          false
+        ],
+        [
+          2026076,
+          false
+        ],
+        [
+          2026077,
+          false
+        ],
+        [
+          2026078,
+          false
+        ],
+        [
+          2026079,
+          false
+        ],
+        [
+          2026080,
+          false
+        ],
+        [
+          2026081,
+          true
+        ],
+        [
+          2026082,
+          false
+        ],
+        [
+          2026083,
+          false
+        ],
+        [
+          2026084,
+          false
+        ],
+        [
+          2026085,
+          false
+        ],
+        [
+          2026086,
+          false
+        ],
+        [
+          2026087,
+          false
+        ],
+        [
+          2026088,
+          false
+        ],
+        [
+          2026089,
+          false
+        ],
+        [
+          2026090,
+          false
+        ],
+        [
+          2026091,
+          false
+        ],
+        [
+          2026092,
+          false
+        ],
+        [
+          2026093,
+          false
+        ],
+        [
+          2026094,
+          true
+        ],
+        [
+          2026095,
+          false
+        ],
+        [
+          2026096,
+          false
+        ],
+        [
+          2026097,
+          false
+        ],
+        [
+          2026098,
+          false
+        ],
+        [
+          2026099,
+          false
+        ]
+      ],
+      "preregistered": true,
+      "shared_with": [],
+      "created_at": 1793208153.8315208,
+      "last_updated": 1793287083.5322587,
+      "note": "auto-opened by shadow adapter"
+    },
+    {
+      "track_id": "direction_arbiter_d2__1793288870",
+      "site_id": "direction_arbiter_d2",
+      "hypothesis": "D2 重算触发=structural_break n_sig=0 drift_pass=0",
+      "created_period": 1793288870,
+      "hit_spec": "top5_4pos",
+      "p0": 0.0625,
+      "looks": [
+        10,
+        20,
+        30
+      ],
+      "alpha_tier": "alpha=0.050(M=1)",
+      "crit": [
+        3,
+        5,
+        5
+      ],
+      "status": "RESET",
+      "observations": [],
+      "preregistered": true,
+      "shared_with": [],
+      "created_at": 1793288870.6921608,
+      "last_updated": 1793288870.6921608,
+      "note": "window reset @ structural_break | token={\"breakout_detected\":true,\"breakout_layer\":\"C_change_aware\",\"breakout_positions\":[\"ge\",\"qian\",\"shi\"],\"high_structure_positions\":[\"ge\",\"qian\",\"shi\"],\"n_conditional_significant\":3,\"n_primary_significant\":0,\"structure_level_consensus\":true}"
+    },
+    {
+      "track_id": "signal_gate__1793294788",
+      "site_id": "signal_gate",
+      "hypothesis": "signal_gate verdict=BELOW_GATE gate_mode=max fdr_edge=False p_max=0.8605697151424287",
+      "created_period": 1793294788,
+      "hit_spec": "top5_4pos",
+      "p0": 0.0625,
+      "looks": [
+        10,
+        20,
+        30
+      ],
+      "alpha_tier": "alpha=0.050(M=1)",
+      "crit": [
+        3,
+        5,
+        5
+      ],
+      "status": "DEMOTED",
+      "observations": [
+        [
+          2026070,
+          true
+        ],
+        [
+          2026071,
+          true
+        ],
+        [
+          2026072,
+          false
+        ],
+        [
+          2026073,
+          false
+        ],
+        [
+          2026074,
+          false
+        ],
+        [
+          2026075,
+          false
+        ],
+        [
+          2026076,
+          false
+        ],
+        [
+          2026077,
+          false
+        ],
+        [
+          2026078,
+          false
+        ],
+        [
+          2026079,
+          false
+        ],
+        [
+          2026080,
+          false
+        ],
+        [
+          2026081,
+          true
+        ],
+        [
+          2026082,
+          false
+        ],
+        [
+          2026083,
+          false
+        ],
+        [
+          2026084,
+          false
+        ],
+        [
+          2026085,
+          false
+        ],
+        [
+          2026086,
+          false
+        ],
+        [
+          2026087,
+          false
+        ],
+        [
+          2026088,
+          false
+        ],
+        [
+          2026089,
+          false
+        ],
+        [
+          2026090,
+          false
+        ],
+        [
+          2026091,
+          false
+        ],
+        [
+          2026092,
+          false
+        ],
+        [
+          2026093,
+          false
+        ],
+        [
+          2026094,
+          true
+        ],
+        [
+          2026095,
+          false
+        ],
+        [
+          2026096,
+          false
+        ],
+        [
+          2026097,
+          false
+        ],
+        [
+          2026098,
+          false
+        ],
+        [
+          2026099,
+          false
+        ]
+      ],
+      "preregistered": true,
+      "shared_with": [],
+      "created_at": 1793294788.212154,
+      "last_updated": 1793373890.674179,
+      "note": "auto-opened by shadow adapter"
+    },
+    {
+      "track_id": "direction_arbiter_d2__1793375687",
+      "site_id": "direction_arbiter_d2",
+      "hypothesis": "D2 重算触发=stale n_sig=0 drift_pass=0",
+      "created_period": 1793375687,
+      "hit_spec": "top5_4pos",
+      "p0": 0.0625,
+      "looks": [
+        10,
+        20,
+        30
+      ],
+      "alpha_tier": "alpha=0.025(M=2)",
+      "crit": [
+        4,
+        5,
+        6
+      ],
+      "status": "DEMOTED",
+      "observations": [
+        [
+          2026070,
+          true
+        ],
+        [
+          2026071,
+          true
+        ],
+        [
+          2026072,
+          false
+        ],
+        [
+          2026073,
+          false
+        ],
+        [
+          2026074,
+          false
+        ],
+        [
+          2026075,
+          false
+        ],
+        [
+          2026076,
+          false
+        ],
+        [
+          2026077,
+          false
+        ],
+        [
+          2026078,
+          false
+        ],
+        [
+          2026079,
+          false
+        ],
+        [
+          2026080,
+          false
+        ],
+        [
+          2026081,
+          true
+        ],
+        [
+          2026082,
+          false
+        ],
+        [
+          2026083,
+          false
+        ],
+        [
+          2026084,
+          false
+        ],
+        [
+          2026085,
+          false
+        ],
+        [
+          2026086,
+          false
+        ],
+        [
+          2026087,
+          false
+        ],
+        [
+          2026088,
+          false
+        ],
+        [
+          2026089,
+          false
+        ],
+        [
+          2026090,
+          false
+        ],
+        [
+          2026091,
+          false
+        ],
+        [
+          2026092,
+          false
+        ],
+        [
+          2026093,
+          false
+        ],
+        [
+          2026094,
+          true
+        ],
+        [
+          2026095,
+          false
+        ],
+        [
+          2026096,
+          false
+        ],
+        [
+          2026097,
+          false
+        ],
+        [
+          2026098,
+          false
+        ],
+        [
+          2026099,
+          false
+        ]
+      ],
+      "preregistered": true,
+      "shared_with": [],
+      "created_at": 1793375687.574055,
+      "last_updated": 1793459388.0142684,
+      "note": "auto-opened by shadow adapter"
+    },
+    {
+      "track_id": "signal_gate__1793382363",
+      "site_id": "signal_gate",
+      "hypothesis": "signal_gate verdict=BELOW_GATE gate_mode=max fdr_edge=False p_max=0.861319340329835",
+      "created_period": 1793382363,
+      "hit_spec": "top5_4pos",
+      "p0": 0.0625,
+      "looks": [
+        10,
+        20,
+        30
+      ],
+      "alpha_tier": "alpha=0.050(M=1)",
+      "crit": [
+        3,
+        5,
+        5
+      ],
+      "status": "DEMOTED",
+      "observations": [
+        [
+          2026070,
+          true
+        ],
+        [
+          2026071,
+          true
+        ],
+        [
+          2026072,
+          false
+        ],
+        [
+          2026073,
+          false
+        ],
+        [
+          2026074,
+          false
+        ],
+        [
+          2026075,
+          false
+        ],
+        [
+          2026076,
+          false
+        ],
+        [
+          2026077,
+          false
+        ],
+        [
+          2026078,
+          false
+        ],
+        [
+          2026079,
+          false
+        ],
+        [
+          2026080,
+          false
+        ],
+        [
+          2026081,
+          true
+        ],
+        [
+          2026082,
+          false
+        ],
+        [
+          2026083,
+          false
+        ],
+        [
+          2026084,
+          false
+        ],
+        [
+          2026085,
+          false
+        ],
+        [
+          2026086,
+          false
+        ],
+        [
+          2026087,
+          false
+        ],
+        [
+          2026088,
+          false
+        ],
+        [
+          2026089,
+          false
+        ],
+        [
+          2026090,
+          false
+        ],
+        [
+          2026091,
+          false
+        ],
+        [
+          2026092,
+          false
+        ],
+        [
+          2026093,
+          false
+        ],
+        [
+          2026094,
+          true
+        ],
+        [
+          2026095,
+          false
+        ],
+        [
+          2026096,
+          false
+        ],
+        [
+          2026097,
+          false
+        ],
+        [
+          2026098,
+          false
+        ],
+        [
+          2026099,
+          false
+        ]
+      ],
+      "preregistered": true,
+      "shared_with": [],
+      "created_at": 1793382363.5960891,
+      "last_updated": 1793459388.0168924,
+      "note": "auto-opened by shadow adapter"
+    },
+    {
+      "track_id": "signal_gate__1793467651",
+      "site_id": "signal_gate",
+      "hypothesis": "signal_gate verdict=BELOW_GATE gate_mode=max fdr_edge=False p_max=0.868815592203898",
+      "created_period": 1793467651,
+      "hit_spec": "top5_4pos",
+      "p0": 0.0625,
+      "looks": [
+        10,
+        20,
+        30
+      ],
+      "alpha_tier": "alpha=0.050(M=1)",
+      "crit": [
+        3,
+        5,
+        5
+      ],
+      "status": "DEMOTED",
+      "observations": [
+        [
+          2026070,
+          true
+        ],
+        [
+          2026071,
+          true
+        ],
+        [
+          2026072,
+          false
+        ],
+        [
+          2026073,
+          false
+        ],
+        [
+          2026074,
+          false
+        ],
+        [
+          2026075,
+          false
+        ],
+        [
+          2026076,
+          false
+        ],
+        [
+          2026077,
+          false
+        ],
+        [
+          2026078,
+          false
+        ],
+        [
+          2026079,
+          false
+        ],
+        [
+          2026080,
+          false
+        ],
+        [
+          2026081,
+          true
+        ],
+        [
+          2026082,
+          false
+        ],
+        [
+          2026083,
+          false
+        ],
+        [
+          2026084,
+          false
+        ],
+        [
+          2026085,
+          false
+        ],
+        [
+          2026086,
+          false
+        ],
+        [
+          2026087,
+          false
+        ],
+        [
+          2026088,
+          false
+        ],
+        [
+          2026089,
+          false
+        ],
+        [
+          2026090,
+          false
+        ],
+        [
+          2026091,
+          false
+        ],
+        [
+          2026092,
+          false
+        ],
+        [
+          2026093,
+          false
+        ],
+        [
+          2026094,
+          true
+        ],
+        [
+          2026095,
+          false
+        ],
+        [
+          2026096,
+          false
+        ],
+        [
+          2026097,
+          false
+        ],
+        [
+          2026098,
+          false
+        ],
+        [
+          2026099,
+          false
+        ]
+      ],
+      "preregistered": true,
+      "shared_with": [],
+      "created_at": 1793467651.7300715,
+      "last_updated": 1793545932.4841473,
+      "note": "auto-opened by shadow adapter"
+    },
+    {
+      "track_id": "direction_arbiter_d2__1793545898",
+      "site_id": "direction_arbiter_d2",
+      "hypothesis": "D2 重算触发=stale n_sig=0 drift_pass=0",
+      "created_period": 1793545898,
+      "hit_spec": "top5_4pos",
+      "p0": 0.0625,
+      "looks": [
+        10,
+        20,
+        30
+      ],
+      "alpha_tier": "alpha=0.025(M=2)",
+      "crit": [
+        4,
+        5,
+        6
+      ],
+      "status": "DEMOTED",
+      "observations": [
+        [
+          2026070,
+          true
+        ],
+        [
+          2026071,
+          true
+        ],
+        [
+          2026072,
+          false
+        ],
+        [
+          2026073,
+          false
+        ],
+        [
+          2026074,
+          false
+        ],
+        [
+          2026075,
+          false
+        ],
+        [
+          2026076,
+          false
+        ],
+        [
+          2026077,
+          false
+        ],
+        [
+          2026078,
+          false
+        ],
+        [
+          2026079,
+          false
+        ],
+        [
+          2026080,
+          false
+        ],
+        [
+          2026081,
+          true
+        ],
+        [
+          2026082,
+          false
+        ],
+        [
+          2026083,
+          false
+        ],
+        [
+          2026084,
+          false
+        ],
+        [
+          2026085,
+          false
+        ],
+        [
+          2026086,
+          false
+        ],
+        [
+          2026087,
+          false
+        ],
+        [
+          2026088,
+          false
+        ],
+        [
+          2026089,
+          false
+        ],
+        [
+          2026090,
+          false
+        ],
+        [
+          2026091,
+          false
+        ],
+        [
+          2026092,
+          false
+        ],
+        [
+          2026093,
+          false
+        ],
+        [
+          2026094,
+          true
+        ],
+        [
+          2026095,
+          false
+        ],
+        [
+          2026096,
+          false
+        ],
+        [
+          2026097,
+          false
+        ],
+        [
+          2026098,
+          false
+        ],
+        [
+          2026099,
+          false
+        ]
+      ],
+      "preregistered": true,
+      "shared_with": [],
+      "created_at": 1793545898.2154477,
+      "last_updated": 1793545932.4841473,
+      "note": "auto-opened by shadow adapter"
+    },
+    {
+      "track_id": "direction_arbiter_d2__1793547678",
+      "site_id": "direction_arbiter_d2",
+      "hypothesis": "D2 重算触发=structural_break n_sig=0 drift_pass=0",
+      "created_period": 1793547678,
+      "hit_spec": "top5_4pos",
+      "p0": 0.0625,
+      "looks": [
+        10,
+        20,
+        30
+      ],
+      "alpha_tier": "alpha=0.050(M=1)",
+      "crit": [
+        3,
+        5,
+        5
+      ],
+      "status": "RESET",
+      "observations": [],
+      "preregistered": true,
+      "shared_with": [],
+      "created_at": 1793547678.0562625,
+      "last_updated": 1793547678.0562625,
+      "note": "window reset @ structural_break | token={\"breakout_detected\":true,\"breakout_layer\":\"C_change_aware\",\"breakout_positions\":[\"ge\",\"qian\",\"shi\"],\"high_structure_positions\":[\"ge\",\"qian\",\"shi\"],\"n_conditional_significant\":3,\"n_primary_significant\":0,\"structure_level_consensus\":true}"
+    },
+    {
+      "track_id": "signal_gate__1793557142",
+      "site_id": "signal_gate",
+      "hypothesis": "signal_gate verdict=BELOW_GATE gate_mode=max fdr_edge=False p_max=0.856071964017991",
+      "created_period": 1793557142,
+      "hit_spec": "top5_4pos",
+      "p0": 0.0625,
+      "looks": [
+        10,
+        20,
+        30
+      ],
+      "alpha_tier": "alpha=0.050(M=1)",
+      "crit": [
+        3,
+        5,
+        5
+      ],
+      "status": "DEMOTED",
+      "observations": [
+        [
+          2026070,
+          true
+        ],
+        [
+          2026071,
+          true
+        ],
+        [
+          2026072,
+          false
+        ],
+        [
+          2026073,
+          false
+        ],
+        [
+          2026074,
+          false
+        ],
+        [
+          2026075,
+          false
+        ],
+        [
+          2026076,
+          false
+        ],
+        [
+          2026077,
+          false
+        ],
+        [
+          2026078,
+          false
+        ],
+        [
+          2026079,
+          false
+        ],
+        [
+          2026080,
+          false
+        ],
+        [
+          2026081,
+          true
+        ],
+        [
+          2026082,
+          false
+        ],
+        [
+          2026083,
+          false
+        ],
+        [
+          2026084,
+          false
+        ],
+        [
+          2026085,
+          false
+        ],
+        [
+          2026086,
+          false
+        ],
+        [
+          2026087,
+          false
+        ],
+        [
+          2026088,
+          false
+        ],
+        [
+          2026089,
+          false
+        ],
+        [
+          2026090,
+          false
+        ],
+        [
+          2026091,
+          false
+        ],
+        [
+          2026092,
+          false
+        ],
+        [
+          2026093,
+          false
+        ],
+        [
+          2026094,
+          true
+        ],
+        [
+          2026095,
+          false
+        ],
+        [
+          2026096,
+          false
+        ],
+        [
+          2026097,
+          false
+        ],
+        [
+          2026098,
+          false
+        ],
+        [
+          2026099,
+          false
+        ]
+      ],
+      "preregistered": true,
+      "shared_with": [],
+      "created_at": 1793557142.9259377,
+      "last_updated": 1793632335.141618,
+      "note": "auto-opened by shadow adapter"
+    },
+    {
+      "track_id": "direction_arbiter_d2__1793634115",
+      "site_id": "direction_arbiter_d2",
+      "hypothesis": "D2 重算触发=stale n_sig=0 drift_pass=0",
+      "created_period": 1793634115,
+      "hit_spec": "top5_4pos",
+      "p0": 0.0625,
+      "looks": [
+        10,
+        20,
+        30
+      ],
+      "alpha_tier": "alpha=0.025(M=2)",
+      "crit": [
+        4,
+        5,
+        6
+      ],
+      "status": "DEMOTED",
+      "observations": [
+        [
+          2026070,
+          true
+        ],
+        [
+          2026071,
+          true
+        ],
+        [
+          2026072,
+          false
+        ],
+        [
+          2026073,
+          false
+        ],
+        [
+          2026074,
+          false
+        ],
+        [
+          2026075,
+          false
+        ],
+        [
+          2026076,
+          false
+        ],
+        [
+          2026077,
+          false
+        ],
+        [
+          2026078,
+          false
+        ],
+        [
+          2026079,
+          false
+        ],
+        [
+          2026080,
+          false
+        ],
+        [
+          2026081,
+          true
+        ],
+        [
+          2026082,
+          false
+        ],
+        [
+          2026083,
+          false
+        ],
+        [
+          2026084,
+          false
+        ],
+        [
+          2026085,
+          false
+        ],
+        [
+          2026086,
+          false
+        ],
+        [
+          2026087,
+          false
+        ],
+        [
+          2026088,
+          false
+        ],
+        [
+          2026089,
+          false
+        ],
+        [
+          2026090,
+          false
+        ],
+        [
+          2026091,
+          false
+        ],
+        [
+          2026092,
+          false
+        ],
+        [
+          2026093,
+          false
+        ],
+        [
+          2026094,
+          true
+        ],
+        [
+          2026095,
+          false
+        ],
+        [
+          2026096,
+          false
+        ],
+        [
+          2026097,
+          false
+        ],
+        [
+          2026098,
+          false
+        ],
+        [
+          2026099,
+          false
+        ]
+      ],
+      "preregistered": true,
+      "shared_with": [],
+      "created_at": 1793634115.6793752,
+      "last_updated": 1793721322.668407,
+      "note": "auto-opened by shadow adapter"
+    },
+    {
+      "track_id": "signal_gate__1793640109",
+      "site_id": "signal_gate",
+      "hypothesis": "signal_gate verdict=BELOW_GATE gate_mode=max fdr_edge=False p_max=0.84007996001999",
+      "created_period": 1793640109,
+      "hit_spec": "top5_4pos",
+      "p0": 0.0625,
+      "looks": [
+        10,
+        20,
+        30
+      ],
+      "alpha_tier": "alpha=0.050(M=1)",
+      "crit": [
+        3,
+        5,
+        5
+      ],
+      "status": "DEMOTED",
+      "observations": [
+        [
+          2026070,
+          true
+        ],
+        [
+          2026071,
+          true
+        ],
+        [
+          2026072,
+          false
+        ],
+        [
+          2026073,
+          false
+        ],
+        [
+          2026074,
+          false
+        ],
+        [
+          2026075,
+          false
+        ],
+        [
+          2026076,
+          false
+        ],
+        [
+          2026077,
+          false
+        ],
+        [
+          2026078,
+          false
+        ],
+        [
+          2026079,
+          false
+        ],
+        [
+          2026080,
+          false
+        ],
+        [
+          2026081,
+          true
+        ],
+        [
+          2026082,
+          false
+        ],
+        [
+          2026083,
+          false
+        ],
+        [
+          2026084,
+          false
+        ],
+        [
+          2026085,
+          false
+        ],
+        [
+          2026086,
+          false
+        ],
+        [
+          2026087,
+          false
+        ],
+        [
+          2026088,
+          false
+        ],
+        [
+          2026089,
+          false
+        ],
+        [
+          2026090,
+          false
+        ],
+        [
+          2026091,
+          false
+        ],
+        [
+          2026092,
+          false
+        ],
+        [
+          2026093,
+          false
+        ],
+        [
+          2026094,
+          true
+        ],
+        [
+          2026095,
+          false
+        ],
+        [
+          2026096,
+          false
+        ],
+        [
+          2026097,
+          false
+        ],
+        [
+          2026098,
+          false
+        ],
+        [
+          2026099,
+          false
+        ]
+      ],
+      "preregistered": true,
+      "shared_with": [],
+      "created_at": 1793640109.2509656,
+      "last_updated": 1793721322.684029,
+      "note": "auto-opened by shadow adapter"
+    },
+    {
+      "track_id": "direction_arbiter_d2__1793723110",
+      "site_id": "direction_arbiter_d2",
+      "hypothesis": "D2 重算触发=structural_break n_sig=0 drift_pass=0",
+      "created_period": 1793723110,
+      "hit_spec": "top5_4pos",
+      "p0": 0.0625,
+      "looks": [
+        10,
+        20,
+        30
+      ],
+      "alpha_tier": "alpha=0.050(M=1)",
+      "crit": [
+        3,
+        5,
+        5
+      ],
+      "status": "RESET",
+      "observations": [],
+      "preregistered": true,
+      "shared_with": [],
+      "created_at": 1793723110.8578324,
+      "last_updated": 1793723110.8578324,
+      "note": "window reset @ structural_break | token={\"breakout_detected\":true,\"breakout_layer\":\"C_change_aware\",\"breakout_positions\":[\"shi\",\"wan\"],\"high_structure_positions\":[\"shi\",\"wan\"],\"n_conditional_significant\":2,\"n_primary_significant\":0,\"structure_level_consensus\":true}"
+    },
+    {
+      "track_id": "direction_arbiter_d2__1793806879",
+      "site_id": "direction_arbiter_d2",
+      "hypothesis": "D2 重算触发=structural_break n_sig=0 drift_pass=0",
+      "created_period": 1793806879,
+      "hit_spec": "top5_4pos",
+      "p0": 0.0625,
+      "looks": [
+        10,
+        20,
+        30
+      ],
+      "alpha_tier": "alpha=0.050(M=1)",
+      "crit": [
+        3,
+        5,
+        5
+      ],
+      "status": "RESET",
+      "observations": [],
+      "preregistered": true,
+      "shared_with": [],
+      "created_at": 1793806879.5160654,
+      "last_updated": 1793806879.5160654,
+      "note": "window reset @ structural_break | token={\"breakout_detected\":true,\"breakout_layer\":\"C_change_aware\",\"breakout_positions\":[\"ge\",\"wan\"],\"high_structure_positions\":[\"ge\",\"wan\"],\"n_conditional_significant\":2,\"n_primary_significant\":0,\"structure_level_consensus\":true}"
+    },
+    {
+      "track_id": "signal_gate__1793812828",
+      "site_id": "signal_gate",
+      "hypothesis": "signal_gate verdict=BELOW_GATE gate_mode=max fdr_edge=False p_max=0.8040979510244878",
+      "created_period": 1793812828,
+      "hit_spec": "top5_4pos",
+      "p0": 0.0625,
+      "looks": [
+        10,
+        20,
+        30
+      ],
+      "alpha_tier": "alpha=0.050(M=1)",
+      "crit": [
+        3,
+        5,
+        5
+      ],
+      "status": "DEMOTED",
+      "observations": [
+        [
+          2026070,
+          true
+        ],
+        [
+          2026071,
+          true
+        ],
+        [
+          2026072,
+          false
+        ],
+        [
+          2026073,
+          false
+        ],
+        [
+          2026074,
+          false
+        ],
+        [
+          2026075,
+          false
+        ],
+        [
+          2026076,
+          false
+        ],
+        [
+          2026077,
+          false
+        ],
+        [
+          2026078,
+          false
+        ],
+        [
+          2026079,
+          false
+        ],
+        [
+          2026080,
+          false
+        ],
+        [
+          2026081,
+          true
+        ],
+        [
+          2026082,
+          false
+        ],
+        [
+          2026083,
+          false
+        ],
+        [
+          2026084,
+          false
+        ],
+        [
+          2026085,
+          false
+        ],
+        [
+          2026086,
+          false
+        ],
+        [
+          2026087,
+          false
+        ],
+        [
+          2026088,
+          false
+        ],
+        [
+          2026089,
+          false
+        ],
+        [
+          2026090,
+          false
+        ],
+        [
+          2026091,
+          false
+        ],
+        [
+          2026092,
+          false
+        ],
+        [
+          2026093,
+          false
+        ],
+        [
+          2026094,
+          true
+        ],
+        [
+          2026095,
+          false
+        ],
+        [
+          2026096,
+          false
+        ],
+        [
+          2026097,
+          false
+        ],
+        [
+          2026098,
+          false
+        ],
+        [
+          2026099,
+          false
+        ]
+      ],
+      "preregistered": true,
+      "shared_with": [],
+      "created_at": 1793812828.57926,
+      "last_updated": 1793891513.9156914,
+      "note": "auto-opened by shadow adapter"
+    },
+    {
+      "track_id": "direction_arbiter_d2__1793893295",
+      "site_id": "direction_arbiter_d2",
+      "hypothesis": "D2 重算触发=structural_break n_sig=0 drift_pass=0",
+      "created_period": 1793893295,
+      "hit_spec": "top5_4pos",
+      "p0": 0.0625,
+      "looks": [
+        10,
+        20,
+        30
+      ],
+      "alpha_tier": "alpha=0.050(M=1)",
+      "crit": [
+        3,
+        5,
+        5
+      ],
+      "status": "RESET",
+      "observations": [],
+      "preregistered": true,
+      "shared_with": [],
+      "created_at": 1793893295.4205449,
+      "last_updated": 1793893295.4205449,
+      "note": "window reset @ structural_break | token={\"breakout_detected\":true,\"breakout_layer\":\"C_change_aware\",\"breakout_positions\":[\"ge\",\"shi\",\"wan\"],\"high_structure_positions\":[\"ge\",\"shi\",\"wan\"],\"n_conditional_significant\":3,\"n_primary_significant\":0,\"structure_level_consensus\":true}"
+    },
+    {
+      "track_id": "signal_gate__1793899267",
+      "site_id": "signal_gate",
+      "hypothesis": "signal_gate verdict=BELOW_GATE gate_mode=max fdr_edge=False p_max=0.8120939530234883",
+      "created_period": 1793899267,
+      "hit_spec": "top5_4pos",
+      "p0": 0.0625,
+      "looks": [
+        10,
+        20,
+        30
+      ],
+      "alpha_tier": "alpha=0.050(M=1)",
+      "crit": [
+        3,
+        5,
+        5
+      ],
+      "status": "DEMOTED",
+      "observations": [
+        [
+          2026070,
+          true
+        ],
+        [
+          2026071,
+          true
+        ],
+        [
+          2026072,
+          false
+        ],
+        [
+          2026073,
+          false
+        ],
+        [
+          2026074,
+          false
+        ],
+        [
+          2026075,
+          false
+        ],
+        [
+          2026076,
+          false
+        ],
+        [
+          2026077,
+          false
+        ],
+        [
+          2026078,
+          false
+        ],
+        [
+          2026079,
+          false
+        ],
+        [
+          2026080,
+          false
+        ],
+        [
+          2026081,
+          true
+        ],
+        [
+          2026082,
+          false
+        ],
+        [
+          2026083,
+          false
+        ],
+        [
+          2026084,
+          false
+        ],
+        [
+          2026085,
+          false
+        ],
+        [
+          2026086,
+          false
+        ],
+        [
+          2026087,
+          false
+        ],
+        [
+          2026088,
+          false
+        ],
+        [
+          2026089,
+          false
+        ],
+        [
+          2026090,
+          false
+        ],
+        [
+          2026091,
+          false
+        ],
+        [
+          2026092,
+          false
+        ],
+        [
+          2026093,
+          false
+        ],
+        [
+          2026094,
+          true
+        ],
+        [
+          2026095,
+          false
+        ],
+        [
+          2026096,
+          false
+        ],
+        [
+          2026097,
+          false
+        ],
+        [
+          2026098,
+          false
+        ],
+        [
+          2026099,
+          false
+        ]
+      ],
+      "preregistered": true,
+      "shared_with": [],
+      "created_at": 1793899267.0968878,
+      "last_updated": 1793981571.405511,
+      "note": "auto-opened by shadow adapter"
+    },
+    {
+      "track_id": "direction_arbiter_d2__1793981551",
+      "site_id": "direction_arbiter_d2",
+      "hypothesis": "D2 重算触发=stale n_sig=0 drift_pass=0",
+      "created_period": 1793981551,
+      "hit_spec": "top5_4pos",
+      "p0": 0.0625,
+      "looks": [
+        10,
+        20,
+        30
+      ],
+      "alpha_tier": "alpha=0.025(M=2)",
+      "crit": [
+        4,
+        5,
+        6
+      ],
+      "status": "DEMOTED",
+      "observations": [
+        [
+          2026070,
+          true
+        ],
+        [
+          2026071,
+          true
+        ],
+        [
+          2026072,
+          false
+        ],
+        [
+          2026073,
+          false
+        ],
+        [
+          2026074,
+          false
+        ],
+        [
+          2026075,
+          false
+        ],
+        [
+          2026076,
+          false
+        ],
+        [
+          2026077,
+          false
+        ],
+        [
+          2026078,
+          false
+        ],
+        [
+          2026079,
+          false
+        ],
+        [
+          2026080,
+          false
+        ],
+        [
+          2026081,
+          true
+        ],
+        [
+          2026082,
+          false
+        ],
+        [
+          2026083,
+          false
+        ],
+        [
+          2026084,
+          false
+        ],
+        [
+          2026085,
+          false
+        ],
+        [
+          2026086,
+          false
+        ],
+        [
+          2026087,
+          false
+        ],
+        [
+          2026088,
+          false
+        ],
+        [
+          2026089,
+          false
+        ],
+        [
+          2026090,
+          false
+        ],
+        [
+          2026091,
+          false
+        ],
+        [
+          2026092,
+          false
+        ],
+        [
+          2026093,
+          false
+        ],
+        [
+          2026094,
+          true
+        ],
+        [
+          2026095,
+          false
+        ],
+        [
+          2026096,
+          false
+        ],
+        [
+          2026097,
+          false
+        ],
+        [
+          2026098,
+          false
+        ],
+        [
+          2026099,
+          false
+        ]
+      ],
+      "preregistered": true,
+      "shared_with": [],
+      "created_at": 1793981551.7860665,
+      "last_updated": 1793981571.3924923,
+      "note": "auto-opened by shadow adapter"
+    },
+    {
+      "track_id": "signal_gate__1793989208",
+      "site_id": "signal_gate",
+      "hypothesis": "signal_gate verdict=BELOW_GATE gate_mode=max fdr_edge=False p_max=0.8055972013993004",
+      "created_period": 1793989208,
+      "hit_spec": "top5_4pos",
+      "p0": 0.0625,
+      "looks": [
+        10,
+        20,
+        30
+      ],
+      "alpha_tier": "alpha=0.050(M=1)",
+      "crit": [
+        3,
+        5,
+        5
+      ],
+      "status": "DEMOTED",
+      "observations": [
+        [
+          2026070,
+          true
+        ],
+        [
+          2026071,
+          true
+        ],
+        [
+          2026072,
+          false
+        ],
+        [
+          2026073,
+          false
+        ],
+        [
+          2026074,
+          false
+        ],
+        [
+          2026075,
+          false
+        ],
+        [
+          2026076,
+          false
+        ],
+        [
+          2026077,
+          false
+        ],
+        [
+          2026078,
+          false
+        ],
+        [
+          2026079,
+          false
+        ],
+        [
+          2026080,
+          false
+        ],
+        [
+          2026081,
+          true
+        ],
+        [
+          2026082,
+          false
+        ],
+        [
+          2026083,
+          false
+        ],
+        [
+          2026084,
+          false
+        ],
+        [
+          2026085,
+          false
+        ],
+        [
+          2026086,
+          false
+        ],
+        [
+          2026087,
+          false
+        ],
+        [
+          2026088,
+          false
+        ],
+        [
+          2026089,
+          false
+        ],
+        [
+          2026090,
+          false
+        ],
+        [
+          2026091,
+          false
+        ],
+        [
+          2026092,
+          false
+        ],
+        [
+          2026093,
+          false
+        ],
+        [
+          2026094,
+          true
+        ],
+        [
+          2026095,
+          false
+        ],
+        [
+          2026096,
+          false
+        ],
+        [
+          2026097,
+          false
+        ],
+        [
+          2026098,
+          false
+        ],
+        [
+          2026099,
+          false
+        ]
+      ],
+      "preregistered": true,
+      "shared_with": [],
+      "created_at": 1793989208.6301386,
+      "last_updated": 1794068606.3393762,
+      "note": "auto-opened by shadow adapter"
+    },
+    {
+      "track_id": "direction_arbiter_d2__1794068584",
+      "site_id": "direction_arbiter_d2",
+      "hypothesis": "D2 重算触发=stale n_sig=0 drift_pass=0",
+      "created_period": 1794068584,
+      "hit_spec": "top5_4pos",
+      "p0": 0.0625,
+      "looks": [
+        10,
+        20,
+        30
+      ],
+      "alpha_tier": "alpha=0.025(M=2)",
+      "crit": [
+        4,
+        5,
+        6
+      ],
+      "status": "DEMOTED",
+      "observations": [
+        [
+          2026070,
+          true
+        ],
+        [
+          2026071,
+          true
+        ],
+        [
+          2026072,
+          false
+        ],
+        [
+          2026073,
+          false
+        ],
+        [
+          2026074,
+          false
+        ],
+        [
+          2026075,
+          false
+        ],
+        [
+          2026076,
+          false
+        ],
+        [
+          2026077,
+          false
+        ],
+        [
+          2026078,
+          false
+        ],
+        [
+          2026079,
+          false
+        ],
+        [
+          2026080,
+          false
+        ],
+        [
+          2026081,
+          true
+        ],
+        [
+          2026082,
+          false
+        ],
+        [
+          2026083,
+          false
+        ],
+        [
+          2026084,
+          false
+        ],
+        [
+          2026085,
+          false
+        ],
+        [
+          2026086,
+          false
+        ],
+        [
+          2026087,
+          false
+        ],
+        [
+          2026088,
+          false
+        ],
+        [
+          2026089,
+          false
+        ],
+        [
+          2026090,
+          false
+        ],
+        [
+          2026091,
+          false
+        ],
+        [
+          2026092,
+          false
+        ],
+        [
+          2026093,
+          false
+        ],
+        [
+          2026094,
+          true
+        ],
+        [
+          2026095,
+          false
+        ],
+        [
+          2026096,
+          false
+        ],
+        [
+          2026097,
+          false
+        ],
+        [
+          2026098,
+          false
+        ],
+        [
+          2026099,
+          false
+        ]
+      ],
+      "preregistered": true,
+      "shared_with": [],
+      "created_at": 1794068584.9410975,
+      "last_updated": 1794068606.336376,
+      "note": "auto-opened by shadow adapter"
+    },
+    {
+      "track_id": "signal_gate__1794076479",
+      "site_id": "signal_gate",
+      "hypothesis": "signal_gate verdict=BELOW_GATE gate_mode=max fdr_edge=False p_max=0.7796101949025487",
+      "created_period": 1794076479,
+      "hit_spec": "top5_4pos",
+      "p0": 0.0625,
+      "looks": [
+        10,
+        20,
+        30
+      ],
+      "alpha_tier": "alpha=0.050(M=1)",
+      "crit": [
+        3,
+        5,
+        5
+      ],
+      "status": "DEMOTED",
+      "observations": [
+        [
+          2026070,
+          true
+        ],
+        [
+          2026071,
+          true
+        ],
+        [
+          2026072,
+          false
+        ],
+        [
+          2026073,
+          false
+        ],
+        [
+          2026074,
+          false
+        ],
+        [
+          2026075,
+          false
+        ],
+        [
+          2026076,
+          false
+        ],
+        [
+          2026077,
+          false
+        ],
+        [
+          2026078,
+          false
+        ],
+        [
+          2026079,
+          false
+        ],
+        [
+          2026080,
+          false
+        ],
+        [
+          2026081,
+          true
+        ],
+        [
+          2026082,
+          false
+        ],
+        [
+          2026083,
+          false
+        ],
+        [
+          2026084,
+          false
+        ],
+        [
+          2026085,
+          false
+        ],
+        [
+          2026086,
+          false
+        ],
+        [
+          2026087,
+          false
+        ],
+        [
+          2026088,
+          false
+        ],
+        [
+          2026089,
+          false
+        ],
+        [
+          2026090,
+          false
+        ],
+        [
+          2026091,
+          false
+        ],
+        [
+          2026092,
+          false
+        ],
+        [
+          2026093,
+          false
+        ],
+        [
+          2026094,
+          true
+        ],
+        [
+          2026095,
+          false
+        ],
+        [
+          2026096,
+          false
+        ],
+        [
+          2026097,
+          false
+        ],
+        [
+          2026098,
+          false
+        ],
+        [
+          2026099,
+          false
+        ]
+      ],
+      "preregistered": true,
+      "shared_with": [],
+      "created_at": 1794076479.3251257,
+      "last_updated": 1794150570.6636965,
+      "note": "auto-opened by shadow adapter"
+    },
+    {
+      "track_id": "direction_arbiter_d2__1794152390",
+      "site_id": "direction_arbiter_d2",
+      "hypothesis": "D2 重算触发=structural_break n_sig=0 drift_pass=0",
+      "created_period": 1794152390,
+      "hit_spec": "top5_4pos",
+      "p0": 0.0625,
+      "looks": [
+        10,
+        20,
+        30
+      ],
+      "alpha_tier": "alpha=0.050(M=1)",
+      "crit": [
+        3,
+        5,
+        5
+      ],
+      "status": "RESET",
+      "observations": [],
+      "preregistered": true,
+      "shared_with": [],
+      "created_at": 1794152390.9454522,
+      "last_updated": 1794152390.9454522,
+      "note": "window reset @ structural_break | token={\"breakout_detected\":true,\"breakout_layer\":\"C_change_aware\",\"breakout_positions\":[\"ge\",\"wan\"],\"high_structure_positions\":[\"ge\",\"wan\"],\"n_conditional_significant\":2,\"n_primary_significant\":0,\"structure_level_consensus\":true}"
+    },
+    {
+      "track_id": "signal_gate__1794158373",
+      "site_id": "signal_gate",
+      "hypothesis": "signal_gate verdict=BELOW_GATE gate_mode=max fdr_edge=False p_max=0.7858570714642679",
+      "created_period": 1794158373,
+      "hit_spec": "top5_4pos",
+      "p0": 0.0625,
+      "looks": [
+        10,
+        20,
+        30
+      ],
+      "alpha_tier": "alpha=0.050(M=1)",
+      "crit": [
+        3,
+        5,
+        5
+      ],
+      "status": "DEMOTED",
+      "observations": [
+        [
+          2026070,
+          true
+        ],
+        [
+          2026071,
+          true
+        ],
+        [
+          2026072,
+          false
+        ],
+        [
+          2026073,
+          false
+        ],
+        [
+          2026074,
+          false
+        ],
+        [
+          2026075,
+          false
+        ],
+        [
+          2026076,
+          false
+        ],
+        [
+          2026077,
+          false
+        ],
+        [
+          2026078,
+          false
+        ],
+        [
+          2026079,
+          false
+        ],
+        [
+          2026080,
+          false
+        ],
+        [
+          2026081,
+          true
+        ],
+        [
+          2026082,
+          false
+        ],
+        [
+          2026083,
+          false
+        ],
+        [
+          2026084,
+          false
+        ],
+        [
+          2026085,
+          false
+        ],
+        [
+          2026086,
+          false
+        ],
+        [
+          2026087,
+          false
+        ],
+        [
+          2026088,
+          false
+        ],
+        [
+          2026089,
+          false
+        ],
+        [
+          2026090,
+          false
+        ],
+        [
+          2026091,
+          false
+        ],
+        [
+          2026092,
+          false
+        ],
+        [
+          2026093,
+          false
+        ],
+        [
+          2026094,
+          true
+        ],
+        [
+          2026095,
+          false
+        ],
+        [
+          2026096,
+          false
+        ],
+        [
+          2026097,
+          false
+        ],
+        [
+          2026098,
+          false
+        ],
+        [
+          2026099,
+          false
+        ]
+      ],
+      "preregistered": true,
+      "shared_with": [],
+      "created_at": 1794158373.668878,
+      "last_updated": 1794237344.4585266,
+      "note": "auto-opened by shadow adapter"
+    },
+    {
+      "track_id": "direction_arbiter_d2__1794239181",
+      "site_id": "direction_arbiter_d2",
+      "hypothesis": "D2 重算触发=structural_break n_sig=0 drift_pass=0",
+      "created_period": 1794239181,
+      "hit_spec": "top5_4pos",
+      "p0": 0.0625,
+      "looks": [
+        10,
+        20,
+        30
+      ],
+      "alpha_tier": "alpha=0.050(M=1)",
+      "crit": [
+        3,
+        5,
+        5
+      ],
+      "status": "RESET",
+      "observations": [],
+      "preregistered": true,
+      "shared_with": [],
+      "created_at": 1794239181.8079293,
+      "last_updated": 1794239181.8079293,
+      "note": "window reset @ structural_break | token={\"breakout_detected\":true,\"breakout_layer\":\"C_change_aware\",\"breakout_positions\":[\"ge\",\"shi\"],\"high_structure_positions\":[\"ge\",\"shi\"],\"n_conditional_significant\":2,\"n_primary_significant\":0,\"structure_level_consensus\":true}"
+    },
+    {
+      "track_id": "signal_gate__1794245251",
+      "site_id": "signal_gate",
+      "hypothesis": "signal_gate verdict=BELOW_GATE gate_mode=max fdr_edge=False p_max=0.7691154422788605",
+      "created_period": 1794245251,
+      "hit_spec": "top5_4pos",
+      "p0": 0.0625,
+      "looks": [
+        10,
+        20,
+        30
+      ],
+      "alpha_tier": "alpha=0.050(M=1)",
+      "crit": [
+        3,
+        5,
+        5
+      ],
+      "status": "DEMOTED",
+      "observations": [
+        [
+          2026070,
+          true
+        ],
+        [
+          2026071,
+          true
+        ],
+        [
+          2026072,
+          false
+        ],
+        [
+          2026073,
+          false
+        ],
+        [
+          2026074,
+          false
+        ],
+        [
+          2026075,
+          false
+        ],
+        [
+          2026076,
+          false
+        ],
+        [
+          2026077,
+          false
+        ],
+        [
+          2026078,
+          false
+        ],
+        [
+          2026079,
+          false
+        ],
+        [
+          2026080,
+          false
+        ],
+        [
+          2026081,
+          true
+        ],
+        [
+          2026082,
+          false
+        ],
+        [
+          2026083,
+          false
+        ],
+        [
+          2026084,
+          false
+        ],
+        [
+          2026085,
+          false
+        ],
+        [
+          2026086,
+          false
+        ],
+        [
+          2026087,
+          false
+        ],
+        [
+          2026088,
+          false
+        ],
+        [
+          2026089,
+          false
+        ],
+        [
+          2026090,
+          false
+        ],
+        [
+          2026091,
+          false
+        ],
+        [
+          2026092,
+          false
+        ],
+        [
+          2026093,
+          false
+        ],
+        [
+          2026094,
+          true
+        ],
+        [
+          2026095,
+          false
+        ],
+        [
+          2026096,
+          false
+        ],
+        [
+          2026097,
+          false
+        ],
+        [
+          2026098,
+          false
+        ],
+        [
+          2026099,
+          false
+        ]
+      ],
+      "preregistered": true,
+      "shared_with": [],
+      "created_at": 1794245251.9824343,
+      "last_updated": 1794323781.4494698,
+      "note": "auto-opened by shadow adapter"
+    },
+    {
+      "track_id": "signal_gate__1794331685",
+      "site_id": "signal_gate",
+      "hypothesis": "signal_gate verdict=BELOW_GATE gate_mode=max fdr_edge=False p_max=0.7871064467766117",
+      "created_period": 1794331685,
+      "hit_spec": "top5_4pos",
+      "p0": 0.0625,
+      "looks": [
+        10,
+        20,
+        30
+      ],
+      "alpha_tier": "alpha=0.050(M=1)",
+      "crit": [
+        3,
+        5,
+        5
+      ],
+      "status": "DEMOTED",
+      "observations": [
+        [
+          2026070,
+          true
+        ],
+        [
+          2026071,
+          true
+        ],
+        [
+          2026072,
+          false
+        ],
+        [
+          2026073,
+          false
+        ],
+        [
+          2026074,
+          false
+        ],
+        [
+          2026075,
+          false
+        ],
+        [
+          2026076,
+          false
+        ],
+        [
+          2026077,
+          false
+        ],
+        [
+          2026078,
+          false
+        ],
+        [
+          2026079,
+          false
+        ],
+        [
+          2026080,
+          false
+        ],
+        [
+          2026081,
+          true
+        ],
+        [
+          2026082,
+          false
+        ],
+        [
+          2026083,
+          false
+        ],
+        [
+          2026084,
+          false
+        ],
+        [
+          2026085,
+          false
+        ],
+        [
+          2026086,
+          false
+        ],
+        [
+          2026087,
+          false
+        ],
+        [
+          2026088,
+          false
+        ],
+        [
+          2026089,
+          false
+        ],
+        [
+          2026090,
+          false
+        ],
+        [
+          2026091,
+          false
+        ],
+        [
+          2026092,
+          false
+        ],
+        [
+          2026093,
+          false
+        ],
+        [
+          2026094,
+          true
+        ],
+        [
+          2026095,
+          false
+        ],
+        [
+          2026096,
+          false
+        ],
+        [
+          2026097,
+          false
+        ],
+        [
+          2026098,
+          false
+        ],
+        [
+          2026099,
+          false
+        ]
+      ],
+      "preregistered": true,
+      "shared_with": [],
+      "created_at": 1794331685.0190098,
+      "last_updated": 1794410110.201072,
+      "note": "auto-opened by shadow adapter"
+    },
+    {
+      "track_id": "direction_arbiter_d2__1794410091",
+      "site_id": "direction_arbiter_d2",
+      "hypothesis": "D2 重算触发=stale n_sig=0 drift_pass=0",
+      "created_period": 1794410091,
+      "hit_spec": "top5_4pos",
+      "p0": 0.0625,
+      "looks": [
+        10,
+        20,
+        30
+      ],
+      "alpha_tier": "alpha=0.025(M=2)",
+      "crit": [
+        4,
+        5,
+        6
+      ],
+      "status": "DEMOTED",
+      "observations": [
+        [
+          2026070,
+          true
+        ],
+        [
+          2026071,
+          true
+        ],
+        [
+          2026072,
+          false
+        ],
+        [
+          2026073,
+          false
+        ],
+        [
+          2026074,
+          false
+        ],
+        [
+          2026075,
+          false
+        ],
+        [
+          2026076,
+          false
+        ],
+        [
+          2026077,
+          false
+        ],
+        [
+          2026078,
+          false
+        ],
+        [
+          2026079,
+          false
+        ],
+        [
+          2026080,
+          false
+        ],
+        [
+          2026081,
+          true
+        ],
+        [
+          2026082,
+          false
+        ],
+        [
+          2026083,
+          false
+        ],
+        [
+          2026084,
+          false
+        ],
+        [
+          2026085,
+          false
+        ],
+        [
+          2026086,
+          false
+        ],
+        [
+          2026087,
+          false
+        ],
+        [
+          2026088,
+          false
+        ],
+        [
+          2026089,
+          false
+        ],
+        [
+          2026090,
+          false
+        ],
+        [
+          2026091,
+          false
+        ],
+        [
+          2026092,
+          false
+        ],
+        [
+          2026093,
+          false
+        ],
+        [
+          2026094,
+          true
+        ],
+        [
+          2026095,
+          false
+        ],
+        [
+          2026096,
+          false
+        ],
+        [
+          2026097,
+          false
+        ],
+        [
+          2026098,
+          false
+        ],
+        [
+          2026099,
+          false
+        ]
+      ],
+      "preregistered": true,
+      "shared_with": [],
+      "created_at": 1794410091.6212459,
+      "last_updated": 1794410110.201072,
+      "note": "auto-opened by shadow adapter"
+    },
+    {
+      "track_id": "direction_arbiter_d2__1794411987",
+      "site_id": "direction_arbiter_d2",
+      "hypothesis": "D2 重算触发=structural_break n_sig=0 drift_pass=0",
+      "created_period": 1794411987,
+      "hit_spec": "top5_4pos",
+      "p0": 0.0625,
+      "looks": [
+        10,
+        20,
+        30
+      ],
+      "alpha_tier": "alpha=0.050(M=1)",
+      "crit": [
+        3,
+        5,
+        5
+      ],
+      "status": "RESET",
+      "observations": [],
+      "preregistered": true,
+      "shared_with": [],
+      "created_at": 1794411987.3042681,
+      "last_updated": 1794411987.3042681,
+      "note": "window reset @ structural_break | token={\"breakout_detected\":true,\"breakout_layer\":\"C_change_aware\",\"breakout_positions\":[\"bai\",\"wan\"],\"high_structure_positions\":[\"bai\",\"wan\"],\"n_conditional_significant\":2,\"n_primary_significant\":0,\"structure_level_consensus\":true}"
+    },
+    {
+      "track_id": "signal_gate__1794418905",
+      "site_id": "signal_gate",
+      "hypothesis": "signal_gate verdict=BELOW_GATE gate_mode=max fdr_edge=False p_max=0.7928535732133933",
+      "created_period": 1794418905,
+      "hit_spec": "top5_4pos",
+      "p0": 0.0625,
+      "looks": [
+        10,
+        20,
+        30
+      ],
+      "alpha_tier": "alpha=0.050(M=1)",
+      "crit": [
+        3,
+        5,
+        5
+      ],
+      "status": "DEMOTED",
+      "observations": [
+        [
+          2026070,
+          true
+        ],
+        [
+          2026071,
+          true
+        ],
+        [
+          2026072,
+          false
+        ],
+        [
+          2026073,
+          false
+        ],
+        [
+          2026074,
+          false
+        ],
+        [
+          2026075,
+          false
+        ],
+        [
+          2026076,
+          false
+        ],
+        [
+          2026077,
+          false
+        ],
+        [
+          2026078,
+          false
+        ],
+        [
+          2026079,
+          false
+        ],
+        [
+          2026080,
+          false
+        ],
+        [
+          2026081,
+          true
+        ],
+        [
+          2026082,
+          false
+        ],
+        [
+          2026083,
+          false
+        ],
+        [
+          2026084,
+          false
+        ],
+        [
+          2026085,
+          false
+        ],
+        [
+          2026086,
+          false
+        ],
+        [
+          2026087,
+          false
+        ],
+        [
+          2026088,
+          false
+        ],
+        [
+          2026089,
+          false
+        ],
+        [
+          2026090,
+          false
+        ],
+        [
+          2026091,
+          false
+        ],
+        [
+          2026092,
+          false
+        ],
+        [
+          2026093,
+          false
+        ],
+        [
+          2026094,
+          true
+        ],
+        [
+          2026095,
+          false
+        ],
+        [
+          2026096,
+          false
+        ],
+        [
+          2026097,
+          false
+        ],
+        [
+          2026098,
+          false
+        ],
+        [
+          2026099,
+          false
+        ]
+      ],
+      "preregistered": true,
+      "shared_with": [],
+      "created_at": 1794418905.750176,
+      "last_updated": 1794496452.051449,
+      "note": "auto-opened by shadow adapter"
+    },
+    {
+      "track_id": "direction_arbiter_d2__1794498393",
+      "site_id": "direction_arbiter_d2",
+      "hypothesis": "D2 重算触发=structural_break n_sig=0 drift_pass=0",
+      "created_period": 1794498393,
+      "hit_spec": "top5_4pos",
+      "p0": 0.0625,
+      "looks": [
+        10,
+        20,
+        30
+      ],
+      "alpha_tier": "alpha=0.050(M=1)",
+      "crit": [
+        3,
+        5,
+        5
+      ],
+      "status": "RESET",
+      "observations": [],
+      "preregistered": true,
+      "shared_with": [],
+      "created_at": 1794498393.8081777,
+      "last_updated": 1794498393.8081777,
+      "note": "window reset @ structural_break | token={\"breakout_detected\":true,\"breakout_layer\":\"C_change_aware\",\"breakout_positions\":[\"bai\",\"qian\",\"shi\"],\"high_structure_positions\":[\"bai\",\"qian\",\"shi\"],\"n_conditional_significant\":3,\"n_primary_significant\":0,\"structure_level_consensus\":true}"
+    },
+    {
+      "track_id": "signal_gate__1794504391",
+      "site_id": "signal_gate",
+      "hypothesis": "signal_gate verdict=BELOW_GATE gate_mode=max fdr_edge=False p_max=0.7663668165917041",
+      "created_period": 1794504391,
+      "hit_spec": "top5_4pos",
+      "p0": 0.0625,
+      "looks": [
+        10,
+        20,
+        30
+      ],
+      "alpha_tier": "alpha=0.050(M=1)",
+      "crit": [
+        3,
+        5,
+        5
+      ],
+      "status": "DEMOTED",
+      "observations": [
+        [
+          2026070,
+          true
+        ],
+        [
+          2026071,
+          true
+        ],
+        [
+          2026072,
+          false
+        ],
+        [
+          2026073,
+          false
+        ],
+        [
+          2026074,
+          false
+        ],
+        [
+          2026075,
+          false
+        ],
+        [
+          2026076,
+          false
+        ],
+        [
+          2026077,
+          false
+        ],
+        [
+          2026078,
+          false
+        ],
+        [
+          2026079,
+          false
+        ],
+        [
+          2026080,
+          false
+        ],
+        [
+          2026081,
+          true
+        ],
+        [
+          2026082,
+          false
+        ],
+        [
+          2026083,
+          false
+        ],
+        [
+          2026084,
+          false
+        ],
+        [
+          2026085,
+          false
+        ],
+        [
+          2026086,
+          false
+        ],
+        [
+          2026087,
+          false
+        ],
+        [
+          2026088,
+          false
+        ],
+        [
+          2026089,
+          false
+        ],
+        [
+          2026090,
+          false
+        ],
+        [
+          2026091,
+          false
+        ],
+        [
+          2026092,
+          false
+        ],
+        [
+          2026093,
+          false
+        ],
+        [
+          2026094,
+          true
+        ],
+        [
+          2026095,
+          false
+        ],
+        [
+          2026096,
+          false
+        ],
+        [
+          2026097,
+          false
+        ],
+        [
+          2026098,
+          false
+        ],
+        [
+          2026099,
+          false
+        ]
+      ],
+      "preregistered": true,
+      "shared_with": [],
+      "created_at": 1794504391.470415,
+      "last_updated": 1794582784.6946688,
+      "note": "auto-opened by shadow adapter"
+    },
+    {
+      "track_id": "signal_gate__1794590546",
+      "site_id": "signal_gate",
+      "hypothesis": "signal_gate verdict=BELOW_GATE gate_mode=max fdr_edge=False p_max=0.749375312343828",
+      "created_period": 1794590546,
+      "hit_spec": "top5_4pos",
+      "p0": 0.0625,
+      "looks": [
+        10,
+        20,
+        30
+      ],
+      "alpha_tier": "alpha=0.050(M=1)",
+      "crit": [
+        3,
+        5,
+        5
+      ],
+      "status": "DEMOTED",
+      "observations": [
+        [
+          2026070,
+          true
+        ],
+        [
+          2026071,
+          true
+        ],
+        [
+          2026072,
+          false
+        ],
+        [
+          2026073,
+          false
+        ],
+        [
+          2026074,
+          false
+        ],
+        [
+          2026075,
+          false
+        ],
+        [
+          2026076,
+          false
+        ],
+        [
+          2026077,
+          false
+        ],
+        [
+          2026078,
+          false
+        ],
+        [
+          2026079,
+          false
+        ],
+        [
+          2026080,
+          false
+        ],
+        [
+          2026081,
+          true
+        ],
+        [
+          2026082,
+          false
+        ],
+        [
+          2026083,
+          false
+        ],
+        [
+          2026084,
+          false
+        ],
+        [
+          2026085,
+          false
+        ],
+        [
+          2026086,
+          false
+        ],
+        [
+          2026087,
+          false
+        ],
+        [
+          2026088,
+          false
+        ],
+        [
+          2026089,
+          false
+        ],
+        [
+          2026090,
+          false
+        ],
+        [
+          2026091,
+          false
+        ],
+        [
+          2026092,
+          false
+        ],
+        [
+          2026093,
+          false
+        ],
+        [
+          2026094,
+          true
+        ],
+        [
+          2026095,
+          false
+        ],
+        [
+          2026096,
+          false
+        ],
+        [
+          2026097,
+          false
+        ],
+        [
+          2026098,
+          false
+        ],
+        [
+          2026099,
+          false
+        ]
+      ],
+      "preregistered": true,
+      "shared_with": [],
+      "created_at": 1794590546.8930073,
+      "last_updated": 1794669418.9145682,
+      "note": "auto-opened by shadow adapter"
+    },
+    {
+      "track_id": "direction_arbiter_d2__1794669398",
+      "site_id": "direction_arbiter_d2",
+      "hypothesis": "D2 重算触发=stale n_sig=0 drift_pass=0",
+      "created_period": 1794669398,
+      "hit_spec": "top5_4pos",
+      "p0": 0.0625,
+      "looks": [
+        10,
+        20,
+        30
+      ],
+      "alpha_tier": "alpha=0.025(M=2)",
+      "crit": [
+        4,
+        5,
+        6
+      ],
+      "status": "DEMOTED",
+      "observations": [
+        [
+          2026070,
+          true
+        ],
+        [
+          2026071,
+          true
+        ],
+        [
+          2026072,
+          false
+        ],
+        [
+          2026073,
+          false
+        ],
+        [
+          2026074,
+          false
+        ],
+        [
+          2026075,
+          false
+        ],
+        [
+          2026076,
+          false
+        ],
+        [
+          2026077,
+          false
+        ],
+        [
+          2026078,
+          false
+        ],
+        [
+          2026079,
+          false
+        ],
+        [
+          2026080,
+          false
+        ],
+        [
+          2026081,
+          true
+        ],
+        [
+          2026082,
+          false
+        ],
+        [
+          2026083,
+          false
+        ],
+        [
+          2026084,
+          false
+        ],
+        [
+          2026085,
+          false
+        ],
+        [
+          2026086,
+          false
+        ],
+        [
+          2026087,
+          false
+        ],
+        [
+          2026088,
+          false
+        ],
+        [
+          2026089,
+          false
+        ],
+        [
+          2026090,
+          false
+        ],
+        [
+          2026091,
+          false
+        ],
+        [
+          2026092,
+          false
+        ],
+        [
+          2026093,
+          false
+        ],
+        [
+          2026094,
+          true
+        ],
+        [
+          2026095,
+          false
+        ],
+        [
+          2026096,
+          false
+        ],
+        [
+          2026097,
+          false
+        ],
+        [
+          2026098,
+          false
+        ],
+        [
+          2026099,
+          false
+        ]
+      ],
+      "preregistered": true,
+      "shared_with": [],
+      "created_at": 1794669398.083915,
+      "last_updated": 1794669418.8989427,
+      "note": "auto-opened by shadow adapter"
+    },
+    {
+      "track_id": "signal_gate__1794678041",
+      "site_id": "signal_gate",
+      "hypothesis": "signal_gate verdict=BELOW_GATE gate_mode=max fdr_edge=False p_max=0.7241379310344828",
+      "created_period": 1794678041,
+      "hit_spec": "top5_4pos",
+      "p0": 0.0625,
+      "looks": [
+        10,
+        20,
+        30
+      ],
+      "alpha_tier": "alpha=0.050(M=1)",
+      "crit": [
+        3,
+        5,
+        5
+      ],
+      "status": "DEMOTED",
+      "observations": [
+        [
+          2026070,
+          true
+        ],
+        [
+          2026071,
+          true
+        ],
+        [
+          2026072,
+          false
+        ],
+        [
+          2026073,
+          false
+        ],
+        [
+          2026074,
+          false
+        ],
+        [
+          2026075,
+          false
+        ],
+        [
+          2026076,
+          false
+        ],
+        [
+          2026077,
+          false
+        ],
+        [
+          2026078,
+          false
+        ],
+        [
+          2026079,
+          false
+        ],
+        [
+          2026080,
+          false
+        ],
+        [
+          2026081,
+          true
+        ],
+        [
+          2026082,
+          false
+        ],
+        [
+          2026083,
+          false
+        ],
+        [
+          2026084,
+          false
+        ],
+        [
+          2026085,
+          false
+        ],
+        [
+          2026086,
+          false
+        ],
+        [
+          2026087,
+          false
+        ],
+        [
+          2026088,
+          false
+        ],
+        [
+          2026089,
+          false
+        ],
+        [
+          2026090,
+          false
+        ],
+        [
+          2026091,
+          false
+        ],
+        [
+          2026092,
+          false
+        ],
+        [
+          2026093,
+          false
+        ],
+        [
+          2026094,
+          true
+        ],
+        [
+          2026095,
+          false
+        ],
+        [
+          2026096,
+          false
+        ],
+        [
+          2026097,
+          false
+        ],
+        [
+          2026098,
+          false
+        ],
+        [
+          2026099,
+          false
+        ]
+      ],
+      "preregistered": true,
+      "shared_with": [],
+      "created_at": 1794678041.2604177,
+      "last_updated": 1794755624.8962235,
+      "note": "auto-opened by shadow adapter"
+    },
+    {
+      "track_id": "direction_arbiter_d2__1794757472",
+      "site_id": "direction_arbiter_d2",
+      "hypothesis": "D2 重算触发=structural_break n_sig=0 drift_pass=0",
+      "created_period": 1794757472,
+      "hit_spec": "top5_4pos",
+      "p0": 0.0625,
+      "looks": [
+        10,
+        20,
+        30
+      ],
+      "alpha_tier": "alpha=0.050(M=1)",
+      "crit": [
+        3,
+        5,
+        5
+      ],
+      "status": "RESET",
+      "observations": [],
+      "preregistered": true,
+      "shared_with": [],
+      "created_at": 1794757472.9330997,
+      "last_updated": 1794757472.9330997,
+      "note": "window reset @ structural_break | token={\"breakout_detected\":true,\"breakout_layer\":\"C_change_aware\",\"breakout_positions\":[\"bai\",\"shi\"],\"high_structure_positions\":[\"bai\",\"shi\"],\"n_conditional_significant\":2,\"n_primary_significant\":0,\"structure_level_consensus\":true}"
+    },
+    {
+      "track_id": "signal_gate__1794764369",
+      "site_id": "signal_gate",
+      "hypothesis": "signal_gate verdict=BELOW_GATE gate_mode=max fdr_edge=False p_max=0.7208895552223888",
+      "created_period": 1794764369,
+      "hit_spec": "top5_4pos",
+      "p0": 0.0625,
+      "looks": [
+        10,
+        20,
+        30
+      ],
+      "alpha_tier": "alpha=0.050(M=1)",
+      "crit": [
+        3,
+        5,
+        5
+      ],
+      "status": "DEMOTED",
+      "observations": [
+        [
+          2026070,
+          true
+        ],
+        [
+          2026071,
+          true
+        ],
+        [
+          2026072,
+          false
+        ],
+        [
+          2026073,
+          false
+        ],
+        [
+          2026074,
+          false
+        ],
+        [
+          2026075,
+          false
+        ],
+        [
+          2026076,
+          false
+        ],
+        [
+          2026077,
+          false
+        ],
+        [
+          2026078,
+          false
+        ],
+        [
+          2026079,
+          false
+        ],
+        [
+          2026080,
+          false
+        ],
+        [
+          2026081,
+          true
+        ],
+        [
+          2026082,
+          false
+        ],
+        [
+          2026083,
+          false
+        ],
+        [
+          2026084,
+          false
+        ],
+        [
+          2026085,
+          false
+        ],
+        [
+          2026086,
+          false
+        ],
+        [
+          2026087,
+          false
+        ],
+        [
+          2026088,
+          false
+        ],
+        [
+          2026089,
+          false
+        ],
+        [
+          2026090,
+          false
+        ],
+        [
+          2026091,
+          false
+        ],
+        [
+          2026092,
+          false
+        ],
+        [
+          2026093,
+          false
+        ],
+        [
+          2026094,
+          true
+        ],
+        [
+          2026095,
+          false
+        ],
+        [
+          2026096,
+          false
+        ],
+        [
+          2026097,
+          false
+        ],
+        [
+          2026098,
+          false
+        ],
+        [
+          2026099,
+          false
+        ]
+      ],
+      "preregistered": true,
+      "shared_with": [],
+      "created_at": 1794764369.1679304,
+      "last_updated": 1794842316.1639297,
+      "note": "auto-opened by shadow adapter"
+    },
+    {
+      "track_id": "direction_arbiter_d2__1794844178",
+      "site_id": "direction_arbiter_d2",
+      "hypothesis": "D2 重算触发=stale n_sig=0 drift_pass=0",
+      "created_period": 1794844178,
+      "hit_spec": "top5_4pos",
+      "p0": 0.0625,
+      "looks": [
+        10,
+        20,
+        30
+      ],
+      "alpha_tier": "alpha=0.025(M=2)",
+      "crit": [
+        4,
+        5,
+        6
+      ],
+      "status": "DEMOTED",
+      "observations": [
+        [
+          2026070,
+          true
+        ],
+        [
+          2026071,
+          true
+        ],
+        [
+          2026072,
+          false
+        ],
+        [
+          2026073,
+          false
+        ],
+        [
+          2026074,
+          false
+        ],
+        [
+          2026075,
+          false
+        ],
+        [
+          2026076,
+          false
+        ],
+        [
+          2026077,
+          false
+        ],
+        [
+          2026078,
+          false
+        ],
+        [
+          2026079,
+          false
+        ],
+        [
+          2026080,
+          false
+        ],
+        [
+          2026081,
+          true
+        ],
+        [
+          2026082,
+          false
+        ],
+        [
+          2026083,
+          false
+        ],
+        [
+          2026084,
+          false
+        ],
+        [
+          2026085,
+          false
+        ],
+        [
+          2026086,
+          false
+        ],
+        [
+          2026087,
+          false
+        ],
+        [
+          2026088,
+          false
+        ],
+        [
+          2026089,
+          false
+        ],
+        [
+          2026090,
+          false
+        ],
+        [
+          2026091,
+          false
+        ],
+        [
+          2026092,
+          false
+        ],
+        [
+          2026093,
+          false
+        ],
+        [
+          2026094,
+          true
+        ],
+        [
+          2026095,
+          false
+        ],
+        [
+          2026096,
+          false
+        ],
+        [
+          2026097,
+          false
+        ],
+        [
+          2026098,
+          false
+        ],
+        [
+          2026099,
+          false
+        ]
+      ],
+      "preregistered": true,
+      "shared_with": [],
+      "created_at": 1794844178.3569336,
+      "last_updated": 1794929764.875915,
+      "note": "auto-opened by shadow adapter"
+    },
+    {
+      "track_id": "signal_gate__1794850219",
+      "site_id": "signal_gate",
+      "hypothesis": "signal_gate verdict=BELOW_GATE gate_mode=max fdr_edge=False p_max=0.7226386806596702",
+      "created_period": 1794850219,
+      "hit_spec": "top5_4pos",
+      "p0": 0.0625,
+      "looks": [
+        10,
+        20,
+        30
+      ],
+      "alpha_tier": "alpha=0.050(M=1)",
+      "crit": [
+        3,
+        5,
+        5
+      ],
+      "status": "DEMOTED",
+      "observations": [
+        [
+          2026070,
+          true
+        ],
+        [
+          2026071,
+          true
+        ],
+        [
+          2026072,
+          false
+        ],
+        [
+          2026073,
+          false
+        ],
+        [
+          2026074,
+          false
+        ],
+        [
+          2026075,
+          false
+        ],
+        [
+          2026076,
+          false
+        ],
+        [
+          2026077,
+          false
+        ],
+        [
+          2026078,
+          false
+        ],
+        [
+          2026079,
+          false
+        ],
+        [
+          2026080,
+          false
+        ],
+        [
+          2026081,
+          true
+        ],
+        [
+          2026082,
+          false
+        ],
+        [
+          2026083,
+          false
+        ],
+        [
+          2026084,
+          false
+        ],
+        [
+          2026085,
+          false
+        ],
+        [
+          2026086,
+          false
+        ],
+        [
+          2026087,
+          false
+        ],
+        [
+          2026088,
+          false
+        ],
+        [
+          2026089,
+          false
+        ],
+        [
+          2026090,
+          false
+        ],
+        [
+          2026091,
+          false
+        ],
+        [
+          2026092,
+          false
+        ],
+        [
+          2026093,
+          false
+        ],
+        [
+          2026094,
+          true
+        ],
+        [
+          2026095,
+          false
+        ],
+        [
+          2026096,
+          false
+        ],
+        [
+          2026097,
+          false
+        ],
+        [
+          2026098,
+          false
+        ],
+        [
+          2026099,
+          false
+        ]
+      ],
+      "preregistered": true,
+      "shared_with": [],
+      "created_at": 1794850219.6848257,
+      "last_updated": 1794929764.875915,
+      "note": "auto-opened by shadow adapter"
+    },
+    {
+      "track_id": "direction_arbiter_d2__1794931613",
+      "site_id": "direction_arbiter_d2",
+      "hypothesis": "D2 重算触发=stale n_sig=0 drift_pass=0",
+      "created_period": 1794931613,
+      "hit_spec": "top5_4pos",
+      "p0": 0.0625,
+      "looks": [
+        10,
+        20,
+        30
+      ],
+      "alpha_tier": "alpha=0.025(M=2)",
+      "crit": [
+        4,
+        5,
+        6
+      ],
+      "status": "DEMOTED",
+      "observations": [
+        [
+          2026070,
+          true
+        ],
+        [
+          2026071,
+          true
+        ],
+        [
+          2026072,
+          false
+        ],
+        [
+          2026073,
+          false
+        ],
+        [
+          2026074,
+          false
+        ],
+        [
+          2026075,
+          false
+        ],
+        [
+          2026076,
+          false
+        ],
+        [
+          2026077,
+          false
+        ],
+        [
+          2026078,
+          false
+        ],
+        [
+          2026079,
+          false
+        ],
+        [
+          2026080,
+          false
+        ],
+        [
+          2026081,
+          true
+        ],
+        [
+          2026082,
+          false
+        ],
+        [
+          2026083,
+          false
+        ],
+        [
+          2026084,
+          false
+        ],
+        [
+          2026085,
+          false
+        ],
+        [
+          2026086,
+          false
+        ],
+        [
+          2026087,
+          false
+        ],
+        [
+          2026088,
+          false
+        ],
+        [
+          2026089,
+          false
+        ],
+        [
+          2026090,
+          false
+        ],
+        [
+          2026091,
+          false
+        ],
+        [
+          2026092,
+          false
+        ],
+        [
+          2026093,
+          false
+        ],
+        [
+          2026094,
+          true
+        ],
+        [
+          2026095,
+          false
+        ],
+        [
+          2026096,
+          false
+        ],
+        [
+          2026097,
+          false
+        ],
+        [
+          2026098,
+          false
+        ],
+        [
+          2026099,
+          false
+        ]
+      ],
+      "preregistered": true,
+      "shared_with": [],
+      "created_at": 1794931613.025631,
+      "last_updated": 1795021882.0867915,
+      "note": "auto-opened by shadow adapter"
+    },
+    {
+      "track_id": "signal_gate__1794938469",
+      "site_id": "signal_gate",
+      "hypothesis": "signal_gate verdict=BELOW_GATE gate_mode=max fdr_edge=False p_max=0.7083958020989505",
+      "created_period": 1794938469,
+      "hit_spec": "top5_4pos",
+      "p0": 0.0625,
+      "looks": [
+        10,
+        20,
+        30
+      ],
+      "alpha_tier": "alpha=0.050(M=1)",
+      "crit": [
+        3,
+        5,
+        5
+      ],
+      "status": "DEMOTED",
+      "observations": [
+        [
+          2026070,
+          true
+        ],
+        [
+          2026071,
+          true
+        ],
+        [
+          2026072,
+          false
+        ],
+        [
+          2026073,
+          false
+        ],
+        [
+          2026074,
+          false
+        ],
+        [
+          2026075,
+          false
+        ],
+        [
+          2026076,
+          false
+        ],
+        [
+          2026077,
+          false
+        ],
+        [
+          2026078,
+          false
+        ],
+        [
+          2026079,
+          false
+        ],
+        [
+          2026080,
+          false
+        ],
+        [
+          2026081,
+          true
+        ],
+        [
+          2026082,
+          false
+        ],
+        [
+          2026083,
+          false
+        ],
+        [
+          2026084,
+          false
+        ],
+        [
+          2026085,
+          false
+        ],
+        [
+          2026086,
+          false
+        ],
+        [
+          2026087,
+          false
+        ],
+        [
+          2026088,
+          false
+        ],
+        [
+          2026089,
+          false
+        ],
+        [
+          2026090,
+          false
+        ],
+        [
+          2026091,
+          false
+        ],
+        [
+          2026092,
+          false
+        ],
+        [
+          2026093,
+          false
+        ],
+        [
+          2026094,
+          true
+        ],
+        [
+          2026095,
+          false
+        ],
+        [
+          2026096,
+          false
+        ],
+        [
+          2026097,
+          false
+        ],
+        [
+          2026098,
+          false
+        ],
+        [
+          2026099,
+          false
+        ]
+      ],
+      "preregistered": true,
+      "shared_with": [],
+      "created_at": 1794938469.394415,
+      "last_updated": 1795021882.0867915,
+      "note": "auto-opened by shadow adapter"
+    },
+    {
+      "track_id": "signal_gate__1795029559",
+      "site_id": "signal_gate",
+      "hypothesis": "signal_gate verdict=BELOW_GATE gate_mode=max fdr_edge=False p_max=0.6874062968515742",
+      "created_period": 1795029559,
+      "hit_spec": "top5_4pos",
+      "p0": 0.0625,
+      "looks": [
+        10,
+        20,
+        30
+      ],
+      "alpha_tier": "alpha=0.050(M=1)",
+      "crit": [
+        3,
+        5,
+        5
+      ],
+      "status": "DEMOTED",
+      "observations": [
+        [
+          2026070,
+          true
+        ],
+        [
+          2026071,
+          true
+        ],
+        [
+          2026072,
+          false
+        ],
+        [
+          2026073,
+          false
+        ],
+        [
+          2026074,
+          false
+        ],
+        [
+          2026075,
+          false
+        ],
+        [
+          2026076,
+          false
+        ],
+        [
+          2026077,
+          false
+        ],
+        [
+          2026078,
+          false
+        ],
+        [
+          2026079,
+          false
+        ],
+        [
+          2026080,
+          false
+        ],
+        [
+          2026081,
+          true
+        ],
+        [
+          2026082,
+          false
+        ],
+        [
+          2026083,
+          false
+        ],
+        [
+          2026084,
+          false
+        ],
+        [
+          2026085,
+          false
+        ],
+        [
+          2026086,
+          false
+        ],
+        [
+          2026087,
+          false
+        ],
+        [
+          2026088,
+          false
+        ],
+        [
+          2026089,
+          false
+        ],
+        [
+          2026090,
+          false
+        ],
+        [
+          2026091,
+          false
+        ],
+        [
+          2026092,
+          false
+        ],
+        [
+          2026093,
+          false
+        ],
+        [
+          2026094,
+          true
+        ],
+        [
+          2026095,
+          false
+        ],
+        [
+          2026096,
+          false
+        ],
+        [
+          2026097,
+          false
+        ],
+        [
+          2026098,
+          false
+        ],
+        [
+          2026099,
+          false
+        ]
+      ],
+      "preregistered": true,
+      "shared_with": [],
+      "created_at": 1795029559.2893512,
+      "last_updated": 1795101841.8506417,
+      "note": "auto-opened by shadow adapter"
+    },
+    {
+      "track_id": "signal_gate__1795109674",
+      "site_id": "signal_gate",
+      "hypothesis": "signal_gate verdict=BELOW_GATE gate_mode=max fdr_edge=False p_max=0.6879060469765117",
+      "created_period": 1795109674,
+      "hit_spec": "top5_4pos",
+      "p0": 0.0625,
+      "looks": [
+        10,
+        20,
+        30
+      ],
+      "alpha_tier": "alpha=0.050(M=1)",
+      "crit": [
+        3,
+        5,
+        5
+      ],
+      "status": "DEMOTED",
+      "observations": [
+        [
+          2026070,
+          true
+        ],
+        [
+          2026071,
+          true
+        ],
+        [
+          2026072,
+          false
+        ],
+        [
+          2026073,
+          false
+        ],
+        [
+          2026074,
+          false
+        ],
+        [
+          2026075,
+          false
+        ],
+        [
+          2026076,
+          false
+        ],
+        [
+          2026077,
+          false
+        ],
+        [
+          2026078,
+          false
+        ],
+        [
+          2026079,
+          false
+        ],
+        [
+          2026080,
+          false
+        ],
+        [
+          2026081,
+          true
+        ],
+        [
+          2026082,
+          false
+        ],
+        [
+          2026083,
+          false
+        ],
+        [
+          2026084,
+          false
+        ],
+        [
+          2026085,
+          false
+        ],
+        [
+          2026086,
+          false
+        ],
+        [
+          2026087,
+          false
+        ],
+        [
+          2026088,
+          false
+        ],
+        [
+          2026089,
+          false
+        ],
+        [
+          2026090,
+          false
+        ],
+        [
+          2026091,
+          false
+        ],
+        [
+          2026092,
+          false
+        ],
+        [
+          2026093,
+          false
+        ],
+        [
+          2026094,
+          true
+        ],
+        [
+          2026095,
+          false
+        ],
+        [
+          2026096,
+          false
+        ],
+        [
+          2026097,
+          false
+        ],
+        [
+          2026098,
+          false
+        ],
+        [
+          2026099,
+          false
+        ]
+      ],
+      "preregistered": true,
+      "shared_with": [],
+      "created_at": 1795109674.087252,
+      "last_updated": 1795189456.601025,
+      "note": "auto-opened by shadow adapter"
+    },
+    {
+      "track_id": "direction_arbiter_d2__1795189439",
+      "site_id": "direction_arbiter_d2",
+      "hypothesis": "D2 重算触发=stale n_sig=0 drift_pass=0",
+      "created_period": 1795189439,
+      "hit_spec": "top5_4pos",
+      "p0": 0.0625,
+      "looks": [
+        10,
+        20,
+        30
+      ],
+      "alpha_tier": "alpha=0.025(M=2)",
+      "crit": [
+        4,
+        5,
+        6
+      ],
+      "status": "DEMOTED",
+      "observations": [
+        [
+          2026070,
+          true
+        ],
+        [
+          2026071,
+          true
+        ],
+        [
+          2026072,
+          false
+        ],
+        [
+          2026073,
+          false
+        ],
+        [
+          2026074,
+          false
+        ],
+        [
+          2026075,
+          false
+        ],
+        [
+          2026076,
+          false
+        ],
+        [
+          2026077,
+          false
+        ],
+        [
+          2026078,
+          false
+        ],
+        [
+          2026079,
+          false
+        ],
+        [
+          2026080,
+          false
+        ],
+        [
+          2026081,
+          true
+        ],
+        [
+          2026082,
+          false
+        ],
+        [
+          2026083,
+          false
+        ],
+        [
+          2026084,
+          false
+        ],
+        [
+          2026085,
+          false
+        ],
+        [
+          2026086,
+          false
+        ],
+        [
+          2026087,
+          false
+        ],
+        [
+          2026088,
+          false
+        ],
+        [
+          2026089,
+          false
+        ],
+        [
+          2026090,
+          false
+        ],
+        [
+          2026091,
+          false
+        ],
+        [
+          2026092,
+          false
+        ],
+        [
+          2026093,
+          false
+        ],
+        [
+          2026094,
+          true
+        ],
+        [
+          2026095,
+          false
+        ],
+        [
+          2026096,
+          false
+        ],
+        [
+          2026097,
+          false
+        ],
+        [
+          2026098,
+          false
+        ],
+        [
+          2026099,
+          false
+        ]
+      ],
+      "preregistered": true,
+      "shared_with": [],
+      "created_at": 1795189439.4882317,
+      "last_updated": 1795189456.5853944,
+      "note": "auto-opened by shadow adapter"
+    },
+    {
+      "track_id": "direction_arbiter_d2__1795191480",
+      "site_id": "direction_arbiter_d2",
+      "hypothesis": "D2 重算触发=structural_break n_sig=0 drift_pass=0",
+      "created_period": 1795191480,
+      "hit_spec": "top5_4pos",
+      "p0": 0.0625,
+      "looks": [
+        10,
+        20,
+        30
+      ],
+      "alpha_tier": "alpha=0.050(M=1)",
+      "crit": [
+        3,
+        5,
+        5
+      ],
+      "status": "RESET",
+      "observations": [],
+      "preregistered": true,
+      "shared_with": [],
+      "created_at": 1795191480.6529686,
+      "last_updated": 1795191480.6529686,
+      "note": "window reset @ structural_break | token={\"breakout_detected\":true,\"breakout_layer\":\"C_change_aware\",\"breakout_positions\":[\"bai\",\"qian\"],\"high_structure_positions\":[\"bai\",\"qian\"],\"n_conditional_significant\":2,\"n_primary_significant\":0,\"structure_level_consensus\":true}"
+    },
+    {
+      "track_id": "signal_gate__1795197513",
+      "site_id": "signal_gate",
+      "hypothesis": "signal_gate verdict=BELOW_GATE gate_mode=max fdr_edge=False p_max=0.6854072963518241",
+      "created_period": 1795197513,
+      "hit_spec": "top5_4pos",
+      "p0": 0.0625,
+      "looks": [
+        10,
+        20,
+        30
+      ],
+      "alpha_tier": "alpha=0.050(M=1)",
+      "crit": [
+        3,
+        5,
+        5
+      ],
+      "status": "DEMOTED",
+      "observations": [
+        [
+          2026070,
+          true
+        ],
+        [
+          2026071,
+          true
+        ],
+        [
+          2026072,
+          false
+        ],
+        [
+          2026073,
+          false
+        ],
+        [
+          2026074,
+          false
+        ],
+        [
+          2026075,
+          false
+        ],
+        [
+          2026076,
+          false
+        ],
+        [
+          2026077,
+          false
+        ],
+        [
+          2026078,
+          false
+        ],
+        [
+          2026079,
+          false
+        ],
+        [
+          2026080,
+          false
+        ],
+        [
+          2026081,
+          true
+        ],
+        [
+          2026082,
+          false
+        ],
+        [
+          2026083,
+          false
+        ],
+        [
+          2026084,
+          false
+        ],
+        [
+          2026085,
+          false
+        ],
+        [
+          2026086,
+          false
+        ],
+        [
+          2026087,
+          false
+        ],
+        [
+          2026088,
+          false
+        ],
+        [
+          2026089,
+          false
+        ],
+        [
+          2026090,
+          false
+        ],
+        [
+          2026091,
+          false
+        ],
+        [
+          2026092,
+          false
+        ],
+        [
+          2026093,
+          false
+        ],
+        [
+          2026094,
+          true
+        ],
+        [
+          2026095,
+          false
+        ],
+        [
+          2026096,
+          false
+        ],
+        [
+          2026097,
+          false
+        ],
+        [
+          2026098,
+          false
+        ],
+        [
+          2026099,
+          false
+        ]
+      ],
+      "preregistered": true,
+      "shared_with": [],
+      "created_at": 1795197513.8378868,
+      "last_updated": 1795275864.8369417,
+      "note": "auto-opened by shadow adapter"
+    },
+    {
+      "track_id": "signal_gate__1795283689",
+      "site_id": "signal_gate",
+      "hypothesis": "signal_gate verdict=BELOW_GATE gate_mode=max fdr_edge=False p_max=0.6569215392303848",
+      "created_period": 1795283689,
+      "hit_spec": "top5_4pos",
+      "p0": 0.0625,
+      "looks": [
+        10,
+        20,
+        30
+      ],
+      "alpha_tier": "alpha=0.050(M=1)",
+      "crit": [
+        3,
+        5,
+        5
+      ],
+      "status": "DEMOTED",
+      "observations": [
+        [
+          2026070,
+          true
+        ],
+        [
+          2026071,
+          true
+        ],
+        [
+          2026072,
+          false
+        ],
+        [
+          2026073,
+          false
+        ],
+        [
+          2026074,
+          false
+        ],
+        [
+          2026075,
+          false
+        ],
+        [
+          2026076,
+          false
+        ],
+        [
+          2026077,
+          false
+        ],
+        [
+          2026078,
+          false
+        ],
+        [
+          2026079,
+          false
+        ],
+        [
+          2026080,
+          false
+        ],
+        [
+          2026081,
+          true
+        ],
+        [
+          2026082,
+          false
+        ],
+        [
+          2026083,
+          false
+        ],
+        [
+          2026084,
+          false
+        ],
+        [
+          2026085,
+          false
+        ],
+        [
+          2026086,
+          false
+        ],
+        [
+          2026087,
+          false
+        ],
+        [
+          2026088,
+          false
+        ],
+        [
+          2026089,
+          false
+        ],
+        [
+          2026090,
+          false
+        ],
+        [
+          2026091,
+          false
+        ],
+        [
+          2026092,
+          false
+        ],
+        [
+          2026093,
+          false
+        ],
+        [
+          2026094,
+          true
+        ],
+        [
+          2026095,
+          false
+        ],
+        [
+          2026096,
+          false
+        ],
+        [
+          2026097,
+          false
+        ],
+        [
+          2026098,
+          false
+        ],
+        [
+          2026099,
+          false
+        ]
+      ],
+      "preregistered": true,
+      "shared_with": [],
+      "created_at": 1795283689.7695882,
+      "last_updated": 1795360621.1805363,
+      "note": "auto-opened by shadow adapter"
+    },
+    {
+      "track_id": "direction_arbiter_d2__1795360603",
+      "site_id": "direction_arbiter_d2",
+      "hypothesis": "D2 重算触发=stale n_sig=0 drift_pass=0",
+      "created_period": 1795360603,
+      "hit_spec": "top5_4pos",
+      "p0": 0.0625,
+      "looks": [
+        10,
+        20,
+        30
+      ],
+      "alpha_tier": "alpha=0.025(M=2)",
+      "crit": [
+        4,
+        5,
+        6
+      ],
+      "status": "DEMOTED",
+      "observations": [
+        [
+          2026070,
+          true
+        ],
+        [
+          2026071,
+          true
+        ],
+        [
+          2026072,
+          false
+        ],
+        [
+          2026073,
+          false
+        ],
+        [
+          2026074,
+          false
+        ],
+        [
+          2026075,
+          false
+        ],
+        [
+          2026076,
+          false
+        ],
+        [
+          2026077,
+          false
+        ],
+        [
+          2026078,
+          false
+        ],
+        [
+          2026079,
+          false
+        ],
+        [
+          2026080,
+          false
+        ],
+        [
+          2026081,
+          true
+        ],
+        [
+          2026082,
+          false
+        ],
+        [
+          2026083,
+          false
+        ],
+        [
+          2026084,
+          false
+        ],
+        [
+          2026085,
+          false
+        ],
+        [
+          2026086,
+          false
+        ],
+        [
+          2026087,
+          false
+        ],
+        [
+          2026088,
+          false
+        ],
+        [
+          2026089,
+          false
+        ],
+        [
+          2026090,
+          false
+        ],
+        [
+          2026091,
+          false
+        ],
+        [
+          2026092,
+          false
+        ],
+        [
+          2026093,
+          false
+        ],
+        [
+          2026094,
+          true
+        ],
+        [
+          2026095,
+          false
+        ],
+        [
+          2026096,
+          false
+        ],
+        [
+          2026097,
+          false
+        ],
+        [
+          2026098,
+          false
+        ],
+        [
+          2026099,
+          false
+        ]
+      ],
+      "preregistered": true,
+      "shared_with": [],
+      "created_at": 1795360603.2655401,
+      "last_updated": 1795360621.1805363,
+      "note": "auto-opened by shadow adapter"
+    },
+    {
+      "track_id": "signal_gate__1795369299",
+      "site_id": "signal_gate",
+      "hypothesis": "signal_gate verdict=BELOW_GATE gate_mode=max fdr_edge=False p_max=0.6334332833583208",
+      "created_period": 1795369299,
+      "hit_spec": "top5_4pos",
+      "p0": 0.0625,
+      "looks": [
+        10,
+        20,
+        30
+      ],
+      "alpha_tier": "alpha=0.050(M=1)",
+      "crit": [
+        3,
+        5,
+        5
+      ],
+      "status": "DEMOTED",
+      "observations": [
+        [
+          2026070,
+          true
+        ],
+        [
+          2026071,
+          true
+        ],
+        [
+          2026072,
+          false
+        ],
+        [
+          2026073,
+          false
+        ],
+        [
+          2026074,
+          false
+        ],
+        [
+          2026075,
+          false
+        ],
+        [
+          2026076,
+          false
+        ],
+        [
+          2026077,
+          false
+        ],
+        [
+          2026078,
+          false
+        ],
+        [
+          2026079,
+          false
+        ],
+        [
+          2026080,
+          false
+        ],
+        [
+          2026081,
+          true
+        ],
+        [
+          2026082,
+          false
+        ],
+        [
+          2026083,
+          false
+        ],
+        [
+          2026084,
+          false
+        ],
+        [
+          2026085,
+          false
+        ],
+        [
+          2026086,
+          false
+        ],
+        [
+          2026087,
+          false
+        ],
+        [
+          2026088,
+          false
+        ],
+        [
+          2026089,
+          false
+        ],
+        [
+          2026090,
+          false
+        ],
+        [
+          2026091,
+          false
+        ],
+        [
+          2026092,
+          false
+        ],
+        [
+          2026093,
+          false
+        ],
+        [
+          2026094,
+          true
+        ],
+        [
+          2026095,
+          false
+        ],
+        [
+          2026096,
+          false
+        ],
+        [
+          2026097,
+          false
+        ],
+        [
+          2026098,
+          false
+        ],
+        [
+          2026099,
+          false
+        ]
+      ],
+      "preregistered": true,
+      "shared_with": [],
+      "created_at": 1795369299.4362986,
+      "last_updated": 1795447010.971819,
+      "note": "auto-opened by shadow adapter"
+    },
+    {
+      "track_id": "direction_arbiter_d2__1795448806",
+      "site_id": "direction_arbiter_d2",
+      "hypothesis": "D2 重算触发=stale n_sig=0 drift_pass=0",
+      "created_period": 1795448806,
+      "hit_spec": "top5_4pos",
+      "p0": 0.0625,
+      "looks": [
+        10,
+        20,
+        30
+      ],
+      "alpha_tier": "alpha=0.025(M=2)",
+      "crit": [
+        4,
+        5,
+        6
+      ],
+      "status": "DEMOTED",
+      "observations": [
+        [
+          2026070,
+          true
+        ],
+        [
+          2026071,
+          true
+        ],
+        [
+          2026072,
+          false
+        ],
+        [
+          2026073,
+          false
+        ],
+        [
+          2026074,
+          false
+        ],
+        [
+          2026075,
+          false
+        ],
+        [
+          2026076,
+          false
+        ],
+        [
+          2026077,
+          false
+        ],
+        [
+          2026078,
+          false
+        ],
+        [
+          2026079,
+          false
+        ],
+        [
+          2026080,
+          false
+        ],
+        [
+          2026081,
+          true
+        ],
+        [
+          2026082,
+          false
+        ],
+        [
+          2026083,
+          false
+        ],
+        [
+          2026084,
+          false
+        ],
+        [
+          2026085,
+          false
+        ],
+        [
+          2026086,
+          false
+        ],
+        [
+          2026087,
+          false
+        ],
+        [
+          2026088,
+          false
+        ],
+        [
+          2026089,
+          false
+        ],
+        [
+          2026090,
+          false
+        ],
+        [
+          2026091,
+          false
+        ],
+        [
+          2026092,
+          false
+        ],
+        [
+          2026093,
+          false
+        ],
+        [
+          2026094,
+          true
+        ],
+        [
+          2026095,
+          false
+        ],
+        [
+          2026096,
+          false
+        ],
+        [
+          2026097,
+          false
+        ],
+        [
+          2026098,
+          false
+        ],
+        [
+          2026099,
+          false
+        ]
+      ],
+      "preregistered": true,
+      "shared_with": [],
+      "created_at": 1795448806.416173,
+      "last_updated": 1795533307.6770422,
+      "note": "auto-opened by shadow adapter"
+    },
+    {
+      "track_id": "signal_gate__1795454781",
+      "site_id": "signal_gate",
+      "hypothesis": "signal_gate verdict=BELOW_GATE gate_mode=max fdr_edge=False p_max=0.637431284357821",
+      "created_period": 1795454781,
+      "hit_spec": "top5_4pos",
+      "p0": 0.0625,
+      "looks": [
+        10,
+        20,
+        30
+      ],
+      "alpha_tier": "alpha=0.050(M=1)",
+      "crit": [
+        3,
+        5,
+        5
+      ],
+      "status": "DEMOTED",
+      "observations": [
+        [
+          2026070,
+          true
+        ],
+        [
+          2026071,
+          true
+        ],
+        [
+          2026072,
+          false
+        ],
+        [
+          2026073,
+          false
+        ],
+        [
+          2026074,
+          false
+        ],
+        [
+          2026075,
+          false
+        ],
+        [
+          2026076,
+          false
+        ],
+        [
+          2026077,
+          false
+        ],
+        [
+          2026078,
+          false
+        ],
+        [
+          2026079,
+          false
+        ],
+        [
+          2026080,
+          false
+        ],
+        [
+          2026081,
+          true
+        ],
+        [
+          2026082,
+          false
+        ],
+        [
+          2026083,
+          false
+        ],
+        [
+          2026084,
+          false
+        ],
+        [
+          2026085,
+          false
+        ],
+        [
+          2026086,
+          false
+        ],
+        [
+          2026087,
+          false
+        ],
+        [
+          2026088,
+          false
+        ],
+        [
+          2026089,
+          false
+        ],
+        [
+          2026090,
+          false
+        ],
+        [
+          2026091,
+          false
+        ],
+        [
+          2026092,
+          false
+        ],
+        [
+          2026093,
+          false
+        ],
+        [
+          2026094,
+          true
+        ],
+        [
+          2026095,
+          false
+        ],
+        [
+          2026096,
+          false
+        ],
+        [
+          2026097,
+          false
+        ],
+        [
+          2026098,
+          false
+        ],
+        [
+          2026099,
+          false
+        ]
+      ],
+      "preregistered": true,
+      "shared_with": [],
+      "created_at": 1795454781.6219864,
+      "last_updated": 1795533307.692655,
+      "note": "auto-opened by shadow adapter"
+    },
+    {
+      "track_id": "direction_arbiter_d2__1795535049",
+      "site_id": "direction_arbiter_d2",
+      "hypothesis": "D2 重算触发=structural_break n_sig=0 drift_pass=0",
+      "created_period": 1795535049,
+      "hit_spec": "top5_4pos",
+      "p0": 0.0625,
+      "looks": [
+        10,
+        20,
+        30
+      ],
+      "alpha_tier": "alpha=0.050(M=1)",
+      "crit": [
+        3,
+        5,
+        5
+      ],
+      "status": "RESET",
+      "observations": [],
+      "preregistered": true,
+      "shared_with": [],
+      "created_at": 1795535049.7934272,
+      "last_updated": 1795535049.7934272,
+      "note": "window reset @ structural_break | token={\"breakout_detected\":true,\"breakout_layer\":\"C_change_aware\",\"breakout_positions\":[\"bai\",\"qian\",\"shi\"],\"high_structure_positions\":[\"bai\",\"qian\",\"shi\"],\"n_conditional_significant\":3,\"n_primary_significant\":0,\"structure_level_consensus\":true}"
+    },
+    {
+      "track_id": "signal_gate__1795540861",
+      "site_id": "signal_gate",
+      "hypothesis": "signal_gate verdict=BELOW_GATE gate_mode=max fdr_edge=False p_max=0.6369315342328835",
+      "created_period": 1795540861,
+      "hit_spec": "top5_4pos",
+      "p0": 0.0625,
+      "looks": [
+        10,
+        20,
+        30
+      ],
+      "alpha_tier": "alpha=0.050(M=1)",
+      "crit": [
+        3,
+        5,
+        5
+      ],
+      "status": "DEMOTED",
+      "observations": [
+        [
+          2026070,
+          true
+        ],
+        [
+          2026071,
+          true
+        ],
+        [
+          2026072,
+          false
+        ],
+        [
+          2026073,
+          false
+        ],
+        [
+          2026074,
+          false
+        ],
+        [
+          2026075,
+          false
+        ],
+        [
+          2026076,
+          false
+        ],
+        [
+          2026077,
+          false
+        ],
+        [
+          2026078,
+          false
+        ],
+        [
+          2026079,
+          false
+        ],
+        [
+          2026080,
+          false
+        ],
+        [
+          2026081,
+          true
+        ],
+        [
+          2026082,
+          false
+        ],
+        [
+          2026083,
+          false
+        ],
+        [
+          2026084,
+          false
+        ],
+        [
+          2026085,
+          false
+        ],
+        [
+          2026086,
+          false
+        ],
+        [
+          2026087,
+          false
+        ],
+        [
+          2026088,
+          false
+        ],
+        [
+          2026089,
+          false
+        ],
+        [
+          2026090,
+          false
+        ],
+        [
+          2026091,
+          false
+        ],
+        [
+          2026092,
+          false
+        ],
+        [
+          2026093,
+          false
+        ],
+        [
+          2026094,
+          true
+        ],
+        [
+          2026095,
+          false
+        ],
+        [
+          2026096,
+          false
+        ],
+        [
+          2026097,
+          false
+        ],
+        [
+          2026098,
+          false
+        ],
+        [
+          2026099,
+          false
+        ]
+      ],
+      "preregistered": true,
+      "shared_with": [],
+      "created_at": 1795540861.3701186,
+      "last_updated": 1795619850.3248205,
+      "note": "auto-opened by shadow adapter"
+    },
+    {
+      "track_id": "direction_arbiter_d2__1795621649",
+      "site_id": "direction_arbiter_d2",
+      "hypothesis": "D2 重算触发=structural_break n_sig=0 drift_pass=0",
+      "created_period": 1795621649,
+      "hit_spec": "top5_4pos",
+      "p0": 0.0625,
+      "looks": [
+        10,
+        20,
+        30
+      ],
+      "alpha_tier": "alpha=0.050(M=1)",
+      "crit": [
+        3,
+        5,
+        5
+      ],
+      "status": "RESET",
+      "observations": [],
+      "preregistered": true,
+      "shared_with": [],
+      "created_at": 1795621649.5103185,
+      "last_updated": 1795621649.5103185,
+      "note": "window reset @ structural_break | token={\"breakout_detected\":true,\"breakout_layer\":\"C_change_aware\",\"breakout_positions\":[\"bai\",\"wan\"],\"high_structure_positions\":[\"bai\",\"wan\"],\"n_conditional_significant\":2,\"n_primary_significant\":0,\"structure_level_consensus\":true}"
+    },
+    {
+      "track_id": "signal_gate__1795627638",
+      "site_id": "signal_gate",
+      "hypothesis": "signal_gate verdict=BELOW_GATE gate_mode=max fdr_edge=False p_max=0.6361819090454772",
+      "created_period": 1795627638,
+      "hit_spec": "top5_4pos",
+      "p0": 0.0625,
+      "looks": [
+        10,
+        20,
+        30
+      ],
+      "alpha_tier": "alpha=0.050(M=1)",
+      "crit": [
+        3,
+        5,
+        5
+      ],
+      "status": "DEMOTED",
+      "observations": [
+        [
+          2026070,
+          true
+        ],
+        [
+          2026071,
+          true
+        ],
+        [
+          2026072,
+          false
+        ],
+        [
+          2026073,
+          false
+        ],
+        [
+          2026074,
+          false
+        ],
+        [
+          2026075,
+          false
+        ],
+        [
+          2026076,
+          false
+        ],
+        [
+          2026077,
+          false
+        ],
+        [
+          2026078,
+          false
+        ],
+        [
+          2026079,
+          false
+        ],
+        [
+          2026080,
+          false
+        ],
+        [
+          2026081,
+          true
+        ],
+        [
+          2026082,
+          false
+        ],
+        [
+          2026083,
+          false
+        ],
+        [
+          2026084,
+          false
+        ],
+        [
+          2026085,
+          false
+        ],
+        [
+          2026086,
+          false
+        ],
+        [
+          2026087,
+          false
+        ],
+        [
+          2026088,
+          false
+        ],
+        [
+          2026089,
+          false
+        ],
+        [
+          2026090,
+          false
+        ],
+        [
+          2026091,
+          false
+        ],
+        [
+          2026092,
+          false
+        ],
+        [
+          2026093,
+          false
+        ],
+        [
+          2026094,
+          true
+        ],
+        [
+          2026095,
+          false
+        ],
+        [
+          2026096,
+          false
+        ],
+        [
+          2026097,
+          false
+        ],
+        [
+          2026098,
+          false
+        ],
+        [
+          2026099,
+          false
+        ]
+      ],
+      "preregistered": true,
+      "shared_with": [],
+      "created_at": 1795627638.137398,
+      "last_updated": 1795706201.2389565,
+      "note": "auto-opened by shadow adapter"
+    },
+    {
+      "track_id": "direction_arbiter_d2__1795708054",
+      "site_id": "direction_arbiter_d2",
+      "hypothesis": "D2 重算触发=structural_break n_sig=0 drift_pass=0",
+      "created_period": 1795708054,
+      "hit_spec": "top5_4pos",
+      "p0": 0.0625,
+      "looks": [
+        10,
+        20,
+        30
+      ],
+      "alpha_tier": "alpha=0.050(M=1)",
+      "crit": [
+        3,
+        5,
+        5
+      ],
+      "status": "RESET",
+      "observations": [],
+      "preregistered": true,
+      "shared_with": [],
+      "created_at": 1795708054.5164924,
+      "last_updated": 1795708054.5164924,
+      "note": "window reset @ structural_break | token={\"breakout_detected\":true,\"breakout_layer\":\"C_change_aware\",\"breakout_positions\":[\"qian\",\"wan\"],\"high_structure_positions\":[\"qian\",\"wan\"],\"n_conditional_significant\":2,\"n_primary_significant\":0,\"structure_level_consensus\":true}"
+    },
+    {
+      "track_id": "signal_gate__1795714814",
+      "site_id": "signal_gate",
+      "hypothesis": "signal_gate verdict=BELOW_GATE gate_mode=max fdr_edge=False p_max=0.6224387806096952",
+      "created_period": 1795714814,
+      "hit_spec": "top5_4pos",
+      "p0": 0.0625,
+      "looks": [
+        10,
+        20,
+        30
+      ],
+      "alpha_tier": "alpha=0.050(M=1)",
+      "crit": [
+        3,
+        5,
+        5
+      ],
+      "status": "DEMOTED",
+      "observations": [
+        [
+          2026070,
+          true
+        ],
+        [
+          2026071,
+          true
+        ],
+        [
+          2026072,
+          false
+        ],
+        [
+          2026073,
+          false
+        ],
+        [
+          2026074,
+          false
+        ],
+        [
+          2026075,
+          false
+        ],
+        [
+          2026076,
+          false
+        ],
+        [
+          2026077,
+          false
+        ],
+        [
+          2026078,
+          false
+        ],
+        [
+          2026079,
+          false
+        ],
+        [
+          2026080,
+          false
+        ],
+        [
+          2026081,
+          true
+        ],
+        [
+          2026082,
+          false
+        ],
+        [
+          2026083,
+          false
+        ],
+        [
+          2026084,
+          false
+        ],
+        [
+          2026085,
+          false
+        ],
+        [
+          2026086,
+          false
+        ],
+        [
+          2026087,
+          false
+        ],
+        [
+          2026088,
+          false
+        ],
+        [
+          2026089,
+          false
+        ],
+        [
+          2026090,
+          false
+        ],
+        [
+          2026091,
+          false
+        ],
+        [
+          2026092,
+          false
+        ],
+        [
+          2026093,
+          false
+        ],
+        [
+          2026094,
+          true
+        ],
+        [
+          2026095,
+          false
+        ],
+        [
+          2026096,
+          false
+        ],
+        [
+          2026097,
+          false
+        ],
+        [
+          2026098,
+          false
+        ],
+        [
+          2026099,
+          false
+        ]
+      ],
+      "preregistered": true,
+      "shared_with": [],
+      "created_at": 1795714814.1839774,
+      "last_updated": 1795792598.1371436,
+      "note": "auto-opened by shadow adapter"
+    },
+    {
+      "track_id": "direction_arbiter_d2__1795794489",
+      "site_id": "direction_arbiter_d2",
+      "hypothesis": "D2 重算触发=stale n_sig=0 drift_pass=0",
+      "created_period": 1795794489,
+      "hit_spec": "top5_4pos",
+      "p0": 0.0625,
+      "looks": [
+        10,
+        20,
+        30
+      ],
+      "alpha_tier": "alpha=0.025(M=2)",
+      "crit": [
+        4,
+        5,
+        6
+      ],
+      "status": "DEMOTED",
+      "observations": [
+        [
+          2026070,
+          true
+        ],
+        [
+          2026071,
+          true
+        ],
+        [
+          2026072,
+          false
+        ],
+        [
+          2026073,
+          false
+        ],
+        [
+          2026074,
+          false
+        ],
+        [
+          2026075,
+          false
+        ],
+        [
+          2026076,
+          false
+        ],
+        [
+          2026077,
+          false
+        ],
+        [
+          2026078,
+          false
+        ],
+        [
+          2026079,
+          false
+        ],
+        [
+          2026080,
+          false
+        ],
+        [
+          2026081,
+          true
+        ],
+        [
+          2026082,
+          false
+        ],
+        [
+          2026083,
+          false
+        ],
+        [
+          2026084,
+          false
+        ],
+        [
+          2026085,
+          false
+        ],
+        [
+          2026086,
+          false
+        ],
+        [
+          2026087,
+          false
+        ],
+        [
+          2026088,
+          false
+        ],
+        [
+          2026089,
+          false
+        ],
+        [
+          2026090,
+          false
+        ],
+        [
+          2026091,
+          false
+        ],
+        [
+          2026092,
+          false
+        ],
+        [
+          2026093,
+          false
+        ],
+        [
+          2026094,
+          true
+        ],
+        [
+          2026095,
+          false
+        ],
+        [
+          2026096,
+          false
+        ],
+        [
+          2026097,
+          false
+        ],
+        [
+          2026098,
+          false
+        ],
+        [
+          2026099,
+          false
+        ]
+      ],
+      "preregistered": true,
+      "shared_with": [],
+      "created_at": 1795794489.1051338,
+      "last_updated": 1795879059.6955848,
+      "note": "auto-opened by shadow adapter"
+    },
+    {
+      "track_id": "signal_gate__1795800695",
+      "site_id": "signal_gate",
+      "hypothesis": "signal_gate verdict=BELOW_GATE gate_mode=max fdr_edge=False p_max=0.5659670164917541",
+      "created_period": 1795800695,
+      "hit_spec": "top5_4pos",
+      "p0": 0.0625,
+      "looks": [
+        10,
+        20,
+        30
+      ],
+      "alpha_tier": "alpha=0.050(M=1)",
+      "crit": [
+        3,
+        5,
+        5
+      ],
+      "status": "DEMOTED",
+      "observations": [
+        [
+          2026070,
+          true
+        ],
+        [
+          2026071,
+          true
+        ],
+        [
+          2026072,
+          false
+        ],
+        [
+          2026073,
+          false
+        ],
+        [
+          2026074,
+          false
+        ],
+        [
+          2026075,
+          false
+        ],
+        [
+          2026076,
+          false
+        ],
+        [
+          2026077,
+          false
+        ],
+        [
+          2026078,
+          false
+        ],
+        [
+          2026079,
+          false
+        ],
+        [
+          2026080,
+          false
+        ],
+        [
+          2026081,
+          true
+        ],
+        [
+          2026082,
+          false
+        ],
+        [
+          2026083,
+          false
+        ],
+        [
+          2026084,
+          false
+        ],
+        [
+          2026085,
+          false
+        ],
+        [
+          2026086,
+          false
+        ],
+        [
+          2026087,
+          false
+        ],
+        [
+          2026088,
+          false
+        ],
+        [
+          2026089,
+          false
+        ],
+        [
+          2026090,
+          false
+        ],
+        [
+          2026091,
+          false
+        ],
+        [
+          2026092,
+          false
+        ],
+        [
+          2026093,
+          false
+        ],
+        [
+          2026094,
+          true
+        ],
+        [
+          2026095,
+          false
+        ],
+        [
+          2026096,
+          false
+        ],
+        [
+          2026097,
+          false
+        ],
+        [
+          2026098,
+          false
+        ],
+        [
+          2026099,
+          false
+        ]
+      ],
+      "preregistered": true,
+      "shared_with": [],
+      "created_at": 1795800695.5423915,
+      "last_updated": 1795879059.7112281,
+      "note": "auto-opened by shadow adapter"
+    },
+    {
+      "track_id": "direction_arbiter_d2__1795880895",
+      "site_id": "direction_arbiter_d2",
+      "hypothesis": "D2 重算触发=structural_break n_sig=0 drift_pass=0",
+      "created_period": 1795880895,
+      "hit_spec": "top5_4pos",
+      "p0": 0.0625,
+      "looks": [
+        10,
+        20,
+        30
+      ],
+      "alpha_tier": "alpha=0.050(M=1)",
+      "crit": [
+        3,
+        5,
+        5
+      ],
+      "status": "RESET",
+      "observations": [],
+      "preregistered": true,
+      "shared_with": [],
+      "created_at": 1795880895.8690686,
+      "last_updated": 1795880895.8690686,
+      "note": "window reset @ structural_break | token={\"breakout_detected\":true,\"breakout_layer\":\"C_change_aware\",\"breakout_positions\":[\"bai\",\"ge\"],\"high_structure_positions\":[\"bai\",\"ge\"],\"n_conditional_significant\":2,\"n_primary_significant\":0,\"structure_level_consensus\":true}"
+    },
+    {
+      "track_id": "signal_gate__1795886782",
+      "site_id": "signal_gate",
+      "hypothesis": "signal_gate verdict=BELOW_GATE gate_mode=max fdr_edge=False p_max=0.553223388305847",
+      "created_period": 1795886782,
+      "hit_spec": "top5_4pos",
+      "p0": 0.0625,
+      "looks": [
+        10,
+        20,
+        30
+      ],
+      "alpha_tier": "alpha=0.050(M=1)",
+      "crit": [
+        3,
+        5,
+        5
+      ],
+      "status": "DEMOTED",
+      "observations": [
+        [
+          2026070,
+          true
+        ],
+        [
+          2026071,
+          true
+        ],
+        [
+          2026072,
+          false
+        ],
+        [
+          2026073,
+          false
+        ],
+        [
+          2026074,
+          false
+        ],
+        [
+          2026075,
+          false
+        ],
+        [
+          2026076,
+          false
+        ],
+        [
+          2026077,
+          false
+        ],
+        [
+          2026078,
+          false
+        ],
+        [
+          2026079,
+          false
+        ],
+        [
+          2026080,
+          false
+        ],
+        [
+          2026081,
+          true
+        ],
+        [
+          2026082,
+          false
+        ],
+        [
+          2026083,
+          false
+        ],
+        [
+          2026084,
+          false
+        ],
+        [
+          2026085,
+          false
+        ],
+        [
+          2026086,
+          false
+        ],
+        [
+          2026087,
+          false
+        ],
+        [
+          2026088,
+          false
+        ],
+        [
+          2026089,
+          false
+        ],
+        [
+          2026090,
+          false
+        ],
+        [
+          2026091,
+          false
+        ],
+        [
+          2026092,
+          false
+        ],
+        [
+          2026093,
+          false
+        ],
+        [
+          2026094,
+          true
+        ],
+        [
+          2026095,
+          false
+        ],
+        [
+          2026096,
+          false
+        ],
+        [
+          2026097,
+          false
+        ],
+        [
+          2026098,
+          false
+        ],
+        [
+          2026099,
+          false
+        ]
+      ],
+      "preregistered": true,
+      "shared_with": [],
+      "created_at": 1795886782.881227,
+      "last_updated": 1795966038.3222303,
+      "note": "auto-opened by shadow adapter"
+    },
+    {
+      "track_id": "direction_arbiter_d2__1795967892",
+      "site_id": "direction_arbiter_d2",
+      "hypothesis": "D2 重算触发=structural_break n_sig=0 drift_pass=0",
+      "created_period": 1795967892,
+      "hit_spec": "top5_4pos",
+      "p0": 0.0625,
+      "looks": [
+        10,
+        20,
+        30
+      ],
+      "alpha_tier": "alpha=0.050(M=1)",
+      "crit": [
+        3,
+        5,
+        5
+      ],
+      "status": "RESET",
+      "observations": [],
+      "preregistered": true,
+      "shared_with": [],
+      "created_at": 1795967892.1772718,
+      "last_updated": 1795967892.1772718,
+      "note": "window reset @ structural_break | token={\"breakout_detected\":true,\"breakout_layer\":\"C_change_aware\",\"breakout_positions\":[\"ge\",\"qian\"],\"high_structure_positions\":[\"ge\",\"qian\"],\"n_conditional_significant\":2,\"n_primary_significant\":0,\"structure_level_consensus\":true}"
+    }
+  ],
+  "queue": []
+}

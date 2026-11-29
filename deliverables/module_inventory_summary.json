@@ -1,0 +1,18 @@
+{
+  "schema": "pl5.module_inventory/1.0",
+  "total": 298,
+  "by_class": {
+    "unclassified": 35,
+    "experimental": 98,
+    "archive": 10,
+    "production": 155
+  },
+  "zero_fanin_by_class": {
+    "unclassified": 7,
+    "experimental": 20,
+    "archive": 2,
+    "production": 21
+  },
+  "zero_fanin_total": 50,
+  "csv": "deliverables\\module_inventory.csv"
+}

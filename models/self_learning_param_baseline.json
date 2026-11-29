@@ -1,0 +1,12 @@
+{
+  "stacking.base_config.max_depth": {
+    "value": 12.0,
+    "captured_at": "2026-08-30T12:10:24.578551",
+    "source": "pre_auto_tuning"
+  },
+  "stacking.base_config.n_estimators": {
+    "value": 100.0,
+    "captured_at": "2026-09-06T22:23:48.404499",
+    "source": "pre_auto_tuning"
+  }
+}

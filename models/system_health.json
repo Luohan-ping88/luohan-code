@@ -1,0 +1,145 @@
+{
+  "schema": "pl5.system_health/1.0",
+  "generated_at": "2026-11-29T01:26:55.799201+08:00",
+  "overall": "degraded",
+  "slo": {
+    "availability": 100.0,
+    "data_freshness": 100.0,
+    "model_quality": 100.0,
+    "governance": 70.0,
+    "composite": 95.5,
+    "min_dimension": 70.0,
+    "weights": {
+      "availability": 0.35,
+      "data_freshness": 0.25,
+      "model_quality": 0.25,
+      "governance": 0.15
+    },
+    "status": "healthy"
+  },
+  "critical_reasons": [],
+  "degraded_reasons": [
+    "alerts_unhealthy"
+  ],
+  "components": {
+    "pipeline": {
+      "status": "running",
+      "last_run_success": true,
+      "last_run_at": "2026-11-28T01:32:11.713535+08:00",
+      "run_age_hours": 0.0,
+      "failed_tasks": [],
+      "blocked_tasks": [],
+      "pending_tasks": [],
+      "in_progress_tasks": [],
+      "unfinished_overdue": [],
+      "self_task_excluded": "observability_center_sweep",
+      "tasks_total": 29,
+      "tasks_success": 29,
+      "healthy": true,
+      "freshness_source": "workflow_state.updated_at"
+    },
+    "alerts": {
+      "active": 3,
+      "by_severity": {
+        "warning": 3
+      },
+      "healthy": false,
+      "derived_system_health": 1,
+      "all_active": 4
+    },
+    "observability_center": {
+      "built_at": "2026-11-29T01:26:55.676364+08:00",
+      "age_hours": 0.0,
+      "healthy": true
+    },
+    "data_quality": {
+      "severity": "ok",
+      "generated_at": "2026-11-28T06:25:01",
+      "age_hours": 19.03,
+      "healthy": true
+    },
+    "restart_cap": {
+      "restart_day": "2026-11-28",
+      "count": 0,
+      "healthy": true
+    },
+    "model_quality": {
+      "top8_accuracy": 0.8066666666666666,
+      "baseline": 0.8,
+      "score": 100.0,
+      "healthy": true
+    }
+  },
+  "model_degeneracy": {
+    "available": true,
+    "summary": "[退化登记] 窗口 2026230~2026318（96 期, len==8）；DEGENERATE=['copula']，NEAR_FROZEN=['hmm', 'bsts']",
+    "window": {
+      "periods": 96,
+      "first": "2026230",
+      "last": "2026318"
+    },
+    "degenerate_models": [
+      "copula"
+    ],
+    "near_frozen_models": [
+      "hmm",
+      "bsts"
+    ],
+    "models": {
+      "stacking": {
+        "verdict": "ACTIVE",
+        "unique_ratio": 0.9167,
+        "ramp_ratio": 0.0,
+        "same_across_positions": 0.0,
+        "top8_hit_rate": 0.7708
+      },
+      "hmm": {
+        "verdict": "NEAR_FROZEN",
+        "unique_ratio": 0.1771,
+        "ramp_ratio": 0.1667,
+        "same_across_positions": 0.1667,
+        "top8_hit_rate": 0.7937
+      },
+      "copula": {
+        "verdict": "DEGENERATE",
+        "unique_ratio": 0.0521,
+        "ramp_ratio": 0.9833,
+        "same_across_positions": 0.0,
+        "top8_hit_rate": 0.8167
+      },
+      "bsts": {
+        "verdict": "NEAR_FROZEN",
+        "unique_ratio": 0.0833,
+        "ramp_ratio": 0.1667,
+        "same_across_positions": 0.0,
+        "top8_hit_rate": 0.8063
+      },
+      "mamba": {
+        "verdict": "ACTIVE",
+        "unique_ratio": 0.9167,
+        "ramp_ratio": 0.0,
+        "same_across_positions": 0.0,
+        "top8_hit_rate": 0.7792
+      },
+      "itransformer": {
+        "verdict": "ACTIVE",
+        "unique_ratio": 0.9167,
+        "ramp_ratio": 0.0,
+        "same_across_positions": 0.0,
+        "top8_hit_rate": 0.8063
+      }
+    },
+    "annotation": "DEGENERATE/NEAR_FROZEN 表示该模型输出近似恒定或退化为数字斜坡，其 top8_hit_rate 应读作**结构恒等式**而非预测信息；修复不会提高命中率，故本模块只登记不改预测。"
+  },
+  "state_contract": {
+    "available": true,
+    "ok": true,
+    "summary": "ok=True tasks=29 violations=0 warnings=0",
+    "violations": [],
+    "violation_count": 0,
+    "warning_count": 0,
+    "checked_tasks": 29,
+    "total_tasks": 29,
+    "truncated": false
+  }
+}

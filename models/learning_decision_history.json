@@ -1,0 +1,5481 @@
+[
+  {
+    "id": "DEC-417CF3CE4B",
+    "timestamp": "2026-08-28T16:55:15.225354",
+    "action": "logic_diagnosis_and_full_retrain",
+    "confidence": 0.5,
+    "rationale": "检测到严重的模型×位置失败，先诊断融合逻辑，再执行全量重训",
+    "evidence": {
+      "sample_size": 10,
+      "min_history": 3,
+      "accuracy": 0.758,
+      "trend": "declining",
+      "alert_level": "warning",
+      "should_retrain": false,
+      "retrain_reason": "Performance good (recent avg 0.7580, trend=declining, comprehensive score=1.0000, dynamic threshold=0.0603)",
+      "weakness_status": "actionable",
+      "weak_positions": [
+        {
+          "position": "qian",
+          "top8_rate": 0.638,
+          "samples": 43,
+          "gap_vs_baseline": -0.162
+        },
+        {
+          "position": "ge",
+          "top8_rate": 0.7698,
+          "samples": 43,
+          "gap_vs_baseline": -0.0302
+        }
+      ],
+      "weak_models": [
+        {
+          "model": "hmm",
+          "mean_top3_rate": 0.0978,
+          "weak_positions": 4,
+          "samples": 92
+        },
+        {
+          "model": "copula",
+          "mean_top3_rate": 0.1594,
+          "weak_positions": 3,
+          "samples": 69
+        },
+        {
+          "model": "mamba",
+          "mean_top3_rate": 0.0957,
+          "weak_positions": 5,
+          "samples": 115
+        },
+        {
+          "model": "itransformer",
+          "mean_top3_rate": 0.087,
+          "weak_positions": 2,
+          "samples": 46
+        },
+        {
+          "model": "stacking",
+          "mean_top3_rate": 0.0435,
+          "weak_positions": 3,
+          "samples": 69
+        },
+        {
+          "model": "bsts",
+          "mean_top3_rate": 0.1159,
+          "weak_positions": 3,
+          "samples": 69
+        }
+      ],
+      "logic_signals": [
+        "position_specific_degradation",
+        "model_specific_degradation",
+        "severe_model_position_failure"
+      ]
+    },
+    "next_check": "下一期真实开奖对账后重新评估"
+  },
+  {
+    "id": "DEC-291361D897",
+    "timestamp": "2026-08-29T01:16:39.818848",
+    "action": "logic_diagnosis_and_full_retrain",
+    "confidence": 0.5,
+    "rationale": "检测到严重的模型×位置失败，先诊断融合逻辑，再执行全量重训",
+    "evidence": {
+      "sample_size": 10,
+      "min_history": 3,
+      "accuracy": 0.758,
+      "trend": "declining",
+      "alert_level": "warning",
+      "should_retrain": false,
+      "retrain_reason": "Performance good (recent avg 0.7580, trend=declining, comprehensive score=1.0000, dynamic threshold=0.0601)",
+      "weakness_status": "actionable",
+      "weak_positions": [
+        {
+          "position": "qian",
+          "top8_rate": 0.6379,
+          "samples": 44,
+          "gap_vs_baseline": -0.1621
+        },
+        {
+          "position": "ge",
+          "top8_rate": 0.7689,
+          "samples": 44,
+          "gap_vs_baseline": -0.0311
+        }
+      ],
+      "weak_models": [
+        {
+          "model": "hmm",
+          "mean_top3_rate": 0.1354,
+          "weak_positions": 4,
+          "samples": 96
+        },
+        {
+          "model": "copula",
+          "mean_top3_rate": 0.1806,
+          "weak_positions": 3,
+          "samples": 72
+        },
+        {
+          "model": "mamba",
+          "mean_top3_rate": 0.0938,
+          "weak_positions": 4,
+          "samples": 96
+        },
+        {
+          "model": "itransformer",
+          "mean_top3_rate": 0.125,
+          "weak_positions": 2,
+          "samples": 48
+        },
+        {
+          "model": "stacking",
+          "mean_top3_rate": 0.0833,
+          "weak_positions": 3,
+          "samples": 72
+        },
+        {
+          "model": "bsts",
+          "mean_top3_rate": 0.1528,
+          "weak_positions": 3,
+          "samples": 72
+        }
+      ],
+      "logic_signals": [
+        "position_specific_degradation",
+        "model_specific_degradation",
+        "severe_model_position_failure"
+      ]
+    },
+    "next_check": "下一期真实开奖对账后重新评估"
+  },
+  {
+    "id": "DEC-42428B4A58",
+    "timestamp": "2026-08-29T01:18:34.298652",
+    "action": "logic_diagnosis_and_full_retrain",
+    "confidence": 0.5,
+    "rationale": "检测到严重的模型×位置失败，先诊断融合逻辑，再执行全量重训",
+    "evidence": {
+      "sample_size": 10,
+      "min_history": 3,
+      "accuracy": 0.758,
+      "trend": "declining",
+      "alert_level": "warning",
+      "should_retrain": false,
+      "retrain_reason": "Performance good (recent avg 0.7580, trend=declining, comprehensive score=1.0000, dynamic threshold=0.0601)",
+      "weakness_status": "actionable",
+      "weak_positions": [
+        {
+          "position": "qian",
+          "top8_rate": 0.6379,
+          "samples": 44,
+          "gap_vs_baseline": -0.1621
+        },
+        {
+          "position": "ge",
+          "top8_rate": 0.7689,
+          "samples": 44,
+          "gap_vs_baseline": -0.0311
+        }
+      ],
+      "weak_models": [
+        {
+          "model": "hmm",
+          "mean_top3_rate": 0.1354,
+          "weak_positions": 4,
+          "samples": 96
+        },
+        {
+          "model": "copula",
+          "mean_top3_rate": 0.1806,
+          "weak_positions": 3,
+          "samples": 72
+        },
+        {
+          "model": "mamba",
+          "mean_top3_rate": 0.0938,
+          "weak_positions": 4,
+          "samples": 96
+        },
+        {
+          "model": "itransformer",
+          "mean_top3_rate": 0.125,
+          "weak_positions": 2,
+          "samples": 48
+        },
+        {
+          "model": "stacking",
+          "mean_top3_rate": 0.0833,
+          "weak_positions": 3,
+          "samples": 72
+        },
+        {
+          "model": "bsts",
+          "mean_top3_rate": 0.1528,
+          "weak_positions": 3,
+          "samples": 72
+        }
+      ],
+      "logic_signals": [
+        "position_specific_degradation",
+        "model_specific_degradation",
+        "severe_model_position_failure"
+      ]
+    },
+    "next_check": "下一期真实开奖对账后重新评估"
+  },
+  {
+    "id": "DEC-385029E13A",
+    "timestamp": "2026-08-30T01:32:25.757946",
+    "action": "logic_diagnosis_and_full_retrain",
+    "confidence": 0.5,
+    "rationale": "检测到严重的模型×位置失败，先诊断融合逻辑，再执行全量重训",
+    "evidence": {
+      "sample_size": 10,
+      "min_history": 3,
+      "accuracy": 0.7566666666666668,
+      "trend": "declining",
+      "alert_level": "warning",
+      "should_retrain": false,
+      "retrain_reason": "Performance good (recent avg 0.7567, trend=declining, comprehensive score=1.0000, dynamic threshold=0.0597)",
+      "weakness_status": "actionable",
+      "weak_positions": [
+        {
+          "position": "qian",
+          "top8_rate": 0.6391,
+          "samples": 46,
+          "gap_vs_baseline": -0.1609
+        },
+        {
+          "position": "ge",
+          "top8_rate": 0.7674,
+          "samples": 46,
+          "gap_vs_baseline": -0.0326
+        }
+      ],
+      "weak_models": [
+        {
+          "model": "hmm",
+          "mean_top3_rate": 0.141,
+          "weak_positions": 3,
+          "samples": 78
+        },
+        {
+          "model": "copula",
+          "mean_top3_rate": 0.2179,
+          "weak_positions": 3,
+          "samples": 78
+        },
+        {
+          "model": "mamba",
+          "mean_top3_rate": 0.1442,
+          "weak_positions": 4,
+          "samples": 104
+        },
+        {
+          "model": "itransformer",
+          "mean_top3_rate": 0.1923,
+          "weak_positions": 2,
+          "samples": 52
+        },
+        {
+          "model": "stacking",
+          "mean_top3_rate": 0.1538,
+          "weak_positions": 3,
+          "samples": 78
+        },
+        {
+          "model": "bsts",
+          "mean_top3_rate": 0.1731,
+          "weak_positions": 2,
+          "samples": 52
+        }
+      ],
+      "logic_signals": [
+        "position_specific_degradation",
+        "model_specific_degradation",
+        "severe_model_position_failure"
+      ]
+    },
+    "next_check": "下一期真实开奖对账后重新评估"
+  },
+  {
+    "id": "DEC-2CF99CC5E7",
+    "timestamp": "2026-08-30T01:33:32.815060",
+    "action": "logic_diagnosis_and_full_retrain",
+    "confidence": 0.5,
+    "rationale": "检测到严重的模型×位置失败，先诊断融合逻辑，再执行全量重训",
+    "evidence": {
+      "sample_size": 10,
+      "min_history": 3,
+      "accuracy": 0.7566666666666668,
+      "trend": "declining",
+      "alert_level": "warning",
+      "should_retrain": false,
+      "retrain_reason": "Performance good (recent avg 0.7567, trend=declining, comprehensive score=1.0000, dynamic threshold=0.0597)",
+      "weakness_status": "actionable",
+      "weak_positions": [
+        {
+          "position": "qian",
+          "top8_rate": 0.6391,
+          "samples": 46,
+          "gap_vs_baseline": -0.1609
+        },
+        {
+          "position": "ge",
+          "top8_rate": 0.7674,
+          "samples": 46,
+          "gap_vs_baseline": -0.0326
+        }
+      ],
+      "weak_models": [
+        {
+          "model": "hmm",
+          "mean_top3_rate": 0.141,
+          "weak_positions": 3,
+          "samples": 78
+        },
+        {
+          "model": "copula",
+          "mean_top3_rate": 0.2179,
+          "weak_positions": 3,
+          "samples": 78
+        },
+        {
+          "model": "mamba",
+          "mean_top3_rate": 0.1442,
+          "weak_positions": 4,
+          "samples": 104
+        },
+        {
+          "model": "itransformer",
+          "mean_top3_rate": 0.1923,
+          "weak_positions": 2,
+          "samples": 52
+        },
+        {
+          "model": "stacking",
+          "mean_top3_rate": 0.1538,
+          "weak_positions": 3,
+          "samples": 78
+        },
+        {
+          "model": "bsts",
+          "mean_top3_rate": 0.1731,
+          "weak_positions": 2,
+          "samples": 52
+        }
+      ],
+      "logic_signals": [
+        "position_specific_degradation",
+        "model_specific_degradation",
+        "severe_model_position_failure"
+      ]
+    },
+    "next_check": "下一期真实开奖对账后重新评估"
+  },
+  {
+    "id": "DEC-2436ED48B3",
+    "timestamp": "2026-08-31T01:25:20.705346",
+    "action": "logic_diagnosis_and_full_retrain",
+    "confidence": 0.5,
+    "rationale": "检测到严重的模型×位置失败，先诊断融合逻辑，再执行全量重训",
+    "evidence": {
+      "sample_size": 10,
+      "min_history": 3,
+      "accuracy": 0.756,
+      "trend": "declining",
+      "alert_level": "warning",
+      "should_retrain": false,
+      "retrain_reason": "Performance good (recent avg 0.7560, trend=declining, comprehensive score=0.8232, dynamic threshold=0.0210)",
+      "weakness_status": "actionable",
+      "weak_positions": [
+        {
+          "position": "qian",
+          "top8_rate": 0.6397,
+          "samples": 47,
+          "gap_vs_baseline": -0.1603
+        },
+        {
+          "position": "ge",
+          "top8_rate": 0.7674,
+          "samples": 47,
+          "gap_vs_baseline": -0.0326
+        }
+      ],
+      "weak_models": [
+        {
+          "model": "hmm",
+          "mean_top3_rate": 0.1605,
+          "weak_positions": 3,
+          "samples": 81
+        },
+        {
+          "model": "copula",
+          "mean_top3_rate": 0.2037,
+          "weak_positions": 2,
+          "samples": 54
+        },
+        {
+          "model": "mamba",
+          "mean_top3_rate": 0.1666,
+          "weak_positions": 4,
+          "samples": 108
+        },
+        {
+          "model": "itransformer",
+          "mean_top3_rate": 0.2222,
+          "weak_positions": 2,
+          "samples": 54
+        },
+        {
+          "model": "stacking",
+          "mean_top3_rate": 0.1728,
+          "weak_positions": 3,
+          "samples": 81
+        },
+        {
+          "model": "bsts",
+          "mean_top3_rate": 0.2037,
+          "weak_positions": 2,
+          "samples": 54
+        }
+      ],
+      "logic_signals": [
+        "position_specific_degradation",
+        "model_specific_degradation",
+        "severe_model_position_failure"
+      ]
+    },
+    "next_check": "下一期真实开奖对账后重新评估"
+  },
+  {
+    "id": "DEC-41FDC3D014",
+    "timestamp": "2026-08-31T01:25:21.308050",
+    "action": "logic_diagnosis_and_full_retrain",
+    "confidence": 0.5,
+    "rationale": "检测到严重的模型×位置失败，先诊断融合逻辑，再执行全量重训",
+    "evidence": {
+      "sample_size": 10,
+      "min_history": 3,
+      "accuracy": 0.756,
+      "trend": "declining",
+      "alert_level": "warning",
+      "should_retrain": false,
+      "retrain_reason": "Performance good (recent avg 0.7560, trend=declining, comprehensive score=0.8232, dynamic threshold=0.0210)",
+      "weakness_status": "actionable",
+      "weak_positions": [
+        {
+          "position": "qian",
+          "top8_rate": 0.6397,
+          "samples": 47,
+          "gap_vs_baseline": -0.1603
+        },
+        {
+          "position": "ge",
+          "top8_rate": 0.7674,
+          "samples": 47,
+          "gap_vs_baseline": -0.0326
+        }
+      ],
+      "weak_models": [
+        {
+          "model": "hmm",
+          "mean_top3_rate": 0.1605,
+          "weak_positions": 3,
+          "samples": 81
+        },
+        {
+          "model": "copula",
+          "mean_top3_rate": 0.2037,
+          "weak_positions": 2,
+          "samples": 54
+        },
+        {
+          "model": "mamba",
+          "mean_top3_rate": 0.1666,
+          "weak_positions": 4,
+          "samples": 108
+        },
+        {
+          "model": "itransformer",
+          "mean_top3_rate": 0.2222,
+          "weak_positions": 2,
+          "samples": 54
+        },
+        {
+          "model": "stacking",
+          "mean_top3_rate": 0.1728,
+          "weak_positions": 3,
+          "samples": 81
+        },
+        {
+          "model": "bsts",
+          "mean_top3_rate": 0.2037,
+          "weak_positions": 2,
+          "samples": 54
+        }
+      ],
+      "logic_signals": [
+        "position_specific_degradation",
+        "model_specific_degradation",
+        "severe_model_position_failure"
+      ]
+    },
+    "next_check": "下一期真实开奖对账后重新评估"
+  },
+  {
+    "id": "DEC-9B2B07833E",
+    "timestamp": "2026-08-31T01:27:46.394712",
+    "action": "logic_diagnosis_and_full_retrain",
+    "confidence": 0.5,
+    "rationale": "检测到严重的模型×位置失败，先诊断融合逻辑，再执行全量重训",
+    "evidence": {
+      "sample_size": 10,
+      "min_history": 3,
+      "accuracy": 0.756,
+      "trend": "declining",
+      "alert_level": "warning",
+      "should_retrain": false,
+      "retrain_reason": "Performance good (recent avg 0.7560, trend=declining, comprehensive score=0.8232, dynamic threshold=0.0210)",
+      "weakness_status": "actionable",
+      "weak_positions": [
+        {
+          "position": "qian",
+          "top8_rate": 0.6397,
+          "samples": 47,
+          "gap_vs_baseline": -0.1603
+        },
+        {
+          "position": "ge",
+          "top8_rate": 0.7674,
+          "samples": 47,
+          "gap_vs_baseline": -0.0326
+        }
+      ],
+      "weak_models": [
+        {
+          "model": "hmm",
+          "mean_top3_rate": 0.1605,
+          "weak_positions": 3,
+          "samples": 81
+        },
+        {
+          "model": "copula",
+          "mean_top3_rate": 0.2037,
+          "weak_positions": 2,
+          "samples": 54
+        },
+        {
+          "model": "mamba",
+          "mean_top3_rate": 0.1666,
+          "weak_positions": 4,
+          "samples": 108
+        },
+        {
+          "model": "itransformer",
+          "mean_top3_rate": 0.2222,
+          "weak_positions": 2,
+          "samples": 54
+        },
+        {
+          "model": "stacking",
+          "mean_top3_rate": 0.1728,
+          "weak_positions": 3,
+          "samples": 81
+        },
+        {
+          "model": "bsts",
+          "mean_top3_rate": 0.2037,
+          "weak_positions": 2,
+          "samples": 54
+        }
+      ],
+      "logic_signals": [
+        "position_specific_degradation",
+        "model_specific_degradation",
+        "severe_model_position_failure"
+      ]
+    },
+    "next_check": "下一期真实开奖对账后重新评估"
+  },
+  {
+    "id": "DEC-D67061DA60",
+    "timestamp": "2026-08-31T15:04:41.518659",
+    "action": "logic_diagnosis_and_full_retrain",
+    "confidence": 0.5,
+    "rationale": "检测到严重的模型×位置失败，先诊断融合逻辑，再执行全量重训",
+    "evidence": {
+      "sample_size": 10,
+      "min_history": 3,
+      "accuracy": 0.7553333333333333,
+      "trend": "declining",
+      "alert_level": "warning",
+      "should_retrain": false,
+      "retrain_reason": "Performance good (recent avg 0.7553, trend=declining, comprehensive score=0.8232, dynamic threshold=0.0210)",
+      "weakness_status": "actionable",
+      "weak_positions": [
+        {
+          "position": "qian",
+          "top8_rate": 0.6403,
+          "samples": 48,
+          "gap_vs_baseline": -0.1597
+        },
+        {
+          "position": "ge",
+          "top8_rate": 0.7674,
+          "samples": 48,
+          "gap_vs_baseline": -0.0326
+        }
+      ],
+      "weak_models": [
+        {
+          "model": "hmm",
+          "mean_top3_rate": 0.1786,
+          "weak_positions": 3,
+          "samples": 84
+        },
+        {
+          "model": "copula",
+          "mean_top3_rate": 0.2143,
+          "weak_positions": 2,
+          "samples": 56
+        },
+        {
+          "model": "itransformer",
+          "mean_top3_rate": 0.25,
+          "weak_positions": 2,
+          "samples": 56
+        },
+        {
+          "model": "stacking",
+          "mean_top3_rate": 0.1905,
+          "weak_positions": 3,
+          "samples": 84
+        },
+        {
+          "model": "mamba",
+          "mean_top3_rate": 0.1548,
+          "weak_positions": 3,
+          "samples": 84
+        },
+        {
+          "model": "bsts",
+          "mean_top3_rate": 0.1786,
+          "weak_positions": 1,
+          "samples": 28
+        }
+      ],
+      "logic_signals": [
+        "position_specific_degradation",
+        "model_specific_degradation",
+        "severe_model_position_failure"
+      ]
+    },
+    "next_check": "下一期真实开奖对账后重新评估"
+  },
+  {
+    "id": "DEC-B02D1B61B0",
+    "timestamp": "2026-09-01T01:49:42.410890",
+    "action": "logic_diagnosis_and_full_retrain",
+    "confidence": 0.5,
+    "rationale": "检测到严重的模型×位置失败，先诊断融合逻辑，再执行全量重训",
+    "evidence": {
+      "sample_size": 10,
+      "min_history": 3,
+      "accuracy": 0.7546666666666667,
+      "trend": "declining",
+      "alert_level": "warning",
+      "should_retrain": false,
+      "retrain_reason": "Performance good (recent avg 0.7547, trend=declining, comprehensive score=0.8236, dynamic threshold=0.0210)",
+      "weakness_status": "actionable",
+      "weak_positions": [
+        {
+          "position": "qian",
+          "top8_rate": 0.6408,
+          "samples": 49,
+          "gap_vs_baseline": -0.1592
+        },
+        {
+          "position": "ge",
+          "top8_rate": 0.7673,
+          "samples": 49,
+          "gap_vs_baseline": -0.0327
+        }
+      ],
+      "weak_models": [
+        {
+          "model": "hmm",
+          "mean_top3_rate": 0.1954,
+          "weak_positions": 3,
+          "samples": 87
+        },
+        {
+          "model": "copula",
+          "mean_top3_rate": 0.2242,
+          "weak_positions": 2,
+          "samples": 58
+        },
+        {
+          "model": "stacking",
+          "mean_top3_rate": 0.1724,
+          "weak_positions": 2,
+          "samples": 58
+        },
+        {
+          "model": "mamba",
+          "mean_top3_rate": 0.1724,
+          "weak_positions": 3,
+          "samples": 87
+        },
+        {
+          "model": "bsts",
+          "mean_top3_rate": 0.2069,
+          "weak_positions": 1,
+          "samples": 29
+        }
+      ],
+      "logic_signals": [
+        "position_specific_degradation",
+        "model_specific_degradation",
+        "severe_model_position_failure"
+      ]
+    },
+    "next_check": "下一期真实开奖对账后重新评估"
+  },
+  {
+    "id": "DEC-9E132B678C",
+    "timestamp": "2026-09-01T01:51:58.518861",
+    "action": "logic_diagnosis_and_full_retrain",
+    "confidence": 0.5,
+    "rationale": "检测到严重的模型×位置失败，先诊断融合逻辑，再执行全量重训",
+    "evidence": {
+      "sample_size": 10,
+      "min_history": 3,
+      "accuracy": 0.7546666666666667,
+      "trend": "declining",
+      "alert_level": "warning",
+      "should_retrain": false,
+      "retrain_reason": "Performance good (recent avg 0.7547, trend=declining, comprehensive score=0.8236, dynamic threshold=0.0210)",
+      "weakness_status": "actionable",
+      "weak_positions": [
+        {
+          "position": "qian",
+          "top8_rate": 0.6408,
+          "samples": 49,
+          "gap_vs_baseline": -0.1592
+        },
+        {
+          "position": "ge",
+          "top8_rate": 0.7673,
+          "samples": 49,
+          "gap_vs_baseline": -0.0327
+        }
+      ],
+      "weak_models": [
+        {
+          "model": "hmm",
+          "mean_top3_rate": 0.1954,
+          "weak_positions": 3,
+          "samples": 87
+        },
+        {
+          "model": "copula",
+          "mean_top3_rate": 0.2242,
+          "weak_positions": 2,
+          "samples": 58
+        },
+        {
+          "model": "stacking",
+          "mean_top3_rate": 0.1724,
+          "weak_positions": 2,
+          "samples": 58
+        },
+        {
+          "model": "mamba",
+          "mean_top3_rate": 0.1724,
+          "weak_positions": 3,
+          "samples": 87
+        },
+        {
+          "model": "bsts",
+          "mean_top3_rate": 0.2069,
+          "weak_positions": 1,
+          "samples": 29
+        }
+      ],
+      "logic_signals": [
+        "position_specific_degradation",
+        "model_specific_degradation",
+        "severe_model_position_failure"
+      ]
+    },
+    "next_check": "下一期真实开奖对账后重新评估"
+  },
+  {
+    "id": "DEC-76F4E15985",
+    "timestamp": "2026-09-02T02:19:54.144666",
+    "action": "logic_diagnosis_and_full_retrain",
+    "confidence": 0.5,
+    "rationale": "检测到严重的模型×位置失败，先诊断融合逻辑，再执行全量重训",
+    "evidence": {
+      "sample_size": 10,
+      "min_history": 3,
+      "accuracy": 0.7533333333333333,
+      "trend": "declining",
+      "alert_level": "warning",
+      "should_retrain": false,
+      "retrain_reason": "Performance good (recent avg 0.7533, trend=declining, comprehensive score=0.8259, dynamic threshold=0.0210)",
+      "weakness_status": "actionable",
+      "weak_positions": [
+        {
+          "position": "qian",
+          "top8_rate": 0.6418,
+          "samples": 51,
+          "gap_vs_baseline": -0.1582
+        },
+        {
+          "position": "ge",
+          "top8_rate": 0.7673,
+          "samples": 51,
+          "gap_vs_baseline": -0.0327
+        }
+      ],
+      "weak_models": [
+        {
+          "model": "hmm",
+          "mean_top3_rate": 0.2043,
+          "weak_positions": 3,
+          "samples": 93
+        },
+        {
+          "model": "stacking",
+          "mean_top3_rate": 0.2151,
+          "weak_positions": 3,
+          "samples": 93
+        },
+        {
+          "model": "copula",
+          "mean_top3_rate": 0.2581,
+          "weak_positions": 1,
+          "samples": 31
+        },
+        {
+          "model": "mamba",
+          "mean_top3_rate": 0.2258,
+          "weak_positions": 3,
+          "samples": 93
+        },
+        {
+          "model": "itransformer",
+          "mean_top3_rate": 0.2581,
+          "weak_positions": 1,
+          "samples": 31
+        },
+        {
+          "model": "bsts",
+          "mean_top3_rate": 0.2581,
+          "weak_positions": 1,
+          "samples": 31
+        }
+      ],
+      "logic_signals": [
+        "position_specific_degradation",
+        "model_specific_degradation",
+        "severe_model_position_failure"
+      ]
+    },
+    "next_check": "下一期真实开奖对账后重新评估"
+  },
+  {
+    "id": "DEC-C3C4A13E17",
+    "timestamp": "2026-09-02T02:20:07.312363",
+    "action": "logic_diagnosis_and_full_retrain",
+    "confidence": 0.5,
+    "rationale": "检测到严重的模型×位置失败，先诊断融合逻辑，再执行全量重训",
+    "evidence": {
+      "sample_size": 10,
+      "min_history": 3,
+      "accuracy": 0.7533333333333333,
+      "trend": "declining",
+      "alert_level": "warning",
+      "should_retrain": false,
+      "retrain_reason": "Performance good (recent avg 0.7533, trend=declining, comprehensive score=0.8259, dynamic threshold=0.0210)",
+      "weakness_status": "actionable",
+      "weak_positions": [
+        {
+          "position": "qian",
+          "top8_rate": 0.6418,
+          "samples": 51,
+          "gap_vs_baseline": -0.1582
+        },
+        {
+          "position": "ge",
+          "top8_rate": 0.7673,
+          "samples": 51,
+          "gap_vs_baseline": -0.0327
+        }
+      ],
+      "weak_models": [
+        {
+          "model": "hmm",
+          "mean_top3_rate": 0.2043,
+          "weak_positions": 3,
+          "samples": 93
+        },
+        {
+          "model": "stacking",
+          "mean_top3_rate": 0.2151,
+          "weak_positions": 3,
+          "samples": 93
+        },
+        {
+          "model": "copula",
+          "mean_top3_rate": 0.2581,
+          "weak_positions": 1,
+          "samples": 31
+        },
+        {
+          "model": "mamba",
+          "mean_top3_rate": 0.2258,
+          "weak_positions": 3,
+          "samples": 93
+        },
+        {
+          "model": "itransformer",
+          "mean_top3_rate": 0.2581,
+          "weak_positions": 1,
+          "samples": 31
+        },
+        {
+          "model": "bsts",
+          "mean_top3_rate": 0.2581,
+          "weak_positions": 1,
+          "samples": 31
+        }
+      ],
+      "logic_signals": [
+        "position_specific_degradation",
+        "model_specific_degradation",
+        "severe_model_position_failure"
+      ]
+    },
+    "next_check": "下一期真实开奖对账后重新评估"
+  },
+  {
+    "id": "DEC-C5C2167E46",
+    "timestamp": "2026-09-03T00:15:15.676297",
+    "action": "logic_diagnosis_and_full_retrain",
+    "confidence": 0.5,
+    "rationale": "检测到严重的模型×位置失败，先诊断融合逻辑，再执行全量重训",
+    "evidence": {
+      "sample_size": 10,
+      "min_history": 3,
+      "accuracy": 0.7553333333333333,
+      "trend": "stable",
+      "alert_level": "warning",
+      "should_retrain": false,
+      "retrain_reason": "Performance good (recent avg 0.7553, trend=stable, comprehensive score=0.8270, dynamic threshold=0.0210)",
+      "weakness_status": "actionable",
+      "weak_positions": [
+        {
+          "position": "qian",
+          "top8_rate": 0.6415,
+          "samples": 53,
+          "gap_vs_baseline": -0.1585
+        },
+        {
+          "position": "ge",
+          "top8_rate": 0.7673,
+          "samples": 53,
+          "gap_vs_baseline": -0.0327
+        }
+      ],
+      "weak_models": [
+        {
+          "model": "stacking",
+          "mean_top3_rate": 0.1818,
+          "weak_positions": 2,
+          "samples": 66
+        },
+        {
+          "model": "hmm",
+          "mean_top3_rate": 0.2121,
+          "weak_positions": 1,
+          "samples": 33
+        },
+        {
+          "model": "itransformer",
+          "mean_top3_rate": 0.2424,
+          "weak_positions": 1,
+          "samples": 33
+        },
+        {
+          "model": "mamba",
+          "mean_top3_rate": 0.2121,
+          "weak_positions": 1,
+          "samples": 33
+        }
+      ],
+      "logic_signals": [
+        "position_specific_degradation",
+        "model_specific_degradation",
+        "severe_model_position_failure"
+      ]
+    },
+    "next_check": "下一期真实开奖对账后重新评估"
+  },
+  {
+    "id": "DEC-C0ADF4E277",
+    "timestamp": "2026-09-04T00:14:42.840717",
+    "action": "logic_adjustment_and_validation",
+    "confidence": 0.5,
+    "rationale": "检测到位置或模型特异性薄弱，调整融合权重并进行样本外验证",
+    "evidence": {
+      "sample_size": 10,
+      "min_history": 3,
+      "accuracy": 0.7606666666666666,
+      "trend": "increasing",
+      "alert_level": "warning",
+      "should_retrain": false,
+      "retrain_reason": "Performance good (recent avg 0.7607, trend=increasing, comprehensive score=0.8139, dynamic threshold=0.0210)",
+      "weakness_status": "actionable",
+      "weak_positions": [
+        {
+          "position": "qian",
+          "top8_rate": 0.6429,
+          "samples": 56,
+          "gap_vs_baseline": -0.1571
+        },
+        {
+          "position": "ge",
+          "top8_rate": 0.7673,
+          "samples": 56,
+          "gap_vs_baseline": -0.0327
+        }
+      ],
+      "weak_models": [
+        {
+          "model": "hmm",
+          "mean_top3_rate": 0.25,
+          "weak_positions": 1,
+          "samples": 36
+        },
+        {
+          "model": "stacking",
+          "mean_top3_rate": 0.2083,
+          "weak_positions": 2,
+          "samples": 72
+        }
+      ],
+      "logic_signals": [
+        "position_specific_degradation",
+        "model_specific_degradation"
+      ]
+    },
+    "next_check": "下一期真实开奖对账后重新评估"
+  },
+  {
+    "id": "DEC-356543678A",
+    "timestamp": "2026-09-04T23:03:06.504541",
+    "action": "logic_adjustment_and_validation",
+    "confidence": 0.5,
+    "rationale": "检测到位置或模型特异性薄弱，调整融合权重并进行样本外验证",
+    "evidence": {
+      "sample_size": 10,
+      "min_history": 3,
+      "accuracy": 0.7613333333333333,
+      "trend": "increasing",
+      "alert_level": "warning",
+      "should_retrain": false,
+      "retrain_reason": "Performance good (recent avg 0.7613, trend=increasing, comprehensive score=0.8153, dynamic threshold=0.0210)",
+      "weakness_status": "actionable",
+      "weak_positions": [
+        {
+          "position": "qian",
+          "top8_rate": 0.6427,
+          "samples": 57,
+          "gap_vs_baseline": -0.1573
+        },
+        {
+          "position": "ge",
+          "top8_rate": 0.7673,
+          "samples": 57,
+          "gap_vs_baseline": -0.0327
+        }
+      ],
+      "weak_models": [
+        {
+          "model": "stacking",
+          "mean_top3_rate": 0.2297,
+          "weak_positions": 2,
+          "samples": 74
+        }
+      ],
+      "logic_signals": [
+        "position_specific_degradation",
+        "model_specific_degradation"
+      ]
+    },
+    "next_check": "下一期真实开奖对账后重新评估"
+  },
+  {
+    "id": "DEC-2C6C2F03B8",
+    "timestamp": "2026-09-05T23:07:14.720398",
+    "action": "logic_adjustment_and_validation",
+    "confidence": 0.5,
+    "rationale": "检测到位置或模型特异性薄弱，调整融合权重并进行样本外验证",
+    "evidence": {
+      "sample_size": 10,
+      "min_history": 3,
+      "accuracy": 0.7619999999999999,
+      "trend": "improving",
+      "alert_level": "warning",
+      "should_retrain": false,
+      "retrain_reason": "Performance good (recent avg 0.7620, trend=improving, comprehensive score=0.8169, dynamic threshold=0.0209)",
+      "weakness_status": "actionable",
+      "weak_positions": [
+        {
+          "position": "qian",
+          "top8_rate": 0.6425,
+          "samples": 58,
+          "gap_vs_baseline": -0.1575
+        },
+        {
+          "position": "ge",
+          "top8_rate": 0.7672,
+          "samples": 58,
+          "gap_vs_baseline": -0.0328
+        }
+      ],
+      "weak_models": [
+        {
+          "model": "stacking",
+          "mean_top3_rate": 0.2369,
+          "weak_positions": 2,
+          "samples": 76
+        }
+      ],
+      "logic_signals": [
+        "position_specific_degradation",
+        "model_specific_degradation"
+      ]
+    },
+    "next_check": "下一期真实开奖对账后重新评估"
+  },
+  {
+    "id": "DEC-359A5DA302",
+    "timestamp": "2026-09-06T23:28:11.532124",
+    "action": "logic_adjustment_and_validation",
+    "confidence": 0.5,
+    "rationale": "检测到位置或模型特异性薄弱，调整融合权重并进行样本外验证",
+    "evidence": {
+      "sample_size": 10,
+      "min_history": 3,
+      "accuracy": 0.7633333333333332,
+      "trend": "improving",
+      "alert_level": "warning",
+      "should_retrain": false,
+      "retrain_reason": "Performance good (recent avg 0.7633, trend=improving, comprehensive score=0.8191, dynamic threshold=0.0209)",
+      "weakness_status": "actionable",
+      "weak_positions": [
+        {
+          "position": "qian",
+          "top8_rate": 0.6429,
+          "samples": 59,
+          "gap_vs_baseline": -0.1571
+        },
+        {
+          "position": "ge",
+          "top8_rate": 0.7672,
+          "samples": 59,
+          "gap_vs_baseline": -0.0328
+        }
+      ],
+      "weak_models": [
+        {
+          "model": "stacking",
+          "mean_top3_rate": 0.2436,
+          "weak_positions": 2,
+          "samples": 78
+        }
+      ],
+      "logic_signals": [
+        "position_specific_degradation",
+        "model_specific_degradation"
+      ]
+    },
+    "next_check": "下一期真实开奖对账后重新评估"
+  },
+  {
+    "id": "DEC-A07EA56091",
+    "timestamp": "2026-09-07T23:18:20.270042",
+    "action": "logic_adjustment_and_validation",
+    "confidence": 0.5,
+    "rationale": "检测到位置或模型特异性薄弱，调整融合权重并进行样本外验证",
+    "evidence": {
+      "sample_size": 10,
+      "min_history": 3,
+      "accuracy": 0.764,
+      "trend": "stable",
+      "alert_level": "warning",
+      "should_retrain": false,
+      "retrain_reason": "Performance good (recent avg 0.7640, trend=stable, comprehensive score=0.8214, dynamic threshold=0.0209)",
+      "weakness_status": "actionable",
+      "weak_positions": [
+        {
+          "position": "qian",
+          "top8_rate": 0.6439,
+          "samples": 60,
+          "gap_vs_baseline": -0.1561
+        },
+        {
+          "position": "ge",
+          "top8_rate": 0.7672,
+          "samples": 60,
+          "gap_vs_baseline": -0.0328
+        }
+      ],
+      "weak_models": [
+        {
+          "model": "stacking",
+          "mean_top3_rate": 0.25,
+          "weak_positions": 1,
+          "samples": 40
+        }
+      ],
+      "logic_signals": [
+        "position_specific_degradation",
+        "model_specific_degradation"
+      ]
+    },
+    "next_check": "下一期真实开奖对账后重新评估"
+  },
+  {
+    "id": "DEC-DF796125FB",
+    "timestamp": "2026-09-08T23:25:44.914481",
+    "action": "logic_adjustment_and_validation",
+    "confidence": 0.5,
+    "rationale": "检测到位置或模型特异性薄弱，调整融合权重并进行样本外验证",
+    "evidence": {
+      "sample_size": 10,
+      "min_history": 3,
+      "accuracy": 0.7639999999999999,
+      "trend": "declining",
+      "alert_level": "warning",
+      "should_retrain": false,
+      "retrain_reason": "Performance good (recent avg 0.7640, trend=declining, comprehensive score=0.8214, dynamic threshold=0.0209)",
+      "weakness_status": "actionable",
+      "weak_positions": [
+        {
+          "position": "qian",
+          "top8_rate": 0.6448,
+          "samples": 61,
+          "gap_vs_baseline": -0.1552
+        },
+        {
+          "position": "ge",
+          "top8_rate": 0.7672,
+          "samples": 61,
+          "gap_vs_baseline": -0.0328
+        }
+      ],
+      "weak_models": [
+        {
+          "model": "stacking",
+          "mean_top3_rate": 0.2683,
+          "weak_positions": 1,
+          "samples": 41
+        }
+      ],
+      "logic_signals": [
+        "position_specific_degradation",
+        "model_specific_degradation"
+      ]
+    },
+    "next_check": "下一期真实开奖对账后重新评估"
+  },
+  {
+    "id": "DEC-7BC7B49586",
+    "timestamp": "2026-09-09T23:27:49.602428",
+    "action": "full_retrain",
+    "confidence": 0.5,
+    "rationale": "[Mann-Kendall] Detected non-significant declining trend (tau=-0.5111, p=0.0491), recent accuracy=0.7633, comprehensive score=0.8191",
+    "evidence": {
+      "sample_size": 10,
+      "min_history": 3,
+      "accuracy": 0.7633333333333333,
+      "trend": "decreasing",
+      "alert_level": "warning",
+      "should_retrain": true,
+      "retrain_reason": "[Mann-Kendall] Detected non-significant declining trend (tau=-0.5111, p=0.0491), recent accuracy=0.7633, comprehensive score=0.8191",
+      "weakness_status": "actionable",
+      "weak_positions": [
+        {
+          "position": "qian",
+          "top8_rate": 0.6457,
+          "samples": 62,
+          "gap_vs_baseline": -0.1543
+        },
+        {
+          "position": "ge",
+          "top8_rate": 0.7672,
+          "samples": 62,
+          "gap_vs_baseline": -0.0328
+        }
+      ],
+      "weak_models": [],
+      "logic_signals": [
+        "position_specific_degradation"
+      ]
+    },
+    "next_check": "下一期真实开奖对账后重新评估"
+  },
+  {
+    "id": "DEC-A848D7073C",
+    "timestamp": "2026-09-10T23:36:38.890496",
+    "action": "full_retrain",
+    "confidence": 0.5,
+    "rationale": "[Mann-Kendall] Detected non-significant declining trend (tau=-0.7111, p=0.0056), recent accuracy=0.7627, comprehensive score=0.8171",
+    "evidence": {
+      "sample_size": 10,
+      "min_history": 3,
+      "accuracy": 0.7626666666666665,
+      "trend": "decreasing",
+      "alert_level": "warning",
+      "should_retrain": true,
+      "retrain_reason": "[Mann-Kendall] Detected non-significant declining trend (tau=-0.7111, p=0.0056), recent accuracy=0.7627, comprehensive score=0.8171",
+      "weakness_status": "actionable",
+      "weak_positions": [
+        {
+          "position": "qian",
+          "top8_rate": 0.6466,
+          "samples": 63,
+          "gap_vs_baseline": -0.1534
+        },
+        {
+          "position": "ge",
+          "top8_rate": 0.7677,
+          "samples": 63,
+          "gap_vs_baseline": -0.0323
+        }
+      ],
+      "weak_models": [],
+      "logic_signals": [
+        "position_specific_degradation"
+      ]
+    },
+    "next_check": "下一期真实开奖对账后重新评估"
+  },
+  {
+    "id": "DEC-CEA682F4FA",
+    "timestamp": "2026-09-11T23:25:57.172971",
+    "action": "full_retrain",
+    "confidence": 0.5,
+    "rationale": "[Mann-Kendall] Detected non-significant declining trend (tau=-0.7556, p=0.0032), recent accuracy=0.7600, comprehensive score=0.8141",
+    "evidence": {
+      "sample_size": 10,
+      "min_history": 3,
+      "accuracy": 0.76,
+      "trend": "decreasing",
+      "alert_level": "warning",
+      "should_retrain": true,
+      "retrain_reason": "[Mann-Kendall] Detected non-significant declining trend (tau=-0.7556, p=0.0032), recent accuracy=0.7600, comprehensive score=0.8141",
+      "weakness_status": "actionable",
+      "weak_positions": [
+        {
+          "position": "qian",
+          "top8_rate": 0.6474,
+          "samples": 64,
+          "gap_vs_baseline": -0.1526
+        },
+        {
+          "position": "ge",
+          "top8_rate": 0.7682,
+          "samples": 64,
+          "gap_vs_baseline": -0.0318
+        }
+      ],
+      "weak_models": [],
+      "logic_signals": [
+        "position_specific_degradation"
+      ]
+    },
+    "next_check": "下一期真实开奖对账后重新评估"
+  },
+  {
+    "id": "DEC-773B55CF12",
+    "timestamp": "2026-09-12T23:24:16.643736+08:00",
+    "action": "full_retrain",
+    "confidence": 0.5,
+    "rationale": "[Mann-Kendall] Detected non-significant declining trend (tau=-0.7556, p=0.0032), recent accuracy=0.7573, comprehensive score=0.8135",
+    "evidence": {
+      "sample_size": 10,
+      "min_history": 3,
+      "accuracy": 0.7573333333333333,
+      "trend": "decreasing",
+      "alert_level": "warning",
+      "should_retrain": true,
+      "retrain_reason": "[Mann-Kendall] Detected non-significant declining trend (tau=-0.7556, p=0.0032), recent accuracy=0.7573, comprehensive score=0.8135",
+      "weakness_status": "actionable",
+      "weak_positions": [
+        {
+          "position": "qian",
+          "top8_rate": 0.6482,
+          "samples": 65,
+          "gap_vs_baseline": -0.1518
+        },
+        {
+          "position": "ge",
+          "top8_rate": 0.7687,
+          "samples": 65,
+          "gap_vs_baseline": -0.0313
+        }
+      ],
+      "weak_models": [],
+      "logic_signals": [
+        "position_specific_degradation"
+      ]
+    },
+    "next_check": "下一期真实开奖对账后重新评估"
+  },
+  {
+    "id": "DEC-3B85A9BE74",
+    "timestamp": "2026-09-13T23:56:52.898673+08:00",
+    "action": "logic_adjustment_and_validation",
+    "confidence": 0.5,
+    "rationale": "检测到位置或模型特异性薄弱，调整融合权重并进行样本外验证",
+    "evidence": {
+      "sample_size": 10,
+      "min_history": 3,
+      "accuracy": 0.7566666666666667,
+      "trend": "declining",
+      "alert_level": "warning",
+      "should_retrain": false,
+      "retrain_reason": "Performance good (recent avg 0.7567, trend=declining, comprehensive score=0.8165, dynamic threshold=0.0210)",
+      "weakness_status": "actionable",
+      "weak_positions": [
+        {
+          "position": "qian",
+          "top8_rate": 0.649,
+          "samples": 66,
+          "gap_vs_baseline": -0.151
+        },
+        {
+          "position": "ge",
+          "top8_rate": 0.7697,
+          "samples": 66,
+          "gap_vs_baseline": -0.0303
+        }
+      ],
+      "weak_models": [],
+      "logic_signals": [
+        "position_specific_degradation"
+      ]
+    },
+    "next_check": "下一期真实开奖对账后重新评估"
+  },
+  {
+    "id": "DEC-9E194897CC",
+    "timestamp": "2026-09-15T00:07:51.388334+08:00",
+    "action": "logic_adjustment_and_validation",
+    "confidence": 0.5,
+    "rationale": "检测到位置或模型特异性薄弱，调整融合权重并进行样本外验证",
+    "evidence": {
+      "sample_size": 10,
+      "min_history": 3,
+      "accuracy": 0.756,
+      "trend": "declining",
+      "alert_level": "warning",
+      "should_retrain": false,
+      "retrain_reason": "Performance good (recent avg 0.7560, trend=declining, comprehensive score=0.8161, dynamic threshold=0.0210)",
+      "weakness_status": "actionable",
+      "weak_positions": [
+        {
+          "position": "qian",
+          "top8_rate": 0.6498,
+          "samples": 67,
+          "gap_vs_baseline": -0.1502
+        }
+      ],
+      "weak_models": [],
+      "logic_signals": [
+        "position_specific_degradation"
+      ]
+    },
+    "next_check": "下一期真实开奖对账后重新评估"
+  },
+  {
+    "id": "DEC-7FD58C1026",
+    "timestamp": "2026-09-16T00:23:39.303142+08:00",
+    "action": "logic_adjustment_and_validation",
+    "confidence": 0.5,
+    "rationale": "检测到位置或模型特异性薄弱，调整融合权重并进行样本外验证",
+    "evidence": {
+      "sample_size": 10,
+      "min_history": 3,
+      "accuracy": 0.756,
+      "trend": "declining",
+      "alert_level": "warning",
+      "should_retrain": false,
+      "retrain_reason": "Performance good (recent avg 0.7560, trend=declining, comprehensive score=0.8161, dynamic threshold=0.0209)",
+      "weakness_status": "actionable",
+      "weak_positions": [
+        {
+          "position": "qian",
+          "top8_rate": 0.6505,
+          "samples": 68,
+          "gap_vs_baseline": -0.1495
+        }
+      ],
+      "weak_models": [],
+      "logic_signals": [
+        "position_specific_degradation"
+      ]
+    },
+    "next_check": "下一期真实开奖对账后重新评估"
+  },
+  {
+    "id": "DEC-CA89A728EA",
+    "timestamp": "2026-09-16T23:49:24.787611+08:00",
+    "action": "logic_adjustment_and_validation",
+    "confidence": 0.5,
+    "rationale": "检测到位置或模型特异性薄弱，调整融合权重并进行样本外验证",
+    "evidence": {
+      "sample_size": 10,
+      "min_history": 3,
+      "accuracy": 0.756,
+      "trend": "improving",
+      "alert_level": "warning",
+      "should_retrain": false,
+      "retrain_reason": "Performance good (recent avg 0.7560, trend=improving, comprehensive score=0.8161, dynamic threshold=0.0209)",
+      "weakness_status": "actionable",
+      "weak_positions": [
+        {
+          "position": "qian",
+          "top8_rate": 0.6517,
+          "samples": 69,
+          "gap_vs_baseline": -0.1483
+        }
+      ],
+      "weak_models": [],
+      "logic_signals": [
+        "position_specific_degradation"
+      ]
+    },
+    "next_check": "下一期真实开奖对账后重新评估"
+  },
+  {
+    "id": "DEC-42F2786681",
+    "timestamp": "2026-09-17T23:25:31.563287+08:00",
+    "action": "logic_adjustment_and_validation",
+    "confidence": 0.5,
+    "rationale": "检测到位置或模型特异性薄弱，调整融合权重并进行样本外验证",
+    "evidence": {
+      "sample_size": 10,
+      "min_history": 3,
+      "accuracy": 0.756,
+      "trend": "improving",
+      "alert_level": "warning",
+      "should_retrain": false,
+      "retrain_reason": "Performance good (recent avg 0.7560, trend=improving, comprehensive score=0.8161, dynamic threshold=0.0209)",
+      "weakness_status": "actionable",
+      "weak_positions": [
+        {
+          "position": "qian",
+          "top8_rate": 0.6529,
+          "samples": 70,
+          "gap_vs_baseline": -0.1471
+        }
+      ],
+      "weak_models": [],
+      "logic_signals": [
+        "position_specific_degradation"
+      ]
+    },
+    "next_check": "下一期真实开奖对账后重新评估"
+  },
+  {
+    "id": "DEC-2013501780",
+    "timestamp": "2026-09-18T23:25:41.970266+08:00",
+    "action": "logic_adjustment_and_validation",
+    "confidence": 0.5,
+    "rationale": "检测到位置或模型特异性薄弱，调整融合权重并进行样本外验证",
+    "evidence": {
+      "sample_size": 10,
+      "min_history": 3,
+      "accuracy": 0.7573333333333333,
+      "trend": "improving",
+      "alert_level": "warning",
+      "should_retrain": false,
+      "retrain_reason": "Performance good (recent avg 0.7573, trend=improving, comprehensive score=0.8152, dynamic threshold=0.0209)",
+      "weakness_status": "actionable",
+      "weak_positions": [
+        {
+          "position": "qian",
+          "top8_rate": 0.654,
+          "samples": 71,
+          "gap_vs_baseline": -0.146
+        },
+        {
+          "position": "bai",
+          "top8_rate": 0.77,
+          "samples": 71,
+          "gap_vs_baseline": -0.03
+        }
+      ],
+      "weak_models": [],
+      "logic_signals": [
+        "position_specific_degradation"
+      ]
+    },
+    "next_check": "下一期真实开奖对账后重新评估"
+  },
+  {
+    "id": "DEC-1ECB936D24",
+    "timestamp": "2026-09-20T00:04:00.665983+08:00",
+    "action": "logic_adjustment_and_validation",
+    "confidence": 0.5,
+    "rationale": "检测到位置或模型特异性薄弱，调整融合权重并进行样本外验证",
+    "evidence": {
+      "sample_size": 10,
+      "min_history": 3,
+      "accuracy": 0.7593333333333334,
+      "trend": "increasing",
+      "alert_level": "warning",
+      "should_retrain": false,
+      "retrain_reason": "Performance good (recent avg 0.7593, trend=increasing, comprehensive score=0.8130, dynamic threshold=0.0209)",
+      "weakness_status": "actionable",
+      "weak_positions": [
+        {
+          "position": "qian",
+          "top8_rate": 0.6556,
+          "samples": 72,
+          "gap_vs_baseline": -0.1444
+        },
+        {
+          "position": "bai",
+          "top8_rate": 0.7694,
+          "samples": 72,
+          "gap_vs_baseline": -0.0306
+        }
+      ],
+      "weak_models": [],
+      "logic_signals": [
+        "position_specific_degradation"
+      ]
+    },
+    "next_check": "下一期真实开奖对账后重新评估"
+  },
+  {
+    "id": "DEC-6FA7DD55C9",
+    "timestamp": "2026-09-21T00:27:19.739500+08:00",
+    "action": "logic_adjustment_and_validation",
+    "confidence": 0.5,
+    "rationale": "检测到位置或模型特异性薄弱，调整融合权重并进行样本外验证",
+    "evidence": {
+      "sample_size": 10,
+      "min_history": 3,
+      "accuracy": 0.7606666666666667,
+      "trend": "increasing",
+      "alert_level": "warning",
+      "should_retrain": false,
+      "retrain_reason": "Performance good (recent avg 0.7607, trend=increasing, comprehensive score=0.8139, dynamic threshold=0.0209)",
+      "weakness_status": "actionable",
+      "weak_positions": [
+        {
+          "position": "qian",
+          "top8_rate": 0.6571,
+          "samples": 73,
+          "gap_vs_baseline": -0.1429
+        },
+        {
+          "position": "bai",
+          "top8_rate": 0.7689,
+          "samples": 73,
+          "gap_vs_baseline": -0.0311
+        }
+      ],
+      "weak_models": [],
+      "logic_signals": [
+        "position_specific_degradation"
+      ]
+    },
+    "next_check": "下一期真实开奖对账后重新评估"
+  },
+  {
+    "id": "DEC-1D127AF0B8",
+    "timestamp": "2026-09-21T23:34:01.573011+08:00",
+    "action": "logic_adjustment_and_validation",
+    "confidence": 0.5,
+    "rationale": "检测到位置或模型特异性薄弱，调整融合权重并进行样本外验证",
+    "evidence": {
+      "sample_size": 10,
+      "min_history": 3,
+      "accuracy": 0.7626666666666667,
+      "trend": "improving",
+      "alert_level": "warning",
+      "should_retrain": false,
+      "retrain_reason": "Performance good (recent avg 0.7627, trend=improving, comprehensive score=0.8187, dynamic threshold=0.0209)",
+      "weakness_status": "actionable",
+      "weak_positions": [
+        {
+          "position": "qian",
+          "top8_rate": 0.6581,
+          "samples": 74,
+          "gap_vs_baseline": -0.1419
+        },
+        {
+          "position": "bai",
+          "top8_rate": 0.7685,
+          "samples": 74,
+          "gap_vs_baseline": -0.0315
+        }
+      ],
+      "weak_models": [],
+      "logic_signals": [
+        "position_specific_degradation"
+      ]
+    },
+    "next_check": "下一期真实开奖对账后重新评估"
+  },
+  {
+    "id": "DEC-8B44044A04",
+    "timestamp": "2026-09-22T23:35:04.413408+08:00",
+    "action": "logic_adjustment_and_validation",
+    "confidence": 0.5,
+    "rationale": "检测到位置或模型特异性薄弱，调整融合权重并进行样本外验证",
+    "evidence": {
+      "sample_size": 10,
+      "min_history": 3,
+      "accuracy": 0.7646666666666666,
+      "trend": "improving",
+      "alert_level": "warning",
+      "should_retrain": false,
+      "retrain_reason": "Performance good (recent avg 0.7647, trend=improving, comprehensive score=0.8266, dynamic threshold=0.0209)",
+      "weakness_status": "actionable",
+      "weak_positions": [
+        {
+          "position": "qian",
+          "top8_rate": 0.6587,
+          "samples": 75,
+          "gap_vs_baseline": -0.1413
+        },
+        {
+          "position": "bai",
+          "top8_rate": 0.768,
+          "samples": 75,
+          "gap_vs_baseline": -0.032
+        }
+      ],
+      "weak_models": [],
+      "logic_signals": [
+        "position_specific_degradation"
+      ]
+    },
+    "next_check": "下一期真实开奖对账后重新评估"
+  },
+  {
+    "id": "DEC-120B45A983",
+    "timestamp": "2026-09-23T23:37:13.455150+08:00",
+    "action": "logic_adjustment_and_validation",
+    "confidence": 0.5,
+    "rationale": "检测到位置或模型特异性薄弱，调整融合权重并进行样本外验证",
+    "evidence": {
+      "sample_size": 10,
+      "min_history": 3,
+      "accuracy": 0.7633333333333333,
+      "trend": "improving",
+      "alert_level": "warning",
+      "should_retrain": false,
+      "retrain_reason": "Performance good (recent avg 0.7633, trend=improving, comprehensive score=0.8229, dynamic threshold=0.0209)",
+      "weakness_status": "actionable",
+      "weak_positions": [
+        {
+          "position": "qian",
+          "top8_rate": 0.6592,
+          "samples": 76,
+          "gap_vs_baseline": -0.1408
+        },
+        {
+          "position": "bai",
+          "top8_rate": 0.7671,
+          "samples": 76,
+          "gap_vs_baseline": -0.0329
+        }
+      ],
+      "weak_models": [],
+      "logic_signals": [
+        "position_specific_degradation"
+      ]
+    },
+    "next_check": "下一期真实开奖对账后重新评估"
+  },
+  {
+    "id": "DEC-0CE597E975",
+    "timestamp": "2026-09-24T23:34:11.930896+08:00",
+    "action": "logic_adjustment_and_validation",
+    "confidence": 0.5,
+    "rationale": "检测到位置或模型特异性薄弱，调整融合权重并进行样本外验证",
+    "evidence": {
+      "sample_size": 10,
+      "min_history": 3,
+      "accuracy": 0.766,
+      "trend": "improving",
+      "alert_level": "warning",
+      "should_retrain": false,
+      "retrain_reason": "Performance good (recent avg 0.7660, trend=improving, comprehensive score=0.8223, dynamic threshold=0.0209)",
+      "weakness_status": "actionable",
+      "weak_positions": [
+        {
+          "position": "qian",
+          "top8_rate": 0.6602,
+          "samples": 77,
+          "gap_vs_baseline": -0.1398
+        },
+        {
+          "position": "bai",
+          "top8_rate": 0.7667,
+          "samples": 77,
+          "gap_vs_baseline": -0.0333
+        }
+      ],
+      "weak_models": [],
+      "logic_signals": [
+        "position_specific_degradation"
+      ]
+    },
+    "next_check": "下一期真实开奖对账后重新评估"
+  },
+  {
+    "id": "DEC-DF1A9F96EE",
+    "timestamp": "2026-09-25T23:34:00.599245+08:00",
+    "action": "logic_adjustment_and_validation",
+    "confidence": 0.5,
+    "rationale": "检测到位置或模型特异性薄弱，调整融合权重并进行样本外验证",
+    "evidence": {
+      "sample_size": 10,
+      "min_history": 3,
+      "accuracy": 0.7660000000000001,
+      "trend": "stable",
+      "alert_level": "warning",
+      "should_retrain": false,
+      "retrain_reason": "Performance good (recent avg 0.7660, trend=stable, comprehensive score=0.8223, dynamic threshold=0.0209)",
+      "weakness_status": "actionable",
+      "weak_positions": [
+        {
+          "position": "qian",
+          "top8_rate": 0.6611,
+          "samples": 78,
+          "gap_vs_baseline": -0.1389
+        },
+        {
+          "position": "bai",
+          "top8_rate": 0.7658,
+          "samples": 78,
+          "gap_vs_baseline": -0.0342
+        }
+      ],
+      "weak_models": [],
+      "logic_signals": [
+        "position_specific_degradation"
+      ]
+    },
+    "next_check": "下一期真实开奖对账后重新评估"
+  },
+  {
+    "id": "DEC-ED9A041280",
+    "timestamp": "2026-09-27T06:09:10.706428+08:00",
+    "action": "logic_adjustment_and_validation",
+    "confidence": 0.5,
+    "rationale": "检测到位置或模型特异性薄弱，调整融合权重并进行样本外验证",
+    "evidence": {
+      "sample_size": 10,
+      "min_history": 3,
+      "accuracy": 0.7659999999999999,
+      "trend": "stable",
+      "alert_level": "warning",
+      "should_retrain": false,
+      "retrain_reason": "Performance good (recent avg 0.7660, trend=stable, comprehensive score=0.8223, dynamic threshold=0.0209)",
+      "weakness_status": "actionable",
+      "weak_positions": [
+        {
+          "position": "qian",
+          "top8_rate": 0.6624,
+          "samples": 79,
+          "gap_vs_baseline": -0.1376
+        },
+        {
+          "position": "bai",
+          "top8_rate": 0.765,
+          "samples": 79,
+          "gap_vs_baseline": -0.035
+        }
+      ],
+      "weak_models": [],
+      "logic_signals": [
+        "position_specific_degradation"
+      ]
+    },
+    "next_check": "下一期真实开奖对账后重新评估"
+  },
+  {
+    "id": "DEC-ECAB9698E9",
+    "timestamp": "2026-09-27T06:34:07.551161+08:00",
+    "action": "logic_adjustment_and_validation",
+    "confidence": 0.5,
+    "rationale": "检测到位置或模型特异性薄弱，调整融合权重并进行样本外验证",
+    "evidence": {
+      "sample_size": 10,
+      "min_history": 3,
+      "accuracy": 0.7659999999999999,
+      "trend": "stable",
+      "alert_level": "warning",
+      "should_retrain": false,
+      "retrain_reason": "Performance good (recent avg 0.7660, trend=stable, comprehensive score=0.8223, dynamic threshold=0.0209)",
+      "weakness_status": "actionable",
+      "weak_positions": [
+        {
+          "position": "qian",
+          "top8_rate": 0.6624,
+          "samples": 79,
+          "gap_vs_baseline": -0.1376
+        },
+        {
+          "position": "bai",
+          "top8_rate": 0.765,
+          "samples": 79,
+          "gap_vs_baseline": -0.035
+        }
+      ],
+      "weak_models": [],
+      "logic_signals": [
+        "position_specific_degradation"
+      ]
+    },
+    "next_check": "下一期真实开奖对账后重新评估",
+    "state_bucket_id": "SWB_BREAKOUT_MULTI",
+    "state_bucket_detail": {
+      "matched": true,
+      "source": "short_window_break",
+      "n_sources_present": 8
+    },
+    "input_feature_hash": "NO_DF_PREFIX",
+    "reason_codes": [
+      "logic_adjustment_and_validation",
+      "position_specific_degradation"
+    ],
+    "gate_verdicts": {
+      "alert_level": "warning",
+      "should_retrain": false,
+      "weakness_status": "actionable"
+    },
+    "schema_version": "1.1-bucket"
+  },
+  {
+    "id": "DEC-3FADC4B952",
+    "timestamp": "2026-09-27T23:34:25.980460+08:00",
+    "action": "logic_adjustment_and_validation",
+    "confidence": 0.5,
+    "rationale": "检测到位置或模型特异性薄弱，调整融合权重并进行样本外验证",
+    "evidence": {
+      "sample_size": 10,
+      "min_history": 3,
+      "accuracy": 0.7659999999999999,
+      "trend": "declining",
+      "alert_level": "warning",
+      "should_retrain": false,
+      "retrain_reason": "Performance good (recent avg 0.7660, trend=declining, comprehensive score=0.8223, dynamic threshold=0.0209)",
+      "weakness_status": "actionable",
+      "weak_positions": [
+        {
+          "position": "qian",
+          "top8_rate": 0.6638,
+          "samples": 80,
+          "gap_vs_baseline": -0.1362
+        },
+        {
+          "position": "bai",
+          "top8_rate": 0.7642,
+          "samples": 80,
+          "gap_vs_baseline": -0.0358
+        }
+      ],
+      "weak_models": [],
+      "logic_signals": [
+        "position_specific_degradation"
+      ]
+    },
+    "next_check": "下一期真实开奖对账后重新评估",
+    "state_bucket_id": "SWB_BREAKOUT_MULTI",
+    "state_bucket_detail": {
+      "matched": true,
+      "source": "short_window_break",
+      "n_sources_present": 8
+    },
+    "input_feature_hash": "NO_DF_PREFIX",
+    "reason_codes": [
+      "logic_adjustment_and_validation",
+      "position_specific_degradation"
+    ],
+    "gate_verdicts": {
+      "alert_level": "warning",
+      "should_retrain": false,
+      "weakness_status": "actionable"
+    },
+    "schema_version": "1.1-bucket"
+  },
+  {
+    "id": "DEC-0A23DD59CC",
+    "timestamp": "2026-09-28T23:35:07.190340+08:00",
+    "action": "logic_adjustment_and_validation",
+    "confidence": 0.5,
+    "rationale": "检测到位置或模型特异性薄弱，调整融合权重并进行样本外验证",
+    "evidence": {
+      "sample_size": 10,
+      "min_history": 3,
+      "accuracy": 0.7653333333333332,
+      "trend": "declining",
+      "alert_level": "warning",
+      "should_retrain": false,
+      "retrain_reason": "Performance good (recent avg 0.7653, trend=declining, comprehensive score=0.8212, dynamic threshold=0.0209)",
+      "weakness_status": "actionable",
+      "weak_positions": [
+        {
+          "position": "qian",
+          "top8_rate": 0.665,
+          "samples": 81,
+          "gap_vs_baseline": -0.135
+        },
+        {
+          "position": "bai",
+          "top8_rate": 0.7638,
+          "samples": 81,
+          "gap_vs_baseline": -0.0362
+        }
+      ],
+      "weak_models": [],
+      "logic_signals": [
+        "position_specific_degradation"
+      ]
+    },
+    "next_check": "下一期真实开奖对账后重新评估",
+    "state_bucket_id": "SWB_BREAKOUT_MULTI",
+    "state_bucket_detail": {
+      "matched": true,
+      "source": "short_window_break",
+      "n_sources_present": 8
+    },
+    "input_feature_hash": "NO_DF_PREFIX",
+    "reason_codes": [
+      "logic_adjustment_and_validation",
+      "position_specific_degradation"
+    ],
+    "gate_verdicts": {
+      "alert_level": "warning",
+      "should_retrain": false,
+      "weakness_status": "actionable"
+    },
+    "schema_version": "1.1-bucket"
+  },
+  {
+    "id": "DEC-CE77419F26",
+    "timestamp": "2026-09-29T23:37:29.859554+08:00",
+    "action": "logic_adjustment_and_validation",
+    "confidence": 0.5,
+    "rationale": "检测到位置或模型特异性薄弱，调整融合权重并进行样本外验证",
+    "evidence": {
+      "sample_size": 10,
+      "min_history": 3,
+      "accuracy": 0.7653333333333334,
+      "trend": "stable",
+      "alert_level": "warning",
+      "should_retrain": false,
+      "retrain_reason": "Performance good (recent avg 0.7653, trend=stable, comprehensive score=0.8212, dynamic threshold=0.0209)",
+      "weakness_status": "actionable",
+      "weak_positions": [
+        {
+          "position": "qian",
+          "top8_rate": 0.6663,
+          "samples": 82,
+          "gap_vs_baseline": -0.1337
+        },
+        {
+          "position": "bai",
+          "top8_rate": 0.7638,
+          "samples": 82,
+          "gap_vs_baseline": -0.0362
+        }
+      ],
+      "weak_models": [],
+      "logic_signals": [
+        "position_specific_degradation"
+      ]
+    },
+    "next_check": "下一期真实开奖对账后重新评估",
+    "state_bucket_id": "POL_RANDOM_WALK",
+    "state_bucket_detail": {
+      "matched": true,
+      "source": "polarization_state",
+      "n_sources_present": 8
+    },
+    "input_feature_hash": "NO_DF_PREFIX",
+    "reason_codes": [
+      "logic_adjustment_and_validation",
+      "position_specific_degradation"
+    ],
+    "gate_verdicts": {
+      "alert_level": "warning",
+      "should_retrain": false,
+      "weakness_status": "actionable"
+    },
+    "schema_version": "1.1-bucket"
+  },
+  {
+    "id": "DEC-39DBD039C5",
+    "timestamp": "2026-10-05T00:05:13.689107+08:00",
+    "action": "logic_adjustment_and_validation",
+    "confidence": 0.5,
+    "rationale": "检测到位置或模型特异性薄弱，调整融合权重并进行样本外验证",
+    "evidence": {
+      "sample_size": 10,
+      "min_history": 3,
+      "accuracy": 0.766,
+      "trend": "improving",
+      "alert_level": "warning",
+      "should_retrain": false,
+      "retrain_reason": "Performance good (recent avg 0.7660, trend=improving, comprehensive score=0.8205, dynamic threshold=0.0209)",
+      "weakness_status": "actionable",
+      "weak_positions": [
+        {
+          "position": "qian",
+          "top8_rate": 0.6679,
+          "samples": 83,
+          "gap_vs_baseline": -0.1321
+        },
+        {
+          "position": "bai",
+          "top8_rate": 0.7639,
+          "samples": 83,
+          "gap_vs_baseline": -0.0361
+        }
+      ],
+      "weak_models": [],
+      "logic_signals": [
+        "position_specific_degradation"
+      ]
+    },
+    "next_check": "下一期真实开奖对账后重新评估",
+    "state_bucket_id": "SWB_BREAKOUT_MULTI",
+    "state_bucket_detail": {
+      "matched": true,
+      "source": "short_window_break",
+      "n_sources_present": 8
+    },
+    "input_feature_hash": "NO_DF_PREFIX",
+    "reason_codes": [
+      "logic_adjustment_and_validation",
+      "position_specific_degradation"
+    ],
+    "gate_verdicts": {
+      "alert_level": "warning",
+      "should_retrain": false,
+      "weakness_status": "actionable"
+    },
+    "schema_version": "1.1-bucket"
+  },
+  {
+    "id": "DEC-16CEB8344D",
+    "timestamp": "2026-10-05T23:39:44.779702+08:00",
+    "action": "logic_adjustment_and_validation",
+    "confidence": 0.5,
+    "rationale": "检测到位置或模型特异性薄弱，调整融合权重并进行样本外验证",
+    "evidence": {
+      "sample_size": 10,
+      "min_history": 3,
+      "accuracy": 0.7653333333333333,
+      "trend": "stable",
+      "alert_level": "warning",
+      "should_retrain": false,
+      "retrain_reason": "Performance good (recent avg 0.7653, trend=stable, comprehensive score=0.8195, dynamic threshold=0.0209)",
+      "weakness_status": "actionable",
+      "weak_positions": [
+        {
+          "position": "qian",
+          "top8_rate": 0.669,
+          "samples": 84,
+          "gap_vs_baseline": -0.131
+        },
+        {
+          "position": "bai",
+          "top8_rate": 0.7639,
+          "samples": 84,
+          "gap_vs_baseline": -0.0361
+        }
+      ],
+      "weak_models": [],
+      "logic_signals": [
+        "position_specific_degradation"
+      ]
+    },
+    "next_check": "下一期真实开奖对账后重新评估",
+    "state_bucket_id": "POL_RANDOM_WALK",
+    "state_bucket_detail": {
+      "matched": true,
+      "source": "polarization_state",
+      "n_sources_present": 8
+    },
+    "input_feature_hash": "NO_DF_PREFIX",
+    "reason_codes": [
+      "logic_adjustment_and_validation",
+      "position_specific_degradation"
+    ],
+    "gate_verdicts": {
+      "alert_level": "warning",
+      "should_retrain": false,
+      "weakness_status": "actionable"
+    },
+    "schema_version": "1.1-bucket"
+  },
+  {
+    "id": "DEC-3AB4751690",
+    "timestamp": "2026-10-06T23:35:56.193097+08:00",
+    "action": "logic_adjustment_and_validation",
+    "confidence": 0.5,
+    "rationale": "检测到位置或模型特异性薄弱，调整融合权重并进行样本外验证",
+    "evidence": {
+      "sample_size": 10,
+      "min_history": 3,
+      "accuracy": 0.7646666666666666,
+      "trend": "stable",
+      "alert_level": "warning",
+      "should_retrain": false,
+      "retrain_reason": "Performance good (recent avg 0.7647, trend=stable, comprehensive score=0.8187, dynamic threshold=0.0209)",
+      "weakness_status": "actionable",
+      "weak_positions": [
+        {
+          "position": "qian",
+          "top8_rate": 0.6702,
+          "samples": 85,
+          "gap_vs_baseline": -0.1298
+        },
+        {
+          "position": "bai",
+          "top8_rate": 0.7639,
+          "samples": 85,
+          "gap_vs_baseline": -0.0361
+        }
+      ],
+      "weak_models": [],
+      "logic_signals": [
+        "position_specific_degradation"
+      ]
+    },
+    "next_check": "下一期真实开奖对账后重新评估",
+    "state_bucket_id": "SWB_BREAKOUT_MULTI",
+    "state_bucket_detail": {
+      "matched": true,
+      "source": "short_window_break",
+      "n_sources_present": 8
+    },
+    "input_feature_hash": "NO_DF_PREFIX",
+    "reason_codes": [
+      "logic_adjustment_and_validation",
+      "position_specific_degradation"
+    ],
+    "gate_verdicts": {
+      "alert_level": "warning",
+      "should_retrain": false,
+      "weakness_status": "actionable"
+    },
+    "schema_version": "1.1-bucket"
+  },
+  {
+    "id": "DEC-9BEF24CFF3",
+    "timestamp": "2026-10-07T23:41:54.737136+08:00",
+    "action": "logic_adjustment_and_validation",
+    "confidence": 0.5,
+    "rationale": "检测到位置或模型特异性薄弱，调整融合权重并进行样本外验证",
+    "evidence": {
+      "sample_size": 10,
+      "min_history": 3,
+      "accuracy": 0.7646666666666666,
+      "trend": "declining",
+      "alert_level": "warning",
+      "should_retrain": false,
+      "retrain_reason": "Performance good (recent avg 0.7647, trend=declining, comprehensive score=0.8187, dynamic threshold=0.0209)",
+      "weakness_status": "actionable",
+      "weak_positions": [
+        {
+          "position": "qian",
+          "top8_rate": 0.6713,
+          "samples": 86,
+          "gap_vs_baseline": -0.1287
+        },
+        {
+          "position": "bai",
+          "top8_rate": 0.764,
+          "samples": 86,
+          "gap_vs_baseline": -0.036
+        }
+      ],
+      "weak_models": [],
+      "logic_signals": [
+        "position_specific_degradation"
+      ]
+    },
+    "next_check": "下一期真实开奖对账后重新评估",
+    "state_bucket_id": "SWB_BREAKOUT_MULTI",
+    "state_bucket_detail": {
+      "matched": true,
+      "source": "short_window_break",
+      "n_sources_present": 8
+    },
+    "input_feature_hash": "NO_DF_PREFIX",
+    "reason_codes": [
+      "logic_adjustment_and_validation",
+      "position_specific_degradation"
+    ],
+    "gate_verdicts": {
+      "alert_level": "warning",
+      "should_retrain": false,
+      "weakness_status": "actionable"
+    },
+    "schema_version": "1.1-bucket"
+  },
+  {
+    "id": "DEC-2090DE0869",
+    "timestamp": "2026-10-09T00:17:47.870809+08:00",
+    "action": "logic_adjustment_and_validation",
+    "confidence": 0.5,
+    "rationale": "检测到位置或模型特异性薄弱，调整融合权重并进行样本外验证",
+    "evidence": {
+      "sample_size": 10,
+      "min_history": 3,
+      "accuracy": 0.7633333333333333,
+      "trend": "stable",
+      "alert_level": "warning",
+      "should_retrain": false,
+      "retrain_reason": "Performance good (recent avg 0.7633, trend=stable, comprehensive score=0.8229, dynamic threshold=0.0209)",
+      "weakness_status": "actionable",
+      "weak_positions": [
+        {
+          "position": "qian",
+          "top8_rate": 0.6728,
+          "samples": 87,
+          "gap_vs_baseline": -0.1272
+        },
+        {
+          "position": "bai",
+          "top8_rate": 0.764,
+          "samples": 87,
+          "gap_vs_baseline": -0.036
+        }
+      ],
+      "weak_models": [],
+      "logic_signals": [
+        "position_specific_degradation"
+      ]
+    },
+    "next_check": "下一期真实开奖对账后重新评估",
+    "state_bucket_id": "POL_RANDOM_WALK",
+    "state_bucket_detail": {
+      "matched": true,
+      "source": "polarization_state",
+      "n_sources_present": 8
+    },
+    "input_feature_hash": "NO_DF_PREFIX",
+    "reason_codes": [
+      "logic_adjustment_and_validation",
+      "position_specific_degradation"
+    ],
+    "gate_verdicts": {
+      "alert_level": "warning",
+      "should_retrain": false,
+      "weakness_status": "actionable"
+    },
+    "schema_version": "1.1-bucket"
+  },
+  {
+    "id": "DEC-FB0D19C8C7",
+    "timestamp": "2026-10-10T00:34:49.061759+08:00",
+    "action": "logic_adjustment_and_validation",
+    "confidence": 0.5,
+    "rationale": "检测到位置或模型特异性薄弱，调整融合权重并进行样本外验证",
+    "evidence": {
+      "sample_size": 10,
+      "min_history": 3,
+      "accuracy": 0.7646666666666666,
+      "trend": "stable",
+      "alert_level": "warning",
+      "should_retrain": false,
+      "retrain_reason": "Performance good (recent avg 0.7647, trend=stable, comprehensive score=0.8222, dynamic threshold=0.0209)",
+      "weakness_status": "actionable",
+      "weak_positions": [
+        {
+          "position": "qian",
+          "top8_rate": 0.6746,
+          "samples": 88,
+          "gap_vs_baseline": -0.1254
+        },
+        {
+          "position": "bai",
+          "top8_rate": 0.764,
+          "samples": 88,
+          "gap_vs_baseline": -0.036
+        }
+      ],
+      "weak_models": [],
+      "logic_signals": [
+        "position_specific_degradation"
+      ]
+    },
+    "next_check": "下一期真实开奖对账后重新评估",
+    "state_bucket_id": "SWB_BREAKOUT_MULTI",
+    "state_bucket_detail": {
+      "matched": true,
+      "source": "short_window_break",
+      "n_sources_present": 8
+    },
+    "input_feature_hash": "NO_DF_PREFIX",
+    "reason_codes": [
+      "logic_adjustment_and_validation",
+      "position_specific_degradation"
+    ],
+    "gate_verdicts": {
+      "alert_level": "warning",
+      "should_retrain": false,
+      "weakness_status": "actionable"
+    },
+    "schema_version": "1.1-bucket"
+  },
+  {
+    "id": "DEC-86761E0830",
+    "timestamp": "2026-10-11T00:33:29.461109+08:00",
+    "action": "logic_adjustment_and_validation",
+    "confidence": 0.5,
+    "rationale": "检测到位置或模型特异性薄弱，调整融合权重并进行样本外验证",
+    "evidence": {
+      "sample_size": 10,
+      "min_history": 3,
+      "accuracy": 0.764,
+      "trend": "stable",
+      "alert_level": "warning",
+      "should_retrain": false,
+      "retrain_reason": "Performance good (recent avg 0.7640, trend=stable, comprehensive score=0.8214, dynamic threshold=0.0209)",
+      "weakness_status": "actionable",
+      "weak_positions": [
+        {
+          "position": "qian",
+          "top8_rate": 0.6764,
+          "samples": 89,
+          "gap_vs_baseline": -0.1236
+        },
+        {
+          "position": "bai",
+          "top8_rate": 0.7637,
+          "samples": 89,
+          "gap_vs_baseline": -0.0363
+        }
+      ],
+      "weak_models": [],
+      "logic_signals": [
+        "position_specific_degradation"
+      ]
+    },
+    "next_check": "下一期真实开奖对账后重新评估",
+    "state_bucket_id": "POL_RANDOM_WALK",
+    "state_bucket_detail": {
+      "matched": true,
+      "source": "polarization_state",
+      "n_sources_present": 8
+    },
+    "input_feature_hash": "NO_DF_PREFIX",
+    "reason_codes": [
+      "logic_adjustment_and_validation",
+      "position_specific_degradation"
+    ],
+    "gate_verdicts": {
+      "alert_level": "warning",
+      "should_retrain": false,
+      "weakness_status": "actionable"
+    },
+    "schema_version": "1.1-bucket"
+  },
+  {
+    "id": "DEC-CCA9D3164A",
+    "timestamp": "2026-10-12T00:33:51.370949+08:00",
+    "action": "logic_adjustment_and_validation",
+    "confidence": 0.5,
+    "rationale": "检测到位置或模型特异性薄弱，调整融合权重并进行样本外验证",
+    "evidence": {
+      "sample_size": 10,
+      "min_history": 3,
+      "accuracy": 0.7653333333333332,
+      "trend": "stable",
+      "alert_level": "warning",
+      "should_retrain": false,
+      "retrain_reason": "Performance good (recent avg 0.7653, trend=stable, comprehensive score=0.8212, dynamic threshold=0.0209)",
+      "weakness_status": "actionable",
+      "weak_positions": [
+        {
+          "position": "qian",
+          "top8_rate": 0.6781,
+          "samples": 90,
+          "gap_vs_baseline": -0.1219
+        },
+        {
+          "position": "bai",
+          "top8_rate": 0.7633,
+          "samples": 90,
+          "gap_vs_baseline": -0.0367
+        }
+      ],
+      "weak_models": [],
+      "logic_signals": [
+        "position_specific_degradation"
+      ]
+    },
+    "next_check": "下一期真实开奖对账后重新评估",
+    "state_bucket_id": "POL_RANDOM_WALK",
+    "state_bucket_detail": {
+      "matched": true,
+      "source": "polarization_state",
+      "n_sources_present": 8
+    },
+    "input_feature_hash": "NO_DF_PREFIX",
+    "reason_codes": [
+      "logic_adjustment_and_validation",
+      "position_specific_degradation"
+    ],
+    "gate_verdicts": {
+      "alert_level": "warning",
+      "should_retrain": false,
+      "weakness_status": "actionable"
+    },
+    "schema_version": "1.1-bucket"
+  },
+  {
+    "id": "DEC-A0061FF043",
+    "timestamp": "2026-10-13T00:33:34.022755+08:00",
+    "action": "logic_adjustment_and_validation",
+    "confidence": 0.5,
+    "rationale": "检测到位置或模型特异性薄弱，调整融合权重并进行样本外验证",
+    "evidence": {
+      "sample_size": 10,
+      "min_history": 3,
+      "accuracy": 0.7673333333333333,
+      "trend": "improving",
+      "alert_level": "warning",
+      "should_retrain": false,
+      "retrain_reason": "Performance good (recent avg 0.7673, trend=improving, comprehensive score=0.8198, dynamic threshold=0.0209)",
+      "weakness_status": "actionable",
+      "weak_positions": [
+        {
+          "position": "qian",
+          "top8_rate": 0.6799,
+          "samples": 91,
+          "gap_vs_baseline": -0.1201
+        },
+        {
+          "position": "bai",
+          "top8_rate": 0.763,
+          "samples": 91,
+          "gap_vs_baseline": -0.037
+        }
+      ],
+      "weak_models": [],
+      "logic_signals": [
+        "position_specific_degradation"
+      ]
+    },
+    "next_check": "下一期真实开奖对账后重新评估",
+    "state_bucket_id": "SWB_BREAKOUT_MULTI",
+    "state_bucket_detail": {
+      "matched": true,
+      "source": "short_window_break",
+      "n_sources_present": 8
+    },
+    "input_feature_hash": "NO_DF_PREFIX",
+    "reason_codes": [
+      "logic_adjustment_and_validation",
+      "position_specific_degradation"
+    ],
+    "gate_verdicts": {
+      "alert_level": "warning",
+      "should_retrain": false,
+      "weakness_status": "actionable"
+    },
+    "schema_version": "1.1-bucket"
+  },
+  {
+    "id": "DEC-18F80E504F",
+    "timestamp": "2026-10-14T00:33:19.715197+08:00",
+    "action": "logic_adjustment_and_validation",
+    "confidence": 0.5,
+    "rationale": "检测到位置或模型特异性薄弱，调整融合权重并进行样本外验证",
+    "evidence": {
+      "sample_size": 10,
+      "min_history": 3,
+      "accuracy": 0.7673333333333333,
+      "trend": "improving",
+      "alert_level": "warning",
+      "should_retrain": false,
+      "retrain_reason": "Performance good (recent avg 0.7673, trend=improving, comprehensive score=0.8198, dynamic threshold=0.0209)",
+      "weakness_status": "actionable",
+      "weak_positions": [
+        {
+          "position": "qian",
+          "top8_rate": 0.6815,
+          "samples": 92,
+          "gap_vs_baseline": -0.1185
+        },
+        {
+          "position": "bai",
+          "top8_rate": 0.7623,
+          "samples": 92,
+          "gap_vs_baseline": -0.0377
+        }
+      ],
+      "weak_models": [],
+      "logic_signals": [
+        "position_specific_degradation"
+      ]
+    },
+    "next_check": "下一期真实开奖对账后重新评估",
+    "state_bucket_id": "SWB_BREAKOUT_MULTI",
+    "state_bucket_detail": {
+      "matched": true,
+      "source": "short_window_break",
+      "n_sources_present": 8
+    },
+    "input_feature_hash": "NO_DF_PREFIX",
+    "reason_codes": [
+      "logic_adjustment_and_validation",
+      "position_specific_degradation"
+    ],
+    "gate_verdicts": {
+      "alert_level": "warning",
+      "should_retrain": false,
+      "weakness_status": "actionable"
+    },
+    "schema_version": "1.1-bucket"
+  },
+  {
+    "id": "DEC-59990C898A",
+    "timestamp": "2026-10-15T00:38:55.389933+08:00",
+    "action": "logic_adjustment_and_validation",
+    "confidence": 0.5,
+    "rationale": "检测到位置或模型特异性薄弱，调整融合权重并进行样本外验证",
+    "evidence": {
+      "sample_size": 10,
+      "min_history": 3,
+      "accuracy": 0.768,
+      "trend": "increasing",
+      "alert_level": "warning",
+      "should_retrain": false,
+      "retrain_reason": "Performance good (recent avg 0.7680, trend=increasing, comprehensive score=0.8182, dynamic threshold=0.0209)",
+      "weakness_status": "actionable",
+      "weak_positions": [
+        {
+          "position": "qian",
+          "top8_rate": 0.6832,
+          "samples": 93,
+          "gap_vs_baseline": -0.1168
+        },
+        {
+          "position": "bai",
+          "top8_rate": 0.762,
+          "samples": 93,
+          "gap_vs_baseline": -0.038
+        }
+      ],
+      "weak_models": [],
+      "logic_signals": [
+        "position_specific_degradation"
+      ]
+    },
+    "next_check": "下一期真实开奖对账后重新评估",
+    "state_bucket_id": "POL_RANDOM_WALK",
+    "state_bucket_detail": {
+      "matched": true,
+      "source": "polarization_state",
+      "n_sources_present": 8
+    },
+    "input_feature_hash": "NO_DF_PREFIX",
+    "reason_codes": [
+      "logic_adjustment_and_validation",
+      "position_specific_degradation"
+    ],
+    "gate_verdicts": {
+      "alert_level": "warning",
+      "should_retrain": false,
+      "weakness_status": "actionable"
+    },
+    "schema_version": "1.1-bucket"
+  },
+  {
+    "id": "DEC-56D77376C5",
+    "timestamp": "2026-10-16T00:38:23.020513+08:00",
+    "action": "logic_adjustment_and_validation",
+    "confidence": 0.5,
+    "rationale": "检测到位置或模型特异性薄弱，调整融合权重并进行样本外验证",
+    "evidence": {
+      "sample_size": 10,
+      "min_history": 3,
+      "accuracy": 0.77,
+      "trend": "increasing",
+      "alert_level": "normal",
+      "should_retrain": false,
+      "retrain_reason": "Performance good (recent avg 0.7700, trend=increasing, comprehensive score=0.8190, dynamic threshold=0.0209)",
+      "weakness_status": "actionable",
+      "weak_positions": [
+        {
+          "position": "qian",
+          "top8_rate": 0.6848,
+          "samples": 94,
+          "gap_vs_baseline": -0.1152
+        },
+        {
+          "position": "bai",
+          "top8_rate": 0.7617,
+          "samples": 94,
+          "gap_vs_baseline": -0.0383
+        }
+      ],
+      "weak_models": [],
+      "logic_signals": [
+        "position_specific_degradation"
+      ]
+    },
+    "next_check": "下一期真实开奖对账后重新评估",
+    "state_bucket_id": "SWB_BREAKOUT_MULTI",
+    "state_bucket_detail": {
+      "matched": true,
+      "source": "short_window_break",
+      "n_sources_present": 8
+    },
+    "input_feature_hash": "NO_DF_PREFIX",
+    "reason_codes": [
+      "logic_adjustment_and_validation",
+      "position_specific_degradation"
+    ],
+    "gate_verdicts": {
+      "alert_level": "normal",
+      "should_retrain": false,
+      "weakness_status": "actionable"
+    },
+    "schema_version": "1.1-bucket"
+  },
+  {
+    "id": "DEC-7A9C874448",
+    "timestamp": "2026-10-17T00:22:49.809765+08:00",
+    "action": "logic_adjustment_and_validation",
+    "confidence": 0.5,
+    "rationale": "检测到位置或模型特异性薄弱，调整融合权重并进行样本外验证",
+    "evidence": {
+      "sample_size": 10,
+      "min_history": 3,
+      "accuracy": 0.7713333333333334,
+      "trend": "increasing",
+      "alert_level": "normal",
+      "should_retrain": false,
+      "retrain_reason": "Performance good (recent avg 0.7713, trend=increasing, comprehensive score=0.8216, dynamic threshold=0.0209)",
+      "weakness_status": "actionable",
+      "weak_positions": [
+        {
+          "position": "qian",
+          "top8_rate": 0.6863,
+          "samples": 95,
+          "gap_vs_baseline": -0.1137
+        },
+        {
+          "position": "bai",
+          "top8_rate": 0.7611,
+          "samples": 95,
+          "gap_vs_baseline": -0.0389
+        }
+      ],
+      "weak_models": [],
+      "logic_signals": [
+        "position_specific_degradation"
+      ]
+    },
+    "next_check": "下一期真实开奖对账后重新评估",
+    "state_bucket_id": "SWB_BREAKOUT_MULTI",
+    "state_bucket_detail": {
+      "matched": true,
+      "source": "short_window_break",
+      "n_sources_present": 8
+    },
+    "input_feature_hash": "NO_DF_PREFIX",
+    "reason_codes": [
+      "logic_adjustment_and_validation",
+      "position_specific_degradation"
+    ],
+    "gate_verdicts": {
+      "alert_level": "normal",
+      "should_retrain": false,
+      "weakness_status": "actionable"
+    },
+    "schema_version": "1.1-bucket"
+  },
+  {
+    "id": "DEC-FCD93DDBD1",
+    "timestamp": "2026-10-18T07:26:31.906568+08:00",
+    "action": "logic_adjustment_and_validation",
+    "confidence": 0.5,
+    "rationale": "检测到位置或模型特异性薄弱，调整融合权重并进行样本外验证",
+    "evidence": {
+      "sample_size": 10,
+      "min_history": 3,
+      "accuracy": 0.772,
+      "trend": "improving",
+      "alert_level": "normal",
+      "should_retrain": false,
+      "retrain_reason": "Performance good (recent avg 0.7720, trend=improving, comprehensive score=0.8257, dynamic threshold=0.0209)",
+      "weakness_status": "actionable",
+      "weak_positions": [
+        {
+          "position": "wan",
+          "top8_rate": 0.7694,
+          "samples": 96,
+          "gap_vs_baseline": -0.0306
+        },
+        {
+          "position": "qian",
+          "top8_rate": 0.6878,
+          "samples": 96,
+          "gap_vs_baseline": -0.1122
+        },
+        {
+          "position": "bai",
+          "top8_rate": 0.7601,
+          "samples": 96,
+          "gap_vs_baseline": -0.0399
+        }
+      ],
+      "weak_models": [],
+      "logic_signals": [
+        "position_specific_degradation"
+      ]
+    },
+    "next_check": "下一期真实开奖对账后重新评估",
+    "state_bucket_id": "SWB_BREAKOUT_MULTI",
+    "state_bucket_detail": {
+      "matched": true,
+      "source": "short_window_break",
+      "n_sources_present": 8
+    },
+    "input_feature_hash": "NO_DF_PREFIX",
+    "reason_codes": [
+      "logic_adjustment_and_validation",
+      "position_specific_degradation"
+    ],
+    "gate_verdicts": {
+      "alert_level": "normal",
+      "should_retrain": false,
+      "weakness_status": "actionable"
+    },
+    "schema_version": "1.1-bucket"
+  },
+  {
+    "id": "DEC-3ADFE2432F",
+    "timestamp": "2026-10-19T01:11:15.426570+08:00",
+    "action": "logic_adjustment_and_validation",
+    "confidence": 0.5,
+    "rationale": "检测到位置或模型特异性薄弱，调整融合权重并进行样本外验证",
+    "evidence": {
+      "sample_size": 10,
+      "min_history": 3,
+      "accuracy": 0.7713333333333333,
+      "trend": "stable",
+      "alert_level": "normal",
+      "should_retrain": false,
+      "retrain_reason": "Performance good (recent avg 0.7713, trend=stable, comprehensive score=0.8231, dynamic threshold=0.0209)",
+      "weakness_status": "actionable",
+      "weak_positions": [
+        {
+          "position": "wan",
+          "top8_rate": 0.7687,
+          "samples": 97,
+          "gap_vs_baseline": -0.0313
+        },
+        {
+          "position": "qian",
+          "top8_rate": 0.689,
+          "samples": 97,
+          "gap_vs_baseline": -0.111
+        },
+        {
+          "position": "bai",
+          "top8_rate": 0.7595,
+          "samples": 97,
+          "gap_vs_baseline": -0.0405
+        }
+      ],
+      "weak_models": [],
+      "logic_signals": [
+        "position_specific_degradation"
+      ]
+    },
+    "next_check": "下一期真实开奖对账后重新评估",
+    "state_bucket_id": "POL_RANDOM_WALK",
+    "state_bucket_detail": {
+      "matched": true,
+      "source": "polarization_state",
+      "n_sources_present": 8
+    },
+    "input_feature_hash": "NO_DF_PREFIX",
+    "reason_codes": [
+      "logic_adjustment_and_validation",
+      "position_specific_degradation"
+    ],
+    "gate_verdicts": {
+      "alert_level": "normal",
+      "should_retrain": false,
+      "weakness_status": "actionable"
+    },
+    "schema_version": "1.1-bucket"
+  },
+  {
+    "id": "DEC-2D8D473332",
+    "timestamp": "2026-10-20T01:37:01.853458+08:00",
+    "action": "logic_adjustment_and_validation",
+    "confidence": 0.5,
+    "rationale": "检测到位置或模型特异性薄弱，调整融合权重并进行样本外验证",
+    "evidence": {
+      "sample_size": 10,
+      "min_history": 3,
+      "accuracy": 0.7699999999999999,
+      "trend": "declining",
+      "alert_level": "warning",
+      "should_retrain": false,
+      "retrain_reason": "Performance good (recent avg 0.7700, trend=declining, comprehensive score=0.8204, dynamic threshold=0.0209)",
+      "weakness_status": "actionable",
+      "weak_positions": [
+        {
+          "position": "wan",
+          "top8_rate": 0.768,
+          "samples": 98,
+          "gap_vs_baseline": -0.032
+        },
+        {
+          "position": "qian",
+          "top8_rate": 0.6901,
+          "samples": 98,
+          "gap_vs_baseline": -0.1099
+        },
+        {
+          "position": "bai",
+          "top8_rate": 0.7588,
+          "samples": 98,
+          "gap_vs_baseline": -0.0412
+        }
+      ],
+      "weak_models": [],
+      "logic_signals": [
+        "position_specific_degradation"
+      ]
+    },
+    "next_check": "下一期真实开奖对账后重新评估",
+    "state_bucket_id": "SWB_BREAKOUT_MULTI",
+    "state_bucket_detail": {
+      "matched": true,
+      "source": "short_window_break",
+      "n_sources_present": 8
+    },
+    "input_feature_hash": "NO_DF_PREFIX",
+    "reason_codes": [
+      "logic_adjustment_and_validation",
+      "position_specific_degradation"
+    ],
+    "gate_verdicts": {
+      "alert_level": "warning",
+      "should_retrain": false,
+      "weakness_status": "actionable"
+    },
+    "schema_version": "1.1-bucket"
+  },
+  {
+    "id": "DEC-ABF11C61CA",
+    "timestamp": "2026-10-21T00:47:16.172577+08:00",
+    "action": "logic_adjustment_and_validation",
+    "confidence": 0.5,
+    "rationale": "检测到位置或模型特异性薄弱，调整融合权重并进行样本外验证",
+    "evidence": {
+      "sample_size": 10,
+      "min_history": 3,
+      "accuracy": 0.7706666666666666,
+      "trend": "declining",
+      "alert_level": "warning",
+      "should_retrain": false,
+      "retrain_reason": "Performance good (recent avg 0.7707, trend=declining, comprehensive score=0.8224, dynamic threshold=0.0209)",
+      "weakness_status": "actionable",
+      "weak_positions": [
+        {
+          "position": "wan",
+          "top8_rate": 0.7673,
+          "samples": 99,
+          "gap_vs_baseline": -0.0327
+        },
+        {
+          "position": "qian",
+          "top8_rate": 0.6912,
+          "samples": 99,
+          "gap_vs_baseline": -0.1088
+        },
+        {
+          "position": "bai",
+          "top8_rate": 0.7582,
+          "samples": 99,
+          "gap_vs_baseline": -0.0418
+        }
+      ],
+      "weak_models": [],
+      "logic_signals": [
+        "position_specific_degradation"
+      ]
+    },
+    "next_check": "下一期真实开奖对账后重新评估",
+    "state_bucket_id": "SWB_BREAKOUT_MULTI",
+    "state_bucket_detail": {
+      "matched": true,
+      "source": "short_window_break",
+      "n_sources_present": 8
+    },
+    "input_feature_hash": "NO_DF_PREFIX",
+    "reason_codes": [
+      "logic_adjustment_and_validation",
+      "position_specific_degradation"
+    ],
+    "gate_verdicts": {
+      "alert_level": "warning",
+      "should_retrain": false,
+      "weakness_status": "actionable"
+    },
+    "schema_version": "1.1-bucket"
+  },
+  {
+    "id": "DEC-F651C01720",
+    "timestamp": "2026-10-22T01:27:19.327536+08:00",
+    "action": "logic_adjustment_and_validation",
+    "confidence": 0.5,
+    "rationale": "检测到位置或模型特异性薄弱，调整融合权重并进行样本外验证",
+    "evidence": {
+      "sample_size": 10,
+      "min_history": 3,
+      "accuracy": 0.7699999999999999,
+      "trend": "declining",
+      "alert_level": "warning",
+      "should_retrain": false,
+      "retrain_reason": "Performance good (recent avg 0.7700, trend=declining, comprehensive score=0.8219, dynamic threshold=0.0209)",
+      "weakness_status": "actionable",
+      "weak_positions": [
+        {
+          "position": "wan",
+          "top8_rate": 0.7667,
+          "samples": 100,
+          "gap_vs_baseline": -0.0333
+        },
+        {
+          "position": "qian",
+          "top8_rate": 0.6923,
+          "samples": 100,
+          "gap_vs_baseline": -0.1077
+        },
+        {
+          "position": "bai",
+          "top8_rate": 0.758,
+          "samples": 100,
+          "gap_vs_baseline": -0.042
+        }
+      ],
+      "weak_models": [],
+      "logic_signals": [
+        "position_specific_degradation"
+      ]
+    },
+    "next_check": "下一期真实开奖对账后重新评估",
+    "state_bucket_id": "SWB_BREAKOUT_MULTI",
+    "state_bucket_detail": {
+      "matched": true,
+      "source": "short_window_break",
+      "n_sources_present": 8
+    },
+    "input_feature_hash": "NO_DF_PREFIX",
+    "reason_codes": [
+      "logic_adjustment_and_validation",
+      "position_specific_degradation"
+    ],
+    "gate_verdicts": {
+      "alert_level": "warning",
+      "should_retrain": false,
+      "weakness_status": "actionable"
+    },
+    "schema_version": "1.1-bucket"
+  },
+  {
+    "id": "DEC-E1477BC027",
+    "timestamp": "2026-10-23T00:35:35.080406+08:00",
+    "action": "logic_adjustment_and_validation",
+    "confidence": 0.5,
+    "rationale": "检测到位置或模型特异性薄弱，调整融合权重并进行样本外验证",
+    "evidence": {
+      "sample_size": 10,
+      "min_history": 3,
+      "accuracy": 0.768,
+      "trend": "declining",
+      "alert_level": "warning",
+      "should_retrain": false,
+      "retrain_reason": "Performance good (recent avg 0.7680, trend=declining, comprehensive score=0.8213, dynamic threshold=0.0209)",
+      "weakness_status": "actionable",
+      "weak_positions": [
+        {
+          "position": "wan",
+          "top8_rate": 0.7657,
+          "samples": 101,
+          "gap_vs_baseline": -0.0343
+        },
+        {
+          "position": "qian",
+          "top8_rate": 0.6934,
+          "samples": 101,
+          "gap_vs_baseline": -0.1066
+        },
+        {
+          "position": "bai",
+          "top8_rate": 0.7578,
+          "samples": 101,
+          "gap_vs_baseline": -0.0422
+        }
+      ],
+      "weak_models": [],
+      "logic_signals": [
+        "position_specific_degradation"
+      ]
+    },
+    "next_check": "下一期真实开奖对账后重新评估",
+    "state_bucket_id": "POL_RANDOM_WALK",
+    "state_bucket_detail": {
+      "matched": true,
+      "source": "polarization_state",
+      "n_sources_present": 8
+    },
+    "input_feature_hash": "NO_DF_PREFIX",
+    "reason_codes": [
+      "logic_adjustment_and_validation",
+      "position_specific_degradation"
+    ],
+    "gate_verdicts": {
+      "alert_level": "warning",
+      "should_retrain": false,
+      "weakness_status": "actionable"
+    },
+    "schema_version": "1.1-bucket"
+  },
+  {
+    "id": "DEC-0D2F3488EC",
+    "timestamp": "2026-10-24T00:27:54.314505+08:00",
+    "action": "logic_adjustment_and_validation",
+    "confidence": 0.5,
+    "rationale": "检测到位置或模型特异性薄弱，调整融合权重并进行样本外验证",
+    "evidence": {
+      "sample_size": 10,
+      "min_history": 3,
+      "accuracy": 0.766,
+      "trend": "decreasing",
+      "alert_level": "warning",
+      "should_retrain": true,
+      "retrain_reason": "[Mann-Kendall] Detected non-significant declining trend (tau=-0.5556, p=0.0318), recent accuracy=0.7660, comprehensive score=0.8174",
+      "weakness_status": "actionable",
+      "weak_positions": [
+        {
+          "position": "wan",
+          "top8_rate": 0.7647,
+          "samples": 102,
+          "gap_vs_baseline": -0.0353
+        },
+        {
+          "position": "qian",
+          "top8_rate": 0.6944,
+          "samples": 102,
+          "gap_vs_baseline": -0.1056
+        },
+        {
+          "position": "bai",
+          "top8_rate": 0.7572,
+          "samples": 102,
+          "gap_vs_baseline": -0.0428
+        }
+      ],
+      "weak_models": [],
+      "logic_signals": [
+        "position_specific_degradation"
+      ]
+    },
+    "next_check": "下一期真实开奖对账后重新评估",
+    "state_bucket_id": "SWB_BREAKOUT_MULTI",
+    "state_bucket_detail": {
+      "matched": true,
+      "source": "short_window_break",
+      "n_sources_present": 8
+    },
+    "input_feature_hash": "NO_DF_PREFIX",
+    "reason_codes": [
+      "logic_adjustment_and_validation",
+      "position_specific_degradation"
+    ],
+    "gate_verdicts": {
+      "alert_level": "warning",
+      "should_retrain": true,
+      "weakness_status": "actionable"
+    },
+    "schema_version": "1.1-bucket"
+  },
+  {
+    "id": "DEC-8802DA9D16",
+    "timestamp": "2026-10-25T01:17:57.001755+08:00",
+    "action": "logic_adjustment_and_validation",
+    "confidence": 0.5,
+    "rationale": "检测到位置或模型特异性薄弱，调整融合权重并进行样本外验证",
+    "evidence": {
+      "sample_size": 10,
+      "min_history": 3,
+      "accuracy": 0.7633333333333334,
+      "trend": "decreasing",
+      "alert_level": "warning",
+      "should_retrain": true,
+      "retrain_reason": "[Mann-Kendall] Detected non-significant declining trend (tau=-0.5556, p=0.0318), recent accuracy=0.7633, comprehensive score=0.8175",
+      "weakness_status": "actionable",
+      "weak_positions": [
+        {
+          "position": "wan",
+          "top8_rate": 0.7638,
+          "samples": 103,
+          "gap_vs_baseline": -0.0362
+        },
+        {
+          "position": "qian",
+          "top8_rate": 0.6951,
+          "samples": 103,
+          "gap_vs_baseline": -0.1049
+        },
+        {
+          "position": "bai",
+          "top8_rate": 0.7566,
+          "samples": 103,
+          "gap_vs_baseline": -0.0434
+        }
+      ],
+      "weak_models": [],
+      "logic_signals": [
+        "position_specific_degradation"
+      ]
+    },
+    "next_check": "下一期真实开奖对账后重新评估",
+    "state_bucket_id": "POL_RANDOM_WALK",
+    "state_bucket_detail": {
+      "matched": true,
+      "source": "polarization_state",
+      "n_sources_present": 8
+    },
+    "input_feature_hash": "NO_DF_PREFIX",
+    "reason_codes": [
+      "logic_adjustment_and_validation",
+      "position_specific_degradation"
+    ],
+    "gate_verdicts": {
+      "alert_level": "warning",
+      "should_retrain": true,
+      "weakness_status": "actionable"
+    },
+    "schema_version": "1.1-bucket"
+  },
+  {
+    "id": "DEC-F73CABFB31",
+    "timestamp": "2026-10-26T01:12:24.196567+08:00",
+    "action": "logic_adjustment_and_validation",
+    "confidence": 0.5,
+    "rationale": "检测到位置或模型特异性薄弱，调整融合权重并进行样本外验证",
+    "evidence": {
+      "sample_size": 10,
+      "min_history": 3,
+      "accuracy": 0.7606666666666666,
+      "trend": "decreasing",
+      "alert_level": "warning",
+      "should_retrain": true,
+      "retrain_reason": "[Mann-Kendall] Detected non-significant declining trend (tau=-0.5556, p=0.0318), recent accuracy=0.7607, comprehensive score=0.8207",
+      "weakness_status": "actionable",
+      "weak_positions": [
+        {
+          "position": "wan",
+          "top8_rate": 0.7628,
+          "samples": 104,
+          "gap_vs_baseline": -0.0372
+        },
+        {
+          "position": "qian",
+          "top8_rate": 0.6962,
+          "samples": 104,
+          "gap_vs_baseline": -0.1038
+        },
+        {
+          "position": "bai",
+          "top8_rate": 0.7561,
+          "samples": 104,
+          "gap_vs_baseline": -0.0439
+        }
+      ],
+      "weak_models": [],
+      "logic_signals": [
+        "position_specific_degradation"
+      ]
+    },
+    "next_check": "下一期真实开奖对账后重新评估",
+    "state_bucket_id": "SWB_BREAKOUT_MULTI",
+    "state_bucket_detail": {
+      "matched": true,
+      "source": "short_window_break",
+      "n_sources_present": 8
+    },
+    "input_feature_hash": "NO_DF_PREFIX",
+    "reason_codes": [
+      "logic_adjustment_and_validation",
+      "position_specific_degradation"
+    ],
+    "gate_verdicts": {
+      "alert_level": "warning",
+      "should_retrain": true,
+      "weakness_status": "actionable"
+    },
+    "schema_version": "1.1-bucket"
+  },
+  {
+    "id": "DEC-49243B083D",
+    "timestamp": "2026-10-27T00:24:56.114144+08:00",
+    "action": "logic_adjustment_and_validation",
+    "confidence": 0.5,
+    "rationale": "检测到位置或模型特异性薄弱，调整融合权重并进行样本外验证",
+    "evidence": {
+      "sample_size": 10,
+      "min_history": 3,
+      "accuracy": 0.7586666666666666,
+      "trend": "decreasing",
+      "alert_level": "warning",
+      "should_retrain": true,
+      "retrain_reason": "[Mann-Kendall] Detected non-significant declining trend (tau=-0.5333, p=0.0397), recent accuracy=0.7587, comprehensive score=0.8233",
+      "weakness_status": "actionable",
+      "weak_positions": [
+        {
+          "position": "wan",
+          "top8_rate": 0.7619,
+          "samples": 105,
+          "gap_vs_baseline": -0.0381
+        },
+        {
+          "position": "qian",
+          "top8_rate": 0.6975,
+          "samples": 105,
+          "gap_vs_baseline": -0.1025
+        },
+        {
+          "position": "bai",
+          "top8_rate": 0.7556,
+          "samples": 105,
+          "gap_vs_baseline": -0.0444
+        }
+      ],
+      "weak_models": [],
+      "logic_signals": [
+        "position_specific_degradation"
+      ]
+    },
+    "next_check": "下一期真实开奖对账后重新评估",
+    "state_bucket_id": "POL_RANDOM_WALK",
+    "state_bucket_detail": {
+      "matched": true,
+      "source": "polarization_state",
+      "n_sources_present": 8
+    },
+    "input_feature_hash": "NO_DF_PREFIX",
+    "reason_codes": [
+      "logic_adjustment_and_validation",
+      "position_specific_degradation"
+    ],
+    "gate_verdicts": {
+      "alert_level": "warning",
+      "should_retrain": true,
+      "weakness_status": "actionable"
+    },
+    "schema_version": "1.1-bucket"
+  },
+  {
+    "id": "DEC-9FEB4F067D",
+    "timestamp": "2026-10-28T00:11:33.583876+08:00",
+    "action": "logic_adjustment_and_validation",
+    "confidence": 0.5,
+    "rationale": "检测到位置或模型特异性薄弱，调整融合权重并进行样本外验证",
+    "evidence": {
+      "sample_size": 10,
+      "min_history": 3,
+      "accuracy": 0.7593333333333334,
+      "trend": "declining",
+      "alert_level": "warning",
+      "should_retrain": false,
+      "retrain_reason": "Performance good (recent avg 0.7593, trend=declining, comprehensive score=0.8221, dynamic threshold=0.0209)",
+      "weakness_status": "actionable",
+      "weak_positions": [
+        {
+          "position": "wan",
+          "top8_rate": 0.7613,
+          "samples": 106,
+          "gap_vs_baseline": -0.0387
+        },
+        {
+          "position": "qian",
+          "top8_rate": 0.6991,
+          "samples": 106,
+          "gap_vs_baseline": -0.1009
+        },
+        {
+          "position": "bai",
+          "top8_rate": 0.7553,
+          "samples": 106,
+          "gap_vs_baseline": -0.0447
+        }
+      ],
+      "weak_models": [],
+      "logic_signals": [
+        "position_specific_degradation"
+      ]
+    },
+    "next_check": "下一期真实开奖对账后重新评估",
+    "state_bucket_id": "SWB_BREAKOUT_MULTI",
+    "state_bucket_detail": {
+      "matched": true,
+      "source": "short_window_break",
+      "n_sources_present": 8
+    },
+    "input_feature_hash": "NO_DF_PREFIX",
+    "reason_codes": [
+      "logic_adjustment_and_validation",
+      "position_specific_degradation"
+    ],
+    "gate_verdicts": {
+      "alert_level": "warning",
+      "should_retrain": false,
+      "weakness_status": "actionable"
+    },
+    "schema_version": "1.1-bucket"
+  },
+  {
+    "id": "DEC-2D6BE13A54",
+    "timestamp": "2026-10-28T23:46:09.477395+08:00",
+    "action": "logic_adjustment_and_validation",
+    "confidence": 0.5,
+    "rationale": "检测到位置或模型特异性薄弱，调整融合权重并进行样本外验证",
+    "evidence": {
+      "sample_size": 10,
+      "min_history": 3,
+      "accuracy": 0.7593333333333334,
+      "trend": "declining",
+      "alert_level": "warning",
+      "should_retrain": false,
+      "retrain_reason": "Performance good (recent avg 0.7593, trend=declining, comprehensive score=0.8221, dynamic threshold=0.0208)",
+      "weakness_status": "actionable",
+      "weak_positions": [
+        {
+          "position": "wan",
+          "top8_rate": 0.7607,
+          "samples": 107,
+          "gap_vs_baseline": -0.0393
+        },
+        {
+          "position": "qian",
+          "top8_rate": 0.7003,
+          "samples": 107,
+          "gap_vs_baseline": -0.0997
+        },
+        {
+          "position": "bai",
+          "top8_rate": 0.7551,
+          "samples": 107,
+          "gap_vs_baseline": -0.0449
+        }
+      ],
+      "weak_models": [],
+      "logic_signals": [
+        "position_specific_degradation"
+      ]
+    },
+    "next_check": "下一期真实开奖对账后重新评估",
+    "state_bucket_id": "SWB_BREAKOUT_MULTI",
+    "state_bucket_detail": {
+      "matched": true,
+      "source": "short_window_break",
+      "n_sources_present": 8
+    },
+    "input_feature_hash": "NO_DF_PREFIX",
+    "reason_codes": [
+      "logic_adjustment_and_validation",
+      "position_specific_degradation"
+    ],
+    "gate_verdicts": {
+      "alert_level": "warning",
+      "should_retrain": false,
+      "weakness_status": "actionable"
+    },
+    "schema_version": "1.1-bucket"
+  },
+  {
+    "id": "DEC-0B546436FD",
+    "timestamp": "2026-10-29T23:51:41.536234+08:00",
+    "action": "logic_adjustment_and_validation",
+    "confidence": 0.5,
+    "rationale": "检测到位置或模型特异性薄弱，调整融合权重并进行样本外验证",
+    "evidence": {
+      "sample_size": 10,
+      "min_history": 3,
+      "accuracy": 0.76,
+      "trend": "declining",
+      "alert_level": "warning",
+      "should_retrain": false,
+      "retrain_reason": "Performance good (recent avg 0.7600, trend=declining, comprehensive score=0.8212, dynamic threshold=0.0208)",
+      "weakness_status": "actionable",
+      "weak_positions": [
+        {
+          "position": "wan",
+          "top8_rate": 0.7605,
+          "samples": 108,
+          "gap_vs_baseline": -0.0395
+        },
+        {
+          "position": "qian",
+          "top8_rate": 0.7015,
+          "samples": 108,
+          "gap_vs_baseline": -0.0985
+        },
+        {
+          "position": "bai",
+          "top8_rate": 0.7549,
+          "samples": 108,
+          "gap_vs_baseline": -0.0451
+        }
+      ],
+      "weak_models": [],
+      "logic_signals": [
+        "position_specific_degradation"
+      ]
+    },
+    "next_check": "下一期真实开奖对账后重新评估",
+    "state_bucket_id": "SWB_BREAKOUT_MULTI",
+    "state_bucket_detail": {
+      "matched": true,
+      "source": "short_window_break",
+      "n_sources_present": 8
+    },
+    "input_feature_hash": "NO_DF_PREFIX",
+    "reason_codes": [
+      "logic_adjustment_and_validation",
+      "position_specific_degradation"
+    ],
+    "gate_verdicts": {
+      "alert_level": "warning",
+      "should_retrain": false,
+      "weakness_status": "actionable"
+    },
+    "schema_version": "1.1-bucket"
+  },
+  {
+    "id": "DEC-E7232A0D54",
+    "timestamp": "2026-10-30T23:57:53.266690+08:00",
+    "action": "logic_adjustment_and_validation",
+    "confidence": 0.5,
+    "rationale": "检测到位置或模型特异性薄弱，调整融合权重并进行样本外验证",
+    "evidence": {
+      "sample_size": 10,
+      "min_history": 3,
+      "accuracy": 0.7593333333333333,
+      "trend": "stable",
+      "alert_level": "warning",
+      "should_retrain": false,
+      "retrain_reason": "Performance good (recent avg 0.7593, trend=stable, comprehensive score=0.8221, dynamic threshold=0.0208)",
+      "weakness_status": "actionable",
+      "weak_positions": [
+        {
+          "position": "wan",
+          "top8_rate": 0.7606,
+          "samples": 109,
+          "gap_vs_baseline": -0.0394
+        },
+        {
+          "position": "qian",
+          "top8_rate": 0.7028,
+          "samples": 109,
+          "gap_vs_baseline": -0.0972
+        },
+        {
+          "position": "bai",
+          "top8_rate": 0.7544,
+          "samples": 109,
+          "gap_vs_baseline": -0.0456
+        }
+      ],
+      "weak_models": [],
+      "logic_signals": [
+        "position_specific_degradation"
+      ]
+    },
+    "next_check": "下一期真实开奖对账后重新评估",
+    "state_bucket_id": "POL_RANDOM_WALK",
+    "state_bucket_detail": {
+      "matched": true,
+      "source": "polarization_state",
+      "n_sources_present": 8
+    },
+    "input_feature_hash": "NO_DF_PREFIX",
+    "reason_codes": [
+      "logic_adjustment_and_validation",
+      "position_specific_degradation"
+    ],
+    "gate_verdicts": {
+      "alert_level": "warning",
+      "should_retrain": false,
+      "weakness_status": "actionable"
+    },
+    "schema_version": "1.1-bucket"
+  },
+  {
+    "id": "DEC-D3C31A7886",
+    "timestamp": "2026-10-31T23:40:50.914297+08:00",
+    "action": "logic_adjustment_and_validation",
+    "confidence": 0.5,
+    "rationale": "检测到位置或模型特异性薄弱，调整融合权重并进行样本外验证",
+    "evidence": {
+      "sample_size": 10,
+      "min_history": 3,
+      "accuracy": 0.7586666666666667,
+      "trend": "improving",
+      "alert_level": "warning",
+      "should_retrain": false,
+      "retrain_reason": "Performance good (recent avg 0.7587, trend=improving, comprehensive score=0.8233, dynamic threshold=0.0208)",
+      "weakness_status": "actionable",
+      "weak_positions": [
+        {
+          "position": "wan",
+          "top8_rate": 0.7603,
+          "samples": 110,
+          "gap_vs_baseline": -0.0397
+        },
+        {
+          "position": "qian",
+          "top8_rate": 0.7039,
+          "samples": 110,
+          "gap_vs_baseline": -0.0961
+        },
+        {
+          "position": "bai",
+          "top8_rate": 0.7539,
+          "samples": 110,
+          "gap_vs_baseline": -0.0461
+        }
+      ],
+      "weak_models": [],
+      "logic_signals": [
+        "position_specific_degradation"
+      ]
+    },
+    "next_check": "下一期真实开奖对账后重新评估",
+    "state_bucket_id": "POL_RANDOM_WALK",
+    "state_bucket_detail": {
+      "matched": true,
+      "source": "polarization_state",
+      "n_sources_present": 8
+    },
+    "input_feature_hash": "NO_DF_PREFIX",
+    "reason_codes": [
+      "logic_adjustment_and_validation",
+      "position_specific_degradation"
+    ],
+    "gate_verdicts": {
+      "alert_level": "warning",
+      "should_retrain": false,
+      "weakness_status": "actionable"
+    },
+    "schema_version": "1.1-bucket"
+  },
+  {
+    "id": "DEC-B82471BAB1",
+    "timestamp": "2026-11-01T23:45:10.855041+08:00",
+    "action": "logic_adjustment_and_validation",
+    "confidence": 0.5,
+    "rationale": "检测到位置或模型特异性薄弱，调整融合权重并进行样本外验证",
+    "evidence": {
+      "sample_size": 10,
+      "min_history": 3,
+      "accuracy": 0.7586666666666666,
+      "trend": "improving",
+      "alert_level": "warning",
+      "should_retrain": false,
+      "retrain_reason": "Performance good (recent avg 0.7587, trend=improving, comprehensive score=0.8233, dynamic threshold=0.0208)",
+      "weakness_status": "actionable",
+      "weak_positions": [
+        {
+          "position": "wan",
+          "top8_rate": 0.7604,
+          "samples": 111,
+          "gap_vs_baseline": -0.0396
+        },
+        {
+          "position": "qian",
+          "top8_rate": 0.7051,
+          "samples": 111,
+          "gap_vs_baseline": -0.0949
+        },
+        {
+          "position": "bai",
+          "top8_rate": 0.7532,
+          "samples": 111,
+          "gap_vs_baseline": -0.0468
+        }
+      ],
+      "weak_models": [],
+      "logic_signals": [
+        "position_specific_degradation"
+      ]
+    },
+    "next_check": "下一期真实开奖对账后重新评估",
+    "state_bucket_id": "SWB_BREAKOUT_MULTI",
+    "state_bucket_detail": {
+      "matched": true,
+      "source": "short_window_break",
+      "n_sources_present": 8
+    },
+    "input_feature_hash": "NO_DF_PREFIX",
+    "reason_codes": [
+      "logic_adjustment_and_validation",
+      "position_specific_degradation"
+    ],
+    "gate_verdicts": {
+      "alert_level": "warning",
+      "should_retrain": false,
+      "weakness_status": "actionable"
+    },
+    "schema_version": "1.1-bucket"
+  },
+  {
+    "id": "DEC-E276F79DFC",
+    "timestamp": "2026-11-02T00:43:28.752776+08:00",
+    "action": "logic_adjustment_and_validation",
+    "confidence": 0.5,
+    "rationale": "检测到位置或模型特异性薄弱，调整融合权重并进行样本外验证",
+    "evidence": {
+      "sample_size": 10,
+      "min_history": 3,
+      "accuracy": 0.7593333333333334,
+      "trend": "improving",
+      "alert_level": "warning",
+      "should_retrain": false,
+      "retrain_reason": "Performance good (recent avg 0.7593, trend=improving, comprehensive score=0.8247, dynamic threshold=0.0208)",
+      "weakness_status": "actionable",
+      "weak_positions": [
+        {
+          "position": "wan",
+          "top8_rate": 0.7604,
+          "samples": 112,
+          "gap_vs_baseline": -0.0396
+        },
+        {
+          "position": "qian",
+          "top8_rate": 0.7063,
+          "samples": 112,
+          "gap_vs_baseline": -0.0937
+        },
+        {
+          "position": "bai",
+          "top8_rate": 0.7524,
+          "samples": 112,
+          "gap_vs_baseline": -0.0476
+        }
+      ],
+      "weak_models": [],
+      "logic_signals": [
+        "position_specific_degradation"
+      ]
+    },
+    "next_check": "下一期真实开奖对账后重新评估",
+    "state_bucket_id": "SWB_BREAKOUT_MULTI",
+    "state_bucket_detail": {
+      "matched": true,
+      "source": "short_window_break",
+      "n_sources_present": 8
+    },
+    "input_feature_hash": "NO_DF_PREFIX",
+    "reason_codes": [
+      "logic_adjustment_and_validation",
+      "position_specific_degradation"
+    ],
+    "gate_verdicts": {
+      "alert_level": "warning",
+      "should_retrain": false,
+      "weakness_status": "actionable"
+    },
+    "schema_version": "1.1-bucket"
+  },
+  {
+    "id": "DEC-E8D5265D24",
+    "timestamp": "2026-11-02T23:45:52.321336+08:00",
+    "action": "logic_adjustment_and_validation",
+    "confidence": 0.5,
+    "rationale": "检测到位置或模型特异性薄弱，调整融合权重并进行样本外验证",
+    "evidence": {
+      "sample_size": 10,
+      "min_history": 3,
+      "accuracy": 0.7593333333333333,
+      "trend": "stable",
+      "alert_level": "warning",
+      "should_retrain": false,
+      "retrain_reason": "Performance good (recent avg 0.7593, trend=stable, comprehensive score=0.8247, dynamic threshold=0.0208)",
+      "weakness_status": "actionable",
+      "weak_positions": [
+        {
+          "position": "wan",
+          "top8_rate": 0.7605,
+          "samples": 113,
+          "gap_vs_baseline": -0.0395
+        },
+        {
+          "position": "qian",
+          "top8_rate": 0.7074,
+          "samples": 113,
+          "gap_vs_baseline": -0.0926
+        },
+        {
+          "position": "bai",
+          "top8_rate": 0.7513,
+          "samples": 113,
+          "gap_vs_baseline": -0.0487
+        }
+      ],
+      "weak_models": [],
+      "logic_signals": [
+        "position_specific_degradation"
+      ]
+    },
+    "next_check": "下一期真实开奖对账后重新评估",
+    "state_bucket_id": "POL_RANDOM_WALK",
+    "state_bucket_detail": {
+      "matched": true,
+      "source": "polarization_state",
+      "n_sources_present": 8
+    },
+    "input_feature_hash": "NO_DF_PREFIX",
+    "reason_codes": [
+      "logic_adjustment_and_validation",
+      "position_specific_degradation"
+    ],
+    "gate_verdicts": {
+      "alert_level": "warning",
+      "should_retrain": false,
+      "weakness_status": "actionable"
+    },
+    "schema_version": "1.1-bucket"
+  },
+  {
+    "id": "DEC-C7F1EB2DB8",
+    "timestamp": "2026-11-04T00:28:15.862029+08:00",
+    "action": "logic_adjustment_and_validation",
+    "confidence": 0.5,
+    "rationale": "检测到位置或模型特异性薄弱，调整融合权重并进行样本外验证",
+    "evidence": {
+      "sample_size": 10,
+      "min_history": 3,
+      "accuracy": 0.76,
+      "trend": "declining",
+      "alert_level": "warning",
+      "should_retrain": false,
+      "retrain_reason": "Performance good (recent avg 0.7600, trend=declining, comprehensive score=0.8265, dynamic threshold=0.0208)",
+      "weakness_status": "actionable",
+      "weak_positions": [
+        {
+          "position": "wan",
+          "top8_rate": 0.7608,
+          "samples": 114,
+          "gap_vs_baseline": -0.0392
+        },
+        {
+          "position": "qian",
+          "top8_rate": 0.7085,
+          "samples": 114,
+          "gap_vs_baseline": -0.0915
+        },
+        {
+          "position": "bai",
+          "top8_rate": 0.7503,
+          "samples": 114,
+          "gap_vs_baseline": -0.0497
+        }
+      ],
+      "weak_models": [],
+      "logic_signals": [
+        "position_specific_degradation"
+      ]
+    },
+    "next_check": "下一期真实开奖对账后重新评估",
+    "state_bucket_id": "SWB_BREAKOUT_MULTI",
+    "state_bucket_detail": {
+      "matched": true,
+      "source": "short_window_break",
+      "n_sources_present": 8
+    },
+    "input_feature_hash": "NO_DF_PREFIX",
+    "reason_codes": [
+      "logic_adjustment_and_validation",
+      "position_specific_degradation"
+    ],
+    "gate_verdicts": {
+      "alert_level": "warning",
+      "should_retrain": false,
+      "weakness_status": "actionable"
+    },
+    "schema_version": "1.1-bucket",
+    "confidence_kind": "prior_fixed",
+    "confidence_note": "confidence 为构造处先验常量(0.50/0.55)，非实测置信度，不参与门控判定",
+    "confidence_evidence_strength": 0.3333
+  },
+  {
+    "id": "DEC-73868F98ED",
+    "timestamp": "2026-11-04T23:45:11.117186+08:00",
+    "action": "logic_adjustment_and_validation",
+    "confidence": 0.5,
+    "rationale": "检测到位置或模型特异性薄弱，调整融合权重并进行样本外验证",
+    "evidence": {
+      "sample_size": 10,
+      "min_history": 3,
+      "accuracy": 0.7619999999999999,
+      "trend": "declining",
+      "alert_level": "warning",
+      "should_retrain": false,
+      "retrain_reason": "Performance good (recent avg 0.7620, trend=declining, comprehensive score=0.8248, dynamic threshold=0.0208)",
+      "weakness_status": "actionable",
+      "weak_positions": [
+        {
+          "position": "wan",
+          "top8_rate": 0.7614,
+          "samples": 115,
+          "gap_vs_baseline": -0.0386
+        },
+        {
+          "position": "qian",
+          "top8_rate": 0.7096,
+          "samples": 115,
+          "gap_vs_baseline": -0.0904
+        },
+        {
+          "position": "bai",
+          "top8_rate": 0.7493,
+          "samples": 115,
+          "gap_vs_baseline": -0.0507
+        }
+      ],
+      "weak_models": [],
+      "logic_signals": [
+        "position_specific_degradation"
+      ]
+    },
+    "next_check": "下一期真实开奖对账后重新评估",
+    "state_bucket_id": "SWB_BREAKOUT_MULTI",
+    "state_bucket_detail": {
+      "matched": true,
+      "source": "short_window_break",
+      "n_sources_present": 8
+    },
+    "input_feature_hash": "NO_DF_PREFIX",
+    "reason_codes": [
+      "logic_adjustment_and_validation",
+      "position_specific_degradation"
+    ],
+    "gate_verdicts": {
+      "alert_level": "warning",
+      "should_retrain": false,
+      "weakness_status": "actionable"
+    },
+    "schema_version": "1.1-bucket",
+    "confidence_kind": "prior_fixed",
+    "confidence_note": "confidence 为构造处先验常量(0.50/0.55)，非实测置信度，不参与门控判定",
+    "confidence_evidence_strength": 0.3333
+  },
+  {
+    "id": "DEC-5B695C41F4",
+    "timestamp": "2026-11-05T23:45:27.145222+08:00",
+    "action": "logic_adjustment_and_validation",
+    "confidence": 0.5,
+    "rationale": "检测到位置或模型特异性薄弱，调整融合权重并进行样本外验证",
+    "evidence": {
+      "sample_size": 10,
+      "min_history": 3,
+      "accuracy": 0.762,
+      "trend": "stable",
+      "alert_level": "warning",
+      "should_retrain": false,
+      "retrain_reason": "Performance good (recent avg 0.7620, trend=stable, comprehensive score=0.8248, dynamic threshold=0.0208)",
+      "weakness_status": "actionable",
+      "weak_positions": [
+        {
+          "position": "wan",
+          "top8_rate": 0.7621,
+          "samples": 116,
+          "gap_vs_baseline": -0.0379
+        },
+        {
+          "position": "qian",
+          "top8_rate": 0.7106,
+          "samples": 116,
+          "gap_vs_baseline": -0.0894
+        },
+        {
+          "position": "bai",
+          "top8_rate": 0.748,
+          "samples": 116,
+          "gap_vs_baseline": -0.052
+        }
+      ],
+      "weak_models": [],
+      "logic_signals": [
+        "position_specific_degradation"
+      ]
+    },
+    "next_check": "下一期真实开奖对账后重新评估",
+    "state_bucket_id": "SWB_BREAKOUT_MULTI",
+    "state_bucket_detail": {
+      "matched": true,
+      "source": "short_window_break",
+      "n_sources_present": 8
+    },
+    "input_feature_hash": "NO_DF_PREFIX",
+    "reason_codes": [
+      "logic_adjustment_and_validation",
+      "position_specific_degradation"
+    ],
+    "gate_verdicts": {
+      "alert_level": "warning",
+      "should_retrain": false,
+      "weakness_status": "actionable"
+    },
+    "schema_version": "1.1-bucket",
+    "confidence_kind": "prior_fixed",
+    "confidence_note": "confidence 为构造处先验常量(0.50/0.55)，非实测置信度，不参与门控判定",
+    "confidence_evidence_strength": 0.3333
+  },
+  {
+    "id": "DEC-01D2D47BB6",
+    "timestamp": "2026-11-07T00:45:36.254892+08:00",
+    "action": "logic_adjustment_and_validation",
+    "confidence": 0.5,
+    "rationale": "检测到位置或模型特异性薄弱，调整融合权重并进行样本外验证",
+    "evidence": {
+      "sample_size": 10,
+      "min_history": 3,
+      "accuracy": 0.7626666666666667,
+      "trend": "improving",
+      "alert_level": "warning",
+      "should_retrain": false,
+      "retrain_reason": "Performance good (recent avg 0.7627, trend=improving, comprehensive score=0.8249, dynamic threshold=0.0208)",
+      "weakness_status": "actionable",
+      "weak_positions": [
+        {
+          "position": "wan",
+          "top8_rate": 0.7627,
+          "samples": 117,
+          "gap_vs_baseline": -0.0373
+        },
+        {
+          "position": "qian",
+          "top8_rate": 0.7117,
+          "samples": 117,
+          "gap_vs_baseline": -0.0883
+        },
+        {
+          "position": "bai",
+          "top8_rate": 0.7464,
+          "samples": 117,
+          "gap_vs_baseline": -0.0536
+        }
+      ],
+      "weak_models": [],
+      "logic_signals": [
+        "position_specific_degradation"
+      ]
+    },
+    "next_check": "下一期真实开奖对账后重新评估",
+    "state_bucket_id": "POL_RANDOM_WALK",
+    "state_bucket_detail": {
+      "matched": true,
+      "source": "polarization_state",
+      "n_sources_present": 8
+    },
+    "input_feature_hash": "NO_DF_PREFIX",
+    "reason_codes": [
+      "logic_adjustment_and_validation",
+      "position_specific_degradation"
+    ],
+    "gate_verdicts": {
+      "alert_level": "warning",
+      "should_retrain": false,
+      "weakness_status": "actionable"
+    },
+    "schema_version": "1.1-bucket",
+    "confidence_kind": "prior_fixed",
+    "confidence_note": "confidence 为构造处先验常量(0.50/0.55)，非实测置信度，不参与门控判定",
+    "confidence_evidence_strength": 0.3333
+  },
+  {
+    "id": "DEC-596220F7AD",
+    "timestamp": "2026-11-08T00:57:38.397052+08:00",
+    "action": "logic_adjustment_and_validation",
+    "confidence": 0.5,
+    "rationale": "检测到位置或模型特异性薄弱，调整融合权重并进行样本外验证",
+    "evidence": {
+      "sample_size": 10,
+      "min_history": 3,
+      "accuracy": 0.7633333333333333,
+      "trend": "improving",
+      "alert_level": "warning",
+      "should_retrain": false,
+      "retrain_reason": "Performance good (recent avg 0.7633, trend=improving, comprehensive score=0.8229, dynamic threshold=0.0208)",
+      "weakness_status": "actionable",
+      "weak_positions": [
+        {
+          "position": "wan",
+          "top8_rate": 0.7633,
+          "samples": 118,
+          "gap_vs_baseline": -0.0367
+        },
+        {
+          "position": "qian",
+          "top8_rate": 0.7127,
+          "samples": 118,
+          "gap_vs_baseline": -0.0873
+        },
+        {
+          "position": "bai",
+          "top8_rate": 0.7452,
+          "samples": 118,
+          "gap_vs_baseline": -0.0548
+        }
+      ],
+      "weak_models": [],
+      "logic_signals": [
+        "position_specific_degradation"
+      ]
+    },
+    "next_check": "下一期真实开奖对账后重新评估",
+    "state_bucket_id": "POL_RANDOM_WALK",
+    "state_bucket_detail": {
+      "matched": true,
+      "source": "polarization_state",
+      "n_sources_present": 8
+    },
+    "input_feature_hash": "NO_DF_PREFIX",
+    "reason_codes": [
+      "logic_adjustment_and_validation",
+      "position_specific_degradation"
+    ],
+    "gate_verdicts": {
+      "alert_level": "warning",
+      "should_retrain": false,
+      "weakness_status": "actionable"
+    },
+    "schema_version": "1.1-bucket",
+    "confidence_kind": "prior_fixed",
+    "confidence_note": "confidence 为构造处先验常量(0.50/0.55)，非实测置信度，不参与门控判定",
+    "confidence_evidence_strength": 0.3333
+  },
+  {
+    "id": "DEC-91BEFAC645",
+    "timestamp": "2026-11-08T23:42:54.567957+08:00",
+    "action": "logic_adjustment_and_validation",
+    "confidence": 0.5,
+    "rationale": "检测到位置或模型特异性薄弱，调整融合权重并进行样本外验证",
+    "evidence": {
+      "sample_size": 10,
+      "min_history": 3,
+      "accuracy": 0.7646666666666666,
+      "trend": "increasing",
+      "alert_level": "warning",
+      "should_retrain": false,
+      "retrain_reason": "Performance good (recent avg 0.7647, trend=increasing, comprehensive score=0.8222, dynamic threshold=0.0208)",
+      "weakness_status": "actionable",
+      "weak_positions": [
+        {
+          "position": "wan",
+          "top8_rate": 0.7639,
+          "samples": 119,
+          "gap_vs_baseline": -0.0361
+        },
+        {
+          "position": "qian",
+          "top8_rate": 0.7137,
+          "samples": 119,
+          "gap_vs_baseline": -0.0863
+        },
+        {
+          "position": "bai",
+          "top8_rate": 0.7437,
+          "samples": 119,
+          "gap_vs_baseline": -0.0563
+        }
+      ],
+      "weak_models": [],
+      "logic_signals": [
+        "position_specific_degradation"
+      ]
+    },
+    "next_check": "下一期真实开奖对账后重新评估",
+    "state_bucket_id": "SWB_BREAKOUT_MULTI",
+    "state_bucket_detail": {
+      "matched": true,
+      "source": "short_window_break",
+      "n_sources_present": 8
+    },
+    "input_feature_hash": "NO_DF_PREFIX",
+    "reason_codes": [
+      "logic_adjustment_and_validation",
+      "position_specific_degradation"
+    ],
+    "gate_verdicts": {
+      "alert_level": "warning",
+      "should_retrain": false,
+      "weakness_status": "actionable"
+    },
+    "schema_version": "1.1-bucket",
+    "confidence_kind": "prior_fixed",
+    "confidence_note": "confidence 为构造处先验常量(0.50/0.55)，非实测置信度，不参与门控判定",
+    "confidence_evidence_strength": 0.3333
+  },
+  {
+    "id": "DEC-EFD61AEAB5",
+    "timestamp": "2026-11-09T23:50:13.106515+08:00",
+    "action": "logic_adjustment_and_validation",
+    "confidence": 0.5,
+    "rationale": "检测到位置或模型特异性薄弱，调整融合权重并进行样本外验证",
+    "evidence": {
+      "sample_size": 10,
+      "min_history": 3,
+      "accuracy": 0.7666666666666667,
+      "trend": "increasing",
+      "alert_level": "warning",
+      "should_retrain": false,
+      "retrain_reason": "Performance good (recent avg 0.7667, trend=increasing, comprehensive score=0.8201, dynamic threshold=0.0208)",
+      "weakness_status": "actionable",
+      "weak_positions": [
+        {
+          "position": "wan",
+          "top8_rate": 0.7644,
+          "samples": 120,
+          "gap_vs_baseline": -0.0356
+        },
+        {
+          "position": "qian",
+          "top8_rate": 0.7147,
+          "samples": 120,
+          "gap_vs_baseline": -0.0853
+        },
+        {
+          "position": "bai",
+          "top8_rate": 0.7422,
+          "samples": 120,
+          "gap_vs_baseline": -0.0578
+        }
+      ],
+      "weak_models": [],
+      "logic_signals": [
+        "position_specific_degradation"
+      ]
+    },
+    "next_check": "下一期真实开奖对账后重新评估",
+    "state_bucket_id": "SWB_BREAKOUT_MULTI",
+    "state_bucket_detail": {
+      "matched": true,
+      "source": "short_window_break",
+      "n_sources_present": 8
+    },
+    "input_feature_hash": "NO_DF_PREFIX",
+    "reason_codes": [
+      "logic_adjustment_and_validation",
+      "position_specific_degradation"
+    ],
+    "gate_verdicts": {
+      "alert_level": "warning",
+      "should_retrain": false,
+      "weakness_status": "actionable"
+    },
+    "schema_version": "1.1-bucket",
+    "confidence_kind": "prior_fixed",
+    "confidence_note": "confidence 为构造处先验常量(0.50/0.55)，非实测置信度，不参与门控判定",
+    "confidence_evidence_strength": 0.3333
+  },
+  {
+    "id": "DEC-E538B94926",
+    "timestamp": "2026-11-10T23:50:18.091871+08:00",
+    "action": "logic_adjustment_and_validation",
+    "confidence": 0.5,
+    "rationale": "检测到位置或模型特异性薄弱，调整融合权重并进行样本外验证",
+    "evidence": {
+      "sample_size": 10,
+      "min_history": 3,
+      "accuracy": 0.7673333333333334,
+      "trend": "increasing",
+      "alert_level": "warning",
+      "should_retrain": false,
+      "retrain_reason": "Performance good (recent avg 0.7673, trend=increasing, comprehensive score=0.8214, dynamic threshold=0.0208)",
+      "weakness_status": "actionable",
+      "weak_positions": [
+        {
+          "position": "wan",
+          "top8_rate": 0.765,
+          "samples": 121,
+          "gap_vs_baseline": -0.035
+        },
+        {
+          "position": "qian",
+          "top8_rate": 0.7157,
+          "samples": 121,
+          "gap_vs_baseline": -0.0843
+        },
+        {
+          "position": "bai",
+          "top8_rate": 0.7408,
+          "samples": 121,
+          "gap_vs_baseline": -0.0592
+        }
+      ],
+      "weak_models": [],
+      "logic_signals": [
+        "position_specific_degradation"
+      ]
+    },
+    "next_check": "下一期真实开奖对账后重新评估",
+    "state_bucket_id": "POL_RANDOM_WALK",
+    "state_bucket_detail": {
+      "matched": true,
+      "source": "polarization_state",
+      "n_sources_present": 8
+    },
+    "input_feature_hash": "NO_DF_PREFIX",
+    "reason_codes": [
+      "logic_adjustment_and_validation",
+      "position_specific_degradation"
+    ],
+    "gate_verdicts": {
+      "alert_level": "warning",
+      "should_retrain": false,
+      "weakness_status": "actionable"
+    },
+    "schema_version": "1.1-bucket",
+    "confidence_kind": "prior_fixed",
+    "confidence_note": "confidence 为构造处先验常量(0.50/0.55)，非实测置信度，不参与门控判定",
+    "confidence_evidence_strength": 0.3333
+  },
+  {
+    "id": "DEC-5C67B22D92",
+    "timestamp": "2026-11-11T23:50:28.818429+08:00",
+    "action": "logic_adjustment_and_validation",
+    "confidence": 0.5,
+    "rationale": "检测到位置或模型特异性薄弱，调整融合权重并进行样本外验证",
+    "evidence": {
+      "sample_size": 10,
+      "min_history": 3,
+      "accuracy": 0.768,
+      "trend": "improving",
+      "alert_level": "warning",
+      "should_retrain": false,
+      "retrain_reason": "Performance good (recent avg 0.7680, trend=improving, comprehensive score=0.8230, dynamic threshold=0.0208)",
+      "weakness_status": "actionable",
+      "weak_positions": [
+        {
+          "position": "wan",
+          "top8_rate": 0.7656,
+          "samples": 122,
+          "gap_vs_baseline": -0.0344
+        },
+        {
+          "position": "qian",
+          "top8_rate": 0.7167,
+          "samples": 122,
+          "gap_vs_baseline": -0.0833
+        },
+        {
+          "position": "bai",
+          "top8_rate": 0.7393,
+          "samples": 122,
+          "gap_vs_baseline": -0.0607
+        }
+      ],
+      "weak_models": [],
+      "logic_signals": [
+        "position_specific_degradation"
+      ]
+    },
+    "next_check": "下一期真实开奖对账后重新评估",
+    "state_bucket_id": "SWB_BREAKOUT_MULTI",
+    "state_bucket_detail": {
+      "matched": true,
+      "source": "short_window_break",
+      "n_sources_present": 8
+    },
+    "input_feature_hash": "NO_DF_PREFIX",
+    "reason_codes": [
+      "logic_adjustment_and_validation",
+      "position_specific_degradation"
+    ],
+    "gate_verdicts": {
+      "alert_level": "warning",
+      "should_retrain": false,
+      "weakness_status": "actionable"
+    },
+    "schema_version": "1.1-bucket",
+    "confidence_kind": "prior_fixed",
+    "confidence_note": "confidence 为构造处先验常量(0.50/0.55)，非实测置信度，不参与门控判定",
+    "confidence_evidence_strength": 0.3333
+  },
+  {
+    "id": "DEC-0C9D3BC118",
+    "timestamp": "2026-11-12T23:50:33.801835+08:00",
+    "action": "logic_adjustment_and_validation",
+    "confidence": 0.5,
+    "rationale": "检测到位置或模型特异性薄弱，调整融合权重并进行样本外验证",
+    "evidence": {
+      "sample_size": 10,
+      "min_history": 3,
+      "accuracy": 0.77,
+      "trend": "improving",
+      "alert_level": "normal",
+      "should_retrain": false,
+      "retrain_reason": "Performance good (recent avg 0.7700, trend=improving, comprehensive score=0.8297, dynamic threshold=0.0208)",
+      "weakness_status": "actionable",
+      "weak_positions": [
+        {
+          "position": "wan",
+          "top8_rate": 0.7661,
+          "samples": 123,
+          "gap_vs_baseline": -0.0339
+        },
+        {
+          "position": "qian",
+          "top8_rate": 0.7176,
+          "samples": 123,
+          "gap_vs_baseline": -0.0824
+        },
+        {
+          "position": "bai",
+          "top8_rate": 0.7382,
+          "samples": 123,
+          "gap_vs_baseline": -0.0618
+        }
+      ],
+      "weak_models": [],
+      "logic_signals": [
+        "position_specific_degradation"
+      ]
+    },
+    "next_check": "下一期真实开奖对账后重新评估",
+    "state_bucket_id": "SWB_BREAKOUT_MULTI",
+    "state_bucket_detail": {
+      "matched": true,
+      "source": "short_window_break",
+      "n_sources_present": 8
+    },
+    "input_feature_hash": "NO_DF_PREFIX",
+    "reason_codes": [
+      "logic_adjustment_and_validation",
+      "position_specific_degradation"
+    ],
+    "gate_verdicts": {
+      "alert_level": "normal",
+      "should_retrain": false,
+      "weakness_status": "actionable"
+    },
+    "schema_version": "1.1-bucket",
+    "confidence_kind": "prior_fixed",
+    "confidence_note": "confidence 为构造处先验常量(0.50/0.55)，非实测置信度，不参与门控判定",
+    "confidence_evidence_strength": 0.3333
+  },
+  {
+    "id": "DEC-C4522C36B6",
+    "timestamp": "2026-11-13T23:46:06.819685+08:00",
+    "action": "logic_adjustment_and_validation",
+    "confidence": 0.5,
+    "rationale": "检测到位置或模型特异性薄弱，调整融合权重并进行样本外验证",
+    "evidence": {
+      "sample_size": 10,
+      "min_history": 3,
+      "accuracy": 0.7713333333333333,
+      "trend": "stable",
+      "alert_level": "normal",
+      "should_retrain": false,
+      "retrain_reason": "Performance good (recent avg 0.7713, trend=stable, comprehensive score=0.8339, dynamic threshold=0.0208)",
+      "weakness_status": "actionable",
+      "weak_positions": [
+        {
+          "position": "wan",
+          "top8_rate": 0.7669,
+          "samples": 124,
+          "gap_vs_baseline": -0.0331
+        },
+        {
+          "position": "qian",
+          "top8_rate": 0.7185,
+          "samples": 124,
+          "gap_vs_baseline": -0.0815
+        },
+        {
+          "position": "bai",
+          "top8_rate": 0.7368,
+          "samples": 124,
+          "gap_vs_baseline": -0.0632
+        }
+      ],
+      "weak_models": [],
+      "logic_signals": [
+        "position_specific_degradation"
+      ]
+    },
+    "next_check": "下一期真实开奖对账后重新评估",
+    "state_bucket_id": "POL_RANDOM_WALK",
+    "state_bucket_detail": {
+      "matched": true,
+      "source": "polarization_state",
+      "n_sources_present": 8
+    },
+    "input_feature_hash": "NO_DF_PREFIX",
+    "reason_codes": [
+      "logic_adjustment_and_validation",
+      "position_specific_degradation"
+    ],
+    "gate_verdicts": {
+      "alert_level": "normal",
+      "should_retrain": false,
+      "weakness_status": "actionable"
+    },
+    "schema_version": "1.1-bucket",
+    "confidence_kind": "prior_fixed",
+    "confidence_note": "confidence 为构造处先验常量(0.50/0.55)，非实测置信度，不参与门控判定",
+    "confidence_evidence_strength": 0.3333
+  },
+  {
+    "id": "DEC-062B2E828C",
+    "timestamp": "2026-11-14T23:50:37.129831+08:00",
+    "action": "logic_adjustment_and_validation",
+    "confidence": 0.5,
+    "rationale": "检测到位置或模型特异性薄弱，调整融合权重并进行样本外验证",
+    "evidence": {
+      "sample_size": 10,
+      "min_history": 3,
+      "accuracy": 0.7706666666666666,
+      "trend": "stable",
+      "alert_level": "normal",
+      "should_retrain": false,
+      "retrain_reason": "Performance good (recent avg 0.7707, trend=stable, comprehensive score=0.8330, dynamic threshold=0.0208)",
+      "weakness_status": "actionable",
+      "weak_positions": [
+        {
+          "position": "wan",
+          "top8_rate": 0.7677,
+          "samples": 125,
+          "gap_vs_baseline": -0.0323
+        },
+        {
+          "position": "qian",
+          "top8_rate": 0.7195,
+          "samples": 125,
+          "gap_vs_baseline": -0.0805
+        },
+        {
+          "position": "bai",
+          "top8_rate": 0.7352,
+          "samples": 125,
+          "gap_vs_baseline": -0.0648
+        }
+      ],
+      "weak_models": [],
+      "logic_signals": [
+        "position_specific_degradation"
+      ]
+    },
+    "next_check": "下一期真实开奖对账后重新评估",
+    "state_bucket_id": "POL_RANDOM_WALK",
+    "state_bucket_detail": {
+      "matched": true,
+      "source": "polarization_state",
+      "n_sources_present": 8
+    },
+    "input_feature_hash": "NO_DF_PREFIX",
+    "reason_codes": [
+      "logic_adjustment_and_validation",
+      "position_specific_degradation"
+    ],
+    "gate_verdicts": {
+      "alert_level": "normal",
+      "should_retrain": false,
+      "weakness_status": "actionable"
+    },
+    "schema_version": "1.1-bucket",
+    "confidence_kind": "prior_fixed",
+    "confidence_note": "confidence 为构造处先验常量(0.50/0.55)，非实测置信度，不参与门控判定",
+    "confidence_evidence_strength": 0.3333
+  },
+  {
+    "id": "DEC-19B331C5BE",
+    "timestamp": "2026-11-15T23:48:05.898312+08:00",
+    "action": "logic_adjustment_and_validation",
+    "confidence": 0.5,
+    "rationale": "检测到位置或模型特异性薄弱，调整融合权重并进行样本外验证",
+    "evidence": {
+      "sample_size": 10,
+      "min_history": 3,
+      "accuracy": 0.7706666666666666,
+      "trend": "declining",
+      "alert_level": "warning",
+      "should_retrain": false,
+      "retrain_reason": "Performance good (recent avg 0.7707, trend=declining, comprehensive score=0.8330, dynamic threshold=0.0208)",
+      "weakness_status": "actionable",
+      "weak_positions": [
+        {
+          "position": "wan",
+          "top8_rate": 0.7685,
+          "samples": 126,
+          "gap_vs_baseline": -0.0315
+        },
+        {
+          "position": "qian",
+          "top8_rate": 0.7204,
+          "samples": 126,
+          "gap_vs_baseline": -0.0796
+        },
+        {
+          "position": "bai",
+          "top8_rate": 0.7336,
+          "samples": 126,
+          "gap_vs_baseline": -0.0664
+        }
+      ],
+      "weak_models": [],
+      "logic_signals": [
+        "position_specific_degradation"
+      ]
+    },
+    "next_check": "下一期真实开奖对账后重新评估",
+    "state_bucket_id": "SWB_BREAKOUT_MULTI",
+    "state_bucket_detail": {
+      "matched": true,
+      "source": "short_window_break",
+      "n_sources_present": 8
+    },
+    "input_feature_hash": "NO_DF_PREFIX",
+    "reason_codes": [
+      "logic_adjustment_and_validation",
+      "position_specific_degradation"
+    ],
+    "gate_verdicts": {
+      "alert_level": "warning",
+      "should_retrain": false,
+      "weakness_status": "actionable"
+    },
+    "schema_version": "1.1-bucket",
+    "confidence_kind": "prior_fixed",
+    "confidence_note": "confidence 为构造处先验常量(0.50/0.55)，非实测置信度，不参与门控判定",
+    "confidence_evidence_strength": 0.3333
+  },
+  {
+    "id": "DEC-0577E16E13",
+    "timestamp": "2026-11-16T23:53:47.251771+08:00",
+    "action": "logic_adjustment_and_validation",
+    "confidence": 0.5,
+    "rationale": "检测到位置或模型特异性薄弱，调整融合权重并进行样本外验证",
+    "evidence": {
+      "sample_size": 10,
+      "min_history": 3,
+      "accuracy": 0.772,
+      "trend": "stable",
+      "alert_level": "normal",
+      "should_retrain": false,
+      "retrain_reason": "Performance good (recent avg 0.7720, trend=stable, comprehensive score=0.8322, dynamic threshold=0.0208)",
+      "weakness_status": "actionable",
+      "weak_positions": [
+        {
+          "position": "wan",
+          "top8_rate": 0.7696,
+          "samples": 127,
+          "gap_vs_baseline": -0.0304
+        },
+        {
+          "position": "qian",
+          "top8_rate": 0.7213,
+          "samples": 127,
+          "gap_vs_baseline": -0.0787
+        },
+        {
+          "position": "bai",
+          "top8_rate": 0.7323,
+          "samples": 127,
+          "gap_vs_baseline": -0.0677
+        }
+      ],
+      "weak_models": [],
+      "logic_signals": [
+        "position_specific_degradation"
+      ]
+    },
+    "next_check": "下一期真实开奖对账后重新评估",
+    "state_bucket_id": "SWB_BREAKOUT_MULTI",
+    "state_bucket_detail": {
+      "matched": true,
+      "source": "short_window_break",
+      "n_sources_present": 8
+    },
+    "input_feature_hash": "NO_DF_PREFIX",
+    "reason_codes": [
+      "logic_adjustment_and_validation",
+      "position_specific_degradation"
+    ],
+    "gate_verdicts": {
+      "alert_level": "normal",
+      "should_retrain": false,
+      "weakness_status": "actionable"
+    },
+    "schema_version": "1.1-bucket",
+    "confidence_kind": "prior_fixed",
+    "confidence_note": "confidence 为构造处先验常量(0.50/0.55)，非实测置信度，不参与门控判定",
+    "confidence_evidence_strength": 0.3333
+  },
+  {
+    "id": "DEC-EDA0D631FC",
+    "timestamp": "2026-11-18T00:10:46.030030+08:00",
+    "action": "logic_adjustment_and_validation",
+    "confidence": 0.5,
+    "rationale": "检测到位置或模型特异性薄弱，调整融合权重并进行样本外验证",
+    "evidence": {
+      "sample_size": 10,
+      "min_history": 3,
+      "accuracy": 0.7733333333333332,
+      "trend": "stable",
+      "alert_level": "normal",
+      "should_retrain": false,
+      "retrain_reason": "Performance good (recent avg 0.7733, trend=stable, comprehensive score=0.8281, dynamic threshold=0.0208)",
+      "weakness_status": "actionable",
+      "weak_positions": [
+        {
+          "position": "qian",
+          "top8_rate": 0.7224,
+          "samples": 128,
+          "gap_vs_baseline": -0.0776
+        },
+        {
+          "position": "bai",
+          "top8_rate": 0.731,
+          "samples": 128,
+          "gap_vs_baseline": -0.069
+        }
+      ],
+      "weak_models": [],
+      "logic_signals": [
+        "position_specific_degradation"
+      ]
+    },
+    "next_check": "下一期真实开奖对账后重新评估",
+    "state_bucket_id": "POL_RANDOM_WALK",
+    "state_bucket_detail": {
+      "matched": true,
+      "source": "polarization_state",
+      "n_sources_present": 8
+    },
+    "input_feature_hash": "NO_DF_PREFIX",
+    "reason_codes": [
+      "logic_adjustment_and_validation",
+      "position_specific_degradation"
+    ],
+    "gate_verdicts": {
+      "alert_level": "normal",
+      "should_retrain": false,
+      "weakness_status": "actionable"
+    },
+    "schema_version": "1.1-bucket",
+    "confidence_kind": "prior_fixed",
+    "confidence_note": "confidence 为构造处先验常量(0.50/0.55)，非实测置信度，不参与门控判定",
+    "confidence_evidence_strength": 0.3333
+  },
+  {
+    "id": "DEC-BAF7281F83",
+    "timestamp": "2026-11-19T01:44:35.657553+08:00",
+    "action": "logic_adjustment_and_validation",
+    "confidence": 0.5,
+    "rationale": "检测到位置或模型特异性薄弱，调整融合权重并进行样本外验证",
+    "evidence": {
+      "sample_size": 10,
+      "min_history": 3,
+      "accuracy": 0.7746666666666666,
+      "trend": "improving",
+      "alert_level": "normal",
+      "should_retrain": false,
+      "retrain_reason": "Performance good (recent avg 0.7747, trend=improving, comprehensive score=0.8257, dynamic threshold=0.0208)",
+      "weakness_status": "actionable",
+      "weak_positions": [
+        {
+          "position": "qian",
+          "top8_rate": 0.7235,
+          "samples": 129,
+          "gap_vs_baseline": -0.0765
+        },
+        {
+          "position": "bai",
+          "top8_rate": 0.7297,
+          "samples": 129,
+          "gap_vs_baseline": -0.0703
+        }
+      ],
+      "weak_models": [],
+      "logic_signals": [
+        "position_specific_degradation"
+      ]
+    },
+    "next_check": "下一期真实开奖对账后重新评估",
+    "state_bucket_id": "POL_RANDOM_WALK",
+    "state_bucket_detail": {
+      "matched": true,
+      "source": "polarization_state",
+      "n_sources_present": 8
+    },
+    "input_feature_hash": "NO_DF_PREFIX",
+    "reason_codes": [
+      "logic_adjustment_and_validation",
+      "position_specific_degradation"
+    ],
+    "gate_verdicts": {
+      "alert_level": "normal",
+      "should_retrain": false,
+      "weakness_status": "actionable"
+    },
+    "schema_version": "1.1-bucket",
+    "confidence_kind": "prior_fixed",
+    "confidence_note": "confidence 为构造处先验常量(0.50/0.55)，非实测置信度，不参与门控判定",
+    "confidence_evidence_strength": 0.3333
+  },
+  {
+    "id": "DEC-81DAE556F0",
+    "timestamp": "2026-11-19T23:57:17.360664+08:00",
+    "action": "logic_adjustment_and_validation",
+    "confidence": 0.5,
+    "rationale": "检测到位置或模型特异性薄弱，调整融合权重并进行样本外验证",
+    "evidence": {
+      "sample_size": 10,
+      "min_history": 3,
+      "accuracy": 0.7733333333333333,
+      "trend": "improving",
+      "alert_level": "normal",
+      "should_retrain": false,
+      "retrain_reason": "Performance good (recent avg 0.7733, trend=improving, comprehensive score=0.8245, dynamic threshold=0.0208)",
+      "weakness_status": "actionable",
+      "weak_positions": [
+        {
+          "position": "qian",
+          "top8_rate": 0.7246,
+          "samples": 130,
+          "gap_vs_baseline": -0.0754
+        },
+        {
+          "position": "bai",
+          "top8_rate": 0.7285,
+          "samples": 130,
+          "gap_vs_baseline": -0.0715
+        }
+      ],
+      "weak_models": [],
+      "logic_signals": [
+        "position_specific_degradation"
+      ]
+    },
+    "next_check": "下一期真实开奖对账后重新评估",
+    "state_bucket_id": "POL_RANDOM_WALK",
+    "state_bucket_detail": {
+      "matched": true,
+      "source": "polarization_state",
+      "n_sources_present": 8
+    },
+    "input_feature_hash": "NO_DF_PREFIX",
+    "reason_codes": [
+      "logic_adjustment_and_validation",
+      "position_specific_degradation"
+    ],
+    "gate_verdicts": {
+      "alert_level": "normal",
+      "should_retrain": false,
+      "weakness_status": "actionable"
+    },
+    "schema_version": "1.1-bucket",
+    "confidence_kind": "prior_fixed",
+    "confidence_note": "confidence 为构造处先验常量(0.50/0.55)，非实测置信度，不参与门控判定",
+    "confidence_evidence_strength": 0.3333
+  },
+  {
+    "id": "DEC-5DFDE5FD2F",
+    "timestamp": "2026-11-21T00:21:56.370167+08:00",
+    "action": "logic_adjustment_and_validation",
+    "confidence": 0.5,
+    "rationale": "检测到位置或模型特异性薄弱，调整融合权重并进行样本外验证",
+    "evidence": {
+      "sample_size": 10,
+      "min_history": 3,
+      "accuracy": 0.7739999999999999,
+      "trend": "improving",
+      "alert_level": "normal",
+      "should_retrain": false,
+      "retrain_reason": "Performance good (recent avg 0.7740, trend=improving, comprehensive score=0.8259, dynamic threshold=0.0208)",
+      "weakness_status": "actionable",
+      "weak_positions": [
+        {
+          "position": "qian",
+          "top8_rate": 0.7257,
+          "samples": 131,
+          "gap_vs_baseline": -0.0743
+        },
+        {
+          "position": "bai",
+          "top8_rate": 0.7272,
+          "samples": 131,
+          "gap_vs_baseline": -0.0728
+        }
+      ],
+      "weak_models": [],
+      "logic_signals": [
+        "position_specific_degradation"
+      ]
+    },
+    "next_check": "下一期真实开奖对账后重新评估",
+    "state_bucket_id": "SWB_BREAKOUT_MULTI",
+    "state_bucket_detail": {
+      "matched": true,
+      "source": "short_window_break",
+      "n_sources_present": 8
+    },
+    "input_feature_hash": "NO_DF_PREFIX",
+    "reason_codes": [
+      "logic_adjustment_and_validation",
+      "position_specific_degradation"
+    ],
+    "gate_verdicts": {
+      "alert_level": "normal",
+      "should_retrain": false,
+      "weakness_status": "actionable"
+    },
+    "schema_version": "1.1-bucket",
+    "confidence_kind": "prior_fixed",
+    "confidence_note": "confidence 为构造处先验常量(0.50/0.55)，非实测置信度，不参与门控判定",
+    "confidence_evidence_strength": 0.3333
+  },
+  {
+    "id": "DEC-8486CD8E81",
+    "timestamp": "2026-11-22T00:17:57.164965+08:00",
+    "action": "logic_adjustment_and_validation",
+    "confidence": 0.5,
+    "rationale": "检测到位置或模型特异性薄弱，调整融合权重并进行样本外验证",
+    "evidence": {
+      "sample_size": 10,
+      "min_history": 3,
+      "accuracy": 0.776,
+      "trend": "improving",
+      "alert_level": "normal",
+      "should_retrain": false,
+      "retrain_reason": "Performance good (recent avg 0.7760, trend=improving, comprehensive score=0.8260, dynamic threshold=0.0208)",
+      "weakness_status": "actionable",
+      "weak_positions": [
+        {
+          "position": "qian",
+          "top8_rate": 0.7268,
+          "samples": 132,
+          "gap_vs_baseline": -0.0732
+        },
+        {
+          "position": "bai",
+          "top8_rate": 0.726,
+          "samples": 132,
+          "gap_vs_baseline": -0.074
+        }
+      ],
+      "weak_models": [],
+      "logic_signals": [
+        "position_specific_degradation"
+      ]
+    },
+    "next_check": "下一期真实开奖对账后重新评估",
+    "state_bucket_id": "POL_RANDOM_WALK",
+    "state_bucket_detail": {
+      "matched": true,
+      "source": "polarization_state",
+      "n_sources_present": 8
+    },
+    "input_feature_hash": "NO_DF_PREFIX",
+    "reason_codes": [
+      "logic_adjustment_and_validation",
+      "position_specific_degradation"
+    ],
+    "gate_verdicts": {
+      "alert_level": "normal",
+      "should_retrain": false,
+      "weakness_status": "actionable"
+    },
+    "schema_version": "1.1-bucket",
+    "confidence_kind": "prior_fixed",
+    "confidence_note": "confidence 为构造处先验常量(0.50/0.55)，非实测置信度，不参与门控判定",
+    "confidence_evidence_strength": 0.3333
+  },
+  {
+    "id": "DEC-18CA177904",
+    "timestamp": "2026-11-22T23:52:08.106744+08:00",
+    "action": "logic_adjustment_and_validation",
+    "confidence": 0.5,
+    "rationale": "检测到位置或模型特异性薄弱，调整融合权重并进行样本外验证",
+    "evidence": {
+      "sample_size": 10,
+      "min_history": 3,
+      "accuracy": 0.7779999999999999,
+      "trend": "improving",
+      "alert_level": "normal",
+      "should_retrain": false,
+      "retrain_reason": "Performance good (recent avg 0.7780, trend=improving, comprehensive score=0.8232, dynamic threshold=0.0209)",
+      "weakness_status": "actionable",
+      "weak_positions": [
+        {
+          "position": "qian",
+          "top8_rate": 0.7278,
+          "samples": 133,
+          "gap_vs_baseline": -0.0722
+        },
+        {
+          "position": "bai",
+          "top8_rate": 0.7251,
+          "samples": 133,
+          "gap_vs_baseline": -0.0749
+        }
+      ],
+      "weak_models": [],
+      "logic_signals": [
+        "position_specific_degradation"
+      ]
+    },
+    "next_check": "下一期真实开奖对账后重新评估",
+    "state_bucket_id": "POL_RANDOM_WALK",
+    "state_bucket_detail": {
+      "matched": true,
+      "source": "polarization_state",
+      "n_sources_present": 8
+    },
+    "input_feature_hash": "NO_DF_PREFIX",
+    "reason_codes": [
+      "logic_adjustment_and_validation",
+      "position_specific_degradation"
+    ],
+    "gate_verdicts": {
+      "alert_level": "normal",
+      "should_retrain": false,
+      "weakness_status": "actionable"
+    },
+    "schema_version": "1.1-bucket",
+    "confidence_kind": "prior_fixed",
+    "confidence_note": "confidence 为构造处先验常量(0.50/0.55)，非实测置信度，不参与门控判定",
+    "confidence_evidence_strength": 0.3333
+  },
+  {
+    "id": "DEC-C28DE039B7",
+    "timestamp": "2026-11-23T23:50:03.994587+08:00",
+    "action": "logic_adjustment_and_validation",
+    "confidence": 0.5,
+    "rationale": "检测到位置或模型特异性薄弱，调整融合权重并进行样本外验证",
+    "evidence": {
+      "sample_size": 10,
+      "min_history": 3,
+      "accuracy": 0.7799999999999999,
+      "trend": "increasing",
+      "alert_level": "normal",
+      "should_retrain": false,
+      "retrain_reason": "Performance good (recent avg 0.7800, trend=increasing, comprehensive score=0.8221, dynamic threshold=0.0209)",
+      "weakness_status": "actionable",
+      "weak_positions": [
+        {
+          "position": "qian",
+          "top8_rate": 0.7291,
+          "samples": 134,
+          "gap_vs_baseline": -0.0709
+        },
+        {
+          "position": "bai",
+          "top8_rate": 0.7241,
+          "samples": 134,
+          "gap_vs_baseline": -0.0759
+        }
+      ],
+      "weak_models": [],
+      "logic_signals": [
+        "position_specific_degradation"
+      ]
+    },
+    "next_check": "下一期真实开奖对账后重新评估",
+    "state_bucket_id": "POL_RANDOM_WALK",
+    "state_bucket_detail": {
+      "matched": true,
+      "source": "polarization_state",
+      "n_sources_present": 8
+    },
+    "input_feature_hash": "NO_DF_PREFIX",
+    "reason_codes": [
+      "logic_adjustment_and_validation",
+      "position_specific_degradation"
+    ],
+    "gate_verdicts": {
+      "alert_level": "normal",
+      "should_retrain": false,
+      "weakness_status": "actionable"
+    },
+    "schema_version": "1.1-bucket",
+    "confidence_kind": "prior_fixed",
+    "confidence_note": "confidence 为构造处先验常量(0.50/0.55)，非实测置信度，不参与门控判定",
+    "confidence_evidence_strength": 0.3333
+  },
+  {
+    "id": "DEC-AA1C559AE5",
+    "timestamp": "2026-11-24T23:47:51.577131+08:00",
+    "action": "logic_adjustment_and_validation",
+    "confidence": 0.5,
+    "rationale": "检测到位置或模型特异性薄弱，调整融合权重并进行样本外验证",
+    "evidence": {
+      "sample_size": 10,
+      "min_history": 3,
+      "accuracy": 0.7833333333333333,
+      "trend": "increasing",
+      "alert_level": "normal",
+      "should_retrain": false,
+      "retrain_reason": "Performance good (recent avg 0.7833, trend=increasing, comprehensive score=0.8229, dynamic threshold=0.0209)",
+      "weakness_status": "actionable",
+      "weak_positions": [
+        {
+          "position": "qian",
+          "top8_rate": 0.7304,
+          "samples": 135,
+          "gap_vs_baseline": -0.0696
+        },
+        {
+          "position": "bai",
+          "top8_rate": 0.7232,
+          "samples": 135,
+          "gap_vs_baseline": -0.0768
+        }
+      ],
+      "weak_models": [],
+      "logic_signals": [
+        "position_specific_degradation"
+      ]
+    },
+    "next_check": "下一期真实开奖对账后重新评估",
+    "state_bucket_id": "SWB_BREAKOUT_MULTI",
+    "state_bucket_detail": {
+      "matched": true,
+      "source": "short_window_break",
+      "n_sources_present": 8
+    },
+    "input_feature_hash": "NO_DF_PREFIX",
+    "reason_codes": [
+      "logic_adjustment_and_validation",
+      "position_specific_degradation"
+    ],
+    "gate_verdicts": {
+      "alert_level": "normal",
+      "should_retrain": false,
+      "weakness_status": "actionable"
+    },
+    "schema_version": "1.1-bucket",
+    "confidence_kind": "prior_fixed",
+    "confidence_note": "confidence 为构造处先验常量(0.50/0.55)，非实测置信度，不参与门控判定",
+    "confidence_evidence_strength": 0.3333
+  },
+  {
+    "id": "DEC-4B7E7888F1",
+    "timestamp": "2026-11-25T23:51:22.498392+08:00",
+    "action": "logic_adjustment_and_validation",
+    "confidence": 0.5,
+    "rationale": "检测到位置或模型特异性薄弱，调整融合权重并进行样本外验证",
+    "evidence": {
+      "sample_size": 10,
+      "min_history": 3,
+      "accuracy": 0.7859999999999998,
+      "trend": "increasing",
+      "alert_level": "normal",
+      "should_retrain": false,
+      "retrain_reason": "Performance good (recent avg 0.7860, trend=increasing, comprehensive score=0.8280, dynamic threshold=0.0209)",
+      "weakness_status": "actionable",
+      "weak_positions": [
+        {
+          "position": "qian",
+          "top8_rate": 0.7314,
+          "samples": 136,
+          "gap_vs_baseline": -0.0686
+        },
+        {
+          "position": "bai",
+          "top8_rate": 0.7223,
+          "samples": 136,
+          "gap_vs_baseline": -0.0777
+        }
+      ],
+      "weak_models": [],
+      "logic_signals": [
+        "position_specific_degradation"
+      ]
+    },
+    "next_check": "下一期真实开奖对账后重新评估",
+    "state_bucket_id": "SWB_BREAKOUT_MULTI",
+    "state_bucket_detail": {
+      "matched": true,
+      "source": "short_window_break",
+      "n_sources_present": 8
+    },
+    "input_feature_hash": "NO_DF_PREFIX",
+    "reason_codes": [
+      "logic_adjustment_and_validation",
+      "position_specific_degradation"
+    ],
+    "gate_verdicts": {
+      "alert_level": "normal",
+      "should_retrain": false,
+      "weakness_status": "actionable"
+    },
+    "schema_version": "1.1-bucket",
+    "confidence_kind": "prior_fixed",
+    "confidence_note": "confidence 为构造处先验常量(0.50/0.55)，非实测置信度，不参与门控判定",
+    "confidence_evidence_strength": 0.3333
+  },
+  {
+    "id": "DEC-718367091B",
+    "timestamp": "2026-11-26T23:51:26.756542+08:00",
+    "action": "logic_adjustment_and_validation",
+    "confidence": 0.5,
+    "rationale": "检测到位置或模型特异性薄弱，调整融合权重并进行样本外验证",
+    "evidence": {
+      "sample_size": 10,
+      "min_history": 3,
+      "accuracy": 0.786,
+      "trend": "improving",
+      "alert_level": "normal",
+      "should_retrain": false,
+      "retrain_reason": "Performance good (recent avg 0.7860, trend=improving, comprehensive score=0.8280, dynamic threshold=0.0209)",
+      "weakness_status": "actionable",
+      "weak_positions": [
+        {
+          "position": "qian",
+          "top8_rate": 0.7324,
+          "samples": 137,
+          "gap_vs_baseline": -0.0676
+        },
+        {
+          "position": "bai",
+          "top8_rate": 0.7212,
+          "samples": 137,
+          "gap_vs_baseline": -0.0788
+        }
+      ],
+      "weak_models": [],
+      "logic_signals": [
+        "position_specific_degradation"
+      ]
+    },
+    "next_check": "下一期真实开奖对账后重新评估",
+    "state_bucket_id": "SWB_BREAKOUT_MULTI",
+    "state_bucket_detail": {
+      "matched": true,
+      "source": "short_window_break",
+      "n_sources_present": 8
+    },
+    "input_feature_hash": "NO_DF_PREFIX",
+    "reason_codes": [
+      "logic_adjustment_and_validation",
+      "position_specific_degradation"
+    ],
+    "gate_verdicts": {
+      "alert_level": "normal",
+      "should_retrain": false,
+      "weakness_status": "actionable"
+    },
+    "schema_version": "1.1-bucket",
+    "confidence_kind": "prior_fixed",
+    "confidence_note": "confidence 为构造处先验常量(0.50/0.55)，非实测置信度，不参与门控判定",
+    "confidence_evidence_strength": 0.3333
+  },
+  {
+    "id": "DEC-D6976215FE",
+    "timestamp": "2026-11-27T23:51:32.047801+08:00",
+    "action": "logic_adjustment_and_validation",
+    "confidence": 0.5,
+    "rationale": "检测到位置或模型特异性薄弱，调整融合权重并进行样本外验证",
+    "evidence": {
+      "sample_size": 10,
+      "min_history": 3,
+      "accuracy": 0.7846666666666666,
+      "trend": "improving",
+      "alert_level": "normal",
+      "should_retrain": false,
+      "retrain_reason": "Performance good (recent avg 0.7847, trend=improving, comprehensive score=0.8252, dynamic threshold=0.0209)",
+      "weakness_status": "actionable",
+      "weak_positions": [
+        {
+          "position": "qian",
+          "top8_rate": 0.7333,
+          "samples": 138,
+          "gap_vs_baseline": -0.0667
+        },
+        {
+          "position": "bai",
+          "top8_rate": 0.72,
+          "samples": 138,
+          "gap_vs_baseline": -0.08
+        }
+      ],
+      "weak_models": [],
+      "logic_signals": [
+        "position_specific_degradation"
+      ]
+    },
+    "next_check": "下一期真实开奖对账后重新评估",
+    "state_bucket_id": "POL_RANDOM_WALK",
+    "state_bucket_detail": {
+      "matched": true,
+      "source": "polarization_state",
+      "n_sources_present": 8
+    },
+    "input_feature_hash": "NO_DF_PREFIX",
+    "reason_codes": [
+      "logic_adjustment_and_validation",
+      "position_specific_degradation"
+    ],
+    "gate_verdicts": {
+      "alert_level": "normal",
+      "should_retrain": false,
+      "weakness_status": "actionable"
+    },
+    "schema_version": "1.1-bucket",
+    "confidence_kind": "prior_fixed",
+    "confidence_note": "confidence 为构造处先验常量(0.50/0.55)，非实测置信度，不参与门控判定",
+    "confidence_evidence_strength": 0.3333
+  },
+  {
+    "id": "DEC-0CBF41FACE",
+    "timestamp": "2026-11-28T23:51:48.562508+08:00",
+    "action": "logic_adjustment_and_validation",
+    "confidence": 0.5,
+    "rationale": "检测到位置或模型特异性薄弱，调整融合权重并进行样本外验证",
+    "evidence": {
+      "sample_size": 10,
+      "min_history": 3,
+      "accuracy": 0.784,
+      "trend": "improving",
+      "alert_level": "normal",
+      "should_retrain": false,
+      "retrain_reason": "Performance good (recent avg 0.7840, trend=improving, comprehensive score=0.8246, dynamic threshold=0.0209)",
+      "weakness_status": "actionable",
+      "weak_positions": [
+        {
+          "position": "qian",
+          "top8_rate": 0.7341,
+          "samples": 139,
+          "gap_vs_baseline": -0.0659
+        },
+        {
+          "position": "bai",
+          "top8_rate": 0.7192,
+          "samples": 139,
+          "gap_vs_baseline": -0.0808
+        }
+      ],
+      "weak_models": [],
+      "logic_signals": [
+        "position_specific_degradation"
+      ]
+    },
+    "next_check": "下一期真实开奖对账后重新评估",
+    "state_bucket_id": "SWB_BREAKOUT_MULTI",
+    "state_bucket_detail": {
+      "matched": true,
+      "source": "short_window_break",
+      "n_sources_present": 8
+    },
+    "input_feature_hash": "NO_DF_PREFIX",
+    "reason_codes": [
+      "logic_adjustment_and_validation",
+      "position_specific_degradation"
+    ],
+    "gate_verdicts": {
+      "alert_level": "normal",
+      "should_retrain": false,
+      "weakness_status": "actionable"
+    },
+    "schema_version": "1.1-bucket",
+    "confidence_kind": "prior_fixed",
+    "confidence_note": "confidence 为构造处先验常量(0.50/0.55)，非实测置信度，不参与门控判定",
+    "confidence_evidence_strength": 0.3333
+  },
+  {
+    "id": "DEC-8112560930",
+    "timestamp": "2026-11-30T00:01:45.478410+08:00",
+    "action": "logic_adjustment_and_validation",
+    "confidence": 0.5,
+    "rationale": "检测到位置或模型特异性薄弱，调整融合权重并进行样本外验证",
+    "evidence": {
+      "sample_size": 10,
+      "min_history": 3,
+      "accuracy": 0.7859999999999999,
+      "trend": "stable",
+      "alert_level": "normal",
+      "should_retrain": false,
+      "retrain_reason": "Performance good (recent avg 0.7860, trend=stable, comprehensive score=0.8307, dynamic threshold=0.0209)",
+      "weakness_status": "actionable",
+      "weak_positions": [
+        {
+          "position": "qian",
+          "top8_rate": 0.7348,
+          "samples": 140,
+          "gap_vs_baseline": -0.0652
+        },
+        {
+          "position": "bai",
+          "top8_rate": 0.7186,
+          "samples": 140,
+          "gap_vs_baseline": -0.0814
+        }
+      ],
+      "weak_models": [],
+      "logic_signals": [
+        "position_specific_degradation"
+      ]
+    },
+    "next_check": "下一期真实开奖对账后重新评估",
+    "state_bucket_id": "SWB_BREAKOUT_MULTI",
+    "state_bucket_detail": {
+      "matched": true,
+      "source": "short_window_break",
+      "n_sources_present": 8
+    },
+    "input_feature_hash": "NO_DF_PREFIX",
+    "reason_codes": [
+      "logic_adjustment_and_validation",
+      "position_specific_degradation"
+    ],
+    "gate_verdicts": {
+      "alert_level": "normal",
+      "should_retrain": false,
+      "weakness_status": "actionable"
+    },
+    "schema_version": "1.1-bucket",
+    "confidence_kind": "prior_fixed",
+    "confidence_note": "confidence 为构造处先验常量(0.50/0.55)，非实测置信度，不参与门控判定",
+    "confidence_evidence_strength": 0.3333
+  }
+]

@@ -1,0 +1,3292 @@
+{
+ "EMPTY": [
+  {
+   "file": "main.py",
+   "lineno": 263,
+   "etype": "Exception",
+   "body_snippet": "pass"
+  },
+  {
+   "file": "main.py",
+   "lineno": 269,
+   "etype": "Exception",
+   "body_snippet": "pass"
+  },
+  {
+   "file": "logs/validate_train_memory.py",
+   "lineno": 58,
+   "etype": "Exception",
+   "body_snippet": "pass"
+  },
+  {
+   "file": "scripts/audit_gate_lock.py",
+   "lineno": 44,
+   "etype": "Exception",
+   "body_snippet": "pass"
+  },
+  {
+   "file": "scripts/cycle_ownership_probe.py",
+   "lineno": 25,
+   "etype": "Exception",
+   "body_snippet": "pass"
+  },
+  {
+   "file": "scripts/cycle_ownership_probe.py",
+   "lineno": 30,
+   "etype": "Exception",
+   "body_snippet": "pass"
+  },
+  {
+   "file": "scripts/cycle_ownership_probe.py",
+   "lineno": 35,
+   "etype": "Exception",
+   "body_snippet": "pass"
+  },
+  {
+   "file": "scripts/danger_scan_this_cycle.py",
+   "lineno": 34,
+   "etype": "ValueError",
+   "body_snippet": "pass"
+  },
+  {
+   "file": "scripts/pre_cycle_deep_audit.py",
+   "lineno": 665,
+   "etype": "FileNotFoundError",
+   "body_snippet": "pass"
+  },
+  {
+   "file": "scripts/pre_cycle_deep_audit.py",
+   "lineno": 389,
+   "etype": "Exception",
+   "body_snippet": "pass"
+  },
+  {
+   "file": "scripts/_verify_feature_verdict_fix.py",
+   "lineno": 41,
+   "etype": "Exception",
+   "body_snippet": "pass"
+  },
+  {
+   "file": "src/ai/orchestrator.py",
+   "lineno": 166,
+   "etype": "ImportError",
+   "body_snippet": "pass"
+  },
+  {
+   "file": "src/ai/orchestrator.py",
+   "lineno": 193,
+   "etype": "ImportError",
+   "body_snippet": "pass"
+  },
+  {
+   "file": "src/ai/orchestrator.py",
+   "lineno": 214,
+   "etype": "ImportError",
+   "body_snippet": "pass"
+  },
+  {
+   "file": "src/ai/tools/pl5.py",
+   "lineno": 24,
+   "etype": "ImportError",
+   "body_snippet": "pass"
+  },
+  {
+   "file": "src/core/adaptive/pl5_state_conditional.py",
+   "lineno": 82,
+   "etype": "FileNotFoundError",
+   "body_snippet": "pass"
+  },
+  {
+   "file": "src/core/adaptive/pl5_state_run_report.py",
+   "lineno": 73,
+   "etype": "FileNotFoundError",
+   "body_snippet": "pass"
+  },
+  {
+   "file": "src/core/adaptive/pl5_streak_normality_fallacy.py",
+   "lineno": 83,
+   "etype": "FileNotFoundError",
+   "body_snippet": "pass"
+  },
+  {
+   "file": "src/core/rl/bayesian_inference.py",
+   "lineno": 104,
+   "etype": "ImportError",
+   "body_snippet": "pass"
+  },
+  {
+   "file": "src/core/utils/logger.py",
+   "lineno": 61,
+   "etype": "(PermissionError, OSError)",
+   "body_snippet": "pass"
+  },
+  {
+   "file": "src/core/utils/logger.py",
+   "lineno": 71,
+   "etype": "(PermissionError, OSError)",
+   "body_snippet": "pass"
+  },
+  {
+   "file": "src/tools/api_layer.py",
+   "lineno": 34,
+   "etype": "ImportError",
+   "body_snippet": "pass"
+  },
+  {
+   "file": "src/tools/api_layer.py",
+   "lineno": 42,
+   "etype": "ImportError",
+   "body_snippet": "pass"
+  },
+  {
+   "file": "src/tools/api_layer.py",
+   "lineno": 49,
+   "etype": "ImportError",
+   "body_snippet": "pass"
+  },
+  {
+   "file": "tests/test_adaptive_self_evolution.py",
+   "lineno": 59,
+   "etype": "ImportError",
+   "body_snippet": "pass"
+  },
+  {
+   "file": "tests/test_adaptive_self_evolution.py",
+   "lineno": 72,
+   "etype": "ImportError",
+   "body_snippet": "pass"
+  }
+ ],
+ "CONTINUE_ONLY": [
+  {
+   "file": "scripts/cps_ab_experiment.py",
+   "lineno": 102,
+   "etype": "Exception",
+   "body_snippet": "continue"
+  },
+  {
+   "file": "scripts/cross_period_state_diagnostic.py",
+   "lineno": 61,
+   "etype": "(ValueError, IndexError)",
+   "body_snippet": "continue"
+  },
+  {
+   "file": "scripts/daily_check.py",
+   "lineno": 518,
+   "etype": "Exception",
+   "body_snippet": "continue"
+  },
+  {
+   "file": "scripts/daily_check.py",
+   "lineno": 679,
+   "etype": "Exception",
+   "body_snippet": "continue"
+  },
+  {
+   "file": "scripts/daily_check.py",
+   "lineno": 714,
+   "etype": "Exception",
+   "body_snippet": "continue"
+  },
+  {
+   "file": "scripts/daily_check.py",
+   "lineno": 783,
+   "etype": "Exception",
+   "body_snippet": "continue"
+  },
+  {
+   "file": "scripts/diag_model_hit_rates.py",
+   "lineno": 30,
+   "etype": "ValueError",
+   "body_snippet": "continue"
+  },
+  {
+   "file": "scripts/diag_position_attribution.py",
+   "lineno": 40,
+   "etype": "(ValueError, IndexError)",
+   "body_snippet": "continue"
+  },
+  {
+   "file": "scripts/diag_position_attribution.py",
+   "lineno": 66,
+   "etype": "json.JSONDecodeError",
+   "body_snippet": "continue"
+  },
+  {
+   "file": "scripts/graph_refusion_backtest.py",
+   "lineno": 53,
+   "etype": "ValueError",
+   "body_snippet": "continue"
+  },
+  {
+   "file": "scripts/graph_refusion_backtest.py",
+   "lineno": 57,
+   "etype": "ValueError",
+   "body_snippet": "continue"
+  },
+  {
+   "file": "scripts/maintain_compress_logs.py",
+   "lineno": 26,
+   "etype": "OSError",
+   "body_snippet": "continue"
+  },
+  {
+   "file": "scripts/optimize_yield.py",
+   "lineno": 105,
+   "etype": "Exception",
+   "body_snippet": "continue"
+  },
+  {
+   "file": "scripts/optimize_yield.py",
+   "lineno": 130,
+   "etype": "Exception",
+   "body_snippet": "continue"
+  },
+  {
+   "file": "scripts/run_history_persistence_check.py",
+   "lineno": 304,
+   "etype": "Exception",
+   "body_snippet": "continue"
+  },
+  {
+   "file": "scripts/structural_break_probe.py",
+   "lineno": 38,
+   "etype": "(ValueError, IndexError)",
+   "body_snippet": "continue"
+  },
+  {
+   "file": "scripts/validate_feature_experiments.py",
+   "lineno": 162,
+   "etype": "(KeyError, TypeError, ValueError)",
+   "body_snippet": "continue"
+  },
+  {
+   "file": "scripts/verify_no_lost_zero.py",
+   "lineno": 185,
+   "etype": "(KeyError, ValueError)",
+   "body_snippet": "continue"
+  },
+  {
+   "file": "scripts/wan_top8_backtest.py",
+   "lineno": 92,
+   "etype": "Exception",
+   "body_snippet": "continue"
+  },
+  {
+   "file": "scripts/window_scan.py",
+   "lineno": 35,
+   "etype": "(ValueError, IndexError)",
+   "body_snippet": "continue"
+  },
+  {
+   "file": "scripts/xgboost_ab_experiment.py",
+   "lineno": 177,
+   "etype": "Exception",
+   "body_snippet": "continue"
+  },
+  {
+   "file": "scripts/_a2_higher_order.py",
+   "lineno": 23,
+   "etype": "bare",
+   "body_snippet": "continue"
+  },
+  {
+   "file": "scripts/_edge_reexam.py",
+   "lineno": 32,
+   "etype": "bare",
+   "body_snippet": "continue"
+  },
+  {
+   "file": "scripts/deploy/check_environment.py",
+   "lineno": 192,
+   "etype": "bare",
+   "body_snippet": "continue"
+  },
+  {
+   "file": "scripts/deploy/process_watchdog.py",
+   "lineno": 202,
+   "etype": "(psutil.NoSuchProcess, psutil.AccessDenied, psutil.ZombieProcess)",
+   "body_snippet": "continue"
+  },
+  {
+   "file": "scripts/deploy/rollback.py",
+   "lineno": 449,
+   "etype": "(psutil.NoSuchProcess, psutil.AccessDenied, psutil.ZombieProcess)",
+   "body_snippet": "continue"
+  },
+  {
+   "file": "scripts/research/polarization_reversion_probe.py",
+   "lineno": 79,
+   "etype": "(ValueError, IndexError)",
+   "body_snippet": "continue"
+  },
+  {
+   "file": "scripts/research/test_prefix_invariance.py",
+   "lineno": 116,
+   "etype": "(ValueError, TypeError)",
+   "body_snippet": "continue"
+  },
+  {
+   "file": "scripts/research/window_sweep_sensitivity.py",
+   "lineno": 55,
+   "etype": "(ValueError, IndexError)",
+   "body_snippet": "continue"
+  },
+  {
+   "file": "src/core/self_learning.py",
+   "lineno": 610,
+   "etype": "(TypeError, ValueError)",
+   "body_snippet": "continue"
+  },
+  {
+   "file": "src/core/self_learning.py",
+   "lineno": 1398,
+   "etype": "Exception",
+   "body_snippet": "continue"
+  },
+  {
+   "file": "src/core/self_learning.py",
+   "lineno": 633,
+   "etype": "(TypeError, ValueError)",
+   "body_snippet": "continue"
+  },
+  {
+   "file": "src/core/adaptive/horizon_drift.py",
+   "lineno": 80,
+   "etype": "(ValueError, IndexError)",
+   "body_snippet": "continue"
+  },
+  {
+   "file": "src/core/adaptive/interpreter.py",
+   "lineno": 95,
+   "etype": "Exception",
+   "body_snippet": "continue"
+  },
+  {
+   "file": "src/core/adaptive/period_calendar.py",
+   "lineno": 58,
+   "etype": "(KeyError, ValueError, TypeError)",
+   "body_snippet": "continue"
+  },
+  {
+   "file": "src/core/adaptive/pl5_basic_features.py",
+   "lineno": 76,
+   "etype": "Exception",
+   "body_snippet": "continue"
+  },
+  {
+   "file": "src/core/adaptive/pl5_basic_features_comprehensive.py",
+   "lineno": 73,
+   "etype": "(ValueError, IndexError)",
+   "body_snippet": "continue"
+  },
+  {
+   "file": "src/core/adaptive/pl5_state_conditional.py",
+   "lineno": 70,
+   "etype": "ValueError",
+   "body_snippet": "continue"
+  },
+  {
+   "file": "src/core/adaptive/pl5_state_conditional.py",
+   "lineno": 80,
+   "etype": "(ValueError, IndexError)",
+   "body_snippet": "continue"
+  },
+  {
+   "file": "src/core/adaptive/pl5_state_run_report.py",
+   "lineno": 61,
+   "etype": "ValueError",
+   "body_snippet": "continue"
+  },
+  {
+   "file": "src/core/adaptive/pl5_state_run_report.py",
+   "lineno": 71,
+   "etype": "(ValueError, IndexError)",
+   "body_snippet": "continue"
+  },
+  {
+   "file": "src/core/adaptive/pl5_streak_normality_fallacy.py",
+   "lineno": 71,
+   "etype": "ValueError",
+   "body_snippet": "continue"
+  },
+  {
+   "file": "src/core/adaptive/pl5_streak_normality_fallacy.py",
+   "lineno": 81,
+   "etype": "(ValueError, IndexError)",
+   "body_snippet": "continue"
+  },
+  {
+   "file": "src/core/adaptive/signal_gate.py",
+   "lineno": 333,
+   "etype": "(ValueError, TypeError)",
+   "body_snippet": "continue"
+  },
+  {
+   "file": "src/core/adaptive/signal_gate.py",
+   "lineno": 300,
+   "etype": "(ValueError, IndexError)",
+   "body_snippet": "continue"
+  },
+  {
+   "file": "src/core/adaptive/signal_gate.py",
+   "lineno": 361,
+   "etype": "json.JSONDecodeError",
+   "body_snippet": "continue"
+  },
+  {
+   "file": "src/core/analysis/changepoint_ledger.py",
+   "lineno": 127,
+   "etype": "(ValueError, IndexError)",
+   "body_snippet": "continue"
+  },
+  {
+   "file": "src/core/analysis/direction_arbiter.py",
+   "lineno": 77,
+   "etype": "(ValueError, IndexError)",
+   "body_snippet": "continue"
+  },
+  {
+   "file": "src/core/analysis/polarization_state.py",
+   "lineno": 72,
+   "etype": "(ValueError, IndexError)",
+   "body_snippet": "continue"
+  },
+  {
+   "file": "src/core/analysis/regime_exploiter.py",
+   "lineno": 64,
+   "etype": "(ValueError, IndexError)",
+   "body_snippet": "continue"
+  },
+  {
+   "file": "src/core/analysis/structural_break_monitor.py",
+   "lineno": 207,
+   "etype": "(ValueError, IndexError)",
+   "body_snippet": "continue"
+  },
+  {
+   "file": "src/core/analysis/structural_dynamics.py",
+   "lineno": 510,
+   "etype": "(ValueError, IndexError)",
+   "body_snippet": "continue"
+  },
+  {
+   "file": "src/core/features/engineer.py",
+   "lineno": 2767,
+   "etype": "(ValueError, IndexError)",
+   "body_snippet": "continue"
+  },
+  {
+   "file": "src/core/features/group_ablation.py",
+   "lineno": 195,
+   "etype": "Exception",
+   "body_snippet": "continue"
+  },
+  {
+   "file": "src/core/features/exploration/validator.py",
+   "lineno": 132,
+   "etype": "Exception",
+   "body_snippet": "continue"
+  },
+  {
+   "file": "src/core/learning/counterfactual_ledger.py",
+   "lineno": 244,
+   "etype": "(TypeError, ValueError)",
+   "body_snippet": "continue"
+  },
+  {
+   "file": "src/core/learning/counterfactual_ledger.py",
+   "lineno": 357,
+   "etype": "Exception",
+   "body_snippet": "continue"
+  },
+  {
+   "file": "src/core/learning/counterfactual_ledger.py",
+   "lineno": 107,
+   "etype": "Exception",
+   "body_snippet": "continue"
+  },
+  {
+   "file": "src/core/learning/counterfactual_ledger.py",
+   "lineno": 201,
+   "etype": "(ValueError, IndexError)",
+   "body_snippet": "continue"
+  },
+  {
+   "file": "src/core/learning/experience_replay.py",
+   "lineno": 231,
+   "etype": "Exception",
+   "body_snippet": "continue"
+  },
+  {
+   "file": "src/core/models/advanced_sequence.py",
+   "lineno": 175,
+   "etype": "Exception",
+   "body_snippet": "continue"
+  },
+  {
+   "file": "src/core/models/model_version_manager.py",
+   "lineno": 471,
+   "etype": "Exception",
+   "body_snippet": "continue"
+  },
+  {
+   "file": "src/research/continuous_review.py",
+   "lineno": 540,
+   "etype": "Exception",
+   "body_snippet": "continue"
+  },
+  {
+   "file": "src/research/production_logics.py",
+   "lineno": 78,
+   "etype": "(ValueError, TypeError, IndexError)",
+   "body_snippet": "continue"
+  },
+  {
+   "file": "src/research/research_ledger.py",
+   "lineno": 42,
+   "etype": "json.JSONDecodeError",
+   "body_snippet": "continue"
+  },
+  {
+   "file": "src/research/research_to_training_bridge.py",
+   "lineno": 58,
+   "etype": "Exception",
+   "body_snippet": "continue"
+  },
+  {
+   "file": "src/utils/pl5_process_identity.py",
+   "lineno": 204,
+   "etype": "(psutil.NoSuchProcess, psutil.AccessDenied)",
+   "body_snippet": "continue"
+  },
+  {
+   "file": "src/utils/process_guardian.py",
+   "lineno": 141,
+   "etype": "(psutil.NoSuchProcess, psutil.AccessDenied)",
+   "body_snippet": "continue"
+  },
+  {
+   "file": "src/utils/process_guardian.py",
+   "lineno": 167,
+   "etype": "(psutil.NoSuchProcess, psutil.AccessDenied)",
+   "body_snippet": "continue"
+  },
+  {
+   "file": "src/utils/process_guardian.py",
+   "lineno": 186,
+   "etype": "(psutil.NoSuchProcess, psutil.AccessDenied)",
+   "body_snippet": "continue"
+  }
+ ],
+ "RETURN_ONLY": [
+  {
+   "file": "monitor/pl5_guard.py",
+   "lineno": 60,
+   "etype": "Exception",
+   "body_snippet": "return None"
+  },
+  {
+   "file": "monitor/pl5_guard.py",
+   "lineno": 168,
+   "etype": "Exception",
+   "body_snippet": "return None"
+  },
+  {
+   "file": "monitor/pl5_proc_utils.py",
+   "lineno": 131,
+   "etype": "Exception",
+   "body_snippet": "return None"
+  },
+  {
+   "file": "monitor/pl5_proc_utils.py",
+   "lineno": 265,
+   "etype": "Exception",
+   "body_snippet": "return None"
+  },
+  {
+   "file": "monitor/pl5_proc_utils.py",
+   "lineno": 346,
+   "etype": "Exception",
+   "body_snippet": "return None"
+  },
+  {
+   "file": "scripts/prediction_archive.py",
+   "lineno": 83,
+   "etype": "Exception",
+   "body_snippet": "return None"
+  },
+  {
+   "file": "scripts/run_history_persistence_check.py",
+   "lineno": 104,
+   "etype": "Exception",
+   "body_snippet": "return None"
+  },
+  {
+   "file": "scripts/validate_feature_experiments.py",
+   "lineno": 144,
+   "etype": "Exception",
+   "body_snippet": "return None"
+  },
+  {
+   "file": "src/agents/coordination/protocol.py",
+   "lineno": 145,
+   "etype": "asyncio.TimeoutError",
+   "body_snippet": "return None"
+  },
+  {
+   "file": "src/ai/model_protection.py",
+   "lineno": 39,
+   "etype": "ValueError",
+   "body_snippet": "return None"
+  },
+  {
+   "file": "src/ai/orchestrator.py",
+   "lineno": 99,
+   "etype": "Exception",
+   "body_snippet": "return None"
+  },
+  {
+   "file": "src/ai/orchestrator.py",
+   "lineno": 536,
+   "etype": "Exception",
+   "body_snippet": "return None"
+  },
+  {
+   "file": "src/ai/memory/long_term_memory.py",
+   "lineno": 94,
+   "etype": "Exception",
+   "body_snippet": "return None"
+  },
+  {
+   "file": "src/ai/memory/vector_memory.py",
+   "lineno": 80,
+   "etype": "Exception",
+   "body_snippet": "return None"
+  },
+  {
+   "file": "src/ai/tools/pl5.py",
+   "lineno": 134,
+   "etype": "Exception",
+   "body_snippet": "return None"
+  },
+  {
+   "file": "src/app/analyze_and_send.py",
+   "lineno": 27,
+   "etype": "(TypeError, ValueError)",
+   "body_snippet": "return None"
+  },
+  {
+   "file": "src/core/knowledge_graph.py",
+   "lineno": 241,
+   "etype": "Exception",
+   "body_snippet": "return None"
+  },
+  {
+   "file": "src/core/adaptive/signal_gate.py",
+   "lineno": 499,
+   "etype": "Exception",
+   "body_snippet": "return None"
+  },
+  {
+   "file": "src/core/analysis/structural_dynamics.py",
+   "lineno": 514,
+   "etype": "Exception",
+   "body_snippet": "return None"
+  },
+  {
+   "file": "src/core/features/auto_feature_learner.py",
+   "lineno": 455,
+   "etype": "Exception",
+   "body_snippet": "return None"
+  },
+  {
+   "file": "src/core/features/engineer.py",
+   "lineno": 2743,
+   "etype": "(ValueError, TypeError)",
+   "body_snippet": "return None"
+  },
+  {
+   "file": "src/core/learning/experience_replay.py",
+   "lineno": 568,
+   "etype": "Exception",
+   "body_snippet": "return None"
+  },
+  {
+   "file": "src/core/models/model_version_manager.py",
+   "lineno": 131,
+   "etype": "ValueError",
+   "body_snippet": "return None"
+  },
+  {
+   "file": "src/utils/pl5_process_identity.py",
+   "lineno": 86,
+   "etype": "(ValueError, OSError)",
+   "body_snippet": "return None"
+  }
+ ],
+ "NOLOG_LOGIC": [
+  {
+   "file": "cpp_core/pl5_core.py",
+   "lineno": 167,
+   "etype": "Exception",
+   "body_snippet": "lo, hi = (min(data), max(data)) ; step = (hi - lo + 1) / self.n_components ; self._means = [lo + step * i for i in range(self.n_component ; self._fitt"
+  },
+  {
+   "file": "monitor/agent_monitor.py",
+   "lineno": 29,
+   "etype": "ImportError",
+   "body_snippet": "try:\n    import importlib\n    _mod = importlib.import_module"
+  },
+  {
+   "file": "monitor/agent_monitor.py",
+   "lineno": 36,
+   "etype": "Exception",
+   "body_snippet": "AgentOrchestrator = None"
+  },
+  {
+   "file": "monitor/cycle_sentinel.py",
+   "lineno": 93,
+   "etype": "Exception",
+   "body_snippet": "return 99999.0"
+  },
+  {
+   "file": "monitor/cycle_sentinel.py",
+   "lineno": 100,
+   "etype": "Exception",
+   "body_snippet": "return {}"
+  },
+  {
+   "file": "monitor/perfect_monitor.py",
+   "lineno": 59,
+   "etype": "Exception",
+   "body_snippet": "try:\n    total, used, free = _shutil.disk_usage('.')\n    dis"
+  },
+  {
+   "file": "monitor/perfect_monitor.py",
+   "lineno": 68,
+   "etype": "Exception",
+   "body_snippet": "disk_info = {'total': 0, 'used': 0, 'free': 0, 'percent': 0."
+  },
+  {
+   "file": "monitor/pl5_guard.py",
+   "lineno": 158,
+   "etype": "Exception",
+   "body_snippet": "return 0.0"
+  },
+  {
+   "file": "monitor/pl5_guard.py",
+   "lineno": 206,
+   "etype": "Exception",
+   "body_snippet": "return 0.0"
+  },
+  {
+   "file": "monitor/pl5_proc_utils.py",
+   "lineno": 24,
+   "etype": "Exception",
+   "body_snippet": "return []"
+  },
+  {
+   "file": "monitor/pl5_proc_utils.py",
+   "lineno": 46,
+   "etype": "Exception",
+   "body_snippet": "return False"
+  },
+  {
+   "file": "monitor/pl5_proc_utils.py",
+   "lineno": 214,
+   "etype": "Exception",
+   "body_snippet": "return False"
+  },
+  {
+   "file": "monitor/pl5_proc_utils.py",
+   "lineno": 364,
+   "etype": "OSError",
+   "body_snippet": "return False"
+  },
+  {
+   "file": "monitor/pl5_proc_utils.py",
+   "lineno": 373,
+   "etype": "Exception",
+   "body_snippet": "exp = None"
+  },
+  {
+   "file": "monitor/pl5_proc_utils.py",
+   "lineno": 101,
+   "etype": "(OSError, IOError)",
+   "body_snippet": "time.sleep(0.05)"
+  },
+  {
+   "file": "monitor/stop_stale_cycle.py",
+   "lineno": 59,
+   "etype": "(psutil.NoSuchProcess, psutil.AccessDenied)",
+   "body_snippet": "return False"
+  },
+  {
+   "file": "monitor/stop_stale_cycle.py",
+   "lineno": 80,
+   "etype": "Exception",
+   "body_snippet": "log(f'匹配 PID={p.pid}')"
+  },
+  {
+   "file": "monitor/stop_stale_cycle.py",
+   "lineno": 91,
+   "etype": "psutil.NoSuchProcess",
+   "body_snippet": "log(f'PID={pid} 已自行退出') ; continue"
+  },
+  {
+   "file": "monitor/stop_stale_cycle.py",
+   "lineno": 94,
+   "etype": "Exception",
+   "body_snippet": "log(f'PID={pid} terminate 异常：{e}')"
+  },
+  {
+   "file": "monitor/stop_stale_cycle.py",
+   "lineno": 104,
+   "etype": "Exception",
+   "body_snippet": "log(f'PID={p.pid} kill 异常：{e}')"
+  },
+  {
+   "file": "results/architecture_audit_20260905/_refine_defects.py",
+   "lineno": 95,
+   "etype": "Exception",
+   "body_snippet": "return (rel, [], [])"
+  },
+  {
+   "file": "results/architecture_audit_20260905/_static_analyzer.py",
+   "lineno": 78,
+   "etype": "SyntaxError",
+   "body_snippet": "return (None, 'SyntaxError: %s' % e, '')"
+  },
+  {
+   "file": "results/architecture_audit_20260905/_static_analyzer.py",
+   "lineno": 80,
+   "etype": "Exception",
+   "body_snippet": "return (None, '%s: %s' % (type(e).__name__, e), '')"
+  },
+  {
+   "file": "scripts/check_feature_contract.py",
+   "lineno": 50,
+   "etype": "Exception",
+   "body_snippet": "return {'_error': str(e)}"
+  },
+  {
+   "file": "scripts/check_feature_contract.py",
+   "lineno": 100,
+   "etype": "Exception",
+   "body_snippet": "infos.append(f'生产模型pkl加载失败(降级为history模态比对): {e}')"
+  },
+  {
+   "file": "scripts/cycle_ownership_probe.py",
+   "lineno": 58,
+   "etype": "(psutil.NoSuchProcess, psutil.AccessDenied, psutil.ZombieProcess)",
+   "body_snippet": "return (None, None)"
+  },
+  {
+   "file": "scripts/cycle_ownership_probe.py",
+   "lineno": 70,
+   "etype": "Exception",
+   "body_snippet": "rss = -1"
+  },
+  {
+   "file": "scripts/daily_check.py",
+   "lineno": 71,
+   "etype": "subprocess.TimeoutExpired",
+   "body_snippet": "return (-1, '', f\"命令超时 ({timeout}s): {' '.join(cmd)}\")"
+  },
+  {
+   "file": "scripts/daily_check.py",
+   "lineno": 73,
+   "etype": "FileNotFoundError",
+   "body_snippet": "return (-2, '', f'命令未找到: {cmd[0]}')"
+  },
+  {
+   "file": "scripts/daily_check.py",
+   "lineno": 75,
+   "etype": "Exception",
+   "body_snippet": "return (-3, '', f'执行异常: {e}')"
+  },
+  {
+   "file": "scripts/daily_check.py",
+   "lineno": 210,
+   "etype": "json.JSONDecodeError",
+   "body_snippet": "issues = [] ; if stderr:\n    findings.append(Finding(SEVERITY_P2, 'Lint', "
+  },
+  {
+   "file": "scripts/daily_check.py",
+   "lineno": 296,
+   "etype": "Exception",
+   "body_snippet": "return False"
+  },
+  {
+   "file": "scripts/daily_check.py",
+   "lineno": 457,
+   "etype": "json.JSONDecodeError",
+   "body_snippet": "return CheckResult('Bandit 安全扫描', 'warn', 'bandit 输出解析失败', ["
+  },
+  {
+   "file": "scripts/daily_check.py",
+   "lineno": 130,
+   "etype": "ValueError",
+   "body_snippet": "return self.file_path"
+  },
+  {
+   "file": "scripts/daily_check.py",
+   "lineno": 671,
+   "etype": "SyntaxError",
+   "body_snippet": "findings.append(Finding(SEVERITY_P0, 'BUG:语法错误', fpath, e.li ; parse_errors += 1 ; continue"
+  },
+  {
+   "file": "scripts/daily_check.py",
+   "lineno": 710,
+   "etype": "SyntaxError",
+   "body_snippet": "import_errors += 1 ; continue"
+  },
+  {
+   "file": "scripts/feature_diversity_diagnostic.py",
+   "lineno": 70,
+   "etype": "Exception",
+   "body_snippet": "cond = float('inf')"
+  },
+  {
+   "file": "scripts/optimize_yield.py",
+   "lineno": 229,
+   "etype": "Exception",
+   "body_snippet": "cur = {}"
+  },
+  {
+   "file": "scripts/phase2_ab_gate.py",
+   "lineno": 72,
+   "etype": "Exception",
+   "body_snippet": "return 'not_registered'"
+  },
+  {
+   "file": "scripts/prediction_archive.py",
+   "lineno": 91,
+   "etype": "Exception",
+   "body_snippet": "return {}"
+  },
+  {
+   "file": "scripts/prediction_archive.py",
+   "lineno": 737,
+   "etype": "Exception",
+   "body_snippet": "PROCESSED_DATA_DIR = ROOT / 'data' / 'processed'"
+  },
+  {
+   "file": "scripts/prediction_archive.py",
+   "lineno": 294,
+   "etype": "Exception",
+   "body_snippet": "_conf_state = None"
+  },
+  {
+   "file": "scripts/preflight_check.py",
+   "lineno": 85,
+   "etype": "Exception",
+   "body_snippet": "vers.append('xgboost=未装(可选,LightGBM 优先)')"
+  },
+  {
+   "file": "scripts/preflight_check.py",
+   "lineno": 168,
+   "etype": "Exception",
+   "body_snippet": "fail('调度配置', f'JSON 解析失败: {exc}') ; return"
+  },
+  {
+   "file": "scripts/preflight_check.py",
+   "lineno": 254,
+   "etype": "Exception",
+   "body_snippet": "warn('内存', str(exc))"
+  },
+  {
+   "file": "scripts/preflight_check.py",
+   "lineno": 293,
+   "etype": "Exception",
+   "body_snippet": "fail('周期窗口函数', f'{exc.__class__.__name__}: {exc}')"
+  },
+  {
+   "file": "scripts/preflight_check.py",
+   "lineno": 76,
+   "etype": "Exception",
+   "body_snippet": "missing.append(f'{m}({exc.__class__.__name__})')"
+  },
+  {
+   "file": "scripts/preflight_check.py",
+   "lineno": 152,
+   "etype": "Exception",
+   "body_snippet": "bad.append(f'{m}: {exc.__class__.__name__}: {exc}')"
+  },
+  {
+   "file": "scripts/preflight_check.py",
+   "lineno": 183,
+   "etype": "Exception",
+   "body_snippet": "bad.append(f'{p.name}: {exc.__class__.__name__}')"
+  },
+  {
+   "file": "scripts/preflight_check.py",
+   "lineno": 234,
+   "etype": "Exception",
+   "body_snippet": "last_err = f'{exc.__class__.__name__}: {exc}' ; time.sleep(3 * attempt)"
+  },
+  {
+   "file": "scripts/preflight_check.py",
+   "lineno": 268,
+   "etype": "Exception",
+   "body_snippet": "warn('磁盘', f'{drive} {exc}')"
+  },
+  {
+   "file": "scripts/preflight_check.py",
+   "lineno": 279,
+   "etype": "Exception",
+   "body_snippet": "fail('目录可写', f'{rel}: {exc}') ; break"
+  },
+  {
+   "file": "scripts/preflight_check.py",
+   "lineno": 310,
+   "etype": "Exception",
+   "body_snippet": "warn('上轮状态', str(exc))"
+  },
+  {
+   "file": "scripts/preflight_check.py",
+   "lineno": 330,
+   "etype": "Exception",
+   "body_snippet": "fail(fn.__name__, traceback.format_exc(limit=3))"
+  },
+  {
+   "file": "scripts/preflight_check.py",
+   "lineno": 128,
+   "etype": "Exception",
+   "body_snippet": "bad.append(f'{rel}: {exc.__class__.__name__}: {exc}')"
+  },
+  {
+   "file": "scripts/pre_cycle_deep_audit.py",
+   "lineno": 121,
+   "etype": "subprocess.TimeoutExpired",
+   "body_snippet": "ph.timed_out = True ; ph.status = 'WARN' ; ph.dur = time.time() - t0 ; ph.detail = '超时 %ds（重项，降级为 WARN 不阻塞）' % timeout ; return ph"
+  },
+  {
+   "file": "scripts/pre_cycle_deep_audit.py",
+   "lineno": 127,
+   "etype": "Exception",
+   "body_snippet": "ph.status = 'WARN' ; ph.dur = time.time() - t0 ; ph.detail = '执行异常: %s' % e ; return ph"
+  },
+  {
+   "file": "scripts/pre_cycle_deep_audit.py",
+   "lineno": 195,
+   "etype": "Exception",
+   "body_snippet": "ph.status = 'WARN' ; ph.detail = '快照采集异常: %s' % e"
+  },
+  {
+   "file": "scripts/pre_cycle_deep_audit.py",
+   "lineno": 293,
+   "etype": "Exception",
+   "body_snippet": "active_pid = None"
+  },
+  {
+   "file": "scripts/pre_cycle_deep_audit.py",
+   "lineno": 395,
+   "etype": "Exception",
+   "body_snippet": "alerts.append('enhanced_predictor 校验异常: %s' % e)"
+  },
+  {
+   "file": "scripts/pre_cycle_deep_audit.py",
+   "lineno": 315,
+   "etype": "Exception",
+   "body_snippet": "bk = fp.with_name(fp.name + '.bak_%s' % _ts()) ; if not DRY_RUN:\n    try:\n        fp.rename(bk)\n        repai ; continue"
+  },
+  {
+   "file": "scripts/pre_cycle_deep_audit.py",
+   "lineno": 472,
+   "etype": "Exception",
+   "body_snippet": "errors.append('%s 处理异常: %s' % (base, e))"
+  },
+  {
+   "file": "scripts/pre_cycle_deep_audit.py",
+   "lineno": 480,
+   "etype": "Exception",
+   "body_snippet": "errors.append('探针清理失败 %s: %s' % (os.path.basename(fp), e))"
+  },
+  {
+   "file": "scripts/pre_cycle_deep_audit.py",
+   "lineno": 142,
+   "etype": "(TypeError, ValueError)",
+   "body_snippet": "cnt = -1"
+  },
+  {
+   "file": "scripts/pre_cycle_deep_audit.py",
+   "lineno": 380,
+   "etype": "Exception",
+   "body_snippet": "fc_len = None"
+  },
+  {
+   "file": "scripts/pre_cycle_deep_audit.py",
+   "lineno": 322,
+   "etype": "Exception",
+   "body_snippet": "alerts.append('%s 备份失败: %s' % (label, ex))"
+  },
+  {
+   "file": "scripts/pre_cycle_deep_audit.py",
+   "lineno": 341,
+   "etype": "Exception",
+   "body_snippet": "alerts.append('%s 备份失败: %s' % (label, ex))"
+  },
+  {
+   "file": "scripts/restart_daily_cycle.py",
+   "lineno": 59,
+   "etype": "Exception",
+   "body_snippet": "return False"
+  },
+  {
+   "file": "scripts/restart_daily_cycle.py",
+   "lineno": 70,
+   "etype": "Exception",
+   "body_snippet": "return f'  {name:<10} pid={pid} -> gone already ({e.__class_"
+  },
+  {
+   "file": "scripts/restart_daily_cycle.py",
+   "lineno": 76,
+   "etype": "Exception",
+   "body_snippet": "try:\n    proc.kill()\n    proc.wait(timeout=5)\n    return f' "
+  },
+  {
+   "file": "scripts/restart_daily_cycle.py",
+   "lineno": 81,
+   "etype": "Exception",
+   "body_snippet": "return f'  {name:<10} pid={pid} -> FAILED: {e}'"
+  },
+  {
+   "file": "scripts/run_history_persistence_check.py",
+   "lineno": 79,
+   "etype": "Exception",
+   "body_snippet": "return {'_error': str(e)}"
+  },
+  {
+   "file": "scripts/run_history_persistence_check.py",
+   "lineno": 87,
+   "etype": "Exception",
+   "body_snippet": "return []"
+  },
+  {
+   "file": "scripts/run_history_persistence_check.py",
+   "lineno": 97,
+   "etype": "Exception",
+   "body_snippet": "return (False, str(e)[:120])"
+  },
+  {
+   "file": "scripts/run_history_persistence_check.py",
+   "lineno": 127,
+   "etype": "Exception",
+   "body_snippet": "try:\n    import psutil\n    used_pct = float(psutil.virtual_m"
+  },
+  {
+   "file": "scripts/run_history_persistence_check.py",
+   "lineno": 476,
+   "etype": "Exception",
+   "body_snippet": "row('L4', '4f', '特征契约一致性(check_feature_contract)', WARN, f'模"
+  },
+  {
+   "file": "scripts/run_history_persistence_check.py",
+   "lineno": 572,
+   "etype": "Exception",
+   "body_snippet": "row('L7', '7c', 'sentinel 计划任务(WB_DataCycleSentinel)', WARN,"
+  },
+  {
+   "file": "scripts/run_history_persistence_check.py",
+   "lineno": 325,
+   "etype": "Exception",
+   "body_snippet": "row('L2', '2a', '特征实验重型校验生成裁定', WARN, f'执行异常(降级): {e}')"
+  },
+  {
+   "file": "scripts/run_history_persistence_check.py",
+   "lineno": 133,
+   "etype": "Exception",
+   "body_snippet": "detail = f'门控脚本与 psutil 均失败: {e} / {e2}'"
+  },
+  {
+   "file": "scripts/run_history_persistence_check.py",
+   "lineno": 210,
+   "etype": "Exception",
+   "body_snippet": "row('L1', '1g', '窗口内有成功周期', WARN, f'时间解析失败: {e}')"
+  },
+  {
+   "file": "scripts/run_history_persistence_check.py",
+   "lineno": 398,
+   "etype": "Exception",
+   "body_snippet": "ok = False"
+  },
+  {
+   "file": "scripts/run_history_persistence_check.py",
+   "lineno": 415,
+   "etype": "Exception",
+   "body_snippet": "row('L3', '3c', '信号门控刷新(sweep)', WARN, f'执行异常: {e}')"
+  },
+  {
+   "file": "scripts/smoke_self_evolution.py",
+   "lineno": 121,
+   "etype": "Exception",
+   "body_snippet": "traceback.print_exc() ; sys.exit(1)"
+  },
+  {
+   "file": "scripts/snapshot_workflow_state.py",
+   "lineno": 66,
+   "etype": "Exception",
+   "body_snippet": "_log('[WARN] 解析 workflow_state.json 失败: %s' % exc) ; return (-1, -1, -1)"
+  },
+  {
+   "file": "scripts/snapshot_workflow_state.py",
+   "lineno": 97,
+   "etype": "OSError",
+   "body_snippet": "_log('[WARN] 删除 %s 失败: %s' % (os.path.basename(fp), exc))"
+  },
+  {
+   "file": "scripts/snapshot_workflow_state.py",
+   "lineno": 129,
+   "etype": "Exception",
+   "body_snippet": "_log('[FAIL] 快照 %s 失败: %s' % (fn, exc)) ; if os.path.exists(dst):\n    try:\n        os.remove(dst)\n    "
+  },
+  {
+   "file": "scripts/snapshot_workflow_state.py",
+   "lineno": 134,
+   "etype": "OSError",
+   "body_snippet": "_log('[WARN] 清理损坏快照 %s 失败(残留可能被误当作有效备份): %s' % (os.path.base"
+  },
+  {
+   "file": "scripts/test_audit_gate_lock.py",
+   "lineno": 141,
+   "etype": "Exception",
+   "body_snippet": "ok_guard = False"
+  },
+  {
+   "file": "scripts/test_audit_gate_lock.py",
+   "lineno": 148,
+   "etype": "Exception",
+   "body_snippet": "ok_sent = False"
+  },
+  {
+   "file": "scripts/test_run_lock_hardening.py",
+   "lineno": 51,
+   "etype": "OSError",
+   "body_snippet": "return pid"
+  },
+  {
+   "file": "scripts/test_run_lock_hardening.py",
+   "lineno": 181,
+   "etype": "Exception",
+   "body_snippet": "check('5e 锁不存在 → 静默通过', False, f'{type(e).__name__}: {e}')"
+  },
+  {
+   "file": "scripts/validate_feature_experiments.py",
+   "lineno": 175,
+   "etype": "(TypeError, ValueError)",
+   "body_snippet": "eval_n_cols = None"
+  },
+  {
+   "file": "scripts/validate_feature_experiments.py",
+   "lineno": 197,
+   "etype": "(TypeError, ValueError)",
+   "body_snippet": "prod['cond_ratio'] = None"
+  },
+  {
+   "file": "scripts/validate_feature_experiments.py",
+   "lineno": 317,
+   "etype": "ValueError",
+   "body_snippet": "p = 1.0"
+  },
+  {
+   "file": "scripts/validate_group1_fixes.py",
+   "lineno": 61,
+   "etype": "ImportError",
+   "body_snippet": "check('与 scipy 对照(SKIP, 无 scipy)', abs(gain_p_new(1.96) - 0."
+  },
+  {
+   "file": "scripts/validate_group1_fixes.py",
+   "lineno": 38,
+   "etype": "Exception",
+   "body_snippet": "check(f'compile {Path(rel).name}', False, str(e)[:150])"
+  },
+  {
+   "file": "scripts/validate_group1_fixes.py",
+   "lineno": 85,
+   "etype": "Exception",
+   "body_snippet": "return True"
+  },
+  {
+   "file": "scripts/validate_p1_fixes.py",
+   "lineno": 46,
+   "etype": "Exception",
+   "body_snippet": "check(f'compile {rel}', False, str(e)[:120])"
+  },
+  {
+   "file": "scripts/validate_p1_fixes.py",
+   "lineno": 108,
+   "etype": "Exception",
+   "body_snippet": "check('未登记 jti 被拒', True)"
+  },
+  {
+   "file": "scripts/validate_p1_fixes.py",
+   "lineno": 116,
+   "etype": "Exception",
+   "body_snippet": "check('登记后 verify 通过', False, str(e)[:100])"
+  },
+  {
+   "file": "scripts/validate_p1_fixes.py",
+   "lineno": 122,
+   "etype": "Exception",
+   "body_snippet": "check('撤销后 verify 被拒', True)"
+  },
+  {
+   "file": "scripts/validate_p1_fixes.py",
+   "lineno": 130,
+   "etype": "Exception",
+   "body_snippet": "check('无 jti 旧 token 向后兼容', False, str(e)[:100])"
+  },
+  {
+   "file": "scripts/verify_no_lost_zero.py",
+   "lineno": 64,
+   "etype": "ValueError",
+   "body_snippet": "anomalies.append(('RAW_DIGIT_PARSE', ln, line[:60])) ; fail(f'第{ln}行数字解析失败: {line[:60]}') ; continue"
+  },
+  {
+   "file": "scripts/verify_no_lost_zero.py",
+   "lineno": 111,
+   "etype": "(KeyError, ValueError)",
+   "body_snippet": "anomalies.append(('PROC_COL', i, str({k: row.get(k) for k in ; fail(f'第{i}行分列缺失/非数字: {[row.get(p) for p in POS]}') ; continue"
+  },
+  {
+   "file": "scripts/xgboost_ab_experiment.py",
+   "lineno": 97,
+   "etype": "Exception",
+   "body_snippet": "return -1.0"
+  },
+  {
+   "file": "scripts/_audit_compile_sweep.py",
+   "lineno": 25,
+   "etype": "(py_compile.PyCompileError, SyntaxError, ValueError)",
+   "body_snippet": "fail.append((str(f.relative_to(ROOT)), str(e).splitlines()[-"
+  },
+  {
+   "file": "scripts/_verify_decorrelate_e2e.py",
+   "lineno": 87,
+   "etype": "Exception",
+   "body_snippet": "chk('退化输入下格式化不抛 TypeError', False, f'{type(e).__name__}: {e}"
+  },
+  {
+   "file": "scripts/_verify_decorrelate_fix.py",
+   "lineno": 101,
+   "etype": "Exception",
+   "body_snippet": "import traceback ; chk('apply_decorrelate 不再抛异常', False, f'{type(e).__name__}:  ; traceback.print_exc()"
+  },
+  {
+   "file": "scripts/_verify_decorrelate_fix.py",
+   "lineno": 129,
+   "etype": "Exception",
+   "body_snippet": "chk('RFE 路径正常', False, f'{type(e).__name__}: {e}')"
+  },
+  {
+   "file": "scripts/_verify_decorrelate_fix.py",
+   "lineno": 140,
+   "etype": "Exception",
+   "body_snippet": "chk('重复列名未崩溃', False, f'{type(e).__name__}: {e}')"
+  },
+  {
+   "file": "scripts/_verify_decorrelate_fix.py",
+   "lineno": 66,
+   "etype": "Exception",
+   "body_snippet": "chk(f'{nm} 未抛异常', False, f'{type(e).__name__}: {e}')"
+  },
+  {
+   "file": "scripts/_verify_feature_verdict_fix.py",
+   "lineno": 75,
+   "etype": "Exception",
+   "body_snippet": "err = f'{type(e).__name__}: {e}'"
+  },
+  {
+   "file": "scripts/_verify_feature_verdict_fix.py",
+   "lineno": 144,
+   "etype": "Exception",
+   "body_snippet": "e5 = f'{type(e).__name__}: {e}'"
+  },
+  {
+   "file": "scripts/deploy/deploy.py",
+   "lineno": 92,
+   "etype": "json.JSONDecodeError",
+   "body_snippet": "output = {'stdout': result.stdout, 'stderr': result.stderr}"
+  },
+  {
+   "file": "scripts/deploy/init_config.py",
+   "lineno": 167,
+   "etype": "Exception",
+   "body_snippet": "failed.append((dir_path, str(e)))"
+  },
+  {
+   "file": "scripts/deploy/init_config.py",
+   "lineno": 314,
+   "etype": "json.JSONDecodeError",
+   "body_snippet": "invalid.append((config_file, f'JSON解析错误: {e}'))"
+  },
+  {
+   "file": "scripts/deploy/init_config.py",
+   "lineno": 316,
+   "etype": "Exception",
+   "body_snippet": "invalid.append((config_file, str(e)))"
+  },
+  {
+   "file": "scripts/deploy/install_dependencies.py",
+   "lineno": 190,
+   "etype": "ImportError",
+   "body_snippet": "missing.append(package)"
+  },
+  {
+   "file": "scripts/deploy/pre_deploy_check.py",
+   "lineno": 64,
+   "etype": "Exception",
+   "body_snippet": "issues.append(f'语法检查失败: {e}')"
+  },
+  {
+   "file": "scripts/deploy/pre_deploy_check.py",
+   "lineno": 119,
+   "etype": "ImportError",
+   "body_snippet": "missing.append(package_name)"
+  },
+  {
+   "file": "scripts/deploy/pre_deploy_check.py",
+   "lineno": 155,
+   "etype": "json.JSONDecodeError",
+   "body_snippet": "issues.append(f'config.json 解析错误: {e}')"
+  },
+  {
+   "file": "scripts/deploy/pre_deploy_check.py",
+   "lineno": 254,
+   "etype": "Exception",
+   "body_snippet": "unavailable.append(f'{service_name} ({e})')"
+  },
+  {
+   "file": "scripts/deploy/rollback.py",
+   "lineno": 22,
+   "etype": "ImportError",
+   "body_snippet": "HAS_PSUTIL = False"
+  },
+  {
+   "file": "scripts/lint/check_no_new_broad_except.py",
+   "lineno": 54,
+   "etype": "(OSError, SyntaxError)",
+   "body_snippet": "return findings"
+  },
+  {
+   "file": "scripts/lint/check_no_new_broad_except.py",
+   "lineno": 67,
+   "etype": "(TypeError, ValueError, IndexError)",
+   "body_snippet": "seg = ''"
+  },
+  {
+   "file": "scripts/research/test_nan_guard_dup_safe_20260903.py",
+   "lineno": 158,
+   "etype": "ValueError",
+   "body_snippet": "old_crashed = 'truth value of a Series is ambiguous' in str("
+  },
+  {
+   "file": "scripts/research/test_nan_guard_dup_safe_20260903.py",
+   "lineno": 182,
+   "etype": "Exception",
+   "body_snippet": "check('T2.2 新逻辑不崩溃', False, f'{type(exc).__name__}: {exc}')"
+  },
+  {
+   "file": "scripts/research/test_nan_guard_dup_safe_20260903.py",
+   "lineno": 133,
+   "etype": "Exception",
+   "body_snippet": "check(f'{label} 旧逻辑应正常', False, f'{type(exc).__name__}: {exc ; continue"
+  },
+  {
+   "file": "scripts/research/test_task_mutex_20260902.py",
+   "lineno": 163,
+   "etype": "Exception",
+   "body_snippet": "errors.append(f'{threading.current_thread().name}: {type(e)."
+  },
+  {
+   "file": "scripts/utility/auto_backup.py",
+   "lineno": 395,
+   "etype": "bare",
+   "body_snippet": "backups.append((item, ''))"
+  },
+  {
+   "file": "scripts/utility/run_smoke.py",
+   "lineno": 117,
+   "etype": "Exception",
+   "body_snippet": "import traceback ; log(f'  [WARN] cpp_core: {e}') ; log(f'  {traceback.format_exc()[:200]}')"
+  },
+  {
+   "file": "scripts/utility/run_smoke.py",
+   "lineno": 143,
+   "etype": "Exception",
+   "body_snippet": "import traceback ; log(f'  [FAIL] data_collector: {e}') ; log(f'  {traceback.format_exc()[:200]}')"
+  },
+  {
+   "file": "scripts/utility/run_smoke.py",
+   "lineno": 196,
+   "etype": "Exception",
+   "body_snippet": "import traceback ; log(f'  [FAIL] feature_engineering: {e}') ; log(f'  {traceback.format_exc()[:300]}')"
+  },
+  {
+   "file": "scripts/utility/run_smoke.py",
+   "lineno": 281,
+   "etype": "Exception",
+   "body_snippet": "log(f'  [FAIL] system_monitor: {e}')"
+  },
+  {
+   "file": "scripts/utility/run_smoke.py",
+   "lineno": 295,
+   "etype": "Exception",
+   "body_snippet": "log(f'  [WARN] evaluator: {e}')"
+  },
+  {
+   "file": "scripts/utility/run_smoke.py",
+   "lineno": 314,
+   "etype": "Exception",
+   "body_snippet": "log(f'  [FAIL] config.json: {e}')"
+  },
+  {
+   "file": "scripts/utility/run_smoke.py",
+   "lineno": 71,
+   "etype": "Exception",
+   "body_snippet": "log(f'  [FAIL] {mod_name}: {str(e)[:80]}')"
+  },
+  {
+   "file": "scripts/utility/run_smoke.py",
+   "lineno": 217,
+   "etype": "Exception",
+   "body_snippet": "import traceback ; log(f'  [FAIL] model training: {e}') ; log(f'  {traceback.format_exc()[:300]}')"
+  },
+  {
+   "file": "scripts/utility/run_smoke.py",
+   "lineno": 255,
+   "etype": "Exception",
+   "body_snippet": "import traceback ; log(f'  [FAIL] prediction: {e}') ; log(f'  {traceback.format_exc()[:400]}')"
+  },
+  {
+   "file": "scripts/utility/run_smoke.py",
+   "lineno": 186,
+   "etype": "Exception",
+   "body_snippet": "elapsed = time.time() - t0 ; log(f'  [WARN] {step_name}: {e} ({elapsed:.2f}s, skipped)')"
+  },
+  {
+   "file": "src/agents/monitor.py",
+   "lineno": 486,
+   "etype": "Exception",
+   "body_snippet": "return {'error': str(e), 'status': 'error'}"
+  },
+  {
+   "file": "src/agents/monitor.py",
+   "lineno": 500,
+   "etype": "Exception",
+   "body_snippet": "return {'error': str(e), 'status': 'error'}"
+  },
+  {
+   "file": "src/agents/monitor.py",
+   "lineno": 144,
+   "etype": "asyncio.CancelledError",
+   "body_snippet": "break"
+  },
+  {
+   "file": "src/agents/monitor.py",
+   "lineno": 592,
+   "etype": "Exception",
+   "body_snippet": "return {'issue': 'agent_failure', 'timestamp': datetime.now("
+  },
+  {
+   "file": "src/agents/monitor.py",
+   "lineno": 624,
+   "etype": "Exception",
+   "body_snippet": "return {'issue': 'data_quality_issue', 'timestamp': datetime"
+  },
+  {
+   "file": "src/agents/monitor.py",
+   "lineno": 679,
+   "etype": "asyncio.CancelledError",
+   "body_snippet": "break"
+  },
+  {
+   "file": "src/agents/optimization_agent.py",
+   "lineno": 408,
+   "etype": "Exception",
+   "body_snippet": "return AgentResult(task_id=task.task_id, success=False, data"
+  },
+  {
+   "file": "src/agents/research_agent.py",
+   "lineno": 435,
+   "etype": "Exception",
+   "body_snippet": "return AgentResult(task_id=task.task_id, success=False, data"
+  },
+  {
+   "file": "src/agents/coordination/protocol.py",
+   "lineno": 160,
+   "etype": "asyncio.QueueEmpty",
+   "body_snippet": "break"
+  },
+  {
+   "file": "src/ai/ai_types.py",
+   "lineno": 156,
+   "etype": "Exception",
+   "body_snippet": "return False"
+  },
+  {
+   "file": "src/ai/api.py",
+   "lineno": 95,
+   "etype": "OSError",
+   "body_snippet": "return secrets.token_urlsafe(32)"
+  },
+  {
+   "file": "src/ai/api.py",
+   "lineno": 1480,
+   "etype": "HTTPException",
+   "body_snippet": "await websocket.close(code=1008, reason='Invalid authenticat ; return"
+  },
+  {
+   "file": "src/ai/api.py",
+   "lineno": 575,
+   "etype": "Exception",
+   "body_snippet": "return HealthCheckResult(service='api', status=ServiceStatus"
+  },
+  {
+   "file": "src/ai/async_support.py",
+   "lineno": 258,
+   "etype": "Exception",
+   "body_snippet": "execution_time = time.time() - start_time ; return AsyncToolResult(task_id=task_id, success=False, error"
+  },
+  {
+   "file": "src/ai/error_handling.py",
+   "lineno": 243,
+   "etype": "Exception",
+   "body_snippet": "last_error = AIError(str(e), ErrorType.UNKNOWN_ERROR) ; break"
+  },
+  {
+   "file": "src/ai/monitoring.py",
+   "lineno": 551,
+   "etype": "Exception",
+   "body_snippet": "return ('unhealthy', f'Tool registry check failed: {str(e)}'"
+  },
+  {
+   "file": "src/ai/monitoring.py",
+   "lineno": 564,
+   "etype": "Exception",
+   "body_snippet": "return ('unhealthy', f'Memory check failed: {str(e)}')"
+  },
+  {
+   "file": "src/ai/monitoring.py",
+   "lineno": 576,
+   "etype": "Exception",
+   "body_snippet": "return ('unhealthy', f'CPU check failed: {str(e)}')"
+  },
+  {
+   "file": "src/ai/monitoring.py",
+   "lineno": 229,
+   "etype": "Exception",
+   "body_snippet": "results[name] = {'status': 'error', 'message': str(e)} ; overall_status = 'unhealthy'"
+  },
+  {
+   "file": "src/ai/orchestrator.py",
+   "lineno": 203,
+   "etype": "Exception",
+   "body_snippet": "workflow.status = WorkflowStatus.FAILED ; workflow.completed_at = datetime.now() ; workflow.save(self.persistence_dir) ; try:\n    from .api import sen"
+  },
+  {
+   "file": "src/ai/orchestrator.py",
+   "lineno": 514,
+   "etype": "Exception",
+   "body_snippet": "return False"
+  },
+  {
+   "file": "src/ai/orchestrator.py",
+   "lineno": 480,
+   "etype": "Exception",
+   "body_snippet": "return False"
+  },
+  {
+   "file": "src/ai/orchestrator.py",
+   "lineno": 569,
+   "etype": "Exception",
+   "body_snippet": "return False"
+  },
+  {
+   "file": "src/ai/performance.py",
+   "lineno": 1129,
+   "etype": "Exception",
+   "body_snippet": "service_info['health'] = False"
+  },
+  {
+   "file": "src/ai/registry.py",
+   "lineno": 141,
+   "etype": "Exception",
+   "body_snippet": "return ToolResult(success=False, error=f\"Tool '{name}' execu"
+  },
+  {
+   "file": "src/ai/registry.py",
+   "lineno": 210,
+   "etype": "ValueError",
+   "body_snippet": "category = ToolCategory.CUSTOM"
+  },
+  {
+   "file": "src/ai/security.py",
+   "lineno": 395,
+   "etype": "json.JSONDecodeError",
+   "body_snippet": "return (False, f'Invalid JSON: {str(e)}')"
+  },
+  {
+   "file": "src/ai/security.py",
+   "lineno": 815,
+   "etype": "Exception",
+   "body_snippet": "return ''"
+  },
+  {
+   "file": "src/ai/security.py",
+   "lineno": 935,
+   "etype": "Exception",
+   "body_snippet": "return False"
+  },
+  {
+   "file": "src/ai/security.py",
+   "lineno": 1058,
+   "etype": "Exception",
+   "body_snippet": "return socket.gethostbyname(socket.gethostname())"
+  },
+  {
+   "file": "src/ai/security.py",
+   "lineno": 2156,
+   "etype": "Exception",
+   "body_snippet": "return False"
+  },
+  {
+   "file": "src/ai/users.py",
+   "lineno": 166,
+   "etype": "sqlite3.IntegrityError",
+   "body_snippet": "return False"
+  },
+  {
+   "file": "src/ai/users.py",
+   "lineno": 214,
+   "etype": "sqlite3.IntegrityError",
+   "body_snippet": "return False"
+  },
+  {
+   "file": "src/ai/agents/agent_orchestrator.py",
+   "lineno": 130,
+   "etype": "Exception",
+   "body_snippet": "return ToolResult(success=False, error=f'Agent执行失败: {str(e)}"
+  },
+  {
+   "file": "src/ai/agents/agent_orchestrator.py",
+   "lineno": 171,
+   "etype": "Exception",
+   "body_snippet": "return ToolResult(success=False, error=f'对话执行失败: {str(e)}', "
+  },
+  {
+   "file": "src/ai/agents/conversation_agent.py",
+   "lineno": 48,
+   "etype": "Exception",
+   "body_snippet": "return ToolResult(success=False, error=f'对话执行失败: {str(e)}', "
+  },
+  {
+   "file": "src/ai/agents/react.py",
+   "lineno": 88,
+   "etype": "Exception",
+   "body_snippet": "return ToolResult(success=False, error=f'Agent execution fai"
+  },
+  {
+   "file": "src/ai/agents/react.py",
+   "lineno": 121,
+   "etype": "Exception",
+   "body_snippet": "return ToolResult(success=False, error=f'Chat execution fail"
+  },
+  {
+   "file": "src/ai/agents/react.py",
+   "lineno": 192,
+   "etype": "json.JSONDecodeError",
+   "body_snippet": "action_input = input_str"
+  },
+  {
+   "file": "src/ai/agents/tool_calling.py",
+   "lineno": 100,
+   "etype": "Exception",
+   "body_snippet": "return ToolResult(success=False, error=f'Agent execution fai"
+  },
+  {
+   "file": "src/ai/agents/tool_calling.py",
+   "lineno": 133,
+   "etype": "Exception",
+   "body_snippet": "return ToolResult(success=False, error=f'Chat execution fail"
+  },
+  {
+   "file": "src/ai/agents/tool_calling.py",
+   "lineno": 190,
+   "etype": "json.JSONDecodeError",
+   "body_snippet": "return []"
+  },
+  {
+   "file": "src/ai/memory/long_term_memory.py",
+   "lineno": 78,
+   "etype": "Exception",
+   "body_snippet": "return False"
+  },
+  {
+   "file": "src/ai/memory/long_term_memory.py",
+   "lineno": 122,
+   "etype": "Exception",
+   "body_snippet": "return False"
+  },
+  {
+   "file": "src/ai/memory/long_term_memory.py",
+   "lineno": 131,
+   "etype": "Exception",
+   "body_snippet": "return False"
+  },
+  {
+   "file": "src/ai/memory/vector_memory.py",
+   "lineno": 52,
+   "etype": "Exception",
+   "body_snippet": "return False"
+  },
+  {
+   "file": "src/ai/memory/vector_memory.py",
+   "lineno": 106,
+   "etype": "Exception",
+   "body_snippet": "return False"
+  },
+  {
+   "file": "src/ai/memory/vector_memory.py",
+   "lineno": 117,
+   "etype": "Exception",
+   "body_snippet": "return False"
+  },
+  {
+   "file": "src/ai/memory/vector_memory.py",
+   "lineno": 155,
+   "etype": "Exception",
+   "body_snippet": "return []"
+  },
+  {
+   "file": "src/ai/memory/vector_memory.py",
+   "lineno": 221,
+   "etype": "Exception",
+   "body_snippet": "return 0.0"
+  },
+  {
+   "file": "src/ai/models/hf.py",
+   "lineno": 42,
+   "etype": "ImportError",
+   "body_snippet": "self._pipeline = None"
+  },
+  {
+   "file": "src/ai/models/hf.py",
+   "lineno": 45,
+   "etype": "Exception",
+   "body_snippet": "self._pipeline = None"
+  },
+  {
+   "file": "src/ai/models/hf.py",
+   "lineno": 37,
+   "etype": "Exception",
+   "body_snippet": "self._pipeline = pipeline('text-generation', model=self.conf"
+  },
+  {
+   "file": "src/ai/models/hf.py",
+   "lineno": 60,
+   "etype": "Exception",
+   "body_snippet": "return f'HuggingFace model generation failed: {str(e)}'"
+  },
+  {
+   "file": "src/ai/models/local.py",
+   "lineno": 53,
+   "etype": "ImportError",
+   "body_snippet": "try:\n    from transformers import pipeline\n    self._pipelin"
+  },
+  {
+   "file": "src/ai/models/local.py",
+   "lineno": 79,
+   "etype": "Exception",
+   "body_snippet": "return f'Llama.cpp generation failed: {str(e)}'"
+  },
+  {
+   "file": "src/ai/models/local.py",
+   "lineno": 112,
+   "etype": "Exception",
+   "body_snippet": "yield f'Llama.cpp streaming failed: {str(e)}'"
+  },
+  {
+   "file": "src/ai/models/local.py",
+   "lineno": 132,
+   "etype": "Exception",
+   "body_snippet": "return {'role': 'assistant', 'content': f'Llama.cpp chat fai"
+  },
+  {
+   "file": "src/ai/models/local.py",
+   "lineno": 166,
+   "etype": "Exception",
+   "body_snippet": "yield {'role': 'assistant', 'content': f'Llama.cpp streaming"
+  },
+  {
+   "file": "src/ai/models/local.py",
+   "lineno": 90,
+   "etype": "Exception",
+   "body_snippet": "return f'Local model generation failed: {str(e)}'"
+  },
+  {
+   "file": "src/ai/models/local.py",
+   "lineno": 60,
+   "etype": "ImportError",
+   "body_snippet": "self._model = 'mock'"
+  },
+  {
+   "file": "src/ai/models/openai.py",
+   "lineno": 53,
+   "etype": "ImportError",
+   "body_snippet": "self._client = None"
+  },
+  {
+   "file": "src/ai/models/openai.py",
+   "lineno": 56,
+   "etype": "Exception",
+   "body_snippet": "self._client = None"
+  },
+  {
+   "file": "src/ai/models/openai.py",
+   "lineno": 80,
+   "etype": "Exception",
+   "body_snippet": "return f'OpenAI model generation failed: {str(e)}'"
+  },
+  {
+   "file": "src/ai/models/openai.py",
+   "lineno": 109,
+   "etype": "Exception",
+   "body_snippet": "yield f'OpenAI model generation failed: {str(e)}'"
+  },
+  {
+   "file": "src/ai/models/openai.py",
+   "lineno": 137,
+   "etype": "Exception",
+   "body_snippet": "return {'role': 'assistant', 'content': f'OpenAI model chat "
+  },
+  {
+   "file": "src/ai/models/openai.py",
+   "lineno": 169,
+   "etype": "Exception",
+   "body_snippet": "yield {'role': 'assistant', 'content': f'OpenAI model chat f"
+  },
+  {
+   "file": "src/ai/tools/base.py",
+   "lineno": 110,
+   "etype": "Exception",
+   "body_snippet": "return ToolResult(success=False, error=f'Tool execution fail"
+  },
+  {
+   "file": "src/ai/tools/builtin.py",
+   "lineno": 42,
+   "etype": "Exception",
+   "body_snippet": "return ToolResult(success=False, error=f'搜索失败: {str(e)}')"
+  },
+  {
+   "file": "src/ai/tools/builtin.py",
+   "lineno": 78,
+   "etype": "Exception",
+   "body_snippet": "return ToolResult(success=False, error=f'计算失败: {str(e)}')"
+  },
+  {
+   "file": "src/ai/tools/builtin.py",
+   "lineno": 181,
+   "etype": "Exception",
+   "body_snippet": "return ToolResult(success=False, error=f'文件操作失败: {str(e)}')"
+  },
+  {
+   "file": "src/ai/tools/calculator_tool.py",
+   "lineno": 84,
+   "etype": "Exception",
+   "body_snippet": "return ToolResult(success=False, error=f'计算执行失败: {str(e)}')"
+  },
+  {
+   "file": "src/ai/tools/calculator_tool.py",
+   "lineno": 170,
+   "etype": "statistics.StatisticsError",
+   "body_snippet": "from collections import Counter ; counts = Counter(data) ; max_count = max(counts.values()) ; return [k for k, v in counts.items() if v == max_count]"
+  },
+  {
+   "file": "src/ai/tools/code_tool.py",
+   "lineno": 69,
+   "etype": "Exception",
+   "body_snippet": "return ToolResult(success=False, error=f'代码工具执行失败: {str(e)}'"
+  },
+  {
+   "file": "src/ai/tools/code_tool.py",
+   "lineno": 131,
+   "etype": "subprocess.TimeoutExpired",
+   "body_snippet": "return {'stdout': '', 'stderr': '代码执行超时', 'returncode': 1, '"
+  },
+  {
+   "file": "src/ai/tools/code_tool.py",
+   "lineno": 133,
+   "etype": "Exception",
+   "body_snippet": "return {'stdout': '', 'stderr': str(e), 'returncode': 1, 'su"
+  },
+  {
+   "file": "src/ai/tools/code_tool.py",
+   "lineno": 163,
+   "etype": "subprocess.TimeoutExpired",
+   "body_snippet": "return {'stdout': '', 'stderr': '代码执行超时', 'returncode': 1, '"
+  },
+  {
+   "file": "src/ai/tools/code_tool.py",
+   "lineno": 165,
+   "etype": "Exception",
+   "body_snippet": "return {'stdout': '', 'stderr': str(e), 'returncode': 1, 'su"
+  },
+  {
+   "file": "src/ai/tools/code_tool.py",
+   "lineno": 189,
+   "etype": "subprocess.TimeoutExpired",
+   "body_snippet": "return {'stdout': '', 'stderr': '代码执行超时', 'returncode': 1, '"
+  },
+  {
+   "file": "src/ai/tools/code_tool.py",
+   "lineno": 191,
+   "etype": "Exception",
+   "body_snippet": "return {'stdout': '', 'stderr': str(e), 'returncode': 1, 'su"
+  },
+  {
+   "file": "src/ai/tools/pl5.py",
+   "lineno": 86,
+   "etype": "Exception",
+   "body_snippet": "return ToolResult(success=False, error=f'PL5 tool execution "
+  },
+  {
+   "file": "src/ai/tools/pl5.py",
+   "lineno": 112,
+   "etype": "Exception",
+   "body_snippet": "return []"
+  },
+  {
+   "file": "src/ai/tools/pl5_tool.py",
+   "lineno": 80,
+   "etype": "Exception",
+   "body_snippet": "return ToolResult(success=False, error=f'PL5工具执行失败: {str(e)}"
+  },
+  {
+   "file": "src/ai/tools/search_tool.py",
+   "lineno": 76,
+   "etype": "Exception",
+   "body_snippet": "return ToolResult(success=False, error=f'搜索执行失败: {str(e)}')"
+  },
+  {
+   "file": "src/app/analyze_and_send.py",
+   "lineno": 980,
+   "etype": "Exception",
+   "body_snippet": "_live_strategy = None"
+  },
+  {
+   "file": "src/app/analyze_and_send.py",
+   "lineno": 723,
+   "etype": "Exception",
+   "body_snippet": "_lock = {}"
+  },
+  {
+   "file": "src/app/auto_scheduler_v8.py",
+   "lineno": 273,
+   "etype": "ImportError",
+   "body_snippet": "_np = None"
+  },
+  {
+   "file": "src/app/auto_scheduler_v8.py",
+   "lineno": 886,
+   "etype": "OSError",
+   "body_snippet": "return False"
+  },
+  {
+   "file": "src/app/auto_scheduler_v8.py",
+   "lineno": 888,
+   "etype": "Exception",
+   "body_snippet": "return True"
+  },
+  {
+   "file": "src/app/auto_scheduler_v8.py",
+   "lineno": 923,
+   "etype": "Exception",
+   "body_snippet": "return float('inf')"
+  },
+  {
+   "file": "src/app/auto_scheduler_v8.py",
+   "lineno": 972,
+   "etype": "Exception",
+   "body_snippet": "return True"
+  },
+  {
+   "file": "src/app/auto_scheduler_v8.py",
+   "lineno": 1029,
+   "etype": "Exception",
+   "body_snippet": "return 0"
+  },
+  {
+   "file": "src/app/auto_scheduler_v8.py",
+   "lineno": 1145,
+   "etype": "Exception",
+   "body_snippet": "return self._on_run_lock_error('加锁', e, lock)"
+  },
+  {
+   "file": "src/app/auto_scheduler_v8.py",
+   "lineno": 1212,
+   "etype": "Exception",
+   "body_snippet": "return self._on_run_lock_error('解析锁', e, lock)"
+  },
+  {
+   "file": "src/app/auto_scheduler_v8.py",
+   "lineno": 5399,
+   "etype": "TypeError",
+   "body_snippet": "return False"
+  },
+  {
+   "file": "src/app/auto_scheduler_v8.py",
+   "lineno": 639,
+   "etype": "ValueError",
+   "body_snippet": "return len(expected_order)"
+  },
+  {
+   "file": "src/app/auto_scheduler_v8.py",
+   "lineno": 1109,
+   "etype": "FileExistsError",
+   "body_snippet": "return self._resolve_run_lock(lock, os_lock)"
+  },
+  {
+   "file": "src/app/auto_scheduler_v8.py",
+   "lineno": 1205,
+   "etype": "FileExistsError",
+   "body_snippet": "return False"
+  },
+  {
+   "file": "src/app/auto_scheduler_v8.py",
+   "lineno": 3906,
+   "etype": "(TypeError, ValueError)",
+   "body_snippet": "return str(v)"
+  },
+  {
+   "file": "src/app/auto_scheduler_v8.py",
+   "lineno": 1162,
+   "etype": "Exception",
+   "body_snippet": "data = {} ; unparsable = True ; unparsable_err = _e"
+  },
+  {
+   "file": "src/app/auto_scheduler_v8.py",
+   "lineno": 2552,
+   "etype": "Exception",
+   "body_snippet": "from src.core.config import ModelConfig ; return ModelConfig()"
+  },
+  {
+   "file": "src/app/auto_scheduler_v8.py",
+   "lineno": 4073,
+   "etype": "Exception",
+   "body_snippet": "verified = []"
+  },
+  {
+   "file": "src/app/auto_scheduler_v8.py",
+   "lineno": 4916,
+   "etype": "Exception",
+   "body_snippet": "_FCE = RuntimeError"
+  },
+  {
+   "file": "src/app/auto_scheduler_v8.py",
+   "lineno": 5339,
+   "etype": "Exception",
+   "body_snippet": "_FCE = RuntimeError"
+  },
+  {
+   "file": "src/app/auto_scheduler_v8.py",
+   "lineno": 1117,
+   "etype": "Exception",
+   "body_snippet": "data = {}"
+  },
+  {
+   "file": "src/core/config.py",
+   "lineno": 18,
+   "etype": "ImportError",
+   "body_snippet": "_HAS_YAML = False"
+  },
+  {
+   "file": "src/core/config.py",
+   "lineno": 337,
+   "etype": "(TypeError, ValueError)",
+   "body_snippet": "return default"
+  },
+  {
+   "file": "src/core/config.py",
+   "lineno": 344,
+   "etype": "(TypeError, ValueError)",
+   "body_snippet": "return default"
+  },
+  {
+   "file": "src/core/config.py",
+   "lineno": 538,
+   "etype": "(TypeError, ValueError)",
+   "body_snippet": "return False"
+  },
+  {
+   "file": "src/core/config.py",
+   "lineno": 515,
+   "etype": "(TypeError, ValueError)",
+   "body_snippet": "valid = False"
+  },
+  {
+   "file": "src/core/self_learning.py",
+   "lineno": 1838,
+   "etype": "Exception",
+   "body_snippet": "return {}"
+  },
+  {
+   "file": "src/core/self_learning.py",
+   "lineno": 1847,
+   "etype": "Exception",
+   "body_snippet": "return {}"
+  },
+  {
+   "file": "src/core/self_learning.py",
+   "lineno": 1856,
+   "etype": "Exception",
+   "body_snippet": "return False"
+  },
+  {
+   "file": "src/core/self_learning.py",
+   "lineno": 1878,
+   "etype": "Exception",
+   "body_snippet": "return out"
+  },
+  {
+   "file": "src/core/self_learning.py",
+   "lineno": 3022,
+   "etype": "(TypeError, ValueError)",
+   "body_snippet": "return (False, float(new_val), f'旧值 {old_val!r} 非数值, 拒绝自动改写'"
+  },
+  {
+   "file": "src/core/self_learning.py",
+   "lineno": 1375,
+   "etype": "(TypeError, ValueError)",
+   "body_snippet": "current_config_value = default_val"
+  },
+  {
+   "file": "src/core/self_learning.py",
+   "lineno": 3062,
+   "etype": "(TypeError, ValueError, AttributeError)",
+   "body_snippet": "base_f = old_f"
+  },
+  {
+   "file": "src/core/self_learning.py",
+   "lineno": 3174,
+   "etype": "Exception",
+   "body_snippet": "result['applied'] = False ; result['message'] = f'ensemble_weights 持久化失败: {exc}' ; return result"
+  },
+  {
+   "file": "src/core/self_learning.py",
+   "lineno": 3226,
+   "etype": "Exception",
+   "body_snippet": "result['applied'] = False ; result['message'] = f'feature_action 持久化失败: {exc}' ; return result"
+  },
+  {
+   "file": "src/core/self_learning.py",
+   "lineno": 3283,
+   "etype": "Exception",
+   "body_snippet": "result['applied'] = False ; result['message'] = f'fusion_action 持久化失败: {exc}' ; return result"
+  },
+  {
+   "file": "src/core/self_learning.py",
+   "lineno": 3340,
+   "etype": "Exception",
+   "body_snippet": "result['applied'] = False ; result['message'] = f'experience_replay 持久化失败: {exc}' ; return result"
+  },
+  {
+   "file": "src/core/self_learning.py",
+   "lineno": 3425,
+   "etype": "Exception",
+   "body_snippet": "result['applied'] = False ; result['message'] = f'参数更新失败: {exc}' ; return result"
+  },
+  {
+   "file": "src/core/strategy_evaluator.py",
+   "lineno": 327,
+   "etype": "Exception",
+   "body_snippet": "tail = ''"
+  },
+  {
+   "file": "src/core/strategy_evaluator.py",
+   "lineno": 227,
+   "etype": "Exception",
+   "body_snippet": "return False"
+  },
+  {
+   "file": "src/core/strategy_evaluator.py",
+   "lineno": 740,
+   "etype": "(ValueError, TypeError)",
+   "body_snippet": "features_list.append(0.0)"
+  },
+  {
+   "file": "src/core/strategy_evaluator.py",
+   "lineno": 1035,
+   "etype": "(ValueError, TypeError)",
+   "body_snippet": "features_list.append(0.0)"
+  },
+  {
+   "file": "src/core/adaptive/adaptive_lr.py",
+   "lineno": 240,
+   "etype": "Exception",
+   "body_snippet": "return {'learning_rates': [fn(i) for i in range(n)]}"
+  },
+  {
+   "file": "src/core/adaptive/drift_detector.py",
+   "lineno": 68,
+   "etype": "Exception",
+   "body_snippet": "self._has_scipy = False ; self._stats = None"
+  },
+  {
+   "file": "src/core/adaptive/drift_detector.py",
+   "lineno": 78,
+   "etype": "Exception",
+   "body_snippet": "self.reference = None"
+  },
+  {
+   "file": "src/core/adaptive/drift_detector.py",
+   "lineno": 205,
+   "etype": "Exception",
+   "body_snippet": "ks = 0.0"
+  },
+  {
+   "file": "src/core/adaptive/engine.py",
+   "lineno": 69,
+   "etype": "Exception",
+   "body_snippet": "self.telemetry = []"
+  },
+  {
+   "file": "src/core/adaptive/horizon_drift.py",
+   "lineno": 379,
+   "etype": "Exception",
+   "body_snippet": "pv = 1.0 ; chi2 = 0.0"
+  },
+  {
+   "file": "src/core/adaptive/interpreter.py",
+   "lineno": 166,
+   "etype": "Exception",
+   "body_snippet": "top_class = int(np.argmax(contrib.sum(axis=1)))"
+  },
+  {
+   "file": "src/core/adaptive/period_calendar.py",
+   "lineno": 46,
+   "etype": "(OSError, json.JSONDecodeError)",
+   "body_snippet": "cal = {'suspensions': []}"
+  },
+  {
+   "file": "src/core/adaptive/period_calendar.py",
+   "lineno": 130,
+   "etype": "Exception",
+   "body_snippet": "return str(int(lp) + 1)"
+  },
+  {
+   "file": "src/core/adaptive/pl5_basic_features.py",
+   "lineno": 273,
+   "etype": "Exception",
+   "body_snippet": "HAVE_LGBM = False"
+  },
+  {
+   "file": "src/core/adaptive/strategy_adaptor.py",
+   "lineno": 75,
+   "etype": "Exception",
+   "body_snippet": "self.combo_weights = {}"
+  },
+  {
+   "file": "src/core/adaptive/super_learning.py",
+   "lineno": 81,
+   "etype": "(TypeError, ValueError)",
+   "body_snippet": "return default"
+  },
+  {
+   "file": "src/core/analysis/iid_breakout_monitor.py",
+   "lineno": 43,
+   "etype": "Exception",
+   "body_snippet": "_HAS_LJUNGBOX = False"
+  },
+  {
+   "file": "src/core/analysis/iid_breakout_monitor.py",
+   "lineno": 200,
+   "etype": "Exception",
+   "body_snippet": "pval, stat = (1.0, 0.0)"
+  },
+  {
+   "file": "src/core/analysis/regime_exploiter.py",
+   "lineno": 124,
+   "etype": "Exception",
+   "body_snippet": "out['reason'] = f'D2 裁决读取失败: {e} -> 休眠' ; _write(out, t0) ; return out"
+  },
+  {
+   "file": "src/core/analysis/structural_break_monitor.py",
+   "lineno": 547,
+   "etype": "Exception",
+   "body_snippet": "return {}"
+  },
+  {
+   "file": "src/core/analysis/structural_dynamics.py",
+   "lineno": 470,
+   "etype": "Exception",
+   "body_snippet": "result['persist_error'] = str(e)"
+  },
+  {
+   "file": "src/core/data/collector.py",
+   "lineno": 135,
+   "etype": "(ValueError, TypeError)",
+   "body_snippet": "return False"
+  },
+  {
+   "file": "src/core/data/validator.py",
+   "lineno": 191,
+   "etype": "(ValueError, TypeError)",
+   "body_snippet": "issues.append({'type': DataIssue.INVALID_FORMAT, 'message':  ; is_valid = False ; continue"
+  },
+  {
+   "file": "src/core/evaluation/walkforward_evaluator.py",
+   "lineno": 72,
+   "etype": "Exception",
+   "body_snippet": "mean = n * p0 ; var = n * p0 * (1.0 - p0) ; if var <= 0:\n    return 1.0 ; z = abs(k - mean) / math.sqrt(var) ; from math import erf, sqrt ; return flo"
+  },
+  {
+   "file": "src/core/features/auto_feature_learner.py",
+   "lineno": 349,
+   "etype": "Exception",
+   "body_snippet": "res.note = f'评估失败: {e}'"
+  },
+  {
+   "file": "src/core/features/decorrelate.py",
+   "lineno": 117,
+   "etype": "Exception",
+   "body_snippet": "return float('nan')"
+  },
+  {
+   "file": "src/core/features/decorrelate.py",
+   "lineno": 77,
+   "etype": "Exception",
+   "body_snippet": "s = None"
+  },
+  {
+   "file": "src/core/features/decorrelate.py",
+   "lineno": 198,
+   "etype": "Exception",
+   "body_snippet": "return float('nan')"
+  },
+  {
+   "file": "src/core/features/decorrelate.py",
+   "lineno": 85,
+   "etype": "Exception",
+   "body_snippet": "s = None"
+  },
+  {
+   "file": "src/core/features/decorrelate.py",
+   "lineno": 99,
+   "etype": "Exception",
+   "body_snippet": "return float('nan')"
+  },
+  {
+   "file": "src/core/features/dynamic_validator.py",
+   "lineno": 172,
+   "etype": "(ValueError, TypeError)",
+   "body_snippet": "features_list.append(0.0)"
+  },
+  {
+   "file": "src/core/features/engineer.py",
+   "lineno": 614,
+   "etype": "Exception",
+   "body_snippet": "return 0.0"
+  },
+  {
+   "file": "src/core/features/engineer.py",
+   "lineno": 168,
+   "etype": "AttributeError",
+   "body_snippet": "values = df[col].values ; hash_obj.update(str(values).encode())"
+  },
+  {
+   "file": "src/core/features/engineer.py",
+   "lineno": 2158,
+   "etype": "Exception",
+   "body_snippet": "_cc_hash = 'err'"
+  },
+  {
+   "file": "src/core/features/engineer.py",
+   "lineno": 1106,
+   "etype": "Exception",
+   "body_snippet": "result[f'{pos}_hurst'] = 0.5"
+  },
+  {
+   "file": "src/core/features/experiments_state.py",
+   "lineno": 36,
+   "etype": "Exception",
+   "body_snippet": "_CONFIG_CACHE = {}"
+  },
+  {
+   "file": "src/core/features/feature_selector.py",
+   "lineno": 302,
+   "etype": "Exception",
+   "body_snippet": "f_vals, _ = f_classif(X.values, y.values) ; return dict(zip(feature_cols, f_vals))"
+  },
+  {
+   "file": "src/core/features/feature_selector.py",
+   "lineno": 347,
+   "etype": "(KeyError, IndexError)",
+   "body_snippet": "corr_val = 0.0"
+  },
+  {
+   "file": "src/core/features/feature_version_manager.py",
+   "lineno": 131,
+   "etype": "Exception",
+   "body_snippet": "import shutil ; shutil.copy(version_file, self.latest_link)"
+  },
+  {
+   "file": "src/core/features/feature_version_manager.py",
+   "lineno": 76,
+   "etype": "Exception",
+   "body_snippet": "return []"
+  },
+  {
+   "file": "src/core/features/group_ablation.py",
+   "lineno": 50,
+   "etype": "Exception",
+   "body_snippet": "_LOGS_DIR = Path(__file__).resolve().parents[3] / 'logs'"
+  },
+  {
+   "file": "src/core/features/group_ablation.py",
+   "lineno": 113,
+   "etype": "Exception",
+   "body_snippet": "groups = []"
+  },
+  {
+   "file": "src/core/features/group_ablation.py",
+   "lineno": 272,
+   "etype": "Exception",
+   "body_snippet": "res['error'] = f'读取真实号码失败: {e}' ; return res"
+  },
+  {
+   "file": "src/core/features/group_ablation.py",
+   "lineno": 354,
+   "etype": "Exception",
+   "body_snippet": "atomic_write_json = None"
+  },
+  {
+   "file": "src/core/features/group_ablation.py",
+   "lineno": 363,
+   "etype": "Exception",
+   "body_snippet": "run_index = 0"
+  },
+  {
+   "file": "src/core/fusion/window_winners_fusion.py",
+   "lineno": 323,
+   "etype": "Exception",
+   "body_snippet": "return {}"
+  },
+  {
+   "file": "src/core/learning/counterfactual_ledger.py",
+   "lineno": 109,
+   "etype": "Exception",
+   "body_snippet": "return out"
+  },
+  {
+   "file": "src/core/learning/counterfactual_ledger.py",
+   "lineno": 124,
+   "etype": "Exception",
+   "body_snippet": "return False"
+  },
+  {
+   "file": "src/core/learning/counterfactual_ledger.py",
+   "lineno": 204,
+   "etype": "Exception",
+   "body_snippet": "val = None"
+  },
+  {
+   "file": "src/core/learning/counterfactual_ledger.py",
+   "lineno": 430,
+   "etype": "Exception",
+   "body_snippet": "return {}"
+  },
+  {
+   "file": "src/core/learning/counterfactual_ledger.py",
+   "lineno": 368,
+   "etype": "Exception",
+   "body_snippet": "return False"
+  },
+  {
+   "file": "src/core/learning/counterfactual_ledger.py",
+   "lineno": 381,
+   "etype": "(TypeError, ValueError)",
+   "body_snippet": "hr = None"
+  },
+  {
+   "file": "src/core/learning/counterfactual_ledger.py",
+   "lineno": 301,
+   "etype": "(TypeError, ValueError)",
+   "body_snippet": "cand = None"
+  },
+  {
+   "file": "src/core/learning/experience_replay.py",
+   "lineno": 76,
+   "etype": "Exception",
+   "body_snippet": "return False"
+  },
+  {
+   "file": "src/core/learning/experience_replay.py",
+   "lineno": 233,
+   "etype": "Exception",
+   "body_snippet": "return out"
+  },
+  {
+   "file": "src/core/learning/experience_replay.py",
+   "lineno": 517,
+   "etype": "Exception",
+   "body_snippet": "return False"
+  },
+  {
+   "file": "src/core/models/advanced_sequence.py",
+   "lineno": 388,
+   "etype": "Exception",
+   "body_snippet": "return float('-inf')"
+  },
+  {
+   "file": "src/core/models/advanced_sequence.py",
+   "lineno": 444,
+   "etype": "(TypeError, ValueError)",
+   "body_snippet": "self.regularization = 1e-06"
+  },
+  {
+   "file": "src/core/models/advanced_sequence.py",
+   "lineno": 785,
+   "etype": "Exception",
+   "body_snippet": "return (float('inf'), float('inf'))"
+  },
+  {
+   "file": "src/core/models/advanced_sequence.py",
+   "lineno": 851,
+   "etype": "Exception",
+   "body_snippet": "return -10000000000.0"
+  },
+  {
+   "file": "src/core/models/advanced_sequence.py",
+   "lineno": 1032,
+   "etype": "Exception",
+   "body_snippet": "return 0.1"
+  },
+  {
+   "file": "src/core/models/advanced_sequence.py",
+   "lineno": 1100,
+   "etype": "Exception",
+   "body_snippet": "return 0.1"
+  },
+  {
+   "file": "src/core/models/advanced_sequence.py",
+   "lineno": 2018,
+   "etype": "Exception",
+   "body_snippet": "delta_mean = np.array([np.mean(np.diff(new_data)) if n_new > ; delta_cov = np.eye(2) * self.residual_std"
+  },
+  {
+   "file": "src/core/models/advanced_sequence.py",
+   "lineno": 536,
+   "etype": "Exception",
+   "body_snippet": "return 10000000000.0"
+  },
+  {
+   "file": "src/core/models/advanced_sequence.py",
+   "lineno": 571,
+   "etype": "Exception",
+   "body_snippet": "return 10000000000.0"
+  },
+  {
+   "file": "src/core/models/advanced_sequence.py",
+   "lineno": 621,
+   "etype": "Exception",
+   "body_snippet": "return 10000000000.0"
+  },
+  {
+   "file": "src/core/models/advanced_sequence.py",
+   "lineno": 265,
+   "etype": "Exception",
+   "body_snippet": "emission_prob = 0.1"
+  },
+  {
+   "file": "src/core/models/advanced_sequence.py",
+   "lineno": 320,
+   "etype": "Exception",
+   "body_snippet": "emission = 0.1"
+  },
+  {
+   "file": "src/core/models/advanced_sequence.py",
+   "lineno": 338,
+   "etype": "Exception",
+   "body_snippet": "emission = 0.1"
+  },
+  {
+   "file": "src/core/models/advanced_sequence.py",
+   "lineno": 360,
+   "etype": "Exception",
+   "body_snippet": "state_probs[s] = 0.1"
+  },
+  {
+   "file": "src/core/models/conformal_set_builder.py",
+   "lineno": 75,
+   "etype": "Exception",
+   "body_snippet": "return {'ok': False, 'reason': str(e)}"
+  },
+  {
+   "file": "src/core/models/enhanced_elimination_predictor.py",
+   "lineno": 129,
+   "etype": "TypeError",
+   "body_snippet": "meta_model = LogisticRegression(random_state=42)"
+  },
+  {
+   "file": "src/core/models/enhanced_predictor.py",
+   "lineno": 38,
+   "etype": "ImportError",
+   "body_snippet": "_HAS_LIGHTGBM = False"
+  },
+  {
+   "file": "src/core/models/enhanced_predictor.py",
+   "lineno": 45,
+   "etype": "ImportError",
+   "body_snippet": "_HAS_XGBOOST = False"
+  },
+  {
+   "file": "src/core/models/enhanced_predictor.py",
+   "lineno": 826,
+   "etype": "(TypeError, ValueError)",
+   "body_snippet": "self._max_weight_cap = 0.5"
+  },
+  {
+   "file": "src/core/models/enhanced_predictor.py",
+   "lineno": 1347,
+   "etype": "(TypeError, ValueError)",
+   "body_snippet": "return False"
+  },
+  {
+   "file": "src/core/models/enhanced_predictor.py",
+   "lineno": 1380,
+   "etype": "Exception",
+   "body_snippet": "_tw_alpha, _tw_enabled = (0.2, True)"
+  },
+  {
+   "file": "src/core/models/enhanced_predictor.py",
+   "lineno": 2538,
+   "etype": "Exception",
+   "body_snippet": "pos_result['signal_score'] = 0.0 ; pos_result['conviction'] = 'none'"
+  },
+  {
+   "file": "src/core/models/enhanced_predictor.py",
+   "lineno": 2554,
+   "etype": "Exception",
+   "body_snippet": "pos_result['conformal_source'] = 'error'"
+  },
+  {
+   "file": "src/core/models/enhanced_predictor.py",
+   "lineno": 2669,
+   "etype": "Exception",
+   "body_snippet": "_edge = False"
+  },
+  {
+   "file": "src/core/models/enhanced_predictor.py",
+   "lineno": 2787,
+   "etype": "Exception",
+   "body_snippet": "marked = cached_result"
+  },
+  {
+   "file": "src/core/models/model_version_manager.py",
+   "lineno": 292,
+   "etype": "Exception",
+   "body_snippet": "result['errors'].append(f'Failed to load model file: {e}') ; return result"
+  },
+  {
+   "file": "src/core/models/online_regret_weights.py",
+   "lineno": 98,
+   "etype": "Exception",
+   "body_snippet": "return {'ok': False, 'reason': str(e), 'weights': load_weigh"
+  },
+  {
+   "file": "src/core/models/predictor.py",
+   "lineno": 308,
+   "etype": "ImportError",
+   "body_snippet": "parallel_available = False"
+  },
+  {
+   "file": "src/core/models/predictor.py",
+   "lineno": 471,
+   "etype": "ImportError",
+   "body_snippet": "parallel_available = False"
+  },
+  {
+   "file": "src/core/models/predictor.py",
+   "lineno": 189,
+   "etype": "(KeyError, IndexError, ValueError)",
+   "body_snippet": "last_digit = 0"
+  },
+  {
+   "file": "src/core/monitor/calibration_drift_guard.py",
+   "lineno": 95,
+   "etype": "Exception",
+   "body_snippet": "return {'ok': False, 'reason': str(e), 'halt': False}"
+  },
+  {
+   "file": "src/core/monitoring/health_check.py",
+   "lineno": 163,
+   "etype": "Exception",
+   "body_snippet": "return {'status': 'error', 'message': f'检查系统资源失败: {str(e)}'}"
+  },
+  {
+   "file": "src/core/monitoring/health_check.py",
+   "lineno": 266,
+   "etype": "Exception",
+   "body_snippet": "return {'status': 'error', 'message': f'检查磁盘空间失败: {str(e)}'}"
+  },
+  {
+   "file": "src/core/monitoring/health_check.py",
+   "lineno": 297,
+   "etype": "Exception",
+   "body_snippet": "return {'status': 'error', 'message': f'检查备份状态失败: {str(e)}'}"
+  },
+  {
+   "file": "src/core/monitoring/health_check.py",
+   "lineno": 328,
+   "etype": "Exception",
+   "body_snippet": "return {'status': 'error', 'message': f'检查组件健康状态失败: {str(e)}"
+  },
+  {
+   "file": "src/core/monitoring/health_check.py",
+   "lineno": 365,
+   "etype": "Exception",
+   "body_snippet": "return {'status': 'error', 'message': f'检查错误状态失败: {str(e)}'}"
+  },
+  {
+   "file": "src/core/monitoring/health_check.py",
+   "lineno": 389,
+   "etype": "Exception",
+   "body_snippet": "return {'status': 'error', 'message': f'检查性能状态失败: {str(e)}'}"
+  },
+  {
+   "file": "src/core/monitoring/health_check.py",
+   "lineno": 409,
+   "etype": "Exception",
+   "body_snippet": "return {'error': str(e)}"
+  },
+  {
+   "file": "src/core/monitoring/health_check.py",
+   "lineno": 523,
+   "etype": "Exception",
+   "body_snippet": "return {'error': str(e)}"
+  },
+  {
+   "file": "src/core/monitoring/health_monitor.py",
+   "lineno": 91,
+   "etype": "Exception",
+   "body_snippet": "return []"
+  },
+  {
+   "file": "src/core/monitoring/health_monitor.py",
+   "lineno": 106,
+   "etype": "Exception",
+   "body_snippet": "return []"
+  },
+  {
+   "file": "src/core/monitoring/health_monitor.py",
+   "lineno": 123,
+   "etype": "Exception",
+   "body_snippet": "self.task_executions = []"
+  },
+  {
+   "file": "src/core/training/hyperparam_tuner.py",
+   "lineno": 147,
+   "etype": "Exception",
+   "body_snippet": "return list(candidates)"
+  },
+  {
+   "file": "src/core/training/hyperparam_tuner.py",
+   "lineno": 213,
+   "etype": "Exception",
+   "body_snippet": "accepted = set()"
+  },
+  {
+   "file": "src/core/training/hyperparam_tuner.py",
+   "lineno": 133,
+   "etype": "ValueError",
+   "body_snippet": "idx = min(range(len(cand)), key=lambda i: abs(cand[i] - cent"
+  },
+  {
+   "file": "src/core/utils/parallel.py",
+   "lineno": 30,
+   "etype": "ImportError",
+   "body_snippet": "MULTIPROCESSING_AVAILABLE = False"
+  },
+  {
+   "file": "src/core/utils/unified_error_handler.py",
+   "lineno": 383,
+   "etype": "Exception",
+   "body_snippet": "last_error = PL5Error(str(e), ErrorType.UNKNOWN_ERROR, origi ; break"
+  },
+  {
+   "file": "src/research/continuous_review.py",
+   "lineno": 1052,
+   "etype": "Exception",
+   "body_snippet": "_log(f'[复盘→KG致用] 消费失败(非致命): {e}', 'warning') ; return {'consumed': False, 'note': f'异常: {e}'}"
+  },
+  {
+   "file": "src/research/continuous_review.py",
+   "lineno": 105,
+   "etype": "Exception",
+   "body_snippet": "return str(s)"
+  },
+  {
+   "file": "src/research/continuous_review.py",
+   "lineno": 279,
+   "etype": "Exception",
+   "body_snippet": "_log(f'[recorder] 状态保存失败: {e}', 'warning')"
+  },
+  {
+   "file": "src/research/continuous_review.py",
+   "lineno": 374,
+   "etype": "Exception",
+   "body_snippet": "_log(f'[recorder] 记录异常: {e}', 'warning')"
+  },
+  {
+   "file": "src/research/continuous_review.py",
+   "lineno": 410,
+   "etype": "Exception",
+   "body_snippet": "_log(f'[recorder] 数据变化检测异常: {e}', 'warning') ; return 0"
+  },
+  {
+   "file": "src/research/continuous_review.py",
+   "lineno": 515,
+   "etype": "Exception",
+   "body_snippet": "_log(f'[kb] 保存失败: {e}', 'warning')"
+  },
+  {
+   "file": "src/research/continuous_review.py",
+   "lineno": 603,
+   "etype": "Exception",
+   "body_snippet": "_log(f'[causal] 保存失败: {e}', 'warning')"
+  },
+  {
+   "file": "src/research/continuous_review.py",
+   "lineno": 849,
+   "etype": "Exception",
+   "body_snippet": "_log(f'[miner] 策略库保存失败: {e}', 'warning')"
+  },
+  {
+   "file": "src/research/continuous_review.py",
+   "lineno": 1013,
+   "etype": "Exception",
+   "body_snippet": "_log(f'[proposer] 提案保存失败: {e}', 'warning')"
+  },
+  {
+   "file": "src/research/continuous_review.py",
+   "lineno": 1125,
+   "etype": "Exception",
+   "body_snippet": "_log(f'[复盘] KG 反馈落盘失败(非致命): {_e}', 'warning')"
+  },
+  {
+   "file": "src/research/continuous_review.py",
+   "lineno": 1184,
+   "etype": "Exception",
+   "body_snippet": "_log(f'[复盘→科研] 导出跳过(非致命): {_e}', 'warning')"
+  },
+  {
+   "file": "src/research/continuous_review.py",
+   "lineno": 1210,
+   "etype": "Exception",
+   "body_snippet": "_log(f'[复盘] 台账写入失败: {e}', 'warning')"
+  },
+  {
+   "file": "src/research/continuous_review.py",
+   "lineno": 1229,
+   "etype": "Exception",
+   "body_snippet": "_log(f'[复盘] STATUS 写入失败: {e}', 'warning')"
+  },
+  {
+   "file": "src/research/continuous_review.py",
+   "lineno": 1324,
+   "etype": "Exception",
+   "body_snippet": "_log(f'[复盘] 摘要写入失败: {e}', 'warning')"
+  },
+  {
+   "file": "src/research/continuous_review.py",
+   "lineno": 1156,
+   "etype": "Exception",
+   "body_snippet": "_log(f'[滚动窗口] 监测跳过(非致命): {_rwe}', 'warning') ; rolling = {'ok': False, 'note': f'异常跳过: {_rwe}'}"
+  },
+  {
+   "file": "src/research/hyperparam_validator.py",
+   "lineno": 84,
+   "etype": "Exception",
+   "body_snippet": "from sklearn.ensemble import GradientBoostingClassifier ; sk = {k: v for k, v in params.items() if k in ('n_estimators ; if 'learning_rate' not in sk:"
+  },
+  {
+   "file": "src/research/production_logics.py",
+   "lineno": 65,
+   "etype": "Exception",
+   "body_snippet": "return {p: np.full(10, 0.1) for p in POSITIONS}"
+  },
+  {
+   "file": "src/research/review_to_research_bridge.py",
+   "lineno": 72,
+   "etype": "Exception",
+   "body_snippet": "return []"
+  },
+  {
+   "file": "src/research/review_to_research_bridge.py",
+   "lineno": 110,
+   "etype": "Exception",
+   "body_snippet": "return []"
+  },
+  {
+   "file": "src/research/review_to_research_bridge.py",
+   "lineno": 144,
+   "etype": "Exception",
+   "body_snippet": "return []"
+  },
+  {
+   "file": "src/research/rolling_window_monitor.py",
+   "lineno": 75,
+   "etype": "Exception",
+   "body_snippet": "z = (chi2 - df) / math.sqrt(2.0 * df) ; return float(0.5 * (1.0 + math.erf(-abs(z) / math.sqrt(2.0))"
+  },
+  {
+   "file": "src/research/rolling_window_monitor.py",
+   "lineno": 87,
+   "etype": "Exception",
+   "body_snippet": "mu = n * p ; sd = math.sqrt(n * p * (1 - p)) ; if sd <= 0:\n    return 1.0 ; z = (x - mu) / sd ; return float(0.5 * (1.0 + math.erf(-abs(z) / math.sqrt"
+  },
+  {
+   "file": "src/research/rolling_window_monitor.py",
+   "lineno": 282,
+   "etype": "Exception",
+   "body_snippet": "log(f'[滚动窗口] 写出失败(非致命): {_we}')"
+  },
+  {
+   "file": "src/tools/api_layer.py",
+   "lineno": 284,
+   "etype": "Exception",
+   "body_snippet": "elapsed = (time.time() - start) * 1000 ; return ToolResponseModel(success=False, errors=[{'code': 'EX"
+  },
+  {
+   "file": "src/tools/api_layer.py",
+   "lineno": 381,
+   "etype": "Exception",
+   "body_snippet": "elapsed = (time.time() - start) * 1000 ; return {'success': False, 'template': request.template_name,"
+  },
+  {
+   "file": "src/tools/api_layer.py",
+   "lineno": 238,
+   "etype": "Exception",
+   "body_snippet": "tools_info.append({'name': name, 'error': str(e), 'class_nam"
+  },
+  {
+   "file": "src/tools/api_layer.py",
+   "lineno": 332,
+   "etype": "Exception",
+   "body_snippet": "results.append(ToolResponseModel(success=False, errors=[{'co"
+  },
+  {
+   "file": "src/tools/api_layer.py",
+   "lineno": 519,
+   "etype": "Exception",
+   "body_snippet": "return {'success': False, 'error': str(e)}"
+  },
+  {
+   "file": "src/tools/api_layer.py",
+   "lineno": 489,
+   "etype": "Exception",
+   "body_snippet": "tools.append({'name': name})"
+  },
+  {
+   "file": "src/tools/application_tools.py",
+   "lineno": 963,
+   "etype": "Exception",
+   "body_snippet": "return ToolResult.error_result(f'期间筛选失败: {str(e)}', code='PE"
+  },
+  {
+   "file": "src/tools/async_support.py",
+   "lineno": 85,
+   "etype": "asyncio.TimeoutError",
+   "body_snippet": "return ToolResult.error_result(f'异步执行超时 ({timeout}s)', code="
+  },
+  {
+   "file": "src/tools/async_support.py",
+   "lineno": 223,
+   "etype": "Exception",
+   "body_snippet": "return ToolResult.error_result(f'异步单次预测失败: {str(e)}', code='"
+  },
+  {
+   "file": "src/tools/async_support.py",
+   "lineno": 590,
+   "etype": "asyncio.TimeoutError",
+   "body_snippet": "return False"
+  },
+  {
+   "file": "src/tools/async_support.py",
+   "lineno": 825,
+   "etype": "Exception",
+   "body_snippet": "err = ToolResult.error_result(f\"顺序执行中工具 '{tool_name}' 异常: {s ; results[tool_name] = err ; if self.config.stop_on_first_error:\n    break ; last_output "
+  },
+  {
+   "file": "src/tools/async_support.py",
+   "lineno": 286,
+   "etype": "Exception",
+   "body_snippet": "return (idx, None, 0.0)"
+  },
+  {
+   "file": "src/tools/core_tools.py",
+   "lineno": 500,
+   "etype": "Exception",
+   "body_snippet": "return ToolResult.error_result(f'模型加载失败: {str(e)}', code='MO"
+  },
+  {
+   "file": "src/tools/orchestrator.py",
+   "lineno": 300,
+   "etype": "Exception",
+   "body_snippet": "exception_container[0] = e"
+  },
+  {
+   "file": "src/tools/orchestrator.py",
+   "lineno": 484,
+   "etype": "RuntimeError",
+   "body_snippet": "return asyncio.run(self.execute_async(workflow, ctx))"
+  },
+  {
+   "file": "src/tools/orchestrator.py",
+   "lineno": 1088,
+   "etype": "_StepTimeoutError",
+   "body_snippet": "last_error = e ; if attempt <= step.retry_count:\n    await asyncio.sleep(step"
+  },
+  {
+   "file": "src/tools/orchestrator.py",
+   "lineno": 1092,
+   "etype": "Exception",
+   "body_snippet": "last_error = e ; if attempt <= step.retry_count:\n    await asyncio.sleep(step"
+  },
+  {
+   "file": "src/tools/orchestrator.py",
+   "lineno": 639,
+   "etype": "Exception",
+   "body_snippet": "step = futures[future] ; step_key = getattr(step, '_internal_id', f'parallel_err_{id( ; err_result = ToolResult.error_result(f'并行步骤异常: {str(e)}', co ;"
+  },
+  {
+   "file": "src/tools/orchestrator.py",
+   "lineno": 1211,
+   "etype": "Exception",
+   "body_snippet": "use_true = True"
+  },
+  {
+   "file": "src/utils/pl5_process_identity.py",
+   "lineno": 42,
+   "etype": "ImportError",
+   "body_snippet": "psutil = None"
+  },
+  {
+   "file": "src/utils/pl5_process_identity.py",
+   "lineno": 199,
+   "etype": "(psutil.NoSuchProcess, psutil.AccessDenied, Exception)",
+   "body_snippet": "cwd = None"
+  },
+  {
+   "file": "src/utils/pl5_process_identity.py",
+   "lineno": 261,
+   "etype": "Exception",
+   "body_snippet": "proc_cwd = None"
+  },
+  {
+   "file": "src/utils/pl5_process_identity.py",
+   "lineno": 277,
+   "etype": "psutil.TimeoutExpired",
+   "body_snippet": "proc.kill()"
+  },
+  {
+   "file": "src/utils/pl5_process_manager.py",
+   "lineno": 54,
+   "etype": "(ImportError, psutil.NoSuchProcess, psutil.AccessDenied)",
+   "body_snippet": "return False"
+  },
+  {
+   "file": "src/utils/process_guardian.py",
+   "lineno": 134,
+   "etype": "Exception",
+   "body_snippet": "cwd = None"
+  },
+  {
+   "file": "src/utils/process_guardian.py",
+   "lineno": 156,
+   "etype": "Exception",
+   "body_snippet": "cwd = None"
+  },
+  {
+   "file": "src/utils/process_guardian.py",
+   "lineno": 180,
+   "etype": "Exception",
+   "body_snippet": "cwd = None"
+  },
+  {
+   "file": "tests/test_ai_system.py",
+   "lineno": 63,
+   "etype": "Exception",
+   "body_snippet": "return ToolResult(success=False, error=str(e))"
+  },
+  {
+   "file": "tests/test_ai_system.py",
+   "lineno": 119,
+   "etype": "Exception",
+   "body_snippet": "return ToolResult(success=False, error=str(e))"
+  },
+  {
+   "file": "tests/test_ai_system.py",
+   "lineno": 174,
+   "etype": "Exception",
+   "body_snippet": "return ToolResult(success=False, error=str(e))"
+  },
+  {
+   "file": "tests/test_fault_recovery.py",
+   "lineno": 416,
+   "etype": "Exception",
+   "body_snippet": "restart_service()"
+  },
+  {
+   "file": "tests/test_fault_recovery.py",
+   "lineno": 512,
+   "etype": "Exception",
+   "body_snippet": "with lock:\n    error_counts['failure'] += 1 ; error_logger.log_error(e)"
+  },
+  {
+   "file": "tests/integration/test_system_integration.py",
+   "lineno": 167,
+   "etype": "Exception",
+   "body_snippet": "pytest.skip(f'模型训练失败: {e}')"
+  },
+  {
+   "file": "tests/integration/test_system_integration.py",
+   "lineno": 288,
+   "etype": "Exception",
+   "body_snippet": "pytest.fail(f'完整系统流程测试失败: {e}')"
+  },
+  {
+   "file": "tests/integration/test_system_integration.py",
+   "lineno": 333,
+   "etype": "Exception",
+   "body_snippet": "assert 'empty' in str(e).lower() or 'data' in str(e).lower()"
+  },
+  {
+   "file": "tests/unit/test_ml_pipeline_invariants.py",
+   "lineno": 67,
+   "etype": "Exception",
+   "body_snippet": "return False"
+  },
+  {
+   "file": "tests/unit/test_ml_pipeline_invariants.py",
+   "lineno": 89,
+   "etype": "ImportError",
+   "body_snippet": "pytest.skip('TensorFlow 未安装，跳过 LSTM 特征测试')"
+  },
+  {
+   "file": "tests/unit/test_ml_pipeline_invariants.py",
+   "lineno": 140,
+   "etype": "Exception",
+   "body_snippet": "pytest.skip(f'EnhancedPL5Predictor 实例化失败（测试环境缺少模型），跳过: {e}')"
+  },
+  {
+   "file": "tests/unit/test_ml_pipeline_invariants.py",
+   "lineno": 153,
+   "etype": "Exception",
+   "body_snippet": "pytest.skip(f'EnhancedPL5Predictor 实例化失败（测试环境缺少模型），跳过: {e}')"
+  }
+ ]
+}

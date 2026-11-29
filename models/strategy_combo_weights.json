@@ -1,0 +1,11 @@
+{
+  "weights": {
+    "voting_ensemble": 0.14624,
+    "default": 0.12785,
+    "stacking_dominant": 0.14014,
+    "rfe_features": 0.29999,
+    "copula_dominant": 0.14409,
+    "hmm_dominant": 0.1417
+  },
+  "updated_at": "2026-11-29T00:20:01.484074"
+}

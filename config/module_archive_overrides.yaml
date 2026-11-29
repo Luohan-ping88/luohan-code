@@ -1,0 +1,111 @@
+schema_version: "1.0"
+
+# 零扇入二次确认：仅收录“运行时引用为假阳性、无测试、无真实入口”的模块。
+# 每条必须写明证据；删除/移动后可在 _archive/auto_<date>/ 回滚。
+archive:
+  - module: src.agents.model_registry
+    reason: "唯一运行引用是 scripts/audit/apply_restricted_unpickler.py 的路径字符串，不是 import"
+    evidence: "scripts/audit/apply_restricted_unpickler.py:8"
+  - module: src.ai.async_support
+    reason: "引用均指向 src/tools/async_support.py 或 src/core/utils/async_support.py，非本模块"
+    evidence: "scripts/audit/dump_major_snippets.py:92; src/tools/async_support.py:25"
+  - module: src.app.intelligent_scheduler_integration
+    reason: "仅审计脚本引用旧路径 src/core/intelligent_scheduler_integration.py，无 import"
+    evidence: "scripts/audit/dump_major_snippets.py:47; scripts/audit/verify_sdd_v2_major.py:54"
+  - module: src.core.models.model_evaluator
+    reason: "唯一引用是 hyperparam_tuner 文档字符串中的名称提及，无 import"
+    evidence: "src/core/training/hyperparam_tuner.py:5"
+  - module: src.core.monitoring.health_check
+    reason: "引用为配置键 health_check / 脚本注释，无 import；且无测试引用"
+    evidence: "config/guardian_config.json:9; scripts/daily_check.py:1047"
+  - module: src.core.monitoring.health_monitor
+    reason: "module_registry 文档明确将其列为真孤儿；agents.monitor 使用的是 SystemHealthMonitor，非本模块"
+    evidence: "scripts/module_registry.py:37; src/agents/monitor.py:646"
+  - module: src.core.monitoring.alerting
+    reason: "原唯一消费者 health_check 已归档；统一告警中心 alert_center 已接管；仅审计脚本引用路径"
+    evidence: "src/core/monitoring/alert_center.py:5; scripts/audit/dump_major_snippets.py:89"
+  - module: src.core.features.elimination_engineer
+    reason: "全仓无 import/测试/脚本引用，仅自身 __main__"
+    evidence: "grep 全仓仅自身文件"
+  - module: src.core.models.hybrid_strategy_predictor
+    reason: "全仓无任何引用，仅自身 __main__；已被 enhanced_predictor 取代"
+    evidence: "grep 全仓 0 命中"
+  - module: src.core.models.enhanced_elimination_predictor
+    reason: "唯一引用为审计脚本路径字符串，无 import/测试"
+    evidence: "scripts/audit/apply_restricted_unpickler.py:15"
+  - module: src.core.models.pl5_elimination_predictor
+    reason: "唯一引用为审计脚本路径字符串，无 import/测试"
+    evidence: "scripts/audit/_apply2.py:6"
+  - module: src.core.utils.log_manager
+    reason: "模块自述全仓零引用；daily_check 仅作为已知缺陷名登记，不 import"
+    evidence: "src/core/utils/log_manager.py:10; scripts/daily_check.py:951"
+  - module: src.core.email.sender
+    reason: "生产邮件统一走 src/app/email_sender.py；本模块无任何 exact import，测试引用为 sender 叶子名误报"
+    evidence: "grep exact_imports=[]; src/app/analyze_and_send.py:16"
+    force: true
+  - module: src.core.backup.backup_manager
+    reason: "无任何 exact import；test_fault_recovery 使用自有 BackupManager"
+    evidence: "grep exact_imports=[]; tests/test_fault_recovery.py"
+    force: true
+  - module: src.core.analysis.structural_dynamics
+    reason: "无任何 exact import；tests/conftest 仅字符串提及"
+    evidence: "grep exact_imports=[]; tests/conftest.py:342"
+    force: true
+  - module: src.core.models.model_adapters
+    reason: "仅被专用单测引用，无生产/脚本 import；模块与专用测试一并退役"
+    evidence: "tests/unit/test_model_adapters.py"
+    force: true
+    tests: [tests/unit/test_model_adapters.py]
+  - module: src.core.utils.unified_error_handler
+    reason: "仅被专用单测引用，无生产/脚本 import；模块与专用测试一并退役"
+    evidence: "tests/unit/test_unified_error_handler.py"
+    force: true
+    tests: [tests/unit/test_unified_error_handler.py]
+  - module: src.core.self_learn_loop.consumer_matrix
+    reason: "SDD v2.1 协议骨架，仅测试与 metric_consumer 内部引用；模块与专用测试一并退役"
+    evidence: "tests/unit/test_consumer_matrix.py; src/core/self_learn_loop/metric_consumer.py"
+    force: true
+    tests: [tests/unit/test_consumer_matrix.py]
+  - module: src.core.self_learn_loop.metric_consumer
+    reason: "SDD v2.1 协议骨架，仅测试与 consumer_matrix 内部引用；成对退役"
+    evidence: "tests/unit/test_metric_consumer.py; src/core/self_learn_loop/consumer_matrix.py"
+    force: true
+    tests: [tests/unit/test_metric_consumer.py]
+  - module: src.core.self_learn_loop.ewc
+    reason: "SDD v2.1 协议骨架，仅专用单测引用；无生产 import"
+    evidence: "tests/unit/test_ewc.py"
+    force: true
+    tests: [tests/unit/test_ewc.py]
+  - module: src.core.self_learn_loop.idempotency
+    reason: "SDD v2.1 协议骨架，仅专用单测引用；无生产 import"
+    evidence: "tests/unit/test_idempotency.py"
+    force: true
+    tests: [tests/unit/test_idempotency.py]
+  - module: src.core.self_learn_loop.representation
+    reason: "SDD v2.1 协议骨架，仅专用单测引用；无生产 import"
+    evidence: "tests/unit/test_representation.py"
+    force: true
+    tests: [tests/unit/test_representation.py]
+  - module: src.core.self_learn_loop.request_validator
+    reason: "SDD v2.1 协议骨架，仅专用单测引用；无生产 import"
+    evidence: "tests/unit/test_request_validator.py"
+    force: true
+    tests: [tests/unit/test_request_validator.py]
+  - module: src.core.self_learn_loop.response
+    reason: "SDD v2.1 协议骨架，仅 response 专项测试引用；response 专项测试已随模块下线，decision_router 测试保留"
+    evidence: "tests/unit/test_decision_router.py（已移除 response 段）"
+    force: true
+
+keep:
+  - module: src.core.self_learn_health.health_block
+    reason: "scripts/daily_check.py:1591 真实 import render_health_block"
+  - module: src.core.self_learn_health.entropy
+    reason: "scripts/daily_check.py:1597 真实 import entropy_stats"
+  - module: src.core.self_learn_guidance.selection_bias
+    reason: "scripts/pattern_signal_gate.py / pre_deploy_smoke.py 真实 import"
+  - module: src.core.models.predictor
+    reason: "遗留模型实现，16 个测试文件作为回归契约；暂不退役"
+  - module: src.core.self_learn_loop.audit_log
+    reason: "scripts/benchmark/decision_latency.py 真实 import"
+  - module: src.core.monitoring.bottleneck_detector
+    reason: "已于 2026-10-25 归档；本文件仅作历史说明"

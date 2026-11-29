@@ -1,0 +1,61 @@
+{
+  "generated_at": "2026-10-07T10:07:35",
+  "n_periods_total": 42,
+  "n_scored_periods": 37,
+  "scored_range": [
+    "2026228",
+    "2026265"
+  ],
+  "n_position_decisions": 185,
+  "production_state_untouched": true,
+  "schemes": {
+    "S1_frozen_equal": {
+      "hits": 139,
+      "n": 185,
+      "rate": 0.7513513513513513
+    },
+    "S2_production": {
+      "hits": 136,
+      "n": 185,
+      "rate": 0.7351351351351352
+    },
+    "S3_noshrink": {
+      "hits": 136,
+      "n": 185,
+      "rate": 0.7351351351351352
+    },
+    "S4_best_noshrink": {
+      "hits": 136,
+      "n": 185,
+      "rate": 0.7351351351351352
+    }
+  },
+  "mcnemar_vs_S2": {
+    "S1_frozen_equal": 0.375,
+    "S3_noshrink": 1.0,
+    "S4_best_noshrink": 1.0
+  },
+  "best_model_persistence": {
+    "first_half_best": "itransformer",
+    "second_half_rank_of_it": 6,
+    "rates_first_half": {
+      "stacking": 0.6857142857142857,
+      "hmm": 0.7428571428571429,
+      "copula": 0.7714285714285715,
+      "bsts": 0.780952380952381,
+      "mamba": 0.7714285714285715,
+      "itransformer": 0.8
+    },
+    "rates_second_half": {
+      "stacking": 0.5904761904761905,
+      "hmm": 0.5523809523809524,
+      "copula": 0.5904761904761905,
+      "bsts": 0.5619047619047619,
+      "mamba": 0.6476190476190476,
+      "itransformer": 0.5523809523809524
+    }
+  },
+  "gate": false,
+  "bonferroni_alpha": 0.0125,
+  "note": "Borda 代理融合(生产为概率融合)；warmup=5 期跳过；42 期样本功效有限，未达门=不提权"
+}

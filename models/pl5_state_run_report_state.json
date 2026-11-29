@@ -1,0 +1,347 @@
+{
+  "n_periods": 7690,
+  "positions": {
+    "wan": {
+      "parity": {
+        "position": "wan",
+        "feature": "parity",
+        "n": 7690,
+        "states": {
+          "奇": {
+            "state": "奇",
+            "mean_run": 1.9827,
+            "max_run": 11,
+            "n_runs": 1912,
+            "self_rate": 0.4958,
+            "switch_rate": 0.5042,
+            "n_transitions_from": 3790
+          },
+          "偶": {
+            "state": "偶",
+            "mean_run": 2.0403,
+            "max_run": 11,
+            "n_runs": 1911,
+            "self_rate": 0.5099,
+            "switch_rate": 0.4901,
+            "n_transitions_from": 3899
+          }
+        },
+        "perm": {
+          "p_max_run_state1_perm": 0.8425,
+          "sim_max_run_state1_p95": 16,
+          "sim_max_run_state1_mean": 12.162,
+          "p_switch_state1_perm": 0.606,
+          "p_switch_state0_perm": 0.229
+        },
+        "edge": false
+      },
+      "bigsmall": {
+        "position": "wan",
+        "feature": "bigsmall",
+        "n": 7690,
+        "states": {
+          "大": {
+            "state": "大",
+            "mean_run": 2.0257,
+            "max_run": 10,
+            "n_runs": 1909,
+            "self_rate": 0.5065,
+            "switch_rate": 0.4935,
+            "n_transitions_from": 3866
+          },
+          "小": {
+            "state": "小",
+            "mean_run": 2.0037,
+            "max_run": 13,
+            "n_runs": 1908,
+            "self_rate": 0.5009,
+            "switch_rate": 0.4991,
+            "n_transitions_from": 3823
+          }
+        },
+        "perm": {
+          "p_max_run_state1_perm": 0.9745,
+          "sim_max_run_state1_p95": 15,
+          "sim_max_run_state1_mean": 12.207,
+          "p_switch_state1_perm": 0.421,
+          "p_switch_state0_perm": 0.9085
+        },
+        "edge": false
+      }
+    },
+    "qian": {
+      "parity": {
+        "position": "qian",
+        "feature": "parity",
+        "n": 7690,
+        "states": {
+          "奇": {
+            "state": "奇",
+            "mean_run": 2.0326,
+            "max_run": 10,
+            "n_runs": 1900,
+            "self_rate": 0.508,
+            "switch_rate": 0.492,
+            "n_transitions_from": 3862
+          },
+          "偶": {
+            "state": "偶",
+            "mean_run": 2.0137,
+            "max_run": 11,
+            "n_runs": 1901,
+            "self_rate": 0.5035,
+            "switch_rate": 0.4965,
+            "n_transitions_from": 3827
+          }
+        },
+        "perm": {
+          "p_max_run_state1_perm": 0.974,
+          "sim_max_run_state1_p95": 15,
+          "sim_max_run_state1_mean": 12.197,
+          "p_switch_state1_perm": 0.3205,
+          "p_switch_state0_perm": 0.6685
+        },
+        "edge": false
+      },
+      "bigsmall": {
+        "position": "qian",
+        "feature": "bigsmall",
+        "n": 7690,
+        "states": {
+          "大": {
+            "state": "大",
+            "mean_run": 2.0343,
+            "max_run": 12,
+            "n_runs": 1894,
+            "self_rate": 0.5084,
+            "switch_rate": 0.4916,
+            "n_transitions_from": 3853
+          },
+          "小": {
+            "state": "小",
+            "mean_run": 2.0248,
+            "max_run": 15,
+            "n_runs": 1895,
+            "self_rate": 0.5063,
+            "switch_rate": 0.4937,
+            "n_transitions_from": 3836
+          }
+        },
+        "perm": {
+          "p_max_run_state1_perm": 0.615,
+          "sim_max_run_state1_p95": 16,
+          "sim_max_run_state1_mean": 12.265,
+          "p_switch_state1_perm": 0.2885,
+          "p_switch_state0_perm": 0.434
+        },
+        "edge": false
+      }
+    },
+    "bai": {
+      "parity": {
+        "position": "bai",
+        "feature": "parity",
+        "n": 7690,
+        "states": {
+          "奇": {
+            "state": "奇",
+            "mean_run": 1.9675,
+            "max_run": 16,
+            "n_runs": 1938,
+            "self_rate": 0.4919,
+            "switch_rate": 0.5081,
+            "n_transitions_from": 3812
+          },
+          "偶": {
+            "state": "偶",
+            "mean_run": 2.0005,
+            "max_run": 14,
+            "n_runs": 1938,
+            "self_rate": 0.5001,
+            "switch_rate": 0.4999,
+            "n_transitions_from": 3877
+          }
+        },
+        "perm": {
+          "p_max_run_state1_perm": 0.051,
+          "sim_max_run_state1_p95": 16,
+          "sim_max_run_state1_mean": 12.174,
+          "p_switch_state1_perm": 0.331,
+          "p_switch_state0_perm": 0.9925
+        },
+        "edge": false
+      },
+      "bigsmall": {
+        "position": "bai",
+        "feature": "bigsmall",
+        "n": 7690,
+        "states": {
+          "大": {
+            "state": "大",
+            "mean_run": 1.9732,
+            "max_run": 12,
+            "n_runs": 1943,
+            "self_rate": 0.4933,
+            "switch_rate": 0.5067,
+            "n_transitions_from": 3833
+          },
+          "小": {
+            "state": "小",
+            "mean_run": 1.9856,
+            "max_run": 10,
+            "n_runs": 1942,
+            "self_rate": 0.4964,
+            "switch_rate": 0.5036,
+            "n_transitions_from": 3856
+          }
+        },
+        "perm": {
+          "p_max_run_state1_perm": 0.614,
+          "sim_max_run_state1_p95": 16,
+          "sim_max_run_state1_mean": 12.265,
+          "p_switch_state1_perm": 0.413,
+          "p_switch_state0_perm": 0.6555
+        },
+        "edge": false
+      }
+    },
+    "shi": {
+      "parity": {
+        "position": "shi",
+        "feature": "parity",
+        "n": 7690,
+        "states": {
+          "奇": {
+            "state": "奇",
+            "mean_run": 1.9786,
+            "max_run": 10,
+            "n_runs": 1915,
+            "self_rate": 0.4947,
+            "switch_rate": 0.5053,
+            "n_transitions_from": 3788
+          },
+          "偶": {
+            "state": "偶",
+            "mean_run": 2.0371,
+            "max_run": 12,
+            "n_runs": 1915,
+            "self_rate": 0.5091,
+            "switch_rate": 0.4909,
+            "n_transitions_from": 3901
+          }
+        },
+        "perm": {
+          "p_max_run_state1_perm": 0.9825,
+          "sim_max_run_state1_p95": 16,
+          "sim_max_run_state1_mean": 12.257,
+          "p_switch_state1_perm": 0.5035,
+          "p_switch_state0_perm": 0.262
+        },
+        "edge": false
+      },
+      "bigsmall": {
+        "position": "shi",
+        "feature": "bigsmall",
+        "n": 7690,
+        "states": {
+          "大": {
+            "state": "大",
+            "mean_run": 1.9745,
+            "max_run": 12,
+            "n_runs": 1923,
+            "self_rate": 0.4935,
+            "switch_rate": 0.5065,
+            "n_transitions_from": 3797
+          },
+          "小": {
+            "state": "小",
+            "mean_run": 2.0244,
+            "max_run": 13,
+            "n_runs": 1923,
+            "self_rate": 0.5062,
+            "switch_rate": 0.4938,
+            "n_transitions_from": 3892
+          }
+        },
+        "perm": {
+          "p_max_run_state1_perm": 0.607,
+          "sim_max_run_state1_p95": 15,
+          "sim_max_run_state1_mean": 12.214,
+          "p_switch_state1_perm": 0.419,
+          "p_switch_state0_perm": 0.4395
+        },
+        "edge": false
+      }
+    },
+    "ge": {
+      "parity": {
+        "position": "ge",
+        "feature": "parity",
+        "n": 7690,
+        "states": {
+          "奇": {
+            "state": "奇",
+            "mean_run": 2.0115,
+            "max_run": 11,
+            "n_runs": 1919,
+            "self_rate": 0.5028,
+            "switch_rate": 0.4972,
+            "n_transitions_from": 3860
+          },
+          "偶": {
+            "state": "偶",
+            "mean_run": 1.9948,
+            "max_run": 17,
+            "n_runs": 1920,
+            "self_rate": 0.4988,
+            "switch_rate": 0.5012,
+            "n_transitions_from": 3829
+          }
+        },
+        "perm": {
+          "p_max_run_state1_perm": 0.8455,
+          "sim_max_run_state1_p95": 16,
+          "sim_max_run_state1_mean": 12.241,
+          "p_switch_state1_perm": 0.7365,
+          "p_switch_state0_perm": 0.8795
+        },
+        "edge": false
+      },
+      "bigsmall": {
+        "position": "ge",
+        "feature": "bigsmall",
+        "n": 7690,
+        "states": {
+          "大": {
+            "state": "大",
+            "mean_run": 2.0063,
+            "max_run": 11,
+            "n_runs": 1909,
+            "self_rate": 0.5017,
+            "switch_rate": 0.4983,
+            "n_transitions_from": 3829
+          },
+          "小": {
+            "state": "小",
+            "mean_run": 2.022,
+            "max_run": 12,
+            "n_runs": 1909,
+            "self_rate": 0.5054,
+            "switch_rate": 0.4946,
+            "n_transitions_from": 3860
+          }
+        },
+        "perm": {
+          "p_max_run_state1_perm": 0.838,
+          "sim_max_run_state1_p95": 16,
+          "sim_max_run_state1_mean": 12.233,
+          "p_switch_state1_perm": 0.805,
+          "p_switch_state0_perm": 0.4995
+        },
+        "edge": false
+      }
+    }
+  },
+  "edges_detected": [],
+  "edge_flag": false
+}

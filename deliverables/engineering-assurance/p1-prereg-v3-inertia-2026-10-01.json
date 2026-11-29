@@ -1,0 +1,49 @@
+{
+  "generated_at": "2026-10-01T11:26:07",
+  "prereg_file": "p1-prereg-v3-inertia-2026-10-01.md",
+  "frozen_params": {
+    "W": 100,
+    "n_min": 500,
+    "perms": 200,
+    "boots": 200,
+    "alpha": 0.025,
+    "seed": 20261001,
+    "topk": 8,
+    "rule": "recent_hot",
+    "baseline": "marginal(cumulative phat)"
+  },
+  "n_obs_period_position": 7238,
+  "observed": {
+    "delta_cov": 0.0045869024592428845,
+    "delta_rank": 0.028295109146172975,
+    "fold_delta_cov": [
+      0.0076,
+      0.0,
+      0.0036,
+      -0.0074,
+      0.006,
+      0.0202,
+      0.0078
+    ]
+  },
+  "null_N1_permutation": {
+    "mean": 0.002841392649903288,
+    "sd": 0.0024812311214154757,
+    "p_one_sided": 0.24378109452736318,
+    "z": 0.7034853763819591,
+    "mde": 0.0069474471399633315
+  },
+  "null_N2_rowbootstrap": {
+    "mean": -0.003022381873445703,
+    "sd": 0.0030426559097349658,
+    "p_one_sided": 0.004975124378109453,
+    "mde": 0.008519436547257904
+  },
+  "secondary_rank": {
+    "delta_rank": 0.028295109146172975,
+    "p_one_sided_N1": 0.13930348258706468
+  },
+  "passed": false,
+  "n2_only_sensitive": true,
+  "verdict": "FAIL（未显出优于基准的证据）"
+}

@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PL5 技术方向突破口探索报告</title>
+<style>
+  :root{
+    --ink:#1a2332; --ink2:#3d4a5c; --line:#dfe5ee; --bg:#f6f8fb;
+    --brand:#1f5fbf; --brand2:#0d3a75; --good:#15803d; --warn:#b45309; --bad:#b91c1c;
+    --chip:#eef3fb; --verb:#0e7490;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{font-family:"Microsoft YaHei","PingFang SC",sans-serif; color:var(--ink);
+       background:var(--bg); line-height:1.72; font-size:15px;}
+  .wrap{max-width:1080px; margin:0 auto; padding:36px 28px 80px;}
+  header.hero{background:linear-gradient(135deg,#0d3a75 0%,#1f5fbf 100%); color:#fff;
+       border-radius:14px; padding:36px 40px; margin-bottom:30px;}
+  header.hero h1{font-size:26px; margin-bottom:8px; font-weight:700;}
+  header.hero p.sub{opacity:.92; font-size:14px;}
+  header.hero .meta{margin-top:16px; font-size:12.5px; opacity:.85;
+       display:flex; gap:18px; flex-wrap:wrap;}
+  h2{font-size:20px; margin:42px 0 14px; color:var(--brand2);
+     border-left:5px solid var(--brand); padding-left:12px;}
+  h3{font-size:16.5px; margin:26px 0 10px; color:var(--ink);}
+  h4{font-size:15px; margin:18px 0 8px;}
+  p{margin:9px 0; color:var(--ink2);}
+  strong{color:var(--ink);}
+  ul,ol{margin:8px 0 8px 24px; color:var(--ink2);}
+  li{margin:5px 0;}
+  table{width:100%; border-collapse:collapse; margin:14px 0; background:#fff; font-size:13.5px;}
+  th,td{border:1px solid var(--line); padding:8px 10px; text-align:left; vertical-align:top;}
+  th{background:#eef3fb; color:var(--brand2); font-weight:600; white-space:nowrap;}
+  tr:nth-child(even) td{background:#fafcff;}
+  code{background:#eef1f6; border:1px solid var(--line); border-radius:4px;
+       padding:1px 6px; font-size:13px; font-family:Consolas,monospace;}
+  .tag{display:inline-block; font-size:12px; padding:2px 9px; border-radius:20px;
+       margin-right:6px; white-space:nowrap;}
+  .tag.verified{background:#e6f6ec; color:var(--good); border:1px solid #bbe7c9;}
+  .tag.pending{background:#fdf3e3; color:var(--warn); border:1px solid #f2ddb5;}
+  .tag.guess{background:#fdeaea; color:var(--bad); border:1px solid #f3c2c2;}
+  .tag.fact{background:#e8f0fb; color:var(--brand2); border:1px solid #c6d7f0;}
+  .card{background:#fff; border:1px solid var(--line); border-radius:10px;
+        padding:20px 22px; margin:16px 0;}
+  .card .kicker{font-size:12px; letter-spacing:1px; color:var(--verb); font-weight:700;
+        text-transform:uppercase; margin-bottom:6px;}
+  .score{display:flex; gap:20px; flex-wrap:wrap; margin-top:10px; font-size:13px; color:var(--ink2);}
+  .score b{color:var(--brand);}
+  .bar{height:8px; border-radius:5px; background:#e5ebf4; overflow:hidden; margin-top:4px;}
+  .bar i{display:block; height:100%; border-radius:5px;}
+  .note{background:#fbf6ea; border:1px solid #eeddb4; border-radius:8px;
+        padding:12px 16px; font-size:13.5px; color:#6b5320; margin:14px 0;}
+  .danger{background:#fdf0ee; border:1px solid #efc9c4; border-radius:8px;
+        padding:12px 16px; font-size:13.5px; color:#7a2e26; margin:14px 0;}
+  .okline{border-top:1px solid var(--line); margin:32px 0; }
+  .src{font-size:12.5px; color:var(--ink2);}
+  .src li{margin:3px 0;}
+  .rank{font-size:13.5px; background:#fff; border:1px solid var(--line); border-radius:10px;
+        padding:16px 20px; margin:12px 0;}
+  .rank .n{display:inline-block; width:26px; height:26px; line-height:26px; text-align:center;
+        background:var(--brand); color:#fff; border-radius:50%; font-weight:700; margin-right:10px; font-size:14px;}
+  @media(max-width:720px){ .wrap{padding:20px 14px 60px;} header.hero{padding:24px;} }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="hero">
+  <h1>PL5 技术方向突破口探索报告</h1>
+  <p class="sub">跳出「历史号码 → 条件分布 → 命中率」既有范式，寻找可证伪、可落地的质变方向</p>
+  <div class="meta">
+    <span>日期：2026-09-21</span>
+    <span>范围：PL5 排列五机器学习预测系统</span>
+    <span>性质：方向探索评审稿（未改生产代码）</span>
+  </div>
+</header>
+
+<!-- ================= 摘要 ================= -->
+<h2>0. 结论摘要</h2>
+<p><strong>「突破口找不到」不是能力问题，而是问题定义问题。</strong>PL5 三项已实证的边界——① 号码序列 i.i.d.（7728 期结构检验全过零假设）、② top-8 命中率≈80% 实为覆盖率算术效应、③ 排列五单注为负期望（返奖率 50%）——把「预测下期号码以提升命中率」这个经典问题定义从数学上彻底锁死。在此定义内，无论换模型、加特征还是上亿次推算，上限均为随机基线。</p>
+<p>真正的突破口是<strong>更换问题，而非更换算法</strong>。经对六个候选方向做原理依据、排五适配性、实施成本、风险四维评估，推荐优先级为：</p>
+<ol>
+  <li><strong>过程漂移监控转向</strong>（推荐指数 ★★★★★）：把系统从「预测号码」转为「监控开奖过程是否仍公平随机」，复用 SPC/概念漂移检测，输出「过程状态」而非「数字」；</li>
+  <li><strong>期望价值（EV）重构</strong>（★★★★☆）：承认负期望，把决策层从「命中率」改为「损失控制与组合效率」，用 Kelly 分数化与覆盖优化定义新目标；</li>
+  <li><strong>外部基础模型参考系</strong>（★★★☆☆）：用 TimesFM/Chronos 等第三方零样本模型做独立对照，根除「同源数据互相印证」的自我确认偏差；</li>
+  <li><strong>数据源侧审计</strong>（★★★☆☆）：对官方数据管道做完备性/异常期检测，数据质量问题可能是稳健性波动的真实来源。</li>
+</ol>
+<p class="note"><strong>执行纪律：</strong>本次为方向探索评审稿；任何方向须先出可证伪实验设计、经评审后再进入 Spec 与实施；所有结论区分「已验证 / 待验证 / 推测 / 数学事实」四种状态标注。</p>
+
+<!-- ================= 一、诊断 ================= -->
+<h2>1. 为什么「封闭在既有思维内」：三个被实证锁死的天花板</h2>
+<p>系统最近两个月的优化持续有效（确定性闭环、A1 校准落地、稳定排序修复），但都发生在<strong>「算法与工程层」</strong>。下方的三个天花板从未被触碰，而它们才是决定上限的物理边界：</p>
+
+<h3>1.1 信号天花板：号码序列为 i.i.d.，条件分布无信号</h3>
+<table>
+  <tr><th style="width:34%">实证</th><th>结论</th></tr>
+  <tr><td>7728 期结构检验（自相关、游程、滞后关联）</td><td>全部通过零假设，无拒绝</td></tr>
+  <tr><td>马尔可夫 / 滞后共现 / 衰减频率（500 期严格滚动回测）</td><td>全部贴 0.8 随机基线，4 个候选滞后对确认为假阳</td></tr>
+  <tr><td>客户「重叠越多越可靠」命题验证</td><td>AUC ≈ 0.55 弱信号，单调性不成立，频率与概率同源冗余，千次推算即饱和</td></tr>
+</table>
+<p class="tag verified">已验证</p><span class="tag fact">与公开学术共识一致</span>
+<p>外部证据同样收敛：哈佛统计学家 Mark Glickman 公开结论「彩票随机抽取、预测不可能」；未见任何经同行评审、可持续超过随机的彩票预测方法（i.amnk.com 评估、罗马尼亚 6/49 随机性研究等）。贵州体彩官方亦明确「再强大的 AI 也无法预测彩票中奖号码」。<em>这不是项目缺陷，是所有诚实方法的共同边界。</em></p>
+
+<h3>1.2 指标天花板：top-8 命中率 ≈ 80% 是覆盖率算术效应</h3>
+<p>「top-8 命中率 80%」容易被误读为「预测力强」。事实是：每位从 10 个数字中取 8 个，<strong>随机盲选的理论命中率即为 80%</strong>（80% = 8/10 覆盖率）。系统当前命中率贴近这一值，恰好说明<strong>输出没有携带超越随机基线的信息</strong>。「上亿次推算重叠越多越可靠」在统计上等价于「同一随机分布的多重采样」，不产生任何信息增量——这就是弱信号 AUC 0.55 且不单调的根因。</p>
+<p class="tag verified">已验证</p><p>推论：<strong>以 top-8 命中率为目标的任何优化都已触顶</strong>；要继续产生价值，指标必须换成有区分度的口径（top-1 命中率、每注期望收益），或彻底更换问题。</p>
+
+<h3>1.3 收益天花板：排列五为负期望游戏（数学事实）</h3>
+<p>排列五规则：每位 0–9 任选，共 10⁵ 组合；单注 2 元，头奖固定 10 万元（税前）；全包需 20 万元。单注期望收益：</p>
+<p><code>E(单注) = 100000 × (1/100000) − 2 = 1 − 2 = −1 元</code>（返奖率 50%）</p>
+<p class="tag fact">数学事实</p>
+<p>盈亏平衡所需的每注中奖率：<code>p* = 2 / 100000 = 1/50000</code>（即需把中奖率提升 2 倍）。若每位置 top-1 命中率为 q（联合命中率 = q⁵），则正期望条件为：</p>
+<p><code>q⁵ ≥ 2/100000 → q ≥ 0.1149</code>，即<strong>每个位置 top-1 命中率须从 10% 提升到至少 11.5%</strong>。</p>
+<p>这是可证伪的突破门槛（见 §4 实验建议）。在 i.i.d. 边界下，任何合法方法都跨不过这一步；因此<strong>「预测→命中→盈利」的完整价值链中，收益环节数学上不可达</strong>——除非更换价值出口（决策支持 / 过程监控 / 成本控制），这正是本报告的核心主张。</p>
+
+<div class="danger"><strong>范式总结：</strong>三个天花板分别锁死「信号获得」「指标衡量」「价值变现」。在此三维盒子里做任何技术升级，都只能获得「更精确地复现随机」。跳出盒子的唯一方法，是承认这三个边界为公理、重新选择问题。</div>
+
+<!-- ================= 二、方向全景 ================= -->
+<h2>2. 突破口候选全景（六个方向）</h2>
+<p>评估维度口径统一：<strong>原理依据</strong>（数学/公开证据强度）、<strong>排五适配性</strong>（与项目资产与数据现实的契合）、<strong>实施成本</strong>（人力/算力/数据）、<strong>风险</strong>（合规、收益不确定性、沉没成本）。</p>
+
+<div class="card">
+  <div class="kicker">① 推荐</div>
+  <h3>方向 A：过程漂移监控转向 —— 从「猜数字」到「看过程」</h3>
+  <p><strong>原理：</strong>不预测号码，改为检测开奖过程是否仍处于「公平随机」状态。任何物理偏差（球重公差 ±0.05g、湍流混合特性、设备磨损/更换、磁铁等外部干扰——2003 年美国 Hot Lotto 磁铁舞弊案为真实先例）都会在号码的<strong>统计分布</strong>上留下可检测痕迹。工业统计过程控制（SPC：CUSUM/EWMA 控制图）与在线概念漂移检测（ADWIN/DDM，KDD 2025 已有 Proactive Model Adaptation 工作）都是成熟技术。</p>
+  <p><strong>排五适配：</strong>极高。系统已具备 MC 不确定性、A1 校准、F2 快照链——它们恰好是「过程状态的忠实记录仪」；A2 陌生期判定在语义上就是「过程偏离熟悉态」的雏形，可升级为正式漂移检测器。</p>
+  <p><strong>输出价值：</strong>不再是「下期号码」，而是「本期过程是否可信」的质量信号 + 异常期标记。即便 99% 的期都验证「正常」，该输出的价值是<strong>把不可预测性变成可验证的诚实结论</strong>，并捕获其余 1% 的可能异常窗口。</p>
+  <div class="score">
+    <span>原理依据 <b>★★★★★</b></span>
+    <span>排五适配 <b>★★★★★</b></span>
+    <span>实施成本 <b>低</b>（复用现有链路）</span>
+    <span>风险 <b>低</b>（纯观察、无博弈承诺）</span>
+  </div>
+  <p class="tag verified">已验证部分：SPC/漂移检测为工业成熟技术</p> <p class="tag pending">待验证：PL5 真实数据上漂移检出率与会话级误报率</p>
+</div>
+
+<div class="card">
+  <div class="kicker">② 推荐</div>
+  <h3>方向 B：期望价值（EV）重构 —— 承认负期望，优化损失与组合</h3>
+  <p><strong>原理：</strong>Kelly 准则（1956）给出正期望赌局的最优下注比例 f*=(bp−q)/b；其推论同样严格：<strong>负期望下最优决策是不下注</strong>。在「必须参与/研究」的约束下，目标应从「预测命中」退化为「在给定预算下最小化期望损失、控制尾风险、最大化组合覆盖效率」（covering design 与 fractional Kelly）。这是把系统从「预测引擎」重构为「<strong>投注组合优化器</strong>」——无须解开随机性。</p>
+  <p><strong>排五适配：</strong>高。决策路由（decision_router / τ 门 / A2 阶段二）已是「拍板层」，只需把代价函数从命中率替换为 EV 与风险预算；F4 精度出口统一恰好保证 EV 计算的口径正确。</p>
+  <p><strong>输出价值：</strong>预算分配建议、组合覆盖方案、风险敞口报告。核心度量变为 「<em>单位预算下的最坏情况损失</em>」与「<em>覆盖率效率</em>」，均可在不触碰 i.i.d. 边界的前提下获得确定性的优化收益。</p>
+  <div class="score">
+    <span>原理依据 <b>★★★★★</b>（Kelly 为定理）</span>
+    <span>排五适配 <b>★★★★☆</b></span>
+    <span>实施成本 <b>低-中</b>（改造决策层）</span>
+    <span>风险 <b>中</b>（涉及「投注建议」合规边界，须定位为决策支持而非诱导）</span>
+  </div>
+  <p class="tag fact">数学事实：负期望已证</p> <p class="tag pending">待验证：组合优化的可感知增益 vs 现有随机组合基线</p>
+</div>
+
+<div class="card">
+  <div class="kicker">③ 推荐</div>
+  <h3>方向 C：外部基础模型参考系 —— 引入真正的「独立第三方」</h3>
+  <p><strong>原理：</strong>2023–2025 时间序列基础模型成熟（Google TimesFM、Amazon Chronos、Time-MoE、Moirai 等），已实现零样本/小样本跨域预测，仓储规模从 200M 到十亿参数。它们对「有结构的时序」（零售、气象、金融）显著优于传统方法，但对 i.i.d. 随机序列的理论上限同样是「无法超越均匀分布」——<strong>这一特性恰好使其成为完美的独立对照</strong>：若内部 6 模型（同源数据、同源特征、同源评估）声称发现信号，外部基础模型在相同序列上的零样本输出可作为第三方法官，根除「方法族内自我印证」的系统性偏差。</p>
+  <p><strong>排五适配：</strong>高。号码序列可 token 化为 0–9 符号序列（Chronos 原生支持 token 化），衍生统计量（和值、奇偶比、间隔、跨度）也可各自建模；算力需求低（推理单序列亚秒级）。</p>
+  <p><strong>输出价值：</strong>① 独立信号验证；② 衍生统计量可预测性的中立评估；③ 一个与既有 6 模型完全解耦的对照基线，防「同源自证」。这也为「上亿次推算」命题提供外部旁证（预计仍为零信号）。</p>
+  <div class="score">
+    <span>原理依据 <b>★★★★☆</b></span>
+    <span>排五适配 <b>★★★★☆</b></span>
+    <span>实施成本 <b>中</b>（引入外部依赖与算力）</span>
+    <span>风险 <b>低</b></span>
+  </div>
+  <p class="tag verified">已验证部分：TSFM 家族零样本能力为公开基准（TSFM-Bench，KDD 2025）</p> <p class="tag pending">待验证：对 PL5 真实序列的输出行为</p>
+</div>
+
+<div class="card">
+  <div class="kicker">④ 候选</div>
+  <h3>方向 D：宏观统计量 SPC 监控 —— 方向 A 的增强组件</h3>
+  <p><strong>原理：</strong>单号码的偏差可能需要海量样本才能显著（骰子级偏差的卡方检验通常需数万期）。但号码的<strong>衍生统计量</strong>（和值、跨度、奇偶比、AC 值、重连号频率）在相同数据量下对「分布重心与形状」的漂移更敏感——用 CUSUM/EWMA 对它们的均值与方差做在线控制图，可在原始卡方检验之前更早暴露过程漂移。</p>
+  <p><strong>排五适配：</strong>高。计算轻、可立即用历史 7728 期造控制图基线再做前向检验。</p>
+  <p><strong>输出价值：</strong>与 A 合并交付「过程健康仪表盘」。</p>
+  <div class="score">
+    <span>原理依据 <b>★★★★☆</b>（SPC 理论成熟）</span>
+    <span>排五适配 <b>★★★★★</b></span>
+    <span>实施成本 <b>低</b></span>
+    <span>风险 <b>低</b></span>
+  </div>
+  <p class="tag pending">待验证：衍生量在 PL5 数据上的警觉性（灵敏度）</p>
+</div>
+
+<div class="card">
+  <div class="kicker">⑤ 候选</div>
+  <h3>方向 E：贝叶斯均匀性序贯更新 —— 复用现有资产做过程推断</h3>
+  <p><strong>原理：</strong>将每位置数字出现频率视为多项分布 θ，用 Dirichlet 共轭先验做逐期贝叶斯更新，得到「均匀性后验收缩速度」；后验与均匀先验的 KL 距离随时间演进，即天然的过程漂移统计量（对 θ 是否偏离 0.1 均匀的连续监测）。<strong>项目已有 BSTS（贝叶斯结构时间序列）资产，概念完全复用</strong>，只是把建模对象从「号码」换成「过程参数」。方向 A 的另一种实现路径。</p>
+  <p><strong>输出价值：</strong>给出「当前过程均匀性的后验置信度」——一种有严格概率语义的过程健康度。</p>
+  <div class="score">
+    <span>原理依据 <b>★★★★☆</b></span>
+    <span>排五适配 <b>★★★★☆</b>（复用 BSTS 基建）</span>
+    <span>实施成本 <b>低-中</b></span>
+    <span>风险 <b>低</b></span>
+  </div>
+  <p class="tag pending">待验证：后验 KL 的控制限与误报率标定</p>
+</div>
+
+<div class="card">
+  <div class="kicker">⑥ 候选</div>
+  <h3>方向 F：数据源侧审计 —— 稳健性问题的真实开关</h3>
+  <p><strong>原理：</strong>历史已踩过「期号推算不跨年」「档案缺口（2026253/54）」「快照长期 0 条无人察觉」等数据链路缺陷——这些才是真实影响稳健性的故障类别。对官方数据管道（开奖公告的时点、期号连续性、字段完整性、异常期延迟/撤销）做系统性审计，用数据质量指标（QoD）监测每条记录，可捕捉「数据侧异常」导致的分布假漂移。</p>
+  <p><strong>输出价值：</strong>开奖公告的信任分级 + 数据完备性告警。F2 快照必落正是同一哲学的既有实施项，方向 F 把同类纪律扩展至「输入侧」。</p>
+  <div class="score">
+    <span>原理依据 <b>★★★☆☆</b>（经验性，部分已验证）</span>
+    <span>排五适配 <b>★★★★☆</b></span>
+    <span>实施成本 <b>低</b></span>
+    <span>风险 <b>低</b></span>
+  </div>
+  <p class="tag verified">已验证部分：档案缺口与快照事故为项目内真实历史</p> <p class="tag pending">待验证：输入侧 QoD 监测的设计与误报率</p>
+</div>
+
+<!-- ================= 三、评级矩阵 ================= -->
+<h2>3. 评级矩阵与优先级排序</h2>
+<table>
+  <tr>
+    <th>方向</th><th>原理依据</th><th>排五适配</th><th>实施成本</th><th>风险</th><th>推荐序</th>
+  </tr>
+  <tr>
+    <td><strong>A 过程漂移监控</strong></td><td>★★★★★</td><td>★★★★★</td><td>低</td><td>低</td><td><strong>1</strong></td>
+  </tr>
+  <tr>
+    <td><strong>B 期望价值重构</strong></td><td>★★★★★</td><td>★★★★☆</td><td>低-中</td><td>中（合规边界）</td><td><strong>2</strong></td>
+  </tr>
+  <tr>
+    <td><strong>C 外部基础模型参考系</strong></td><td>★★★★☆</td><td>★★★★☆</td><td>中</td><td>低</td><td><strong>3</strong></td>
+  </tr>
+  <tr>
+    <td>D 宏观统计量 SPC（A 增强）</td><td>★★★★☆</td><td>★★★★★</td><td>低</td><td>低</td><td>随 A 一并实施</td>
+  </tr>
+  <tr>
+    <td>E 贝叶斯均匀性序贯更新（A 另一种实现）</td><td>★★★★☆</td><td>★★★★☆</td><td>低-中</td><td>低</td><td>与 A 择优取一</td>
+  </tr>
+  <tr>
+    <td>F 数据源侧审计</td><td>★★★☆☆</td><td>★★★★☆</td><td>低</td><td>低</td><td><strong>4</strong>（可与 A 并行）</td>
+  </tr>
+</table>
+
+<div class="rank"><span class="n">1</span><strong>方向 A（+D/E）过程监控转向</strong> —— 唯一同时满足「原理过硬、适配极高、成本最低、零合规压力」的方向，且直接复用 A2 陌生期与 F2 快照链已有资产，是「更换问题」最彻底的落地。</div>
+<div class="rank"><span class="n">2</span><strong>方向 B 期望价值重构</strong> —— 数学上最诚实的价值出口；需在 Spec 阶段明确「决策支持 ≠ 投注诱导」的合规边界，并推出可感知的新度量（损失下限、覆盖效率）。</div>
+<div class="rank"><span class="n">3</span><strong>方向 C 外部参考系</strong> —— 独立第三方防自证，成本主要在依赖引入；建议在 A 落地后作为客观证据补充。</div>
+<div class="rank"><span class="n">4</span><strong>方向 F 输入侧审计</strong> —— 让「过程监控」本身的数据可信；建议与 A 并行立项，工时低。</div>
+
+<!-- ================= 四、路线图 ================= -->
+<h2>4. 推荐路线图（分阶段落地）</h2>
+<h3>S1 · 快速可证伪实验（1–2 周，零/低风险）</h3>
+<ul>
+  <li><strong>实验 1 — 真实 top-1 命中率盘点：</strong>从历史预测台账（含 per_model_topk）回算各模型/融合在每位置的 top-1 命中率，对照 10% 随机基线与 11.5% 盈亏平衡门槛。这是对「指标天花板」的量化确认，也回答「是否有任何模型已跨过 EV 门槛」。</li>
+  <li><strong>实验 2 — 宏观统计量 SPC 回测：</strong>用 7728 期构造和值/跨度/奇偶比的 CUSUM 控制图，前向评估检出的漂移事件与真实过程事件的对应性；标定误报率。</li>
+  <li><strong>实验 3 — 贝叶斯均匀性后验：</strong>Dirichlet 序贯更新的后验 KL 时间序列，检验能否在历史段内捕捉任何「非均匀窗口」。</li>
+</ul>
+<p class="note">三个实验均只读历史数据、不改生产代码；产出三份可复现实验报告，作为 S2 立项的证据。</p>
+
+<h3>S2 · 过程监控子系统（方向 A/D/E 择优，约 2–4 周）</h3>
+<ul>
+  <li>新增「过程健康仪表盘」：SPC 控制图（原始+衍生量）+ 贝叶斯均匀性置信度 + 输入侧 QoD 告警（方向 F 并入）；</li>
+  <li>与 A2 陌生期判定合并为统一「过程状态机」（熟悉 / 漂移观察 / 异常标记），A2 阶段二的路由消费直接建立在过程状态而不是号码概率上；</li>
+  <li>输出「每期过程可信度」作为周期性自动报告的新章节；F2 快照链为监控提供数据底座（已完成）。</li>
+</ul>
+
+<h3>S3 · 期望价值重构（方向 B，需 S1 证据与合规评审，约 2–3 周）</h3>
+<ul>
+  <li>decision_router 代价函数扩展：新增 EV 与风险预算目标（fractional Kelly / 覆盖优化），与 τ 门、A2 过程状态共同决策；</li>
+  <li>产品价值重定义：交付「组合覆盖方案 + 损失下限」而非「号码预测」；在报告中明确负期望事实与合规边界；</li>
+  <li>30–60 期回测：EV 度量的优化结果 vs 随机组合基线，验证确定性增益。</li>
+</ul>
+
+<h3>S4 · 外部基础模型参考系（方向 C，可后置）</h3>
+<ul>
+  <li>引入 TimesFM/Chronos 对号码序列与衍生序列做零样本预测，输出与内部模型的一致性矩阵；</li>
+  <li>作为「信号独立性」的中立技术证据，纳入每周审计；预计结论为零信号（与既有实证收敛）。</li>
+</ul>
+
+<!-- ================= 五、与现有系统衔接 ================= -->
+<h2>5. 与现有系统资产的衔接（不推倒重来）</h2>
+<table>
+  <tr><th>既有资产</th><th>在新方向中的角色</th></tr>
+  <tr><td>A1 校准矩阵（已落地）</td><td>提供「概率→真实命中」的诚实换算，是 EV 计算与过程监控的质量底座</td></tr>
+  <tr><td>A2 不确定性矩阵（待接线）</td><td>升级为过程状态机的第一级输入（陌生期 ↔ 漂移观察）；MC-dropout 可复用于扰动分析</td></tr>
+  <tr><td>F2 快照必落 / F4 精度出口（Spec 已交付）</td><td>过程监控与 EV 的数据底座；快照链保证监控有可信历史，精度出口保证统计口径无退化</td></tr>
+  <tr><td>decision_router / τ 门</td><td>方向 B 的直接改造点（代价函数替换）</td></tr>
+  <tr><td>BSTS/6 模型集成</td><td>方向 E 复用贝叶斯基建；6 模型输出继续用于「过程统计量」而非号码预测</td></tr>
+  <tr><td>947 维特征工程</td><td>特征集按「对过程状态敏感、对号码无泄漏」原则重新筛选，为 SPC 输入服务</td></tr>
+</table>
+<p class="note">衔接原则：<strong>升级语义而非推倒重建</strong>——预测输出保留为「过程监控的副产物」，主价值出口切换为过程状态与 EV 决策；已沉淀的确定性、校准、快照资产全部复用。</p>
+
+<!-- ================= 六、边界 ================= -->
+<h2>6. 边界与诚实性声明</h2>
+<ul>
+  <li><strong>合规：</strong>方向 B 的输出严格限定为「决策支持/风险教育」，报告中注明排列五负期望之数学事实，不构成购彩建议，不做收益承诺；</li>
+  <li><strong>不夸大：</strong>方向 A/C 的预期结论大概率是「确认无信号、过程正常」——这一「无突破」本身是有价值的可验证结论，不会被包装为虚假增益；</li>
+  <li><strong>可证伪：</strong>每个方向均以「可证伪实验」起步（S1），实验不通过即停，不追加沉没成本；</li>
+  <li><strong>状态标注：</strong>本报告全部主张均标注「已验证 / 待验证 / 推测 / 数学事实」，检索来源见附录。</li>
+</ul>
+
+<!-- ================= 七、附录 ================= -->
+<hr class="okline">
+<h2>附录 A · 突破门槛速查表</h2>
+<table>
+  <tr><th>门槛</th><th>数值</th><th>结论</th></tr>
+  <tr><td>随机基线 top-1 命中率（每位置）</td><td>10%</td><td>系统必须显著高于此值才有信号意义</td></tr>
+  <tr><td>EV 盈亏平衡 top-1 命中率（每位置）</td><td>11.5%（q⁵ ≥ 2/100000）</td><td>跨过此值才有正期望；i.i.d. 下不可达</td></tr>
+  <tr><td>随机 top-8 命中率</td><td>80%（覆盖率算术效应）</td><td>系统当前命中率贴近此值 → 无超越随机基线信息</td></tr>
+  <tr><td>单注期望收益</td><td>−1 元（返奖率 50%）</td><td>负期望，数学事实</td></tr>
+</table>
+
+<h2>附录 B · 检索来源（可信度标注）</h2>
+<ul class="src">
+  <li>i.amnk.com《Evaluation &amp; Results: Can Machine Learning Beat Lottery Randomness?》—— 低（非学术，方法透明）</li>
+  <li>zenodo.org（罗马尼亚 6/49 彩票随机性实证研究 PDF）—— 官方权威（学术存档）</li>
+  <li>贵州体彩官方《再强大的 AI 也无法预测彩票中奖号码》（2025-02）—— 官方权威</li>
+  <li>CSDN《2023-2025 时间序列预测前沿全景报告》；TSFM-Bench（KDD 2025, arXiv:2410.11802）—— 中/官方权威</li>
+  <li>Google TimesFM / Amazon Chronos 公开资料（CSDN 解读）—— 中</li>
+  <li>arXiv 2412.08435《Proactive Model Adaptation Against Concept Drift for Online Time Series Forecasting》（KDD 2025）—— 低（预印本页，但会议版本可查）</li>
+  <li>凯利公式（1956, Bell System Technical Journal）及搜狐/Stanford 解读—— 官方权威（原论文）</li>
+  <li>thelotterylab.com 各州彩种卡方检验报告（Daily 3 / Pick 10）—— 低（数据透明可核）</li>
+  <li>mathmillennium.com《Draw Machine Critical Review》（球重公差、湍流随机源）—— 低</li>
+  <li>2003 年美国 Hot Lotto 磁铁舞弊案（多来源引用）—— 中（公开案件）</li>
+  <li>排列五规则（中奖概率 1/100000、单注 2 元、头奖 10 万、全包 20 万）—— 官方规则 + 多来源一致</li>
+</ul>
+
+<p style="margin-top:26px; font-size:13px; color:#7b8698;">本报告为评审稿。确认方向后，将按 S1→S4 分阶段出实验设计与实施 Spec（遵循「先清单、后评审、再实施」纪律）。</p>
+
+</div>
+</body>
+</html>

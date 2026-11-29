@@ -1,0 +1,23 @@
+﻿module,decision,reason,tests,action
+src.agents.orchestrator,keep_experimental,多智能体实验框架；9 个测试覆盖，无生产 import,请保留现有测试,保留
+src.ai.monitoring,keep_experimental,AI 子系统监控实现；测试引用为叶子名误报，无生产 import,请保留现有测试,保留
+src.core.analysis.structural_dynamics,retired_20261025,无 exact import；conftest 仅字符串提及,,已归档
+src.core.backup.backup_manager,retired_20261025,无 exact import；fault_recovery 使用自有 BackupManager,,已归档
+src.core.data.validator,keep_library,AdvancedDataValidator 被 integration/performance 测试真实使用；无生产 import，但测试契约保留,tests/unit/test_data_validation.py;tests/integration/test_system_integration.py;tests/performance/test_system_performance.py,保留
+src.core.email.sender,retired_20261025,生产统一走 src/app/email_sender.py；无 exact import,,已归档
+src.core.models.model_adapters,retired_20261025,仅专用单测引用；模块与测试一并归档,tests/unit/test_model_adapters.py,已归档
+src.core.models.predictor,keep_legacy_test_harness,遗留模型实现；16 个测试文件作为回归契约,请保留现有测试,保留
+src.core.self_learn_guidance.selection_bias,keep_runtime,scripts/pattern_signal_gate.py 与 pre_deploy_smoke.py 真实 import,请保留,保留
+src.core.self_learn_health.entropy,keep_runtime,daily_check.py:1597 真实 import entropy_stats,请保留,保留
+src.core.self_learn_health.schema,keep_library,自学习健康 schema/类型契约；20 个测试引用,请保留,保留
+src.core.self_learn_loop.audit_log,keep_runtime,scripts/benchmark/decision_latency.py 真实 import AuditLog,请保留,保留
+src.core.self_learn_loop.consumer_matrix,retired_20261025,SDD v2.1 协议骨架，仅测试/内部引用；模块与专用测试一并归档,tests/unit/test_consumer_matrix.py,已归档
+src.core.self_learn_loop.ewc,retired_20261025,SDD v2.1 协议骨架，仅测试/内部引用；模块与专用测试一并归档,tests/unit/test_ewc.py,已归档
+src.core.self_learn_loop.idempotency,retired_20261025,SDD v2.1 协议骨架，仅测试/内部引用；模块与专用测试一并归档,tests/unit/test_idempotency.py,已归档
+src.core.self_learn_loop.metric_consumer,retired_20261025,SDD v2.1 协议骨架，仅测试/内部引用；模块与专用测试一并归档,tests/unit/test_metric_consumer.py,已归档
+src.core.self_learn_loop.representation,retired_20261025,SDD v2.1 协议骨架，仅测试/内部引用；模块与专用测试一并归档,tests/unit/test_representation.py,已归档
+src.core.self_learn_loop.request_validator,retired_20261025,SDD v2.1 协议骨架，仅测试/内部引用；模块与专用测试一并归档,tests/unit/test_request_validator.py,已归档
+src.core.self_learn_loop.response,retired_20261025,SDD v2.1 协议骨架，仅测试/内部引用；模块与专用测试一并归档,tests/unit/test_decision_router.py;tests/unit/test_idempotency.py,已归档
+src.core.utils.error_handler,keep_test_infrastructure,conftest / fault_recovery / production_write_isolation 使用,请保留,保留
+src.core.utils.sklearn_compat,keep_runtime,auto_scheduler_v8 顶层补丁与 audit 回归真实使用,tests/test_audit_fixes_regression.py,保留
+src.core.utils.unified_error_handler,retired_20261025,仅专用单测引用；模块与测试一并归档,tests/unit/test_unified_error_handler.py,已归档

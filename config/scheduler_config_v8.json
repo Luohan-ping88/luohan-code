@@ -1,0 +1,355 @@
+{
+  "data_fetch_time": "23:16",
+  "evaluation_time": "23:16",
+  "optimization_start": "23:46",
+  "training_start": "01:31",
+  "training_deadline": "18:01",
+  "email_send_time": "21:16",
+  "incremental_training_time": "09:01",
+  "incremental_training_morning": "09:01",
+  "first_prediction_verification": "11:01",
+  "incremental_training_noon": "13:01",
+  "second_prediction_verification": "14:01",
+  "incremental_training_afternoon": "15:01",
+  "third_prediction_verification": "16:01",
+  "deep_strategy_optimization": "17:01",
+  "deep_strategy_test_windows": [
+    15,
+    25,
+    35
+  ],
+  "prediction_preview": "18:01",
+  "final_prediction_time": "19:01",
+  "final_prediction_verification_time": "20:01",
+  "pre_sale_prediction_time": "21:01",
+  "enabled": true,
+  "monitoring_enabled": true,
+  "skip_recovery": true,
+  "last_completed_period": "2026319",
+  "feature_experiments": {
+    "auto_apply": false,
+    "cyclic_enabled": false,
+    "decorrelate_enabled": true,
+    "corr_thresh": 0.95,
+    "note": "用户 2026-08-05 批准执行选项B：特征去相关作为稳定性优化正式接入生产（decorrelate_enabled=true）。仅剪枝高互相关特征列(条件数1.85e2→2.25e1, 冗余6.6%→0%), 不抬高0.80上限, OOS增益门认证无损。掩码持久化于 logs/feature_decorrelate_mask.json, 训练/预测共用保证特征契约一致。频谱周期候选(cyclic_enabled)现已接入同一 experiments_state 开关机制(默认关、过门才开): engineer.extract_all_features 在 decorrelate 之后确定性追加 cyc_* 周期谐波列(无泄漏), 仍挂起(未过OOS增益门, 保持false)。",
+    "last_verdict_file": "results/feature_experiment_verdict_20260908.json"
+  },
+  "shadow_feature_validation": {
+    "enable_shadow_feature_validation": false,
+    "note": "【2026-08-31 P0-5 影子验证】契约锁激活时动态验证器完全短路不训练；为在不削弱生产锁前提下保留『候选特征组可被观测』能力，开启后仅把 generate_feature_combinations() 生成的候选组合(含特征组维度)以训练免费代理(按 select_top 升序=奥卡姆简化优先)记录到独立的 shadow_feature_validation.json，绝不覆盖 best_feature_config.json，绝不触发逐组合 EnhancedPL5Predictor 训练。默认关闭。"
+  },
+  "prediction_enhancements": {
+    "auto_apply": false,
+    "model_probs_ledger_enabled": true,
+    "model_probs_ledger_note": "【M1-06 2026-11-13】逐模型概率台账已开启：仅写 logs/model_probs_ledger/，不参与预测；env PL5_MODEL_PROBS_LEDGER=0 可临时关闭。",
+    "note": "2026-08-24 全面优化(用户批准): 移除所有『能力封顶』逻辑，让预测动作真正由学习/经验驱动。① regret 对齐6模型契约+predictor真正消费(regret_apply 默认 true)；② regime路由填空三态动作(regime_apply 默认 true)；③ 移除 enhanced_predictor.apply_strategy_weights 内 INFO_CAP=0.12 对 hmm/copula 的单向硬封顶(任何自学习上调都被静默砍掉的根因)；④ _get_dynamic_weights/_prev_weights 平滑 + _model_penalties 经验惩罚已接通主融合。保留纯数值稳定性保护(min_weight=0.05 地板防NaN/震荡、temperature clip 0.5~2.0 防放大噪声、_TOP8 退化告警护栏)—— 这些不是能力封顶。0.80 仅作检验基线(非上限)，已摘帽。两 apply 开关保留为可回退保险，默认开启表示『经验默认进融合』。",
+    "conformal_enabled": true,
+    "conformal_target_coverage": 0.85,
+    "conformal_cal_window": 150,
+    "regret_enabled": true,
+    "regret_window": 60,
+    "regret_eta": 0.1,
+    "regret_floor": 0.05,
+    "regret_forgetting": 0.95,
+    "regret_min_periods": 5,
+    "regret_apply": true,
+    "regime_apply": true,
+    "drift_enabled": true,
+    "drift_window": 60,
+    "drift_expected_coverage": 0.8,
+    "drift_coverage_tolerance": 0.1,
+    "drift_ece_threshold": 0.15,
+    "drift_min_periods": 15
+  },
+  "feature_auto_learning": {
+    "invalid_feature_detection": false,
+    "auto_feature_discovery": false,
+    "fdr_q_threshold": 0.05,
+    "permutation_p": 0.01,
+    "oos_lift_pp": 0.5,
+    "note": "客户诉求(2026-08-24): 自动学习发现新特征+甄别无效特征, 而非一直基于固定特征策略筛选。默认全关: ① invalid_feature_detection 开启后, engineer.extract_all_features 读 logs/invalid_feature_mask.json 反向剔除无效/高冗余特征(复用decorrelate掩码契约, 纯剔除不造伪信号); ② auto_feature_discovery 开启后, auto_feature_learner 产出候选+三门(FDR-BH+置换+OOS)检验写 logs/auto_feature_discoveries.json, 候选默认不进训练, 经 auto_apply -> feature_policy.json 落地才启用, 并经A/B对照(30天样本外)达标才全量。PL5已证i.i.d., 任何新特征必过三门杜绝伪信号。"
+  },
+  "fusion_meta": {
+    "enabled": false,
+    "note": "客户诉求(2026-08-24·续): 多窗口最优融合——各测试窗口(15/20/25/30/35期)各自选当期最优策略, 这些策略在当期predict出推理结果, 综合层同时产出两套(vote_topk投票版+prob_avg概率平均版), 最终'用哪套'由智能自学习(fusion_action建议->logs/fusion_policy.json)决策。默认enabled=false: 当前综合层为纯影子, 不覆盖final_prediction.json, 仅落盘logs/window_winners_fusion.json+报告并排; 经phase2_ab_gate真实样本外30天lift≥0.5pp+置换p<0.05晋级后才允许驱动生产。i.i.d.下两套预期等价, blend(0.5/0.5)为最稳健默认。"
+  },
+  "research_sweep": {
+    "enabled": true,
+    "note": "用户 2026-08-05 战略转向(纯科研平台)之『完整接骨』。默认关闭、非阻断：开启后每晚22:00日循环在 send_report 前插入 task_research_sweep，把所有已注册逻辑(含生产H0基线 production_archive_baseline、empirical_frequency、recency_weighted_frequency)接进四重门(OOS+二项+FDR-BH+置换零分布)，沉淀到 logs/research_ledger.jsonl 与知识图谱，并在报告末段附科研台账摘要。第四道门(置换零分布)由 2026-08-05 用户批准追加：即便前3门给信号，也要在 label-shuffle 零分布下显著才算 EDGE，杜绝『假阳性突破』。生产日循环在 enabled=false 时完全不受影响。",
+    "k": 8,
+    "train_window": 300,
+    "step": 20,
+    "permutation": {
+      "enabled": true,
+      "n_perm": 500,
+      "seed": 20260805,
+      "alpha": 0.05
+    }
+  },
+  "continuous_review": {
+    "enabled": true,
+    "note": "用户 2026-08-17 要求：将『只读复盘』升级为真正闭环、持续迭代优化的自动化复盘模块(src/research/continuous_review.py)。默认开启——其『记录+知识库构建』为纯观测(只读归档、写独立 logs/review_kb/，不触碰主循环任何文件)，故安全常开；其『策略挖掘与应用』严格受 FDR-BH + 置换零分布第四道门双重门控，绝不静默改动生产。每轮在 send_report 之前插入主链(任务15b)。生产日循环无限时、append-only 幂等。",
+    "fdr_alpha": 0.05,
+    "min_total_periods": 60,
+    "min_matched": 20,
+    "strategy_mining": {
+      "enabled": true,
+      "permutation": {
+        "enabled": true,
+        "n_perm": 300,
+        "seed": 20260817,
+        "alpha": 0.05
+      }
+    },
+    "hyperparam_proposal": {
+      "enabled": true,
+      "note": "复盘产出的『超参数/学习率』候选提案(输入科研的假设)。仅在检测到统计显著信号时产出 lockable 调整提案，否则仅保留 baseline_anchor，绝不伪造参数。"
+    },
+    "rolling_window": {
+      "enabled": true,
+      "note": "用户 2026-08-17 新增：滚动窗口短期变化监测。复用 data/processed/pl5_processed.csv，按固定期数滑动(默认10期)，对每位置 digit 序列做统计/趋势分析，输出变化指标+预警信号，落盘 logs/review_kb/rolling_window.json。纯监测观测层，绝不改写超参/权重/策略。窗口长度、阈值均可配置。",
+      "window_len": 10,
+      "step": 1,
+      "alpha": 0.05,
+      "min_periods": 30,
+      "z_threshold": 2.0,
+      "trend_threshold": 0.5,
+      "max_history": 50
+    }
+  },
+  "platform_bus": {
+    "note": "四平台产物总线(用户 2026-08-17)：明确 复盘→科研→训练→预测→(反馈)复盘 的产物流转链路，知识图谱居中致用。按客户设计『必须完成模型闭环』，2026-08-17 起全链路开启：科研→训练超参锁(research_lock_enabled)与知识图谱致用(kg_loop_enabled)均 ON；复盘→科研纯证据链路本就在线。所有交接仍守『无 FDR+置换双门通过则不产生任何锁/策略、绝不注入伪信号』纪律。",
+    "research_lock_enabled": true,
+    "kg_loop_enabled": true,
+    "research_inputs_dir": "logs/research_inputs",
+    "research_outputs_dir": "logs/research_outputs",
+    "hyperparam_validation": {
+      "enabled": true,
+      "note": "科研对复盘超参/学习率提案的 walk-forward 四重门复核。时间盒：max_folds 限制折数，单模型训练 <1s。",
+      "train_window": 300,
+      "step": 60,
+      "max_folds": 30,
+      "n_perm": 300,
+      "seed": 20260817,
+      "alpha": 0.05
+    }
+  },
+  "signal_gate": {
+    "enabled": true,
+    "note": "【F-5 启用·2026-09-03】逐期信号门控扫描：对通过门控的信号子集高置信输出。config-gated(enabled)，非阻断，挂链于 send_report 之前。【2026-10-23 口径】gate_mode=max ⇒ 单一 max-statistic 门（参数化 bootstrap 零分布，FWER α=0.05，实测 FPR≈5%）；gate_mode=legacy ⇒ 回滚原 FDR-BH ∧ 标签置换双门（α_eff 实测≈0.7%，保守）。改此键即刻生效（任务每次都从本文件读 signal_gate 块）。",
+    "baseline": 0.8,
+    "threshold_grid": [
+      0.55,
+      0.6,
+      0.65,
+      0.7,
+      0.75
+    ],
+    "min_n": 50,
+    "gate_mode": "max",
+    "max_stat_gate": {
+      "n_sim": 2000
+    },
+    "permutation": {
+      "n_perm": 200,
+      "alpha": 0.05,
+      "seed": 20260814
+    }
+  },
+  "horizon_drift": {
+    "enabled": true,
+    "note": "【F-5 启用·2026-09-03】多视界分布漂移扫描：FDR-BH+置换双门检验经验分布漂移是否具预测性。config-gated(enabled)，非阻断，挂链于 send_report 之前。",
+    "horizons": {
+      "short": 30,
+      "medium": 150,
+      "long": 500,
+      "ultra": 2000
+    },
+    "k": 8,
+    "min_hist": 50,
+    "drift_short": 30,
+    "drift_long": 2000,
+    "drift_quantile": 0.8,
+    "permutation": {
+      "n_perm": 300,
+      "alpha": 0.05,
+      "seed": 20260814
+    }
+  },
+  "direction_guidance": {
+    "observe_enabled": true,
+    "soft_bias_enabled": true,
+    "hard_set_enabled": false,
+    "k5_training_enabled": false,
+    "note": "【P0·SG-04 方向指导开关】智能自学习为日循环主链提供训练/推理方向指导（增量）。observe_enabled=true 时仅产卡/落盘/进报告（L0 观察，零生产影响）；soft_bias_enabled=false 时 L1 软偏置默认 OFF；hard_set_enabled 代码级恒 false（L2 硬覆盖本期禁用，配置写 true 即告警回退 false）；k5_training_enabled=false 时 K5 训练侧通道默认 OFF（O1/O5）。P1 代码就绪但默认 OFF，主链数值行为须与改造前逐位一致（bit-level 零变化）。"
+  },
+  "mc_uncertainty": {
+    "enabled": false,
+    "shadow": true,
+    "n_samples": 200,
+    "n_samples_fallback": 100,
+    "perf_budget_s": 1.0,
+    "note": "【A2-2 期级认知不确定性·影子】MC-Dropout 期级 EPU（Σ Var over 10 digits，5 位置聚合）。enabled=false 时完全不计算（零生产影响，P3 影子化优先）；置 true 后仅记账（period_confidence.mc_* + uncertainty_mc + logs/uncertainty_ledger.jsonl），绝不参与候选排序/top_k（P7）。R2 性能门：单位置全样本前向超 perf_budget_s → 自动降采样至 n_samples_fallback 并标记 mc_perf_exceeded。A2-5 60 期回测（≈2 月）通过前不建议 enabled=true。阈值判定见 models/epistemic_threshold.json（A2-3，75/95 分位，泄漏防护：拟合与判定分离）。"
+  },
+  "process_governance": {
+    "enabled": true,
+    "mode": "shadow",
+    "note": "过程治理接线(2026-09-22): shadow=只留痕不拦截(默认，稳中求进); enforce=漂移窗口内冻结auto_apply(需显式开启+影子证据充分后)",
+    "source": "results/process_monitor_*.json",
+    "ledger": "logs/process_governance_decisions.jsonl",
+    "shadow_periods_required": 30
+  },
+  "self_learn_health": {
+    "enabled": false,
+    "bucket_registry_enabled": false,
+    "entropy_enabled": false,
+    "calibration_enabled": false,
+    "stationarity_enabled": false,
+    "overfit_ratio_enabled": false,
+    "merit_quality_enabled": true,
+    "pattern_shadow_enabled": true,
+    "deviation_trajectory_enabled": true,
+    "correction_advisory_enabled": true,
+    "correction_advisory_min_scales": 2,
+    "correction_advisory_min_periods": 2,
+    "human_correction_enabled": true,
+    "human_correction_magnitude_cap": 0.05,
+    "human_correction_expiry_periods": 30,
+    "min_periods": 60,
+    "entropy_window": 20,
+    "note": "【S4 旁路观测面·自学习健康度量】2026-09-26 立项(DESIGN/PRD_智能自学习子模型升级)。定位：全部新能力默认 OFF 的只读旁路，主链数值行为须与改造前逐位一致(零变更铁律 #5)；观察类输出只写 logs/self_learning_observations.jsonl 或 logs/self_learn_health/ 台账，绝不入 apply。三根因处置：R1 决策层状态空间退化(H(A|S)/log2|A|=0.182)→bucket_registry/entropy；R2 门控可达性死门→只交体检与 block_reasons 留痕，不解除 A/B 冻结(self_learning.py:3636-3669)、不改任何阈值/判据；R3 merit_ledger 退化 proxy 污染(25/25 proxy:true、oos_hit_rate 仅 5 个不同取值)→merit_quality 判别力标志 + 消费端 fail-closed 守卫。merit_quality_enabled=true 为『只读标注 + 切断噪音源』，非新增动作通道：其守卫 fail-closed 常开（回滚=摘除 self_learning.py 守卫一行）。pattern_shadow_enabled 已解除代码级强制关闭（2026-09-27 客户指令）：i.i.d. 重新定位为长期均衡基线校正基准而非硬约束，配置即生效，供自学习感知/学习。min_periods=60：样本<60 期一律 INFO_INSUFFICIENT 且值字段为 None（缺数不补零）。桶定义真源 config/self_learn_state_buckets.json（可 diff/版本化）。本设计定位为旁路观测与基线校正：以 i.i.d. 长期均衡为基线，重点在短期偏振的定位与校正时机，不将 i.i.d. 用作阻断感知/适应的硬闸门。"
+  },
+  "orientation_head": {
+    "enabled": true,
+    "mode": "shadow",
+    "scales": [
+      10,
+      20,
+      30,
+      50,
+      100,
+      200,
+      300,
+      500
+    ],
+    "stats": [
+      "share",
+      "z",
+      "top2_hot"
+    ],
+    "eta": 0.1,
+    "shrink": 0.3,
+    "baseline_mode": "mean",
+    "min_hist": 60,
+    "apply_weight": 0.0,
+    "temp": 1.0,
+    "ledger_dir": "logs/shadow/orientation_head",
+    "observation_family": "orientation_head_shadow",
+    "note": "【2026-10-01 Δ-head 取向特征影子】R1-R3: 5位置×8窗口×3统计量(120维)因果取向特征 + 纯numpy影子Δ-head学习器(在线更新+shrink=0.30, 沿用online_regret_weights 8fd4c45方案A范式)。enabled=false 时零开销跳过(不读历史数据); enabled=true 仅影子运行(applied=false), 输出只写 logs/shadow/orientation_head/ 与 observations.jsonl, 绝不触碰 fused_probs/生产台账/apply 通道。晋升门槛走 P2 预注册 trial, 本轮不定死数值。【2026-10-06 客户拍板启用影子】学习近期(8窗口)数据形态特征, applied=false 仅影子, 绝不触碰 fused_probs/生产台账。⚠️ apply_weight=0 熔断接线(纯影子): 60期影子数据积累+同窗对称对照评估后, 由客户拍板是否接线。【10-06 客户确认评估节奏】影子学习逐期连续(1期/日)；14期(两周)中期读数 → 30期(一个月)终判，同窗对称对照，接线仍由客户拍板。"
+  },
+  "lateral_supply": {
+    "enabled": false,
+    "mode": "shadow",
+    "edge_supply_enabled": false,
+    "drift_supply_enabled": false,
+    "quota": {
+      "perception": {
+        "mem_mb": 40,
+        "duration_s": 300
+      },
+      "supply": {
+        "mem_mb": 30,
+        "duration_s": 180
+      },
+      "verify": {
+        "mem_mb": 40,
+        "duration_s": 600
+      }
+    }
+  },
+  "process_monitor": {
+    "enabled": true,
+    "note": "【M0-A 2026-10-17】过程监控证据每周期产出：锚 data_fetch+1，写 results/process_monitor_YYYYMMDD.json（治理门消费）。fail-open，status=watch/anomaly 属正常观测结论非任务失败。",
+    "n_mc": {
+      "spc": 150,
+      "kl": 150,
+      "scan": 300
+    }
+  },
+  "verification": {
+    "pytest_split_enabled": true,
+    "note": "【2026-11-19 启用】O-82/M0-B 拆分上线：true=先跑「Pytest 关键子集」(420s 硬上限；23 文件实测稳态 41~56s、冷态 263~328s，预算按冷态定)再跑「全量」(1900s，超时→degraded 不伪装失败)。旧 note 的 300s/1500s 已过期（1500→1900 于 10-30 重设）。快门超时 = daily_check degraded(P1) + 审计侧 DEBT，绝不 BLOCK。回滚：置 false 即恢复单 pytest 项。"
+  },
+  "oc_decision": {
+    "enabled": true,
+    "mode": "shadow",
+    "note": "OC Decision Core 调度贯通（R2 脚手架，2026-10-19 建）。enabled=false 时不挂主链 sweep；离线入口 scripts/run_oc_decision.py（dry-run 默认）随时可用。硬边界：不写 direction_cards 台账、不改 gate_verdict、OC_APPLY_ENABLED 恒 False、genome 评分禁预测指标（§3.6.3/§3.7.6）。",
+    "explore_default_n": 20
+  },
+  "learning_contract": {
+    "enabled": true,
+    "note": "【审计 H3/H6 2026-10-25】统一学习契约唯一评估点：主链最后一个任务，在 signal_gate/horizon_drift/self_evolve/evaluation 全部产出后执行一次；每周期仅写一条 super_learning 记录；EvidenceGuard 校验同周期/时效，任一必需证据陈旧则 action=collect_more_data；训练侧只消费上一周期契约。enabled=false 时回退旧行为（仅用于紧急回滚）。"
+  },
+  "observability_center": {
+    "enabled": true,
+    "note": "【审计 H8 2026-10-25】OC 统一快照纳入主链：调用 scripts/build_observability_center.py --no-rechecks 刷新 observability_center_state.json，并生成 models/system_health.json 统一健康视图。纯观测、失败非阻断。"
+  },
+  "prospective_lockbox": {
+    "enabled": true,
+    "min_periods": 30,
+    "lockbox_path": "experiments/lockbox/prospective_20261113.json",
+    "note": "【M1-06 2026-11-18】prospective 锁箱逐期同步 + 达标后自动评估：每周期跑 build_prospective_lockbox.py --sync（幂等）；锁箱已开奖期数与台账独立期数均达到 min_periods 后，才自动跑 run_prospective_lockbox_eval.py / run_model_probs_shadow.py，避免每日落 NOT_READY 报告。纯观测、失败非阻断；enabled=false 可回退手工。"
+  },
+  "supervisory_subsystem": {
+    "enabled": true,
+    "report_dir": "deliverables/supervisory",
+    "snapshot_path": "logs/supervisor_snapshot.json",
+    "note": "【监督子系统 2026-11-22】六维只读监督：每周期跑 scripts/supervisor/build_supervisor_report.py，聚合训练推理运行态/逻辑策略/学习回灌/函数应用/超参激活/闭环态，产出 md 报告 + json 快照。纯观测、失败非阻断，不作生产决策依据，不替代 recheck 与审计门；enabled=false 可回退。"
+  },
+  "closed_loop_auto_action": {
+    "enabled": true,
+    "mode": "apply",
+    "state_path": "models/auto_action_state.json",
+    "ledger_path": "logs/auto_action_ledger.jsonl",
+    "directive_path": "models/auto_action_directive.json",
+    "verify_state_path": "models/auto_action_verify_state.json",
+    "verify_ledger_path": "logs/auto_action_verify_ledger.jsonl",
+    "cooldown_cycles": 1,
+    "execute_actions": {
+      "validate_signal": true,
+      "collect_more_data": true,
+      "incremental_retrain": true
+    },
+    "verify": {
+      "pending_max_cycles": 2,
+      "no_edge_threshold": 3
+    },
+    "breaker": {
+      "failure_threshold": 3,
+      "reset_after_cycles": 3
+    },
+    "health_block": {
+      "exempt_readonly": true,
+      "note": "【方案A 灰度 2026-11-24 已开启】overall/closed_loop=FAIL 时豁免只读动作(validate_signal)的健康阻断，使其仍可执行以积累验证样本。影子验证已通过(A/B: false→blocked, true→execute且will_execute=False，生产零写入)。仅豁免只读动作，collect_more_data/重训仍阻断；一键回退设回 false。"
+    },
+    "phase_coupling": {
+      "enabled": false,
+      "history_path": "logs/verdict_history.jsonl",
+      "min_history": 8,
+      "coherent_r": 0.75,
+      "incoherent_r": 0.4,
+      "note": "【阶段4 灰度 2026-11-24】耦合振子共识门，默认 false=关闭。enabled=false 时仍每周期自动追加 verdict 历史(logs/verdict_history.jsonl, 按cycle去重)以积累样本，但不把 consensus 传给仲裁器，执行行为零改变。设 true 后：样本>=min_history 才介入，coherent_fail→全阻断、incoherent→execute降observe，fail-safe 只更严不更松。阈值须用真实样本按持续值(R)/切换频率(ω)标定后再调。"
+    },
+    "note": "【闭环监督 2026-11-22】阶段3 Verify+Learn：每周期先验证上一周期执行（validate_signal 状态刷新 / collect_more_data 数据前进 / incremental_retrain 新模型落盘），把结果回灌为逐动作统计与熔断守卫；连续 3 次未通过即打开熔断，打开期间该动作不自动执行，3 周期后自动复位，也可 --reset-breaker 手动复位。执行侧仍为：validate_signal 真跑只读重评估，collect_more_data/incremental_retrain 写指令；incremental_retrain 默认不开主链 auto_apply、不改变重训行为。enabled=false 或 mode=shadow 回退纯影子。"
+  },
+  "direction_admission_shadow": {
+    "enabled": true,
+    "test_window": 20,
+    "seed": 12345,
+    "baseline": "default",
+    "_comment": "M2 影子准入对照(2026-10-19 客户授权): L0 卡内存副本影子裁决, 只写 logs/oc_decisions/admission_shadow/。实测单卡回测(_fit_heldout_predictor 全量重训练, R2 防泄漏不可缓存绕过)=1658s(~27.6min, n=100, test_window=20) ⇒ max_cards=1/周期(逐周期累积) + time_budget_s=2100(容 1 卡完成+拦第 2 卡; 卡内不可中断, 第一卡必跑完)。降级选项: test_window=10 省~50% 但 n=50 贴 N_MIN 下限。baseline=default|applied(口径修复通道); 首轮生产基线确认后再评估放开 max_cards；edge_promote=false(默认)=影子 EDGE 只留 admission_shadow 台账，true=追加晋升新行(-sp)进 direction_cards 由既有执行体消费(i.i.d. 下 EDGE≈0 纯管道就绪)",
+    "max_cards": 1,
+    "time_budget_s": 2100,
+    "edge_promote": false
+  }
+}

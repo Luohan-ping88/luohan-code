@@ -1,0 +1,48 @@
+schema_version: "1.0"
+
+# PL5 统计原语治理（审计 M1）
+# 唯一新增实现：src/core/stats/（bh_qvalues / permutation_pvalue / chi2_uniform_p /
+# cusum / sprt_llr）。
+# 历史实现保留在下列文件中；迁移前必须做“同输入逐位一致”的等价性测试，
+# 禁止一次性批量替换。新增代码不得再复制这些函数。
+
+canonical_module: src.core.stats
+migrated:
+  - src/core/detection/framework.py   # bh_qvalues 已改为 canonical import
+  - src/core/adaptive/marginal_shadow.py  # bh_qvalues 已改为 canonical import
+  - src/core/evaluation/optimization_gate.py  # bh_fdr 已改为 canonical import
+  - src/core/evaluation/walkforward_evaluator.py  # fdr_bh 已改为 canonical import
+  - src/research/continuous_review.py  # _fdr_bh/_bh_adjusted_p 已改为 canonical import
+  - src/core/analysis/direction_arbiter.py  # _fdr_bh 已改为 canonical import（并修复反向拒绝 bug）
+  - src/core/self_learn_guidance/admission_gate.py  # _fdr_bh 已改为 canonical import
+
+legacy_allowlist:
+  - path: src/core/monitoring/process_monitor.py
+    functions: [cusum, chi2]
+  - path: src/core/adaptive/interpreter.py
+    functions: [permutation_importance]
+  - path: src/core/features/exploration/importance.py
+    functions: [permutation_importance]
+  - path: src/core/monitoring/psi.py
+    functions: [psi, psi_full, calibrate_psi_null]
+  - path: scripts/uniform_baseline_verification.py
+    functions: [chi2]
+  - path: scripts/machine_bias_detection.py
+    functions: [cusum]
+  - path: scripts/process_monitor_report.py
+    functions: [cusum]
+  - path: scripts/render_machine_bias_report.py
+    functions: [cusum]
+  - path: scripts/multiwindow_periodic_analysis.py
+    functions: [bh_fdr]
+  - path: scripts/validate_feature_experiments.py
+    functions: [bh_fdr]
+  - path: scripts/graph_refusion_backtest.py
+    functions: [fdr_bh]
+  - path: scripts/research/polarization_reversion_probe.py
+    functions: [fdr_bh]
+
+rules:
+  - "新增统计检验必须先查 canonical_module，不允许复制粘贴历史实现。"
+  - "迁移一个 legacy 文件 = 增加等价性测试 + 删除旧实现 + 从 allowlist 移除。"
+  - "psi/kl 等监控专用统计先留在 src/core/monitoring/psi.py，后续再下沉。"

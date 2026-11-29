@@ -1,0 +1,73 @@
+{
+  "schema": "pl5.auto_action_verify/1.0",
+  "updated_at": "2026-11-29T01:26:54.609872+08:00",
+  "cycle": "2026318",
+  "tracking": {
+    "observe": {
+      "exec_cycle": "2026316",
+      "exec_ts": "2026-11-27T01:40:49.353704+08:00",
+      "status": "not_applicable",
+      "detail": "动作 observe 无验证口径",
+      "evidence": {},
+      "verified": 0,
+      "failed": 0,
+      "ineffective": 0,
+      "consecutive_bad": 0,
+      "no_edge_streak": 0,
+      "pending_since": "2026316",
+      "last_check_cycle": "2026317"
+    },
+    "validate_signal": {
+      "exec_cycle": "2026317",
+      "exec_ts": "2026-11-28T01:32:09.894508+08:00",
+      "status": "verified",
+      "detail": "信号门重评估已落盘 verdict=BELOW_GATE",
+      "evidence": {
+        "verdict": "BELOW_GATE",
+        "fdr_edge": false,
+        "edge_detected": false,
+        "period": "2026318",
+        "updated_at": "2026-11-29T01:26:22"
+      },
+      "verified": 1,
+      "failed": 0,
+      "ineffective": 0,
+      "consecutive_bad": 0,
+      "no_edge_streak": 1,
+      "pending_since": "2026317",
+      "last_check_cycle": "2026318"
+    }
+  },
+  "breaker": {
+    "observe": {
+      "open": false,
+      "tripped_at_cycle": null,
+      "trip_count": 0,
+      "reason": ""
+    },
+    "validate_signal": {
+      "open": false,
+      "tripped_at_cycle": null,
+      "trip_count": 0,
+      "reason": ""
+    }
+  },
+  "guard": {
+    "open_actions": [],
+    "all_closed": true,
+    "reason": ""
+  },
+  "last_verify": {
+    "action": "validate_signal",
+    "status": "verified",
+    "detail": "信号门重评估已落盘 verdict=BELOW_GATE",
+    "evidence": {
+      "verdict": "BELOW_GATE",
+      "fdr_edge": false,
+      "edge_detected": false,
+      "period": "2026318",
+      "updated_at": "2026-11-29T01:26:22"
+    },
+    "exec_cycle": "2026317"
+  }
+}

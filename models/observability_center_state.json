@@ -1,0 +1,696 @@
+{
+  "schema_version": "oc.state/1.0",
+  "built_at": "2026-11-29T07:05:07.490584+08:00",
+  "repo_root": "F:\\PL5",
+  "subsystem_states": {
+    "adaptive_lr_state": {
+      "path": "F:\\PL5\\models\\adaptive_lr_state.json",
+      "present": true,
+      "summary": {
+        "feedback_history": "<list len=200>",
+        "best": "<dict len=8>"
+      },
+      "error": null
+    },
+    "alert_state": {
+      "path": "F:\\PL5\\models\\alert_state.json",
+      "present": true,
+      "summary": {
+        "schema": "pl5.alert_state/1.0",
+        "updated_at": "2026-11-29T07:04:04.070209+08:00",
+        "alerts": "<dict len=30>",
+        "history": "<list len=84>",
+        "_last_writer": "<dict len=3>"
+      },
+      "error": null
+    },
+    "auto_action_state": {
+      "path": "F:\\PL5\\models\\auto_action_state.json",
+      "present": true,
+      "summary": {
+        "schema": "pl5.auto_action/1.2",
+        "mode": "apply",
+        "updated_at": "2026-11-29T01:26:54.609872+08:00",
+        "decision_count": "7",
+        "consecutive_degraded": "0",
+        "last_decision": "<dict len=18>",
+        "last_execution": "<dict len=8>",
+        "last_verify": "<dict len=5>",
+        "guard": "<dict len=3>"
+      },
+      "error": null
+    },
+    "auto_action_verify_state": {
+      "path": "F:\\PL5\\models\\auto_action_verify_state.json",
+      "present": true,
+      "summary": {
+        "schema": "pl5.auto_action_verify/1.0",
+        "updated_at": "2026-11-29T01:26:54.609872+08:00",
+        "cycle": "2026318",
+        "tracking": "<dict len=2>",
+        "breaker": "<dict len=2>",
+        "guard": "<dict len=3>",
+        "last_verify": "<dict len=5>"
+      },
+      "error": null
+    },
+    "direction_arbiter_state": {
+      "path": "F:\\PL5\\models\\direction_arbiter_state.json",
+      "present": true,
+      "summary": {
+        "ok": "True",
+        "n_periods": "7793",
+        "generated_at": "2026-11-28 23:48:15",
+        "design": "Layer D · D2 方向判别器 (revert/momentum/drift, OOS+perm+FDR-BH)",
+        "windows": "<list len=3>",
+        "drift_R": "50",
+        "n_perm": "500",
+        "baseline_top8": "0.8",
+        "n_tests": "45",
+        "n_fdr_pass": "0",
+        "any_edge": "False",
+        "drift_direction_passed": "False",
+        "verdict": "no_edge(三方向均未达准入门 -> 不提权, 不宣称边缘; 非判定为噪声/伪信号, 不得用于回溯否决局部时效性模式)",
+        "reevaluation": "<dict len=8>",
+        "detail": "<list len=15>"
+      },
+      "error": null
+    },
+    "feature_gate_state": {
+      "path": "F:\\PL5\\models\\feature_gate_state.json",
+      "present": true,
+      "summary": {
+        "schema_version": "1.0",
+        "generated_at": "2026-11-29T00:19:27+08:00",
+        "alpha": "0.05",
+        "n_rows": "7792",
+        "n_groups": "4",
+        "n_tests": "20",
+        "tests": "<list len=20>",
+        "group_summary": "<dict len=4>",
+        "meta": "<dict len=3>"
+      },
+      "error": null
+    },
+    "horizon_drift_state": {
+      "path": "F:\\PL5\\models\\horizon_drift_state.json",
+      "present": true,
+      "summary": {
+        "period": "2026318",
+        "meta": "<dict len=10>",
+        "partA_horizon_near_recency": "<dict len=13>",
+        "partB_drift_subset": "<dict len=19>",
+        "partC_stationarity": "<dict len=7>",
+        "edge_detected": "False",
+        "verdict": "未检测到可用信号: 多视界近因命中率均≈0.80 基线, 高漂移子集亦未突破, 且(超超长期)平稳性结论见 Part C。分布漂移在此数据上不构成可 exploit 的预测信号, 机制已活, 未来出现 FDR 通过边缘会自动动作。"
+      },
+      "error": null
+    },
+    "iid_breakout_state": {
+      "path": "F:\\PL5\\models\\iid_breakout_state.json",
+      "present": true,
+      "summary": {
+        "iid_assumption_holds": "True",
+        "breakout_alert": "False",
+        "oos_breakout": "False",
+        "independent_departure_lenses": "<list len=0>",
+        "n_tests_total": "190",
+        "n_significant_fdr": "0",
+        "n_samples": "7793",
+        "recommendation": "✓ 无方向性零假设在当前窗口未被证伪: 6 透镜(含决定性滚动OOS)全部未通过 FDR 显著性。 系统保持对真实边缘的开放监测, 一旦任一透镜持续偏离将立即告警。0.80 在此是【零假设基线】而非【禁令】——模型从未被禁止寻找结构。",
+        "updated_at": "2026-11-28T23:17:32.477008+08:00"
+      },
+      "error": null
+    },
+    "pl5_basic_features_comprehensive_state": {
+      "path": "F:\\PL5\\models\\pl5_basic_features_comprehensive_state.json",
+      "present": true,
+      "summary": {
+        "meta": "<dict len=7>",
+        "runs": "<dict len=5>",
+        "transition": "<dict len=5>",
+        "fluctuation": "<dict len=5>",
+        "cross_position": "<dict len=9>",
+        "binary_runs": "<dict len=5>",
+        "decisions": "<list len=50>",
+        "n_signals": "50",
+        "n_keep": "0",
+        "edge_detected": "False",
+        "verdict": "NO_EDGE"
+      },
+      "error": null
+    },
+    "pl5_basic_features_oos_state": {
+      "path": "F:\\PL5\\models\\pl5_basic_features_oos_state.json",
+      "present": true,
+      "summary": {
+        "have_lgbm": "True",
+        "top_k": "8",
+        "n_origins": "45",
+        "per_position": "<dict len=5>",
+        "edge_detected": "False",
+        "mean_model_rate": "0.8008",
+        "mean_naive_rate": "0.7968"
+      },
+      "error": null
+    },
+    "pl5_local_window_predictive_state": {
+      "path": "F:\\PL5\\models\\pl5_local_window_predictive_state.json",
+      "present": true,
+      "summary": {
+        "n_periods": "7690",
+        "windows": "<list len=4>",
+        "results": "<dict len=5>",
+        "n_tests_corr": "40",
+        "n_tests_2x2": "40",
+        "fdr_reject_corr": "0",
+        "fdr_reject_2x2": "0",
+        "edges_detected": "<list len=0>",
+        "edge_flag": "False",
+        "elapsed_sec": "5.8"
+      },
+      "error": null
+    },
+    "pl5_pattern_horizon_state": {
+      "path": "F:\\PL5\\models\\pl5_pattern_horizon_state.json",
+      "present": true,
+      "summary": {
+        "n_periods": "7690",
+        "period_range": "<list len=2>",
+        "family_empirical_rate": "<dict len=5>",
+        "partA_state_cells": "<list len=30>",
+        "partA_fdr": "<dict len=8>",
+        "partB_extreme_subset": "<list len=15>",
+        "partC_stationarity": "<dict len=4>",
+        "edge_detected": "False",
+        "verdict": "NO_EDGE: 五类 PL5 模式特征在短/中/长周期上均无超出噪声的可预测信号；RFE 淘汰与 cross_period_state 关闭在统计上站得住，不应强行启用。"
+      },
+      "error": null
+    },
+    "pl5_state_conditional_state": {
+      "path": "F:\\PL5\\models\\pl5_state_conditional_state.json",
+      "present": true,
+      "summary": {
+        "n_periods": "7690",
+        "positions": "<dict len=5>",
+        "edges_detected": "<list len=0>",
+        "edge_flag": "False"
+      },
+      "error": null
+    },
+    "pl5_state_run_report_state": {
+      "path": "F:\\PL5\\models\\pl5_state_run_report_state.json",
+      "present": true,
+      "summary": {
+        "n_periods": "7690",
+        "positions": "<dict len=5>",
+        "edges_detected": "<list len=0>",
+        "edge_flag": "False"
+      },
+      "error": null
+    },
+    "pl5_streak_normality_fallacy_state": {
+      "path": "F:\\PL5\\models\\pl5_streak_normality_fallacy_state.json",
+      "present": true,
+      "summary": {
+        "n_periods": "7690",
+        "partA_normality": "<dict len=5>",
+        "partB_fallacy": "<dict len=5>",
+        "n_tests": "90",
+        "n_raw_significant": "0",
+        "n_raw_p_lt_05": "2",
+        "expected_false_positives": "4.5",
+        "fallacy_significant": "<list len=0>",
+        "fallacy_flag": "False"
+      },
+      "error": null
+    },
+    "polarization_state": {
+      "path": "F:\\PL5\\models\\polarization_state.json",
+      "present": true,
+      "summary": {
+        "ok": "True",
+        "n_periods": "7793",
+        "generated_at": "2026-11-28 23:47:03",
+        "primary_window": "10",
+        "design": "Layer D (D3 memory + D4 restoring-force)",
+        "summary": "<dict len=5>",
+        "restoring_force": "<dict len=5>",
+        "polarization_memory": "<dict len=5>"
+      },
+      "error": null
+    },
+    "regime_exploiter_state": {
+      "path": "F:\\PL5\\models\\regime_exploiter_state.json",
+      "present": true,
+      "summary": {
+        "ok": "True",
+        "generated_at": "2026-11-28 23:48:15",
+        "design": "Layer D · D5 体制切换利用 (门控休眠, 依赖 D2 drift FDR 裁决)",
+        "active": "False",
+        "gate": "direction_arbiter.drift_direction_passed",
+        "reason": "D2 drift 方向未通过 FDR(7793 期 · 裁决生成于 2026-11-28 23:48:15 · FDR 0/45 · hot|fire≈0.1061(=均匀); 本结论为第 79 次重估(首裁 2026-09-02 08:37:46, 最近重估 2026-11-28 23:48:15, 触发=structural_break), 历次重估中 drift 方向 FDR 累计通过 0 ...",
+        "candidates": "<list len=0>",
+        "elapsed_sec": "0.0"
+      },
+      "error": null
+    },
+    "signal_gate_state": {
+      "path": "F:\\PL5\\models\\signal_gate_state.json",
+      "present": true,
+      "summary": {
+        "verdict": "BELOW_GATE",
+        "fdr_edge": "False",
+        "edge_detected": "False",
+        "gate_mode": "max",
+        "p_max": "0.553223388305847",
+        "max_stat": "1.161675426235041",
+        "mde_pp": "10.046875629295247",
+        "mde_basis_n": "98",
+        "perm_passed": "None",
+        "best_threshold": "0.1453",
+        "coverage": "0.4016393442622951",
+        "flagged_hit_rate": "0.8469387755102041",
+        "baseline": "0.8",
+        "updated_at": "2026-11-29T01:26:22",
+        "period": "2026318"
+      },
+      "error": null
+    },
+    "strategy_adaptor_state": {
+      "path": "F:\\PL5\\models\\strategy_adaptor_state.json",
+      "present": true,
+      "summary": {
+        "performance": "<dict len=6>",
+        "context_best": "<dict len=0>",
+        "known_strategies": "<list len=11>"
+      },
+      "error": null
+    },
+    "structural_break_state": {
+      "path": "F:\\PL5\\models\\structural_break_state.json",
+      "present": true,
+      "summary": {
+        "generated_at": "2026-11-28T23:17:33.153271+08:00",
+        "period": "2026318",
+        "short_window": "10",
+        "reference_windows": "<list len=2>",
+        "position_consensus_min": "2",
+        "breakout_layer": "C_change_aware",
+        "breakout_detected": "True",
+        "breakout_positions": "<dict len=2>",
+        "n_primary_significant": "0",
+        "n_conditional_significant": "2",
+        "structure_level_consensus": "True",
+        "high_structure_positions": "<list len=2>",
+        "per_position_short": "<dict len=5>"
+      },
+      "error": null
+    },
+    "structural_dynamics_state": {
+      "path": "F:\\PL5\\models\\structural_dynamics_state.json",
+      "present": true,
+      "summary": {
+        "ok": "True",
+        "generated_at": "2026-08-29T09:46:47",
+        "short_window": "10",
+        "thermal_z": "1.0",
+        "positions": "<dict len=5>",
+        "n_hot_digits_total": "10",
+        "n_cold_digits_total": "14",
+        "usage": "仅供状态感知与标注；不得据此调整 top-k 或融合权重(实测无可利用增益)"
+      },
+      "error": null
+    },
+    "super_learning_state": {
+      "path": "F:\\PL5\\models\\super_learning_state.json",
+      "present": true,
+      "summary": {
+        "updated_at": "2026-11-29T01:26:53.593912+08:00",
+        "last": "<dict len=12>",
+        "history": "<list len=83>"
+      },
+      "error": null
+    }
+  },
+  "observations": {
+    "path": "F:\\PL5\\logs\\self_learning_observations.jsonl",
+    "present": true,
+    "line_count": 2679,
+    "categories": {
+      "short_window_break": 146,
+      "changepoint_insight": 512,
+      "polarization_state": 146,
+      "direction_arbiter": 146,
+      "local_state_kinetics": 544,
+      "process_integrity": 120,
+      "deviation_trajectory": 120,
+      "correction_advisory": 120,
+      "delta_pattern_short": 330,
+      "window_drift_30": 440,
+      "orientation_head_shadow": 55
+    },
+    "periods": [
+      "2026269",
+      "2026270",
+      "2026271",
+      "2026272",
+      "2026273",
+      "2026274",
+      "2026275",
+      "2026276",
+      "2026277",
+      "2026278",
+      "2026279",
+      "2026280",
+      "2026281",
+      "2026282",
+      "2026283",
+      "2026284",
+      "2026285",
+      "2026286",
+      "2026287",
+      "2026288",
+      "2026289",
+      "2026290",
+      "2026291",
+      "2026292",
+      "2026293",
+      "2026294",
+      "2026295",
+      "2026296",
+      "2026297",
+      "2026298",
+      "2026299",
+      "2026300",
+      "2026301",
+      "2026302",
+      "2026303",
+      "2026304",
+      "2026305",
+      "2026306",
+      "2026307",
+      "2026308",
+      "2026309",
+      "2026310",
+      "2026311",
+      "2026312",
+      "2026313",
+      "2026314",
+      "2026315",
+      "2026316",
+      "2026317",
+      "2026318"
+    ]
+  },
+  "shadow": {
+    "path": "F:\\PL5\\logs\\shadow\\orientation_head\\state.json",
+    "present": true,
+    "summary": {
+      "schema": "orientation_head_state.v1",
+      "W": "<list len=5>",
+      "n_updates": "54",
+      "write_failures": "0",
+      "last_learned_period": "2026317",
+      "updated_at": "2026-11-28T23:17:30+08:00"
+    }
+  },
+  "changepoint": {
+    "path": "F:\\PL5\\logs\\changepoint_events.json",
+    "present": true,
+    "summary": {
+      "schema_version": "1.0",
+      "updated_at": "2026-11-28T23:17:33+08:00",
+      "events": "<list len=107>"
+    }
+  },
+  "signal_gate": {
+    "state_path": "F:\\PL5\\models\\signal_gate_state.json",
+    "ledger_path": "F:\\PL5\\logs\\signal_gate_ledger.jsonl",
+    "present": true,
+    "summary": {
+      "verdict": "BELOW_GATE",
+      "fdr_edge": "False",
+      "edge_detected": "False",
+      "gate_mode": "max",
+      "p_max": "0.553223388305847",
+      "max_stat": "1.161675426235041",
+      "mde_pp": "10.046875629295247",
+      "mde_basis_n": "98",
+      "perm_passed": "None",
+      "best_threshold": "0.1453",
+      "coverage": "0.4016393442622951",
+      "flagged_hit_rate": "0.8469387755102041",
+      "baseline": "0.8",
+      "updated_at": "2026-11-29T01:26:22",
+      "period": "2026318"
+    },
+    "ledger_lines": 145
+  },
+  "detection": {
+    "report_path": "F:\\PL5\\logs\\detection_report.json",
+    "state_path": "F:\\PL5\\logs\\detection_state.json",
+    "present": true,
+    "generated_at": "2026-11-29T01:26:23+08:00",
+    "n_detectors": 4,
+    "verdicts": {
+      "NO_SIGNAL": 3,
+      "EXPLORATORY": 1
+    },
+    "state": {
+      "schema": "pl5.detection_state/1.0",
+      "detectors": {
+        "marginal_pooled_recent": {
+          "status": "NO_SIGNAL",
+          "consecutive_significant": 0,
+          "first_candidate_at": null,
+          "updated_at": "2026-11-29T01:26:23+08:00",
+          "last_q": 0.6223245
+        },
+        "top8_max_gate": {
+          "status": "NO_SIGNAL",
+          "consecutive_significant": 0,
+          "first_candidate_at": null,
+          "updated_at": "2026-11-29T01:26:23+08:00",
+          "last_q": 0.6223245
+        },
+        "run_k1_pooled": {
+          "status": "NO_SIGNAL",
+          "consecutive_significant": 0,
+          "first_candidate_at": null,
+          "updated_at": "2026-11-29T01:26:23+08:00",
+          "last_q": 0.6700574230094816
+        },
+        "marginal_full_history": {
+          "status": "SHADOW",
+          "consecutive_significant": 0,
+          "first_candidate_at": null,
+          "updated_at": "2026-11-29T01:26:23+08:00",
+          "last_q": null
+        }
+      },
+      "updated_at": "2026-11-29T01:26:23+08:00"
+    }
+  },
+  "learning_artifacts": {
+    "path": "F:\\PL5\\logs\\oc_learning_artifacts.json",
+    "present": true,
+    "schema": "oc.learning_artifacts/1.0",
+    "period": "2026318",
+    "n_valid": 5,
+    "n_artifacts": 36,
+    "convergence_verdict": "STABLE",
+    "convergence_signals": [],
+    "w_l1_delta_last": null,
+    "keys_churn_last": [],
+    "quality_available": true,
+    "calibration_verdict": "INSUFFICIENT_PERIODS",
+    "sources_missing": [],
+    "writeback_proposals": {
+      "strategy_combo_weights": {
+        "landable": true,
+        "reason": "LANDABLE",
+        "dual_gate": "DUAL_GATE_PENDING(证据未携带双门结果)",
+        "applied": false
+      },
+      "best_hyperparams": {
+        "landable": true,
+        "reason": "LANDABLE",
+        "dual_gate": "DUAL_GATE_PENDING(证据未携带双门结果)",
+        "applied": false
+      },
+      "best_feature_config": {
+        "landable": true,
+        "reason": "LANDABLE",
+        "dual_gate": "DUAL_GATE_PENDING(证据未携带双门结果)",
+        "applied": false
+      },
+      "weight_set_recommendation": {
+        "landable": true,
+        "reason": "LANDABLE",
+        "dual_gate": "DUAL_GATE_PENDING(证据未携带双门结果)",
+        "applied": false
+      }
+    },
+    "writeback": {
+      "schema": "oc.learning_writeback_status/1.0",
+      "enabled_actuators": [
+        "best_feature_config",
+        "best_hyperparams",
+        "strategy_combo_weights",
+        "weight_set_recommendation"
+      ],
+      "candidates": [
+        "strategy_combo_weights",
+        "best_hyperparams",
+        "best_feature_config",
+        "weight_set_recommendation"
+      ],
+      "sea_registered_candidates": [
+        "strategy_combo_weights",
+        "best_hyperparams",
+        "best_feature_config",
+        "weight_set_recommendation"
+      ],
+      "env_switch": "1",
+      "apply_enabled": true,
+      "landable_any": true,
+      "note": "2026-11-08 客户令「智能决策为主」：四重门(白名单/SEA/通道开关/OC_APPLY)全开；实时双门 EDGE 即自动生效（含生产产物落盘，proposed 驱动、.ocbak 可回退），无人工确认环节；证据转述路径(propose)仍只写台账"
+    }
+  },
+  "gates": {
+    "learning_actuators": {
+      "experience_replay": {
+        "path": "F:\\PL5\\logs\\experience_replay_policy.json",
+        "present": true,
+        "age_hours": 7.3,
+        "summary": {
+          "decisions": "<list len=6>",
+          "updated_at": "2026-11-28T23:47:02+08:00",
+          "generated_by": "sync_experience_replay_policy",
+          "min_deployments": "3",
+          "recency_source": "by_model_recent",
+          "recent_window_periods": "100",
+          "baseline": "0.8",
+          "baseline_note": "'baseline' 为 legacy 兼容键，不参与判定；现行门控基线=单位置 Top-8 覆盖率 0.80，见 baseline_value/baseline_scope",
+          "baseline_scope": "by_model: per-position Top-8 coverage baseline (same scale as per-arm Wilson interval); BY_MODEL_P=0.8, baseline=0.80000",
+          "baseline_value": "0.8",
+          "by_model_boost_not_applicable": "False",
+          "by_model_boost_not_applicable_reason": "单位置 0.80 基线（与逐臂 Wilson 区间同量纲）下，boost/degrade 均用下界判定（wilson_lower>=0.80 提权 / wilson_lower<0.80 降权），在现实样本量(n≈200)下双向可达。"
+        },
+        "verdict": "REAL(unconditional)"
+      },
+      "regret": {
+        "path": "F:\\PL5\\logs\\regret_weights.json",
+        "present": true,
+        "age_hours": 7.79,
+        "config_apply": true,
+        "summary": {
+          "weights": "<dict len=6>",
+          "updated_at": "2026-11-28T23:17:39+08:00",
+          "rates": "<dict len=6>",
+          "best_rate": "0.8133",
+          "n_records": "60",
+          "eta": "0.1",
+          "floor": "0.05",
+          "baseline_mode": "mean",
+          "ref_rate": "0.7972",
+          "shrink": "0.3",
+          "dw_linf": "0.00010319",
+          "dw_l1": "0.00020639",
+          "decision_floor": "0.0001",
+          "n_trials": "300",
+          "rate_spread": "0.06",
+          "mde_pp": "9.2",
+          "periods_for_power": "141",
+          "awaiting_verdict": "True",
+          "decision_skipped": "False"
+        },
+        "verdict": "REAL(config:prediction_enhancements.regret_apply=true)"
+      },
+      "ensemble_weights": {
+        "path": "F:\\PL5\\logs\\applied_strategy_weights.json",
+        "present": true,
+        "age_hours": 1952.79,
+        "ab_running": false,
+        "ab_state_path": "F:\\PL5\\logs\\phase2_ab_experiment.json",
+        "summary": {
+          "weights": "<dict len=6>",
+          "applied_at": "2026-09-08T22:17:54.716391",
+          "source_suggestion_id": "SUG-3A7DFBA7",
+          "weak": "<list len=1>"
+        },
+        "verdict": "SHADOW(phase2 A/B not RUNNING: status='retired')"
+      },
+      "regime": {
+        "path": "F:\\PL5\\logs\\regime_state.json",
+        "present": true,
+        "age_hours": 7.79,
+        "config_apply": true,
+        "summary": {
+          "evaluated_at": "2026-11-28T23:17:32+08:00",
+          "regime": "IID",
+          "signal_strength": "none",
+          "n_significant_fdr": "0",
+          "breakout_alert": "False",
+          "apply_custom_weights": "False",
+          "route_to": "current_fusion",
+          "note": "未显出可拒绝 i.i.d. 的持续证据，维持当前融合；不宣称边缘信号。",
+          "next_period": "2026318"
+        },
+        "verdict": "REAL(config:prediction_enhancements.regime_apply=true)"
+      },
+      "orientation_head": {
+        "path": "F:\\PL5\\config\\scheduler_config_v8.json",
+        "present": true,
+        "enabled": true,
+        "apply_weight": 0.0,
+        "verdict": "SHADOW(double fail-closed: apply_weight=0)"
+      },
+      "dead_code": {
+        "record_suggestion_outcome": {
+          "defined": true,
+          "references": 4,
+          "calls_excl_def": 3,
+          "dead": false
+        },
+        "update_effect_model": {
+          "defined": false,
+          "references": 3,
+          "calls_excl_def": 3,
+          "dead": false
+        }
+      },
+      "source_consistency": {
+        "mismatch_count": 0,
+        "mismatches": [],
+        "checks": 4,
+        "config_error": null,
+        "invariant": "SOURCE_MISMATCH==0"
+      }
+    },
+    "source_consistency": {
+      "mismatch_count": 0,
+      "mismatches": [],
+      "checks": 4,
+      "config_error": null,
+      "invariant": "SOURCE_MISMATCH==0"
+    }
+  },
+  "rechecks": {
+    "_recheck_selfheal_freshness.py": {
+      "exit": null,
+      "note": "skipped"
+    },
+    "_recheck_audit_gate_order.py": {
+      "exit": null,
+      "note": "skipped"
+    },
+    "check_prediction_archive_continuity.py": {
+      "exit": null,
+      "note": "skipped"
+    }
+  },
+  "sources_missing": [],
+  "sources_missing_count": 0
+}

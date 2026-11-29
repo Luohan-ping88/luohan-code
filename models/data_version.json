@@ -1,0 +1,19 @@
+{
+  "version": "20261129.232654",
+  "last_update": "2026-11-29T23:26:54.147950+08:00",
+  "record_count": 7794,
+  "latest_period": "2026319",
+  "data_hash": "2bdd03b19ee770af",
+  "source": "lecai",
+  "columns": [
+    "period",
+    "date",
+    "wan",
+    "qian",
+    "bai",
+    "shi",
+    "ge",
+    "full_number",
+    "parse_line"
+  ]
+}

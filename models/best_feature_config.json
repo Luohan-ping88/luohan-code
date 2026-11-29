@@ -1,0 +1,7 @@
+{
+  "best_config": {
+    "select_top": 171,
+    "feature_selection_method": "rfe"
+  },
+  "last_updated": "2026-11-29T23:58:39.868695+08:00"
+}

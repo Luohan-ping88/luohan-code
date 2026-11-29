@@ -1,0 +1,21 @@
+{
+  "enabled": true,
+  "retry": {
+    "max_retries": 3,
+    "base_delay": 1,
+    "max_delay": 60,
+    "backoff_factor": 2
+  },
+  "intelligent_scheduling": {
+    "enabled": true,
+    "check_interval": 60,
+    "early_execution_enabled": true,
+    "missed_task_catchup_enabled": true,
+    "callback_chain_enabled": false,
+    "callback_chain_note": "【审计 H1 2026-10-25】默认关闭；run_full_pipeline 为唯一执行器。置 true 可回退旧回调链（不推荐）。"
+  },
+  "state": {
+    "persistence_enabled": true,
+    "state_file_path": "logs/workflow_state.pkl"
+  }
+}

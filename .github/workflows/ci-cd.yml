@@ -1,0 +1,60 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  lint:
+    name: Ruff lint
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install ruff
+        run: pip install ruff
+
+      # SDD Spec v5.0 Task-02 / Q-01: CI gate = 默认口径 = ruff.toml 生效选择器，
+      # 作用域限定 src + scripts（与 Gate 3 测量口径一致；tests/src/ai/monitor 属
+      # 盘点口径 inventory，不计入 CI gate）。ruff.toml 当前仅选 E4,E7,E9,F,I,W,RUF100。
+      - name: Run ruff check (gate scope: src + scripts)
+        run: ruff check src scripts --output-format=github
+
+      # SDD Spec v6 IN-03 / Q-03(a): 巨型文件"只减不增"门禁。
+      # 基线清单锁定当前行数；增长或新增超阈值未豁免即阻断并提示拆分。
+      - name: Big-file growth gate (SDD IN-03)
+        run: python scripts/lint/big_file_gate.py --check
+
+      # SDD Spec v6 IN-03 / G-01: 禁止 AM 半提交态（staged + 工作树再改）。
+      - name: AM half-commit gate (SDD IN-03)
+        run: python scripts/lint/am_gate.py --check
+
+  test:
+    name: Pytest + coverage
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: |
+          pip install -r requirements-lock.txt
+          pip install pytest pytest-cov
+
+      # SDD Spec v2.1 §5.4（M4 起）：pytest + 覆盖率门禁。
+      # 阈值以 docs/baseline_report.md 实测校准后硬化（§5.2 分阶段约定）。
+      - name: Run pytest + coverage (SDD v2.1 §5.4)
+        run: python -m pytest tests -q --cov=src --cov-fail-under=80 --cov-report=term-missing

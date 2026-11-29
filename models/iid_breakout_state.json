@@ -1,0 +1,11 @@
+{
+  "iid_assumption_holds": true,
+  "breakout_alert": false,
+  "oos_breakout": false,
+  "independent_departure_lenses": [],
+  "n_tests_total": 190,
+  "n_significant_fdr": 0,
+  "n_samples": 7794,
+  "recommendation": "✓ 无方向性零假设在当前窗口未被证伪: 6 透镜(含决定性滚动OOS)全部未通过 FDR 显著性。 系统保持对真实边缘的开放监测, 一旦任一透镜持续偏离将立即告警。0.80 在此是【零假设基线】而非【禁令】——模型从未被禁止寻找结构。",
+  "updated_at": "2026-11-29T23:27:08.669442+08:00"
+}

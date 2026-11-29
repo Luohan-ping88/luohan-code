@@ -1,0 +1,44 @@
+import json
+import os
+
+
+def load(name, path):
+    print("=" * 70)
+    print(name, "->", path)
+    if not os.path.exists(path):
+        print("  [MISSING]")
+        return None
+    try:
+        with open(path, "r", encoding="utf-8") as f:
+            data = json.load(f)
+    except Exception as e:
+        print("  [ERR]", e)
+        return None
+    return data
+
+
+def show(data, name):
+    if isinstance(data, dict):
+        print("  dict keys:", list(data.keys()))
+        for k in list(data.keys())[:14]:
+            v = data[k]
+            print(f"    {k}: {type(v).__name__} = {str(v)[:120]}")
+    elif isinstance(data, list):
+        print(f"  list len={len(data)}")
+        if data:
+            it = data[0]
+            print("  item0 type:", type(it).__name__)
+            if isinstance(it, dict):
+                print("  item0 keys:", list(it.keys()))
+                for k, v in it.items():
+                    print(f"    {k}: {type(v).__name__} = {str(v)[:120]}")
+
+
+ROOT = "F:/PL5"
+for nm, p in [
+    ("final_prediction", f"{ROOT}/logs/final_prediction.json"),
+    ("strategy_evaluation_history", f"{ROOT}/models/strategy_evaluation_history.json"),
+]:
+    d = load(nm, p)
+    if d is not None:
+        show(d, nm)

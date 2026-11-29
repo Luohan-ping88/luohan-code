@@ -1,0 +1,113 @@
+# 定向复验报告：必修改动 1（配置接线）+ 2（mid-p 校准）
+
+- 脚本: `scripts/validate_midp_recheck.py`（只读，直呼生产 `evaluate_signal_gate`）
+- 种子: [20261123, 20261124, 20261125, 20261126]（**改造前报告用 20260814 邻域，此处全部换新**）
+- n_sim=2000, alpha=0.05, baseline=0.8, score 池=207 点
+
+## T1 FPR（H0：命中率恒 0.8、score 无信息）
+
+| 种子 | 数据集 | 拒数 | FPR |
+|---|---|---|---|
+| 20261123 | 800 | 35 | 0.0437 |
+| 20261124 | 800 | 46 | 0.0575 |
+| 20261125 | 800 | 39 | 0.0488 |
+| 20261126 | 800 | 45 | 0.0563 |
+| **合并** | 3200 | 165 | **0.0516** |
+
+- Wilson 95% CI = [0.0444, 0.0598]，**覆盖**名义 0.05
+- p_max 均值 = 0.5031（H0 下应 ≈0.5）；KS D=0.0198, p=0.1625
+- 判据：CI 覆盖 0.05 且点估计 ≤ 0.06 ⇒ **PASS**
+
+## T2 功效（单位置植入，600 期）
+
+| Δ (pp) | 数据集 | 拒数 | power | 平均格数 | 平均 n_ref |
+|---|---|---|---|---|---|
+| 3.0 | 800 | 109 | 0.1363 | 20.0 | 239.4 |
+| 5.0 | 800 | 250 | 0.3125 | 20.0 | 239.3 |
+
+- 5pp 功效点估计 = **0.3125**（800 集，SE=0.0164 ⇒ 95% CI [0.2804, 0.3446]）
+- 改造前报告的 0.327 是 **100 集/Δ** 量出来的，SE≈0.0469 ⇒ CI 约 [0.235, 0.419]；本次点估计落在其内 ⇒ **差异不可检出**。
+- 但点估计互比不是证据（两套抽样各自抖动），真正的归因见 **T7 配对 A/B**。
+- 判据：见 T7 ⇒ **PASS**
+
+## T3 MDE（207 期，80% 功效反解）
+
+| Δ (pp) | 数据集 | power | 平均 n_ref |
+|---|---|---|---|
+| 2.0 | 264 | 0.0758 | 82.2 |
+| 4.0 | 264 | 0.0985 | 82.2 |
+| 6.0 | 264 | 0.2121 | 82.1 |
+| 8.0 | 264 | 0.3333 | 82.2 |
+| 10.0 | 264 | 0.5682 | 82.2 |
+| 12.0 | 264 | 0.7614 | 82.3 |
+| 14.0 | 264 | 0.9470 | 82.2 |
+| 16.0 | 264 | 0.9886 | 82.3 |
+| 18.0 | 264 | 1.0000 | 82.2 |
+| 20.0 | 264 | 1.0000 | 82.2 |
+| 22.0 | 264 | 1.0000 | 82.2 |
+| 24.0 | 264 | 1.0000 | 82.1 |
+
+- 实测 MDE = **12.42 pp**（改造前同一脚本 Measured 12.86 pp）
+- 解析式参照：n_ref=82 ⇒ 10.98 pp
+- 判据：≤ 12.86 pp ⇒ **PASS**
+
+## T4 确定性
+
+- 同输入两次调用，**8 个字段**逐字段比对：**一致**
+- 样例 p_max=0.4326, max_stat=1.4489
+
+## T7 配对 A/B（旧「+1 校正」 vs mid-p，同数据 + 同零分布）
+
+| 场景 | 数据集 | 期数 | Δ | 旧公式 | **mid-p** | Δ ABS | 只旧检出 | 只新检出 |
+|---|---|---|---|---|---|---|---|---|
+| H0（假阳性率） | 8000 | 207 | 0.0pp | 0.0389 | **0.0511** | +0.0123 | 0 | 98 |
+| H1（功效） | 3200 | 600 | 5.0pp | 0.3247 | **0.3384** | +0.0138 | 0 | 44 |
+
+- **解析结论**：`p_old − p_new = (0.5 + 0.5·n_eq)/(1 + n_sim) > 0` 恒成立 ⇒ mid-p 的 p 值**严格小于**旧写法，判定只能由「未检出」翻为「检出」，反向为 0。
+  因此「mid-p 导致功效下降」在数学上不可能 —— 上面两行 `只旧检出 = 0` 是这条恒等式的实测印证。
+- 由此，T2 的 0.3125 vs 0.327 **只能是**抽样噪声（旧值 n=100，SE≈0.047）。
+- 判据：两个场景下 `只旧检出 == 0` 且 Δ ≥ 0 ⇒ **PASS**
+
+## T5 legacy 等价（对照 HEAD 改造前实现）
+
+- 10 个用例（5 种子 × {null, 高分子集+15pp}）× 10 个 HEAD 字段，逐字段比对：
+  - seed=31 case=null         verdict=BELOW_GATE     p_perm=0.0249 ⇒ 一致
+  - seed=31 case=subset+15pp  verdict=EDGE_DETECTED  p_perm=0.0025 ⇒ 一致
+  - seed=32 case=null         verdict=BELOW_GATE     p_perm=0.1920 ⇒ 一致
+  - seed=32 case=subset+15pp  verdict=EDGE_DETECTED  p_perm=0.0025 ⇒ 一致
+  - seed=33 case=null         verdict=BELOW_GATE     p_perm=0.9277 ⇒ 一致
+  - seed=33 case=subset+15pp  verdict=EDGE_DETECTED  p_perm=0.0025 ⇒ 一致
+  - seed=34 case=null         verdict=BELOW_GATE     p_perm=0.1721 ⇒ 一致
+  - seed=34 case=subset+15pp  verdict=EDGE_DETECTED  p_perm=0.0025 ⇒ 一致
+  - seed=35 case=null         verdict=BELOW_GATE     p_perm=0.9551 ⇒ 一致
+  - seed=35 case=subset+15pp  verdict=EDGE_DETECTED  p_perm=0.0025 ⇒ 一致
+- 其中判定为 EDGE 的用例 5/10 个（覆盖非平凡路径，不是只在 BELOW_GATE 上通过）
+- 结论：mid-p **未触及** legacy 路径 ⇒ **PASS**
+
+## T6 配置接线（唯一真源 + 回滚开关存活）
+
+- `config/scheduler_config_v8.json` signal_gate: gate_mode='max', max_stat_gate={'n_sim': 2000}, enabled=True
+- `config/model_config.yaml` signal_gate: 含 gate_mode=False, 含 max_stat_gate=False（**两者都应为 False**）
+- 同一份数据、只改 cfg['gate_mode'] 实跑：
+
+| 请求 | 实得 gate_mode | p_max | edge |
+|---|---|---|---|
+| max | max | 0.5235 | False |
+| legacy | legacy | — | False |
+
+- 判据：JSON 有键 + YAML 无键 + 改键即变口径 ⇒ **PASS**
+
+## 总判定
+
+| 项 | 判定 |
+|---|---|
+| T1_FPR | PASS |
+| T2_POWER | PASS |
+| T3_MDE | PASS |
+| T4_DETERMINISM | PASS |
+| T5_LEGACY | PASS |
+| T6_CONFIG | PASS |
+
+_总耗时 638.5s_
+
+[json] 已写入 deliverables/engineering-assurance/qa_gate_max/midp_recheck.json

@@ -1,0 +1,15 @@
+# PL5 安全扫描白名单（F-02）
+# 仅忽略已评审、在 ML 场景下不可避免的低危告警；其余告警仍为阻断项。
+skips:
+  - B101   # assert 语句（测试/防御性断言，已评审）
+  - B301   # pickle 加载（模型持久化必需，已隔离在受信加载路径）
+  - B403   # pickle 模块导入（同上）
+  - B404   # subprocess 未指定 shell（部分部署脚本使用，已评审）
+exclude_dirs:
+  - tests
+  - venv
+  - env
+  - .dumate
+  - _archive
+  - backups
+  - .tmp   # 代理运行时自身脚本（deliverable-verify/dv），非 PL5 生产代码，不纳入安全门禁

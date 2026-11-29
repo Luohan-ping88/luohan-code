@@ -1,0 +1,94 @@
+﻿group,disposition,module,path,loc,prod_importers,test_importers,mtime
+G1,"建议删除(死子系统,零引用)",src.agents.base_agent,src\agents\base_agent.py,177,0,0,2026-10-01
+G1,"建议删除(死子系统,零引用)",src.agents.coordination.alignment,src\agents\coordination\alignment.py,295,0,0,2026-10-01
+G1,"建议删除(死子系统,零引用)",src.agents.coordination.memory,src\agents\coordination\memory.py,379,0,0,2026-10-01
+G1,"建议删除(死子系统,零引用)",src.agents.coordination.protocol,src\agents\coordination\protocol.py,282,0,0,2026-10-01
+G1,"建议删除(死子系统,零引用)",src.agents.coordination.voting,src\agents\coordination\voting.py,332,0,0,2026-10-01
+G1,"建议删除(死子系统,零引用)",src.agents.data_agent,src\agents\data_agent.py,371,0,0,2026-10-01
+G1,"建议删除(死子系统,零引用)",src.agents.evaluation_agent,src\agents\evaluation_agent.py,495,0,0,2026-10-01
+G1,"建议删除(死子系统,零引用)",src.agents.experiment_agent,src\agents\experiment_agent.py,422,0,0,2026-10-01
+G1,"建议删除(死子系统,零引用)",src.agents.model_registry,src\agents\model_registry.py,410,0,0,2026-10-01
+G1,"建议删除(死子系统,零引用)",src.agents.monitor,src\agents\monitor.py,814,0,0,2026-10-01
+G1,"建议删除(死子系统,零引用)",src.agents.optimization_agent,src\agents\optimization_agent.py,522,0,0,2026-09-13
+G1,"建议删除(死子系统,零引用)",src.agents.research_agent,src\agents\research_agent.py,465,0,0,2026-09-13
+G1,"建议删除(死子系统,零引用)",src.agents.training_agent,src\agents\training_agent.py,475,0,0,2026-10-01
+G1,"建议删除(死子系统,零引用)",src.core.curriculum.adapter,src\core\curriculum\adapter.py,391,0,0,2026-10-02
+G1,"建议删除(死子系统,零引用)",src.core.curriculum.difficulty,src\core\curriculum\difficulty.py,267,0,0,2026-10-02
+G1,"建议删除(死子系统,零引用)",src.core.curriculum.progress,src\core\curriculum\progress.py,373,0,0,2026-10-02
+G1,"建议删除(死子系统,零引用)",src.core.curriculum.testing,src\core\curriculum\testing.py,547,0,0,2026-10-02
+G1,"建议删除(死子系统,零引用)",src.core.rl.bandit,src\core\rl\bandit.py,119,0,0,2026-09-13
+G1,"建议删除(死子系统,零引用)",src.core.rl.dqn,src\core\rl\dqn.py,149,0,0,2026-09-13
+G1,"建议删除(死子系统,零引用)",src.core.rl.ppo,src\core\rl\ppo.py,254,0,0,2026-09-13
+G1,"建议删除(死子系统,零引用)",src.core.rl.replay_buffer,src\core\rl\replay_buffer.py,129,0,0,2026-09-18
+G1,"建议删除(死子系统,零引用)",src.core.training.early_stopping,src\core\training\early_stopping.py,348,0,0,2026-10-02
+G1,"建议删除(死子系统,零引用)",src.core.training.lr_scheduler,src\core\training\lr_scheduler.py,254,0,0,2026-10-02
+G1,"建议删除(死子系统,零引用)",src.core.training.optimizer,src\core\training\optimizer.py,398,0,0,2026-10-02
+G2,建议删除(需同步清 state),src.core.adaptive.pl5_basic_features_comprehensive,src\core\adaptive\pl5_basic_features_comprehensive.py,725,0,0,2026-10-16
+G2,建议删除(需同步清 state),src.core.adaptive.pl5_local_window_predictive,src\core\adaptive\pl5_local_window_predictive.py,335,0,0,2026-09-27
+G2,建议删除(需同步清 state),src.core.adaptive.pl5_pattern_horizon,src\core\adaptive\pl5_pattern_horizon.py,399,0,0,2026-09-13
+G2,建议删除(需同步清 state),src.core.adaptive.pl5_state_conditional,src\core\adaptive\pl5_state_conditional.py,375,0,0,2026-10-16
+G2,建议删除(需同步清 state),src.core.adaptive.pl5_state_run_report,src\core\adaptive\pl5_state_run_report.py,322,0,0,2026-10-16
+G2,建议删除(需同步清 state),src.core.adaptive.pl5_streak_normality_fallacy,src\core\adaptive\pl5_streak_normality_fallacy.py,475,0,0,2026-10-16
+G2,建议删除(需同步清 state),src.core.cache.feature_cache,src\core\cache\feature_cache.py,142,0,0,2026-09-13
+G2,建议删除(需同步清 state),src.core.cache.multi_level_cache,src\core\cache\multi_level_cache.py,478,0,0,2026-10-02
+G2,建议删除(需同步清 state),src.core.policies.evaluator,src\core\policies\evaluator.py,254,0,0,2026-10-02
+G2,建议删除(需同步清 state),src.core.policies.evolution,src\core\policies\evolution.py,556,0,0,2026-10-02
+G2,建议删除(需同步清 state),src.core.policies.fusion,src\core\policies\fusion.py,216,0,0,2026-10-02
+G2,建议删除(需同步清 state),src.core.policies.library,src\core\policies\library.py,328,0,0,2026-10-02
+G2,建议删除(需同步清 state),src.core.policies.selector,src\core\policies\selector.py,280,0,0,2026-10-02
+G3,"建议归档(保留参考,不删)",src.app.intelligent_scheduler_integration,src\app\intelligent_scheduler_integration.py,273,0,0,2026-10-01
+G3,"建议归档(保留参考,不删)",src.core.adaptive.engine,src\core\adaptive\engine.py,300,0,0,2026-10-16
+G3,"建议归档(保留参考,不删)",src.core.adaptive.interpreter,src\core\adaptive\interpreter.py,392,0,0,2026-10-16
+G3,"建议归档(保留参考,不删)",src.core.adaptive.strategy_adaptor,src\core\adaptive\strategy_adaptor.py,230,0,0,2026-10-16
+G3,"建议归档(保留参考,不删)",src.core.analysis.structural_dynamics,src\core\analysis\structural_dynamics.py,524,0,0,2026-10-16
+G3,"建议归档(保留参考,不删)",src.core.data.augmentation,src\core\data\augmentation.py,221,0,0,2026-09-13
+G3,"建议归档(保留参考,不删)",src.core.events.event_bus,src\core\events\event_bus.py,313,0,0,2026-10-02
+G3,"建议归档(保留参考,不删)",src.core.features.elimination_engineer,src\core\features\elimination_engineer.py,308,0,0,2026-10-02
+G3,"建议归档(保留参考,不删)",src.core.features.exploration.genetic,src\core\features\exploration\genetic.py,321,0,0,2026-10-02
+G3,"建议归档(保留参考,不删)",src.core.features.exploration.importance,src\core\features\exploration\importance.py,325,0,0,2026-10-02
+G3,"建议归档(保留参考,不删)",src.core.features.exploration.symbolic,src\core\features\exploration\symbolic.py,467,0,0,2026-10-02
+G3,"建议归档(保留参考,不删)",src.core.features.exploration.validator,src\core\features\exploration\validator.py,406,0,0,2026-10-02
+G3,"建议归档(保留参考,不删)",src.core.features.feature_config_manager,src\core\features\feature_config_manager.py,299,0,0,2026-10-02
+G3,"建议归档(保留参考,不删)",src.core.models.enhanced_elimination_predictor,src\core\models\enhanced_elimination_predictor.py,355,0,0,2026-10-16
+G3,"建议归档(保留参考,不删)",src.core.models.hybrid_strategy_predictor,src\core\models\hybrid_strategy_predictor.py,186,0,0,2026-10-16
+G3,"建议归档(保留参考,不删)",src.core.models.model_evaluator,src\core\models\model_evaluator.py,399,0,0,2026-09-13
+G3,"建议归档(保留参考,不删)",src.core.models.pl5_elimination_predictor,src\core\models\pl5_elimination_predictor.py,347,0,0,2026-10-16
+G3,"建议归档(保留参考,不删)",src.core.modules.composer,src\core\modules\composer.py,276,0,0,2026-10-02
+G3,"建议归档(保留参考,不删)",src.core.modules.loader,src\core\modules\loader.py,325,0,0,2026-10-02
+G3,"建议归档(保留参考,不删)",src.core.modules.registry,src\core\modules\registry.py,232,0,0,2026-10-02
+G3,"建议归档(保留参考,不删)",src.core.monitoring.bottleneck_detector,src\core\monitoring\bottleneck_detector.py,424,0,0,2026-09-13
+G3,"建议归档(保留参考,不删)",src.core.monitoring.health_check,src\core\monitoring\health_check.py,587,0,0,2026-09-18
+G3,"建议归档(保留参考,不删)",src.core.monitoring.health_monitor,src\core\monitoring\health_monitor.py,394,0,0,2026-09-13
+G3,"建议归档(保留参考,不删)",src.core.utils.log_manager,src\core\utils\log_manager.py,501,0,0,2026-09-27
+G3,"建议归档(保留参考,不删)",src.core.utils.sklearn_compat,src\core\utils\sklearn_compat.py,70,0,0,2026-10-01
+G3,"建议归档(保留参考,不删)",src.core.workflow.task_dependency_manager,src\core\workflow\task_dependency_manager.py,371,0,0,2026-10-02
+G3,"建议归档(保留参考,不删)",src.tools.api_layer,src\tools\api_layer.py,607,0,0,2026-10-01
+G3,"建议归档(保留参考,不删)",src.tools.async_support,src\tools\async_support.py,912,0,0,2026-10-01
+G3,"建议归档(保留参考,不删)",src.tools.orchestrator,src\tools\orchestrator.py,1700,0,0,2026-10-01
+G3,"建议归档(保留参考,不删)",src.utils.process_guardian,src\utils\process_guardian.py,402,0,0,2026-10-04
+G4,不动(删会红测试),src.core.adaptive.adaptive_lr,src\core\adaptive\adaptive_lr.py,406,0,2,2026-10-16
+G4,不动(删会红测试),src.core.adaptive.drift_detector,src\core\adaptive\drift_detector.py,318,0,2,2026-10-16
+G4,不动(删会红测试),src.core.analysis.run_length,src\core\analysis\run_length.py,225,0,1,2026-10-23
+G4,不动(删会红测试),src.core.calibration.calibration_loop,src\core\calibration\calibration_loop.py,295,0,1,2026-10-19
+G4,不动(删会红测试),src.core.data.config,src\core\data\config.py,73,0,2,2026-10-05
+G4,不动(删会红测试),src.core.data.validator,src\core\data\validator.py,693,0,3,2026-10-16
+G4,不动(删会红测试),src.core.evaluation.conformal,src\core\evaluation\conformal.py,246,0,1,2026-10-19
+G4,不动(删会红测试),src.core.models.model_adapters,src\core\models\model_adapters.py,324,0,1,2026-10-18
+G4,不动(需人工确认动态引用),src.core.models.predictor_v9,src\core\models\predictor_v9.py,638,0,0,2026-10-16
+G4,不动(删会红测试),src.core.observability.oc_collectors,src\core\observability\oc_collectors.py,228,0,1,2026-10-20
+G4,不动(删会红测试),src.core.observability.oc_effect_data,src\core\observability\oc_effect_data.py,308,0,2,2026-10-16
+G4,不动(删会红测试),src.core.observability.oc_learning_writeback,src\core\observability\oc_learning_writeback.py,150,0,1,2026-10-20
+G4,不动(删会红测试),src.core.observability.oc_state,src\core\observability\oc_state.py,132,0,1,2026-10-20
+G4,不动(删会红测试),src.core.observability.oc_trajectory,src\core\observability\oc_trajectory.py,83,0,1,2026-10-15
+G4,不动(删会红测试),src.core.self_learn_health.schema,src\core\self_learn_health\schema.py,208,0,1,2026-10-02
+G4,不动(删会红测试),src.core.self_learn_loop.consumer_matrix,src\core\self_learn_loop\consumer_matrix.py,131,0,1,2026-09-19
+G4,不动(删会红测试),src.core.self_learn_loop.ewc,src\core\self_learn_loop\ewc.py,255,0,1,2026-09-19
+G4,不动(删会红测试),src.core.self_learn_loop.idempotency,src\core\self_learn_loop\idempotency.py,199,0,1,2026-09-19
+G4,不动(删会红测试),src.core.self_learn_loop.metric_consumer,src\core\self_learn_loop\metric_consumer.py,91,0,1,2026-09-19
+G4,不动(删会红测试),src.core.self_learn_loop.representation,src\core\self_learn_loop\representation.py,94,0,1,2026-09-19
+G4,不动(删会红测试),src.core.self_learn_loop.request_validator,src\core\self_learn_loop\request_validator.py,125,0,1,2026-09-19
+G4,不动(删会红测试),src.core.utils.error_handler,src\core\utils\error_handler.py,982,0,3,2026-10-01
+G4,不动(删会红测试),src.core.utils.unified_error_handler,src\core\utils\unified_error_handler.py,600,0,1,2026-10-01
+G4,不动(删会红测试),src.tools.application_tools,src\tools\application_tools.py,2837,0,1,2026-09-27
+G4,不动(删会红测试),src.tools.direction_card_rdd_join,src\tools\direction_card_rdd_join.py,178,0,1,2026-10-04
+G4,不动(删会红测试),src.tools.infrastructure,src\tools\infrastructure.py,1272,0,1,2026-10-07

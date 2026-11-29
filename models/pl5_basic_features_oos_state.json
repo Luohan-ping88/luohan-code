@@ -1,0 +1,70 @@
+{
+  "have_lgbm": true,
+  "top_k": 8,
+  "n_origins": 45,
+  "per_position": {
+    "wan": {
+      "n": 6750,
+      "model_hits": 5382,
+      "model_hit_rate": 0.7973,
+      "naive_hits": 5345,
+      "naive_hit_rate": 0.7919,
+      "excess_vs_baseline": -0.0027,
+      "excess_vs_naive": 0.0055,
+      "p_vs_080": 0.583884,
+      "fdr_reject": false,
+      "fdr_adj_p": 0.729855
+    },
+    "qian": {
+      "n": 6750,
+      "model_hits": 5444,
+      "model_hit_rate": 0.8065,
+      "naive_hits": 5416,
+      "naive_hit_rate": 0.8024,
+      "excess_vs_baseline": 0.0065,
+      "excess_vs_naive": 0.0041,
+      "p_vs_080": 0.185598,
+      "fdr_reject": false,
+      "fdr_adj_p": 0.326524
+    },
+    "bai": {
+      "n": 6750,
+      "model_hits": 5443,
+      "model_hit_rate": 0.8064,
+      "naive_hits": 5342,
+      "naive_hit_rate": 0.7914,
+      "excess_vs_baseline": 0.0064,
+      "excess_vs_naive": 0.015,
+      "p_vs_080": 0.195914,
+      "fdr_reject": false,
+      "fdr_adj_p": 0.326524
+    },
+    "shi": {
+      "n": 6750,
+      "model_hits": 5405,
+      "model_hit_rate": 0.8007,
+      "naive_hits": 5394,
+      "naive_hit_rate": 0.7991,
+      "excess_vs_baseline": 0.0007,
+      "excess_vs_naive": 0.0016,
+      "p_vs_080": 0.891088,
+      "fdr_reject": false,
+      "fdr_adj_p": 0.891088
+    },
+    "ge": {
+      "n": 6750,
+      "model_hits": 5354,
+      "model_hit_rate": 0.7932,
+      "naive_hits": 5393,
+      "naive_hit_rate": 0.799,
+      "excess_vs_baseline": -0.0068,
+      "excess_vs_naive": -0.0058,
+      "p_vs_080": 0.161603,
+      "fdr_reject": false,
+      "fdr_adj_p": 0.326524
+    }
+  },
+  "edge_detected": false,
+  "mean_model_rate": 0.8008,
+  "mean_naive_rate": 0.7968
+}

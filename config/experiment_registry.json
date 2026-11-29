@@ -1,0 +1,80 @@
+{
+  "schema": "pl5.experiment_registry/1.0",
+  "updated_at": "2026-11-13T08:58:10.659065+08:00",
+  "experiments": [
+    {
+      "experiment_id": "EXP-20261113-01",
+      "hypothesis": "按位置温度校准 + 无信号收缩可在 lockbox 上降低 log loss 且 Top-8 非劣",
+      "primary_metric": "log_loss",
+      "status": "draft",
+      "owner": "algorithm",
+      "data_window": "",
+      "sample_size": "",
+      "decision_rule": "配对 bootstrap 95%CI 上界<0 且 ECE<=0.05 且 Top-8 Δ>=-1pp",
+      "rollback": "关闭校准/收缩开关，黄金回放逐位回到基线",
+      "created_at": "2026-11-13T08:40:22.176969+08:00"
+    },
+    {
+      "experiment_id": "EXP-20261113-02",
+      "hypothesis": "生产概率向扩展频率先验做参考收缩在独立 lockbox 上 log loss 优于纯频率与当前生产，且 Top-8 非劣",
+      "primary_metric": "log_loss",
+      "status": "draft",
+      "owner": "algorithm",
+      "data_window": "",
+      "sample_size": "",
+      "decision_rule": "配对 bootstrap 95%CI 上界<0；ECE<=0.05；Top-8 Δ>=-1pp；BH-FDR q<0.05",
+      "rollback": "关闭 blend 开关，回退到生产融合权重",
+      "created_at": "2026-11-13T08:53:53.399391+08:00"
+    },
+    {
+      "experiment_id": "EXP-20261113-03",
+      "hypothesis": "扩展频率基线在独立 lockbox 上 log loss 优于均匀且 Top-8 非劣",
+      "primary_metric": "log_loss",
+      "status": "failed",
+      "owner": "algorithm",
+      "data_window": "2025154..2026221",
+      "sample_size": "419期/2095期位",
+      "decision_rule": "配对bootstrap 95%CI上界<0且Top-8 Δ>=-1pp",
+      "rollback": "不适用（未进入生产）",
+      "created_at": "2026-11-13T08:58:10.659065+08:00",
+      "result_summary": {
+        "n_periods": 419,
+        "n_observations": 2095,
+        "frequency_log_loss": 2.303766,
+        "uniform_log_loss": 2.302585,
+        "paired_diff": 0.001181,
+        "ci95": [-0.000284, 0.002579],
+        "frequency_top8": 0.789,
+        "uniform_top8": 0.8062,
+        "verdict": "HOLD",
+        "reason": "频率相对均匀不显著且 Top-8 低于非劣界；不晋升 champion。"
+      }
+    }
+  ],
+  "templates": {
+    "fields": [
+      "experiment_id",
+      "hypothesis",
+      "primary_metric",
+      "secondary_metrics",
+      "data_window",
+      "train_valid_split",
+      "sample_size",
+      "multiple_testing",
+      "stopping_rule",
+      "decision_rule",
+      "rollback",
+      "owner",
+      "status"
+    ],
+    "status_values": [
+      "draft",
+      "running",
+      "passed",
+      "failed",
+      "archived",
+      "blocked"
+    ],
+    "note": "预注册后才允许运行；主指标默认 log_loss；决定规则不得在看到结果后修改。"
+  }
+}

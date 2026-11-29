@@ -1,0 +1,1154 @@
+{
+  "n_periods": 7690,
+  "positions": {
+    "wan": {
+      "parity": {
+        "position": "wan",
+        "feature": "parity",
+        "n": 7690,
+        "mean_run": 2.0115,
+        "max_run": 11,
+        "run_hist": {
+          "1": 1915,
+          "2": 940,
+          "3": 483,
+          "4": 228,
+          "5": 135,
+          "6": 49,
+          "7": 40,
+          "8": 20,
+          "9": 8,
+          "10": 2,
+          "11": 3
+        },
+        "marginal_continue_rate": 0.4958,
+        "curve": {
+          "1": {
+            "k": 1,
+            "n_events": 3790,
+            "n_continue": 1879,
+            "C": 0.4958,
+            "p_binomial": 0.6146
+          },
+          "2": {
+            "k": 2,
+            "n_events": 1879,
+            "n_continue": 938,
+            "C": 0.4992,
+            "p_binomial": 0.9632
+          },
+          "3": {
+            "k": 3,
+            "n_events": 938,
+            "n_continue": 456,
+            "C": 0.4861,
+            "p_binomial": 0.4144
+          },
+          "4": {
+            "k": 4,
+            "n_events": 456,
+            "n_continue": 229,
+            "C": 0.5022,
+            "p_binomial": 0.9627
+          },
+          "5": {
+            "k": 5,
+            "n_events": 229,
+            "n_continue": 107,
+            "C": 0.4672,
+            "p_binomial": 0.3549
+          },
+          "6": {
+            "k": 6,
+            "n_events": 107,
+            "n_continue": 53,
+            "C": 0.4953,
+            "p_binomial": 1.0
+          },
+          "7": {
+            "k": 7,
+            "n_events": 53,
+            "n_continue": 19,
+            "C": 0.3585,
+            "p_binomial": 0.0534
+          },
+          "8": {
+            "k": 8,
+            "n_events": 19,
+            "n_continue": 5,
+            "C": 0.2632,
+            "p_binomial": 0.0636
+          },
+          "9": {
+            "k": 9,
+            "n_events": 5,
+            "n_continue": 2,
+            "C": 0.4,
+            "p_binomial": 1.0
+          },
+          "10": {
+            "k": 10,
+            "n_events": 2,
+            "n_continue": 1,
+            "C": 0.5,
+            "p_binomial": 1.0
+          },
+          "11": {
+            "k": 11,
+            "n_events": 1,
+            "n_continue": 0,
+            "C": 0.0,
+            "p_binomial": 1.0
+          }
+        },
+        "max_dev": 0.1415,
+        "max_dev_k": 7,
+        "trend": {
+          "slope": -0.00522,
+          "weighted_r": -0.4947
+        },
+        "perm": {
+          "p_max_dev_perm": 0.146,
+          "perm_max_dev_p95": 0.1958
+        },
+        "fdr_reject_any": false,
+        "edge": false
+      },
+      "bigsmall": {
+        "position": "wan",
+        "feature": "bigsmall",
+        "n": 7690,
+        "mean_run": 2.0147,
+        "max_run": 13,
+        "run_hist": {
+          "1": 1907,
+          "2": 946,
+          "3": 483,
+          "4": 245,
+          "5": 107,
+          "6": 53,
+          "7": 37,
+          "8": 17,
+          "9": 14,
+          "10": 4,
+          "11": 2,
+          "13": 2
+        },
+        "marginal_continue_rate": 0.5065,
+        "curve": {
+          "1": {
+            "k": 1,
+            "n_events": 3866,
+            "n_continue": 1958,
+            "C": 0.5065,
+            "p_binomial": 0.4307
+          },
+          "2": {
+            "k": 2,
+            "n_events": 1958,
+            "n_continue": 1000,
+            "C": 0.5107,
+            "p_binomial": 0.3542
+          },
+          "3": {
+            "k": 3,
+            "n_events": 1000,
+            "n_continue": 510,
+            "C": 0.51,
+            "p_binomial": 0.548
+          },
+          "4": {
+            "k": 4,
+            "n_events": 510,
+            "n_continue": 269,
+            "C": 0.5275,
+            "p_binomial": 0.2318
+          },
+          "5": {
+            "k": 5,
+            "n_events": 269,
+            "n_continue": 145,
+            "C": 0.539,
+            "p_binomial": 0.2226
+          },
+          "6": {
+            "k": 6,
+            "n_events": 145,
+            "n_continue": 79,
+            "C": 0.5448,
+            "p_binomial": 0.319
+          },
+          "7": {
+            "k": 7,
+            "n_events": 79,
+            "n_continue": 35,
+            "C": 0.443,
+            "p_binomial": 0.3682
+          },
+          "8": {
+            "k": 8,
+            "n_events": 35,
+            "n_continue": 13,
+            "C": 0.3714,
+            "p_binomial": 0.1755
+          },
+          "9": {
+            "k": 9,
+            "n_events": 13,
+            "n_continue": 2,
+            "C": 0.1538,
+            "p_binomial": 0.0225
+          },
+          "10": {
+            "k": 10,
+            "n_events": 2,
+            "n_continue": 0,
+            "C": 0.0,
+            "p_binomial": 0.5
+          }
+        },
+        "max_dev": 0.1286,
+        "max_dev_k": 8,
+        "trend": {
+          "slope": 0.0013,
+          "weighted_r": 0.1245
+        },
+        "perm": {
+          "p_max_dev_perm": 0.2085,
+          "perm_max_dev_p95": 0.1923
+        },
+        "fdr_reject_any": false,
+        "edge": false
+      }
+    },
+    "qian": {
+      "parity": {
+        "position": "qian",
+        "feature": "parity",
+        "n": 7690,
+        "mean_run": 2.0232,
+        "max_run": 11,
+        "run_hist": {
+          "1": 1861,
+          "2": 933,
+          "3": 525,
+          "4": 238,
+          "5": 125,
+          "6": 61,
+          "7": 36,
+          "8": 9,
+          "9": 10,
+          "10": 2,
+          "11": 1
+        },
+        "marginal_continue_rate": 0.508,
+        "curve": {
+          "1": {
+            "k": 1,
+            "n_events": 3862,
+            "n_continue": 1962,
+            "C": 0.508,
+            "p_binomial": 0.3263
+          },
+          "2": {
+            "k": 2,
+            "n_events": 1962,
+            "n_continue": 984,
+            "C": 0.5015,
+            "p_binomial": 0.9101
+          },
+          "3": {
+            "k": 3,
+            "n_events": 984,
+            "n_continue": 473,
+            "C": 0.4807,
+            "p_binomial": 0.2382
+          },
+          "4": {
+            "k": 4,
+            "n_events": 473,
+            "n_continue": 233,
+            "C": 0.4926,
+            "p_binomial": 0.7827
+          },
+          "5": {
+            "k": 5,
+            "n_events": 233,
+            "n_continue": 110,
+            "C": 0.4721,
+            "p_binomial": 0.4318
+          },
+          "6": {
+            "k": 6,
+            "n_events": 110,
+            "n_continue": 53,
+            "C": 0.4818,
+            "p_binomial": 0.775
+          },
+          "7": {
+            "k": 7,
+            "n_events": 53,
+            "n_continue": 21,
+            "C": 0.3962,
+            "p_binomial": 0.169
+          },
+          "8": {
+            "k": 8,
+            "n_events": 21,
+            "n_continue": 8,
+            "C": 0.381,
+            "p_binomial": 0.3833
+          },
+          "9": {
+            "k": 9,
+            "n_events": 8,
+            "n_continue": 2,
+            "C": 0.25,
+            "p_binomial": 0.2891
+          },
+          "10": {
+            "k": 10,
+            "n_events": 2,
+            "n_continue": 0,
+            "C": 0.0,
+            "p_binomial": 0.5
+          }
+        },
+        "max_dev": 0.119,
+        "max_dev_k": 8,
+        "trend": {
+          "slope": -0.01005,
+          "weighted_r": -0.8603
+        },
+        "perm": {
+          "p_max_dev_perm": 0.2565,
+          "perm_max_dev_p95": 0.1957
+        },
+        "fdr_reject_any": false,
+        "edge": false
+      },
+      "bigsmall": {
+        "position": "qian",
+        "feature": "bigsmall",
+        "n": 7690,
+        "mean_run": 2.0296,
+        "max_run": 15,
+        "run_hist": {
+          "1": 1863,
+          "2": 948,
+          "3": 513,
+          "4": 216,
+          "5": 119,
+          "6": 61,
+          "7": 28,
+          "8": 21,
+          "9": 12,
+          "10": 2,
+          "11": 1,
+          "12": 3,
+          "13": 1,
+          "15": 1
+        },
+        "marginal_continue_rate": 0.5084,
+        "curve": {
+          "1": {
+            "k": 1,
+            "n_events": 3853,
+            "n_continue": 1959,
+            "C": 0.5084,
+            "p_binomial": 0.3025
+          },
+          "2": {
+            "k": 2,
+            "n_events": 1959,
+            "n_continue": 990,
+            "C": 0.5054,
+            "p_binomial": 0.6514
+          },
+          "3": {
+            "k": 3,
+            "n_events": 990,
+            "n_continue": 495,
+            "C": 0.5,
+            "p_binomial": 1.0
+          },
+          "4": {
+            "k": 4,
+            "n_events": 495,
+            "n_continue": 259,
+            "C": 0.5232,
+            "p_binomial": 0.3228
+          },
+          "5": {
+            "k": 5,
+            "n_events": 259,
+            "n_continue": 134,
+            "C": 0.5174,
+            "p_binomial": 0.6192
+          },
+          "6": {
+            "k": 6,
+            "n_events": 134,
+            "n_continue": 70,
+            "C": 0.5224,
+            "p_binomial": 0.666
+          },
+          "7": {
+            "k": 7,
+            "n_events": 70,
+            "n_continue": 36,
+            "C": 0.5143,
+            "p_binomial": 0.905
+          },
+          "8": {
+            "k": 8,
+            "n_events": 36,
+            "n_continue": 17,
+            "C": 0.4722,
+            "p_binomial": 0.8679
+          },
+          "9": {
+            "k": 9,
+            "n_events": 17,
+            "n_continue": 8,
+            "C": 0.4706,
+            "p_binomial": 1.0
+          },
+          "10": {
+            "k": 10,
+            "n_events": 8,
+            "n_continue": 4,
+            "C": 0.5,
+            "p_binomial": 1.0
+          },
+          "11": {
+            "k": 11,
+            "n_events": 4,
+            "n_continue": 2,
+            "C": 0.5,
+            "p_binomial": 1.0
+          },
+          "12": {
+            "k": 12,
+            "n_events": 2,
+            "n_continue": 0,
+            "C": 0.0,
+            "p_binomial": 0.5
+          }
+        },
+        "max_dev": 0.0278,
+        "max_dev_k": 8,
+        "trend": {
+          "slope": 0.00105,
+          "weighted_r": 0.2334
+        },
+        "perm": {
+          "p_max_dev_perm": 0.9595,
+          "perm_max_dev_p95": 0.2
+        },
+        "fdr_reject_any": false,
+        "edge": false
+      }
+    },
+    "bai": {
+      "parity": {
+        "position": "bai",
+        "feature": "parity",
+        "n": 7690,
+        "mean_run": 1.984,
+        "max_run": 16,
+        "run_hist": {
+          "1": 1952,
+          "2": 958,
+          "3": 511,
+          "4": 224,
+          "5": 120,
+          "6": 55,
+          "7": 24,
+          "8": 16,
+          "9": 9,
+          "10": 2,
+          "12": 3,
+          "14": 1,
+          "16": 1
+        },
+        "marginal_continue_rate": 0.4919,
+        "curve": {
+          "1": {
+            "k": 1,
+            "n_events": 3812,
+            "n_continue": 1875,
+            "C": 0.4919,
+            "p_binomial": 0.3232
+          },
+          "2": {
+            "k": 2,
+            "n_events": 1875,
+            "n_continue": 897,
+            "C": 0.4784,
+            "p_binomial": 0.0646
+          },
+          "3": {
+            "k": 3,
+            "n_events": 897,
+            "n_continue": 430,
+            "C": 0.4794,
+            "p_binomial": 0.2293
+          },
+          "4": {
+            "k": 4,
+            "n_events": 430,
+            "n_continue": 220,
+            "C": 0.5116,
+            "p_binomial": 0.6643
+          },
+          "5": {
+            "k": 5,
+            "n_events": 220,
+            "n_continue": 108,
+            "C": 0.4909,
+            "p_binomial": 0.8398
+          },
+          "6": {
+            "k": 6,
+            "n_events": 108,
+            "n_continue": 51,
+            "C": 0.4722,
+            "p_binomial": 0.6306
+          },
+          "7": {
+            "k": 7,
+            "n_events": 51,
+            "n_continue": 29,
+            "C": 0.5686,
+            "p_binomial": 0.4011
+          },
+          "8": {
+            "k": 8,
+            "n_events": 29,
+            "n_continue": 18,
+            "C": 0.6207,
+            "p_binomial": 0.2649
+          },
+          "9": {
+            "k": 9,
+            "n_events": 18,
+            "n_continue": 11,
+            "C": 0.6111,
+            "p_binomial": 0.4807
+          },
+          "10": {
+            "k": 10,
+            "n_events": 11,
+            "n_continue": 8,
+            "C": 0.7273,
+            "p_binomial": 0.2266
+          },
+          "11": {
+            "k": 11,
+            "n_events": 8,
+            "n_continue": 6,
+            "C": 0.75,
+            "p_binomial": 0.2891
+          },
+          "12": {
+            "k": 12,
+            "n_events": 6,
+            "n_continue": 4,
+            "C": 0.6667,
+            "p_binomial": 0.6875
+          }
+        },
+        "max_dev": 0.1207,
+        "max_dev_k": 8,
+        "trend": {
+          "slope": 0.00297,
+          "weighted_r": 0.2796
+        },
+        "perm": {
+          "p_max_dev_perm": 0.241,
+          "perm_max_dev_p95": 0.2
+        },
+        "fdr_reject_any": false,
+        "edge": false
+      },
+      "bigsmall": {
+        "position": "bai",
+        "feature": "bigsmall",
+        "n": 7690,
+        "mean_run": 1.9794,
+        "max_run": 12,
+        "run_hist": {
+          "1": 1990,
+          "2": 942,
+          "3": 464,
+          "4": 246,
+          "5": 123,
+          "6": 59,
+          "7": 33,
+          "8": 19,
+          "9": 4,
+          "10": 4,
+          "12": 1
+        },
+        "marginal_continue_rate": 0.4933,
+        "curve": {
+          "1": {
+            "k": 1,
+            "n_events": 3833,
+            "n_continue": 1891,
+            "C": 0.4933,
+            "p_binomial": 0.4193
+          },
+          "2": {
+            "k": 2,
+            "n_events": 1891,
+            "n_continue": 942,
+            "C": 0.4981,
+            "p_binomial": 0.8903
+          },
+          "3": {
+            "k": 3,
+            "n_events": 942,
+            "n_continue": 476,
+            "C": 0.5053,
+            "p_binomial": 0.7694
+          },
+          "4": {
+            "k": 4,
+            "n_events": 476,
+            "n_continue": 228,
+            "C": 0.479,
+            "p_binomial": 0.3838
+          },
+          "5": {
+            "k": 5,
+            "n_events": 228,
+            "n_continue": 107,
+            "C": 0.4693,
+            "p_binomial": 0.3893
+          },
+          "6": {
+            "k": 6,
+            "n_events": 107,
+            "n_continue": 50,
+            "C": 0.4673,
+            "p_binomial": 0.5621
+          },
+          "7": {
+            "k": 7,
+            "n_events": 50,
+            "n_continue": 22,
+            "C": 0.44,
+            "p_binomial": 0.4799
+          },
+          "8": {
+            "k": 8,
+            "n_events": 22,
+            "n_continue": 7,
+            "C": 0.3182,
+            "p_binomial": 0.1338
+          },
+          "9": {
+            "k": 9,
+            "n_events": 7,
+            "n_continue": 4,
+            "C": 0.5714,
+            "p_binomial": 1.0
+          },
+          "10": {
+            "k": 10,
+            "n_events": 4,
+            "n_continue": 2,
+            "C": 0.5,
+            "p_binomial": 1.0
+          },
+          "11": {
+            "k": 11,
+            "n_events": 2,
+            "n_continue": 1,
+            "C": 0.5,
+            "p_binomial": 1.0
+          },
+          "12": {
+            "k": 12,
+            "n_events": 1,
+            "n_continue": 0,
+            "C": 0.0,
+            "p_binomial": 1.0
+          }
+        },
+        "max_dev": 0.1818,
+        "max_dev_k": 8,
+        "trend": {
+          "slope": -0.00533,
+          "weighted_r": -0.5221
+        },
+        "perm": {
+          "p_max_dev_perm": 0.065,
+          "perm_max_dev_p95": 0.1939
+        },
+        "fdr_reject_any": false,
+        "edge": false
+      }
+    },
+    "shi": {
+      "parity": {
+        "position": "shi",
+        "feature": "parity",
+        "n": 7690,
+        "mean_run": 2.0078,
+        "max_run": 12,
+        "run_hist": {
+          "1": 1909,
+          "2": 912,
+          "3": 533,
+          "4": 240,
+          "5": 129,
+          "6": 48,
+          "7": 28,
+          "8": 16,
+          "9": 11,
+          "10": 3,
+          "12": 1
+        },
+        "marginal_continue_rate": 0.4947,
+        "curve": {
+          "1": {
+            "k": 1,
+            "n_events": 3788,
+            "n_continue": 1874,
+            "C": 0.4947,
+            "p_binomial": 0.5263
+          },
+          "2": {
+            "k": 2,
+            "n_events": 1873,
+            "n_continue": 925,
+            "C": 0.4939,
+            "p_binomial": 0.6112
+          },
+          "3": {
+            "k": 3,
+            "n_events": 924,
+            "n_continue": 437,
+            "C": 0.4729,
+            "p_binomial": 0.1069
+          },
+          "4": {
+            "k": 4,
+            "n_events": 437,
+            "n_continue": 211,
+            "C": 0.4828,
+            "p_binomial": 0.5031
+          },
+          "5": {
+            "k": 5,
+            "n_events": 211,
+            "n_continue": 102,
+            "C": 0.4834,
+            "p_binomial": 0.6797
+          },
+          "6": {
+            "k": 6,
+            "n_events": 102,
+            "n_continue": 50,
+            "C": 0.4902,
+            "p_binomial": 0.9212
+          },
+          "7": {
+            "k": 7,
+            "n_events": 50,
+            "n_continue": 20,
+            "C": 0.4,
+            "p_binomial": 0.2026
+          },
+          "8": {
+            "k": 8,
+            "n_events": 20,
+            "n_continue": 5,
+            "C": 0.25,
+            "p_binomial": 0.0414
+          },
+          "9": {
+            "k": 9,
+            "n_events": 5,
+            "n_continue": 1,
+            "C": 0.2,
+            "p_binomial": 0.375
+          },
+          "10": {
+            "k": 10,
+            "n_events": 1,
+            "n_continue": 0,
+            "C": 0.0,
+            "p_binomial": 1.0
+          }
+        },
+        "max_dev": 0.25,
+        "max_dev_k": 8,
+        "trend": {
+          "slope": -0.00803,
+          "weighted_r": -0.6245
+        },
+        "perm": {
+          "p_max_dev_perm": 0.0095,
+          "perm_max_dev_p95": 0.1818
+        },
+        "fdr_reject_any": false,
+        "edge": false
+      },
+      "bigsmall": {
+        "position": "shi",
+        "feature": "bigsmall",
+        "n": 7690,
+        "mean_run": 1.9995,
+        "max_run": 13,
+        "run_hist": {
+          "1": 1914,
+          "2": 971,
+          "3": 473,
+          "4": 253,
+          "5": 119,
+          "6": 57,
+          "7": 33,
+          "8": 12,
+          "9": 7,
+          "10": 4,
+          "11": 1,
+          "12": 1,
+          "13": 1
+        },
+        "marginal_continue_rate": 0.4935,
+        "curve": {
+          "1": {
+            "k": 1,
+            "n_events": 3797,
+            "n_continue": 1874,
+            "C": 0.4935,
+            "p_binomial": 0.436
+          },
+          "2": {
+            "k": 2,
+            "n_events": 1874,
+            "n_continue": 929,
+            "C": 0.4957,
+            "p_binomial": 0.729
+          },
+          "3": {
+            "k": 3,
+            "n_events": 929,
+            "n_continue": 464,
+            "C": 0.4995,
+            "p_binomial": 1.0
+          },
+          "4": {
+            "k": 4,
+            "n_events": 464,
+            "n_continue": 227,
+            "C": 0.4892,
+            "p_binomial": 0.6761
+          },
+          "5": {
+            "k": 5,
+            "n_events": 227,
+            "n_continue": 108,
+            "C": 0.4758,
+            "p_binomial": 0.507
+          },
+          "6": {
+            "k": 6,
+            "n_events": 108,
+            "n_continue": 52,
+            "C": 0.4815,
+            "p_binomial": 0.773
+          },
+          "7": {
+            "k": 7,
+            "n_events": 52,
+            "n_continue": 26,
+            "C": 0.5,
+            "p_binomial": 1.0
+          },
+          "8": {
+            "k": 8,
+            "n_events": 26,
+            "n_continue": 14,
+            "C": 0.5385,
+            "p_binomial": 0.845
+          },
+          "9": {
+            "k": 9,
+            "n_events": 14,
+            "n_continue": 8,
+            "C": 0.5714,
+            "p_binomial": 0.7905
+          },
+          "10": {
+            "k": 10,
+            "n_events": 8,
+            "n_continue": 3,
+            "C": 0.375,
+            "p_binomial": 0.7266
+          },
+          "11": {
+            "k": 11,
+            "n_events": 3,
+            "n_continue": 1,
+            "C": 0.3333,
+            "p_binomial": 1.0
+          },
+          "12": {
+            "k": 12,
+            "n_events": 1,
+            "n_continue": 0,
+            "C": 0.0,
+            "p_binomial": 1.0
+          }
+        },
+        "max_dev": 0.0385,
+        "max_dev_k": 8,
+        "trend": {
+          "slope": -0.00054,
+          "weighted_r": -0.1375
+        },
+        "perm": {
+          "p_max_dev_perm": 0.879,
+          "perm_max_dev_p95": 0.1818
+        },
+        "fdr_reject_any": false,
+        "edge": false
+      }
+    },
+    "ge": {
+      "parity": {
+        "position": "ge",
+        "feature": "parity",
+        "n": 7690,
+        "mean_run": 2.0031,
+        "max_run": 17,
+        "run_hist": {
+          "1": 1891,
+          "2": 981,
+          "3": 495,
+          "4": 231,
+          "5": 120,
+          "6": 66,
+          "7": 36,
+          "8": 7,
+          "9": 6,
+          "10": 2,
+          "11": 3,
+          "17": 1
+        },
+        "marginal_continue_rate": 0.5028,
+        "curve": {
+          "1": {
+            "k": 1,
+            "n_events": 3860,
+            "n_continue": 1941,
+            "C": 0.5028,
+            "p_binomial": 0.7354
+          },
+          "2": {
+            "k": 2,
+            "n_events": 1941,
+            "n_continue": 964,
+            "C": 0.4967,
+            "p_binomial": 0.7853
+          },
+          "3": {
+            "k": 3,
+            "n_events": 964,
+            "n_continue": 471,
+            "C": 0.4886,
+            "p_binomial": 0.4988
+          },
+          "4": {
+            "k": 4,
+            "n_events": 471,
+            "n_continue": 221,
+            "C": 0.4692,
+            "p_binomial": 0.1969
+          },
+          "5": {
+            "k": 5,
+            "n_events": 221,
+            "n_continue": 102,
+            "C": 0.4615,
+            "p_binomial": 0.2818
+          },
+          "6": {
+            "k": 6,
+            "n_events": 102,
+            "n_continue": 47,
+            "C": 0.4608,
+            "p_binomial": 0.4884
+          },
+          "7": {
+            "k": 7,
+            "n_events": 47,
+            "n_continue": 21,
+            "C": 0.4468,
+            "p_binomial": 0.5601
+          },
+          "8": {
+            "k": 8,
+            "n_events": 21,
+            "n_continue": 11,
+            "C": 0.5238,
+            "p_binomial": 1.0
+          },
+          "9": {
+            "k": 9,
+            "n_events": 11,
+            "n_continue": 4,
+            "C": 0.3636,
+            "p_binomial": 0.5488
+          },
+          "10": {
+            "k": 10,
+            "n_events": 4,
+            "n_continue": 1,
+            "C": 0.25,
+            "p_binomial": 0.625
+          },
+          "11": {
+            "k": 11,
+            "n_events": 1,
+            "n_continue": 0,
+            "C": 0.0,
+            "p_binomial": 1.0
+          }
+        },
+        "max_dev": 0.0532,
+        "max_dev_k": 7,
+        "trend": {
+          "slope": -0.00853,
+          "weighted_r": -0.9047
+        },
+        "perm": {
+          "p_max_dev_perm": 0.7285,
+          "perm_max_dev_p95": 0.1819
+        },
+        "fdr_reject_any": false,
+        "edge": false
+      },
+      "bigsmall": {
+        "position": "ge",
+        "feature": "bigsmall",
+        "n": 7690,
+        "mean_run": 2.0141,
+        "max_run": 12,
+        "run_hist": {
+          "1": 1917,
+          "2": 916,
+          "3": 503,
+          "4": 222,
+          "5": 130,
+          "6": 70,
+          "7": 33,
+          "8": 13,
+          "9": 7,
+          "10": 2,
+          "11": 4,
+          "12": 1
+        },
+        "marginal_continue_rate": 0.5017,
+        "curve": {
+          "1": {
+            "k": 1,
+            "n_events": 3829,
+            "n_continue": 1921,
+            "C": 0.5017,
+            "p_binomial": 0.8462
+          },
+          "2": {
+            "k": 2,
+            "n_events": 1921,
+            "n_continue": 972,
+            "C": 0.506,
+            "p_binomial": 0.6157
+          },
+          "3": {
+            "k": 3,
+            "n_events": 972,
+            "n_continue": 485,
+            "C": 0.499,
+            "p_binomial": 0.9744
+          },
+          "4": {
+            "k": 4,
+            "n_events": 485,
+            "n_continue": 250,
+            "C": 0.5155,
+            "p_binomial": 0.525
+          },
+          "5": {
+            "k": 5,
+            "n_events": 250,
+            "n_continue": 119,
+            "C": 0.476,
+            "p_binomial": 0.4867
+          },
+          "6": {
+            "k": 6,
+            "n_events": 119,
+            "n_continue": 56,
+            "C": 0.4706,
+            "p_binomial": 0.5825
+          },
+          "7": {
+            "k": 7,
+            "n_events": 56,
+            "n_continue": 26,
+            "C": 0.4643,
+            "p_binomial": 0.6889
+          },
+          "8": {
+            "k": 8,
+            "n_events": 26,
+            "n_continue": 12,
+            "C": 0.4615,
+            "p_binomial": 0.845
+          },
+          "9": {
+            "k": 9,
+            "n_events": 12,
+            "n_continue": 5,
+            "C": 0.4167,
+            "p_binomial": 0.7744
+          },
+          "10": {
+            "k": 10,
+            "n_events": 5,
+            "n_continue": 2,
+            "C": 0.4,
+            "p_binomial": 1.0
+          },
+          "11": {
+            "k": 11,
+            "n_events": 2,
+            "n_continue": 0,
+            "C": 0.0,
+            "p_binomial": 0.5
+          }
+        },
+        "max_dev": 0.0385,
+        "max_dev_k": 8,
+        "trend": {
+          "slope": -0.00303,
+          "weighted_r": -0.4764
+        },
+        "perm": {
+          "p_max_dev_perm": 0.8935,
+          "perm_max_dev_p95": 0.1906
+        },
+        "fdr_reject_any": false,
+        "edge": false
+      }
+    }
+  },
+  "edges_detected": [],
+  "edge_flag": false
+}

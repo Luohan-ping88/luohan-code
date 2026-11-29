@@ -1,0 +1,41 @@
+sequenceDiagram
+    participant SL as SelfLearningEngine
+    participant SG as state_signature
+    participant BR as StateBucketRegistry
+    participant ER as experience_replay
+    participant MQ as MeritQualityGuard
+    participant HA as HealthAggregator
+    participant EM as EntropyMeter
+    participant CM as CalibrationMeter
+    participant DC as scripts/daily_check
+
+    Note over SL: 日循环 Step-N（22:00 起）
+    SL->>SG: build_signature(df.iloc[:t], t)
+    SG-->>SL: StateSignature(8 源, null+missing_reason)
+    SL->>BR: resolve(signature.to_dict())
+    BR-->>SL: ResolvedBucket{bucket_id, status}
+    Note right of BR: 异常 → UNKNOWN_BUCKET<br/>缺源<3 → INFO_INSUFFICIENT
+    SL->>SL: decide_learning_action() 追加<br/>state_bucket_id/reason_codes/gate_verdicts
+    SL->>SL: 写 decision 台账（只加字段，旧字段逐位不变）
+    SL->>SL: produce_direction_cards(suggestions)
+    SL->>BR: (影子位) SHADOW_DISCRETE_PATTERN 判别
+    BR-->>SL: ResolvedBucket{enabled=false}
+    SL->>SL: 只写 observations.jsonl（category=pattern_shadow），**绝不入 apply**
+
+    Note over ER,MQ: R3 输入侧守卫（消费前）
+    SL->>ER: merit_ledger()
+    ER-->>SL: ledger{by_feature_group...}
+    SL->>MQ: assess(ledger)
+    MQ-->>SL: MeritQualityReport{consumable=false}
+    Note right of MQ: 25/25 proxy:true、distinct=5<br/>→ discriminative=false → 跳过调权建议
+
+    Note over HA,DC: 旁路聚合（只读）
+    SL->>HA: collect()
+    HA->>EM: compute(decisions, window=20)
+    EM-->>HA: EntropyReport{...}
+    HA->>CM: compute(archive, n_bins=10)
+    CM-->>HA: CalibrationReport{status=INFO_INSUFFICIENT}
+    HA-->>HA: 缺数字段登记 insufficient_fields[]
+    HA->>HA: 写 health_<period>.json
+    DC->>HA: 读 health_<period>.json
+    DC-->>DC: 渲染 Self-Learn Health 区块<br/>缺数显式 INFO_INSUFFICIENT，不加健康分

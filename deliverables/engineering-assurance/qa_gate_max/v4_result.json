@@ -1,0 +1,159 @@
+{
+ "A_600p_5pp": {
+  "delta_pp": 5.0,
+  "periods": 600,
+  "datasets": 300,
+  "power": 0.32666666666666666,
+  "power_ci95": [
+   0.2760784389482685,
+   0.3816377910762407
+  ],
+  "power_legacy": 0.07333333333333333,
+  "n_cells_mean": 20.0,
+  "n_ref_mean": 239.35666666666665
+ },
+ "B_207_sweep": [
+  {
+   "delta_pp": 5.0,
+   "periods": 207,
+   "datasets": 300,
+   "power": 0.12,
+   "power_ci95": [
+    0.0879508443036389,
+    0.16165781382701605
+   ],
+   "power_legacy": 0.03333333333333333,
+   "n_cells_mean": 10.0,
+   "n_ref_mean": 82.28
+  },
+  {
+   "delta_pp": 8.0,
+   "periods": 207,
+   "datasets": 300,
+   "power": 0.29,
+   "power_ci95": [
+    0.24156454610318367,
+    0.3437455018111255
+   ],
+   "power_legacy": 0.05333333333333334,
+   "n_cells_mean": 10.0,
+   "n_ref_mean": 82.15666666666667
+  },
+  {
+   "delta_pp": 10.0,
+   "periods": 207,
+   "datasets": 300,
+   "power": 0.5233333333333333,
+   "power_ci95": [
+    0.466878323217167,
+    0.5791983381256874
+   ],
+   "power_legacy": 0.016666666666666666,
+   "n_cells_mean": 10.0,
+   "n_ref_mean": 82.1
+  },
+  {
+   "delta_pp": 12.0,
+   "periods": 207,
+   "datasets": 300,
+   "power": 0.7366666666666667,
+   "power_ci95": [
+    0.6840604965627417,
+    0.7832884970576399
+   ],
+   "power_legacy": 0.03666666666666667,
+   "n_cells_mean": 10.0,
+   "n_ref_mean": 82.23
+  },
+  {
+   "delta_pp": 13.0,
+   "periods": 207,
+   "datasets": 300,
+   "power": 0.81,
+   "power_ci95": [
+    0.7617962081751881,
+    0.8503651496655933
+   ],
+   "power_legacy": 0.03,
+   "n_cells_mean": 10.0,
+   "n_ref_mean": 82.29666666666667
+  }
+ ],
+ "C_analytic": {
+  "mde_measured": 12.863636363636363,
+  "n_ref_mean": 82.21266666666666,
+  "analytic_at_n_ref": 10.969193467157092,
+  "analytic_at_periods": 6.912877981465187,
+  "rel_diff_pct": 17.270576019571816
+ },
+ "D_single_full": {
+  "rows": [
+   {
+    "delta_pp": 5.0,
+    "periods": 207,
+    "datasets": 150,
+    "power": 0.5533333333333333,
+    "power_ci95": [
+     0.47343118434916653,
+     0.6305719895849053
+    ],
+    "power_legacy": null,
+    "n_cells_mean": 1.0,
+    "n_ref_mean": 207.0
+   },
+   {
+    "delta_pp": 8.0,
+    "periods": 207,
+    "datasets": 150,
+    "power": 0.9333333333333333,
+    "power_ci95": [
+     0.8816376448839411,
+     0.9633881433303926
+    ],
+    "power_legacy": null,
+    "n_cells_mean": 1.0,
+    "n_ref_mean": 207.0
+   },
+   {
+    "delta_pp": 10.0,
+    "periods": 207,
+    "datasets": 150,
+    "power": 0.98,
+    "power_ci95": [
+     0.9428533167296139,
+     0.9931752486770326
+    ],
+    "power_legacy": null,
+    "n_cells_mean": 1.0,
+    "n_ref_mean": 207.0
+   },
+   {
+    "delta_pp": 12.0,
+    "periods": 207,
+    "datasets": 150,
+    "power": 1.0,
+    "power_ci95": [
+     0.9750297556319235,
+     1.0
+    ],
+    "power_legacy": null,
+    "n_cells_mean": 1.0,
+    "n_ref_mean": 207.0
+   },
+   {
+    "delta_pp": 13.0,
+    "periods": 207,
+    "datasets": 150,
+    "power": 1.0,
+    "power_ci95": [
+     0.9750297556319235,
+     1.0
+    ],
+    "power_legacy": null,
+    "n_cells_mean": 1.0,
+    "n_ref_mean": 207.0
+   }
+  ],
+  "mde": 6.947368421052632
+ }
+}

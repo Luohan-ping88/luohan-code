@@ -1,0 +1,81 @@
+{
+  "source": {
+    "kind": "csv",
+    "path": "F:\\PL5\\deliverables\\toolkit-2026-10-25\\fixtures\\sales.csv",
+    "options": {
+      "encoding": "utf-8-sig"
+    }
+  },
+  "cleaning": {
+    "drop_duplicates": true,
+    "dedupe_subset": [
+      "order_id"
+    ],
+    "missing_strategy": "fill",
+    "fill_numeric": "median",
+    "fill_categorical": "mode",
+    "type_map": {
+      "qty": "int",
+      "amount": "float",
+      "stat_date": "datetime",
+      "rating": "float"
+    },
+    "outlier_method": "iqr",
+    "outlier_threshold": 1.5,
+    "outlier_action": "clip"
+  },
+  "aggregation": {
+    "group_by": [
+      "city",
+      "channel"
+    ],
+    "metrics": {
+      "订单数": [
+        "order_id",
+        "count"
+      ],
+      "销量": [
+        "qty",
+        "sum"
+      ],
+      "销售额": [
+        "amount",
+        "sum"
+      ],
+      "客单价": [
+        "amount",
+        "mean"
+      ],
+      "评分均值": [
+        "rating",
+        "mean"
+      ]
+    },
+    "pivot": {
+      "index": [
+        "city"
+      ],
+      "columns": [
+        "channel"
+      ],
+      "values": [
+        "amount"
+      ],
+      "aggfunc": "sum"
+    },
+    "resample": {
+      "time_col": "stat_date",
+      "freq": "W",
+      "agg": {
+        "amount": "sum",
+        "qty": "sum"
+      }
+    }
+  },
+  "report": {
+    "title": "销售数据质量报告",
+    "output": "sales_quality_report.html",
+    "top_n": 10
+  },
+  "out_dir": "F:\\PL5\\deliverables\\toolkit-2026-10-25\\out_full"
+}

@@ -1,0 +1,47 @@
+# PL5 代码风格统一配置（Step1 格式化：使 black/isort CI 门禁可落地）
+# 同时被本地 `black .` / `isort .` 与 CI 的 `black --check` / `isort --check-only` 读取，
+# 确保本地与门禁使用同一份规则。
+
+[tool.black]
+# 行宽与 CI 的 flake8(--max-line-length=127) 协调：100 在 88 默认与 127 之间，
+# 既不过度换行引入巨量 diff，也不会被 flake8 行宽检查拦下。
+line-length = 100
+target-version = ['py312']
+# 排除非源码/第三方/归档目录，避免误格式化 venv 等（black 不读 .gitignore）
+extend-exclude = '''
+/(
+    \.git
+  | \.venv
+  | venv
+  | \.dumate
+  | \.tmp
+  | \.trae
+  | \.codebuddy
+  | \.workbuddy
+  | \.github
+  | _archive
+  | backups
+  | node_modules
+)/
+| analyze_and_send\.py
+'''
+
+[tool.isort]
+profile = "black"
+line_length = 100
+known_first_party = ["src", "scripts", "tests", "monitor", "config"]
+extend_skip = [
+    ".git",
+    ".venv",
+    "venv",
+    ".dumate",
+    ".tmp",
+    ".trae",
+    ".codebuddy",
+    ".workbuddy",
+    ".github",
+    "_archive",
+    "backups",
+    "node_modules",
+    "analyze_and_send.py",
+]

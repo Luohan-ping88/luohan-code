@@ -1,0 +1,9 @@
+{
+  "_comment": "影子赛道 observe 开关（A3 越狱层，2026-10-19 建）。observe=采集被否决提案语料；apply=裁决 PROMOTE 是否允许写回生产决策。apply 恒 false（warn-only 前置闸：即便存在 PROMOTE 证据，未显式 enable_apply 也绝不改生产行为）。",
+  "_created": "2026-10-19",
+  "_boundary": "OC 三层边界 §3.6.3：L1 自由学习（observe 开）→ L3 生产守门（apply 绝不开）",
+  "direction_arbiter_d2": true,
+  "regime_exploiter_d5": true,
+  "signal_gate": true,
+  "experiment_runner": false
+}

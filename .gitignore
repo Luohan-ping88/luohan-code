@@ -1,57 +1,174 @@
-# 运行时状态与模型产物（运行时自动生成，不应入库）
-# 注意: 只忽略 PL5 顶层的 models/logs/health/workflows/backups 目录,
-# 不要忽略源代码目录(如 PL5/src/core/models/)
-/PL5/models/
-/PL5/logs/
-/PL5/health/
-/PL5/workflows/
-/PL5/backups/
+# =============================================================
+# PL5 .gitignore — 2026-08-23 治理
+# 原则：忽略「可重生成/运行时产物/大文件/工具目录」，
+#       不忽略源码与生产配置（main.py/pl5_launcher.py/config/*.json/docs 等应入库）。
+# =============================================================
 
-# Python
+# ---- Python 字节码/缓存 ----
 __pycache__/
-*.pyc
-*.pyo
-*.pyd
-.Python
-venv/
-env/
-.env/
-.python-version
-
-# 环境配置
-.env
-.env.local
-.env.*.local
-
-# 数据文件
-data/*.csv
-data/*.txt
-data/*.db
-data/backups/
-
-# 模型文件
-*.pkl
-*.joblib
-*.vector_index/
-
-# 测试缓存
+*.py[cod]
+*.egg-info/
+.eggs/
 .pytest_cache/
-.tox/
-.coverage
-htmlcov/
+.mypy_cache/
+.ruff_cache/
 
-# IDE
+# ---- 运行时产物（可重抓取/重生成，仅限根目录，避免误伤 src 下同名源码目录） ----
+/data/
+/logs/
+src/logs/
+# 【2026-09-27 改】/models/ 目录级排除 -> /models/* 通配 + 顶层 *.json 白名单：
+# 事故实证（docs/INCIDENT_测试污染生产台账_20260927.md）模型侧 state（数据版本/
+# 组合权重/漂移基线/各 adaptor state）被测试覆写后无 git 历史可逐值还原——目录级
+# 排除使子项无法用 ! 恢复，必须先 /models/* 再白名单。pkl/cache/feature_versions
+# 仍排除（二进制/派生缓存/符号链接，另行评估）。
+#
+# ⛔⛔【2026-10-20 复核结论：不要为了"diff 干净"撤销本白名单】
+# 这些 state json 每期都会变动，会产生持续的工作树 diff；但**这正是防护本身**：
+#   · HEAD 里保留"上次提交时的值"，worktree 是当前值 ⇒ `git diff models/xxx.json`
+#     可**逐值**看出被改了哪一格，这是事故后唯一的还原锚点；
+#   · 若把它们加进忽略（或 git rm --cached），一旦再发生测试污染/异常覆写，
+#     就只剩"当前值"一个快照，无法判断哪一格是脏的 —— 等于撤销 09-27 防护。
+# 判定：**维持白名单**。工作树里 models/*.json 的 25 个 diff 属预期噪声，
+# O-78 漂移检测只看生产路径 .py（当前已 exit 0），不受这些噪声影响。
+#
+# 【2026-10-20 客户补充：白名单内部分两类，处置方式不同】
+# A 类 **学习产物（影响预测 / 关键还原锚点）⇒ 应 commit，记录演变史**：
+#     strategy_combo_weights.json  多策略组合权重（3 键→6 键这类结构性变化必须留痕）
+#     best_hyperparams.json        超参搜索结果（cv_score + 各模型超参）
+#     best_feature_config.json     特征选择契约（select_top=171 / rfe）
+#     weight_set_recommendation.json 权重集推荐（baseline 指标 + candidate）
+#     data_version.json            数据版本锚点（record_count/latest_period/data_hash，
+#                                  09-27 事故中判断"数据是否被测试覆写"的第一证据）
+# B 类 **可再生会话状态 ⇒ 保留白名单但不逐期提交**（diff 属预期噪声）：
+#     prediction_history / strategy_evaluation_history / *_state.json / *_history.json /
+#     suggestion_history / model_version_log / observability_center_* / shadow_tracks
+/models/*
+!/models/*.json
+/analysis/__pycache__/
+allure-results/
+htmlcov/
+.coverage
+*.log
+*.gz
+
+# ---- 工具/IDE 目录 ----
+.dumate/
+.trae/
+.codebuddy/
 .vscode/
 .idea/
-*.swp
-*.swo
-*~
+.workbuddy/
+# 报告生成工具的共享包缓存（可重生成，非交付物本体）
+.trae-html-share-packages/
 
-# 操作系统
-.DS_Store
+# ---- Windows 垃圾文件 ----
+nul
 Thumbs.db
-
-# 临时文件
+desktop.ini
 *.tmp
-*.bak
-*.backup
+
+# ---- 本地临时/构建产物 ----
+.tmp/
+dist/
+build/
+*.tar
+
+# ---- 敏感凭据（绝不入库） ----
+.env
+.env.*
+!.env.example
+config/email_config.json
+config/email_config.local.json
+config/email_config.prod.json
+config/email_config.example.json
+src/core/email/config.json
+**/email_config*.json
+config/.jwt_secret
+
+# ---- 虚拟环境与本地归档（不入库，体积大可重生成） ----
+venv/
+.venv/
+venv_tf/
+_archive/
+
+# ---- 运行时产物/备份（不入库） ----
+/backups/
+/health/
+/analysis/
+
+# ---- 训练产物 pkl 模型（不入库） ----
+src/models/
+
+# ---- 每日检查/审计产物（不入库，可重生成） ----
+reports/
+results/
+bandit-report*.txt
+debug-*.md
+
+# ---- 实验产物（不入库） ----
+experiments/
+# 脚本目录不是实验产物：允许提交 scripts/experiments/ 下的代码
+!scripts/experiments/
+!scripts/experiments/**
+# 上面的反忽略会覆盖 L8 的全局 __pycache__/ 规则，此处补回（字节码仍不入库）
+scripts/experiments/__pycache__/
+
+# ---- TRAE 旧 git 上下文备份（不入库） ----
+.git-trae-backup*/
+
+# ---- 编译产物（不入库） ----
+*.pyd
+*.pyd.disabled
+
+# ---- 知识图谱运行时库（绝不入库：commit 会触发图谱归零，违反铁律） ----
+knowledge_graph/graph.db
+
+# =============================================================
+# PL5 .gitignore — 2026-09-15 Task-01 收口（SDD v6 IN-01 / G-01 / G-02）
+# 原则：分析/工具残留与实验产物不入库；敏感盐值绝不入库。
+# 注意：已被 git 跟踪的文件不受本段影响（gitignore 只隐藏未跟踪文件）。
+# =============================================================
+
+# ---- 根目录临时分析产物（_dtz_* / _orig_* / _fix_* / 54d93d5 / 各类 _* 探针） ----
+_dtz_*
+_orig_*
+_fix_*
+54d93d5
+__probe__.log
+_addnoqa_out.txt
+_ci_scope.txt
+_cur_scripts.txt
+_cur_src.txt
+_fcheck.txt
+_final_gate.txt
+_test1.txt
+_verify_scripts.txt
+_verify_src.txt
+_inflight.patch
+_iso_scripts.txt
+_iso_src.txt
+_ruff_dot_now.txt
+_ruff_srcscripts_now.txt
+
+# ---- scripts 工具残留（保留 run_audit_clean.py / test_*.py 等交付物入库） ----
+scripts/_ble001_*.py
+scripts/_*.txt
+_ble001_inflight_bak/
+scripts/_patch_*.patch
+scripts/_gen_hot_list.py
+scripts/lsk_probe.py
+scripts/research/
+
+# ---- 实验工作流导出（非生产，37 个时间戳 json；仅根目录，勿误伤 .github/workflows） ----
+/workflows/
+
+# ---- 敏感盐值（绝不入库：泄露即破坏凭据派生链） ----
+config/.secrets_salt
+
+
+# ---- 实验临时目录（2026-09-23 L3：8 个 tmp/ 文件曾裸奔在 git status，防 git add -A 误入库） ----
+/tmp/
+
+# ---- pytest --basetemp 残留（2026-11-13：一次 --basetemp 在仓库根留下 4076 个文件 / 24MB） ----
+.pytest_tmp_*/

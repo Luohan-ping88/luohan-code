@@ -1,0 +1,30 @@
+classDiagram
+    class OrientationFeatures {
+        +SCALES: tuple~int~ = (10,20,30,50,100,200,300,500)
+        +STATS: tuple~str~ = ("share","z","top2_hot")
+        +POSITIONS: tuple~str~ = ("wan","qian","bai","shi","ge")
+        +load_history() tuple~ndarray,int~
+        +extract(counts, T) tuple~ndarray, dict~
+        +to_payload(features) dict
+    }
+    class OrientationHeadLearner {
+        -W: ndarray (5,10,24)
+        -state_path: Path = _STATE_PATH
+        +p_base(counts, T) ndarray (5,10)
+        +predict(features, p_base) tuple~ndarray, list~
+        +update(features, actual) dict
+        +load_state() None
+        +save_state() bool
+    }
+    class ShadowLedger {
+        +append(record) bool
+        +observation_record(record) dict
+    }
+    class ModuleAPI {
+        +is_enabled() bool
+        +run_shadow(period) dict|None
+    }
+    OrientationFeatures ..> OrientationHeadLearner : 输入特征
+    OrientationHeadLearner ..> ShadowLedger : 产出影子记录
+    ModuleAPI ..> OrientationFeatures : 组装
+    ModuleAPI ..> OrientationHeadLearner : 组装

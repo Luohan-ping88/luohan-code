@@ -1,0 +1,3 @@
+﻿OPEN/RECALC: 使用“0”个参数调用“CalculateFullRebuild”时发生异常:“异常来自 HRESULT:0x800AC472”
+CLOSE: 被呼叫方拒绝接收呼叫。 (异常来自 HRESULT:0x80010001 (RPC_E_CALL_REJECTED))
+QUIT: 使用“0”个参数调用“Quit”时发生异常:“异常来自 HRESULT:0x800AC472”

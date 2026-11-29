@@ -1,0 +1,4 @@
+returncode: 1
+stdout_len: 479 stderr_len: 248
+SUMMARY: NOT_FOUND
+detail_lines: 0

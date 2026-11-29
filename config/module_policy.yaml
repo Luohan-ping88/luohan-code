@@ -1,0 +1,168 @@
+schema_version: "1.0"
+
+# PL5 模块治理策略（审计 H9）
+# 目的：把“零扇入/实验/历史”模块与生产路径显式分离，避免误改与误导入。
+# 注意：本文件只做分类，不自动删除任何代码；删除/归档须按清单逐项评审。
+
+production_trees:
+  - src.app
+  - src.core.adaptive
+  - src.core.analysis
+  - src.core.calibration
+  - src.core.data
+  - src.core.evaluation
+  - src.core.features
+  - src.core.models
+  - src.core.monitoring
+  - src.core.observability
+  - src.core.self_learn_guidance
+  - src.core.self_learn_health
+  - src.core.state_registry
+  - src.core.stats
+  - src.core.workflow
+  - src.platforms
+  - src.research
+
+experimental_trees:
+  - src.ai
+  - src.agents
+  - src.tools
+  - src.utils
+  - src.core.cache
+  - src.core.curriculum
+  - src.core.learning
+  - src.core.modules
+  - src.core.policies
+  - src.core.rl
+  - src.core.self_learn_loop
+  - src.core.training
+
+# 已确认语义重复/不可导入/被新实现取代的模块（候选归档）。
+archive_candidates:
+  - src.ai.agents                 # 与 src.agents 重复（需先验证动态导入）
+  - src.tools.orchestrator        # 与 src.core.workflow.orchestrator 重复
+  - src.core.models.predictor     # 与 enhanced_predictor 重复（测试仍引用）
+  - src.core.models.predictor_v9  # 与 enhanced_predictor 重复（测试仍引用）
+  - src.core.workflow.task_dependency_manager  # 与 orchestrator.task_dependencies 重复（测试仍引用）
+
+notes:
+  - "零扇入 ≠ 一定无用：动态 import / 计划任务脚本 / 手工 CLI 入口需人工确认后再归档。"
+  - "monitor.alert_system 已由 AlertCenter 兼容层接管，不再列入归档候选。"
+  - "新增生产模块必须登记到 production_trees 或说明动态调用方。"
+
+archived:
+  - module: src.ai.model_protection
+    date: 2026-10-25
+    target: _archive/auto_20261025/src/ai/model_protection.py
+    evidence: 零扇入 + 无测试/运行时字符串引用
+  - module: src.core.data.augmentation
+    date: 2026-10-25
+    target: _archive/auto_20261025/src/core/data/augmentation.py
+    evidence: 零扇入 + 无测试/运行时字符串引用
+  - module: src.core.monitoring.bottleneck_detector
+    date: 2026-10-25
+    target: _archive/auto_20261025/src/core/monitoring/bottleneck_detector.py
+    evidence: 零扇入 + 无测试/运行时字符串引用
+  - module: src.agents.model_registry
+    date: 2026-10-25
+    target: _archive/auto_20261025/src/agents/model_registry.py
+    evidence: 唯一引用为审计脚本路径字符串，无 import/测试
+  - module: src.ai.async_support
+    date: 2026-10-25
+    target: _archive/auto_20261025/src/ai/async_support.py
+    evidence: 引用指向 tools/core.utils 同名模块，非本模块
+  - module: src.app.intelligent_scheduler_integration
+    date: 2026-10-25
+    target: _archive/auto_20261025/src/app/intelligent_scheduler_integration.py
+    evidence: 仅审计脚本引用旧路径，无 import/测试
+  - module: src.core.models.model_evaluator
+    date: 2026-10-25
+    target: _archive/auto_20261025/src/core/models/model_evaluator.py
+    evidence: 唯一引用为 hyperparam_tuner 文档字符串，无 import/测试
+  - module: src.core.monitoring.health_check
+    date: 2026-10-25
+    target: _archive/auto_20261025/src/core/monitoring/health_check.py
+    evidence: 引用为配置键/脚本注释，无 import/测试
+  - module: src.core.monitoring.health_monitor
+    date: 2026-10-25
+    target: _archive/auto_20261025/src/core/monitoring/health_monitor.py
+    evidence: module_registry 明确列为真孤儿；agents.monitor 使用不同类
+  - module: src.core.recovery.failure_recovery
+    date: 2026-10-25
+    target: _archive/auto_20261025/src/core/recovery/failure_recovery.py
+    evidence: 二级零扇入（上游归档后暴露），无测试/运行时引用；仅文档提及
+  - module: src.core.features.elimination_engineer
+    date: 2026-10-25
+    target: _archive/auto_20261025/src/core/features/elimination_engineer.py
+    evidence: 全仓无 import/测试/脚本引用，仅自身 __main__
+  - module: src.core.models.enhanced_elimination_predictor
+    date: 2026-10-25
+    target: _archive/auto_20261025/src/core/models/enhanced_elimination_predictor.py
+    evidence: 唯一引用为审计脚本路径字符串
+  - module: src.core.models.hybrid_strategy_predictor
+    date: 2026-10-25
+    target: _archive/auto_20261025/src/core/models/hybrid_strategy_predictor.py
+    evidence: 全仓 0 命中，已被 enhanced_predictor 取代
+  - module: src.core.models.pl5_elimination_predictor
+    date: 2026-10-25
+    target: _archive/auto_20261025/src/core/models/pl5_elimination_predictor.py
+    evidence: 唯一引用为审计脚本路径字符串
+  - module: src.core.monitoring.alerting
+    date: 2026-10-25
+    target: _archive/auto_20261025/src/core/monitoring/alerting.py
+    evidence: 唯一消费者 health_check 已归档；统一告警中心已接管
+  - module: src.core.utils.log_manager
+    date: 2026-10-25
+    target: _archive/auto_20261025/src/core/utils/log_manager.py
+    evidence: 模块自述全仓零引用；daily_check 仅登记缺陷名不 import
+  - module: src.core.analysis.structural_dynamics
+    date: 2026-10-25
+    target: _archive/auto_20261025/src/core/analysis/structural_dynamics.py
+    evidence: 无 exact import；conftest 仅字符串提及
+  - module: src.core.backup.backup_manager
+    date: 2026-10-25
+    target: _archive/auto_20261025/src/core/backup/backup_manager.py
+    evidence: 无 exact import；test_fault_recovery 使用自有 BackupManager
+  - module: src.core.email.sender
+    date: 2026-10-25
+    target: _archive/auto_20261025/src/core/email/sender.py
+    evidence: 生产邮件统一走 src/app/email_sender.py；无 exact import
+  - module: src.core.models.model_adapters
+    date: 2026-10-25
+    target: _archive/auto_20261025/src/core/models/model_adapters.py
+    evidence: 仅专用单测引用；模块与 tests/unit/test_model_adapters.py 一并归档
+  - module: src.core.utils.unified_error_handler
+    date: 2026-10-25
+    target: _archive/auto_20261025/src/core/utils/unified_error_handler.py
+    evidence: 仅专用单测引用；模块与 tests/unit/test_unified_error_handler.py 一并归档
+  - module: src.core.self_learn_loop.consumer_matrix
+    date: 2026-10-25
+    target: _archive/auto_20261025/src/core/self_learn_loop/consumer_matrix.py
+    evidence: SDD v2.1 协议骨架，仅测试/内部引用；与 metric_consumer 成对归档
+  - module: src.core.self_learn_loop.metric_consumer
+    date: 2026-10-25
+    target: _archive/auto_20261025/src/core/self_learn_loop/metric_consumer.py
+    evidence: SDD v2.1 协议骨架，仅测试/内部引用；与 consumer_matrix 成对归档
+  - module: src.core.self_learn_loop.ewc
+    date: 2026-10-25
+    target: _archive/auto_20261025/src/core/self_learn_loop/ewc.py
+    evidence: SDD v2.1 协议骨架，仅专用单测引用
+  - module: src.core.self_learn_loop.idempotency
+    date: 2026-10-25
+    target: _archive/auto_20261025/src/core/self_learn_loop/idempotency.py
+    evidence: SDD v2.1 协议骨架，仅专用单测引用
+  - module: src.core.self_learn_loop.representation
+    date: 2026-10-25
+    target: _archive/auto_20261025/src/core/self_learn_loop/representation.py
+    evidence: SDD v2.1 协议骨架，仅专用单测引用
+  - module: src.core.self_learn_loop.request_validator
+    date: 2026-10-25
+    target: _archive/auto_20261025/src/core/self_learn_loop/request_validator.py
+    evidence: SDD v2.1 协议骨架，仅专用单测引用
+  - module: src.core.self_learn_loop.response
+    date: 2026-10-25
+    target: _archive/auto_20261025/src/core/self_learn_loop/response.py
+    evidence: SDD v2.1 协议骨架，仅 response 专项测试引用；decision_router 保留
+
+archive_manifest: deliverables/module_archive_manifest.json
+test_only_decisions: deliverables/test_only_module_decisions.csv

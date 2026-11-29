@@ -1,0 +1,278 @@
+{
+  "schema": "pl5.module_archive_manifest/1.0",
+  "date_tag": "20261025",
+  "entries": [
+    {
+      "module": "src.agents.model_registry",
+      "source": "src\\agents\\model_registry.py",
+      "target": "_archive\\auto_20261025\\src\\agents\\model_registry.py",
+      "sha256": "e2f37e3236d8d626367d8783bfc6e834ada09e155663fa5df8489c9d3dc7f11e",
+      "moved_at": "2026-10-25T15:56:22.091301+08:00"
+    },
+    {
+      "module": "src.ai.async_support",
+      "source": "src\\ai\\async_support.py",
+      "target": "_archive\\auto_20261025\\src\\ai\\async_support.py",
+      "sha256": "1521636159b86bef2a67026721d23585f6259b5c7b77c2f76a33f4cb07460f78",
+      "moved_at": "2026-10-25T15:56:22.092845+08:00"
+    },
+    {
+      "module": "src.app.intelligent_scheduler_integration",
+      "source": "src\\app\\intelligent_scheduler_integration.py",
+      "target": "_archive\\auto_20261025\\src\\app\\intelligent_scheduler_integration.py",
+      "sha256": "4939daa820ed68374d98b3ac8b4383b967addcac76e154225be6d5473a811955",
+      "moved_at": "2026-10-25T15:56:22.093843+08:00"
+    },
+    {
+      "module": "src.core.models.model_evaluator",
+      "source": "src\\core\\models\\model_evaluator.py",
+      "target": "_archive\\auto_20261025\\src\\core\\models\\model_evaluator.py",
+      "sha256": "a63fea22f489579eed201a9bea90a457dea52e7d7f79c87b907a769671d516f0",
+      "moved_at": "2026-10-25T15:56:22.094842+08:00"
+    },
+    {
+      "module": "src.core.monitoring.health_check",
+      "source": "src\\core\\monitoring\\health_check.py",
+      "target": "_archive\\auto_20261025\\src\\core\\monitoring\\health_check.py",
+      "sha256": "100aa522c49604fc34748cd1e0451da9f2c845a8931976ccb86b705ae59b7683",
+      "moved_at": "2026-10-25T15:56:22.096860+08:00"
+    },
+    {
+      "module": "src.core.monitoring.health_monitor",
+      "source": "src\\core\\monitoring\\health_monitor.py",
+      "target": "_archive\\auto_20261025\\src\\core\\monitoring\\health_monitor.py",
+      "sha256": "4f6b039a38ecefafa4372ca99d06c2628c81d9f5b2f51b17f9579d8bef5c3610",
+      "moved_at": "2026-10-25T15:56:22.100857+08:00"
+    },
+    {
+      "module": "src.ai.model_protection",
+      "source": "src\\ai\\model_protection.py",
+      "target": "_archive\\auto_20261025\\src\\ai\\model_protection.py",
+      "sha256": "449c023e43130e99ad1df7f61f7c71b2ff6c6818519a6e3b6027298781039e84",
+      "moved_at": "2026-10-25T15:45:58.209570+08:00"
+    },
+    {
+      "module": "src.core.data.augmentation",
+      "source": "src\\core\\data\\augmentation.py",
+      "target": "_archive\\auto_20261025\\src\\core\\data\\augmentation.py",
+      "sha256": "111d7a92742bbb0be8699913f1fd2d250ca5fd72d9a160f6a4ae366c704305af",
+      "moved_at": "2026-10-25T15:45:58.210570+08:00"
+    },
+    {
+      "module": "src.core.monitoring.bottleneck_detector",
+      "source": "src\\core\\monitoring\\bottleneck_detector.py",
+      "target": "_archive\\auto_20261025\\src\\core\\monitoring\\bottleneck_detector.py",
+      "sha256": "ac23bf03ee98e6c5cbad79023063a6d4c39a2c564500784d1d4145c5df2cbf53",
+      "moved_at": "2026-10-25T15:45:58.211570+08:00"
+    },
+    {
+      "module": "src.core.recovery.failure_recovery",
+      "source": "src\\core\\recovery\\failure_recovery.py",
+      "target": "_archive\\auto_20261025\\src\\core\\recovery\\failure_recovery.py",
+      "sha256": "fad71d59cc3591ee15f2f921ed6eb600156d909e2ad7c7818ca90bf8622e0f37",
+      "moved_at": "2026-10-25T15:58:02.231510+08:00"
+    },
+    {
+      "module": "src.core.features.elimination_engineer",
+      "source": "src\\core\\features\\elimination_engineer.py",
+      "target": "_archive\\auto_20261025\\src\\core\\features\\elimination_engineer.py",
+      "sha256": "6952d4112a734d501008608a727539711aaf8b2c7960375aa9ad736d9ae239c1",
+      "moved_at": "2026-10-25T16:00:49.590328+08:00"
+    },
+    {
+      "module": "src.core.models.enhanced_elimination_predictor",
+      "source": "src\\core\\models\\enhanced_elimination_predictor.py",
+      "target": "_archive\\auto_20261025\\src\\core\\models\\enhanced_elimination_predictor.py",
+      "sha256": "e13065af7b72f96059ade7592210de0eaea91eb5ab7b9de306a6efd03ff8a558",
+      "moved_at": "2026-10-25T16:00:49.591325+08:00"
+    },
+    {
+      "module": "src.core.models.hybrid_strategy_predictor",
+      "source": "src\\core\\models\\hybrid_strategy_predictor.py",
+      "target": "_archive\\auto_20261025\\src\\core\\models\\hybrid_strategy_predictor.py",
+      "sha256": "558d6ead0943269ba1e7a453a27010a68def7d543918c085633d0e6ae769a022",
+      "moved_at": "2026-10-25T16:00:49.595689+08:00"
+    },
+    {
+      "module": "src.core.models.pl5_elimination_predictor",
+      "source": "src\\core\\models\\pl5_elimination_predictor.py",
+      "target": "_archive\\auto_20261025\\src\\core\\models\\pl5_elimination_predictor.py",
+      "sha256": "12e4912505281226298ef8e45de1b0d9bcb8c38c2d66b308d61a70bb53c09f24",
+      "moved_at": "2026-10-25T16:00:49.596694+08:00"
+    },
+    {
+      "module": "src.core.monitoring.alerting",
+      "source": "src\\core\\monitoring\\alerting.py",
+      "target": "_archive\\auto_20261025\\src\\core\\monitoring\\alerting.py",
+      "sha256": "40ed19716cfd25fc37f619a62a4a9ede8e1a6733799733316342571605925de4",
+      "moved_at": "2026-10-25T16:00:49.597683+08:00"
+    },
+    {
+      "module": "src.core.utils.log_manager",
+      "source": "src\\core\\utils\\log_manager.py",
+      "target": "_archive\\auto_20261025\\src\\core\\utils\\log_manager.py",
+      "sha256": "8ddc0533528460bd5cbf9afafb552ac3492275196b62ae415f0b5c6b1921714f",
+      "moved_at": "2026-10-25T16:00:49.600686+08:00"
+    },
+    {
+      "module": "src.core.analysis.structural_dynamics",
+      "kind": "module",
+      "source": "src\\core\\analysis\\structural_dynamics.py",
+      "target": "_archive\\auto_20261025\\src\\core\\analysis\\structural_dynamics.py",
+      "sha256": "dbcb56a7b15faa8de7e53541fd37b760a132f56bd953ff83c53b0d5864b34885",
+      "moved_at": "2026-10-25T16:24:24.627280+08:00"
+    },
+    {
+      "module": "src.core.backup.backup_manager",
+      "kind": "module",
+      "source": "src\\core\\backup\\backup_manager.py",
+      "target": "_archive\\auto_20261025\\src\\core\\backup\\backup_manager.py",
+      "sha256": "423cbfb24c9df0ec2829598072c5dad7d35beafa9e4f90aeff706d865d6630ff",
+      "moved_at": "2026-10-25T16:24:24.629273+08:00"
+    },
+    {
+      "module": "src.core.email.sender",
+      "kind": "module",
+      "source": "src\\core\\email\\sender.py",
+      "target": "_archive\\auto_20261025\\src\\core\\email\\sender.py",
+      "sha256": "f98188d55fb59242d1fe12450e1cdc8b61f0d58ddb9b7bb70f29e9887a80f09f",
+      "moved_at": "2026-10-25T16:24:24.630273+08:00"
+    },
+    {
+      "module": "src.core.models.model_adapters",
+      "kind": "test",
+      "source": "tests/unit/test_model_adapters.py",
+      "target": "_archive\\auto_20261025\\tests\\unit\\test_model_adapters.py",
+      "sha256": "424ebd9e95005cc8d3bf37cadb8059ce153ea2c1beca54f1d9d33689d238e823",
+      "moved_at": "2026-10-25T16:24:24.633273+08:00"
+    },
+    {
+      "module": "src.core.utils.unified_error_handler",
+      "kind": "test",
+      "source": "tests/unit/test_unified_error_handler.py",
+      "target": "_archive\\auto_20261025\\tests\\unit\\test_unified_error_handler.py",
+      "sha256": "1e1775480c86d7522728576a83c064a7b8e3d23cbc0a566bcf7c0ca576b39df3",
+      "moved_at": "2026-10-25T16:24:24.640325+08:00"
+    },
+    {
+      "module": "src.core.self_learn_loop.consumer_matrix",
+      "kind": "module",
+      "source": "src\\core\\self_learn_loop\\consumer_matrix.py",
+      "target": "_archive\\auto_20261025\\src\\core\\self_learn_loop\\consumer_matrix.py",
+      "sha256": "f0b6523ecc17bec05bf4522c5ae80cbe967167ed5408ade0f87451ff81ec2e3a",
+      "moved_at": "2026-10-25T16:32:55.345066+08:00"
+    },
+    {
+      "module": "src.core.self_learn_loop.consumer_matrix",
+      "kind": "test",
+      "source": "tests/unit/test_consumer_matrix.py",
+      "target": "_archive\\auto_20261025\\tests\\unit\\test_consumer_matrix.py",
+      "sha256": "f84b7550d1f59187ec6a865bdf32a3f42f3707eac4490b4a04c2cd4d68349647",
+      "moved_at": "2026-10-25T16:32:55.346072+08:00"
+    },
+    {
+      "module": "src.core.self_learn_loop.ewc",
+      "kind": "module",
+      "source": "src\\core\\self_learn_loop\\ewc.py",
+      "target": "_archive\\auto_20261025\\src\\core\\self_learn_loop\\ewc.py",
+      "sha256": "4102ee75faaf94e4d115f696919dc74a0b282dbd86e97a867b8397f227d9c563",
+      "moved_at": "2026-10-25T16:32:55.348066+08:00"
+    },
+    {
+      "module": "src.core.self_learn_loop.ewc",
+      "kind": "test",
+      "source": "tests/unit/test_ewc.py",
+      "target": "_archive\\auto_20261025\\tests\\unit\\test_ewc.py",
+      "sha256": "81f47b0ad144077fbd5fa12f9e101d208a599beaca45d9c2e60d6aaeb42df448",
+      "moved_at": "2026-10-25T16:32:55.349066+08:00"
+    },
+    {
+      "module": "src.core.self_learn_loop.idempotency",
+      "kind": "module",
+      "source": "src\\core\\self_learn_loop\\idempotency.py",
+      "target": "_archive\\auto_20261025\\src\\core\\self_learn_loop\\idempotency.py",
+      "sha256": "9493de9da62eaa7df61fd51bdb64fd35be88081324c39c44a2b4fdb66ded2291",
+      "moved_at": "2026-10-25T16:32:55.350073+08:00"
+    },
+    {
+      "module": "src.core.self_learn_loop.idempotency",
+      "kind": "test",
+      "source": "tests/unit/test_idempotency.py",
+      "target": "_archive\\auto_20261025\\tests\\unit\\test_idempotency.py",
+      "sha256": "6a2dcec061b9833eb622e4bec89735cea3aa830ccbd6c27456f51a9afe2dd16b",
+      "moved_at": "2026-10-25T16:32:55.352600+08:00"
+    },
+    {
+      "module": "src.core.self_learn_loop.metric_consumer",
+      "kind": "module",
+      "source": "src\\core\\self_learn_loop\\metric_consumer.py",
+      "target": "_archive\\auto_20261025\\src\\core\\self_learn_loop\\metric_consumer.py",
+      "sha256": "0c573883a1befcf065069281dfab8754079c8965f4d8da4149ded15eaf5b3be2",
+      "moved_at": "2026-10-25T16:32:55.355635+08:00"
+    },
+    {
+      "module": "src.core.self_learn_loop.metric_consumer",
+      "kind": "test",
+      "source": "tests/unit/test_metric_consumer.py",
+      "target": "_archive\\auto_20261025\\tests\\unit\\test_metric_consumer.py",
+      "sha256": "936443f45c28d8ad5673966a2b8ac1fe176e8f255e8f53fc1a05f1b0a229c34c",
+      "moved_at": "2026-10-25T16:32:55.357639+08:00"
+    },
+    {
+      "module": "src.core.self_learn_loop.representation",
+      "kind": "module",
+      "source": "src\\core\\self_learn_loop\\representation.py",
+      "target": "_archive\\auto_20261025\\src\\core\\self_learn_loop\\representation.py",
+      "sha256": "6781b798b0a9a5b9df8d3c4a124d0e68ccad273fe77aaa91a89716a11963960c",
+      "moved_at": "2026-10-25T16:32:55.360634+08:00"
+    },
+    {
+      "module": "src.core.self_learn_loop.representation",
+      "kind": "test",
+      "source": "tests/unit/test_representation.py",
+      "target": "_archive\\auto_20261025\\tests\\unit\\test_representation.py",
+      "sha256": "035769ba6191f752df16cff49334ad1be6aa14304c24adf912ac1a3f649930d5",
+      "moved_at": "2026-10-25T16:32:55.362158+08:00"
+    },
+    {
+      "module": "src.core.self_learn_loop.request_validator",
+      "kind": "module",
+      "source": "src\\core\\self_learn_loop\\request_validator.py",
+      "target": "_archive\\auto_20261025\\src\\core\\self_learn_loop\\request_validator.py",
+      "sha256": "01c92747a598b5c0116549d4471f23023105cdf5e733bf3c73ff1fb2f739ec8a",
+      "moved_at": "2026-10-25T16:32:55.363156+08:00"
+    },
+    {
+      "module": "src.core.self_learn_loop.request_validator",
+      "kind": "test",
+      "source": "tests/unit/test_request_validator.py",
+      "target": "_archive\\auto_20261025\\tests\\unit\\test_request_validator.py",
+      "sha256": "4042e44b98ecd2c64b46fa6d20fbef4e8a2ffe7f11d190b7764bab7a217c45b6",
+      "moved_at": "2026-10-25T16:32:55.364156+08:00"
+    },
+    {
+      "module": "src.core.self_learn_loop.response",
+      "kind": "module",
+      "source": "src\\core\\self_learn_loop\\response.py",
+      "target": "_archive\\auto_20261025\\src\\core\\self_learn_loop\\response.py",
+      "sha256": "ba01da35a59a39b09a12fb52e7ba44245e43db757219d62c7f8082870087cb77",
+      "moved_at": "2026-10-25T16:32:55.365156+08:00"
+    },
+    {
+      "module": "src.core.models.model_adapters",
+      "kind": "module",
+      "source": "src\\core\\models\\model_adapters.py",
+      "target": "_archive\\auto_20261025\\src\\core\\models\\model_adapters.py",
+      "sha256": "c68c55b9cf8dcc7ae10006de6e40b49eba79650de1b55a3baf2ad73ff4066fff",
+      "moved_at": "2026-10-25T16:24:00+08:00"
+    },
+    {
+      "module": "src.core.utils.unified_error_handler",
+      "kind": "module",
+      "source": "src\\core\\utils\\unified_error_handler.py",
+      "target": "_archive\\auto_20261025\\src\\core\\utils\\unified_error_handler.py",
+      "sha256": "82725a1dd08a9c1b49857f043465002f2255858b09e69a6c3a781b9db3a81ea1",
+      "moved_at": "2026-10-25T16:24:00+08:00"
+    }
+  ]
+}

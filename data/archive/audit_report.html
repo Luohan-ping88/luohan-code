@@ -1,0 +1,96 @@
+<!doctype html><html lang="zh"><head><meta charset="utf-8">
+<title>位置达成率审计</title><style>
+* { box-sizing: border-box; }
+body { font-family: -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif;
+       margin: 0; padding: 24px; color: #1f2937; background: #f7f8fa; }
+.card { background: #fff; border-radius: 10px; padding: 20px 24px; margin-bottom: 18px;
+        box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+h1 { font-size: 22px; margin: 0 0 4px; color: #0f766e; }
+h2 { font-size: 17px; margin: 18px 0 10px; color: #111827; border-left: 4px solid #0d9488; padding-left: 10px; }
+.meta { color: #6b7280; font-size: 13px; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th, td { border: 1px solid #e5e7eb; padding: 8px 10px; text-align: center; }
+th { background: #f1f5f9; color: #334155; }
+td.pos { text-align: left; font-weight: 600; }
+.hit { background: #dcfce7; color: #166534; font-weight: 700; }
+.miss { background: #fee2e2; color: #991b1b; }
+.base { background: #fffbeb; }
+.badge { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+.b-ok { background: #dcfce7; color: #166534; }
+.b-warn { background: #fef9c3; color: #854d0e; }
+.b-bad { background: #fee2e2; color: #991b1b; }
+.note { background: #ecfeff; border-left: 4px solid #06b6d4; padding: 10px 14px;
+        border-radius: 6px; font-size: 13px; color: #155e75; margin: 10px 0; }
+.cols { display: flex; gap: 16px; flex-wrap: wrap; }
+.col { flex: 1; min-width: 220px; }
+ul { margin: 6px 0 6px 18px; padding: 0; }
+li { margin: 3px 0; }
+.code { font-family: ui-monospace, Menlo, Consolas, monospace; background: #f1f5f9;
+        padding: 1px 5px; border-radius: 4px; }
+</style></head>
+<body>
+<div class="card">
+  <h1>位置达成率审计 (优化决策依据)</h1>
+  <div class="meta">生成时间: 2026-11-29T23:27:18 ｜ 已对账期数: 245
+  ｜ 窗口: 全部</div>
+  <div class="note"><b>核验顺序(用户要求):</b> 先以 <b>Top8 为基数</b> 核验(随机基线 0.80),
+  再考虑 Top5(基线 0.50)、Top3(基线 0.30)。位置评级与"最弱位置"均以 Top8→Top5→Top3 复合排序。</div>
+</div>
+<div class="card">
+  <h2>各位置达成率对照</h2>
+  <table>
+    <tr><th>位置</th><th>Top8(基数)</th><th>Top5</th><th>Top3</th>
+        <th>无信息基线 8/5/3</th><th>评级</th></tr>
+    <tr><td class='pos'>万位 ←最弱</td><td class='base'><b>75.1%</b></td><td>50.2%</td><td>28.6%</td><td>80.0% / 50.0% / 30.0%</td><td><span class='badge b-warn'>轻度</span></td></tr><tr><td class='pos'>千位</td><td class='base'><b>80.0%</b></td><td>51.0%</td><td>29.4%</td><td>80.0% / 50.0% / 30.0%</td><td><span class='badge b-ok'>健康</span></td></tr><tr><td class='pos'>百位</td><td class='base'><b>77.1%</b></td><td>53.9%</td><td>31.4%</td><td>80.0% / 50.0% / 30.0%</td><td><span class='badge b-warn'>轻度</span></td></tr><tr><td class='pos'>十位 ←最强</td><td class='base'><b>80.8%</b></td><td>49.0%</td><td>36.7%</td><td>80.0% / 50.0% / 30.0%</td><td><span class='badge b-ok'>健康</span></td></tr><tr><td class='pos'>个位</td><td class='base'><b>78.4%</b></td><td>46.1%</td><td>31.8%</td><td>80.0% / 50.0% / 30.0%</td><td><span class='badge b-warn'>轻度</span></td></tr>
+  </table>
+  <div class="meta">最强位置: 十位 ｜ 最弱位置: 万位</div>
+</div>
+<div class="card">
+  <h2>诊断结论</h2>
+  <div style="font-size:14px;line-height:1.7;">共 245 期已对账。以 Top8 为基数核验: 最强=十位(Top8 80.8%), 最弱=万位(Top8 75.1%)。 存在 Top8 低于基线的位置, 属可优化短板, 见下方根因与建议。</div>
+</div>
+<div class="card">
+  <h2>根因与优化建议(按位置)</h2>
+  <div class="cols">
+        <div class="col">
+          <h3 style="margin:6px 0;color:#0f766e;">万位
+            <span class="badge b-warn">轻度</span></h3>
+          <b>根因:</b><ul><li>Top8命中率 75.1% 略低于 i.i.d. 基线 80%, 落在随机波动范围内, 暂不构成问题。</li></ul>
+          <b>优化建议:</b><ul><li>持续观察, 待 ≥30 期后再判定是否系统性偏低</li></ul>
+        </div>
+        <div class="col">
+          <h3 style="margin:6px 0;color:#0f766e;">千位
+            <span class="badge b-ok">健康</span></h3>
+          <b>根因:</b><ul><li>Top8/5/3 均达/超 i.i.d. 基线, 该位置预测健康。</li></ul>
+          <b>优化建议:</b><ul><li>维持现状; 各位置已达/超无信息基线, 但**不等于已到顶**: 精度提升仍可沿 参数/融合口径/特征子集 三个方向继续验证</li></ul>
+        </div>
+        <div class="col">
+          <h3 style="margin:6px 0;color:#0f766e;">百位
+            <span class="badge b-warn">轻度</span></h3>
+          <b>根因:</b><ul><li>Top8命中率 77.1% 略低于 i.i.d. 基线 80%, 落在随机波动范围内, 暂不构成问题。</li></ul>
+          <b>优化建议:</b><ul><li>持续观察, 待 ≥30 期后再判定是否系统性偏低</li></ul>
+        </div>
+        <div class="col">
+          <h3 style="margin:6px 0;color:#0f766e;">十位
+            <span class="badge b-ok">健康</span></h3>
+          <b>根因:</b><ul><li>Top8/5/3 均达/超 i.i.d. 基线, 该位置预测健康。</li></ul>
+          <b>优化建议:</b><ul><li>维持现状; 各位置已达/超无信息基线, 但**不等于已到顶**: 精度提升仍可沿 参数/融合口径/特征子集 三个方向继续验证</li></ul>
+        </div>
+        <div class="col">
+          <h3 style="margin:6px 0;color:#0f766e;">个位
+            <span class="badge b-warn">轻度</span></h3>
+          <b>根因:</b><ul><li>Top8命中率 78.4% 略低于 i.i.d. 基线 80%, 落在随机波动范围内, 暂不构成问题。</li></ul>
+          <b>优化建议:</b><ul><li>持续观察, 待 ≥30 期后再判定是否系统性偏低</li></ul>
+        </div></div>
+</div>
+
+        <h2>近期逐期 Top8 命中(✓=中 ✗=未中)</h2>
+        <table>
+          <tr><th>期号</th><th>万位</th><th>千位</th><th>百位</th><th>十位</th><th>个位</th></tr>
+          <tr><td>2026290</td><td class='miss'>0✗</td><td class='hit'>3✓</td><td class='hit'>9✓</td><td class='hit'>3✓</td><td class='hit'>6✓</td></tr><tr><td>2026291</td><td class='hit'>2✓</td><td class='hit'>7✓</td><td class='miss'>6✗</td><td class='hit'>2✓</td><td class='hit'>4✓</td></tr><tr><td>2026292</td><td class='hit'>4✓</td><td class='hit'>4✓</td><td class='miss'>6✗</td><td class='hit'>1✓</td><td class='hit'>0✓</td></tr><tr><td>2026293</td><td class='hit'>8✓</td><td class='hit'>1✓</td><td class='miss'>1✗</td><td class='hit'>4✓</td><td class='hit'>6✓</td></tr><tr><td>2026294</td><td class='hit'>3✓</td><td class='miss'>2✗</td><td class='hit'>9✓</td><td class='hit'>3✓</td><td class='hit'>8✓</td></tr><tr><td>2026295</td><td class='hit'>2✓</td><td class='miss'>9✗</td><td class='miss'>1✗</td><td class='hit'>2✓</td><td class='hit'>9✓</td></tr><tr><td>2026296</td><td class='hit'>3✓</td><td class='hit'>2✓</td><td class='miss'>0✗</td><td class='hit'>5✓</td><td class='hit'>1✓</td></tr><tr><td>2026297</td><td class='hit'>7✓</td><td class='hit'>7✓</td><td class='hit'>7✓</td><td class='hit'>8✓</td><td class='hit'>7✓</td></tr><tr><td>2026298</td><td class='hit'>5✓</td><td class='hit'>9✓</td><td class='miss'>7✗</td><td class='hit'>0✓</td><td class='hit'>8✓</td></tr><tr><td>2026299</td><td class='hit'>1✓</td><td class='hit'>7✓</td><td class='miss'>0✗</td><td class='hit'>2✓</td><td class='hit'>9✓</td></tr><tr><td>2026300</td><td class='hit'>3✓</td><td class='hit'>9✓</td><td class='hit'>8✓</td><td class='miss'>7✗</td><td class='miss'>0✗</td></tr><tr><td>2026301</td><td class='hit'>5✓</td><td class='hit'>4✓</td><td class='hit'>4✓</td><td class='hit'>6✓</td><td class='hit'>3✓</td></tr><tr><td>2026302</td><td class='hit'>9✓</td><td class='hit'>8✓</td><td class='hit'>2✓</td><td class='hit'>9✓</td><td class='hit'>2✓</td></tr><tr><td>2026303</td><td class='hit'>2✓</td><td class='hit'>8✓</td><td class='miss'>6✗</td><td class='hit'>7✓</td><td class='hit'>2✓</td></tr><tr><td>2026304</td><td class='hit'>2✓</td><td class='hit'>9✓</td><td class='miss'>0✗</td><td class='miss'>1✗</td><td class='hit'>7✓</td></tr><tr><td>2026305</td><td class='hit'>2✓</td><td class='hit'>6✓</td><td class='miss'>0✗</td><td class='hit'>8✓</td><td class='hit'>1✓</td></tr><tr><td>2026306</td><td class='hit'>0✓</td><td class='hit'>3✓</td><td class='hit'>2✓</td><td class='hit'>4✓</td><td class='hit'>3✓</td></tr><tr><td>2026307</td><td class='miss'>0✗</td><td class='hit'>6✓</td><td class='hit'>7✓</td><td class='hit'>4✓</td><td class='hit'>7✓</td></tr><tr><td>2026308</td><td class='hit'>3✓</td><td class='hit'>6✓</td><td class='hit'>2✓</td><td class='miss'>9✗</td><td class='hit'>1✓</td></tr><tr><td>2026309</td><td class='miss'>0✗</td><td class='hit'>3✓</td><td class='hit'>3✓</td><td class='miss'>0✗</td><td class='miss'>9✗</td></tr><tr><td>2026310</td><td class='hit'>1✓</td><td class='hit'>6✓</td><td class='hit'>2✓</td><td class='hit'>6✓</td><td class='hit'>9✓</td></tr><tr><td>2026311</td><td class='hit'>8✓</td><td class='hit'>4✓</td><td class='hit'>0✓</td><td class='hit'>5✓</td><td class='hit'>7✓</td></tr><tr><td>2026312</td><td class='hit'>7✓</td><td class='hit'>7✓</td><td class='hit'>1✓</td><td class='hit'>4✓</td><td class='hit'>4✓</td></tr><tr><td>2026313</td><td class='hit'>0✓</td><td class='hit'>3✓</td><td class='hit'>6✓</td><td class='hit'>6✓</td><td class='miss'>7✗</td></tr><tr><td>2026314</td><td class='hit'>8✓</td><td class='hit'>4✓</td><td class='hit'>3✓</td><td class='hit'>4✓</td><td class='hit'>3✓</td></tr><tr><td>2026315</td><td class='hit'>4✓</td><td class='miss'>0✗</td><td class='hit'>2✓</td><td class='miss'>2✗</td><td class='hit'>7✓</td></tr><tr><td>2026316</td><td class='miss'>1✗</td><td class='hit'>4✓</td><td class='miss'>0✗</td><td class='miss'>0✗</td><td class='hit'>6✓</td></tr><tr><td>2026317</td><td class='miss'>5✗</td><td class='miss'>5✗</td><td class='hit'>3✓</td><td class='hit'>4✓</td><td class='hit'>8✓</td></tr><tr><td>2026318</td><td class='hit'>5✓</td><td class='miss'>0✗</td><td class='hit'>4✓</td><td class='hit'>0✓</td><td class='hit'>8✓</td></tr><tr><td>2026319</td><td class='miss'>9✗</td><td class='hit'>7✓</td><td class='hit'>2✓</td><td class='miss'>7✗</td><td class='hit'>7✓</td></tr>
+        </table>
+<div class="card">
+  <div class="meta">本审计由 <span class="code">scripts/prediction_archive.py build_audit</span>
+  自动生成。原则: 以实际数据为准, 不强行依赖主观设想, 但在 i.i.d. 现实下仍压榨【数据支持】的合法优化。</div>
+</div>
+</body></html>

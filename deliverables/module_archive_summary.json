@@ -1,0 +1,16 @@
+{
+  "schema": "pl5.module_archive_plan/1.0",
+  "total_zero_fanin": 50,
+  "by_recommendation": {
+    "keep_package": 26,
+    "keep_runtime_referenced": 2,
+    "keep_test_referenced": 6,
+    "keep_entrypoint": 11,
+    "keep_override": 5
+  },
+  "archive_candidates": [],
+  "archive_preferred": [],
+  "csv": "deliverables\\module_archive_plan.csv",
+  "apply": false,
+  "note": "只读确认清单；执行归档需人工确认后运行 archive_zero_fanin.py --apply。"
+}

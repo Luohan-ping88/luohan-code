@@ -1,0 +1,90 @@
+{
+  "ok": true,
+  "generated_at": "2026-08-29T09:46:47",
+  "short_window": 10,
+  "thermal_z": 1.0,
+  "positions": {
+    "wan": {
+      "intensity": 0.047889,
+      "max_abs_z": 2.1121,
+      "thermal_tier": "炽热",
+      "direction": "cold",
+      "hot_digits": [
+        2,
+        9
+      ],
+      "cold_digits": [
+        0,
+        3,
+        6,
+        7
+      ],
+      "rate": 0.005197
+    },
+    "qian": {
+      "intensity": 0.020043,
+      "max_abs_z": 1.077,
+      "thermal_tier": "微温",
+      "direction": "hot",
+      "hot_digits": [
+        1,
+        6
+      ],
+      "cold_digits": [
+        5,
+        9
+      ],
+      "rate": -0.005185
+    },
+    "bai": {
+      "intensity": 0.032953,
+      "max_abs_z": 1.1406,
+      "thermal_tier": "微温",
+      "direction": "hot",
+      "hot_digits": [
+        0,
+        1,
+        6
+      ],
+      "cold_digits": [
+        4,
+        5,
+        8
+      ],
+      "rate": -0.004548
+    },
+    "shi": {
+      "intensity": 0.019556,
+      "max_abs_z": 1.1156,
+      "thermal_tier": "微温",
+      "direction": "hot",
+      "hot_digits": [
+        7,
+        8
+      ],
+      "cold_digits": [
+        0,
+        1
+      ],
+      "rate": -0.000381
+    },
+    "ge": {
+      "intensity": 0.034334,
+      "max_abs_z": 2.0941,
+      "thermal_tier": "炽热",
+      "direction": "cold",
+      "hot_digits": [
+        5
+      ],
+      "cold_digits": [
+        2,
+        6,
+        7
+      ],
+      "rate": -0.001467
+    }
+  },
+  "n_hot_digits_total": 10,
+  "n_cold_digits_total": 14,
+  "usage": "仅供状态感知与标注；不得据此调整 top-k 或融合权重(实测无可利用增益)"
+}

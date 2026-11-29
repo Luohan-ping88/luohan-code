@@ -1,0 +1,279 @@
+﻿script,path,loc,refs,class,suggested_action,mtime
+_a2_higher_order,scripts\_a2_higher_order.py,82,0,探针(零引用),候选归档 _archive/,2026-10-16
+_audit_compile_sweep,scripts\_audit_compile_sweep.py,36,1,被引用,保留,2026-09-13
+_audit_model_vs_random,scripts\_audit_model_vs_random.py,61,0,探针(零引用),候选归档 _archive/,2026-09-27
+_audit_top8_ceiling,scripts\_audit_top8_ceiling.py,41,0,探针(零引用),候选归档 _archive/,2026-09-13
+_audit_uniformity,scripts\_audit_uniformity.py,41,0,探针(零引用),候选归档 _archive/,2026-09-27
+_b_graph_backtest,scripts\_b_graph_backtest.py,123,0,探针(零引用),候选归档 _archive/,2026-09-27
+_edge_reexam,scripts\_edge_reexam.py,141,0,探针(零引用),候选归档 _archive/,2026-10-16
+_o74_resend_2026272,scripts\_o74_resend_2026272.py,85,0,探针(零引用),候选归档 _archive/,2026-10-16
+_observe_launch,scripts\_observe_launch.py,130,0,探针(零引用),候选归档 _archive/,2026-10-08
+_perm_grid_parity,scripts\_perm_grid_parity.py,106,1,被引用,保留,2026-09-13
+_recheck_2026283_probe,scripts\_recheck_2026283_probe.py,96,0,探针(零引用),候选归档 _archive/,2026-10-24
+_recheck_audit_gate_order,scripts\_recheck_audit_gate_order.py,246,4,被引用,保留,2026-10-19
+_recheck_edge_promote_gate,scripts\_recheck_edge_promote_gate.py,576,4,被引用,保留,2026-10-20
+_recheck_model_layer_state,scripts\_recheck_model_layer_state.py,134,0,探针(零引用),候选归档 _archive/,2026-10-24
+_recheck_proc_20261024,scripts\_recheck_proc_20261024.py,35,0,探针(零引用),候选归档 _archive/,2026-10-24
+_recheck_proc_scan,scripts\_recheck_proc_scan.py,59,0,探针(零引用),候选归档 _archive/,2026-10-08
+_recheck_procscan,scripts\_recheck_procscan.py,66,0,探针(零引用),候选归档 _archive/,2026-10-09
+_recheck_pvoted_single_hypothesis,scripts\_recheck_pvoted_single_hypothesis.py,125,0,探针(零引用),候选归档 _archive/,2026-10-24
+_recheck_selfheal_freshness,scripts\_recheck_selfheal_freshness.py,450,8,被引用,保留,2026-10-19
+_recheck_systemlog_scan,scripts\_recheck_systemlog_scan.py,92,0,探针(零引用),候选归档 _archive/,2026-10-09
+_recheck_whitelist_health,scripts\_recheck_whitelist_health.py,59,0,探针(零引用),候选归档 _archive/,2026-10-08
+_recheck_worktree_drift,scripts\_recheck_worktree_drift.py,238,3,被引用,保留,2026-10-19
+_repro_record_prediction,scripts\_repro_record_prediction.py,79,0,探针(零引用),候选归档 _archive/,2026-09-27
+_run_legacy_yield_audit,scripts\_run_legacy_yield_audit.py,42,0,探针(零引用),候选归档 _archive/,2026-09-13
+_shadow_f11_calib_before_weights,scripts\_shadow_f11_calib_before_weights.py,130,0,探针(零引用),候选归档 _archive/,2026-10-24
+_smoke_archive,scripts\_smoke_archive.py,100,0,探针(零引用),候选归档 _archive/,2026-09-27
+_smoke_cyclic_integration,scripts\_smoke_cyclic_integration.py,130,0,探针(零引用),候选归档 _archive/,2026-09-27
+_smoke_decorrelate_integration,scripts\_smoke_decorrelate_integration.py,81,0,探针(零引用),候选归档 _archive/,2026-09-13
+_smoke_prediction_enhancements,scripts\_smoke_prediction_enhancements.py,267,0,探针(零引用),候选归档 _archive/,2026-09-27
+_smoke_recheck_optimizations,scripts\_smoke_recheck_optimizations.py,144,0,探针(零引用),候选归档 _archive/,2026-09-27
+_smoke_research_platform,scripts\_smoke_research_platform.py,92,0,探针(零引用),候选归档 _archive/,2026-09-13
+_test_closed_loop,scripts\_test_closed_loop.py,50,0,探针(零引用),候选归档 _archive/,2026-09-13
+_test_cross_window_select,scripts\_test_cross_window_select.py,71,0,探针(零引用),候选归档 _archive/,2026-09-13
+_test_fix_abc,scripts\_test_fix_abc.py,339,0,探针(零引用),候选归档 _archive/,2026-09-27
+_test_platform_bus,scripts\_test_platform_bus.py,26,0,探针(零引用),候选归档 _archive/,2026-09-27
+_test_rolling_window,scripts\_test_rolling_window.py,78,0,探针(零引用),候选归档 _archive/,2026-09-27
+_test_strategy_full,scripts\_test_strategy_full.py,114,0,探针(零引用),候选归档 _archive/,2026-09-27
+_test_taskmap_selfcheck,scripts\_test_taskmap_selfcheck.py,78,3,被引用,保留,2026-10-08
+_verify_continuous_review_integration,scripts\_verify_continuous_review_integration.py,79,0,探针(零引用),候选归档 _archive/,2026-09-13
+_verify_coverage_opt,scripts\_verify_coverage_opt.py,44,0,探针(零引用),候选归档 _archive/,2026-09-13
+_verify_decorrelate_e2e,scripts\_verify_decorrelate_e2e.py,103,0,探针(零引用),候选归档 _archive/,2026-10-04
+_verify_decorrelate_fix,scripts\_verify_decorrelate_fix.py,154,0,探针(零引用),候选归档 _archive/,2026-09-27
+_verify_feature_verdict_fix,scripts\_verify_feature_verdict_fix.py,171,0,探针(零引用),候选归档 _archive/,2026-10-04
+_verify_siggate_fmt_20261024,scripts\_verify_siggate_fmt_20261024.py,58,0,探针(零引用),候选归档 _archive/,2026-10-24
+_verify_structbreak,scripts\_verify_structbreak.py,57,0,探针(零引用),候选归档 _archive/,2026-09-13
+accuracy_control_chart,scripts\accuracy_control_chart.py,209,0,零引用(需确认),人工确认是否被 prompt/计划任务引用,2026-10-05
+analyze_feature_importance,scripts\analyze_feature_importance.py,96,0,零引用(需确认),人工确认是否被 prompt/计划任务引用,2026-09-27
+analyze_position_accuracy_20260819,scripts\analyze_position_accuracy_20260819.py,88,0,零引用(需确认),人工确认是否被 prompt/计划任务引用,2026-09-13
+analyze_round_diversity,scripts\analyze_round_diversity.py,150,0,零引用(需确认),人工确认是否被 prompt/计划任务引用,2026-09-13
+approve_correction,scripts\approve_correction.py,198,6,被引用,保留,2026-09-27
+_apply2,scripts\audit\_apply2.py,13,0,探针(零引用),候选归档 _archive/,2026-09-27
+_smoke_c15,scripts\audit\_smoke_c15.py,20,0,探针(零引用),候选归档 _archive/,2026-09-27
+_smoke_imports,scripts\audit\_smoke_imports.py,25,0,探针(零引用),候选归档 _archive/,2026-09-27
+_smoke_pkl_load,scripts\audit\_smoke_pkl_load.py,20,0,探针(零引用),候选归档 _archive/,2026-09-27
+add_silent_except_logging,scripts\audit\add_silent_except_logging.py,109,0,零引用(需确认),人工确认是否被 prompt/计划任务引用,2026-09-13
+apply_restricted_unpickler,scripts\audit\apply_restricted_unpickler.py,30,0,零引用(需确认),人工确认是否被 prompt/计划任务引用,2026-09-27
+dump_major_snippets,scripts\audit\dump_major_snippets.py,141,0,零引用(需确认),人工确认是否被 prompt/计划任务引用,2026-09-13
+fix_m_api_batch,scripts\audit\fix_m_api_batch.py,309,0,零引用(需确认),人工确认是否被 prompt/计划任务引用,2026-10-16
+fix_m_security_batch,scripts\audit\fix_m_security_batch.py,549,0,零引用(需确认),人工确认是否被 prompt/计划任务引用,2026-09-13
+rename_bayesian_key,scripts\audit\rename_bayesian_key.py,25,0,零引用(需确认),人工确认是否被 prompt/计划任务引用,2026-09-27
+scan_silent_except,scripts\audit\scan_silent_except.py,77,0,零引用(需确认),人工确认是否被 prompt/计划任务引用,2026-09-13
+smoke_2c,scripts\audit\smoke_2c.py,94,0,零引用(需确认),人工确认是否被 prompt/计划任务引用,2026-09-27
+smoke_m_security,scripts\audit\smoke_m_security.py,140,0,零引用(需确认),人工确认是否被 prompt/计划任务引用,2026-09-27
+verify_sdd_v2_claims,scripts\audit\verify_sdd_v2_claims.py,125,0,零引用(需确认),人工确认是否被 prompt/计划任务引用,2026-09-13
+verify_sdd_v2_major,scripts\audit\verify_sdd_v2_major.py,166,0,零引用(需确认),人工确认是否被 prompt/计划任务引用,2026-09-13
+audit_gate_lock,scripts\audit_gate_lock.py,192,9,被引用,保留,2026-10-17
+backfill_archive,scripts\backfill_archive.py,95,0,零引用(需确认),人工确认是否被 prompt/计划任务引用,2026-09-27
+backfill_replay_snapshots,scripts\backfill_replay_snapshots.py,240,0,零引用(需确认),人工确认是否被 prompt/计划任务引用,2026-10-16
+__init__,scripts\benchmark\__init__.py,0,645,被引用,保留,2026-09-19
+decision_latency,scripts\benchmark\decision_latency.py,108,0,零引用(需确认),人工确认是否被 prompt/计划任务引用,2026-09-19
+g1_uniformity_gate,scripts\benchmark\g1_uniformity_gate.py,169,0,零引用(需确认),人工确认是否被 prompt/计划任务引用,2026-09-19
+metrics_dedup,scripts\benchmark\metrics_dedup.py,167,0,零引用(需确认),人工确认是否被 prompt/计划任务引用,2026-09-19
+selectivity_yield_curve,scripts\benchmark\selectivity_yield_curve.py,168,1,被引用,保留,2026-09-19
+bsts_spectral_diagnostic,scripts\bsts_spectral_diagnostic.py,102,0,零引用(需确认),人工确认是否被 prompt/计划任务引用,2026-09-27
+build_gate2_mde_calibration,scripts\build_gate2_mde_calibration.py,284,1,被引用,保留,2026-10-16
+build_observability_center,scripts\build_observability_center.py,150,0,零引用(需确认),人工确认是否被 prompt/计划任务引用,2026-10-20
+calibration_shadow_audit,scripts\calibration_shadow_audit.py,152,0,零引用(需确认),人工确认是否被 prompt/计划任务引用,2026-10-23
+check_feature_contract,scripts\check_feature_contract.py,276,9,被引用,保留,2026-09-13
+check_importance,scripts\check_importance.py,17,0,零引用(需确认),人工确认是否被 prompt/计划任务引用,2026-09-13
+check_importance_all,scripts\check_importance_all.py,32,0,零引用(需确认),人工确认是否被 prompt/计划任务引用,2026-09-13
+check_prediction_archive_continuity,scripts\check_prediction_archive_continuity.py,106,5,被引用,保留,2026-10-16
+clustering_test,scripts\clustering_test.py,349,0,零引用(需确认),人工确认是否被 prompt/计划任务引用,2026-09-27
+commit_learning_artifacts,scripts\commit_learning_artifacts.py,275,2,被引用,保留,2026-10-20
+compare_predictors,scripts\compare_predictors.py,129,0,零引用(需确认),人工确认是否被 prompt/计划任务引用,2026-09-13
+cps_ab_experiment,scripts\cps_ab_experiment.py,313,5,被引用,保留,2026-10-19
+cps_internal_features_report,scripts\cps_internal_features_report.py,337,0,零引用(需确认),人工确认是否被 prompt/计划任务引用,2026-09-27
+cps_window_sweep,scripts\cps_window_sweep.py,215,0,零引用(需确认),人工确认是否被 prompt/计划任务引用,2026-10-19
+cross_period_state_diagnostic,scripts\cross_period_state_diagnostic.py,426,2,被引用,保留,2026-10-16
+cycle_cost_audit,scripts\cycle_cost_audit.py,264,2,被引用,保留,2026-10-21
+cycle_ownership_probe,scripts\cycle_ownership_probe.py,160,4,被引用,保留,2026-10-16
+daily_check,scripts\daily_check.py,1874,112,被引用,保留,2026-10-25
+danger_scan_this_cycle,scripts\danger_scan_this_cycle.py,144,0,零引用(需确认),人工确认是否被 prompt/计划任务引用,2026-10-16
+data_quality_gate,scripts\data_quality_gate.py,354,3,被引用,保留,2026-10-25
+debug_predictions,scripts\debug_predictions.py,83,0,零引用(需确认),人工确认是否被 prompt/计划任务引用,2026-09-13
+check_environment,scripts\deploy\check_environment.py,424,7,被引用,保留,2026-10-16
+check_pl5_processes,scripts\deploy\check_pl5_processes.py,52,0,零引用(需确认),人工确认是否被 prompt/计划任务引用,2026-09-27
+deploy,scripts\deploy\deploy.py,444,152,被引用,保留,2026-09-13
+init_config,scripts\deploy\init_config.py,413,11,被引用,保留,2026-10-08
+install_dependencies,scripts\deploy\install_dependencies.py,341,9,被引用,保留,2026-09-13
+pre_deploy_check,scripts\deploy\pre_deploy_check.py,451,2,被引用,保留,2026-09-27
+process_watchdog,scripts\deploy\process_watchdog.py,311,4,被引用,保留,2026-09-25
+rollback,scripts\deploy\rollback.py,573,142,被引用,保留,2026-10-16
+secrets_manager,scripts\deploy\secrets_manager.py,142,3,被引用,保留,2026-09-13
+stop_pl5_processes,scripts\deploy\stop_pl5_processes.py,61,11,被引用,保留,2026-09-27
+detection_review,scripts\detection_review.py,166,2,被引用,保留,2026-10-23
+diag_accuracy_trend,scripts\diag_accuracy_trend.py,170,0,零引用(需确认),人工确认是否被 prompt/计划任务引用,2026-10-05
+diag_changepoint,scripts\diag_changepoint.py,103,0,零引用(需确认),人工确认是否被 prompt/计划任务引用,2026-10-05
+diag_contract_decline,scripts\diag_contract_decline.py,114,0,零引用(需确认),人工确认是否被 prompt/计划任务引用,2026-10-05
+diag_drift_and_gate,scripts\diag_drift_and_gate.py,110,0,零引用(需确认),人工确认是否被 prompt/计划任务引用,2026-10-05
+diag_lock_beforeafter,scripts\diag_lock_beforeafter.py,98,0,零引用(需确认),人工确认是否被 prompt/计划任务引用,2026-10-05
+diag_model_forensics,scripts\diag_model_forensics.py,118,0,零引用(需确认),人工确认是否被 prompt/计划任务引用,2026-10-05
+diag_model_hit_rates,scripts\diag_model_hit_rates.py,111,0,零引用(需确认),人工确认是否被 prompt/计划任务引用,2026-10-16
+diag_position_attribution,scripts\diag_position_attribution.py,149,0,零引用(需确认),人工确认是否被 prompt/计划任务引用,2026-10-16
+diag_regret_contamination,scripts\diag_regret_contamination.py,61,0,零引用(需确认),人工确认是否被 prompt/计划任务引用,2026-10-06
+diag_truncation_impact,scripts\diag_truncation_impact.py,116,0,零引用(需确认),人工确认是否被 prompt/计划任务引用,2026-10-06
+diag_wan_rootcause,scripts\diag_wan_rootcause.py,113,0,零引用(需确认),人工确认是否被 prompt/计划任务引用,2026-10-05
+diag_window_alignment,scripts\diag_window_alignment.py,121,0,零引用(需确认),人工确认是否被 prompt/计划任务引用,2026-10-05
+diagnose_features,scripts\diagnose_features.py,141,0,零引用(需确认),人工确认是否被 prompt/计划任务引用,2026-09-13
+diagnose_system,scripts\diagnose_system.py,148,0,零引用(需确认),人工确认是否被 prompt/计划任务引用,2026-09-13
+dtz_convert,scripts\dtz_convert.py,179,0,零引用(需确认),人工确认是否被 prompt/计划任务引用,2026-09-13
+elimination_acceptance_gate,scripts\elimination_acceptance_gate.py,190,0,零引用(需确认),人工确认是否被 prompt/计划任务引用,2026-10-05
+evaluate_pappus_theorem,scripts\evaluate_pappus_theorem.py,634,0,零引用(需确认),人工确认是否被 prompt/计划任务引用,2026-09-13
+feature_ablation_report,scripts\feature_ablation_report.py,134,3,被引用,保留,2026-10-05
+feature_diversity_diagnostic,scripts\feature_diversity_diagnostic.py,166,0,零引用(需确认),人工确认是否被 prompt/计划任务引用,2026-09-27
+feature_input_fingerprint,scripts\feature_input_fingerprint.py,234,1,被引用,保留,2026-10-20
+full_evaluation,scripts\full_evaluation.py,174,0,零引用(需确认),人工确认是否被 prompt/计划任务引用,2026-09-13
+gate_watcher_20260926,scripts\gate_watcher_20260926.py,63,0,零引用(需确认),人工确认是否被 prompt/计划任务引用,2026-09-26
+graph_refusion_backtest,scripts\graph_refusion_backtest.py,458,0,零引用(需确认),人工确认是否被 prompt/计划任务引用,2026-10-16
+grid_transition_parity,scripts\grid_transition_parity.py,180,6,被引用,保留,2026-09-13
+holiday_optimize_runner,scripts\holiday_optimize_runner.py,323,0,零引用(需确认),人工确认是否被 prompt/计划任务引用,2026-10-14
+hot_digit_persistence,scripts\hot_digit_persistence.py,136,0,零引用(需确认),人工确认是否被 prompt/计划任务引用,2026-09-13
+hot_reversion_all10,scripts\hot_reversion_all10.py,279,4,被引用,保留,2026-09-13
+information_sentinel,scripts\information_sentinel.py,228,1,被引用,保留,2026-10-20
+learning_artifact_observatory,scripts\learning_artifact_observatory.py,514,6,被引用,保留,2026-10-20
+am_gate,scripts\lint\am_gate.py,79,0,零引用(需确认),人工确认是否被 prompt/计划任务引用,2026-09-15
+big_file_gate,scripts\lint\big_file_gate.py,154,0,零引用(需确认),人工确认是否被 prompt/计划任务引用,2026-09-15
+check_no_new_broad_except,scripts\lint\check_no_new_broad_except.py,113,0,零引用(需确认),人工确认是否被 prompt/计划任务引用,2026-09-13
+log_reader_mixed,scripts\log_reader_mixed.py,116,0,零引用(需确认),人工确认是否被 prompt/计划任务引用,2026-09-30
+machine_bias_detection,scripts\machine_bias_detection.py,223,2,被引用,保留,2026-09-13
+maintain_compress_logs,scripts\maintain_compress_logs.py,98,0,零引用(需确认),人工确认是否被 prompt/计划任务引用,2026-10-16
+purge_iid_ceiling_wording,scripts\maintenance\purge_iid_ceiling_wording.py,121,0,零引用(需确认),人工确认是否被 prompt/计划任务引用,2026-09-13
+manual_retrain_pkl_171,scripts\manual_retrain_pkl_171.py,287,2,被引用,保留,2026-10-06
+memory_gate_check,scripts\memory_gate_check.py,57,3,被引用,保留,2026-09-13
+model_capability_pruning_audit,scripts\model_capability_pruning_audit.py,578,1,被引用,保留,2026-10-24
+model_inference_strength_audit,scripts\model_inference_strength_audit.py,450,3,被引用,保留,2026-10-24
+model_strength_weakness_analysis,scripts\model_strength_weakness_analysis.py,295,0,零引用(需确认),人工确认是否被 prompt/计划任务引用,2026-10-07
+multiwindow_periodic_analysis,scripts\multiwindow_periodic_analysis.py,466,1,被引用,保留,2026-09-13
+o35_decision_margin_report,scripts\o35_decision_margin_report.py,128,0,零引用(需确认),人工确认是否被 prompt/计划任务引用,2026-10-08
+o46_rank_signal_monitor,scripts\o46_rank_signal_monitor.py,245,0,零引用(需确认),人工确认是否被 prompt/计划任务引用,2026-10-19
+omission_pool_gate_eval,scripts\omission_pool_gate_eval.py,153,0,零引用(需确认),人工确认是否被 prompt/计划任务引用,2026-10-16
+optimize_yield,scripts\optimize_yield.py,371,6,被引用,保留,2026-10-19
+p0_loglift_scan,scripts\p0_loglift_scan.py,420,0,零引用(需确认),人工确认是否被 prompt/计划任务引用,2026-10-16
+p1_deficit_orientation_scan,scripts\p1_deficit_orientation_scan.py,353,0,零引用(需确认),人工确认是否被 prompt/计划任务引用,2026-10-16
+p1_prereg_holdout,scripts\p1_prereg_holdout.py,222,0,零引用(需确认),人工确认是否被 prompt/计划任务引用,2026-10-16
+p1_prereg_v2_multifold,scripts\p1_prereg_v2_multifold.py,262,4,被引用,保留,2026-10-16
+p1_prereg_v3_inertia,scripts\p1_prereg_v3_inertia.py,249,0,零引用(需确认),人工确认是否被 prompt/计划任务引用,2026-10-16
+p1_prereg_v4_multiscale_symmetric,scripts\p1_prereg_v4_multiscale_symmetric.py,270,2,被引用,保留,2026-10-16
+p1_v2_null_mechanism_probe,scripts\p1_v2_null_mechanism_probe.py,92,0,零引用(需确认),人工确认是否被 prompt/计划任务引用,2026-10-01
+p1_v2_null_spread_measure,scripts\p1_v2_null_spread_measure.py,77,0,零引用(需确认),人工确认是否被 prompt/计划任务引用,2026-10-01
+p1_v4_shortscale_diagnostics,scripts\p1_v4_shortscale_diagnostics.py,337,0,零引用(需确认),人工确认是否被 prompt/计划任务引用,2026-10-16
+p1_v5_positional_balance_diagnostics,scripts\p1_v5_positional_balance_diagnostics.py,286,0,零引用(需确认),人工确认是否被 prompt/计划任务引用,2026-10-16
+pattern_signal_gate,scripts\pattern_signal_gate.py,308,7,被引用,保留,2026-10-02
+phase2_ab_gate,scripts\phase2_ab_gate.py,404,16,被引用,保留,2026-10-16
+position_weights_monitor,scripts\position_weights_monitor.py,185,0,零引用(需确认),人工确认是否被 prompt/计划任务引用,2026-09-27
+pre_cycle_deep_audit,scripts\pre_cycle_deep_audit.py,1969,37,被引用,保留,2026-10-22
+pre_deploy_smoke,scripts\pre_deploy_smoke.py,218,10,被引用,保留,2026-10-16
+prediction_archive,scripts\prediction_archive.py,837,117,被引用,保留,2026-10-19
+prediction_quality_audit,scripts\prediction_quality_audit.py,1161,6,被引用,保留,2026-10-20
+preflight_check,scripts\preflight_check.py,349,2,被引用,保留,2026-09-13
+process_monitor_report,scripts\process_monitor_report.py,242,9,被引用,保留,2026-09-27
+recency_ab_gate,scripts\recency_ab_gate.py,370,9,被引用,保留,2026-10-16
+render_grid_transition_report,scripts\render_grid_transition_report.py,103,0,零引用(需确认),人工确认是否被 prompt/计划任务引用,2026-09-13
+render_hot_reversion_report,scripts\render_hot_reversion_report.py,135,0,零引用(需确认),人工确认是否被 prompt/计划任务引用,2026-09-13
+render_machine_bias_report,scripts\render_machine_bias_report.py,158,0,零引用(需确认),人工确认是否被 prompt/计划任务引用,2026-09-13
+replay_weight_adaptation_walkforward,scripts\replay_weight_adaptation_walkforward.py,261,0,零引用(需确认),人工确认是否被 prompt/计划任务引用,2026-10-07
+repro_incremental_fix,scripts\repro_incremental_fix.py,99,2,被引用,保留,2026-10-16
+_t_fb_smoke,scripts\research\_t_fb_smoke.py,35,0,探针(零引用),候选归档 _archive/,2026-09-13
+evaluate_advanced_temporal,scripts\research\advanced_temporal_exp\evaluate_advanced_temporal.py,234,0,零引用(需确认),人工确认是否被 prompt/计划任务引用,2026-09-13
+audit_suspension_calendar_20260903,scripts\research\audit_suspension_calendar_20260903.py,136,0,零引用(需确认),人工确认是否被 prompt/计划任务引用,2026-09-13
+design_gate_severe_mp_failure_20260903,scripts\research\design_gate_severe_mp_failure_20260903.py,121,0,零引用(需确认),人工确认是否被 prompt/计划任务引用,2026-09-13
+diag_dup_columns_20260903,scripts\research\diag_dup_columns_20260903.py,89,0,零引用(需确认),人工确认是否被 prompt/计划任务引用,2026-09-13
+diag_self_evolve_feature_rebuild_20260903,scripts\research\diag_self_evolve_feature_rebuild_20260903.py,95,0,零引用(需确认),人工确认是否被 prompt/计划任务引用,2026-09-13
+diag_self_evolve_path_e2e_20260903,scripts\research\diag_self_evolve_path_e2e_20260903.py,136,0,零引用(需确认),人工确认是否被 prompt/计划任务引用,2026-09-13
+diagnose_drift_rootcause,scripts\research\diagnose_drift_rootcause.py,76,0,零引用(需确认),人工确认是否被 prompt/计划任务引用,2026-09-27
+generate_evidence_report,scripts\research\evidence_chain\generate_evidence_report.py,175,0,零引用(需确认),人工确认是否被 prompt/计划任务引用,2026-09-13
+gen_draw_calendar_20260903,scripts\research\gen_draw_calendar_20260903.py,119,0,零引用(需确认),人工确认是否被 prompt/计划任务引用,2026-09-13
+evaluate_shortterm_features,scripts\research\iid_suspend_test\evaluate_shortterm_features.py,198,0,零引用(需确认),人工确认是否被 prompt/计划任务引用,2026-09-13
+statistical_battery,scripts\research\iid_suspend_test\statistical_battery.py,140,0,零引用(需确认),人工确认是否被 prompt/计划任务引用,2026-09-13
+inspect_hmm_emission,scripts\research\inspect_hmm_emission.py,60,0,零引用(需确认),人工确认是否被 prompt/计划任务引用,2026-09-13
+inspect_hmm_mstep,scripts\research\inspect_hmm_mstep.py,48,0,零引用(需确认),人工确认是否被 prompt/计划任务引用,2026-09-13
+inspect_pkl_hmm_state,scripts\research\inspect_pkl_hmm_state.py,54,0,零引用(需确认),人工确认是否被 prompt/计划任务引用,2026-09-13
+list_leak_columns,scripts\research\list_leak_columns.py,90,0,零引用(需确认),人工确认是否被 prompt/计划任务引用,2026-09-27
+evaluate_lstm_experiment,scripts\research\lstm_exp\evaluate_lstm_experiment.py,235,1,被引用,保留,2026-09-13
+generate_lstm_features,scripts\research\lstm_exp\generate_lstm_features.py,141,1,被引用,保留,2026-09-13
+polarization_reversion_probe,scripts\research\polarization_reversion_probe.py,582,8,被引用,保留,2026-10-04
+test_backtest_feature_reuse,scripts\research\test_backtest_feature_reuse.py,139,0,零引用(需确认),人工确认是否被 prompt/计划任务引用,2026-09-13
+test_f3_self_evolve_status_20260903,scripts\research\test_f3_self_evolve_status_20260903.py,62,0,零引用(需确认),人工确认是否被 prompt/计划任务引用,2026-09-13
+test_nan_guard_dup_safe_20260903,scripts\research\test_nan_guard_dup_safe_20260903.py,201,0,零引用(需确认),人工确认是否被 prompt/计划任务引用,2026-09-13
+test_period_calendar_20260903,scripts\research\test_period_calendar_20260903.py,114,0,零引用(需确认),人工确认是否被 prompt/计划任务引用,2026-09-13
+test_prefix_feature_cache_20260902,scripts\research\test_prefix_feature_cache_20260902.py,229,0,零引用(需确认),人工确认是否被 prompt/计划任务引用,2026-09-13
+test_prefix_invariance,scripts\research\test_prefix_invariance.py,167,6,被引用,保留,2026-10-04
+test_task_mutex_20260902,scripts\research\test_task_mutex_20260902.py,197,0,零引用(需确认),人工确认是否被 prompt/计划任务引用,2026-09-13
+verify_planb_fix,scripts\research\verify_planb_fix.py,102,0,零引用(需确认),人工确认是否被 prompt/计划任务引用,2026-09-13
+window_sweep_sensitivity,scripts\research\window_sweep_sensitivity.py,177,0,零引用(需确认),人工确认是否被 prompt/计划任务引用,2026-10-04
+restart_daily_cycle,scripts\restart_daily_cycle.py,147,2,被引用,保留,2026-09-27
+run_audit_clean,scripts\run_audit_clean.py,698,16,被引用,保留,2026-10-17
+run_feature_ablation_once,scripts\run_feature_ablation_once.py,86,0,零引用(需确认),人工确认是否被 prompt/计划任务引用,2026-10-16
+run_history_persistence_check,scripts\run_history_persistence_check.py,671,4,被引用,保留,2026-10-16
+run_iid_breakout_monitor,scripts\run_iid_breakout_monitor.py,61,0,零引用(需确认),人工确认是否被 prompt/计划任务引用,2026-09-13
+run_oc_apply,scripts\run_oc_apply.py,286,12,被引用,保留,2026-10-16
+run_oc_apply_windowed,scripts\run_oc_apply_windowed.py,88,0,零引用(需确认),人工确认是否被 prompt/计划任务引用,2026-10-14
+run_oc_decision,scripts\run_oc_decision.py,228,1,被引用,保留,2026-10-19
+run_signal_gate_sweep,scripts\run_signal_gate_sweep.py,49,13,被引用,保留,2026-09-27
+sample_size_saturation,scripts\sample_size_saturation.py,156,2,被引用,保留,2026-09-27
+selflearn_gate_reachability_audit,scripts\selflearn_gate_reachability_audit.py,558,2,被引用,保留,2026-10-16
+selflearn_null_mc_harness,scripts\selflearn_null_mc_harness.py,77,0,零引用(需确认),人工确认是否被 prompt/计划任务引用,2026-09-27
+shadow_orientation_head_report,scripts\shadow_orientation_head_report.py,219,0,零引用(需确认),人工确认是否被 prompt/计划任务引用,2026-10-16
+short_window_signal_test,scripts\short_window_signal_test.py,199,0,零引用(需确认),人工确认是否被 prompt/计划任务引用,2026-09-13
+signal_layer_scan,scripts\signal_layer_scan.py,335,0,零引用(需确认),人工确认是否被 prompt/计划任务引用,2026-10-07
+smoke_self_evolution,scripts\smoke_self_evolution.py,126,2,被引用,保留,2026-10-04
+snapshot_workflow_state,scripts\snapshot_workflow_state.py,146,0,零引用(需确认),人工确认是否被 prompt/计划任务引用,2026-09-13
+stacked_reactive_param_design,scripts\stacked_reactive_param_design.py,78,3,被引用,保留,2026-10-06
+structural_break_probe,scripts\structural_break_probe.py,132,0,零引用(需确认),人工确认是否被 prompt/计划任务引用,2026-10-16
+test_audit_clean_schtask,scripts\test_audit_clean_schtask.py,215,0,零引用(需确认),人工确认是否被 prompt/计划任务引用,2026-10-17
+test_audit_gate_lock,scripts\test_audit_gate_lock.py,158,0,零引用(需确认),人工确认是否被 prompt/计划任务引用,2026-09-27
+test_cross_period_features,scripts\test_cross_period_features.py,235,0,零引用(需确认),人工确认是否被 prompt/计划任务引用,2026-09-13
+test_cross_period_features_compare,scripts\test_cross_period_features_compare.py,201,0,零引用(需确认),人工确认是否被 prompt/计划任务引用,2026-09-13
+test_cross_period_features_effect,scripts\test_cross_period_features_effect.py,183,0,零引用(需确认),人工确认是否被 prompt/计划任务引用,2026-09-13
+test_cross_period_features_quick,scripts\test_cross_period_features_quick.py,116,0,零引用(需确认),人工确认是否被 prompt/计划任务引用,2026-09-13
+test_cross_period_final,scripts\test_cross_period_final.py,196,0,零引用(需确认),人工确认是否被 prompt/计划任务引用,2026-09-13
+test_cross_period_fixed,scripts\test_cross_period_fixed.py,256,0,零引用(需确认),人工确认是否被 prompt/计划任务引用,2026-09-13
+test_cross_period_quick,scripts\test_cross_period_quick.py,168,0,零引用(需确认),人工确认是否被 prompt/计划任务引用,2026-09-13
+test_optimization_compare,scripts\test_optimization_compare.py,111,0,零引用(需确认),人工确认是否被 prompt/计划任务引用,2026-09-13
+test_psl_health_checks,scripts\test_psl_health_checks.py,188,0,零引用(需确认),人工确认是否被 prompt/计划任务引用,2026-09-27
+test_quick_compare,scripts\test_quick_compare.py,192,0,零引用(需确认),人工确认是否被 prompt/计划任务引用,2026-09-13
+test_run_lock_hardening,scripts\test_run_lock_hardening.py,252,3,被引用,保留,2026-10-05
+test_shadow_track_phase3,scripts\test_shadow_track_phase3.py,109,0,零引用(需确认),人工确认是否被 prompt/计划任务引用,2026-09-27
+test_shadow_track_writeback,scripts\test_shadow_track_writeback.py,173,0,零引用(需确认),人工确认是否被 prompt/计划任务引用,2026-09-27
+test_simple_compare,scripts\test_simple_compare.py,168,0,零引用(需确认),人工确认是否被 prompt/计划任务引用,2026-09-13
+test_tech_collection_kg,scripts\test_tech_collection_kg.py,185,0,零引用(需确认),人工确认是否被 prompt/计划任务引用,2026-10-16
+test_tech_collection_retrieval,scripts\test_tech_collection_retrieval.py,135,0,零引用(需确认),人工确认是否被 prompt/计划任务引用,2026-10-16
+test_train_basic,scripts\test_train_basic.py,79,0,零引用(需确认),人工确认是否被 prompt/计划任务引用,2026-09-13
+test_verdict_compat,scripts\test_verdict_compat.py,111,0,零引用(需确认),人工确认是否被 prompt/计划任务引用,2026-09-13
+test_with_importance,scripts\test_with_importance.py,240,0,零引用(需确认),人工确认是否被 prompt/计划任务引用,2026-09-13
+uniform_baseline_verification,scripts\uniform_baseline_verification.py,619,0,零引用(需确认),人工确认是否被 prompt/计划任务引用,2026-10-24
+auto_backup,scripts\utility\auto_backup.py,833,19,被引用,保留,2026-10-16
+clean_logs,scripts\utility\clean_logs.py,49,0,零引用(需确认),人工确认是否被 prompt/计划任务引用,2026-09-27
+restore_backup,scripts\utility\restore_backup.py,500,23,被引用,保留,2026-09-30
+retrain_model_v11,scripts\utility\retrain_model_v11.py,128,0,零引用(需确认),人工确认是否被 prompt/计划任务引用,2026-09-13
+run_smoke,scripts\utility\run_smoke.py,332,2,被引用,保留,2026-09-13
+run_training_and_email,scripts\utility\run_training_and_email.py,60,0,零引用(需确认),人工确认是否被 prompt/计划任务引用,2026-09-13
+validate_contract_lock,scripts\validate_contract_lock.py,146,7,被引用,保留,2026-10-08
+validate_feature_experiments,scripts\validate_feature_experiments.py,478,3,被引用,保留,2026-10-16
+validate_group1_fixes,scripts\validate_group1_fixes.py,140,0,零引用(需确认),人工确认是否被 prompt/计划任务引用,2026-09-27
+validate_group_ablation,scripts\validate_group_ablation.py,198,0,零引用(需确认),人工确认是否被 prompt/计划任务引用,2026-09-27
+validate_max_gate,scripts\validate_max_gate.py,584,9,被引用,保留,2026-10-23
+validate_midp_recheck,scripts\validate_midp_recheck.py,796,0,零引用(需确认),人工确认是否被 prompt/计划任务引用,2026-10-23
+validate_p1_fixes,scripts\validate_p1_fixes.py,143,0,零引用(需确认),人工确认是否被 prompt/计划任务引用,2026-09-27
+validate_s8_guardrails,scripts\validate_s8_guardrails.py,104,0,零引用(需确认),人工确认是否被 prompt/计划任务引用,2026-09-27
+validate_self_learning_fixes,scripts\validate_self_learning_fixes.py,146,0,零引用(需确认),人工确认是否被 prompt/计划任务引用,2026-09-27
+validate_shadow_track_design,scripts\validate_shadow_track_design.py,331,2,被引用,保留,2026-09-13
+validate_vbasic_enable,scripts\validate_vbasic_enable.py,121,0,零引用(需确认),人工确认是否被 prompt/计划任务引用,2026-09-27
+validate_wan_entropy_fix_20260819,scripts\validate_wan_entropy_fix_20260819.py,270,0,零引用(需确认),人工确认是否被 prompt/计划任务引用,2026-09-27
+verify_copula_fix_20260819,scripts\verify_copula_fix_20260819.py,78,0,零引用(需确认),人工确认是否被 prompt/计划任务引用,2026-09-27
+verify_kg_landing,scripts\verify_kg_landing.py,88,0,零引用(需确认),人工确认是否被 prompt/计划任务引用,2026-09-13
+verify_knowledge_graph,scripts\verify_knowledge_graph.py,114,0,零引用(需确认),人工确认是否被 prompt/计划任务引用,2026-09-27
+verify_layer_c_tautology,scripts\verify_layer_c_tautology.py,82,0,零引用(需确认),人工确认是否被 prompt/计划任务引用,2026-09-27
+verify_no_lost_zero,scripts\verify_no_lost_zero.py,236,1,被引用,保留,2026-10-16
+verify_o9_equivalence,scripts\verify_o9_equivalence.py,262,0,零引用(需确认),人工确认是否被 prompt/计划任务引用,2026-09-24
+verify_selflearn_pattern_null,scripts\verify_selflearn_pattern_null.py,170,3,被引用,保留,2026-10-16
+verify_soft_bias_activation,scripts\verify_soft_bias_activation.py,168,0,零引用(需确认),人工确认是否被 prompt/计划任务引用,2026-09-27
+verify_strategy_fix_20260819,scripts\verify_strategy_fix_20260819.py,71,0,零引用(需确认),人工确认是否被 prompt/计划任务引用,2026-09-27
+wan_top8_backtest,scripts\wan_top8_backtest.py,159,1,被引用,保留,2026-10-16
+watch_gate_tonight,scripts\watch_gate_tonight.py,44,0,零引用(需确认),人工确认是否被 prompt/计划任务引用,2026-10-04
+window_scan,scripts\window_scan.py,203,0,零引用(需确认),人工确认是否被 prompt/计划任务引用,2026-10-16
+window_size_analysis,scripts\window_size_analysis.py,146,0,零引用(需确认),人工确认是否被 prompt/计划任务引用,2026-10-06
+windowed_structure_analysis,scripts\windowed_structure_analysis.py,243,0,零引用(需确认),人工确认是否被 prompt/计划任务引用,2026-09-13
+xgboost_ab_experiment,scripts\xgboost_ab_experiment.py,372,0,零引用(需确认),人工确认是否被 prompt/计划任务引用,2026-10-16

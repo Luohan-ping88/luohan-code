@@ -1,0 +1,180 @@
+{
+  "program": "PL5 国庆休市期工程强化计划",
+  "version": "1.0",
+  "created_at": "2026-09-30T14:20:00+08:00",
+  "created_by": "automation-1783408385184 companion (client 完全授权，无需逐项拍板)",
+  "authority": "客户 2026-09-30 明确授权：休市期可不断自动化强化；过程不再经过客户拍板；必须保证高质量完成。",
+  "window": {
+    "start": "2026-09-30T22:00:00+08:00",
+    "end_resume_cycle": "2026-10-04T22:00:00+08:00",
+    "freeze_after": "2026-10-04T12:00:00+08:00",
+    "note": "freeze_after 之后禁止任何代码改动（含 monitor/ 与 scripts/），只允许全量回归 + 冒烟 + 审计干跑，保证 10-04 22:00 恢复周期干净。"
+  },
+  "resume_fact": {
+    "数据末尾期号": "2026263（09-30 开奖，须 09-30 22:00 后数据落地才成立）",
+    "10-04_周期目标期号": "2026264（10-05 开奖）",
+    "依据": "compute_next_period(2026263, 2026-09-30) 经 draw_calendar 跳过 10-01~10-04 休市区间，现算得出，非复制上轮报告值。"
+  },
+  "non_goals": [
+    "追求预测精度/命中率提升 —— 排列五已实证为 i.i.d.，预测增益类检验真效应恒为 0，任何『调参提准』都是选择偏差幻觉，数学不可达；本程序明确不做此项。",
+    "修改特征契约（feature_cols 171 列）或任何弱化 contract-lock 的动作。",
+    "打开任何默认关闭的实验开关（O-30 形态注入 / O-23 E 门等），除非过完整准入闸门。",
+    "重构生产主链数值路径（enhanced_predictor.predict/fit 等超长函数只做方案评估，不落地拆分）。"
+  ],
+  "guardrails": [
+    "每批改动前后必须：py_compile → 定向 pytest → scripts/pre_deploy_smoke.py（exit 0）三件套。",
+    "任何时刻禁止写入 models/ 下生产 pkl / joblib；禁止运行会写生产台账的测试（跑全量 pytest 前确认 tests/conftest.py 隔离总闸在位）。",
+    "改动只落在工作树，git 仅本地提交，不推远端。",
+    "freeze_after 之后只读；违规改动立即 git checkout 回退（单文件级，禁用 add -A / commit -a）。",
+    "monitor/ 层改动需重启 guard/keepalive 才生效 —— 该项排在窗口前段，且重启前须确认无 pipeline 运行。",
+    "本会话（自动化）自身不得批量删除文件（沙箱 safe-delete 守卫按 turn 计数，>=50 文件即杀进程）。"
+  ],
+  "items": [
+    {
+      "id": "A-01",
+      "title": "O-32 日志命名空间迁移 · monitor/ 层",
+      "category": "可观测性",
+      "priority": 1,
+      "scope": [
+        "monitor/alert_system.py:35",
+        "monitor/agent_monitor.py:24",
+        "monitor/stop_stale_cycle.py:35"
+      ],
+      "excluded": [
+        "monitor/pl5_proc_utils.py:21 —— 文件头显式声明『本文件不依赖 src 包』，改为 get_logger 会引入 src 依赖，属退化，禁止迁移；如需可见性用 logging.getLogger(\"PL5.monitor.pl5_proc_utils\") 形式评估。",
+        "monitor/prevent_sleep.py:12 —— stealth 独立脚本，须单独评估导入副作用。"
+      ],
+      "risk": "中（monitor 层，需重启守护进程方生效）",
+      "acceptance": "三件套 + guard/keepalive 重启后实测新日志 INFO 落 system.log；重启前确认 find_pipeline_pid() is None。",
+      "verify": "重启后 grep system.log 对应模块 INFO 行存在"
+    },
+    {
+      "id": "A-02",
+      "title": "O-32 日志命名空间迁移 · scripts/ 层",
+      "category": "可观测性",
+      "priority": 2,
+      "scope": [
+        "scripts/log_reader_mixed.py:28",
+        "scripts/utility/restore_backup.py:37",
+        "scripts/utility/auto_backup.py:55"
+      ],
+      "risk": "低",
+      "acceptance": "三件套；实测 INFO 落盘。",
+      "verify": "StringIO handler 挂 PL5 根做传播验证（勿写生产 system.log 夺锁）"
+    },
+    {
+      "id": "A-03",
+      "title": "O-32 日志命名空间迁移 · src/core 子包（1/3）",
+      "category": "可观测性",
+      "priority": 3,
+      "scope_dir": "src/core/adaptive/ (13) + src/core/analysis/ (7) + src/core/models/ (18)",
+      "count": 38,
+      "excluded": [
+        "src/core/utils/logger.py —— get_logger 定义处，改之成循环导入，禁止。",
+        "src/ai/error_handling.py:17 / src/ai/system_health.py:20 —— 模块级 basicConfig 归档层，生产零引用，留待最后一批收敛。"
+      ],
+      "risk": "低（均在 src 包内，可安全 import get_logger）",
+      "acceptance": "三件套；DetailFormatter 渲染标签逐字符不变（PL5. 前缀被剥离）。",
+      "verify": "py_compile + 定向 pytest + pre_deploy_smoke"
+    },
+    {
+      "id": "A-04",
+      "title": "O-32 日志命名空间迁移 · src/core 子包（2/3）",
+      "category": "可观测性",
+      "priority": 4,
+      "scope_dir": "src/core/{features,learning,fusion,policies,rl,training,workflow,curriculum,evaluation,modules,cache,events,email,monitor,monitoring,self_learn_health}/",
+      "count": 51,
+      "risk": "低",
+      "acceptance": "三件套。",
+      "verify": "py_compile + 定向 pytest + pre_deploy_smoke"
+    },
+    {
+      "id": "A-05",
+      "title": "O-32 日志命名空间迁移 · src 其余包（3/3）",
+      "category": "可观测性",
+      "priority": 5,
+      "scope_dir": "src/{agents,ai,app,research,tools,utils}/ + src/core 根级模块",
+      "count": 40,
+      "risk": "低-中（含 src/agents 与 src/ai 实验层）",
+      "acceptance": "三件套。",
+      "verify": "py_compile + 定向 pytest + pre_deploy_smoke"
+    },
+    {
+      "id": "B-01",
+      "title": "静默 except 加固 · monitor/ 层（25 处）",
+      "category": "韧性",
+      "priority": 6,
+      "scope_dir": "monitor/ 全部（pl5_guard 4 / pl5_proc_utils 15 / perfect_monitor 2 / agent_monitor 2 / cycle_sentinel 1 / stop_stale_cycle 1）",
+      "risk": "中（生产自愈层，改后须重启守护）",
+      "acceptance": "仅在 handler 体内补 logger.warning 留痕，控制流零变更；三件套。",
+      "verify": "逐处对照『补留痕前后 except 体控制流一致』"
+    },
+    {
+      "id": "B-02",
+      "title": "静默 except 加固 · src 主链与自愈链路",
+      "category": "韧性",
+      "priority": 7,
+      "scope": [
+        "src/app/auto_scheduler_v8.py (21 处)",
+        "src/core/self_learning.py (10 处)",
+        "src/utils/process_guardian.py (3 处)",
+        "src/utils/pl5_process_identity.py (5 处)",
+        "src/tools/orchestrator.py (7 处)"
+      ],
+      "risk": "中（主调度链，逐处评估，不批量脚本化）",
+      "acceptance": "补留痕、控制流零变更、三件套。",
+      "verify": "逐文件 py_compile + 定向 pytest",
+      "note": "2026-10-02 修订：① scope 中 process_guardian 原写作 src/core/utils/，实际路径为 src/utils/process_guardian.py（已按实际文件作业）；② 处数由标注 44 校正为 AST 实测 46（auto_scheduler 21 / self_learning 10 / process_guardian 3 / pl5_process_identity 5 / orchestrator 7）。"
+    },
+    {
+      "id": "B-03",
+      "title": "静默 except 加固 · scripts/ 审计与探针（151 处按需）",
+      "category": "韧性",
+      "priority": 10,
+      "scope_dir": "scripts/（pre_cycle_deep_audit 27 / daily_check 16 / run_history_persistence_check 12 / preflight_check 13 等）",
+      "risk": "低（审计/开发脚本，非生产主链）",
+      "acceptance": "复用项目既有 [silent-except] 标准留痕模板。",
+      "verify": "py_compile"
+    },
+    {
+      "id": "C-01",
+      "title": "超长函数拆分方案评估（只出方案，不落地）",
+      "category": "结构",
+      "priority": 8,
+      "scope": [
+        "src/core/models/enhanced_predictor.py:2467 predict (967 行)",
+        "src/app/analyze_and_send.py:185 analyze_and_send (961)",
+        "src/app/auto_scheduler_v8.py:5131 task_final_prediction (596)",
+        "src/core/models/enhanced_predictor.py:2640 predict_position (571)",
+        "src/app/auto_scheduler_v8.py:2751 task_train (541)"
+      ],
+      "risk": "高（生产数值路径）→ 本窗口只产出拆分方案与风险清单，不落地代码。",
+      "acceptance": "产出 deliverables/engineering-assurance/ 下的拆分评估文档（含切点、共享状态清单、回归策略）。",
+      "verify": "人工/次轮评审"
+    },
+    {
+      "id": "D-01",
+      "title": "评测纪律复核 · 选择偏差与 HPO 稳定性基础设施",
+      "category": "评测纪律",
+      "priority": 9,
+      "scope": [
+        "src/core/self_learn_guidance/selection_bias.py",
+        "scripts/pattern_signal_gate.py",
+        "对照技能 hpo-iid-stability 与 iid-gain-test-trap 做合规复查"
+      ],
+      "risk": "低（只读复核 + 文档）",
+      "acceptance": "产出合规复查结论（双报表观/样本外是否强制、门控判据是否误用等）。",
+      "verify": "逐条对照技能 SKILL.md 的检查项"
+    },
+    {
+      "id": "E-01",
+      "title": "冻结期收口（10-04 12:00 之后）",
+      "category": "收口",
+      "priority": 0,
+      "scope": "全仓只读",
+      "risk": "无",
+      "acceptance": "全量 pytest 干净环境通过 + pre_deploy_smoke exit 0 + 暂停锁状态确认将于 22:00 过期 + 无残留 pipeline。",
+      "verify": "holiday_optimize_runner.py check --full"
+    }
+  ]
+}

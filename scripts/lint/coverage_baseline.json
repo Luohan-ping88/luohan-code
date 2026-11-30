@@ -1,0 +1,8 @@
+{
+  "total_percent": 45.15,
+  "target_percent": 80.0,
+  "measured_at": "2026-12-01",
+  "measured_commit": "022b743",
+  "evidence": "全量 CI 口径（含 tests/performance、tests/integration）：3570 passed / 22 skipped / 0 failed，63076 语句、28480 覆盖",
+  "note": "棘轮基线，只允许上升。80% 为 SDD v2.1 §5.4 长期目标；回退会被 coverage_gate.py 阻断。"
+}

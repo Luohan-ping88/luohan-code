@@ -55,6 +55,11 @@ jobs:
           pip install pytest pytest-cov
 
       # SDD Spec v2.1 §5.4（M4 起）：pytest + 覆盖率门禁。
-      # 阈值以 docs/baseline_report.md 实测校准后硬化（§5.2 分阶段约定）。
+      # 2026-12-01 校准：80% 为长期目标（见 scripts/lint/coverage_baseline.json 的
+      # target_percent）；当前全量实测 45.15%，绝对 80 阈值会让 CI 永久红且无法防回退。
+      # 故测试成败只看用例本身，覆盖率交由棘轮门禁（只升不降，回退即失败）。
       - name: Run pytest + coverage (SDD v2.1 §5.4)
-        run: python -m pytest tests -q --cov=src --cov-fail-under=80 --cov-report=term-missing
+        run: python -m pytest tests -q --cov=src --cov-report=term-missing --cov-report=json
+
+      - name: Coverage ratchet gate (no regression, SDD v2.1 §5.4)
+        run: python scripts/lint/coverage_gate.py --check

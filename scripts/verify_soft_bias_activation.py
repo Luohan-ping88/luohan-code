@@ -21,14 +21,14 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from src.core.self_learn_guidance import GuidanceConfig
-from src.core.self_learn_guidance.constants import (
+from src.core.self_learn_guidance import GuidanceConfig  # noqa: E402
+from src.core.self_learn_guidance.constants import (  # noqa: E402
     DEFAULT_MODEL_WEIGHTS,
     EPS_CARD,
     EPS_CYCLE,
     MODEL_KEY_ORDER,
 )
-from src.core.self_learn_guidance.guidance_bridge import (
+from src.core.self_learn_guidance.guidance_bridge import (  # noqa: E402
     compute_biased_weights,
     soft_bias_for_inference,
 )
@@ -89,7 +89,6 @@ def main() -> int:
         }},
     }
     mw_ok, em_ok = soft_bias_for_inference(cards=[card_ok], cfg=on_cfg)
-    base_list = [DEFAULT_MODEL_WEIGHTS[m] for m in MODEL_KEY_ORDER]
     print(f"[3a] ON 路径(未越界卡) -> model_weights is {'SET' if mw_ok else 'None'}, em={em_ok}")
     if mw_ok is None:
         print("    FAIL: ON 路径应产出非 None 偏置权重")

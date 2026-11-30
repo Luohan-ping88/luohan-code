@@ -38,12 +38,12 @@ import json
 import logging
 import random
 import sys
-from datetime import datetime
-from pathlib import Path
 
 # [P0-bootstrap 2026-10-04] O-32 批次在独立脚本新增 src 导入，须先引导项目根
 # （`python <脚本>.py` 启动时 sys.path[0]=脚本目录，src 不可达 -> ModuleNotFoundError）
 import sys as _p5_sys
+from datetime import datetime
+from pathlib import Path
 from pathlib import Path as _p5_Path
 
 _p5_root = _p5_Path(__file__).resolve().parents[1]  # F:\PL5

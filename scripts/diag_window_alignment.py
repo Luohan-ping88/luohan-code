@@ -1,6 +1,8 @@
 # -*- coding: utf-8 -*-
 """只读：缺陷与下滑是否同期 + 0.80 恒等式前提（实际数字均匀性）复验。"""
-import json, math, collections
+import collections
+import json
+import math
 
 d = json.load(open('data/archive/prediction_archive.json', encoding='utf-8'))
 keys = sorted(d.keys())

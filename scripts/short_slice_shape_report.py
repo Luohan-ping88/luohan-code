@@ -35,10 +35,8 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
-import os
 import sys
 import time
-import uuid
 from datetime import datetime
 from pathlib import Path
 from typing import Any
@@ -560,7 +558,7 @@ def print_summary(rep: dict[str, Any]) -> None:
             desc = ", ".join(f"片{e['start_slice']}起x{e['length']}(热号{e['hot_digit']}"
                              f"{'同' if e['same_hot'] else '变'})" for e in v["episodes"])
             print(f"    {p}: {desc}")
-    print(f"  零假设参考：连续2片假触发率 0.0017，+同热号 0.0001（61600 配对实测）")
+    print("  零假设参考：连续2片假触发率 0.0017，+同热号 0.0001（61600 配对实测）")
     c = rep["self_control"]
     print(f"\n[self_control] 注入 strength={c['strength']} 单片 ⇒ 切片级 {c['slice_level_detect']}"
           f"/{c['n_try']}，池化级 {c['pooled_level_detect']}/{c['n_try']}  [{c['verdict']}]")

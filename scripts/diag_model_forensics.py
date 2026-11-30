@@ -1,6 +1,8 @@
 # -*- coding: utf-8 -*-
 """只读：逐模型体检——找出拖累集成的退化/偏置模型。"""
-import json, math, collections
+import collections
+import json
+import math
 
 d = json.load(open('data/archive/prediction_archive.json', encoding='utf-8'))
 keys = sorted(d.keys())

@@ -8,9 +8,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-import pandas as pd
+import pandas as pd  # noqa: E402
 
-import scripts.prediction_archive as pa
+import scripts.prediction_archive as pa  # noqa: E402
 
 # 隔离到临时目录
 TMP = Path(tempfile.mkdtemp(prefix="archive_smoke_"))
@@ -80,7 +80,8 @@ print(
 )
 for pos in pa.POSITIONS:
     d = rep["positions"][pos]
-    _p = lambda v: f"{v:.1%}" if isinstance(v, (int, float)) else "-"
+    def _p(v):
+        return f"{v:.1%}" if isinstance(v, (int, float)) else "-"
     print(
         f"   {pa.POS_NAMES[pos]}: Top8={_p(d['top8'])} Top5={_p(d['top5'])} Top3={_p(d['top3'])} "
         f"[{rep['root_causes'][pos]['level']}]"

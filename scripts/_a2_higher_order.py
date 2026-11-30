@@ -5,12 +5,13 @@
 """
 
 
-from src.core.utils.logger import get_logger  # O-32 补全：统一 PL5 命名空间
 import logging  # noqa: F401  # O-32 保留历史导入
 
 import numpy as np
 from scipy import stats
 from sklearn.ensemble import RandomForestClassifier
+
+from src.core.utils.logger import get_logger  # O-32 补全：统一 PL5 命名空间
 
 # 解析历史
 rows = []

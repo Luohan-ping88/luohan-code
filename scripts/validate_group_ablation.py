@@ -26,11 +26,11 @@ def check(name, cond, detail=""):
     print(f"  [{'PASS' if cond else 'FAIL'}] {name} {detail}")
 
 
-import numpy as np
-import pandas as pd
+import numpy as np  # noqa: E402
+import pandas as pd  # noqa: E402
 
 print("== V1 模块导入与开关 ==")
-import src.core.features.group_ablation as ga
+import src.core.features.group_ablation as ga  # noqa: E402
 
 check("模块导入成功", hasattr(ga, "run_group_ablation"))
 check("输出落盘路径在 logs/", ga.OUTPUT_PATH.parent.name == "logs", str(ga.OUTPUT_PATH))

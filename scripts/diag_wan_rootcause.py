@@ -5,7 +5,10 @@
   M2 边界 margin 系统性最薄（⇒ 成员由噪声决定，脆弱）
   M3 覆盖与实际频率系统性负相关（⇒ 结构性选错方向）
 """
-import json, math, statistics, collections
+import collections
+import json
+import math
+import statistics
 
 d = json.load(open('data/archive/prediction_archive.json', encoding='utf-8'))
 keys = sorted(d.keys())

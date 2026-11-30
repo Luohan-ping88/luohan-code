@@ -120,7 +120,6 @@ def run_regret(mod, tmp: Path):
 
 def run_policy(mod, tmp: Path):
     print("\n[经验回放策略检查]")
-    fp = tmp / "experience_replay_policy.json"
 
     # 1) 真实生产形态（sync 写出，从不含 by_model；decisions=[]；updated_at 新鲜）
     prod = {

@@ -35,14 +35,14 @@ import argparse
 import json
 import logging
 import sys
-from datetime import datetime
-from pathlib import Path
-from typing import Any
 
 # [P0-bootstrap 2026-10-04] O-32 批次在独立脚本新增 src 导入，须先引导项目根
 # （`python <脚本>.py` 启动时 sys.path[0]=脚本目录，src 不可达 -> ModuleNotFoundError）
 import sys as _p5_sys
+from datetime import datetime
+from pathlib import Path
 from pathlib import Path as _p5_Path
+from typing import Any
 
 _p5_root = _p5_Path(__file__).resolve().parents[1]  # F:\PL5
 if str(_p5_root) not in _p5_sys.path:
@@ -54,13 +54,13 @@ _ROOT = Path(__file__).resolve().parents[1]
 if str(_ROOT) not in sys.path:
     sys.path.insert(0, str(_ROOT))
 
-from src.core.self_learn_guidance.admission_gate import check_reachability
-from src.core.self_learn_guidance.constants import (
+from src.core.self_learn_guidance.admission_gate import check_reachability  # noqa: E402
+from src.core.self_learn_guidance.constants import (  # noqa: E402
     FDR_ALPHA,
     N_PERM_MIN,
     N_PERM_RUN,
 )
-from src.core.self_learn_health import paths as health_paths
+from src.core.self_learn_health import paths as health_paths  # noqa: E402
 
 _LOGGER = get_logger(__name__)
 

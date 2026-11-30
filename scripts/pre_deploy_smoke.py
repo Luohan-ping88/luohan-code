@@ -44,7 +44,7 @@ import tempfile
 _ROOT = pathlib.Path(__file__).resolve().parents[1]
 if str(_ROOT) not in sys.path:
     sys.path.insert(0, str(_ROOT))
-import numpy as np
+import numpy as np  # noqa: E402
 
 # Windows 控制台默认 GBK：本脚本的 ✅ / ❌ 会抛 UnicodeEncodeError，把"部署前必跑"直接打断
 # （2026-10-14 实测：chk() 打印首行即崩，脚本根本没跑到检查项）。保留原编码，

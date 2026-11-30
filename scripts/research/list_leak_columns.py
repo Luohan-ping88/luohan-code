@@ -28,9 +28,8 @@ KS = (260, 290)
 
 
 def main():
-    from test_prefix_invariance import build_engineer, extract, load_raw
-
     import numpy as np
+    from test_prefix_invariance import build_engineer, extract, load_raw
 
     t0 = time.time()
     print(f"[leak-scan] CAUSAL_MARKOV_FFT={CAUSAL} ks={KS}")

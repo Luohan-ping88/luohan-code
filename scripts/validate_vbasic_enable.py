@@ -25,8 +25,8 @@ def check(name, cond, detail=""):
     print(f"  [{'PASS' if cond else 'FAIL'}] {name} {detail}")
 
 
-import numpy as np
-import pandas as pd
+import numpy as np  # noqa: E402
+import pandas as pd  # noqa: E402
 
 CFG = ROOT / "src" / "models" / "feature_config_v9.json"
 
@@ -38,7 +38,7 @@ check("配置组数=21", len(cfg) == 21, f"实际 {len(cfg)}")
 check("无禁用组", not [k for k, v in cfg.items() if isinstance(v, dict) and not v.get("enabled", True)])
 
 print("== V2 特征生成（全量历史）==")
-from src.core.adaptive.pl5_basic_features import add_pl5_basic_pattern_features
+from src.core.adaptive.pl5_basic_features import add_pl5_basic_pattern_features  # noqa: E402
 
 df = pd.read_csv(ROOT / "data" / "processed" / "pl5_processed.csv")
 out = add_pl5_basic_pattern_features(df)
@@ -58,7 +58,7 @@ diffs = [c for c in new
 check(f"截断{k}行末行 == 全量第{k-1}行", len(diffs) == 0, f"不一致列数={len(diffs)}")
 
 print("== V4 训练侧对齐未破坏 ==")
-from src.core.adaptive.pl5_basic_features import build_basic_feature_frame
+from src.core.adaptive.pl5_basic_features import build_basic_feature_frame  # noqa: E402
 
 POS = ["wan", "qian", "bai", "shi", "ge"]
 n0 = 3000
@@ -69,7 +69,7 @@ check("Y 行数 = n-1", len(Y) == n0 - 1, f"{len(Y)}")
 check("Y 为下一期数字 (Y[0]==D[1])", all(int(Y[f"y_{p}"].iloc[0]) == int(df.iloc[1][p]) for p in POS))
 
 print("== V5 自学习可观测（by_feature_group 归因）==")
-from src.core.features.engineer import FeatureConfig
+from src.core.features.engineer import FeatureConfig  # noqa: E402
 
 enabled = FeatureConfig().get_enabled_features()
 check("FeatureConfig 读到启用组", len(enabled) > 0, f"{len(enabled)} 组")

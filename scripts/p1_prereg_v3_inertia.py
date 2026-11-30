@@ -126,7 +126,6 @@ def main() -> int:
     n1 = np.asarray(null1)
     n2 = np.asarray(null2)
     nr1 = np.asarray(null1_rank)
-    nr2 = np.asarray(null2_rank)
 
     p1 = float(((n1 >= obs_cov).sum() + 1) / (len(n1) + 1))
     p2 = float(((n2 >= obs_cov).sum() + 1) / (len(n2) + 1))

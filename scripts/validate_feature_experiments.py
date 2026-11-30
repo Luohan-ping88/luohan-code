@@ -20,17 +20,17 @@
 import json
 import os
 import sys
-import time
-from pathlib import Path
-
-import numpy as np
-import pandas as pd
-from scipy.stats import wilcoxon
 
 # [P0-bootstrap 2026-10-04] O-32 批次在独立脚本新增 src 导入，须先引导项目根
 # （`python <脚本>.py` 启动时 sys.path[0]=脚本目录，src 不可达 -> ModuleNotFoundError）
 import sys as _p5_sys
+import time
+from pathlib import Path
 from pathlib import Path as _p5_Path
+
+import numpy as np
+import pandas as pd
+from scipy.stats import wilcoxon
 
 _p5_root = _p5_Path(__file__).resolve().parents[1]  # F:\PL5
 if str(_p5_root) not in _p5_sys.path:
@@ -46,15 +46,15 @@ os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
 os.environ.setdefault("MKL_NUM_THREADS", "1")
 os.environ.setdefault("NUMEXPR_NUM_THREADS", "1")
 
-import logging  # noqa: F401  # O-32 保留历史导入
+import logging  # noqa: F401, E402  # O-32 保留历史导入
 
-from lightgbm import LGBMClassifier
+from lightgbm import LGBMClassifier  # noqa: E402
 
-from src.core.features.cyclic_features import (
+from src.core.features.cyclic_features import (  # noqa: E402
     DEFAULT_CYCLIC_CANDIDATES,
     add_cyclic_features,
 )
-from src.core.features.decorrelate import _condition_number, prune_correlated
+from src.core.features.decorrelate import _condition_number, prune_correlated  # noqa: E402
 
 POSITIONS = ["wan", "qian", "bai", "shi", "ge"]
 TOP_K = 8

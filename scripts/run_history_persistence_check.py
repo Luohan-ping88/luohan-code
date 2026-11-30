@@ -393,7 +393,7 @@ def chain_l3_signal_gate(cycle_running, gate_pass):
             f"keys={keys[:8]} 缺字段={missing} mtime={_hr(mt)}")
     # ledger
     if SIGNAL_LEDGER.exists():
-        lines = [l for l in _load_lines(SIGNAL_LEDGER) if l.strip()]
+        lines = [ln for ln in _load_lines(SIGNAL_LEDGER) if ln.strip()]
         ok = True
         last_keys = []
         if lines:

@@ -21,13 +21,13 @@ for _v in (
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-import pandas as pd
+import pandas as pd  # noqa: E402
 
-import scripts.prediction_archive as pa
-from scripts.cps_ab_experiment import POSITIONS
-from src.core.config import get_model_config
-from src.core.features.engineer import FeatureEngineerV9
-from src.core.models.enhanced_predictor import EnhancedPL5Predictor
+import scripts.prediction_archive as pa  # noqa: E402
+from scripts.cps_ab_experiment import POSITIONS  # noqa: E402
+from src.core.config import get_model_config  # noqa: E402
+from src.core.features.engineer import FeatureEngineerV9  # noqa: E402
+from src.core.models.enhanced_predictor import EnhancedPL5Predictor  # noqa: E402
 
 W = 120  # 回溯期数
 

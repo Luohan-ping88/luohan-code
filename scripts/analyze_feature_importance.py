@@ -56,7 +56,8 @@ def main():
                 if not np.isnan(corr):
                     corr_list.append((feat, abs(corr)))
             except Exception as e:
-                import sys as _sw; print(f"[analyze_feature_importance.py:L61] 静默异常已留痕: {e!r}", file=_sw.stderr)
+                import sys as _sw
+                print(f"[analyze_feature_importance.py:L61] 静默异常已留痕: {e!r}", file=_sw.stderr)
 
         corr_list.sort(key=lambda x: x[1], reverse=True)
         results[pos] = corr_list[:20]

@@ -67,7 +67,7 @@ for k in (
 print("  sample:", json.dumps(r, ensure_ascii=False))
 
 print("=== 5) 集成：continuous_review.run_once() 含 rolling_window 步骤 ===")
-from src.research.continuous_review import run_once
+from src.research.continuous_review import run_once  # noqa: E402
 
 cr = run_once({"rolling_window": {"enabled": True, "window_len": 10}})
 rw = cr["steps"].get("rolling_window")

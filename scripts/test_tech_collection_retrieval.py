@@ -14,11 +14,11 @@ test_tech_collection_retrieval.py — 验证 Intent G 升级的『智能自学�
 import logging  # noqa: F401  # O-32 保留历史导入
 import os
 import sys
-import tempfile
 
 # [P0-bootstrap 2026-10-04] O-32 批次在独立脚本新增 src 导入，须先引导项目根
 # （`python <脚本>.py` 启动时 sys.path[0]=脚本目录，src 不可达 -> ModuleNotFoundError）
 import sys as _p5_sys
+import tempfile
 from pathlib import Path as _p5_Path
 
 _p5_root = _p5_Path(__file__).resolve().parents[1]  # F:\PL5
@@ -30,8 +30,8 @@ from src.core.utils.logger import get_logger  # O-32 补全：统一 PL5 命名�
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
-from src.core.knowledge_graph import KnowledgeGraph
-from src.core.knowledge_graph_tech_collection import build_tech_collection_nodes
+from src.core.knowledge_graph import KnowledgeGraph  # noqa: E402
+from src.core.knowledge_graph_tech_collection import build_tech_collection_nodes  # noqa: E402
 
 
 def _report():

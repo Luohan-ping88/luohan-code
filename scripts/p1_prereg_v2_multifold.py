@@ -254,7 +254,7 @@ def main() -> int:
         obs["mid"], p_one, mde, obs["mid"] / mde, verdict,
     )
     print(f"Δ_mid={obs['mid']:+.5f} ci=[{ci[0]:+.5f},{ci[1]:+.5f}] p={p_one:.4f} MDE={mde:.5f} → {verdict}")
-    print(f"folds: " + " ".join(f"{v:+.4f}" for v in fold_delta))
+    print("folds: " + " ".join(f"{v:+.4f}" for v in fold_delta))
     return 0
 
 

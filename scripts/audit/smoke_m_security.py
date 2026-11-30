@@ -9,7 +9,7 @@ import time
 sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8")
 sys.path.insert(0, r"F:\PL5")
 
-from src.ai.security import (
+from src.ai.security import (  # noqa: E402
     AntiDosProtection,
     InputValidator,
     SecurityAuditor,
@@ -98,14 +98,14 @@ chk(extract_client_ip(_FakeReq({"x-real-ip": "9.9.9.9"})) == "9.9.9.9", "X-Real-
 chk(extract_client_ip(_FakeReq(host="10.0.0.1")) == "10.0.0.1", "request.client.host")
 
 print("\n── M-06 原子写 ──")
-import tempfile
+import tempfile  # noqa: E402
 
 tmpdir = tempfile.mkdtemp()
 logfile = os.path.join(tmpdir, "audit.json")
 aud = SecurityAuditor(log_file=logfile, max_logs=100)
 aud.log_event("test", "u", "a", {"k": 1})
 aud.log_event("test", "u", "a", {"k": 2})
-import json
+import json  # noqa: E402
 
 with open(logfile, encoding="utf-8") as f:
     data = json.load(f)

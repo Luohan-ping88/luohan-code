@@ -2,7 +2,9 @@
 """只读：变点检验——近期下滑是真实漂移还是事后选窗的假象。
 方法：扫描所有分割点取最极端 z，再用「按期打乱顺序」的置换零分布校正事后选择偏倚。
 """
-import json, math, random
+import json
+import math
+import random
 
 d = json.load(open('data/archive/prediction_archive.json', encoding='utf-8'))
 keys = sorted(d.keys())

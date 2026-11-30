@@ -101,12 +101,12 @@ def main() -> int:
 
     # ── 模块 A/B：波动剖面 + 对称结构核对 ─────────────────────────
     tab_ab = []
-    ho_all, co_all = None, None
+    ho_all, _co_all = None, None
     for s in SCALES:
         win = window_counts(digits, s)
         d, ho, co = sym_delta(win, digits)
         if ho_all is None:
-            ho_all, co_all = {}, {}
+            ho_all, _co_all = {}, {}
         # A1: 相对波动（变异系数）：跨 (t,p,d) 的 std/mean（仅有效期）
         wv = win[T_EVAL_MIN:]
         cv = float(wv.std() / max(wv.mean(), 1e-9))
@@ -324,7 +324,7 @@ def main() -> int:
     ]
     mpath = OUT_DIR / "p1-v4-shortscale-diagnostics-2026-10-01.md"
     mpath.write_text("\n".join(lines) + "\n", encoding="utf-8")
-    logger.info("[V4DIAG] done: repeat=%s probe_s10_z=%s", 
+    logger.info("[V4DIAG] done: repeat=%s probe_s10_z=%s",
                 ["%+.4f(q=%.3f)" % (e['repeat_rate'], e['q_bh']) for e in rows_d],
                 ["s%d:%+.2f" % (e['s'], e['z']) for e in tab_e if e['s'] in (1, 10, 100)])
     print("OK " + jpath.name)

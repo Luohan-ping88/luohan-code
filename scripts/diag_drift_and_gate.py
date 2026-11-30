@@ -1,6 +1,8 @@
 # -*- coding: utf-8 -*-
 """只读：命中率偏离是「持续漂移」还是「一次性噪声」——决定 -1.22 该不该动手。"""
-import json, math
+import json
+import math
+from math import erf, sqrt
 
 d = json.load(open('data/archive/prediction_archive.json', encoding='utf-8'))
 keys = sorted(d.keys())
@@ -100,8 +102,12 @@ print()
 print('=' * 86)
 print('【I】-0.5 阈值的误报成本（判据可行性核算）')
 print('=' * 86)
-from math import erf, sqrt
-Phi = lambda x: 0.5 * (1 + erf(x / sqrt(2)))
+
+
+def Phi(x):
+    return 0.5 * (1 + erf(x / sqrt(2)))
+
+
 p_trip = Phi(-0.5)
 print('  单口径健康系统触发 z<-0.5 的概率 = %.3f  (每 3 次检查约 1 次误报)' % p_trip)
 print('  5 个位置同时检查，至少一个触发的概率 = %.3f' % (1 - (1 - p_trip) ** 5))

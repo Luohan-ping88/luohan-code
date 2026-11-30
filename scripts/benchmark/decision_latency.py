@@ -42,7 +42,7 @@ def run_one(router: DecisionRouter, audit_dir: Path) -> float:
 
     t0 = time.perf_counter()
     gates = GateInputs(**SCENARIOS[hash(uuid.uuid4().int) % len(SCENARIOS)])
-    out = router.route(gates)
+    router.route(gates)
     t1 = time.perf_counter()
     return (t1 - t0) * 1000.0  # ms
 

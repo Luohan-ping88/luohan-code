@@ -101,7 +101,7 @@ def _load_adjudicate():
     root = str(_repo_root())
     if root not in sys.path:
         sys.path.insert(0, root)
-    from src.core.self_learn_guidance.admission_gate import adjudicate  # noqa: E402
+    from src.core.self_learn_guidance.admission_gate import adjudicate
 
     return adjudicate
 

@@ -13,12 +13,12 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "src"))
 
-import numpy as np
-import pandas as pd
+import numpy as np  # noqa: E402
+import pandas as pd  # noqa: E402
 
-import src.research.continuous_review as cr
-from src.core.strategy_evaluator import StrategyEvaluator
-from src.research.continuous_review import (
+import src.research.continuous_review as cr  # noqa: E402
+from src.core.strategy_evaluator import StrategyEvaluator  # noqa: E402
+from src.research.continuous_review import (  # noqa: E402
     KnowledgeBase,
     StrategyMiner,
     _atomic_write_json,
@@ -305,7 +305,8 @@ def test_atomic(tmp):
     try:
         _atomic_write_json(p, {"new": True}, logger=print)
     except RuntimeError as e:
-        import sys as _sw; print(f"[_test_fix_abc.py:L313] 静默异常已留痕: {e!r}", file=_sw.stderr)
+        import sys as _sw
+        print(f"[_test_fix_abc.py:L313] 静默异常已留痕: {e!r}", file=_sw.stderr)
     # 若未抛错则说明 flush 没失败（环境差异），跳过该强断言
     ok(
         "P.atomic_old_kept_or_replaced",

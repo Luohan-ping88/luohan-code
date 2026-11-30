@@ -20,9 +20,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-import numpy as np
+import numpy as np  # noqa: E402
 
-from src.core.analysis.structural_break_monitor import (
+from src.core.analysis.structural_break_monitor import (  # noqa: E402
     POSITIONS,
     StructuralBreakMonitor,
 )

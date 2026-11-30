@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 """只读：契约锁分界前后对照 + Top-8 churn 实测。"""
-import json, math
+import json
+import math
 
 d = json.load(open('data/archive/prediction_archive.json', encoding='utf-8'))
 keys = sorted(d.keys())

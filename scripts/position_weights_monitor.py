@@ -37,7 +37,7 @@ ALPHA_COCH = 0.05 / 5
 
 
 def load(last=None):
-    recs = [json.loads(l) for l in io.open(JSONL, encoding="utf-8") if l.strip()]
+    recs = [json.loads(ln) for ln in io.open(JSONL, encoding="utf-8") if ln.strip()]
     outcome = {d["target_period"]: d["actual_outcome"] for d in recs
                if d.get("kind") == "prediction_outcome"}
     samples = sorted(
@@ -128,7 +128,6 @@ def main():
     results = {"run_at": time.strftime("%Y-%m-%dT%H:%M:%S"), "N": N,
                "period_range": [samples[0][0], samples[-1][0]]}
 
-    agg = hit.sum(2)
     print(f"N={N}  ({samples[0][0]} -> {samples[-1][0]})")
     print("top-8 命中率矩阵（行=模型 列=万/千/百/十/个）:")
     for mi, m in enumerate(MODELS):

@@ -23,7 +23,7 @@ _ROOT = Path(__file__).resolve().parents[1]
 if str(_ROOT) not in sys.path:
     sys.path.insert(0, str(_ROOT))
 
-from src.core.observability.oc_window_guard import (
+from src.core.observability.oc_window_guard import (  # noqa: E402
     in_heavy_block,
     pre_audit_lock_active,
     should_defer,

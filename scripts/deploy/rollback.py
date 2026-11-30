@@ -10,13 +10,13 @@ import os
 import shutil
 import subprocess
 import sys
-import zipfile
-from datetime import datetime
 
 # 【修复】仅导入 psutil（进程过滤用），避免对外部 Python 进程误杀
 # [P0-bootstrap 2026-10-04] O-32 批次在独立脚本新增 src 导入，须先引导项目根
 # （`python <脚本>.py` 启动时 sys.path[0]=脚本目录，src 不可达 -> ModuleNotFoundError）
 import sys as _p5_sys
+import zipfile
+from datetime import datetime
 from pathlib import Path as _p5_Path
 
 _p5_root = _p5_Path(__file__).resolve().parents[2]  # F:\PL5
@@ -225,7 +225,8 @@ class RollbackManager:
                     config = json.load(f)
                     return config.get("system", {}).get("version", "unknown")
         except Exception as e:
-            import sys as _sw; print(f"[rollback.py:L218] 静默异常已留痕: {e!r}", file=_sw.stderr)
+            import sys as _sw
+            print(f"[rollback.py:L218] 静默异常已留痕: {e!r}", file=_sw.stderr)
         return "unknown"
 
     def restore_backup(self, backup_name: str | None = None) -> bool:
@@ -455,7 +456,8 @@ class RollbackManager:
                         killed.append({"pid": pid, "name": name, "cmdline": cmdline[:80]})
                         self.log(f"  → 终止 PL5 进程 PID={pid}: {cmdline[:80]}")
                     except psutil.NoSuchProcess as e:
-                        import sys as _sw; print(f"[rollback.py:L448] 静默异常已留痕: {e!r}", file=_sw.stderr)
+                        import sys as _sw
+                        print(f"[rollback.py:L448] 静默异常已留痕: {e!r}", file=_sw.stderr)
             except (psutil.NoSuchProcess, psutil.AccessDenied, psutil.ZombieProcess):
                 get_logger(__name__).warning('[silent-except] scripts/deploy/rollback.py:L449 in _kill_pl5_processes: (psutil.NoSuchProcess, psutil.AccessDenied, psutil.ZombieProcess) 异常被静默吞掉，已留痕', exc_info=True)
                 continue

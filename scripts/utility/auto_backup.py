@@ -23,12 +23,20 @@ import logging
 import os
 import shutil
 import sys
+
+# 配置日志
+# [O-16 方案B·2026-09-25] 裸 StreamHandler() 在 Windows 上绑 cp936 stderr → 显式包装
+# UTF-8（与 src/core/features/config.py 修复同款）。无 .buffer 时沿用原流。
+# [P0-bootstrap 2026-10-04] O-32 批次在独立脚本新增 src 导入，须先引导项目根
+# （`python <脚本>.py` 启动时 sys.path[0]=脚本目录，src 不可达 -> ModuleNotFoundError）
+import sys as _p5_sys
 import time
 import uuid
 import zipfile
 from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
+from pathlib import Path as _p5_Path
 from threading import Lock
 from typing import Any
 
@@ -38,14 +46,6 @@ from cryptography.hazmat.primitives import padding
 
 # AES加密相关
 from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
-
-# 配置日志
-# [O-16 方案B·2026-09-25] 裸 StreamHandler() 在 Windows 上绑 cp936 stderr → 显式包装
-# UTF-8（与 src/core/features/config.py 修复同款）。无 .buffer 时沿用原流。
-# [P0-bootstrap 2026-10-04] O-32 批次在独立脚本新增 src 导入，须先引导项目根
-# （`python <脚本>.py` 启动时 sys.path[0]=脚本目录，src 不可达 -> ModuleNotFoundError）
-import sys as _p5_sys
-from pathlib import Path as _p5_Path
 
 _p5_root = _p5_Path(__file__).resolve().parents[2]  # F:\PL5
 if str(_p5_root) not in _p5_sys.path:

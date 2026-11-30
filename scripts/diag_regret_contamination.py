@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """只读：量化「3-候选截断记录」对 regret 权重的污染幅度（修复前 vs 修复后）。"""
-import json, collections
+import json
 
 ARCH = 'data/archive/prediction_archive.json'
 MODELS = ["stacking", "hmm", "copula", "bsts", "mamba", "itransformer"]

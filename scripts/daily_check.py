@@ -26,17 +26,16 @@ import logging  # noqa: F401  # O-32 保留历史导入
 import re
 import subprocess
 import sys
-from collections import defaultdict
-from datetime import datetime
-from pathlib import Path
 
 # ---------------------------------------------------------------------------
 # 配置
 # ---------------------------------------------------------------------------
-
 # [P0-bootstrap 2026-10-04] O-32 批次在独立脚本新增 src 导入，须先引导项目根
 # （`python <脚本>.py` 启动时 sys.path[0]=脚本目录，src 不可达 -> ModuleNotFoundError）
 import sys as _p5_sys
+from collections import defaultdict
+from datetime import datetime
+from pathlib import Path
 from pathlib import Path as _p5_Path
 
 _p5_root = _p5_Path(__file__).resolve().parents[1]  # F:\PL5
@@ -145,9 +144,12 @@ def run_cmd(cmd, timeout=120, cwd=None):
         )
         return result.returncode, result.stdout, result.stderr
     except subprocess.TimeoutExpired as e:
-        _so = e.stdout or ""; _se = e.stderr or ""
-        if isinstance(_so, bytes): _so = _so.decode(errors="replace")
-        if isinstance(_se, bytes): _se = _se.decode(errors="replace")
+        _so = e.stdout or ""
+        _se = e.stderr or ""
+        if isinstance(_so, bytes):
+            _so = _so.decode(errors="replace")
+        if isinstance(_se, bytes):
+            _se = _se.decode(errors="replace")
         return -1, _so, (_se + f"\n命令超时 ({timeout}s): {' '.join(cmd)}")
     except FileNotFoundError:
         return -2, "", f"命令未找到: {cmd[0]}"
@@ -1817,14 +1819,14 @@ def check_self_learn_health():
     """
     findings = []
     try:
+        from src.core.self_learn_health.bucket_registry import coverage_stats
+        from src.core.self_learn_health.entropy import entropy_stats
         from src.core.self_learn_health.health_block import render_health_block
         from src.core.self_learn_health.metrics import (
             ece_score,
             overfit_ratio,
             uniformity_scan,
         )
-        from src.core.self_learn_health.entropy import entropy_stats
-        from src.core.self_learn_health.bucket_registry import coverage_stats
 
         # 双熵 + 覆盖率：learning_decision_history 的 state_bucket_id（新记录才有；
         # 历史记录走 schema LEGACY 解析语义，天然不足 30 条则显式缺数）

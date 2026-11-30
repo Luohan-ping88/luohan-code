@@ -24,7 +24,7 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-from scripts.cps_ab_experiment import POSITIONS, load_data
+from scripts.cps_ab_experiment import POSITIONS, load_data  # noqa: E402
 
 RNG = np.random.default_rng(20260719)
 

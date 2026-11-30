@@ -21,7 +21,7 @@ os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
 os.environ.setdefault("MKL_NUM_THREADS", "1")
 os.environ.setdefault("NUMEXPR_NUM_THREADS", "1")
 
-from src.core.adaptive.signal_gate import run_signal_gate_sweep
+from src.core.adaptive.signal_gate import run_signal_gate_sweep  # noqa: E402
 
 
 def main() -> int:

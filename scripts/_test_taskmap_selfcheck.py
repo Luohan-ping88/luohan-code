@@ -15,7 +15,7 @@ _ROOT = Path(__file__).resolve().parents[1]
 if str(_ROOT) not in sys.path:
     sys.path.insert(0, str(_ROOT))
 
-from src.core.utils.logger import get_logger  # O-32 补全：统一 PL5 命名空间
+from src.core.utils.logger import get_logger  # O-32 补全：统一 PL5 命名空间  # noqa: E402
 
 spec = importlib.util.spec_from_file_location(
     "auto_scheduler_v8", str(_ROOT / "src" / "app" / "auto_scheduler_v8.py")

@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 """只读：3-候选截断 bug 的影响量化 + 剔除后复算。"""
-import json, math, collections
+import json
+import math
 
 d = json.load(open('data/archive/prediction_archive.json', encoding='utf-8'))
 keys = sorted(d.keys())

@@ -17,13 +17,13 @@ xgboost 接入日循环 vs 不接入日循环 —— 受控 A/B 实验
 import json
 import os
 import sys
-import time
-import traceback
-import warnings
 
 # [P0-bootstrap 2026-10-04] O-32 批次在独立脚本新增 src 导入，须先引导项目根
 # （`python <脚本>.py` 启动时 sys.path[0]=脚本目录，src 不可达 -> ModuleNotFoundError）
 import sys as _p5_sys
+import time
+import traceback
+import warnings
 from pathlib import Path as _p5_Path
 
 _p5_root = _p5_Path(__file__).resolve().parents[1]  # F:\PL5
@@ -33,7 +33,7 @@ if str(_p5_root) not in _p5_sys.path:
 from src.core.utils.logger import get_logger  # O-32 补全：统一 PL5 命名空间  # noqa: E402
 
 warnings.filterwarnings("ignore")
-import numpy as np
+import numpy as np  # noqa: E402
 
 # 内存安全 env（同 pl5_launcher 的 L1 闸门语义，避免线程爆炸 OOM）
 os.environ.setdefault("LOKY_MAX_CPU_COUNT", "1")
@@ -46,10 +46,10 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 sys.path.insert(0, os.path.join(ROOT, "src"))
 
-from lightgbm import LGBMClassifier
-from scipy import stats
-from sklearn.ensemble import RandomForestClassifier
-from xgboost import XGBClassifier
+from lightgbm import LGBMClassifier  # noqa: E402
+from scipy import stats  # noqa: E402
+from sklearn.ensemble import RandomForestClassifier  # noqa: E402
+from xgboost import XGBClassifier  # noqa: E402
 
 
 class XGBWrapper(XGBClassifier):
@@ -78,11 +78,11 @@ class XGBWrapper(XGBClassifier):
         return super().fit(X, y, *args, **kwargs)
 
 
-import logging  # noqa: F401  # O-32 保留历史导入
+import logging  # noqa: F401, E402  # O-32 保留历史导入
 
-from src.core.data.collector import PL5DataCollector
-from src.core.features.engineer import FeatureEngineer
-from src.core.models.enhanced_predictor import (
+from src.core.data.collector import PL5DataCollector  # noqa: E402
+from src.core.features.engineer import FeatureEngineer  # noqa: E402
+from src.core.models.enhanced_predictor import (  # noqa: E402
     _HAS_LIGHTGBM,
     _HAS_XGBOOST,
     EnhancedPL5Predictor,

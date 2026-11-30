@@ -30,7 +30,7 @@ def check(name, cond, detail=""):
 
 
 print("== V6 编译 ==")
-import py_compile
+import py_compile  # noqa: E402
 
 for rel in [
     "src/core/features/config.py",
@@ -46,14 +46,14 @@ for rel in [
         check(f"compile {rel}", False, str(e)[:120])
 
 print("== V1 features/config ROOT_DIR ==")
-from src.core.features import config as fcfg
+from src.core.features import config as fcfg  # noqa: E402
 
 check("ROOT_DIR==F:/PL5", fcfg.ROOT_DIR == ROOT, str(fcfg.ROOT_DIR))
 check("MODELS_DIR==F:/PL5/models", fcfg.MODELS_DIR == ROOT / "models")
 check("LEGACY_MODELS_DIR==F:/PL5/src/models", fcfg.LEGACY_MODELS_DIR == ROOT / "src" / "models")
 
 print("== V3 cyclic_features ROOT ==")
-import importlib.util
+import importlib.util  # noqa: E402
 
 spec = importlib.util.spec_from_file_location("cyclic_features", ROOT / "src/core/features/cyclic_features.py")
 cf = importlib.util.module_from_spec(spec)
@@ -73,11 +73,11 @@ if original is not None and found is not None:
     check("legacy 配置可解析且含特征组", isinstance(loaded, dict) and len(loaded) >= 10, f"groups={len(loaded)}")
 
 print("== V4 users.py 会话闭环 ==")
-from src.ai.users import DATABASE_PATH, get_user_manager
+from src.ai.users import DATABASE_PATH, get_user_manager  # noqa: E402
 
 check("DATABASE_PATH 已绝对化", str(Path(DATABASE_PATH).is_absolute()) and DATABASE_PATH.endswith("users_verify.db"), DATABASE_PATH)
 um = get_user_manager()
-import time as _t
+import time as _t  # noqa: E402
 
 exp = _t.strftime("%Y-%m-%d %H:%M:%S", _t.gmtime(_t.time() + 3600))
 check("add_session", um.add_session(1, "jti-abc", exp))

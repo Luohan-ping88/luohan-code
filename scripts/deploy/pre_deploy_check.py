@@ -289,7 +289,8 @@ class PreDeployChecker:
                         if stat.st_mode & 0o077:
                             issues.append(f"{file} 权限过于开放")
                 except Exception as e:
-                    import sys as _sw; print(f"[pre_deploy_check.py:L294] 静默异常已留痕: {e!r}", file=_sw.stderr)
+                    import sys as _sw
+                    print(f"[pre_deploy_check.py:L294] 静默异常已留痕: {e!r}", file=_sw.stderr)
 
         # 检查是否有敏感信息硬编码
         # 这里可以添加更复杂的检查逻辑

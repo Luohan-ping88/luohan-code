@@ -30,7 +30,7 @@ from typing import Any, Dict, List
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(PROJECT_ROOT))
 
-from src.core.monitoring.process_monitor import (
+from src.core.monitoring.process_monitor import (  # noqa: E402
     FAMILY_ALPHA_ANOMALY,
     FAMILY_ALPHA_WATCH,
     POSITION_KEYS,

@@ -22,17 +22,17 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 sys.path.insert(0, os.path.join(ROOT, "src"))
 
-from src.core.adaptive import super_learning as sl_mod
-from src.core.adaptive.signal_gate import (
+from src.core.adaptive import super_learning as sl_mod  # noqa: E402
+from src.core.adaptive.signal_gate import (  # noqa: E402
     VERDICT_BELOW_GATE,
     VERDICT_EDGE,
     normalize_verdict,
 )
-from src.core.adaptive.super_learning import SuperLearningCoordinator
-from src.core.analysis import shadow_gate_registry as sgr
-from src.core.analysis import shadow_track_adapters as sta
-from src.core.analysis.shadow_track import STATUS_PROMOTED
-from src.core.analysis.shadow_track_registry import ShadowTrackRegistry
+from src.core.adaptive.super_learning import SuperLearningCoordinator  # noqa: E402
+from src.core.analysis import shadow_gate_registry as sgr  # noqa: E402
+from src.core.analysis import shadow_track_adapters as sta  # noqa: E402
+from src.core.analysis.shadow_track import STATUS_PROMOTED  # noqa: E402
+from src.core.analysis.shadow_track_registry import ShadowTrackRegistry  # noqa: E402
 
 _TMP = tempfile.gettempdir()
 
@@ -104,7 +104,7 @@ def test_apply_on_promoted_override():
 def test_apply_on_no_promoted_no_override():
     rp = os.path.join(_TMP, f"shadow_wb_{uuid.uuid4().hex[:8]}.json")
     sp = os.path.join(_TMP, f"sl_state_{uuid.uuid4().hex[:8]}.json")
-    reg = _setup(rp, sp)  # 无 PROMOTED
+    _setup(rp, sp)  # 无 PROMOTED
     sgr.enable_apply("signal_gate", persist=False)
     try:
         res = _contract()

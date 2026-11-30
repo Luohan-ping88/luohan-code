@@ -1,9 +1,10 @@
 import io
 import sys
 
-sys.path.insert(0, r"F:\PL5"); sys.path.insert(0, r"F:\PL5\src")
+sys.path.insert(0, r"F:\PL5")
+sys.path.insert(0, r"F:\PL5\src")
 sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8")
-from src.core.models.enhanced_predictor import EnhancedPL5Predictor
+from src.core.models.enhanced_predictor import EnhancedPL5Predictor  # noqa: E402
 
 p = EnhancedPL5Predictor()
 dw = p.DEFAULT_WEIGHTS

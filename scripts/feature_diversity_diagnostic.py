@@ -28,10 +28,10 @@ os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
 os.environ.setdefault("MKL_NUM_THREADS", "1")
 os.environ.setdefault("NUMEXPR_NUM_THREADS", "1")
 
-from sklearn.decomposition import PCA
-from sklearn.preprocessing import StandardScaler
+from sklearn.decomposition import PCA  # noqa: E402
+from sklearn.preprocessing import StandardScaler  # noqa: E402
 
-from src.core.features.engineer import FeatureEngineerV9
+from src.core.features.engineer import FeatureEngineerV9  # noqa: E402
 
 EXCLUDE = {"date", "period", "full_number", "parse_line", "wan", "qian", "bai", "shi", "ge"}
 

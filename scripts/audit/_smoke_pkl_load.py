@@ -1,11 +1,12 @@
 import io
 import sys
 
-sys.path.insert(0, r"F:\PL5"); sys.path.insert(0, r"F:\PL5\src")
+sys.path.insert(0, r"F:\PL5")
+sys.path.insert(0, r"F:\PL5\src")
 sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8")
-from pathlib import Path
+from pathlib import Path  # noqa: E402
 
-from src.core.utils.safe_pickle import safe_pickle_load
+from src.core.utils.safe_pickle import safe_pickle_load  # noqa: E402
 
 pkls = list(Path(r"F:\PL5\models").rglob("*.pkl"))
 print(f"发现 pkl 文件: {len(pkls)}")

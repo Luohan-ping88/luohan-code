@@ -79,13 +79,13 @@ _ROOT: Path = Path(__file__).resolve().parents[1]
 if str(_ROOT) not in sys.path:
     sys.path.insert(0, str(_ROOT))
 
-from src.core.adaptive.state_conditional import (
+from src.core.adaptive.state_conditional import (  # noqa: E402
     block_dependence,
     cond_curve,
     cond_curve_test,
     weighted_trend,
 )
-from src.core.utils.time_utils import now_utc8
+from src.core.utils.time_utils import now_utc8  # noqa: E402
 
 # 位置/特征名与 src.core.analysis.local_state_kinetics 的常量保持一致。
 # 这里只保留「名字常量」（不 import 该模块，理由见模块 docstring 的惰性导入说明），

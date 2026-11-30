@@ -48,13 +48,13 @@ assert old_s(big) == new_s(big), "big-n mismatch"
 print(f"M-36 equivalence: {'OK' if bad == 0 else f'FAIL({bad})'}")
 
 # ── M-42/M-43: RateLimiter deque + Condition ────────────────────────
-from ai.performance import PerformanceMonitor, RateLimiter
+from ai.performance import PerformanceMonitor, RateLimiter  # noqa: E402
 
 rl = RateLimiter(max_calls=3, period=1)
 assert rl.allow() and rl.allow() and rl.allow() and not rl.allow(), "RateLimiter allow logic"
 rl2 = RateLimiter(max_calls=1, period=1)
 assert rl2.allow()  # 占用唯一槽位
-import time
+import time  # noqa: E402
 
 t0 = time.time()
 rl2.wait()  # 应阻塞 ~1s 后获得新槽位（acquire 语义，会消费配额）
@@ -76,7 +76,7 @@ assert pm.get_metrics("A")["count"] == 1, "嵌套不应重复计数"
 print("M-44 nested monitor: OK")
 
 # ── M-39: experience_replay 惰性生成器 ──────────────────────────────
-from src.core.learning.experience_replay import _read_jsonl
+from src.core.learning.experience_replay import _read_jsonl  # noqa: E402
 
 with tempfile.TemporaryDirectory() as td:
     p = Path(td) / "t.jsonl"

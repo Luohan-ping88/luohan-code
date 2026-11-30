@@ -27,7 +27,8 @@ for pos in positions:
 print("\n=== B. 游程检验 (Wald-Wolfowitz, 奇偶序列) ===")
 for pos in positions:
     s = (df[pos].values % 2)  # 0/1
-    n1 = s.sum(); n2 = len(s)-n1
+    n1 = s.sum()
+    n2 = len(s)-n1
     runs = 1 + np.sum(s[1:] != s[:-1])
     # 期望游程
     er = 2*n1*n2/(n1+n2) + 1

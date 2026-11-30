@@ -1,6 +1,10 @@
 # -*- coding: utf-8 -*-
 """只读诊断：契约171锁定是否造成劣化 / 万位倾斜是否真有损失。"""
-import json, os, time, math, collections
+import collections
+import json
+import math
+import os
+import time
 
 ARCH = 'data/archive/prediction_archive.json'
 d = json.load(open(ARCH, encoding='utf-8'))

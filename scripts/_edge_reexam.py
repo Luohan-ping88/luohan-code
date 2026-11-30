@@ -5,13 +5,14 @@
 全程 FDR-BH(alpha=0.05) 多重校正。
 """
 
-from src.core.utils.logger import get_logger  # O-32 补全：统一 PL5 命名空间
 import logging  # noqa: F401  # O-32 保留历史导入
 import math
 from collections import Counter
 
 import numpy as np
 from scipy import stats
+
+from src.core.utils.logger import get_logger  # O-32 补全：统一 PL5 命名空间
 
 POS = ["wan", "qian", "bai", "shi", "ge"]
 POSIDX = [2, 3, 4, 5, 6]  # 0-indexed in split

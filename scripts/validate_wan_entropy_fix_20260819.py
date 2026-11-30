@@ -172,7 +172,7 @@ def real_recovery_test(pos, deg_itransformer, starved, archive=ARCHIVE):
     回放完整融合链，证明 A+ 把退化融合拉离极端饿死（floor 达标 + 谷位抬高、峰位压低）。"""
     print(f"\n=== 真实世界回放（{pos}）：itransformer 退化 → A+ 校正恢复 ===")
     with open(archive, encoding="utf-8") as _f:
-        recs = [json.loads(l) for l in _f if l.strip()]
+        recs = [json.loads(ln) for ln in _f if ln.strip()]
 
     sub = [r for r in recs if r["position"] == pos]
     if not sub:
@@ -231,7 +231,7 @@ def main():
     real_recovery_test("ge", DEGENERATE_ITRANSFORMER_GE, [0, 1])
     print()
     with open(ARCHIVE, encoding="utf-8") as _f:
-        recs = [json.loads(l) for l in _f if l.strip()]
+        recs = [json.loads(ln) for ln in _f if ln.strip()]
 
     cov_before = {}
     cov_after = {}

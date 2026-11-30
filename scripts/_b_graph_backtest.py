@@ -12,6 +12,7 @@ import sqlite3
 
 import numpy as np
 from scipy import stats
+from scipy.stats import norm
 
 POS = ["wan", "qian", "bai", "shi", "ge"]
 MODELS = ["stacking", "hmm", "copula", "bsts", "mamba", "itransformer"]
@@ -59,7 +60,6 @@ print(
     f"\n[skill-A] itransformer权重 高(>=中位{med:.3f}) vs 低: Top8 {hi.mean()*100:.1f}% vs {lo.mean()*100:.1f}%"
 )
 # 两比例 z 检验
-from scipy.stats import norm
 
 
 def two_prop(z1, n1, z2, n2):

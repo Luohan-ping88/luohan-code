@@ -94,5 +94,6 @@ for dp, _dn, fn in os.walk(LOGS):
         try:
             tot += os.path.getsize(os.path.join(dp, x))
         except OSError as e:
-            import sys as _sw; print(f"[maintain_compress_logs.py:L85] 静默异常已留痕: {e!r}", file=_sw.stderr)
+            import sys as _sw
+            print(f"[maintain_compress_logs.py:L85] 静默异常已留痕: {e!r}", file=_sw.stderr)
 print("logs 目录现 %.1f MB" % (tot / 1048576))

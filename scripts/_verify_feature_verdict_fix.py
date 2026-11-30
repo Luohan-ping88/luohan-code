@@ -10,7 +10,6 @@
 临时裁定文件全部写入 tempdir, 不污染 results/.
 """
 
-from src.core.utils.logger import get_logger  # O-32 补全：统一 PL5 命名空间
 import json
 import logging
 import shutil
@@ -18,12 +17,14 @@ import sys
 import tempfile
 from pathlib import Path
 
+from src.core.utils.logger import get_logger  # O-32 补全：统一 PL5 命名空间
+
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from src.app.auto_scheduler_v8 import AutoSchedulerV8
-from src.app.auto_scheduler_v8 import logger as SCHED_LOGGER
+from src.app.auto_scheduler_v8 import AutoSchedulerV8  # noqa: E402
+from src.app.auto_scheduler_v8 import logger as SCHED_LOGGER  # noqa: E402
 
 # 该模块用 get_logger('scheduler') 而非 getLogger(__name__)，捕获必须挂在这个对象上。
 _TARGET = getattr(SCHED_LOGGER, "logger", SCHED_LOGGER)  # 兼容包装器型 logger

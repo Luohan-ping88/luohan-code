@@ -21,12 +21,12 @@ from unittest.mock import patch
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-import numpy as np
-import pandas as pd
+import numpy as np  # noqa: E402
+import pandas as pd  # noqa: E402
 
-from src.core.features import experiments_state
-from src.core.features.cyclic_features import cyclic_feature_columns
-from src.core.features.engineer import FeatureEngineerV9
+from src.core.features import experiments_state  # noqa: E402
+from src.core.features.cyclic_features import cyclic_feature_columns  # noqa: E402
+from src.core.features.engineer import FeatureEngineerV9  # noqa: E402
 
 DATA = ROOT / "data/processed/pl5_processed.csv"
 OUT = ROOT / "results/cyclic_integration_smoke.json"

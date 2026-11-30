@@ -8,10 +8,10 @@ sys.path.insert(0, "src")
 
 ok = []
 
-from src.app.auto_scheduler_v8 import AutoSchedulerV8
+from src.app.auto_scheduler_v8 import AutoSchedulerV8  # noqa: E402
 
 # ── 1) continuous_review.orchestrate 端到端（轻量，不加载模型）──
-from src.research.continuous_review import ContinuousReviewEngine
+from src.research.continuous_review import ContinuousReviewEngine  # noqa: E402
 
 t0 = time.time()
 rep = ContinuousReviewEngine().orchestrate(cfg={}, run_logger=None)
@@ -30,11 +30,11 @@ print(
 
 # ── 2) ResearchRecord 按 task_research_sweep 的真实 kwargs 构造（最高危静默失效点）──
 # 2026-09-10 重命名：NO_EDGE → BELOW_GATE；旧值经 normalize_verdict 归一兼容。
-from src.core.adaptive.signal_gate import (
+from src.core.adaptive.signal_gate import (  # noqa: E402
     VERDICT_BELOW_GATE,
     normalize_verdict,
 )
-from src.research.experiment_runner import ResearchRecord
+from src.research.experiment_runner import ResearchRecord  # noqa: E402
 
 rec = ResearchRecord(
     hypothesis="复盘提案超参 {...} 是否显著优于 i.i.d.",
@@ -121,13 +121,13 @@ ok.append(("_select 单策略", "OK %s wins=%s" % (sel2["best_strategy_name"], s
 print("[3c] 单策略:", sel2["best_strategy_name"], "wins=", sel2["wins"])
 
 # ── 4) 桥 + 总线 运行时 ──
-from src.research.review_to_research_bridge import export_review_hypotheses
+from src.research.review_to_research_bridge import export_review_hypotheses  # noqa: E402
 
 ex = export_review_hypotheses(run_logger=None)
 ok.append(("review_to_research_bridge.export", "OK exported=%s" % ex["exported"]))
 print("[4] export_review_hypotheses:", ex)
 
-from src.research.research_to_training_bridge import (
+from src.research.research_to_training_bridge import (  # noqa: E402
     emit_training_manifests,
     load_research_lock,
 )

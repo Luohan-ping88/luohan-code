@@ -32,8 +32,8 @@ for _p in (str(ROOT), str(MONITOR)):
     if _p not in sys.path:
         sys.path.insert(0, _p)
 
-import psutil
-from pl5_proc_utils import (
+import psutil  # noqa: E402
+from pl5_proc_utils import (  # noqa: E402
     build_safe_env,
     find_keepalive_pid,
     find_pipeline_pid,

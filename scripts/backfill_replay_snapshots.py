@@ -41,9 +41,10 @@ if str(_ROOT) not in sys.path:
 
 # [P0-bootstrap 2026-10-04] src 导入移至引导后（零行为变更，仅位置调整）
 from src.core.utils.logger import get_logger  # noqa: E402  # O-32 补全：统一 PL5 命名空间
+
 log = get_logger(__name__)
 
-from src.core.learning.experience_replay import (
+from src.core.learning.experience_replay import (  # noqa: E402
     record_prediction,
 )
 

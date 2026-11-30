@@ -28,7 +28,7 @@ import numpy as np
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from src.core.self_learn_health.metrics import uniformity_scan
+from src.core.self_learn_health.metrics import uniformity_scan  # noqa: E402
 
 ALPHA = 0.05
 DIGITS_PER_REPEAT = 600  # 覆盖判定族 50/100/200/500 全部有效

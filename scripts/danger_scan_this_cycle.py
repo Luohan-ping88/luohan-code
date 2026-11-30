@@ -7,11 +7,11 @@ import logging  # noqa: F401  # O-32 保留历史导入
 import os
 import re
 import sys
-from datetime import datetime, timedelta
 
 # [P0-bootstrap 2026-10-04] O-32 批次在独立脚本新增 src 导入，须先引导项目根
 # （`python <脚本>.py` 启动时 sys.path[0]=脚本目录，src 不可达 -> ModuleNotFoundError）
 import sys as _p5_sys
+from datetime import datetime, timedelta
 from pathlib import Path as _p5_Path
 
 _p5_root = _p5_Path(__file__).resolve().parents[1]  # F:\PL5

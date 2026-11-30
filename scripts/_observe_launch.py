@@ -47,7 +47,8 @@ def snapshot(tag):
                                          "pl5_guard", "pl5_keepalive", "run_full_pipeline", "scheduler"]):
                     procs.append((p.info["pid"], cl[:130]))
         except Exception as e:
-            import sys as _sw; print(f"[_observe_launch.py:L44] 静默异常已留痕: {e!r}", file=_sw.stderr)
+            import sys as _sw
+            print(f"[_observe_launch.py:L44] 静默异常已留痕: {e!r}", file=_sw.stderr)
     rec["procs"] = procs
     rec["pipeline_up"] = any(("pl5_daily" in c or "auto_scheduler" in c or "run_full_pipeline" in c) for _, c in procs)
     rec["guard_up"] = any("pl5_guard" in c for _, c in procs)
@@ -64,7 +65,8 @@ def snapshot(tag):
             if mh:
                 hits[os.path.basename(lf)] = mh[-15:]
         except Exception as e:
-            import sys as _sw; print(f"[_observe_launch.py:L61] 静默异常已留痕: {e!r}", file=_sw.stderr)
+            import sys as _sw
+            print(f"[_observe_launch.py:L61] 静默异常已留痕: {e!r}", file=_sw.stderr)
     rec["log_hits"] = hits
     return rec
 
@@ -119,7 +121,8 @@ def main():
                     if m in txt:
                         seen.add(m)
             except Exception as e:
-                import sys as _sw; print(f"[_observe_launch.py:L117] 静默异常已留痕: {e!r}", file=_sw.stderr)
+                import sys as _sw
+                print(f"[_observe_launch.py:L117] 静默异常已留痕: {e!r}", file=_sw.stderr)
         fo.write("feature markers seen: " + (", ".join(sorted(seen)) if seen else "NONE") + "\n")
         fo.write("alerts: " + (str(len(alerts)) + " -> " + " || ".join(alerts) if alerts else "0") + "\n")
         fo.write(f"=== observer done {now()} ===\n")

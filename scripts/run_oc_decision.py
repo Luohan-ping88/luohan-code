@@ -22,7 +22,7 @@ import argparse
 import json
 import sys
 from pathlib import Path
-from typing import Any, Optional  # noqa: F401  # 注解引用（__future__ 下不求值，显式导入防误删）
+from typing import Any, Optional  # 注解引用（__future__ 下不求值，显式导入防误删）
 
 _REPO_ROOT = Path(__file__).resolve().parents[1]
 if str(_REPO_ROOT) not in sys.path:

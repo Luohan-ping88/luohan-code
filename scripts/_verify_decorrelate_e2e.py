@@ -1,9 +1,10 @@
 """端到端验证：走真实生产调用链 engineer.extract_all_features(decorrelate_enabled=true)。"""
 
-from src.core.utils.logger import get_logger  # O-32 补全：统一 PL5 命名空间
 import logging
 import os
 import sys
+
+from src.core.utils.logger import get_logger  # O-32 补全：统一 PL5 命名空间
 
 for _k in (
     "LOKY_MAX_CPU_COUNT",
@@ -16,7 +17,7 @@ for _k in (
 
 ROOT = r"F:\PL5"
 sys.path.insert(0, ROOT)
-import pandas as pd
+import pandas as pd  # noqa: E402
 
 # 捕获 engineer 的 WARNING —— 任何 "[decorrelate] 应用失败" 都算失败
 CAUGHT = []
@@ -31,9 +32,9 @@ class Catch(logging.Handler):
 
 get_logger(__name__).addHandler(Catch())
 
-from src.core.features.decorrelate import active_version_cols, apply_decorrelate
-from src.core.features.engineer import FeatureEngineerV9
-from src.core.features.experiments_state import corr_thresh, is_decorrelate_active
+from src.core.features.decorrelate import active_version_cols, apply_decorrelate  # noqa: E402
+from src.core.features.engineer import FeatureEngineerV9  # noqa: E402
+from src.core.features.experiments_state import corr_thresh, is_decorrelate_active  # noqa: E402
 
 print(f"[cfg ] decorrelate_enabled={is_decorrelate_active()}  corr_thresh={corr_thresh()}")
 assert is_decorrelate_active(), "生产开关未开，无法端到端验证"

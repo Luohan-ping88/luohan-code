@@ -40,28 +40,27 @@ import glob
 import gzip
 import hashlib
 import json
-import logging  # O-32 保留历史导入
 import math
 import os
 import re
 import shutil
 import subprocess
 import sys
-import threading
-import time
-from datetime import datetime, timedelta
-from pathlib import Path
 
 # [P0-bootstrap 2026-10-04] O-32 批次在独立脚本新增 src 导入，须先引导项目根
 # （`python <脚本>.py` 启动时 sys.path[0]=脚本目录，src 不可达 -> ModuleNotFoundError）
 import sys as _p5_sys
+import threading
+import time
+from datetime import datetime, timedelta
+from pathlib import Path
 from pathlib import Path as _p5_Path
 
 _p5_root = _p5_Path(__file__).resolve().parents[1]  # F:\PL5
 if str(_p5_root) not in _p5_sys.path:
     _p5_sys.path.insert(0, str(_p5_root))
 
-from src.core.utils.logger import get_logger  # O-32 补全：统一 PL5 命名空间
+from src.core.utils.logger import get_logger  # O-32 补全：统一 PL5 命名空间  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 PY = sys.executable
@@ -2034,10 +2033,10 @@ def phase_process_integrity():
     try:
         sys.path.insert(0, str(ROOT))
         import numpy as np
+
         from src.core.monitoring.process_monitor import (
-            POSITION_KEYS as MON_POS,
-            load_history,
             audit_input_data,
+            load_history,
         )
         from src.core.self_learn_health.metrics import ALPHA, uniformity_scan
     except Exception as e:

@@ -19,10 +19,10 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
-from src.utils.pl5_process_identity import (
+from src.utils.pl5_process_identity import (  # noqa: E402
     get_pl5_processes,
 )
-from src.utils.pl5_process_identity import stop_pl5_processes as _stop
+from src.utils.pl5_process_identity import stop_pl5_processes as _stop  # noqa: E402
 
 
 def main():
@@ -50,7 +50,8 @@ def main():
             try:
                 print(f"    PID={p.pid}: {' '.join(p.cmdline())[:120]}")
             except Exception as e:
-                import sys as _sw; print(f"[stop_pl5_processes.py:L55] 静默异常已留痕: {e!r}", file=_sw.stderr)
+                import sys as _sw
+                print(f"[stop_pl5_processes.py:L55] 静默异常已留痕: {e!r}", file=_sw.stderr)
     else:
         print("  [确认] 无 PL5 相关进程残留")
 

@@ -18,12 +18,12 @@ monitor/pl5_proc_utils.pre_audit_lock_active()）。
 import argparse
 import os
 import sys
-from datetime import datetime, timedelta
-from pathlib import Path
 
 # [P0-bootstrap 2026-10-04] O-32 批次在独立脚本新增 src 导入，须先引导项目根
 # （`python <脚本>.py` 启动时 sys.path[0]=脚本目录，src 不可达 -> ModuleNotFoundError）
 import sys as _p5_sys
+from datetime import datetime, timedelta
+from pathlib import Path
 from pathlib import Path as _p5_Path
 
 _p5_root = _p5_Path(__file__).resolve().parents[1]  # F:\PL5
@@ -37,9 +37,9 @@ for p in (str(ROOT), str(ROOT / "monitor")):
     if p not in sys.path:
         sys.path.insert(0, p)
 
-import logging  # noqa: F401  # O-32 保留历史导入
+import logging  # noqa: F401, E402  # O-32 保留历史导入
 
-from pl5_proc_utils import (
+from pl5_proc_utils import (  # noqa: E402
     PRE_AUDIT_LOCK_FRESH_SEC,
     PRE_AUDIT_LOCK_PATH,
     pre_audit_lock_active,

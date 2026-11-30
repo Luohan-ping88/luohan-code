@@ -59,9 +59,9 @@ assert p3.ensemble_method == "weighted_average" and p3.feature_selection_method 
 print("[OK] 非法 ensemble/feature 被忽略(保持默认)")
 
 # ============ 2) 调度器 _resolve_selected_strategy_config 完整解析 ============
-import types
+import types  # noqa: E402
 
-import src.app.auto_scheduler_v8 as A
+import src.app.auto_scheduler_v8 as A  # noqa: E402
 
 tmp = Path(tempfile.mkdtemp(prefix="pl5_strat_test_"))
 A.LOGS_DIR = tmp  # 隔离：不触碰真实 logs 目录

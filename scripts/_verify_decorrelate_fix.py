@@ -15,8 +15,8 @@ for _k in (
 
 ROOT = r"F:\PL5"
 sys.path.insert(0, ROOT)
-import numpy as np
-import pandas as pd
+import numpy as np  # noqa: E402
+import pandas as pd  # noqa: E402
 
 FAILS = []
 
@@ -30,8 +30,8 @@ def chk(name, ok, detail=""):
 df = pd.read_csv(os.path.join(ROOT, "data/processed/pl5_processed.csv"))
 print(f"[data] 全量 {len(df)} 期\n")
 
-from src.core.features import engineer as eng_mod
-from src.core.features.decorrelate import (
+from src.core.features import engineer as eng_mod  # noqa: E402
+from src.core.features.decorrelate import (  # noqa: E402
     BASIC_COLS,
     _condition_number,
     _load_mask_store,

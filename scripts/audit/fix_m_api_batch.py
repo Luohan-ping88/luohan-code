@@ -16,7 +16,6 @@ _p5_root = _p5_Path(__file__).resolve().parents[2]  # F:\PL5
 if str(_p5_root) not in _p5_sys.path:
     _p5_sys.path.insert(0, str(_p5_root))
 
-from src.core.utils.logger import get_logger  # O-32 补全：统一 PL5 命名空间  # noqa: E402
 
 sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8")
 

@@ -23,17 +23,17 @@ import argparse
 import json
 import logging  # noqa: F401  # O-32 保留历史导入
 import sys
+
+# [P0-bootstrap 2026-10-04] O-32 批次在独立脚本新增 src 导入，须先引导项目根
+# （`python <脚本>.py` 启动时 sys.path[0]=脚本目录，src 不可达 -> ModuleNotFoundError）
+import sys as _p5_sys
 from pathlib import Path
+from pathlib import Path as _p5_Path
 
 import numpy as np
 import pandas as pd
 from scipy.stats import chi2_contingency
 from scipy.stats import entropy as scipy_entropy
-
-# [P0-bootstrap 2026-10-04] O-32 批次在独立脚本新增 src 导入，须先引导项目根
-# （`python <脚本>.py` 启动时 sys.path[0]=脚本目录，src 不可达 -> ModuleNotFoundError）
-import sys as _p5_sys
-from pathlib import Path as _p5_Path
 
 _p5_root = _p5_Path(__file__).resolve().parents[1]  # F:\PL5
 if str(_p5_root) not in _p5_sys.path:

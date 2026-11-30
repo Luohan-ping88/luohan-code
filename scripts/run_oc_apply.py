@@ -40,7 +40,7 @@ _ROOT = Path(__file__).resolve().parents[1]
 if str(_ROOT) not in sys.path:
     sys.path.insert(0, str(_ROOT))
 
-from src.core.observability import (
+from src.core.observability import (  # noqa: E402
     OC_APPLY_ENABLED,
     OcBus,
     OcStateBuilder,

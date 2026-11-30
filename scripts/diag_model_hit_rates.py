@@ -8,11 +8,11 @@ top-8 probability ranking. Also flags uniform (zero-info) and inverted-U
 
 import json
 import logging  # noqa: F401  # O-32 保留历史导入
-from pathlib import Path
 
 # [P0-bootstrap 2026-10-04] O-32 批次在独立脚本新增 src 导入，须先引导项目根
 # （`python <脚本>.py` 启动时 sys.path[0]=脚本目录，src 不可达 -> ModuleNotFoundError）
 import sys as _p5_sys
+from pathlib import Path
 from pathlib import Path as _p5_Path
 
 _p5_root = _p5_Path(__file__).resolve().parents[1]  # F:\PL5
@@ -58,7 +58,7 @@ def is_uniform(probs, tol=1e-3):
 def analyze():
     draws = load_history()
     with open(SCORES, encoding="utf-8") as _f:
-        recs = [json.loads(l) for l in _f if l.strip()]
+        recs = [json.loads(ln) for ln in _f if ln.strip()]
 
     print(f"records={len(recs)} history_periods={len(draws)}")
 

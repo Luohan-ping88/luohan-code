@@ -33,14 +33,14 @@ for _v in (
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-import matplotlib
-import numpy as np
-import pandas as pd
+import matplotlib  # noqa: E402
+import numpy as np  # noqa: E402
+import pandas as pd  # noqa: E402
 
 matplotlib.use("Agg")
-import matplotlib.pyplot as plt
+import matplotlib.pyplot as plt  # noqa: E402
 
-from src.core.features.engineer import FeatureConfig, FeatureEngineerV9
+from src.core.features.engineer import FeatureConfig, FeatureEngineerV9  # noqa: E402
 
 POSITIONS = ["wan", "qian", "bai", "shi", "ge"]
 WINDOWS = [10, 15, 25, 30, 60]

@@ -33,10 +33,10 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "scripts"))
 
-import numpy as np
+import numpy as np  # noqa: E402
 
 # 复用真实训练/验证 harness (含 FeatureConfig.load_config 隔离补丁)
-from cps_ab_experiment import (
+from cps_ab_experiment import (  # noqa: E402
     HIT_BASELINE,
     TARGET_COLS,
     _mean,
@@ -45,7 +45,7 @@ from cps_ab_experiment import (
     train_and_eval,
 )
 
-from src.core.features.engineer import FeatureConfig
+from src.core.features.engineer import FeatureConfig  # noqa: E402
 
 KEYS = ("top1", "top3", "top5", "top8")
 

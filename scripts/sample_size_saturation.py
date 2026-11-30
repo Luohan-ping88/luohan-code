@@ -32,7 +32,7 @@ os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
 os.environ.setdefault("MKL_NUM_THREADS", "1")
 os.environ.setdefault("NUMEXPR_NUM_THREADS", "1")
 
-from lightgbm import LGBMClassifier
+from lightgbm import LGBMClassifier  # noqa: E402
 
 POSITIONS = ["wan", "qian", "bai", "shi", "ge"]
 TRAIN_NS = [1000, 2000, 3000, 4000, 5000, 6000, 7000]

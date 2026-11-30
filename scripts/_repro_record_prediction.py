@@ -12,7 +12,7 @@ import traceback
 ROOT = pathlib.Path(r"F:/PL5")
 sys.path.insert(0, str(ROOT))
 
-from src.core.learning import experience_replay as er
+from src.core.learning import experience_replay as er  # noqa: E402
 
 tmp = pathlib.Path(tempfile.gettempdir()) / "er_repro_prediction_records.jsonl"
 if tmp.exists():
@@ -63,7 +63,7 @@ try:
             "use_version": feat_setup.get("use_version"),
         },
     )
-    lines = len([l for l in tmp.open(encoding="utf-8") if l.strip()]) if tmp.exists() else 0
+    lines = len([ln for ln in tmp.open(encoding="utf-8") if ln.strip()]) if tmp.exists() else 0
     print("\nRESULT: record_prediction ok =", ok, "| 临时文件行数 =", lines)
     if lines:
         rec = json.loads(tmp.read_text(encoding="utf-8").strip().splitlines()[0])

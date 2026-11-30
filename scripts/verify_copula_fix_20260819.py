@@ -14,10 +14,10 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "src"))
 
-import numpy as np
-from scipy import stats
+import numpy as np  # noqa: E402
+from scipy import stats  # noqa: E402
 
-from src.core.models.advanced_sequence import MultivariateCopula
+from src.core.models.advanced_sequence import MultivariateCopula  # noqa: E402
 
 
 def old_get_joint_probability(cop, values):

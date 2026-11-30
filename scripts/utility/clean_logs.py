@@ -31,7 +31,8 @@ def clean():
             try:
                 d.rmdir()  # 只删空目录
             except OSError as e:
-                import sys as _sw; print(f"[clean_logs.py:L34] 静默异常已留痕: {e!r}", file=_sw.stderr)
+                import sys as _sw
+                print(f"[clean_logs.py:L34] 静默异常已留痕: {e!r}", file=_sw.stderr)
 
     # 统计
     remaining = []

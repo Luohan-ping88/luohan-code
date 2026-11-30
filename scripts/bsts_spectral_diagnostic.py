@@ -27,7 +27,7 @@ os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
 os.environ.setdefault("MKL_NUM_THREADS", "1")
 os.environ.setdefault("NUMEXPR_NUM_THREADS", "1")
 
-from src.core.models.advanced_sequence import BayesianStructuralTimeSeries
+from src.core.models.advanced_sequence import BayesianStructuralTimeSeries  # noqa: E402
 
 POSITIONS = ["wan", "qian", "bai", "shi", "ge"]
 MAX_PERIOD = 200

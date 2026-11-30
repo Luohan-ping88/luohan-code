@@ -25,8 +25,8 @@ import tempfile
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from src.core import self_learning as sl_mod
-from src.core.self_learning import SelfLearningSystem
+from src.core import self_learning as sl_mod  # noqa: E402
+from src.core.self_learning import SelfLearningSystem  # noqa: E402
 
 # 重定向，保护生产文件
 _TMP = pathlib.Path(tempfile.gettempdir()) / "s8_guard_test"
@@ -79,7 +79,7 @@ def main():
     # 5) 审计台账落盘
     sls._append_param_change_log({"action": "test", "param_key": LR})
     log_lines = (
-        len([l for l in sl_mod._PARAM_CHANGE_LOG_PATH.open(encoding="utf-8") if l.strip()])
+        len([ln for ln in sl_mod._PARAM_CHANGE_LOG_PATH.open(encoding="utf-8") if ln.strip()])
         if sl_mod._PARAM_CHANGE_LOG_PATH.exists()
         else 0
     )

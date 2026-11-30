@@ -15,7 +15,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "monitor"))
 
-import pl5_proc_utils as pu
+import pl5_proc_utils as pu  # noqa: E402
 
 TMP = Path(tempfile.mkdtemp(prefix="pl5_audit_gate_test_"))
 LOCK = TMP / "pre_cycle_audit.lock"
@@ -131,7 +131,7 @@ check("build_safe_env has OMP_NUM_THREADS", _env.get("OMP_NUM_THREADS") in ("1",
 check("build_safe_env strips PL5_FAST", "PL5_FAST" not in _env)
 
 case("11 guard/sentinel 模块级 import 冒烟")
-import importlib.util
+import importlib.util  # noqa: E402
 
 ok_guard = ok_sent = False
 try:

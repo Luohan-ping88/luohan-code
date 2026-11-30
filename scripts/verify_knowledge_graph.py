@@ -7,7 +7,7 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
-from src.core.knowledge_graph import KnowledgeGraph
+from src.core.knowledge_graph import KnowledgeGraph  # noqa: E402
 
 OUT_MD = os.path.join(ROOT, "results", "knowledge_graph_verification.md")
 OUT_JSON = os.path.join(ROOT, "results", "knowledge_graph_verification.json")

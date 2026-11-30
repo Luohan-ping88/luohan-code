@@ -23,12 +23,12 @@ import argparse
 import json
 import os
 import sys
-from pathlib import Path
 
 # ---------- 内存安全模式 (必须在导入重计算库前设置) ----------
 # [P0-bootstrap 2026-10-04] O-32 批次在独立脚本新增 src 导入，须先引导项目根
 # （`python <脚本>.py` 启动时 sys.path[0]=脚本目录，src 不可达 -> ModuleNotFoundError）
 import sys as _p5_sys
+from pathlib import Path
 from pathlib import Path as _p5_Path
 
 _p5_root = _p5_Path(__file__).resolve().parents[1]  # F:\PL5
@@ -49,14 +49,14 @@ for _v in (
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-import logging  # noqa: F401  # O-32 保留历史导入
+import logging  # noqa: F401, E402  # O-32 保留历史导入
 
-import numpy as np
-import pandas as pd
+import numpy as np  # noqa: E402
+import pandas as pd  # noqa: E402
 
-from src.core.config import get_model_config
-from src.core.features.engineer import FeatureConfig, FeatureEngineerV9
-from src.core.models.enhanced_predictor import EnhancedPL5Predictor
+from src.core.config import get_model_config  # noqa: E402
+from src.core.features.engineer import FeatureConfig, FeatureEngineerV9  # noqa: E402
+from src.core.models.enhanced_predictor import EnhancedPL5Predictor  # noqa: E402
 
 POSITIONS = ["wan", "qian", "bai", "shi", "ge"]
 TARGET_COLS = ["date", "period", "full_number", "parse_line", "wan", "qian", "bai", "shi", "ge"]

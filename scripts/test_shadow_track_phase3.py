@@ -20,15 +20,15 @@ import tempfile
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
-from src.core.analysis import shadow_track_adapters as sta
-from src.core.analysis.shadow_gate_registry import disable_site, enable_site
-from src.core.analysis.shadow_track import (
+from src.core.analysis import shadow_track_adapters as sta  # noqa: E402
+from src.core.analysis.shadow_gate_registry import disable_site, enable_site  # noqa: E402
+from src.core.analysis.shadow_track import (  # noqa: E402
     STATUS_ACTIVE,
     STATUS_DEMOTED,
     STATUS_PROMOTED,
     STATUS_RESET,
 )
-from src.core.analysis.shadow_track_registry import ShadowTrackRegistry
+from src.core.analysis.shadow_track_registry import ShadowTrackRegistry  # noqa: E402
 
 _TMP = tempfile.mkdtemp(prefix="shadow_phase3_")
 

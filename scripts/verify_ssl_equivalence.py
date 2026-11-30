@@ -119,7 +119,7 @@ class _ReturnToRaise(ast.NodeTransformer):
     def __init__(self) -> None:
         self.done = False
 
-    def visit_Return(self, node: ast.Return) -> ast.AST:  # noqa: N802
+    def visit_Return(self, node: ast.Return) -> ast.AST:
         if self.done:
             return node
         self.done = True

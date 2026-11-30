@@ -21,12 +21,12 @@ def check(name, cond, detail=""):
     print(f"  [{'PASS' if cond else 'FAIL'}] {name} {detail}")
 
 
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta  # noqa: E402
 
-import numpy as np
+import numpy as np  # noqa: E402
 
 print("== 编译 ==")
-import py_compile
+import py_compile  # noqa: E402
 
 for rel in [
     "src/core/models/enhanced_predictor.py",
@@ -45,7 +45,7 @@ new_expr = "2.0 * (1.0 - 0.5 * (1.0 + erf(abs(z) / np.sqrt(2.0))))"
 check("新公式已落地", new_expr in src)
 check("旧公式已移除", "2.0 * (1.0 - erf(abs(z) / np.sqrt(2.0)))" not in src)
 
-from math import erf, sqrt
+from math import erf, sqrt  # noqa: E402
 
 
 def gain_p_new(z):
@@ -65,12 +65,13 @@ except ImportError:
     check("与 scipy 对照(SKIP, 无 scipy)", abs(gain_p_new(1.96) - 0.05) < 1e-4, "z=1.96→p≈0.05")
 
 print("== G1-3 置换 p +1 校正 ==")
-from src.core.adaptive.signal_gate import _permutation_gate
+from src.core.adaptive.signal_gate import _permutation_gate  # noqa: E402
 
 rng = np.random.default_rng(7)
 n = 400
 labels = rng.integers(0, 2, n).astype(float)
-s_idx = np.zeros(n, dtype=bool); s_idx[:120] = True
+s_idx = np.zeros(n, dtype=bool)
+s_idx[:120] = True
 # obs_rate 取不可能达到的极大值 → 置换统计量无一超越 → ge=0
 p_min, _ = _permutation_gate(obs_rate=1.0, labels=labels, s_idx=s_idx, n_perm=200)
 check("ge=0 时 p = 1/(1+n_perm) > 0", abs(p_min - 1 / 201) < 1e-12, f"p={p_min:.6f} (旧式会得 0.0)")
@@ -94,7 +95,7 @@ check("陈旧(40h) 拦截", not is_fresh("2026-08-28T20:00:00", now))
 check("边界内(35.9h) 放行", is_fresh((now - timedelta(hours=35.9)).isoformat(), now))
 check("边界外(36.1h) 拦截", not is_fresh((now - timedelta(hours=36.1)).isoformat(), now))
 # 生产状态实测年龄
-import json
+import json  # noqa: E402
 
 sp = ROOT / "models" / "structural_break_state.json"
 if sp.exists():
@@ -120,7 +121,7 @@ check("标注 fallback_source", "fallback_source" in block)
 check("深拷贝后再标记(不污染缓存)", "copy.deepcopy(cached_result)" in block)
 check("已 import copy", re.search(r"^import copy$", pred_src, re.MULTILINE) is not None)
 # 标记逻辑行为单测：模拟逐位置打标不污染原对象
-import copy
+import copy  # noqa: E402
 
 cached_result = {"wan": {"top_k": [1, 2]}, "qian": {"top_k": [3, 4]}}
 marked = copy.deepcopy(cached_result)

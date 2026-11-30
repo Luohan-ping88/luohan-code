@@ -17,11 +17,11 @@
 import json
 import os
 import sys
-from pathlib import Path
 
 # [P0-bootstrap 2026-10-04] O-32 批次在独立脚本新增 src 导入，须先引导项目根
 # （`python <脚本>.py` 启动时 sys.path[0]=脚本目录，src 不可达 -> ModuleNotFoundError）
 import sys as _p5_sys
+from pathlib import Path
 from pathlib import Path as _p5_Path
 
 _p5_root = _p5_Path(__file__).resolve().parents[1]  # F:\PL5
@@ -42,14 +42,14 @@ for _v in (
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-import logging  # noqa: F401  # O-32 保留历史导入
+import logging  # noqa: F401, E402  # O-32 保留历史导入
 
-import pandas as pd
+import pandas as pd  # noqa: E402
 
-from scripts.cps_ab_experiment import POSITIONS, load_data
-from src.core.config import get_model_config
-from src.core.features.engineer import FeatureEngineerV9
-from src.core.models.enhanced_predictor import EnhancedPL5Predictor
+from scripts.cps_ab_experiment import POSITIONS, load_data  # noqa: E402
+from src.core.config import get_model_config  # noqa: E402
+from src.core.features.engineer import FeatureEngineerV9  # noqa: E402
+from src.core.models.enhanced_predictor import EnhancedPL5Predictor  # noqa: E402
 
 WAN = "wan"
 WINDOWS = [8, 16, 30, 60]
@@ -128,7 +128,8 @@ def main():
 
             pval = float(2 * min(stats.binom.cdf(k, m, 0.8), 1 - stats.binom.cdf(k - 1, m, 0.8)))
         except Exception as e:
-            import sys as _sw; print(f"[wan_top8_backtest.py:L118] 静默异常已留痕: {e!r}", file=_sw.stderr)
+            import sys as _sw
+            print(f"[wan_top8_backtest.py:L118] 静默异常已留痕: {e!r}", file=_sw.stderr)
         rec = {
             "window": W,
             "n_test": m,

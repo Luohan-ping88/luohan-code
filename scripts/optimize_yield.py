@@ -30,12 +30,12 @@ import argparse
 import json
 import os
 import sys
-import time
-from pathlib import Path
 
 # [P0-bootstrap 2026-10-04] O-32 批次在独立脚本新增 src 导入，须先引导项目根
 # （`python <脚本>.py` 启动时 sys.path[0]=脚本目录，src 不可达 -> ModuleNotFoundError）
 import sys as _p5_sys
+import time
+from pathlib import Path
 from pathlib import Path as _p5_Path
 
 _p5_root = _p5_Path(__file__).resolve().parents[1]  # F:\PL5
@@ -56,21 +56,21 @@ for _v in (
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-import logging  # noqa: F401  # O-32 保留历史导入
+import logging  # noqa: F401, E402  # O-32 保留历史导入
 
-import numpy as np
-import pandas as pd
+import numpy as np  # noqa: E402
+import pandas as pd  # noqa: E402
 
-from scripts.cps_ab_experiment import (
+from scripts.cps_ab_experiment import (  # noqa: E402
     HIT_BASELINE,
     POSITIONS,
     TARGET_COLS,
     _mean,
     load_data,
 )
-from src.core.config import ModelConfig, get_model_config
-from src.core.features.engineer import FeatureConfig, FeatureEngineerV9
-from src.core.models.enhanced_predictor import EnhancedPL5Predictor
+from src.core.config import ModelConfig, get_model_config  # noqa: E402
+from src.core.features.engineer import FeatureConfig, FeatureEngineerV9  # noqa: E402
+from src.core.models.enhanced_predictor import EnhancedPL5Predictor  # noqa: E402
 
 FeatureConfig.load_config = lambda self: {
     k: dict(v) for k, v in FeatureConfig.DEFAULT_CONFIG.items()

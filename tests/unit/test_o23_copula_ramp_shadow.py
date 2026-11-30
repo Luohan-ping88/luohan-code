@@ -25,7 +25,7 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
 SRC_PRED = ROOT / "src" / "core" / "models" / "enhanced_predictor.py"
-SRC_SEQ = ROOT / "src" / "core" / "models" / "advanced_sequence.py"
+SRC_SEQ = ROOT / "src" / "core" / "models" / "sequence" / "copula.py"
 
 _START = "                    # === [O-23 影子观测 2026-09-28] copula 退化检测（纯只读，不改数值）==="
 _END_ANCHOR = "[O-23][COPULA-RAMP] probe skipped"

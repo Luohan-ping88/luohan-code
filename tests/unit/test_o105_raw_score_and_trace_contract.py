@@ -118,6 +118,11 @@ def test_calibration_precedes_weight_derivation():
     ⇒ 「把过度自信的模型压下去」只落实一半。客户 2026-10-24 拍板把校准上移。
     """
     src = open(TARGET, encoding="utf-8").read()
+    # 【大文件拆分 2026-11-30】_get_dynamic_weights/_build_rl_state 已迁入权重 Mixin；
+    # 两份真源按「主文件 → Mixin」顺序拼接，保留「校准在前」的原始顺序语义。
+    src += "\n" + open(
+        os.path.join(os.path.dirname(TARGET), "_predictor_weight_mixin.py"), encoding="utf-8"
+    ).read()
     i_cal = src.find("_model_calib.calibrate_set(")
     i_dyn = src.find("weights = self._get_dynamic_weights(")
     i_rl = src.find("state = self._build_rl_state(")

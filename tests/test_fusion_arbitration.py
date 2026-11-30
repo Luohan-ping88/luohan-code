@@ -459,7 +459,16 @@ def test_t02_p_fused_block_unchanged():
         )
 
     # 原四选一分支只允许存在于 _legacy_ 方法中
-    assert src.count("elif self._strategy_weights is not None:") == 1
+    # 【大文件拆分 2026-11-30】_resolve_fusion_weights 已迁至权重 Mixin，
+    # 合并扫描两份真源，避免拆分导致断言假红。
+    mixin = (
+        Path(__file__).resolve().parents[1]
+        / "src"
+        / "core"
+        / "models"
+        / "_predictor_weight_mixin.py"
+    ).read_text(encoding="utf-8")
+    assert (src + mixin).count("elif self._strategy_weights is not None:") == 1
 
 
 # --------------------------------------------------------------------- T03 OC 叙述 × 真源

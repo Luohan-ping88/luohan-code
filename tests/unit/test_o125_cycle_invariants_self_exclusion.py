@@ -148,6 +148,8 @@ def test_r5_caller_passes_self_task():
 
     src_path = Path(__file__).resolve().parents[2] / "src" / "app" / "auto_scheduler_v8.py"
     raw = src_path.read_text(encoding="utf-8")
+    # 【大文件拆分 2026-11-30】OC 任务体迁入 Mixin，合并扫描真源。
+    raw += "\n" + (src_path.parent / "_scheduler_task_handlers.py").read_text(encoding="utf-8")
 
     # 1) 剥注释
     stripped = tokenize.untokenize(

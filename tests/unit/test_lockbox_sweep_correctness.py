@@ -30,12 +30,14 @@ def _load_script(name: str):
 
 
 def _task_src() -> str:
-    tree = ast.parse(SCHED_PATH.read_text(encoding="utf-8"))
-    for node in ast.walk(tree):
-        if isinstance(node, ast.ClassDef) and node.name == "AutoSchedulerV8":
-            for item in node.body:
-                if isinstance(item, ast.FunctionDef) and item.name == "task_lockbox_sweep":
-                    return ast.unparse(item).replace("'", '"')
+    # 【大文件拆分 2026-11-30】任务体已迁入 Mixin，AST 需回退扫描。
+    for path in (SCHED_PATH, SCHED_PATH.parent / "_scheduler_task_handlers.py"):
+        tree = ast.parse(path.read_text(encoding="utf-8"))
+        for node in ast.walk(tree):
+            if isinstance(node, ast.ClassDef) and node.name in ("AutoSchedulerV8", "TaskHandlersMixin"):
+                for item in node.body:
+                    if isinstance(item, ast.FunctionDef) and item.name == "task_lockbox_sweep":
+                        return ast.unparse(item).replace("'", '"')
     raise AssertionError("task_lockbox_sweep 未找到")
 
 

@@ -22,6 +22,8 @@ import pytest
 
 _ROOT = Path(__file__).resolve().parents[2]
 _SCHED = _ROOT / "src" / "app" / "auto_scheduler_v8.py"
+# 【大文件拆分 2026-11-30】AutoSchedulerV8 任务体迁入 Mixin，AST 查找需回退扫描。
+_SCHED_MIXIN = _ROOT / "src" / "app" / "_scheduler_task_handlers.py"
 _EVAL = _ROOT / "src" / "core" / "strategy_evaluator.py"
 _COLL = _ROOT / "src" / "core" / "observability" / "oc_collectors.py"
 
@@ -42,11 +44,15 @@ def _ast_of(path: Path) -> ast.Module:
 
 
 def _find_method(tree: ast.Module, cls_name: str, fn_name: str) -> ast.FunctionDef:
-    for node in ast.walk(tree):
-        if isinstance(node, ast.ClassDef) and node.name == cls_name:
-            for item in node.body:
-                if isinstance(item, ast.FunctionDef) and item.name == fn_name:
-                    return item
+    trees = [tree]
+    if cls_name == "AutoSchedulerV8":
+        trees.append(_ast_of(_SCHED_MIXIN))
+    for cur in trees:
+        for node in ast.walk(cur):
+            if isinstance(node, ast.ClassDef) and node.name in (cls_name, "TaskHandlersMixin"):
+                for item in node.body:
+                    if isinstance(item, ast.FunctionDef) and item.name == fn_name:
+                        return item
     raise AssertionError(f"{cls_name}.{fn_name} 未找到")
 
 

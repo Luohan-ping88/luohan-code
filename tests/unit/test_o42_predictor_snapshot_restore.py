@@ -60,7 +60,11 @@ def _predictor() -> EnhancedPL5Predictor:
 
 
 def _src(path: Path) -> str:
-    return path.read_text(encoding="utf-8")
+    text = path.read_text(encoding="utf-8")
+    # 【大文件拆分 2026-11-30】权重/策略方法迁入 Mixin，合并扫描保持守卫有效。
+    if path == ENHANCED:
+        text += "\n" + (path.parent / "_predictor_weight_mixin.py").read_text(encoding="utf-8")
+    return text
 
 
 # --------------------------------------------------------------------------

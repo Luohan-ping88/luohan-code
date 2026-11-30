@@ -100,7 +100,7 @@ LEDGER_SCHEMA: str = "fusion_weight_arbitration.v1"
 #: 【2026-11-14 改造】原为硬编码行号快照 —— 会漂。本例原值指向的已不是调用点，
 #: 而是 ``if getattr(cfg, "collect_dynamic_shadow", False)`` 这一行。真实调用是
 #: ``_resolve_fusion_weights`` 内的 ``_core_resolve(ctx, cfg)``（Core 入口别名）。
-CALL_SITE: str = "src/core/models/enhanced_predictor.py::_resolve_fusion_weights::_core_resolve"
+CALL_SITE: str = "src/core/models/_predictor_weight_mixin.py::_resolve_fusion_weights::_core_resolve"
 
 #: 日志前缀（§7.1）
 LOG_PREFIX: str = "[FUSION-ARB]"
@@ -778,7 +778,7 @@ class FusionWeightArbiter:
                 reject_reason="STRATEGY_NOT_SET",
                 evidence={
                     "set_at": (
-                        "src/core/models/enhanced_predictor.py"
+                        "src/core/models/_predictor_weight_mixin.py"
                         "::apply_strategy_weights::_strategy_weights"
                     ),
                 },
@@ -789,7 +789,7 @@ class FusionWeightArbiter:
             weights=vec,
             evidence={
                 "set_at": (
-                    "src/core/models/enhanced_predictor.py"
+                    "src/core/models/_predictor_weight_mixin.py"
                     "::apply_strategy_weights::_strategy_weights"
                 ),
                 "guard": (
@@ -814,7 +814,7 @@ class FusionWeightArbiter:
                 unavailable_reason="RL_NOT_TRAINED",
                 reject_reason="RL_NOT_AVAILABLE",
                 evidence={
-                    "guard": "src/core/models/enhanced_predictor.py::_resolve_fusion_weights::_rl_ok",
+                    "guard": "src/core/models/_predictor_weight_mixin.py::_resolve_fusion_weights::_rl_ok",
                 },
             )
         vec = _as_vector(ctx.rl_getter())
@@ -825,7 +825,7 @@ class FusionWeightArbiter:
                 unavailable_reason="RL_RETURNED_INVALID",
                 reject_reason="RL_NOT_AVAILABLE",
                 evidence={
-                    "guard": "src/core/models/enhanced_predictor.py::_resolve_fusion_weights::_rl_ok",
+                    "guard": "src/core/models/_predictor_weight_mixin.py::_resolve_fusion_weights::_rl_ok",
                 },
             )
         return FusionCandidate(
@@ -834,7 +834,7 @@ class FusionWeightArbiter:
             weights=vec,
             evidence={
                 "reader": (
-                    "src/core/models/enhanced_predictor.py"
+                    "src/core/models/_predictor_weight_mixin.py"
                     "::_resolve_fusion_weights::get_optimal_weights"
                 ),
             },
@@ -848,7 +848,7 @@ class FusionWeightArbiter:
         """
         evidence = {
             "read_point": (
-                "src/core/models/enhanced_predictor.py::_get_dynamic_weights::weights"
+                "src/core/models/_predictor_weight_mixin.py::_get_dynamic_weights::weights"
             ),
             "define_at": (
                 "src/core/models/enhanced_predictor.py"
@@ -1038,7 +1038,7 @@ class FusionWeightArbiter:
                 # （_deg_gap 计算）。真实读取点是 task_learning_contract 函数体里的一次
                 # ``_read("evaluation_feedback")``，函数名已足够定位，故只到函数级
                 # （三段式的 symbol 段留空 —— 二段式合法）。
-                "reader_site": "src/app/auto_scheduler_v8.py::task_learning_contract",
+                "reader_site": "src/app/_scheduler_task_handlers.py::task_learning_contract",
                 "reader_path": "main_chain_contract",
                 "note": (
                     "D8：与 strategy_weights 数值不同且无仲裁；当前仅进 strategy_report→"

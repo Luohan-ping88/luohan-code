@@ -109,3 +109,24 @@
 ## 汇总建议
 - 6 个生产大文件均适合"按职责抽取子模块"的轻量重构，优先处理 `auto_scheduler_v8.py` 与 `enhanced_predictor.py`（最大且耦合高）。
 - 2 个 `src/ai/*` 文件标记为**寄生层**，禁止并入生产架构；其存在仅为历史归档，后续可整体迁移至 `_archive/` 或独立仓库。
+
+---
+
+## 2026-11-30 拆分落地记录（big_file_gate 收口）
+
+原则：**只搬运、不改逻辑**。原文件保留同名类/函数并通过继承或 re-export 暴露，导入路径与调用方零改动；
+`scripts/lint/big_file_gate.py` 以新行数重新 snapshot，后续再增长即被门禁拦截。
+
+| 原文件（拆分前） | 现文件（拆分后） | 迁出实现 |
+|------|------|------|
+| `src/app/auto_scheduler_v8.py` 8646 | 6224 | `_scheduler_task_handlers.py` 1679：任务处理器/学习契约/归档/咨询类方法，`AutoSchedulerV8(TaskHandlersMixin)` |
+| `src/core/models/enhanced_predictor.py` 6287 | 4242 | `_predictor_weight_mixin.py` 1425：RL 状态、融合权重解析、策略权重、奖励反馈，`EnhancedPL5Predictor(WeightOptimizationMixin)` |
+| `src/core/self_learning.py` 5585 | 3612 | `_self_learning_suggestions.py` 1373：观察/方向卡/知识简报生成；`_self_learning_types.py` 167：枚举与建议值对象，`SelfLearningSystem(SuggestionGeneratorMixin)` |
+| `src/core/features/engineer.py` 3247 | 2044 | `feature_support.py` 682：重要性/缓存/漂移/标准化/配置；`_feature_utils.py` 178：滚动窗口与哈希工具 |
+| `src/core/models/advanced_sequence.py` 2326 | 13（兼容再导出） | `sequence/hmm.py` 400、`sequence/copula.py` 637、`sequence/bsts.py` 911、`sequence/_sampling.py` |
+
+配套调整：
+- `tests/conftest.py` 的 O-8 隔离登记 `src.core.runtime_config`；收集期写生产的遗留脚本迁至 `scripts/smoke_feature_engineering.py`（需 `PL5_ALLOW_PRODUCTION_WRITE=1`）。
+- 源码锚点守卫（fusion evidence、logger namespace、AST 接线守卫）改为同时扫描「原文件 + Mixin」两份真源。
+- `config/scheduler_config_v8.json` 运行期只读，写回改为 `data/runtime/scheduler_config_v8.overrides.json`。
+

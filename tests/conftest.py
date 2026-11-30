@@ -54,17 +54,13 @@ os.environ["PL5_MODEL_PROBS_LEDGER"] = "0"
 os.environ["PL5_MODEL_PROBS_LEDGER_DIR"] = _MODEL_PROBS_LEDGER_SANDBOX
 
 # ═══════════════════════════════════════════════════════════════
-# 【2026-10-14 修复】收集期生产写入：tests/test_feature_engineering.py 不是测试文件，
-# 而是**无断言的遗留独立脚本**（顶层直接执行 `collector.update_data()` +
-# `engineer.extract_all_features(df)`）。pytest 在**收集阶段**导入它 —— 早于一切 fixture，
-# 故 O-8 隔离完全够不着，实测每次 `pytest tests`（含仅 `--co`）都会真实改写生产：
-#  数据更新链 = data/raw/pl5_history.txt、data/raw/backups/pl5_backup.csv、
-#  data/processed/pl5_processed.csv、models/data_version.json、
-#  data/quality/cross_validation_report.json，随后特征工程再写 health/decorrelate_cond.json
-#  （全量哨兵 HARD 的 6 项全部出自这一个文件）。
-# 处置：收集期忽略（脚本本身保留，供人工显式运行）。若将来要把它变成真测试，
-# 必须改用 fixture + 沙盒路径，切勿恢复顶层执行。
-collect_ignore = ["test_feature_engineering.py"]
+# 【2026-10-14 修复 / 2026-11-30 收口】收集期生产写入：
+# tests/test_feature_engineering.py 不是测试文件，而是无断言的遗留独立脚本
+# （顶层直接执行 collector.update_data()），pytest 收集阶段导入它时早于所有 fixture，
+# O-8 隔离够不着，会真实改写 data/、models/、health/ 6 个文件。
+# 2026-11-30 已迁至 scripts/smoke_feature_engineering.py（需显式
+# PL5_ALLOW_PRODUCTION_WRITE=1），tests/ 下不再存在任何收集期写生产的脚本，
+# 因此无需 collect_ignore（显式传入旧路径也不会再污染）。
 
 # 忽略警告
 warnings.filterwarnings("ignore", category=DeprecationWarning)
@@ -482,6 +478,11 @@ ISOLATION_TARGET_MODULES: tuple[str, ...] = (
     "src.core.evaluation.archive_dataset",
     "src.core.models.model_probs_ledger",
     "src.core.models.probability_calibration",
+    # —— 2026-11-30 补录：配置/运行态分离层。
+    #   调度器 save_config() 不再回写 config/，改写入 data/runtime/*.overrides.json；
+    #   DEFAULT_RUNTIME_DIR 以 _DIR 结尾且落在 data/ 下，登记后哨兵反射可重定向，
+    #   保证实例化 AutoSchedulerV8 的测试仍零生产写入。
+    "src.core.runtime_config",
 )
 
 # ---------------------------------------------------------------------------

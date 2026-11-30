@@ -38,6 +38,8 @@ ROOT = Path(__file__).resolve().parent.parent
 MODELS_DIR = ROOT / "models"
 CONFIG_PATH = MODELS_DIR / "feature_config_v9.json"
 ENGINEER_PATH = ROOT / "src" / "core" / "features" / "engineer.py"
+# 【大文件拆分 2026-11-30】FeatureConfig 已迁至 feature_support.py；优先扫描新真源。
+FEATURE_SUPPORT_PATH = ROOT / "src" / "core" / "features" / "feature_support.py"
 
 # 「必须保持关闭」的特征组 → 原因（违反即 ERROR）
 MUST_BE_DISABLED = {
@@ -63,7 +65,7 @@ def load_default_keys(engineer_path=None):
 
     返回 ``(keys:list[str] | None, error:str)``。
     """
-    path = Path(engineer_path or ENGINEER_PATH)
+    path = Path(engineer_path or FEATURE_SUPPORT_PATH)
     try:
         tree = ast.parse(path.read_text(encoding="utf-8-sig"))
     except Exception as e:  # 语法错误由 compile 门负责，这里只降级

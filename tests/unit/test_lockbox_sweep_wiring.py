@@ -23,6 +23,10 @@ from types import SimpleNamespace
 from src.app.auto_scheduler_v8 import AutoSchedulerV8
 
 SRC_PATH = Path(__file__).resolve().parents[2] / "src" / "app" / "auto_scheduler_v8.py"
+# 【大文件拆分 2026-11-30】任务体已迁入 Mixin，AST 守卫需同时扫描两份真源。
+MIXIN_PATH = (
+    Path(__file__).resolve().parents[2] / "src" / "app" / "_scheduler_task_handlers.py"
+)
 
 
 def _bare_scheduler(config: dict) -> AutoSchedulerV8:
@@ -33,11 +37,13 @@ def _bare_scheduler(config: dict) -> AutoSchedulerV8:
 
 
 def _find_method(tree: ast.Module, cls_name: str, fn_name: str) -> ast.FunctionDef:
-    for node in ast.walk(tree):
-        if isinstance(node, ast.ClassDef) and node.name == cls_name:
-            for item in node.body:
-                if isinstance(item, ast.FunctionDef) and item.name == fn_name:
-                    return item
+    for path in (SRC_PATH, MIXIN_PATH):
+        parsed = ast.parse(path.read_text(encoding="utf-8"))
+        for node in ast.walk(parsed):
+            if isinstance(node, ast.ClassDef) and node.name in (cls_name, "TaskHandlersMixin"):
+                for item in node.body:
+                    if isinstance(item, ast.FunctionDef) and item.name == fn_name:
+                        return item
     raise AssertionError(f"{cls_name}.{fn_name} 未找到")
 
 

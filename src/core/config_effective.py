@@ -24,6 +24,7 @@ from typing import Any
 
 import yaml
 
+from src.core.runtime_config import merge_scheduler_overrides
 from src.core.utils.atomic_io import atomic_write_json
 from src.core.utils.logger import get_logger
 
@@ -153,7 +154,8 @@ def _merge_section(
 def build_effective_config() -> dict[str, Any]:
     """解析三套配置，返回可审计的有效配置快照。"""
     model = _load_yaml(MODEL_CONFIG_PATH)
-    scheduler = _load_json(SCHEDULER_CONFIG_PATH)
+    # 模板 + 运行态覆盖：config/ 只读，运行期变更落在 data/runtime/。
+    scheduler = merge_scheduler_overrides(_load_json(SCHEDULER_CONFIG_PATH))
     workflow = _load_json(WORKFLOW_CONFIG_PATH)
     system = _load_json(SYSTEM_CONFIG_PATH, optional=True)
 

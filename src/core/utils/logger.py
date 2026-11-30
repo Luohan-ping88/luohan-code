@@ -10,6 +10,7 @@
 """
 import json
 import logging
+import os
 import sys
 from datetime import datetime
 from logging.handlers import RotatingFileHandler
@@ -17,7 +18,13 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 # ── 目录定义 ──────────────────────────────────────────────
-LOG_DIR = Path("logs")
+# 【2026-11-30 P0-2】绝对路径：不再依赖进程 cwd。日志必须落在仓库 logs/ 下，
+# 否则从任意目录启动（计划任务 / 服务 / 测试）都会在 cwd 旁生出游离 logs 树，
+# 既分散取证面，也让「日志隔离」看起来生效而实际写到别处。
+# src/core/utils/logger.py -> parents[3] == 仓库根。
+# PL5_LOG_DIR 仅供测试/运维显式改道（默认绝不生效）。
+PROJECT_ROOT = Path(__file__).resolve().parents[3]
+LOG_DIR = Path(os.environ.get("PL5_LOG_DIR") or (PROJECT_ROOT / "logs"))
 LOG_DIR.mkdir(parents=True, exist_ok=True)
 DATA_DIR = LOG_DIR / "data"
 DATA_DIR.mkdir(parents=True, exist_ok=True)

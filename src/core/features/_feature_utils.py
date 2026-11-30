@@ -161,6 +161,39 @@ def _rolling_std_safe(series: pd.Series, window: int) -> pd.Series:
     return series.rolling(window=window, min_periods=2).std().fillna(0.0)
 
 
+def _rolling_digit_entropy(values, window: int) -> np.ndarray:
+    """0-9 数字滚动窗口熵（bits），O(n) 前缀和实现。
+
+    行 i 用窗口 ``[i-window+1, i]`` 的 10 桶计数算 ``-Σ p·log2(p+1e-10)``；
+    前 ``window-1`` 行无完整窗 → 回填首个完整窗的熵（与原逐窗实现一致）。
+    前提：``values`` 已通过 0-9 数据校验（与调用方 ``astype(np.int32)`` 约束一致）。
+    """
+    s = np.asarray(values).astype(np.int64, copy=False)
+    n = len(s)
+    out = np.empty(n, dtype=np.float64)
+    onehot = np.zeros((n, 10), dtype=np.float64)
+    onehot[np.arange(n), s] = 1.0
+    cum = np.zeros((n + 1, 10), dtype=np.float64)
+    np.cumsum(onehot, axis=0, out=cum[1:])
+    counts = cum[window:] - cum[:-window]
+    probs = counts / window
+    terms = np.where(counts > 0, probs * np.log2(probs + 1e-10), 0.0)
+    full = -terms.sum(axis=1)
+    out[window - 1 :] = full
+    out[: window - 1] = full[0]
+    return out
+
+
+def _rolling_corr_safe(a: pd.Series, b: pd.Series, window: int = 20) -> pd.Series:
+    """滚动 Pearson 相关；窗口不满 / 零方差 → 0.0。
+
+    零方差窗口在 ``rolling.corr`` 中表现为 NaN 或 ±inf（滚动方差的 Welford
+    舍入把真零方差算成微小值），两者都与原逐窗实现的 ``std==0 -> 0.0`` 对齐。
+    """
+    corr = a.rolling(window, min_periods=window).corr(b)
+    return corr.replace([np.inf, -np.inf], 0.0).fillna(0.0)
+
+
 def _compute_data_hash(df: pd.DataFrame, columns: list[str] | None = None) -> str:
     """基于DataFrame内容计算hash用于缓存"""
     cols = columns or list(df.columns)

@@ -260,15 +260,44 @@ git revert 7b0d17a
 
 回滚后特征值与优化前逐值一致（新实现是等价替换，不依赖新增状态文件）。
 
+### 7.4 第二轮（2026-12-01）：日志路径 + 熵/因果互相关向量化
+
+| 文件 | 改动 |
+|---|---|
+| `src/core/utils/logger.py` | `LOG_DIR` 由 `Path("logs")` 改为仓库根绝对路径（`parents[3]`）；新增 `PL5_LOG_DIR` 显式改道（默认不生效） |
+| `src/core/features/_feature_utils.py` | 新增 `_rolling_digit_entropy`（0-9 独热 + 前缀和）、`_rolling_corr_safe`（滚动相关，零方差/窗口不满置 0） |
+| `src/core/features/engineer.py` | 熵 / 因果互相关方法改为调用上述工具；净减 11 行，`big_file_gate` 基线同步收紧 |
+| `tests/test_cross_period_state.py` | 两组逐值等价测试（含零方差列） |
+| `tests/unit/test_logger_handler_resilience.py` | 新增 cwd 无关的绝对路径锁；不可写 sink 探针改用 `PL5_LOG_DIR` |
+
+验证（真实 7794 行，`data/processed/pl5_processed.csv`）：
+
+| 指标 | 优化前 | 优化后 | 提升 |
+|---|---:|---:|---:|
+| `_add_entropy_features` | 0.827s | 0.030s | 28× |
+| `_add_cross_correlation_features_causal` | 3.355s | 0.011s | 314× |
+| 熵最大绝对误差 | — | 8.9e-16 | 数值等价 |
+| 互相关最大绝对误差 | — | 9.3e-15 | 数值等价 |
+| 边界（n=10/19/20/21/35，含零方差列） | — | ≤8.9e-16 | 数值等价 |
+| 日志路径（cwd=`C:\Windows` 子进程） | 相对路径 | `F:\cloud\luohan-code\logs\system.log` | 绝对锚定 |
+| 聚焦回归（feature / logger / causal / gate / sentinel） | — | 122 passed, 3 skipped | 通过 |
+| `ruff check` 变更文件 | — | 通过 | — |
+| `big_file_gate --check` | engineer 2322 行 | 2311 行（−11） | PASS |
+
+回滚：`git revert <本轮提交>`；两项均为等价替换，不依赖新增状态文件或配置项
+（`PL5_LOG_DIR` 未设置时行为与改动前生产目录一致）。
+
 ---
 
 ## 8. 下一轮自动迭代队列
 
-1. **P0-1 测试隔离**（最高优先）：把本轮实测到的 6 项硬写入逐项修掉，并让哨兵失败即 CI 失败。
-2. **P0-2 日志绝对路径**：单行改动 + cwd 切换测试。
-3. **P1-1 因果互相关向量化**：目标 3.5s → <0.5s，逐值等价。
-4. **P1-1 熵/时间序列窗口向量化**：目标再降 2–3s。
-5. **P1-3 任务图契约测试**：锁死 29 步主链与依赖无环。
-6. **P2-1 选择性预测评估**：先只读测量，不自动改权重。
+已完成：P0-1 测试隔离、P0-2 日志绝对路径、P0-3 配置/运行态分家、P0-4 大文件拆分、
+P1-1 因果互相关向量化、P1-1 熵向量化。
+
+1. **P1-1 `_add_time_series_features` 向量化**：2.2s，仍有逐行窗口循环；目标 <0.5s，逐值等价。
+2. **P1-3 任务图契约测试**：锁死 29 步主链存在性、依赖无环、主链全覆盖。
+3. **P1-2 `FeatureEngineer` 进程级复用/缓存键含数据指纹**：先影子统计命中率，再切换。
+4. **P2-1 选择性预测评估**：只读测量 coverage/risk，不自动改权重。
+5. **P2-2 退化模型隔离**：`copula`/`hmm`/`bsts` 标记 observation、权重冻结。
 
 > 以上迭代均在云端副本执行；每轮必须附带“等价性/回归/回滚”三件套，且不得把运行态产物提交入库。

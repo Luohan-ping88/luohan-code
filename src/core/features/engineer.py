@@ -24,7 +24,9 @@ from scipy.fft import fft
 from src.core.features._feature_utils import (
     _compute_data_hash,  # noqa: F401 -- 测试/外部兼容再导出
     _rolling_cond_prob,
+    _rolling_corr_safe,
     _rolling_digit_counts,  # noqa: F401 -- 测试/外部兼容再导出
+    _rolling_digit_entropy,
     _rolling_mode_first_seen,
     _rolling_mode_smallest,
     _rolling_std_safe,
@@ -298,25 +300,18 @@ class FeatureEngineerV9:
         return result
 
     def _add_entropy_features(self, df: pd.DataFrame) -> pd.DataFrame:
-        """熵值特征 - 向量化版本（避免rolling apply）"""
-        result = df.copy()
-        windows = [10, 20, 30]
+        """熵值特征 - 向量化版本（前缀和实现见 _rolling_digit_entropy）。
 
+        【2026-11-30 P1-1】窗口计数改为「0-9 独热 + 前缀和」，行间无 Python 循环。
+        语义保持：窗口不满不建值；前 window-1 行回填首个完整窗口的熵；
+        仅对 count>0 的桶求和；平滑项 `log2(p+1e-10)` 与分母 window 原样保留。
+        """
+        result = df.copy()
         for pos in POSITIONS:
-            s = df[pos].values.astype(np.int32)
-            for window in windows:
+            for window in (10, 20, 30):
                 if len(df) < window:
                     continue
-                entropies = np.full(len(df), np.nan)
-                for i in range(window - 1, len(df)):
-                    window_vals = s[i - window + 1 : i + 1]
-                    counts = np.bincount(window_vals, minlength=10)
-                    probs = counts[counts > 0] / window
-                    entropies[i] = -np.sum(probs * np.log2(probs + 1e-10))
-                entropies[: window - 1] = (
-                    entropies[window - 1] if not np.isnan(entropies[window - 1]) else 0.0
-                )
-                result[f"{pos}_entropy_{window}"] = entropies
+                result[f"{pos}_entropy_{window}"] = _rolling_digit_entropy(df[pos].values, window)
 
         return result
 
@@ -477,24 +472,18 @@ class FeatureEngineerV9:
         行 j 用 [j-19, j] 滚动 20 期窗算 pos1/pos2 相关系数（逐行不同值）；
         前 19 行无完整窗 → 0.0；std=0/NaN → 0.0（与原版 NaN 分支语义一致）。
         n<20 不建列。**最后一行数值与原版相同**（同用末尾 20 期窗）。
+
+        【2026-11-30 P1-1】逐行 `np.corrcoef` 改为滚动相关（见 _rolling_corr_safe）。
         """
         result = df.copy()
+        if len(df) < 20:
+            return result
         for i, pos1 in enumerate(POSITIONS):
             for pos2 in POSITIONS[i + 1 :]:
-                if len(df) >= 20:
-                    a = df[pos1].values.astype(float)
-                    b = df[pos2].values.astype(float)
-                    n = len(a)
-                    vals = np.zeros(n, dtype=float)
-                    for j in range(19, n):
-                        sa = a[j - 19 : j + 1]
-                        sb = b[j - 19 : j + 1]
-                        if sa.std() == 0 or sb.std() == 0:
-                            c = np.nan
-                        else:
-                            c = np.corrcoef(sa, sb)[0, 1]
-                        vals[j] = c if not np.isnan(c) else 0.0
-                    result[f"corr_{pos1}_{pos2}"] = vals
+                result[f"corr_{pos1}_{pos2}"] = _rolling_corr_safe(
+                    pd.Series(df[pos1].values.astype(float)),
+                    pd.Series(df[pos2].values.astype(float)),
+                ).to_numpy()
         return result
 
     def _add_extreme_features(self, df: pd.DataFrame) -> pd.DataFrame:

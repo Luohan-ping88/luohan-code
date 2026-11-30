@@ -131,5 +131,52 @@ def test_rolling_polyfit_trend_matches_naive():
         assert np.allclose(got, expected, equal_nan=True, atol=1e-12)
 
 
+def test_entropy_features_match_naive():
+    """熵特征向量化（独热+前缀和）必须与逐窗 bincount 逐值一致，含零方差列。"""
+    df = _make_df(60, seed=13)
+    df["ge"] = 3  # 零方差列：probs 恒为 {1/1}
+    fe = FeatureEngineerV9(use_config=False, enable_parallel=False)
+    out = fe._add_entropy_features(df)
+
+    for pos in ["wan", "qian", "bai", "shi", "ge"]:
+        values = df[pos].values.astype(np.int32)
+        for window in (10, 20, 30):
+            if len(df) < window:
+                continue
+            expected = np.full(len(df), np.nan)
+            for i in range(window - 1, len(df)):
+                counts = np.bincount(values[i - window + 1 : i + 1], minlength=10)
+                probs = counts[counts > 0] / window
+                expected[i] = -np.sum(probs * np.log2(probs + 1e-10))
+            expected[: window - 1] = expected[window - 1]
+            got = out[f"{pos}_entropy_{window}"].to_numpy()
+            assert np.allclose(got, expected, atol=1e-12), (pos, window)
+
+
+def test_causal_cross_correlation_matches_naive():
+    """因果互相关（滚动相关）必须与逐窗 np.corrcoef 一致，含零方差 → 0.0 分支。"""
+    df = _make_df(60, seed=17)
+    df["ge"] = 5  # 零方差列：与原实现 std==0 -> 0.0 对齐
+    fe = FeatureEngineerV9(use_config=False, enable_parallel=False)
+    out = fe._add_cross_correlation_features_causal(df)
+
+    positions = ["wan", "qian", "bai", "shi", "ge"]
+    for i, pos1 in enumerate(positions):
+        for pos2 in positions[i + 1 :]:
+            a = df[pos1].values.astype(float)
+            b = df[pos2].values.astype(float)
+            expected = np.zeros(len(df), dtype=float)
+            for j in range(19, len(df)):
+                sa = a[j - 19 : j + 1]
+                sb = b[j - 19 : j + 1]
+                if sa.std() == 0 or sb.std() == 0:
+                    c = np.nan
+                else:
+                    c = np.corrcoef(sa, sb)[0, 1]
+                expected[j] = c if not np.isnan(c) else 0.0
+            got = out[f"corr_{pos1}_{pos2}"].to_numpy()
+            assert np.allclose(got, expected, atol=1e-12), (pos1, pos2)
+
+
 if __name__ == "__main__":
     raise SystemExit(pytest.main([__file__, "-v"]))

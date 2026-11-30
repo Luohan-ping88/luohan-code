@@ -200,8 +200,12 @@ def test_root_file_handlers_have_delay_is_true() -> None:
 #:   而主链 ``pl5_launcher.py`` 是 ``stderr=subprocess.STDOUT`` ⇒ traceback 会灌进
 #:   ``daily_cycle_run_PROD_*.log``、污染行首解析器。故断言 ④（PL5 上零 FileHandler）
 #:   与断言 ⑤（stderr 无 ``Logging error``）是**成对**的：只打警告不摘 handler 会挂。
-#: 复现手法：把 ``logs/system.log`` 做成**目录** —— Windows 下 ``open(dir, "a")``
+#: 复现手法：把目标 sink 做成**目录** —— Windows 下 ``open(dir, "a")``
 #:   必抛 ``PermissionError [Errno 13]``，比「锁文件」稳定（不依赖杀软/句柄竞争）。
+#: 【2026-11-30 P0-2】``LOG_DIR`` 已改为仓库内绝对路径，cwd 不再影响 sink 位置，
+#:   因此不能再靠「在 cwd 放一个 logs/system.log 目录」制造不可写；改用 ``PL5_LOG_DIR``
+#:   在**首次 import 前**把日志目录改道到临时目录（本进程重建根日志器会 wrap 两次
+#:   ``sys.stdout.buffer``，旧 wrapper 回收即关闭共享 buffer —— 实测必炸，故必须首导前注入）。
 _UNWRITABLE_SINK_PROBE = """
 import logging
 import sys
@@ -222,14 +226,16 @@ def test_root_logger_warns_when_log_file_unwritable(tmp_path: Path) -> None:
       * 只打警告却仍把坏 handler 挂上去 ⇒ 断言 ④/⑤ 红（stderr 会被
         ``--- Logging error ---`` + traceback 刷屏，污染主链行首解析）。
     """
-    (tmp_path / "logs").mkdir()
-    (tmp_path / "logs" / "system.log").mkdir()  # 关键：日志路径是**目录**
-    assert (tmp_path / "logs" / "system.log").is_dir()
+    sink_dir = tmp_path / "sink"
+    sink_dir.mkdir()
+    sink = sink_dir / "system.log"
+    sink.mkdir()  # 关键：日志路径是**目录**
+    assert sink.is_dir()
 
-    env = {**os.environ, "PYTHONIOENCODING": "utf-8"}
+    env = {**os.environ, "PYTHONIOENCODING": "utf-8", "PL5_LOG_DIR": str(sink_dir)}
     proc = subprocess.run(
         [sys.executable, "-c", _UNWRITABLE_SINK_PROBE.format(repo=str(REPO_ROOT))],
-        cwd=str(tmp_path),  # 相对路径 logs/ 落在临时目录，绝不碰生产
+        cwd=str(tmp_path),  # cwd 已不影响 sink 位置（P0-2），此处仅隔离 cwd 副作用
         capture_output=True,
         text=True,
         encoding="utf-8",
@@ -294,3 +300,57 @@ def test_root_logger_warns_when_log_file_unwritable(tmp_path: Path) -> None:
 # 而 ``_rebind()`` 造的是**不带 delay** 的 ``RotatingFileHandler`` ⇒ 本进程内直接断言
 # 现成 handler 的 ``delay`` 只会测到 conftest 的沙盒 handler（实测恒为 False），
 # 测不到生产源码 ⇒ 上面那条配置锁必须在**子进程**（无 conftest、无 pytest capture）里验。
+
+
+# ── P0-2 路径锁：日志目录必须锚定仓库根，与进程 cwd 无关 ──────────────────────
+#: 为什么必须锁：``LOG_DIR = Path("logs")`` 时，「从计划任务 / 服务 / 任意目录启动」
+#: 会在 cwd 旁生出一棵游离 logs 树；取证、轮转与测试隔离全部按仓库 logs/ 设计，
+#: 一旦漂移就是「看起来有日志、实际写在别处」。
+_LOG_PATH_PROBE = """
+import importlib
+import json
+import sys
+
+sys.path.insert(0, {repo!r})
+mod = importlib.import_module("src.core.utils.logger")
+print(
+    "_PL5_LOG_PATHS="
+    + json.dumps([str(mod.LOG_DIR), str(mod.SYSTEM_LOG), str(mod.STRUCTURED_LOG), str(mod.DATA_DIR)])
+)
+"""
+
+
+def test_log_paths_are_absolute_and_repo_anchored(tmp_path: Path) -> None:
+    """``LOG_DIR`` / ``SYSTEM_LOG`` / ``DATA_DIR`` 必须是仓库内绝对路径。
+
+    子进程 ``cwd`` 取临时目录：若实现退回 ``Path("logs")``，这里会看到相对路径，
+    且临时目录下会出现游离的 ``logs/``。
+    """
+    env = {k: v for k, v in os.environ.items() if k != "PL5_LOG_DIR"}
+    env["PYTHONIOENCODING"] = "utf-8"
+    proc = subprocess.run(
+        [sys.executable, "-c", _LOG_PATH_PROBE.format(repo=str(REPO_ROOT))],
+        cwd=str(tmp_path),
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        timeout=180,
+        env=env,
+    )
+    assert proc.returncode == 0, f"子进程探测失败:\n{proc.stderr}"
+    marker = "_PL5_LOG_PATHS="
+    lines = [ln for ln in (proc.stdout or "").splitlines() if ln.startswith(marker)]
+    assert lines, f"子进程未输出路径探测标记: stdout={proc.stdout!r} stderr={proc.stderr!r}"
+
+    log_dir, system_log, structured_log, data_dir = json.loads(lines[-1][len(marker):])
+    expected_logs = REPO_ROOT / "logs"
+    assert Path(log_dir) == expected_logs, f"LOG_DIR 未锚定仓库根: {log_dir}"
+    assert Path(system_log) == expected_logs / "system.log", f"SYSTEM_LOG 异常: {system_log}"
+    assert Path(structured_log) == expected_logs / "system.json.log", (
+        f"STRUCTURED_LOG 异常: {structured_log}"
+    )
+    assert Path(data_dir) == expected_logs / "data", f"DATA_DIR 异常: {data_dir}"
+    for path in (log_dir, system_log, structured_log, data_dir):
+        assert Path(path).is_absolute(), f"日志路径必须为绝对路径: {path}"
+    assert not (tmp_path / "logs").exists(), "cwd 下不得再生成游离 logs/ 目录"

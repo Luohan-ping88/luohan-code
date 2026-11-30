@@ -30,6 +30,32 @@ ARCHIVE = pathlib.Path("F:/PL5/data/archive/prediction_archive.json")
 APPLIED_REL = "logs/applied_strategy_weights.json"
 
 
+@pytest.fixture(autouse=True)
+def _isolate_applied_strategy_weights(tmp_path, monkeypatch):
+    """干净克隆没有生产 logs/；把 treatment 证据重定向到 tmp，保证裁决确定。"""
+    from src.core.models.enhanced_predictor import EnhancedPL5Predictor
+
+    p = tmp_path / "applied_strategy_weights.json"
+    p.write_text(
+        json.dumps(
+            {
+                "weights": {
+                    "stacking": 0.28,
+                    "hmm": 0.08,
+                    "copula": 0.08,
+                    "bsts": 0.14,
+                    "mamba": 0.16,
+                    "itransformer": 0.26,
+                }
+            }
+        ),
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(
+        EnhancedPL5Predictor, "_applied_strategy_weights_path", lambda self: p
+    )
+
+
 @pytest.fixture()
 def tmp_state(monkeypatch):
     tmp = pathlib.Path(tempfile.mkdtemp(prefix="pl5_o110_test_"))

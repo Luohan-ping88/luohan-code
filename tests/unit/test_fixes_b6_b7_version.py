@@ -24,6 +24,7 @@ import src
 import src.tools
 from src.app.auto_scheduler_v8 import _json_safe, _out_of_sample_top1
 from src.utils.pl5_process_identity import (
+    PROJECT_ROOT,
     clear_runtime_pid,
     identify_pl5_process,
     read_runtime_pids,
@@ -215,13 +216,17 @@ class TestVersionConsistency:
 class TestProcessIdentityNoMisKill:
     @pytest.mark.unit
     def test_identify_pl5_script_entrypoint(self):
-        cmd = [r"F:\PL5\venv\Scripts\python.exe", r"F:\PL5\monitor\auto_scheduler_v8.py"]
-        assert identify_pl5_process(cmd, "python.exe", r"F:\PL5") is True
+        # 用本 checkout 的真实根目录，避免绑定 F:\PL5（干净克隆/CI 同样可判定）
+        root = str(PROJECT_ROOT)
+        cmd = [str(PROJECT_ROOT / "venv" / "Scripts" / "python.exe"),
+               str(PROJECT_ROOT / "monitor" / "auto_scheduler_v8.py")]
+        assert identify_pl5_process(cmd, "python.exe", root) is True
 
     @pytest.mark.unit
     def test_identify_pl5_module_entry(self):
-        cmd = [r"F:\PL5\venv\Scripts\python.exe", "-m", "src.app.auto_scheduler_v8"]
-        assert identify_pl5_process(cmd, "python.exe", r"F:\PL5") is True
+        cmd = [str(PROJECT_ROOT / "venv" / "Scripts" / "python.exe"), "-m",
+               "src.app.auto_scheduler_v8"]
+        assert identify_pl5_process(cmd, "python.exe", str(PROJECT_ROOT)) is True
         # 模块方式但解释器路径与 cwd 均非本项目 -> 不得误判
         foreign = [r"C:\other\venv\python.exe", "-m", "src.app.auto_scheduler_v8"]
         assert identify_pl5_process(foreign, "python.exe", r"C:\other") is False
@@ -229,8 +234,9 @@ class TestProcessIdentityNoMisKill:
     @pytest.mark.unit
     def test_reject_foreign_process_with_substring(self):
         """历史误杀根因：auto_scheduler_v8 子串命中（如 pytest 运行同名测试文件）。"""
-        cmd = [r"F:\PL5\venv\Scripts\python.exe", r"F:\PL5\tests\unit\test_auto_scheduler_v8.py"]
-        assert identify_pl5_process(cmd, "python.exe", r"F:\PL5") is False
+        cmd = [str(PROJECT_ROOT / "venv" / "Scripts" / "python.exe"),
+               str(PROJECT_ROOT / "tests" / "unit" / "test_auto_scheduler_v8.py")]
+        assert identify_pl5_process(cmd, "python.exe", str(PROJECT_ROOT)) is False
 
     @pytest.mark.unit
     def test_reject_external_project_same_basename(self):

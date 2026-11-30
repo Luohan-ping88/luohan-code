@@ -2483,6 +2483,14 @@ class EnhancedPL5Predictor(WeightOptimizationMixin):
             logger.warning(f"[freshness] 状态新鲜度检查失败(按不可用处理) {rel_path}: {exc!r}")
             return False
 
+    def _applied_strategy_weights_path(self) -> Path:
+        """阶段2 treatment 权重文件路径（测试可重定向，避免依赖生产 logs/）。"""
+        return (
+            Path(__file__).resolve().parent.parent.parent.parent
+            / "logs"
+            / "applied_strategy_weights.json"
+        )
+
     def _apply_dynamic_weights_if_enabled(self) -> None:
         """按 enhancement 配置，在预测前可选叠加 regret/regime 动态权重。
 
@@ -2549,7 +2557,7 @@ class EnhancedPL5Predictor(WeightOptimizationMixin):
         try:
             from pathlib import Path as _P
 
-            _swp = _P(__file__).resolve().parent.parent.parent.parent / "logs" / "applied_strategy_weights.json"
+            _swp = self._applied_strategy_weights_path()
             # 【O-110·2026-10-27】先判 A/B 护栏，再判证据新鲜度。
             # 原顺序（先 freshness 后 A/B）会在实验长期未激活时，对一份「本来就不会被
             # 应用」的 state 每轮刷 2317 条 [freshness] 拒绝消费 WARNING（占全轮 WARNING

@@ -50,8 +50,19 @@ class TestUniformReferenceModel:
         with pytest.raises(ContractViolationError):
             m.predict_proba(None, feature_cols=["a"])
 
-    def test_describe_marks_reference(self):
-        d = UniformReferenceModel().describe()
+    def test_describe_marks_reference(self, tmp_path):
+        """describe() 的特征合约来自显式注入，干净克隆无需生产 latest.json。"""
+        import json
+
+        path = tmp_path / "latest.json"
+        path.write_text(
+            json.dumps({"version_id": "v1", "feature_count": 2,
+                        "feature_cols": ["a", "b"]}),
+            encoding="utf-8",
+        )
+        from src.core.models.base_model import FeatureContract
+
+        d = UniformReferenceModel(contract=FeatureContract(path)).describe()
         assert d["kind"] == "reference_baseline"
 
 

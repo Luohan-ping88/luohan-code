@@ -1,6 +1,6 @@
 {
   "src/app/auto_scheduler_v8.py": 6891,
-  "src/core/models/enhanced_predictor.py": 4675,
+  "src/core/models/enhanced_predictor.py": 4683,
   "src/core/self_learning.py": 3958,
   "src/tools/application_tools.py": 2837,
   "src/core/features/engineer.py": 2322,

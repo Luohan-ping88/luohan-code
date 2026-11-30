@@ -322,6 +322,8 @@ def test_c14_env_killswitch_still_reaches_inline(mod, monkeypatch, _isolate_mute
     守卫真实代码路径仍执行，仅输入确定化。
     """
     calls = {"inline": 0}
+    # 干净克隆无 venv；_dispatch 的早退检查需要解释器存在（本用例不真正 spawn）
+    monkeypatch.setattr(mod, "VENV_PY", Path(sys.executable))
     monkeypatch.setattr(mod, "_run_inline", lambda passthrough, selfcheck=False: (
         calls.__setitem__("inline", calls["inline"] + 1) or 0))
     monkeypatch.setenv("PL5_AUDIT_DISABLE_SCHTASKS", "1")

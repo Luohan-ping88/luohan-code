@@ -298,7 +298,21 @@ def test_admission_status_not_admitted_and_unknown(tmp_path, monkeypatch):
     assert migration.admission_status(tmp_path) == migration.ADMISSION_UNKNOWN
 
 
-def test_admission_status_matches_real_production_report():
-    """生产真源体检：当前 SSL 门终态应为自动裁决两态之一（非 UNKNOWN）。"""
-    status = migration.admission_status(stage.PROJECT_ROOT)
-    assert status in (migration.ADMISSION_PASS, migration.ADMISSION_NOT_PASS)
+def test_admission_status_matches_real_production_report(tmp_path, monkeypatch):
+    """门终态只由 ``control_report.json.final_verdict`` 派生（自动裁决两态 + fail-closed）。
+
+    【2026-11-30】改在 tmp_path 构造报告真源，干净克隆不再依赖生产产物。
+    """
+    monkeypatch.setenv("PL5_SSL_REPORT_DIR", "reports")
+    reports = tmp_path / "reports"
+    reports.mkdir()
+    report = reports / "control_report.json"
+
+    report.write_text(json.dumps({"final_verdict": "PASS"}), encoding="utf-8")
+    assert migration.admission_status(tmp_path) == migration.ADMISSION_PASS
+
+    report.write_text(json.dumps({"final_verdict": "NOT_ADMITTED"}), encoding="utf-8")
+    assert migration.admission_status(tmp_path) == migration.ADMISSION_NOT_PASS
+
+    report.unlink()
+    assert migration.admission_status(tmp_path) == migration.ADMISSION_UNKNOWN

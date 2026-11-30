@@ -16,9 +16,20 @@ import subprocess
 import sys
 from pathlib import Path
 
+import pytest
+
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts"))
 import run_audit_clean as rac  # noqa: E402
+
+
+@pytest.fixture(autouse=True)
+def _available_venv(monkeypatch):
+    """干净克隆没有 venv；把 VENV_PY 指向当前解释器，让用例验证自身逻辑。
+
+    ``test_run_inline_missing_venv_keeps_degraded_note`` 会在用例内再覆盖为缺失路径。
+    """
+    monkeypatch.setattr(rac, "VENV_PY", Path(sys.executable))
 
 
 class _Proc:

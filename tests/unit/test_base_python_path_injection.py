@@ -52,6 +52,23 @@ _EXPECTED_BASE_HOME = (
 
 _STATUS_DLL_NOT_FOUND = 0xC0000135
 
+# 干净克隆没有生产 venv/pyvenv.cfg；下列用例验证的是「真实基座 venv」前提，
+# 缺前提时确定性 skip，而不是失败（2026-11-30 收口）。
+_HAS_REAL_VENV = _PYVENV_CFG.is_file() and _VENV_PY.exists()
+requires_real_venv = pytest.mark.skipif(
+    not _HAS_REAL_VENV,
+    reason="clean clone without production venv/pyvenv.cfg (requires real base Python)",
+)
+# 该用例锁定生产机上的历史 PATH 字面量（F:\\PL5\\...），仅在原生产路径生效。
+requires_production_checkout = pytest.mark.skipif(
+    not (
+        _HAS_REAL_VENV
+        and os.path.normcase(os.path.normpath(str(_REPO)))
+        == os.path.normcase(os.path.normpath(r"F:\PL5"))
+    ),
+    reason="仅在原生产路径 F:\\PL5 的 venv 上校验历史 PATH 字面量",
+)
+
 
 def _key(p: object) -> str:
     """路径比较键：大小写 / 分隔符 / 尾斜杠归一（与实现侧 _path_key 同构）。"""
@@ -88,6 +105,7 @@ def _clear_escape_valve(monkeypatch):
 # ---------------------------------------------------------------------------
 
 
+@requires_real_venv
 def test_base_python_dirs_from_real_pyvenv_cfg():
     dirs = ppu.base_python_dirs()
     assert dirs, "真实 venv/pyvenv.cfg 必须能派生出基座目录（否则生产链将 0xC0000135）"
@@ -159,6 +177,7 @@ def _clean_base_env():
     }
 
 
+@requires_real_venv
 def test_build_safe_env_prepends_base_dirs_and_keeps_originals():
     base = _clean_base_env()
     base_dirs = ppu.base_python_dirs()
@@ -180,6 +199,7 @@ def test_build_safe_env_prepends_base_dirs_and_keeps_originals():
     assert env["SYSTEMROOT"] == base["SYSTEMROOT"]
 
 
+@requires_real_venv
 def test_build_safe_env_without_path_key_still_injects():
     """env 里**完全没有** PATH 键时也必须能工作（不让 KeyError 打断 launch）。"""
     base_dirs = ppu.base_python_dirs()
@@ -194,6 +214,7 @@ def test_build_safe_env_without_path_key_still_injects():
 # ---------------------------------------------------------------------------
 
 
+@requires_real_venv
 def test_build_safe_env_is_idempotent():
     base = _clean_base_env()
     env1 = ppu.build_safe_env(base)
@@ -209,6 +230,7 @@ def test_build_safe_env_is_idempotent():
 # ---------------------------------------------------------------------------
 
 
+@requires_real_venv
 def test_disable_escape_valve_preserves_path(monkeypatch):
     base = _clean_base_env()
     before = ppu.build_safe_env(base)["PATH"]  # 未设置逃生阀 -> 已注入
@@ -224,6 +246,7 @@ def test_disable_escape_valve_preserves_path(monkeypatch):
 # ---------------------------------------------------------------------------
 
 
+@requires_real_venv
 def test_clean_path_base_segments_match_proc_utils():
     """两侧实现必须同源（改一侧必须同步改另一侧）。
 
@@ -244,6 +267,7 @@ def test_clean_path_base_segments_match_proc_utils():
     assert rac._CLEAN_PATH == rac._static_clean_path()
 
 
+@requires_production_checkout
 def test_clean_path_is_byte_identical_to_legacy_literal():
     """基座存在时，输出必须与改前的硬编码字符串**逐字相同**。
 
@@ -280,6 +304,7 @@ def test_clean_path_falls_back_when_derivation_empty(tmp_path, monkeypatch):
 # ---------------------------------------------------------------------------
 
 
+@requires_real_venv
 @pytest.mark.skipif(os.name != "nt", reason="DLL 加载器解析是 Windows 专有机制")
 def test_decisive_loader_fails_without_base_on_path_then_succeeds_after_fix():
     """先证明缺陷真实存在（rc=0xC0000135），再证明修复有效（rc=0）。

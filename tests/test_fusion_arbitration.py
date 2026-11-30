@@ -474,8 +474,12 @@ def test_t02_p_fused_block_unchanged():
 # --------------------------------------------------------------------- T03 OC 叙述 × 真源
 
 
-def test_t03_source_mismatch_zero():
-    """OC 的 verdict 必须由配置真源派生；硬编码「default OFF」与 config 矛盾即失败。"""
+def test_t03_source_mismatch_zero(tmp_path):
+    """OC 的 verdict 必须由配置真源派生；硬编码「default OFF」与 config 矛盾即失败。
+
+    【2026-11-30】改用 tmp_path 构造完整真源（config + 五份 logs 证据），
+    不再依赖干净克隆里不存在的生产 ``logs/applied_strategy_weights.json``。
+    """
     from src.core.observability.oc_control import collect_learning_actuators
 
     class _Bus:
@@ -489,7 +493,30 @@ def test_t03_source_mismatch_zero():
         def __init__(self):
             self.gates = {}
 
-    root = Path(__file__).resolve().parents[1]
+    root = tmp_path
+    (root / "config").mkdir()
+    (root / "config" / "scheduler_config_v8.json").write_text(
+        json.dumps(
+            {
+                "prediction_enhancements": {"regret_apply": True, "regime_apply": True},
+                "orientation_head": {"enabled": False, "apply_weight": 0},
+            }
+        ),
+        encoding="utf-8",
+    )
+    logs = root / "logs"
+    logs.mkdir()
+    for name in (
+        "experience_replay_policy.json",
+        "regret_weights.json",
+        "regime_state.json",
+        "applied_strategy_weights.json",
+    ):
+        (logs / name).write_text("{}", encoding="utf-8")
+    (logs / "phase2_ab_experiment.json").write_text(
+        json.dumps({"status": "running"}), encoding="utf-8"
+    )
+
     f = collect_learning_actuators(_Bus(), _Builder(), root)
     cons = f["source_consistency"]
     assert cons["mismatch_count"] == 0, cons["mismatches"]

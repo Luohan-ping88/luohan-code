@@ -63,3 +63,9 @@ jobs:
 
       - name: Coverage ratchet gate (no regression, SDD v2.1 §5.4)
         run: python scripts/lint/coverage_gate.py --check
+
+      # AI 自主轨（2026-12-01）：预测技能基准入库常驻。每次迭代自动重估
+      # 「均匀基线 vs 各模型 vs 生产融合 vs 学习权重 + 收缩系数」，
+      # 产物 results/skill_benchmark/；任何"更准"宣称必须能在此复现。
+      - name: Skill benchmark vs uniform baseline
+        run: python scripts/analysis/skill_benchmark.py

@@ -52,6 +52,7 @@ from src.core.config import ModelConfig, get_model_config
 from src.core.constants import FUSION_DEFAULT_WEIGHTS, STACKING_MIN_PROB, STACKING_MIN_RATIO
 from src.core.models import model_inference_calibration as _model_calib
 from src.core.models import model_probs_ledger as _mpl
+from src.core.models import predictor_runtime as _predictor_runtime
 from src.core.models._predictor_weight_mixin import (
     POSITIONS,
     WeightOptimizationMixin,
@@ -2484,12 +2485,7 @@ class EnhancedPL5Predictor(WeightOptimizationMixin):
             return False
 
     def _applied_strategy_weights_path(self) -> Path:
-        """阶段2 treatment 权重文件路径（测试可重定向，避免依赖生产 logs/）。"""
-        return (
-            Path(__file__).resolve().parent.parent.parent.parent
-            / "logs"
-            / "applied_strategy_weights.json"
-        )
+        return _predictor_runtime.applied_strategy_weights_path()
 
     def _apply_dynamic_weights_if_enabled(self) -> None:
         """按 enhancement 配置，在预测前可选叠加 regret/regime 动态权重。
@@ -3394,6 +3390,7 @@ class EnhancedPL5Predictor(WeightOptimizationMixin):
                     # 对匹配 (pos,digit) 的概率做有界回拉向 10% 公平基线（修模型自身偏置）。
                     p_final = self._apply_human_corrections_if_enabled(pos, p_final)
                     _snap_after_human = p_final.copy()  # [可审计性] 人工校正后 = 最终融合分布
+                    p_final = _predictor_runtime.apply_configured_shrinkage(p_final)
 
                     entropy = -np.sum(p_final * np.log(p_final + 1e-12))
 

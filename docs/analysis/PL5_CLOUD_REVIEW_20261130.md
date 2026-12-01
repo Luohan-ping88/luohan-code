@@ -287,17 +287,37 @@ git revert 7b0d17a
 回滚：`git revert <本轮提交>`；两项均为等价替换，不依赖新增状态文件或配置项
 （`PL5_LOG_DIR` 未设置时行为与改动前生产目录一致）。
 
+### 7.5 第三轮（2026-12-01/02）：预测技能基准与概率校准收缩
+
+| 文件 | 改动 |
+|---|---|
+| `scripts/analysis/skill_benchmark.py` | 新增只读基准：NLL/Brier/Top-k + Newey-West CI + 步行前推，与 `ln10` 均匀基线对比 |
+| `src/core/models/predictor_runtime.py` | 新增概率收缩纯函数（α 收缩向均匀）+ 配置读取（按 `(路径, mtime_ns)` 缓存） |
+| `src/core/models/enhanced_predictor.py` | 融合后概率接入 `apply_configured_shrinkage`（Top-k 排名严格不变） |
+| `config/scheduler_config_v8.json` | `prediction_enhancements.probability_shrinkage = {enabled: true, alpha: 0.1}`，回滚只需置 false |
+| `tests/unit/test_probability_shrinkage.py` | 排名/归一化/NLL 改善/fail-open/配置缓存 10 例 |
+| `.github/workflows/ci-cd.yml` | CI 常驻运行技能基准，任何“更准”宣称必须可复现 |
+
+基准结论（530 个位置样本；102 期）：
+
+- 生产融合全样本 NLL=2.3312，显著劣于均匀基线 2.3026（Δ=+0.0286，95%CI [+0.0056,+0.0515]）⇒ 过自信；
+- 步行前推 3 折折内最优 α=[0.05, 0, 0]，收缩后 OOF NLL 2.3281→2.3034；相对未收缩未达显著（CI 跨 0）；
+- Top-1≈10%、Top-3≈30%，与随机基线一致 ⇒ 当前无可宣称的预测优势；
+- 不采纳「用折内学习权重替换生产权重」（learned_fusion 不显著优于均匀，避免过拟合）。
+
+回滚：配置 `enabled=false` 即恢复原概率输出；代码 `git revert` 可整体撤销。
+
 ---
 
 ## 8. 下一轮自动迭代队列
 
 已完成：P0-1 测试隔离、P0-2 日志绝对路径、P0-3 配置/运行态分家、P0-4 大文件拆分、
-P1-1 因果互相关向量化、P1-1 熵向量化。
+P1-1 因果互相关/熵向量化、P2-1 技能基准 + 概率校准收缩（只改校准，不改 Top-k）。
 
 1. **P1-1 `_add_time_series_features` 向量化**：2.2s，仍有逐行窗口循环；目标 <0.5s，逐值等价。
-2. **P1-3 任务图契约测试**：锁死 29 步主链存在性、依赖无环、主链全覆盖。
-3. **P1-2 `FeatureEngineer` 进程级复用/缓存键含数据指纹**：先影子统计命中率，再切换。
-4. **P2-1 选择性预测评估**：只读测量 coverage/risk，不自动改权重。
+2. **P2-1 收缩上线评估**：对比开启/关闭两版的 NLL、ECE 与下游动作分布，再决定 α 是否调至 0.05。
+3. **P1-3 任务图契约测试**：锁死 29 步主链存在性、依赖无环、主链全覆盖。
+4. **P1-2 `FeatureEngineer` 进程级复用/缓存键含数据指纹**：先影子统计命中率，再切换。
 5. **P2-2 退化模型隔离**：`copula`/`hmm`/`bsts` 标记 observation、权重冻结。
 
 > 以上迭代均在云端副本执行；每轮必须附带“等价性/回归/回滚”三件套，且不得把运行态产物提交入库。

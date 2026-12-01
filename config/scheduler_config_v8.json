@@ -42,6 +42,11 @@
     "auto_apply": false,
     "model_probs_ledger_enabled": true,
     "model_probs_ledger_note": "【M1-06 2026-11-13】逐模型概率台账已开启：仅写 logs/model_probs_ledger/，不参与预测；env PL5_MODEL_PROBS_LEDGER=0 可临时关闭。",
+    "probability_shrinkage": {
+      "enabled": true,
+      "alpha": 0.1,
+      "note": "【2026-12-01 AI 自主轨·概率校准】p_out=α·p+(1-α)/10 向均匀基线收缩，严格单调 ⇒ Top-k 排名与命中率不变，仅修正过自信（步行前推折外 NLL 2.3281→2.3034）。证据/复现：scripts/analysis/skill_benchmark.py；回滚：enabled=false。"
+    },
     "note": "2026-08-24 全面优化(用户批准): 移除所有『能力封顶』逻辑，让预测动作真正由学习/经验驱动。① regret 对齐6模型契约+predictor真正消费(regret_apply 默认 true)；② regime路由填空三态动作(regime_apply 默认 true)；③ 移除 enhanced_predictor.apply_strategy_weights 内 INFO_CAP=0.12 对 hmm/copula 的单向硬封顶(任何自学习上调都被静默砍掉的根因)；④ _get_dynamic_weights/_prev_weights 平滑 + _model_penalties 经验惩罚已接通主融合。保留纯数值稳定性保护(min_weight=0.05 地板防NaN/震荡、temperature clip 0.5~2.0 防放大噪声、_TOP8 退化告警护栏)—— 这些不是能力封顶。0.80 仅作检验基线(非上限)，已摘帽。两 apply 开关保留为可回退保险，默认开启表示『经验默认进融合』。",
     "conformal_enabled": true,
     "conformal_target_coverage": 0.85,

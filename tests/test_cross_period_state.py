@@ -178,5 +178,43 @@ def test_causal_cross_correlation_matches_naive():
             assert np.allclose(got, expected, atol=1e-12), (pos1, pos2)
 
 
+def test_pl5_specific_scalar_windows_match_naive():
+    """pl5_specific 三个历史逐行循环（李雅普诺夫/柯尔莫哥洛夫/趋势斜率）向量化后逐值一致。"""
+    import zlib
+
+    from src.core.features import _feature_utils as fu
+
+    df = _make_df(80, seed=29)
+    df["ge"] = 4  # 常量列边界
+    for pos in ("wan", "ge"):
+        s = df[pos]
+
+        naive_lyap = []
+        naive_kolm = []
+        naive_slope = []
+        for i in range(len(s)):
+            if i < 10:
+                naive_lyap.append(0.0)
+                naive_slope.append(0.0)
+            else:
+                naive_lyap.append(float(np.mean(np.abs(np.diff(s.iloc[i - 10 : i].values)))))
+                naive_slope.append(np.polyfit(np.arange(10), s.iloc[i - 10 : i].values, 1)[0])
+            if i < 5:
+                naive_kolm.append(0.0)
+            else:
+                data = "".join(map(str, s.iloc[i - 5 : i].values))
+                naive_kolm.append(len(zlib.compress(data.encode())) / len(data))
+
+        assert np.allclose(fu._rolling_mean_abs_diff(s), naive_lyap, atol=1e-12), pos
+        assert np.allclose(fu._kolmogorov_complexity_approx(s), naive_kolm, atol=1e-12), pos
+        assert np.allclose(fu._rolling_trend_slope(s), naive_slope, atol=1e-12), pos
+
+    # 短序列：n<window 全 0，且不抛错
+    short = df.head(4)
+    assert np.all(fu._rolling_mean_abs_diff(short["wan"]) == 0)
+    assert np.all(fu._rolling_trend_slope(short["wan"]) == 0)
+    assert np.all(fu._kolmogorov_complexity_approx(short["wan"]) == 0)
+
+
 if __name__ == "__main__":
     raise SystemExit(pytest.main([__file__, "-v"]))

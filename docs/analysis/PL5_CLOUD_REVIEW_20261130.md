@@ -307,14 +307,41 @@ git revert 7b0d17a
 
 回滚：配置 `enabled=false` 即恢复原概率输出；代码 `git revert` 可整体撤销。
 
+### 7.6 第四轮（2026-12-03）：pl5_specific 剩余逐行循环向量化
+
+先用真实数据逐组计时，纠正了队列里的过期判断：`_add_time_series_features` 实测仅 0.103s
+（非 2.2s），真正的热点是 `pl5_specific` 2.441s，其中李雅普诺夫/柯尔莫哥洛夫/趋势斜率
+三个逐行循环合计约 2.25s。
+
+| 文件 | 改动 |
+|---|---|
+| `src/core/features/_feature_utils.py` | 新增 `_rolling_mean_abs_diff`（差分滚动均值，shift 对齐）、`_rolling_trend_slope`（固定 x 加权滑动和）、`_kolmogorov_complexity_approx`（uint8 窗口 + tobytes，去掉 map/join） |
+| `src/core/features/engineer.py` | `_add_pl5_specific_features` 三处循环改为调用上述工具，删除嵌套函数 |
+| `tests/test_cross_period_state.py` | 新增三工具与朴素实现的逐值等价（含常量列、n<window） |
+
+验证（真实 7794 行）：
+
+| 指标 | 优化前 | 优化后 | 提升 |
+|---|---:|---:|---:|
+| `pl5_specific` 组 | 2.441s | 0.422s | 5.8× |
+| 李雅普诺夫 | 0.093s | <0.001s | 201× |
+| 柯尔莫哥洛夫 | 0.093s | 0.023s | 4.0× |
+| 趋势斜率 | 0.237s | <0.001s | 1550× |
+| 三工具最大绝对误差 | — | 1.03e-15 | 数值等价 |
+| 21 组合计 | 4.646s | ≈2.63s | −43% |
+| 聚焦回归 | — | 73 passed | 通过 |
+| `ruff` / `big_file_gate` | — | 通过 / PASS | — |
+
+回滚：`git revert <本轮提交>`；仅替换实现，无新增配置或状态文件。
+
 ---
 
 ## 8. 下一轮自动迭代队列
 
 已完成：P0-1 测试隔离、P0-2 日志绝对路径、P0-3 配置/运行态分家、P0-4 大文件拆分、
-P1-1 因果互相关/熵向量化、P2-1 技能基准 + 概率校准收缩（只改校准，不改 Top-k）。
+P1-1 因果互相关/熵/时间序列/pl5_specific 向量化、P2-1 技能基准 + 概率校准收缩。
 
-1. **P1-1 `_add_time_series_features` 向量化**：2.2s，仍有逐行窗口循环；目标 <0.5s，逐值等价。
+1. **P1-1 centroid 组向量化**：0.890s（+246 列），先逐函数计时再动。
 2. **P2-1 收缩上线评估**：对比开启/关闭两版的 NLL、ECE 与下游动作分布，再决定 α 是否调至 0.05。
 3. **P1-3 任务图契约测试**：锁死 29 步主链存在性、依赖无环、主链全覆盖。
 4. **P1-2 `FeatureEngineer` 进程级复用/缓存键含数据指纹**：先影子统计命中率，再切换。

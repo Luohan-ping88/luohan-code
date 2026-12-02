@@ -23,13 +23,16 @@ from scipy.fft import fft
 # 重训）验收通过后：将 CAUSAL_MARKOV_FFT_DEFAULT 改为 True 一次切换。
 from src.core.features._feature_utils import (
     _compute_data_hash,  # noqa: F401 -- 测试/外部兼容再导出
+    _kolmogorov_complexity_approx,
     _rolling_cond_prob,
     _rolling_corr_safe,
     _rolling_digit_counts,  # noqa: F401 -- 测试/外部兼容再导出
     _rolling_digit_entropy,
+    _rolling_mean_abs_diff,
     _rolling_mode_first_seen,
     _rolling_mode_smallest,
     _rolling_std_safe,
+    _rolling_trend_slope,
     _select_features_for_position,
     _vectorized_omission,
     _vectorized_rolling_kurtosis,
@@ -780,50 +783,14 @@ class FeatureEngineerV9:
         result["max_min_diff"] = (_vals.max(axis=1) - _vals.min(axis=1)).astype(np.int64)
 
         # 混沌复杂系统的随机特征：基于混沌理论的特征
-        # 李雅普诺夫指数近似
-        def lyapunov_exponent_approx(series, window=10):
-            """近似计算李雅普诺夫指数"""
-            import numpy as np
-
-            result = []
-            for i in range(len(series)):
-                if i < window:
-                    result.append(0)
-                    continue
-                window_data = series.iloc[i - window : i].values
-                diffs = np.abs(np.diff(window_data))
-                if len(diffs) > 0:
-                    avg_diff = np.mean(diffs)
-                    result.append(avg_diff)
-                else:
-                    result.append(0)
-            return pd.Series(result, index=series.index)
-
+        # 李雅普诺夫指数近似（向量化：窗口不含当前行，见 _rolling_mean_abs_diff）
         for pos in POSITIONS:
-            result[f"{pos}_lyapunov"] = lyapunov_exponent_approx(df[pos])
+            result[f"{pos}_lyapunov"] = _rolling_mean_abs_diff(df[pos])
 
         # 计算不可约特征：基于计算复杂性的特征
-        # 柯尔莫哥洛夫复杂性近似
-        def kolmogorov_complexity_approx(series, window=5):
-            """近似计算柯尔莫哥洛夫复杂性"""
-            result = []
-            for i in range(len(series)):
-                if i < window:
-                    result.append(0)
-                    continue
-                window_data = series.iloc[i - window : i].values
-                # 使用压缩率作为复杂性的近似
-                import zlib
-
-                data_str = "".join(map(str, window_data))
-                compressed_size = len(zlib.compress(data_str.encode()))
-                original_size = len(data_str)
-                complexity = compressed_size / original_size if original_size > 0 else 0
-                result.append(complexity)
-            return pd.Series(result, index=series.index)
-
+        # 柯尔莫哥洛夫复杂性近似（窗口 5；zlib 仍逐窗，但去掉 map/join 开销）
         for pos in POSITIONS:
-            result[f"{pos}_kolmogorov"] = kolmogorov_complexity_approx(df[pos])
+            result[f"{pos}_kolmogorov"] = _kolmogorov_complexity_approx(df[pos])
 
         # 初始条件敏感性特征：基于初始条件微小变化的影响
         # 滑动窗口相关性
@@ -834,24 +801,9 @@ class FeatureEngineerV9:
                 )
 
         # 趋势方向特征：基于历史数据的趋势分析
-        # 线性趋势斜率
-        def trend_slope(series, window=10):
-            """计算趋势斜率"""
-            import numpy as np
-
-            result = []
-            for i in range(len(series)):
-                if i < window:
-                    result.append(0)
-                    continue
-                window_data = series.iloc[i - window : i].values
-                x = np.arange(window)
-                slope, _ = np.polyfit(x, window_data, 1)
-                result.append(slope)
-            return pd.Series(result, index=series.index)
-
+        # 线性趋势斜率（向量化：固定 x 的加权滑动和，见 _rolling_trend_slope）
         for pos in POSITIONS:
-            result[f"{pos}_trend_slope"] = trend_slope(df[pos])
+            result[f"{pos}_trend_slope"] = _rolling_trend_slope(df[pos])
 
         return result
 

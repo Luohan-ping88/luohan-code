@@ -4,6 +4,7 @@
 ``engineer`` 继续 re-export 这些名字。
 """
 import hashlib
+import zlib
 
 import numpy as np
 import pandas as pd
@@ -192,6 +193,65 @@ def _rolling_corr_safe(a: pd.Series, b: pd.Series, window: int = 20) -> pd.Serie
     """
     corr = a.rolling(window, min_periods=window).corr(b)
     return corr.replace([np.inf, -np.inf], 0.0).fillna(0.0)
+
+
+def _rolling_mean_abs_diff(values, window: int = 10) -> np.ndarray:
+    """李雅普诺夫近似：窗口 [i-window, i-1] 内一阶差分绝对值的均值；i<window → 0。
+
+    原实现逐行 ``np.mean(np.abs(np.diff(series.iloc[i-window:i])))``：窗口**不含** i。
+    差分 ``absd[t]=|x[t+1]-x[t]|``，行 i 需要的 t∈[i-window, i-2]，
+    恰为 ``rolling(window-1).mean()`` 在 t=i-2 处的值 ⇒ 整体 shift(2)。
+    """
+    s = np.asarray(values, dtype=np.float64)
+    n = len(s)
+    out = np.zeros(n, dtype=np.float64)
+    if n < window:
+        return out
+    absd = np.abs(np.diff(s))
+    r = pd.Series(absd).rolling(window - 1, min_periods=window - 1).mean().to_numpy()
+    # out[i] = 差分序列在 j=i-2 处的滚动均值；i∈[window, n-1] ⇒ j∈[window-2, n-3]
+    out[window:] = r[window - 2 : n - 2]
+    return out
+
+
+def _rolling_trend_slope(values, window: int = 10) -> np.ndarray:
+    """窗口 [i-window, i-1] 的线性回归斜率；i<window → 0。
+
+    x 固定为 ``0..window-1`` ⇒ 分母与权重都是常量，一次 ``sliding_window_view @ w``
+    即可得到全部行的斜率，无需逐行 ``np.polyfit``（SVD）。
+    与原实现仅差浮点末位（同一最小二乘解），语义逐值等价。
+    """
+    s = np.asarray(values, dtype=np.float64)
+    n = len(s)
+    out = np.zeros(n, dtype=np.float64)
+    if n < window:
+        return out
+    x = np.arange(window, dtype=np.float64)
+    xc = x - x.mean()
+    w = xc / (xc * xc).sum()
+    sw = np.lib.stride_tricks.sliding_window_view(s, window)
+    out[window:] = (sw @ w)[: n - window]
+    return out
+
+
+def _kolmogorov_complexity_approx(values, window: int = 5) -> np.ndarray:
+    """柯尔莫哥洛夫复杂性近似：窗口数字串的 zlib 压缩率；i<window → 0。
+
+    与原实现等价：``"".join(map(str, window_vals))`` 对 0-9 数字即 ASCII 字节串，
+    ``original_size`` 恒为 window。改为预构建 uint8 窗口 + ``tobytes``，
+    省掉逐行 map/join 与 Series 构造（zlib 本身仍是逐行调用，无法向量化）。
+    """
+    s = np.asarray(values)
+    n = len(s)
+    out = np.zeros(n, dtype=np.float64)
+    if n < window:
+        return out
+    arr = s.astype(np.uint8) + ord("0")
+    sw = np.lib.stride_tricks.sliding_window_view(arr, window)
+    for i in range(window, n):
+        compressed = len(zlib.compress(sw[i - window].tobytes()))
+        out[i] = compressed / window
+    return out
 
 
 def _compute_data_hash(df: pd.DataFrame, columns: list[str] | None = None) -> str:

@@ -100,8 +100,9 @@ _archive/
 # ---- 训练产物 pkl 模型（不入库） ----
 src/models/
 
-# ---- 每日检查/审计产物（不入库，可重生成） ----
-reports/
+# ---- 每日检查/审计产物（不入库，可重生成；仅根目录） ----
+# docs/reports/ 为客户报告，需入库，故此处限定根目录
+/reports/
 results/
 bandit-report*.txt
 debug-*.md

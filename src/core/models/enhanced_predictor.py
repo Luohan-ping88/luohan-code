@@ -50,6 +50,7 @@ except ImportError as _sil_exc:
 
 from src.core.config import ModelConfig, get_model_config
 from src.core.constants import FUSION_DEFAULT_WEIGHTS, STACKING_MIN_PROB, STACKING_MIN_RATIO
+from src.core.models import degenerate_model_guard as _dguard
 from src.core.models import digit_bias_recalibration as _dbr
 from src.core.models import model_inference_calibration as _model_calib
 from src.core.models import model_probs_ledger as _mpl
@@ -3547,6 +3548,29 @@ class EnhancedPL5Predictor(WeightOptimizationMixin):
                             )
                     except Exception as _ledger_exc:
                         logger.debug("[model_probs_ledger] 旁路失败(非阻断): %s", _ledger_exc)
+
+                    # === [第七轮 2026-11-30] 退化模型守卫（默认影子，只观测不改输出）===
+                    # 监控 stacking/bsts/copula 等近均匀模型的 KL-均匀度，积累活证据；
+                    # mode=shadow 仅写 logs/degenerate_guard/，绝不改 p_final / 权重。
+                    try:
+                        _dguard_cfg = (self._enhancement_cfg or {}).get(
+                            "degenerate_model_guard", {}
+                        )
+                        _dguard.observe(
+                            period=period,
+                            position=pos,
+                            model_probs={
+                                "stacking": p_stacking,
+                                "hmm": p_hmm,
+                                "copula": p_copula,
+                                "bsts": p_bsts,
+                                "mamba": p_mamba,
+                                "itransformer": p_itransformer,
+                            },
+                            config=_dguard_cfg,
+                        )
+                    except Exception as _dg_exc:
+                        logger.debug("[degenerate_guard] 影子观测失败(非阻断): %s", _dg_exc)
 
                     # 【P1 影子·2026-10-28】校准收缩候选值：只落盘、不消费。
                     # 失败一律 None（影子通道绝不阻断主链）。

@@ -419,17 +419,98 @@ block1/2/3/5 合计仅 ~0.06s。根因不是 `rolling.corr`（单对 ~1ms），�
 
 ---
 
+### 7.9 第七轮（2026-12-03）：模型/特征形态审计与自主增减
+
+用户调度：依据排列五开奖的**特殊性形态模式**自主深入解析模型与特征应用，对模型和特征**大胆做增减**，全程无需人工干预。本轮在云端副本（`F:\cloud\luohan-code`）完成审计、增减与验证；本地 `F:\PL5` 全程只读未动。
+
+**① 形态特征覆盖审计（已有 vs 缺失）**
+
+`pl5_basic_patterns`（`src/core/adaptive/pl5_basic_features.py`，137 列）已覆盖：逐位奇偶/大小(≥5)/质合({2,3,5,7})/同位重复/同位相邻 + 短30/中150/长500 滚动；全号聚合奇计数/大计数/质计数/跨度/和值/有重复/内相邻；交互奇偶×大小。该组自带 walk-forward OOS 实验，结论 **edge_detected=False**（45 折，mean_model_rate=0.8008 vs mean_naive=0.7968，每位置 n=6750，FDR-BH 全不拒绝），故默认关闭。
+
+审计确认排列五经典形态中**仍缺失**的项：012 路（digit mod 3）、和尾（和值 mod 10）、对子计数/组三形态、升降凸凹序列形态、跨期重号（与上期重合数字个数）、AC 值（两两绝对差不同值数 − 4）。
+
+**② 特征"增"：新增 `pl5_morphology` 候选组（148 列）**
+
+新文件 `src/core/adaptive/pl5_morphology_features.py` 实现上述 6 类缺失形态（逐位 + 全号聚合 + 短/中/长滚动），严格无泄漏（跨期重号仅用 `D_{i-1}`，滚动窗口仅含当期及之前，末行特征完整可供预测）。在 `engineer.py` 注册为 `pl5_morphology` 特征组（dispatch + feature_groups + 包装方法），在 `feature_support.py` 的 `FeatureConfig.DEFAULT_CONFIG` 登记，**默认 enabled=False**。
+
+**三门 OOS 实验（walk-forward，零泄漏，46 折，每位置 n=6900）诚实结果：**
+
+| 位置 | model top1 | naive top1 | model top8 | naive top8 | p(top8 vs 0.80) | FDR | perm(top1) |
+|---|---:|---:|---:|---:|---:|---|---:|
+| wan | 0.0977 | 0.1052 | 0.8009 | 0.7904 | 0.869 | 否 | 0.800 |
+| qian | 0.1067 | 0.0942 | 0.8096 | 0.8023 | 0.047 | 否 | 0.048 |
+| bai | 0.1007 | 0.1017 | 0.8017 | 0.7913 | 0.729 | 否 | 0.455 |
+| shi | 0.1032 | 0.1000 | 0.7910 | 0.7994 | 0.064 | 否 | 0.222 |
+| ge | 0.1055 | 0.0964 | 0.7946 | 0.7991 | 0.265 | 否 | 0.068 |
+
+mean model top8 = 0.7996（< 0.80 基线），top1 pooled = 0.1028。三门判定：**FDR_top8=False、permutation_top1=False（无位置 p<0.01）、oos_lift=False → edge_detected=False**。新增形态特征未测出统计显著的样本外信号，按纪律**保持默认关闭**，绝不强行塞进生产——这正是 PL5 近 IID 的预期，也是"大胆增但不伪造信号"的纪律落点。状态落盘 `models/pl5_morphology_features_oos_state.json`（运行态，不入库）。
+
+**③ 模型"减"：退化模型审计 + 守卫**
+
+对 540 条历史逐模型概率（`data/archive/raw_model_scores.jsonl`）量化各模型输出与均匀分布的 KL：
+
+| 模型 | KL(vs 均匀) | 均匀行占比 | 判定 |
+|---|---:|---:|---|
+| itransformer | 0.371 | — | 唯一有非均匀输出 |
+| hmm | 0.032 | 25% | 弱 |
+| mamba | 0.011 | — | 弱 |
+| copula | 0.008 | 3.3% | 近均匀退化 |
+| bsts | 0.004 | — | 近均匀退化 |
+| stacking | 0.0008 | — | 近均匀退化 |
+
+530 样本模型子集回测（正确随机基线 top-k=k/10，无泄漏）：
+
+| 方案 | top1 | top3 | top5 | top8 | NLL |
+|---|---:|---:|---:|---:|---:|
+| 均匀（固定 top-k） | 0.1132 | 0.3264 | 0.5208 | 0.8113 | 2.303 |
+| 全 6 模型（生产权重） | 0.0981 | 0.2981 | 0.5283 | 0.7830 | 2.331 |
+| 剔除 stacking | 0.1038 | 0.2981 | 0.5283 | 0.7887 | 2.344 |
+| 剔除 stacking+bsts+copula | 0.0981 | 0.3075 | 0.5340 | 0.7925 | 2.376 |
+| 仅 itransformer | 0.0943 | 0.3170 | 0.5245 | 0.7962 | 2.713 |
+| 等权 全 6 | 0.0981 | 0.3057 | 0.5321 | 0.7962 | **2.313** |
+
+5 折时序复现结果一致。结论：**没有任何模型子集在 top1 上超过均匀**（整体负技能）；剔除退化模型 top8 略升但校准（NLL/Brier）恶化；等权集成在该样本上 top8 比生产在线 regret 权重 +1.3pp 且 NLL 最优，但差异在统计噪声内（top8 SE≈1.7pp）。故本轮**不强行激活剔除/权重切换**。
+
+新增 `src/core/models/degenerate_model_guard.py`：在 `enhanced_predictor.predict()` 的台账写入点旁挂影子观测（`config.prediction_enhancements.degenerate_model_guard`，enabled=true，mode=shadow），每周期记录各模型 KL-均匀度到 `logs/degenerate_guard/`，标记近均匀模型（KL<0.01）为 excluded，**绝不修改 p_final / 权重**。提供 `assess()` / `apply_guard_to_weights()` 供未来证据充分后切 `mode=active`（重归一化权重到非退化模型）。任何异常 fail-open。
+
+**④ 验证**
+
+- 新增单测 15 个（`test_pl5_morphology_features.py` 9 个：数值正确性/无泄漏/fail-open/末行可用；`test_degenerate_model_guard.py` 6 个：退化判定/min_active/权重重归一/KL 计算/影子 fail-open），全部通过。
+- 聚焦回归 28 passed（金标均匀性 `test_fusion_determinism` + 全流程 `test_full_pipeline` + 跨期状态 + 上轮偏差校正），`pl5_morphology` 因默认关闭未改变生产特征契约（e2e 列数一致）。
+- `ruff` 全过；`big_file_gate` 按仓库既定做法（上一轮 250ec9c 同模式）更新 `scripts/lint/big_file_baseline.json` 快照后通过。
+
+**⑤ 本轮改动文件**
+
+| 文件 | 变更 |
+|---|---|
+| `src/core/adaptive/pl5_morphology_features.py`（新增） | 6 类缺失形态特征 + 适配器 + 三门 OOS 实验 |
+| `src/core/features/engineer.py` | 注册 `pl5_morphology` 组（dispatch + 列表 + 包装方法） |
+| `src/core/features/feature_support.py` | `FeatureConfig.DEFAULT_CONFIG` 登记 `pl5_morphology`（enabled=False） |
+| `src/core/models/degenerate_model_guard.py`（新增） | 退化模型影子守卫 + assess / apply_guard_to_weights |
+| `src/core/models/enhanced_predictor.py` | predict() 台账点旁挂影子观测（零输出影响） |
+| `config/scheduler_config_v8.json` | 新增 `prediction_enhancements.degenerate_model_guard` |
+| `tests/unit/test_pl5_morphology_features.py`（新增） | 9 个单测 |
+| `tests/unit/test_degenerate_model_guard.py`（新增） | 6 个单测 |
+| `scripts/lint/big_file_baseline.json` | 快照基线同步（正当增长，同 250ec9c 模式） |
+
+**诚实声明**：PL5 数字接近 IID，本轮新增形态特征经三门检验**未发现样本外信号**（保持关闭）；模型集成整体仍为负技能，退化模型剔除/等权切换的回测差异在噪声内，故守卫仅以影子模式上线积累活证据。回滚：`degenerate_model_guard.enabled=false`、`pl5_morphology` 本就默认关闭，或 `git revert <本轮提交>`。
+
+---
+
 ## 8. 下一轮自动迭代队列
 
 已完成：P0-1 测试隔离、P0-2 日志绝对路径、P0-3 配置/运行态分家、P0-4 大文件拆分、
 P1-1 因果互相关/熵/时间序列/pl5_specific/centroid 向量化、P2-1 技能基准 + 概率校准收缩、
-P2-2 预测-开奖对账 + 数字边际偏差重校准。
+P2-2 预测-开奖对账 + 数字边际偏差重校准、
+**P2-4 退化模型影子守卫上线（mode=shadow，待活证据切 active）**、
+**形态特征审计 + pl5_morphology 候选组（三门未过，保持关闭，随数据累积重跑）**。
 
 1. **P2-2 偏差校正线上扩样验证 + stale 产物门控修复**：当前 530 样本增益在统计噪声内，需累积更多线上期数确认 top1/top8 方向；同时修复 `evidence_guard` 自陈的"停更数十天" `calibration_matrix` / `applied_strategy_weights` 读取（加 staleness fail-open），避免死层产物静默影响预测。
 2. **P2-3 不确定性指标信息化**：当前 uncertainty=纯熵与命中 corr≈0，改为基于模型一致性/保形残差的不确定性，使 conformal/风险门控真正可用。
 3. **P1-1 pl5_basic_patterns 组向量化**：0.534s（+137 列），委托给 `src/core/adaptive/pl5_basic_features`，先逐函数计时定位热点。
 4. **P1-3 任务图契约测试**：锁死 29 步主链存在性、依赖无环、主链全覆盖。
 5. **P1-2 `FeatureEngineer` 进程级复用/缓存键含数据指纹**：先影子统计命中率，再切换。
-6. **P2-4 退化模型隔离**：`copula`/`hmm`/`bsts` 标记 observation、权重冻结。
+6. **P2-4 退化模型隔离（影子已上线）**：`degenerate_model_guard` 已以 mode=shadow 在 predict() 旁路观测，每周期落 `logs/degenerate_guard/`；待活证据（KL<0.01 模型被剔除后融合 NLL/top-k 不退化）确认后切 mode=active 重归一化权重。当前 530 样本回测差异在噪声内，不强行切换。
+7. **P2-5 形态特征三门长期跟踪**：`pl5_morphology`（012路/和尾/对子/升降/跨期重号/AC）候选组已就位但三门未过，保持关闭；每累积 ~500 期新数据重跑 `run_morphology_oos_experiment`，过门（FDR+置换+OOS）才启用。同步重跑 `pl5_basic` 对照。
 
 > 以上迭代均在云端副本执行；每轮必须附带“等价性/回归/回滚”三件套，且不得把运行态产物提交入库。

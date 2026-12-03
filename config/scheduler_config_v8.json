@@ -55,6 +55,15 @@
       "uniform_skip_maxp": 0.101,
       "note": "【2026-12-03 AI 自主对账】位置专属、步行前推、无泄漏的数字边际偏差重校准：corrected=renorm(p_final*emp_marg/pred_marg)，消除模型固化的静态数字频率偏置（对账 chi2-like 70~141）。仅用历史数据无未来泄漏；近均匀(maxp<=0.101)/样本不足(min_samples)/异常时 fail-open 不改排名。5 折无泄漏回测：top1 +0.4pp、top3 +0.8pp、top8 +1.1pp（复现：F:\\cloud\\_sync\\backtest_posbias.py）；回滚：enabled=false。"
     },
+    "degenerate_model_guard": {
+      "enabled": true,
+      "mode": "shadow",
+      "kl_threshold": 0.01,
+      "window": 200,
+      "min_active": 2,
+      "report_every": 5,
+      "note": "【第七轮 2026-11-30 AI 自主审计】退化模型守卫：影子模式监控各模型输出 KL(vs 均匀)，近均匀模型(KL<0.01，如 stacking/bsts/copula)标记 excluded 并落盘 logs/degenerate_guard/，绝不改 p_final/权重。530 样本回测：剔除退化模型 top8 略升但校准略降，差异在噪声内，故本轮不切 active；待活证据充分后 mode=active 重归一化权重。回滚：enabled=false。复现：F:\\cloud\\_sync\\backtest_models.py"
+    },
     "note": "2026-08-24 全面优化(用户批准): 移除所有『能力封顶』逻辑，让预测动作真正由学习/经验驱动。① regret 对齐6模型契约+predictor真正消费(regret_apply 默认 true)；② regime路由填空三态动作(regime_apply 默认 true)；③ 移除 enhanced_predictor.apply_strategy_weights 内 INFO_CAP=0.12 对 hmm/copula 的单向硬封顶(任何自学习上调都被静默砍掉的根因)；④ _get_dynamic_weights/_prev_weights 平滑 + _model_penalties 经验惩罚已接通主融合。保留纯数值稳定性保护(min_weight=0.05 地板防NaN/震荡、temperature clip 0.5~2.0 防放大噪声、_TOP8 退化告警护栏)—— 这些不是能力封顶。0.80 仅作检验基线(非上限)，已摘帽。两 apply 开关保留为可回退保险，默认开启表示『经验默认进融合』。",
     "conformal_enabled": true,
     "conformal_target_coverage": 0.85,

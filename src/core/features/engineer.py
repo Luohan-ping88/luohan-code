@@ -1377,6 +1377,27 @@ class FeatureEngineerV9:
             logger.warning(f"[pl5_basic_patterns] 基本模式特征计算失败，降级返回原 df: {e}")
             return df.copy()
 
+    def _add_pl5_morphology_features(self, df: pd.DataFrame) -> pd.DataFrame:
+        """排列五形态特征组（V-morphology，第七轮自主新增候选组）
+
+        补全 pl5_basic_patterns 未覆盖的排列五经典形态：012路(digit mod 3) / 和尾
+        (和值 mod 10) / 对子计数 / 升降凸凹六态 / 跨期重号(仅上期) / AC 值，及短30/
+        中150/长500 滚动均值。
+
+        【准入纪律】默认关闭，必须通过 walk-forward 三门（FDR top-8>0.80 + 置换 top-1
+        + OOS 模型>朴素基线）才启用，绝不强行塞进生产。实现见
+        src/core/adaptive/pl5_morphology_features.add_pl5_morphology_features。
+        """
+        try:
+            from src.core.adaptive.pl5_morphology_features import (
+                add_pl5_morphology_features as _add,
+            )
+
+            return _add(df)
+        except Exception as e:  # 边界统一捕获异常并记录（含异常对象）
+            logger.warning(f"[pl5_morphology] 形态特征计算失败，降级返回原 df: {e}")
+            return df.copy()
+
     def _add_omission_pool_features(self, df: pd.DataFrame) -> pd.DataFrame:
         """【R8 遗漏特征候选池】当前/平均/最大遗漏，逐位置 5×3=15 列。
 
@@ -1435,6 +1456,7 @@ class FeatureEngineerV9:
             "cross_period_dynamic": self._add_cross_period_dynamic_interaction_features,
             "centroid": self._add_centroid_features,
             "pl5_basic_patterns": self._add_pl5_basic_pattern_features,
+            "pl5_morphology": self._add_pl5_morphology_features,
         }
         fn = dispatch.get(group_name)
         if fn:
@@ -1592,6 +1614,7 @@ class FeatureEngineerV9:
             ("cross_period_dynamic", "cross_period_dynamic"),
             ("centroid", "centroid"),
             ("pl5_basic_patterns", "pl5_basic_patterns"),
+            ("pl5_morphology", "pl5_morphology"),
         ]
 
         active_groups = [

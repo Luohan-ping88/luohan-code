@@ -179,6 +179,7 @@ def get_invalid_features() -> list[str]:
 class CandidateResult:
     name: str
     transform_type: str
+    pos: str = "all"  # 【P2-10 第十四轮】评估目标位置（按位置分别评估，不再池化）
     fdr_q: float = 1.0
     perm_p: float = 1.0
     oos_lift_pp: float = 0.0
@@ -187,10 +188,13 @@ class CandidateResult:
 
 
 class CandidateGenerator:
-    """候选变换模板（纯函数、无未来泄漏）。
+    """候选变换模板（纯函数、严格 past-only：预测当期时当期开奖未知）。
 
-    仅依赖历史已知值（滞后期、滚动窗口、位置间关系），预测时这些值都已知。
-    生成的是"候选特征"——须经 SignificanceGate 检验，绝不自动进训练。
+    【P2-10 第十四轮 2026-12-03 缺陷③修复】PL5 五个位置数字同时开奖，预测任一
+    位置时当期所有数字均未知。因此所有候选只允许使用 t 之前的数据：
+    滞后(shift k≥1) 天然 past-only；滚动/差分/交互原实现含当期值（泄漏），
+    统一先 shift(1) 再计算。生成的是"候选特征"——须经 SignificanceGate 检验，
+    绝不自动进训练。
     """
 
     @staticmethod
@@ -198,7 +202,8 @@ class CandidateGenerator:
         """生成一组候选特征 DataFrame（每列一个候选变换）。
 
         模板：滞后 / 滚动统计 / 差分 / 位置交互 / 周期谐波 / 分位。
-        所有变换仅用当期及之前的数据，无泄漏。
+        所有变换仅用 t 之前的数据（严格 past-only，不含当期开奖——预测当期时
+        当期所有位置数字均未知）。
         """
         cands: list[pd.DataFrame] = []
         pos_cols = [c for c in ["wan", "qian", "bai", "shi", "ge"] if c in df.columns]
@@ -212,29 +217,32 @@ class CandidateGenerator:
             for k in (1, 2, 3, 5):
                 col = s.shift(k)
                 cands.append(pd.DataFrame({f"cand_lag_{pos}_{k}": col}, index=df.index))
-            # 滚动统计
+            # 滚动统计（shift(1) 后开窗：窗口只含 <t 的数据，不含当期）
             for w in (5, 10, 20):
+                s_past = s.shift(1)
                 cands.append(
-                    pd.DataFrame({f"cand_rollmean_{pos}_{w}": s.rolling(w).mean()}, index=df.index)
+                    pd.DataFrame({f"cand_rollmean_{pos}_{w}": s_past.rolling(w).mean()}, index=df.index)
                 )
                 cands.append(
-                    pd.DataFrame({f"cand_rollstd_{pos}_{w}": s.rolling(w).std()}, index=df.index)
+                    pd.DataFrame({f"cand_rollstd_{pos}_{w}": s_past.rolling(w).std()}, index=df.index)
                 )
-            # 差分
-            cands.append(pd.DataFrame({f"cand_diff_{pos}": s.diff()}, index=df.index))
-            cands.append(pd.DataFrame({f"cand_diff2_{pos}": s.diff().diff()}, index=df.index))
+            # 差分（shift(1)：t-1 与 t-2 之差，不含当期）
+            cands.append(pd.DataFrame({f"cand_diff_{pos}": s.diff().shift(1)}, index=df.index))
+            cands.append(pd.DataFrame({f"cand_diff2_{pos}": s.diff().diff().shift(1)}, index=df.index))
 
-        # 位置交互（差值/和）
+        # 位置交互（差值/和；shift(1) 仅用过去一期——当期开奖未知）
         for i in range(len(pos_cols)):
             for j in range(i + 1, len(pos_cols)):
                 a, b = pos_cols[i], pos_cols[j]
                 cands.append(
                     pd.DataFrame(
-                        {f"cand_inter_diff_{a}_{b}": arr[a] - arr[b]}, index=df.index
+                        {f"cand_inter_diff_{a}_{b}": (arr[a] - arr[b]).shift(1)}, index=df.index
                     )
                 )
                 cands.append(
-                    pd.DataFrame({f"cand_inter_sum_{a}_{b}": arr[a] + arr[b]}, index=df.index)
+                    pd.DataFrame(
+                        {f"cand_inter_sum_{a}_{b}": (arr[a] + arr[b]).shift(1)}, index=df.index
+                    )
                 )
 
         # 周期谐波（低频扫描）
@@ -293,7 +301,7 @@ class SignificanceGate:
         from sklearn.model_selection import train_test_split
 
         name = candidate.name or "cand_unnamed"
-        res = CandidateResult(name=name, transform_type="auto")
+        res = CandidateResult(name=name, transform_type="auto", pos=pos)
 
         try:
             y_pos = y if y.dtype != object else y.astype(int)
@@ -364,6 +372,9 @@ def fdr_bh_correct(
     m = len(passed_sorted)
     for i, r in enumerate(passed_sorted, start=1):
         q = r.perm_p * m / i
+        # 【P2-10 第十四轮 2026-12-03 证据字段修复】旧实现只把 q 写进 note，
+        # 结构化字段 fdr_q 恒为默认 1.0——落盘 JSON 里过门者的 FDR 证据不可读。
+        r.fdr_q = round(q, 4)
         if q < q_threshold:
             r.passed = True
             r.note = f"FDR-BH 通过(q={q:.4f})"
@@ -382,43 +393,61 @@ def run_auto_feature_discovery(
 ) -> list[CandidateResult]:
     """自动特征发现（仅观测，写 auto_feature_discoveries.json 不进训练）。
 
-    在 基线持平态下，所有候选应被三门拦截（验证无伪信号逃逸）。
+    【P2-10 第十四轮 2026-12-03 缺陷②③修复】
+    - 缺陷②：旧实现把 y_by_pos 池化成 5×N 的 y_all，与 N 行 base/候选形状不匹配，
+      全部候选 evaluate() 崩溃（"0 通过"是崩溃伪影）。现按位置分别评估，
+      结果数 = len(y_by_pos) × 候选数，每条带 pos。
+    - 缺陷③：旧实现 base=当期原始数字列（目标在特征中，直接泄漏）且与生产派生
+      特征契约不符。现 base 改为"仅过去数据"的滞后参考（每个数字列 lag1..lag3，
+      不含任何当期数字）。注意这是轻量参考而非完整生产特征集——候选连这个弱参考
+      都超不过 0.5pp OOS 增益的话，在生产特征集上更不可能有真实增益；三门
+      （置换 + FDR + OOS）仍然完整生效。
+
+    基线持平态下，所有候选应被三门拦截（验证无伪信号逃逸）。
     配置 auto_feature_discovery=true + 过三门后，由 auto_apply 经 feature_policy.json 落地。
 
     Args:
         max_candidates: 候选数上限（默认 30）。生产日循环低频触发（如每周），
-            控制计算预算，避免 60+ 候选 × LightGBM 评估卡死训练主链。
+            控制计算预算，避免 60+ 候选 × 5 位置 × LightGBM 评估卡死训练主链。
     """
     cands = CandidateGenerator.generate_candidates(df, max_candidates=max_candidates)
     if not cands:
         return []
-    base_cols = base_feature_cols or [c for c in df.columns if c not in PROTECTED_COLS]
-    base_X = df[base_cols].fillna(0) if base_feature_cols else df[base_cols].fillna(0)
+    # base = 仅过去数据的滞后参考（不含任何当期数字 → 无标签泄漏）
+    default_digits = [c for c in ("wan", "qian", "bai", "shi", "ge") if c in df.columns]
+    digit_cols = [
+        c for c in (base_feature_cols if base_feature_cols else default_digits)
+        if c in df.columns
+    ]
+    if not digit_cols:
+        digit_cols = default_digits
+    lag_frames: dict[str, pd.Series] = {}
+    for c in digit_cols:
+        s = df[c].astype(float)
+        for k in (1, 2, 3):
+            lag_frames[f"{c}_lag{k}"] = s.shift(k)
+    base_X = pd.DataFrame(lag_frames, index=df.index)
 
     gate = SignificanceGate()
     results: list[CandidateResult] = []
-    # 简化：对每个候选在聚合 y（全位置）上评估（避免 5 位置爆炸）
     if y_by_pos:
-        y_all = pd.concat(y_by_pos.values())
+        # 按位置分别评估：每个位置用同一 past-only 候选集与其自身 y 对齐
+        for pos, y_pos in y_by_pos.items():
+            for cand in cands:
+                cand_series = cand.iloc[:, 0]
+                results.append(gate.evaluate(base_X, cand_series, y_pos, pos=pos))
     else:
-        y_all = None
-
-    for cand in cands:
-        if y_all is None:
-            # 无标签：仅记录候选，标记 pending
-            res = CandidateResult(name=list(cand.columns)[0], transform_type="auto",
-                                  note="无标签, 仅候选记录")
-            results.append(res)
-            continue
-        cand_series = cand.iloc[:, 0]
-        res = gate.evaluate(base_X, cand_series, y_all, pos="all")
-        results.append(res)
+        # 无标签：仅记录候选，标记 pending
+        for cand in cands:
+            results.append(CandidateResult(name=list(cand.columns)[0], transform_type="auto",
+                                           note="无标签, 仅候选记录"))
 
     results = fdr_bh_correct(results, q_threshold=gate.fdr_q_threshold)
     passed = [r for r in results if r.passed]
+    n_pos = len(y_by_pos) if y_by_pos else 0
     logger.info(
-        f"[AutoDiscovery] 候选 {len(results)} 个, 过三门 {len(passed)} 个 "
-        f"(基线持平态应为 0, 验证无伪信号逃逸)"
+        f"[AutoDiscovery] 按位置评估 {n_pos} 位置 x {len(cands)} 候选 = {len(results)} 项, "
+        f"过三门 {len(passed)} 个 (基线持平态应为 0, 验证无伪信号逃逸)"
     )
     if write_discoveries:
         _save_discoveries(results)
@@ -436,6 +465,7 @@ def _save_discoveries(results: list[CandidateResult]) -> None:
             {
                 "name": r.name,
                 "transform_type": r.transform_type,
+                "pos": r.pos,
                 "fdr_q": r.fdr_q,
                 "perm_p": r.perm_p,
                 "oos_lift_pp": r.oos_lift_pp,

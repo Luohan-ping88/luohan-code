@@ -785,8 +785,17 @@ def _run_enhancement_updates(archive_json, cfg):
                 ece_threshold=float(cfg.get("drift_ece_threshold", 0.05)),
                 min_periods=int(cfg.get("drift_min_periods", 15)),
                 conformal_state=_conf_state,
+                warn_ece=float(cfg["drift_warn_ece"]) if cfg.get("drift_warn_ece") is not None else None,
+                warn_coverage_floor=(
+                    float(cfg["drift_warn_coverage_floor"])
+                    if cfg.get("drift_warn_coverage_floor") is not None
+                    else None
+                ),
             )
-            logger.info(f"[增强] 漂移熔断评估: halt={_r.get('halt')} reasons={_r.get('reasons')}")
+            logger.info(
+                f"[增强] 漂移熔断评估: halt={_r.get('halt')} warning={_r.get('warning')} "
+                f"reasons={_r.get('reasons')} warnings={_r.get('warnings')}"
+            )
         except Exception as _e:
             logger.warning(f"[增强] 漂移熔断评估失败: {_e}")
 

@@ -13,7 +13,6 @@ import json
 
 import numpy as np
 import pandas as pd
-import pytest
 
 import src.core.features.auto_feature_learner as afl
 from src.core.features.auto_feature_learner import (
@@ -98,6 +97,13 @@ class TestSignificanceGate:
         assert isinstance(res, CandidateResult)
         assert res.transform_type == "auto"
 
+    def test_default_n_perm_resolves_permutation_threshold(self):
+        # 【第八轮 2026-12-03 门控审计】n_perm 默认必须能分辨 permutation_p=0.01：
+        # 最小可分辨 p=1/n_perm，若 n_perm=50 → 1/50=0.02 > 0.01，门实际上不可达。
+        gate = SignificanceGate()
+        assert gate.n_perm >= 200
+        assert 1.0 / gate.n_perm <= gate.permutation_p
+
 
 # ───────────────────────────────────────────────────────────────────────────
 # fdr_bh_correct
@@ -128,6 +134,13 @@ class TestFdrBhCorrect:
         results = [CandidateResult(name="x", transform_type="auto", perm_p=0.5, passed=False)]
         out = fdr_bh_correct(results)
         assert out == results
+
+    def test_q_threshold_is_honored(self):
+        # 【第八轮 2026-12-03 门控审计】q_threshold 参数化后必须真正生效：
+        # 候选 perm_p=[0.04]，m=1 → q=0.04。默认 0.05 通过；收紧到 0.01 应拦截。
+        results = [CandidateResult(name="a", transform_type="auto", perm_p=0.04, passed=True)]
+        assert fdr_bh_correct(results)[0].passed is True
+        assert fdr_bh_correct(results, q_threshold=0.01)[0].passed is False
 
 
 # ───────────────────────────────────────────────────────────────────────────

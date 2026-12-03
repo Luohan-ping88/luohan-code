@@ -88,8 +88,16 @@ def evaluate(
     min_periods: int = 15,
     ece_min_samples: int = 15,
     conformal_state: dict | None = None,
+    warn_ece: float | None = None,
+    warn_coverage_floor: float | None = None,
 ) -> dict:
-    """评估校准健康度，写 halt 状态。返回状态字典。"""
+    """评估校准健康度，写 halt 状态。返回状态字典。
+
+    【第八轮 2026-12-03 门控审计·影子预警带】
+    warn_ece / warn_coverage_floor 是**非阻断**预警阈值：越过只置 state["warning"]=True
+    并记录 reasons，不置 halt、不阻断邮件。用于在真正熔断前积累退化证据（下一轮据此
+    决定是否收紧 halt 阈值或新增降级邮件）。二者默认 None=关闭，由配置开启。
+    """
     try:
         arch = json.loads(archive_json.read_text(encoding="utf-8")) if archive_json.exists() else {}
     except Exception as e:  # 边界统一捕获异常并记录（含异常对象）
@@ -110,6 +118,7 @@ def evaluate(
     n = len(recs)
 
     reasons: list[str] = []
+    warnings: list[str] = []
     halt = False
 
     # 1. 经验覆盖(各位置 Top8 命中率，池化)
@@ -127,6 +136,15 @@ def evaluate(
             halt = True
             reasons.append(
                 f"经验Top8覆盖 {emp_cov:.3f} < 参考 {expected_coverage:.2f} - 容差 {coverage_tolerance:.2f}"
+            )
+        elif (
+            emp_cov is not None
+            and warn_coverage_floor is not None
+            and emp_cov < warn_coverage_floor
+        ):
+            # 影子预警带：覆盖低于预警线但未到熔断线 → 仅告警不阻断
+            warnings.append(
+                f"经验Top8覆盖 {emp_cov:.3f} 低于预警带 {warn_coverage_floor:.2f}（尚未熔断）"
             )
     else:
         emp_cov = None
@@ -149,6 +167,9 @@ def evaluate(
             if ece_val > ece_threshold:
                 halt = True
                 reasons.append(f"ECE {ece_val:.3f} > 阈值 {ece_threshold:.2f}")
+            elif warn_ece is not None and ece_val > warn_ece:
+                # 影子预警带：ECE 高于预警线但未到熔断线 → 仅告警不阻断
+                warnings.append(f"ECE {ece_val:.3f} 超过预警带 {warn_ece:.2f}（尚未熔断）")
 
     # 3. 保形经验覆盖(若保形已启用且有状态)
     conf_cov = None
@@ -192,6 +213,8 @@ def evaluate(
         "conformal_empirical_coverage": round(conf_cov, 4) if conf_cov is not None else None,
         "expected_coverage": expected_coverage,
         "reasons": reasons,
+        "warning": bool(warnings),
+        "warnings": warnings,
         "window": window,
     }
     try:

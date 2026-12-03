@@ -262,7 +262,7 @@ class SignificanceGate:
         fdr_q_threshold: float = 0.05,
         permutation_p: float = 0.01,
         oos_lift_pp: float = 0.5,
-        n_perm: int = 50,
+        n_perm: int = 200,
         seed: int = 20260824,
     ):
         self.fdr_q_threshold = fdr_q_threshold
@@ -349,8 +349,14 @@ class SignificanceGate:
         return res
 
 
-def fdr_bh_correct(results: list[CandidateResult]) -> list[CandidateResult]:
-    """FDR-BH 多重比较校正：对 perm_p 排序，q_value < threshold 才保留。"""
+def fdr_bh_correct(
+    results: list[CandidateResult], q_threshold: float = 0.05
+) -> list[CandidateResult]:
+    """FDR-BH 多重比较校正：对 perm_p 排序，q_value < threshold 才保留。
+
+    【第八轮 2026-12-03 门控审计】原实现把阈值硬编码为 0.05，配置 fdr_q_threshold
+    旋钮失效；现参数化并由调用方传入 SignificanceGate.fdr_q_threshold，使配置真正生效。
+    """
     passed = [r for r in results if r.passed]
     if not passed:
         return results
@@ -358,7 +364,7 @@ def fdr_bh_correct(results: list[CandidateResult]) -> list[CandidateResult]:
     m = len(passed_sorted)
     for i, r in enumerate(passed_sorted, start=1):
         q = r.perm_p * m / i
-        if q < 0.05:
+        if q < q_threshold:
             r.passed = True
             r.note = f"FDR-BH 通过(q={q:.4f})"
         else:
@@ -408,7 +414,7 @@ def run_auto_feature_discovery(
         res = gate.evaluate(base_X, cand_series, y_all, pos="all")
         results.append(res)
 
-    results = fdr_bh_correct(results)
+    results = fdr_bh_correct(results, q_threshold=gate.fdr_q_threshold)
     passed = [r for r in results if r.passed]
     logger.info(
         f"[AutoDiscovery] 候选 {len(results)} 个, 过三门 {len(passed)} 个 "

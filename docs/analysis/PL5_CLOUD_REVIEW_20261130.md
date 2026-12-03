@@ -497,13 +497,113 @@ mean model top8 = 0.7996（< 0.80 基线），top1 pooled = 0.1028。三门判�
 
 ---
 
+### 7.10 第八轮（2026-12-03）：全链路门控（gate）设置合理性深度审计
+
+用户调度：排列五开奖存在**伪随机性**（接近随机但非完全随机），据此深度解析全链路门控设置的合理性，自主执行（含审计/改造/测试/实战），无需人工干预。本轮在云端副本（`F:\cloud\luohan-code`）完成；本地 `F:\PL5` 全程只读未动。
+
+**① PL5 伪随机结构的可信信号上限（决定门控阈值的天花板）**
+
+对 7794 期全量数据做无泄漏 walk-forward 频率基线（warmup=800，n=34970 位置样本）：
+
+- 全位置池化数字频率 `[0.0968, 0.0981, 0.1008, 0.1007, 0.1052, 0.0989, 0.0986, 0.0977, 0.1015, 0.1016]`，chi2=21.4（df=9，p=0.05 临界 16.9）→ 边际显著但不极强；最大偏离 10% 仅 0.52pp。
+- 静态边际偏置能榨取的信号上限代理：walk-forward top1 = **0.1041（+0.41pp）**。
+- 分位置：bai +0.79pp、shi +0.61pp（有弱信号）；qian -0.43pp、ge -0.18pp（负）；wan +0.24pp。
+
+结论：PL5 可预测信号上限 ≈ **+0.4~0.8pp top1（位置专属），全位置池化 ≈ +0.4pp**。任何门控若要求 >1pp 的 lift 才能过门，等于**永久关闭**——这是后续所有阈值判定的锚点。
+
+**② 全链路门控清单与逐门功效**
+
+递归扫描 `config/scheduler_config_v8.json` 所有 threshold-like 键，盘点线上生效门控：
+
+| 门控 | 配置状态 | 实际行为 | 合理性判定 |
+|---|---|---|---|
+| `conformal` | enabled=true | 只写元数据，不改 top-k/概率/权重 | 影子，合理 |
+| `regret` | enabled+apply | 改融合权重（影响排名） | 见③，稳态正确 |
+| `drift` | enabled | halt 仅阻断邮件，不改预测/归档 | 阈值过松，形同虚设（见④） |
+| `probability_shrinkage` | enabled, α=0.1 | 单调收缩 `p_out=α·p+(1-α)/10`，不改排名 | 合理（修正过自信） |
+| `digit_bias_recalibration` | enabled | 改排名 | 已生效（第六轮），合理 |
+| `degenerate_model_guard` | enabled, mode=shadow | 只观测不改输出 | 合理（第七轮） |
+| 特征三门（`auto_feature_learner`） | `auto_feature_discovery=false` | **当前无任何调用点（死代码）** | 潜伏 bug 见⑤ |
+
+**③ regret 回放 + MDE 可判定性**
+
+245 期 archive，60 期窗口：模型命中率 spread mean=4.40pp、max=20pp；MDE(80% 功效) mean=59.34pp、min=9.22pp；**spread>MDE 窗口占比=0%** → 模型间差异在当前样本量下不可分辨，`awaiting_verdict=True`、权重不动是**正确稳态**。源码确认调用点用默认 `shrink=0.30`（向 `DEFAULT_WEIGHTS` 锚点收缩）+ `decision_floor=1e-4`（O-35 死区，Δw 不足以改 top-k 时不写权重）。影子回放四档 `min_periods`（5/10/20/30）产出**完全相同的权重**（死区 + 收缩阻尼生效）。唯一轻微激进项：配置 `regret_min_periods=5` 覆盖了代码默认 10，允许 5 期就开始调权重，在 6 模型近均匀噪声下易过拟合早期噪声；但死区已限制损害，本轮**不改 live**，列为下一轮影子验证项。
+
+**④ drift 熔断器阈值实测（核心问题）**
+
+滚动 60 期窗口 ECE 分布（93 窗口，archive fused_probs，修正算法）：
+
+```
+mean=0.0466  std=0.0161  min=0.0211  max=0.1008
+分位 50%=0.0414  90%=0.0729  95%=0.0843  99%=0.0959
+ECE>0.05 占比=27%   >0.08=9%   >0.10=1%   >0.15=0%
+```
+
+滚动 60 期 Top8 覆盖分布：
+
+```
+mean=0.7826  std=0.0151  min=0.7567
+分位 5%=0.7633  1%=0.7600
+覆盖<0.70=0%   <0.74=0%   <0.75=0%
+```
+
+判定：
+- 配置 `drift_ece_threshold=0.15` 覆盖了代码默认 0.05，而实测 ECE 95 分位仅 0.0843、最大 0.1008 → **ECE 分支永不触发**。
+- 配置 `drift_coverage_tolerance=0.10` → 覆盖下限 0.70，比实测最低 0.7567 还低 → **覆盖分支永不触发**。
+- `halt` 的消费者（`src/app/tasks/reporting.py:172-201`）只是 `_send_email=False` **纯阻断邮件、无降级通知** → 直接收紧阈值有静默丢邮件风险。
+- 反之代码默认 0.05 会让 27% 的窗口触发（含正常噪声）→ 过度误杀。
+
+**⑤ 特征三门的两个潜伏 bug**
+
+`src/core/features/auto_feature_learner.py`：
+- `n_perm=50` 但 `permutation_p=0.01` → 最小可分辨 p=1/50=0.02 > 0.01，要求 0/50 才通过，**分辨率不足，门实际上几乎不可达**。
+- `fdr_bh_correct()` 硬编码 `q < 0.05`（L361），未读 `fdr_q_threshold` 配置 → 旋钮失效。
+- 注：`run_auto_feature_discovery` 当前无调用点，故零 live 影响，但为将来接线扫清。
+
+**⑥ 本轮落地修订（全部可回滚，零 live 排名/邮件影响）**
+
+| 文件 | 变更 | 风险 |
+|---|---|---|
+| `src/core/features/auto_feature_learner.py` | `n_perm` 50→200；`fdr_bh_correct` 接受 `q_threshold` 并由调用点传 `gate.fdr_q_threshold` | 零（死代码，未接线） |
+| `src/core/monitor/calibration_drift_guard.py` | `evaluate()` 新增 `warn_ece` / `warn_coverage_floor` 影子预警带：越过只置 `state["warning"]=True` + 记录 `warnings`，**不置 halt、不阻断邮件** | 零（纯观测） |
+| `scripts/prediction_archive.py` | 调用点传入两个预警配置，日志输出 `warning/warnings` | 零 |
+| `config/scheduler_config_v8.json` | 新增 `drift_warn_ece=0.09`、`drift_warn_coverage_floor=0.76`；**未改 live halt 阈值** | 零 |
+| `tests/unit/test_calibration_drift_guard.py`（新增） | 5 个单测：ECE 预警不熔断 / 覆盖预警不熔断 / halt 优先 / 健康无预警 / 预警带默认关闭 | — |
+| `tests/unit/test_auto_feature_learner.py` | +2 个单测：n_perm 分辨率 / FDR q_threshold 生效 | — |
+
+预警带阈值选取依据：`warn_ece=0.09` ≈ 实测 ECE 95 分位（0.0843）之上，误报率 <5%；`warn_coverage_floor=0.76` ≈ 实测覆盖 1 分位（0.7600）。二者均在正常波动上界之外，只在真正退化时告警，为下一轮收紧 live 阈值或新增降级邮件积累证据。
+
+**⑦ 实战验证**
+
+真实 archive 上调 `evaluate(warn_ece=0.09, warn_coverage_floor=0.76, ece_threshold=0.15)`（state 写临时路径不污染运行态）：`halt=false, warning=false, ece=0.041, empirical_coverage=0.7733` → 当前健康，无预警无熔断，行为符合预期。
+
+**⑧ 验证**
+
+- 单测 21 passed（新漂移守卫 5 + 特征学习 16）；聚焦回归 37 passed（金标均匀性 + 跨期状态 + 新测）；e2e 全链路 7 passed。
+- `ruff` 全过；`big_file_gate` 快照幂等无变化（本轮未触达大文件）。
+- 未提交运行态产物（`data/`/`models/`/`logs/`/`deliverables/` 运行时文件全部未入库）。
+
+**下一轮候选修订（需影子证据 + 不丢邮件，本轮不动 live）**
+
+| 项 | 当前 | 目标 | 前置条件 |
+|---|---|---|---|
+| `drift_ece_threshold` | 0.15（死） | ≈0.09 | 影子预警带累积证据 / 或新增降级邮件避免静默丢信 |
+| `drift_coverage_tolerance` | 0.10（下限 0.70） | 0.06（下限 0.74） | 同上 |
+| `regret_min_periods` | 5 | 10（代码默认） | 影子回放确认不损失 top-k |
+| 特征三门接线 | 无调用点 | 低频（如每周）触发 `run_auto_feature_discovery` | 确认计算预算不卡训练主链 |
+
+**诚实声明**：PL5 近 IID，信号上限 ~+0.4-0.8pp top1。本轮审计发现 drift 熔断器因阈值过松而形同虚设、特征三门存在分辨率/接线潜伏 bug；已用**非阻断影子预警带 + 正确性修复**落地，绝不伪造"预测能力提升"。回滚：`git revert <本轮提交>` 或删除两个 `drift_warn_*` 配置键（预警带即关闭，行为退回原状）。
+
+---
+
 ## 8. 下一轮自动迭代队列
 
 已完成：P0-1 测试隔离、P0-2 日志绝对路径、P0-3 配置/运行态分家、P0-4 大文件拆分、
 P1-1 因果互相关/熵/时间序列/pl5_specific/centroid 向量化、P2-1 技能基准 + 概率校准收缩、
 P2-2 预测-开奖对账 + 数字边际偏差重校准、
 **P2-4 退化模型影子守卫上线（mode=shadow，待活证据切 active）**、
-**形态特征审计 + pl5_morphology 候选组（三门未过，保持关闭，随数据累积重跑）**。
+**形态特征审计 + pl5_morphology 候选组（三门未过，保持关闭，随数据累积重跑）**、
+**第八轮门控合理性深度审计（信号上限 +0.4~0.8pp + 逐门功效；drift 影子预警带上线；特征三门 n_perm/FDR 正确性修复）**。
 
 1. **P2-2 偏差校正线上扩样验证 + stale 产物门控修复**：当前 530 样本增益在统计噪声内，需累积更多线上期数确认 top1/top8 方向；同时修复 `evidence_guard` 自陈的"停更数十天" `calibration_matrix` / `applied_strategy_weights` 读取（加 staleness fail-open），避免死层产物静默影响预测。
 2. **P2-3 不确定性指标信息化**：当前 uncertainty=纯熵与命中 corr≈0，改为基于模型一致性/保形残差的不确定性，使 conformal/风险门控真正可用。
@@ -512,5 +612,8 @@ P2-2 预测-开奖对账 + 数字边际偏差重校准、
 5. **P1-2 `FeatureEngineer` 进程级复用/缓存键含数据指纹**：先影子统计命中率，再切换。
 6. **P2-4 退化模型隔离（影子已上线）**：`degenerate_model_guard` 已以 mode=shadow 在 predict() 旁路观测，每周期落 `logs/degenerate_guard/`；待活证据（KL<0.01 模型被剔除后融合 NLL/top-k 不退化）确认后切 mode=active 重归一化权重。当前 530 样本回测差异在噪声内，不强行切换。
 7. **P2-5 形态特征三门长期跟踪**：`pl5_morphology`（012路/和尾/对子/升降/跨期重号/AC）候选组已就位但三门未过，保持关闭；每累积 ~500 期新数据重跑 `run_morphology_oos_experiment`，过门（FDR+置换+OOS）才启用。同步重跑 `pl5_basic` 对照。
+8. **P2-6 drift 熔断器收紧（影子预警带先行）**：本轮新增的 `drift_warn_ece=0.09` / `drift_warn_coverage_floor=0.76` 已非阻断上线；待其累积足够退化证据（或先实现"降级邮件"避免 halt 静默丢信）后，把 `drift_ece_threshold` 0.15→≈0.09、`drift_coverage_tolerance` 0.10→0.06，让熔断器在真实退化时能真正触发。
+9. **P2-7 drift halt 降级邮件**：当前 `halt=True` 纯阻断邮件无通知（`reporting.py`），用户无法区分"没发"与"熔断拦截"；新增降级通知邮件（标注漂移指标 + 仍附预测但标红"退化"），再配合 P2-6 收紧阈值。
+10. **P2-8 特征三门接线 + regret 阻尼复核**：`run_auto_feature_discovery` 当前无调用点（死代码），低频（如每周）接入主链并确认不卡训练；同时影子回放 `regret_min_periods` 5→10 确认不损失 top-k 后回切代码默认值。
 
 > 以上迭代均在云端副本执行；每轮必须附带“等价性/回归/回滚”三件套，且不得把运行态产物提交入库。

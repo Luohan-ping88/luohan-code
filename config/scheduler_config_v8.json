@@ -81,7 +81,9 @@
     "drift_expected_coverage": 0.8,
     "drift_coverage_tolerance": 0.1,
     "drift_ece_threshold": 0.15,
-    "drift_min_periods": 15
+    "drift_min_periods": 15,
+    "drift_warn_ece": 0.09,
+    "drift_warn_coverage_floor": 0.76
   },
   "feature_auto_learning": {
     "invalid_feature_detection": false,

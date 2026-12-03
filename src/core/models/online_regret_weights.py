@@ -174,7 +174,7 @@ def update_from_archive(
     window: int = 60,
     eta: float = 0.10,
     floor: float = 0.05,
-    forgetting: float = 0.95,
+    forgetting: float = 0.95,  # 【P2-10 2026-12-03 审计】函数体未引用(no-op/预留); 保留参数兼容调用点与配置, 实现前配置值无效
     min_periods: int = 5,
     baseline_mode: str = BASELINE_MODE_DEFAULT,
     shrink: float = SHRINK_DEFAULT,

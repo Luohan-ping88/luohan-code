@@ -33,7 +33,7 @@ DEFAULTS: dict[str, Any] = {
     "regret_window": 60,  # 滚动窗口(期)
     "regret_eta": 0.10,  # 学习率(乘性更新步长)
     "regret_floor": 0.05,  # 单模型权重地板(防清零震荡)
-    "regret_forgetting": 0.95,  # 指数遗忘因子(越旧样本权重越低)
+    "regret_forgetting": 0.95,  # 指数遗忘因子(越旧样本权重越低) —— 【P2-10 2026-12-03 审计】当前 update_from_archive 未引用该参数(no-op/预留), 配置值暂无实际效果
     "regret_min_periods": 10,  # 至少多少期已对账才启用动态权重
     # E. 校准漂移熔断
     "drift_enabled": False,

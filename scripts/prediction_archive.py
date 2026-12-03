@@ -876,13 +876,16 @@ def _run_weekly_feature_discovery(cfg):
     y_by_pos = {pos: df[pos].astype(int) for pos in POSITIONS}
 
     max_cand = int(cfg.get("feature_discovery_max_candidates", 200))
+    # 【P2-10 第十三轮 2026-12-03 契约修复】run_auto_feature_discovery 签名只接受
+    # df / y_by_pos / base_feature_cols / write_discoveries / max_candidates；旧调用点
+    # 传入的 positions= / target_top_k= 是函数从未实现的参数——开启
+    # feature_discovery_enabled 后会抛 TypeError 并被外层 try/except 吞掉，
+    # 特征发现静默永不落盘证据（经验 100026032：信号不触发先查契约一致性）。删除非法 kwargs。
     results = run_auto_feature_discovery(
         df,
         y_by_pos,
         base_feature_cols,
         max_candidates=max_cand,
-        positions=list(POSITIONS),
-        target_top_k=8,
     )
     n_total = len(results)
     n_passed = sum(1 for r in results if getattr(r, "passed", False))

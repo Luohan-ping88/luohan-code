@@ -811,6 +811,44 @@ asw exists=False  fresh=False
 
 ---
 
+### 7.15 第十三轮（2026-12-03）：P2-10 特征发现启用评审 + regret 参数回放
+
+**问题**：队列项 12 要求评审 `feature_discovery_enabled` 是否该从影子切启用，并回放 regret 参数验证权重稳定性。开评前先做"原始→加载→策略窗口输出"三段对账（经验 100026032），结果发现特征发现链路从未真正跑通过——"无证据文件"不是健康，是崩溃被吞。
+
+**证据① 调用点契约 bug（已修）**：`scripts/prediction_archive.py::_run_weekly_feature_discovery` 调用 `run_auto_feature_discovery(..., positions=list(POSITIONS), target_top_k=8)`，但函数真实签名为 `(df, y_by_pos, base_feature_cols, write_discoveries, max_candidates)`，**不接受** `positions`/`target_top_k`。开启后抛 `TypeError`，被 `_run_enhancement_updates` 的 `try/except` 吞掉并记"周级特征发现失败"→ 特征发现永不落盘证据。已复现：`TypeError: run_auto_feature_discovery() got an unexpected keyword argument 'positions'`。第九轮接线测试用 `**kwargs` fake 吞掉非法参数，把错误契约固化了——mock 掩盖了真实崩溃。
+
+**证据② 形状不匹配（记录，未修）**：修掉①后影子跑真实三门（`data/raw/pl5_history.txt` 7794 期，远超 `min_history=800`，`DISCOVERIES_PATH` 重定向临时目录不碰生产 logs），结果 **83/83 候选全部"评估失败"**：`Found input variables with inconsistent numbers of samples: [7794, 38970, 7794]`。根因：`run_auto_feature_discovery` 把 `y_by_pos` 池化成 `y_all`（5 位置 × 7794 = 38970 样本），但 `base_X` 与候选列只有 7794 行 → `train_test_split` 形状不一致，每个候选 `evaluate()` 都抛 ValueError。**"0 候选通过"是崩溃伪影，不是真实三门结果**，不能作为"无信号"证据。
+
+**证据③ 标签泄漏 + 契约不符（记录，未修）**：调用点传 `base_feature_cols = list(POSITIONS)`（5 个原始数字），而 `y_by_pos` 正是这 5 个数字本身 → 池化评估时**目标在特征中**（直接泄漏）；且与生产特征契约不符——`engineer.py` 漂移检测器的 `feature_cols` 明确排除原始数字列 `wan..ge`，生产用的是数十个派生特征（cyclic / swb / 遗漏池等）。即便修好②，base 仍错，任何"通过"候选都不可信。
+
+**regret 参数回放**（`update_from_archive` walk-forward 逐期滚动，`STATE_PATH` 重定向临时目录，备份/恢复生产 `logs/regret_weights.json`）：
+- 归档 125 条有效记录（periods 2026191..2026319），`window=60`。
+- **语义对齐 PASS**：walk-forward 终态权重 vs 生产活状态 **L∞=1.88e-4**（≈ 复现）→ 活状态确由真实管线驱动，非死链（排除"活状态不更新是链路断"）。
+- **稳定性**：当前参数（window=60 / eta=0.10 / floor=0.05 / shrink=0.30 / decision_floor=1e-4）下 final vs default L∞=**1.05e-3**，权重锚定默认值附近；116 窗口中 updates=56 / 死区=33 / awaiting_verdict=89（模型大多不可分辨，权重不动是正确稳态）。
+- **shrink 敏感性**：`shrink=0.00`（旧无阻尼）独立回放 final vs default L∞=**5.76e-2**，`shrink=0.30`（当前）=**1.05e-3**——当前收缩让偏离小 **55 倍**，`shrink=0.30` 必要，**不动**。
+- **`forgetting` 死键确认**：`update_from_archive` 签名含 `forgetting` 但函数体引用 **0 次** → 配置 `regret_forgetting=0.95` 零效果。本轮不删参数（触 5 文件 + 冒烟测试，风险大于收益），仅在配置默认值与函数签名处标注 no-op/预留，记入报告；如需实现或彻底清理，单列一轮。
+
+**落地**：
+- `feature_discovery_enabled` **保持 false**。不是因为"0 通过"（那是②的崩溃伪影），而是缺陷②③使当前流水线无法产出可信三门证据；开启只会写入误导性空证据。缺陷①已修（让调用链可被调用）+ 新增 `TestFeatureDiscoveryContract` 签名守卫测试，为未来修②③后的影子运行铺路。②③列入下轮队列作为专用修复项。
+- regret **全部参数不动**；`forgetting` 标注 no-op。
+
+| 文件 | 改动 |
+|---|---|
+| `scripts/prediction_archive.py` | `_run_weekly_feature_discovery` 删除非法 kwargs `positions=`/`target_top_k=`（缺陷①修复），加注释说明。 |
+| `tests/unit/test_feature_discovery_wiring.py` | `test_runs_when_due_and_marks_lock` 的 fake 改为与真实签名对齐（不再用 `**kwargs` 吞参数）→ 变契约守卫；新增 `TestFeatureDiscoveryContract`（签名排除旧 kwargs + 调用点 kwargs 子集校验）。 |
+| `src/core/models/online_regret_weights.py` | `forgetting` 参数加 no-op/预留注释（不改行为）。 |
+| `src/core/models/prediction_enhancements_config.py` | `regret_forgetting` 默认值注释标注当前 no-op。 |
+
+**验证 / 回滚**
+- 等价性：①仅删调用点未实现的 kwargs（函数本就忽略它们，行为不变）；regret 两处仅改注释，零行为变化。
+- 聚焦回归：65 项通过（4 regret + feature_discovery_wiring 10 + 融合确定性 + 跨期状态），O-8 生产零写入哨兵 0 硬失败；`ruff` All checks passed；`big_file_gate` PASS（改动文件均不在 6 个监控清单）；生产 `logs/regret_weights.json` 时间戳/内容未被污染（`updated_at=2026-12-03T00:11:51` 未变）。
+- 取证脚本在仓库外 `F:\cloud\_sync\p2_10_*.py`，落盘重定向临时目录，不入库。
+- 回滚：`git revert <本轮提交>`；或逐项恢复（调用点加回旧 kwargs / 删契约测试 / 删注释）。
+
+**诚实声明**：本轮不改模型、不改概率、不改推荐号码；特征发现保持关闭，不宣称发现任何预测信号（当前流水线连有效评估都做不到）。P2-10 结论：**保持 `feature_discovery_enabled=false`**，但根因是发现流水线存在 3 个阻断缺陷（①已修，②③待专用轮修复），而非"已验证无信号"。regret 参数经验证稳定，全部保持不变。PL5 近 IID，信号上限仍 ~+0.4–0.8pp top1。
+
+---
+
 ## 8. 下一轮自动迭代队列
 
 已完成：P0-1 测试隔离、P0-2 日志绝对路径、P0-3 配置/运行态分家、P0-4 大文件拆分、
@@ -822,7 +860,8 @@ P2-2 预测-开奖对账 + 数字边际偏差重校准、
 **第九轮执行候选四项（drift 阈值收紧 0.15→0.09 / 容差 0.10→0.06 + halt 降级通知邮件 + 特征发现周级接线 + regret min_periods 5→10）**、
 **第十轮学习产物时效门控（artifact_freshness 配置化 TTL 14 天 + calibration_matrix / applied_strategy_weights fail-open 拒绝消费）**、
 **第十一轮不确定性三分量（aleatoric / epistemic / boundary_risk 附加字段，不接门控）**、
-**第十二轮 P2-9 drift 熔断活证据观察（阈值保持 0.09/0.06 不回调 + 降级通知接线验证 + metric_history 每轮留痕决策）**。
+**第十二轮 P2-9 drift 熔断活证据观察（阈值保持 0.09/0.06 不回调 + 降级通知接线验证 + metric_history 每轮留痕决策）**、
+**第十三轮 P2-10 特征发现启用评审 + regret 回放（修调用点 TypeError 契约 bug + 签名守卫测试；发现形状不匹配 / 标签泄漏两阻断缺陷，保持关闭；regret 参数验证稳定不动，forgetting 死键标注 no-op）**。
 
 1. **P2-2 偏差校正线上扩样验证**（stale 产物门控部分 ✅ 第十轮已完成）：当前 530 样本增益在统计噪声内，需累积更多线上期数确认 top1/top8 方向。注意：重新拟合校准矩阵后 `cal_top8_*` 字段才会恢复，重拟合前该字段缺失属预期。
 2. ~~**P2-3 不确定性指标信息化**~~ ✅ 第十一轮已落地：三分量附加字段（`aleatoric`/`epistemic`/`boundary_risk`/`combined`），旧 uncertainty 保持不变；实测边界风险信息量最强（四分位 6.02pp）但未显著（<1 SE）。
@@ -835,8 +874,9 @@ P2-2 预测-开奖对账 + 数字边际偏差重校准、
 9. ~~**P2-7 drift halt 降级邮件**~~ ✅ 第九轮已落地：`email_sender.send_degraded_drift_notice` 独立 fail-safe 发送 + 6h 去重，halt 时不再静默丢信（不附预测号码）。
 10. ~~**P2-8 特征三门接线 + regret 阻尼复核**~~ ✅ 第九轮已落地：特征发现周级接线（默认关闭，7 天去重 + 历史量 + 候选上限守卫，结果不自动接入预测）；`regret_min_periods` 5→10（walk-forward 回放证明 0/125 分歧、零 top-k 影响）。
 11. ~~**P2-9 drift 熔断活证据观察**~~ ✅ 第十二轮已完成：滚动回放 111 窗口（语义对齐 PASS，复现活状态 ece=0.041/cov=0.7733/halt=false），新阈值误杀率 6.3%（<10%）且 halt 集中于真实退化期（覆盖塌陷 p207–210 / ECE 尖峰 p229–235）→ **不回调**；旧阈值 0/111 印证过松。降级通知经模拟演练（4 项接线回归测试）证明 halt 时必送达。补全 `metric_history.jsonl` 每轮留痕 halt/warning 决策（此前覆盖类熔断 ece=None 不留痕），后续靠其累积真实触发样本。
-12. **P2-10 特征发现启用评审**：保持 `feature_discovery_enabled=false` 影子观察；若开启后三门有通过候选，人工审阅 `logs/mask_discovery_*.json` 的 FDR/置换/OOS 证据，确认增益经多重检验校正后再决定是否接入生产预测（绝不自动上线）。
+12. ~~**P2-10 特征发现启用评审**~~ ✅ 第十三轮已完成（**保持关闭**）：开评三段对账发现特征发现链路从未真正跑通——缺陷①调用点非法 kwargs `positions=/target_top_k=` 致 `TypeError` 被外层 `try/except` 吞掉（本轮已修 + 新增 `TestFeatureDiscoveryContract` 签名守卫）；修后影子跑真实三门暴露缺陷②池化 `y`(38970) 与 `base`/候选(7794) 形状不匹配，83/83 候选全部评估失败（"0 通过"是崩溃伪影，**非**无信号证据）；缺陷③ `base_feature_cols=list(POSITIONS)` 池化后目标在特征中（泄漏）且与生产派生特征契约不符。②③使流水线无法产出可信三门证据 → **保持 `feature_discovery_enabled=false`**，②③列入下轮队列专用修复（修通后才能做真正的三门影子评审）。附带 regret 参数回放：walk-forward 复现生产活状态（L∞=1.88e-4，链路健康），`shrink=0.30` 比 `shrink=0` 偏离小 55× → 参数全部不动；`forgetting` 死键（函数体 0 引用）标注 no-op。
 13. **P2-11 conformal 影子转生产评估**：conformal 目前只写元数据不改输出；待不确定性指标积累足够样本后，评估是否把 conformal 集合接入 top-k/概率修正。
 14. **P2-12 不确定性三分量长期跟踪**：累积 ≥2500 位置样本后重算 `boundary_risk / epistemic` 与命中的相关性；仅当通过置换检验（|corr| > 2 SE）且方向稳定，才考虑接入风险门控或报告分级。当前结论：三者均未显著，禁止据此调 rank。
+15. **P2-10-续 特征发现流水线修复（专用轮）**：第十三轮发现 `run_auto_feature_discovery` 存在两个阻断缺陷，使三门结果完全不可信，修通前**禁止**启用 `feature_discovery_enabled`：(B) 池化 `y_all`(5×N) 与 `base_X`/候选(N) 形状不匹配 → 全部候选 `evaluate()` 崩溃（"0 通过"是伪影）；(C) `base_feature_cols=list(POSITIONS)` 池化后目标在特征中（标签泄漏）且与生产 `engineer` 派生特征契约不符。修复方向：按位置分别评估（base=该位置生产特征集，排除目标数字），或池化时正确 tile X 并剔除目标列；修通后先影子模式重跑三门，0 通过则确认无信号（近 IID 预期），有通过候选再人工复核 FDR/置换/OOS，绝不自动接入。
 
 > 以上迭代均在云端副本执行；每轮必须附带“等价性/回归/回滚”三件套，且不得把运行态产物提交入库。

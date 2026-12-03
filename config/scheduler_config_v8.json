@@ -38,6 +38,13 @@
     "enable_shadow_feature_validation": false,
     "note": "【2026-08-31 P0-5 影子验证】契约锁激活时动态验证器完全短路不训练；为在不削弱生产锁前提下保留『候选特征组可被观测』能力，开启后仅把 generate_feature_combinations() 生成的候选组合(含特征组维度)以训练免费代理(按 select_top 升序=奥卡姆简化优先)记录到独立的 shadow_feature_validation.json，绝不覆盖 best_feature_config.json，绝不触发逐组合 EnhancedPL5Predictor 训练。默认关闭。"
   },
+  "artifact_freshness": {
+    "enabled": true,
+    "calibration_matrix_max_age_days": 14,
+    "applied_strategy_weights_max_age_days": 14,
+    "warn_ratio": 0.67,
+    "note": "【第十轮 P2-2 2026-12-03】学习产物消费时效门控。实测 calibration_matrix.json 已停更 38.8 天仍被消费（旧硬编码 45 天）；日循环系统收紧为 14 天，超龄即 fail-open 回退原始概率/候选记不可用。回滚：enabled=false 退回旧 TTL（45/30 天）。"
+  },
   "prediction_enhancements": {
     "auto_apply": false,
     "model_probs_ledger_enabled": true,

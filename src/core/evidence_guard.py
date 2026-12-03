@@ -219,6 +219,79 @@ class EvidenceGuard:
         }
 
 
+# ── 产物 TTL 策略（第十轮 2026-12-03 P2-2）──────────────────────────────────
+# 背景：`calibration_matrix.json` / `applied_strategy_weights.json` 曾以硬编码
+# 45 天 / 30 天判定新鲜度，实测校准矩阵已停更 38.8 天仍被消费（日循环系统里
+# 这已是"死层产物"，其置信字段继续影响报告与下游判定）。本策略把 TTL 提到
+# 配置层并收紧到"日循环可容忍"的量级，且保留回滚开关：
+#   artifact_freshness.enabled=false  → 完全退回旧 TTL（45/30 天）。
+# 只读、零副作用；配置缺失/损坏时一律回退旧 TTL（fail-safe）。
+ARTIFACT_FRESHNESS_SECTION = "artifact_freshness"
+_CONFIG_REL = Path("config") / "scheduler_config_v8.json"
+
+_POLICY_CACHE: dict[str, Any] = {"mtime": None, "policy": {}}
+
+
+def load_artifact_freshness_policy() -> dict[str, Any]:
+    """读取 artifact_freshness 配置块（按 config mtime 缓存，损坏回退空 dict）。"""
+    path = ROOT / _CONFIG_REL
+    try:
+        mtime = path.stat().st_mtime
+    except OSError:
+        return {}
+    if _POLICY_CACHE["mtime"] == mtime:
+        return _POLICY_CACHE["policy"]
+    policy: dict[str, Any] = {}
+    try:
+        raw = json.loads(path.read_text(encoding="utf-8"))
+        block = raw.get(ARTIFACT_FRESHNESS_SECTION)
+        if isinstance(block, dict):
+            policy = block
+    except (OSError, json.JSONDecodeError, TypeError, ValueError) as exc:
+        logger.warning(f"[freshness] 读取产物 TTL 配置失败(回退旧 TTL): {exc!r}")
+        policy = {}
+    _POLICY_CACHE["mtime"] = mtime
+    _POLICY_CACHE["policy"] = policy
+    return policy
+
+
+def resolve_max_age_days(source_key: str, legacy_default_days: float) -> float:
+    """解析某产物的最大允许年龄（天）。
+
+    优先级：artifact_freshness.enabled=false → 旧默认值；键存在且为正 → 配置值；
+    其余（缺键/非法/配置不可读）→ 旧默认值。旧默认值即回滚语义。
+    """
+    try:
+        policy = load_artifact_freshness_policy()
+        if not policy or policy.get("enabled", True) is False:
+            return float(legacy_default_days)
+        val = policy.get(source_key)
+        if val is None:
+            return float(legacy_default_days)
+        days = float(val)
+        return days if days > 0 else float(legacy_default_days)
+    except (TypeError, ValueError):
+        return float(legacy_default_days)
+
+
+def is_artifact_fresh(path: str | Path, max_age_days: float) -> bool:
+    """按 mtime 判断产物是否仍在 TTL 内。
+
+    缺失 → False（不可消费）；stat 失败 → True（fail-open，沿用既有"按可用处理"
+    语义，避免权限等瞬时故障误杀生产输入）。
+    """
+    p = Path(path)
+    if not p.exists():
+        return False
+    try:
+        import time as _time
+
+        age_days = (_time.time() - p.stat().st_mtime) / 86400.0
+    except OSError:
+        return True
+    return age_days <= float(max_age_days)
+
+
 def check_state(
     source: str,
     path: str | Path,

@@ -651,6 +651,57 @@ mean=0.7826  std=0.0151  min=0.7567
 
 ---
 
+### 7.12 第十轮（2026-12-03）：学习产物时效门控（stale artifact fail-open）
+
+用户调度：继续 PL5 迭代，优先处理 P2-2 的 stale 产物门控。
+
+**① 取证：死层产物确实仍在被消费**
+
+实测云端副本产物年龄：
+
+| 产物 | 年龄 | 旧判据 | 结论 |
+|---|---|---|---|
+| `models/calibration_matrix.json` | **38.8 天** | 硬编码 45 天 | **仍被消费**（未超线） |
+| `logs/applied_strategy_weights.json` | 缺失 | `exists()` | 当前无影响，但读取点无时效校验 |
+| `models/evaluation_feedback.json` | 0.1 天 | — | 正常 |
+| `logs/regret_weights.json` | 0.4 天 | — | 正常 |
+
+问题定性：日循环系统里一份 **停更 38.8 天**的校准矩阵仍在提供 `cal_top8_*` 期级置信字段，属于典型"死层产物静默影响"。且两处 TTL 分别硬编码 45 天 / 30 天，不可配置、口径不一致。
+
+**② 落地：配置化 TTL + 统一时效判定 + 回滚开关**
+
+| 改动 | 内容 |
+|---|---|
+| `src/core/evidence_guard.py` | 新增 `load_artifact_freshness_policy()`（按 config mtime 缓存、损坏回退空）、`resolve_max_age_days(source_key, legacy_default)`（`enabled=false`/缺键/非法值一律回退旧 TTL）、`is_artifact_fresh(path, max_age_days)`（缺失=False；stat 失败=True fail-open） |
+| `src/core/models/calibration_matrix.py` | `load_default()` 在 `max_age_days=None` 时从策略解析 TTL（默认 14 天），显式传值仍以传值优先 |
+| `src/core/models/_predictor_weight_mixin.py` | `applied_strategy_weights` 候选入册前加时效校验；超龄记"不可用"而非"存在但落败"，避免台账反向失真 |
+| `config/scheduler_config_v8.json` | 新增 `artifact_freshness` 块：`enabled=true`、两个 TTL 均 14 天、`warn_ratio=0.67` |
+
+TTL 取 14 天：日循环系统每期都会重拟合/重写学习产物，14 天已是宽松上界；实测 38.8 天远超此线，说明产物确已停更。**这是 fail-open**——超龄只是回退原始概率、候选记不可用，绝不阻断预测。
+
+**③ 实战验证（真实配置 + 真实产物）**
+
+```
+calib ttl(d)=14.0   age=38.82d   fresh=False
+load_default() -> None(拒绝消费)
+[WARNING] [calibration] 校准矩阵已过期 38.8 天 > 14.0 天，拒绝消费并回退原始概率
+asw exists=False  fresh=False
+```
+
+**④ 验证**
+
+- 新增单测 17 个（TTL 解析六态、配置读取三态、mtime 判定四态、校准集成四态）；聚焦回归 54 passed；e2e 全链路 7 passed；`ruff` All checks passed；`big_file_gate` PASS。
+- 未提交运行态产物。
+
+**⑤ 回滚**
+
+- 一键：`artifact_freshness.enabled=false` → 完全退回旧 TTL（45/30 天），行为与第九轮一致。
+- 或 `git revert <本轮提交>`。
+
+**诚实声明**：本轮只改"产物能不能被消费"的判定，不改模型、不改权重、不宣称预测能力提升。副作用是 `cal_top8_*` 置信字段将暂时消失，直至重新拟合校准矩阵——这是预期内的正确行为。
+
+---
+
 ## 8. 下一轮自动迭代队列
 
 已完成：P0-1 测试隔离、P0-2 日志绝对路径、P0-3 配置/运行态分家、P0-4 大文件拆分、
@@ -659,9 +710,10 @@ P2-2 预测-开奖对账 + 数字边际偏差重校准、
 **P2-4 退化模型影子守卫上线（mode=shadow，待活证据切 active）**、
 **形态特征审计 + pl5_morphology 候选组（三门未过，保持关闭，随数据累积重跑）**、
 **第八轮门控合理性深度审计（信号上限 +0.4~0.8pp + 逐门功效；drift 影子预警带上线；特征三门 n_perm/FDR 正确性修复）**、
-**第九轮执行候选四项（drift 阈值收紧 0.15→0.09 / 容差 0.10→0.06 + halt 降级通知邮件 + 特征发现周级接线 + regret min_periods 5→10）**。
+**第九轮执行候选四项（drift 阈值收紧 0.15→0.09 / 容差 0.10→0.06 + halt 降级通知邮件 + 特征发现周级接线 + regret min_periods 5→10）**、
+**第十轮学习产物时效门控（artifact_freshness 配置化 TTL 14 天 + calibration_matrix / applied_strategy_weights fail-open 拒绝消费）**。
 
-1. **P2-2 偏差校正线上扩样验证 + stale 产物门控修复**：当前 530 样本增益在统计噪声内，需累积更多线上期数确认 top1/top8 方向；同时修复 `evidence_guard` 自陈的"停更数十天" `calibration_matrix` / `applied_strategy_weights` 读取（加 staleness fail-open），避免死层产物静默影响预测。
+1. **P2-2 偏差校正线上扩样验证**（stale 产物门控部分 ✅ 第十轮已完成）：当前 530 样本增益在统计噪声内，需累积更多线上期数确认 top1/top8 方向。注意：重新拟合校准矩阵后 `cal_top8_*` 字段才会恢复，重拟合前该字段缺失属预期。
 2. **P2-3 不确定性指标信息化**：当前 uncertainty=纯熵与命中 corr≈0，改为基于模型一致性/保形残差的不确定性，使 conformal/风险门控真正可用。
 3. **P1-1 pl5_basic_patterns 组向量化**：0.534s（+137 列），委托给 `src/core/adaptive/pl5_basic_features`，先逐函数计时定位热点。
 4. **P1-3 任务图契约测试**：锁死 29 步主链存在性、依赖无环、主链全覆盖。

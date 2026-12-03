@@ -270,8 +270,21 @@ class CalibrationMatrix:
             return None
 
 
-def load_default(max_age_days: float | None = 45.0) -> CalibrationMatrix | None:
-    """惰性加载默认路径校准矩阵（缺失/损坏/过期返回 None，调用方零侵入回退）。"""
+def load_default(max_age_days: float | None = None) -> CalibrationMatrix | None:
+    """惰性加载默认路径校准矩阵（缺失/损坏/过期返回 None，调用方零侵入回退）。
+
+    【第十轮 P2-2 2026-12-03】max_age_days=None 时从 artifact_freshness 配置解析
+    TTL（默认 14 天；回滚开关 artifact_freshness.enabled=false → 旧 45 天）。
+    显式传入数值仍以传入值为准。
+    """
+    if max_age_days is None:
+        try:
+            from src.core.evidence_guard import resolve_max_age_days
+
+            max_age_days = resolve_max_age_days("calibration_matrix_max_age_days", 45.0)
+        except Exception as _te:  # 边界统一捕获异常并记录（含异常对象）
+            logger.warning(f"[calibration] TTL 策略解析失败(回退 45 天): {_te!r}")
+            max_age_days = 45.0
     return CalibrationMatrix.load(DEFAULT_CALIB_PATH, max_age_days=max_age_days)
 
 

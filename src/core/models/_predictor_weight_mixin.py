@@ -609,11 +609,33 @@ class WeightOptimizationMixin:
 
                     _r = _EP(__file__).resolve().parent.parent.parent.parent
                     _asw = _r / "logs" / "applied_strategy_weights.json"
-                    if _asw.exists():
+                    # 【第十轮 P2-2】候选入册前先做时效校验：超龄产物不再记为"可用候选"
+                    # （避免台账把死层产物读成"存在但落败"）。回滚开关 =
+                    # artifact_freshness.enabled=false → 旧 TTL 30 天。
+                    _asw_ttl = 30.0
+                    _asw_ok = True
+                    try:
+                        from src.core.evidence_guard import (
+                            is_artifact_fresh,
+                            resolve_max_age_days,
+                        )
+
+                        _asw_ttl = resolve_max_age_days(
+                            "applied_strategy_weights_max_age_days", 30.0
+                        )
+                        _asw_ok = is_artifact_fresh(_asw, _asw_ttl)
+                    except Exception as _fse:  # 边界统一捕获异常并记录（含异常对象）
+                        logger.debug(f"[FUSION-ARB] 产物时效校验失败(按可用处理): {_fse!r}")
+                    if _asw_ok:
                         _pay = json.loads(_asw.read_text(encoding="utf-8"))
                         _w6 = _pay.get("weights")
                         if isinstance(_w6, dict) and len(_w6) == 6:
                             _ext["applied_strategy_weights"] = _w6
+                    elif _asw.exists():
+                        logger.info(
+                            "[FUSION-ARB] applied_strategy_weights 超龄(>%.1f 天)，候选记不可用",
+                            _asw_ttl,
+                        )
                     _ab = _r / "logs" / "phase2_ab_experiment.json"
                     if _ab.exists():
                         _ext["ab_active"] = (

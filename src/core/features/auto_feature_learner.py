@@ -183,6 +183,7 @@ class CandidateResult:
     fdr_q: float = 1.0
     perm_p: float = 1.0
     oos_lift_pp: float = 0.0
+    oos_lift_se_pp: float = 0.0  # 【P2-10 第十五轮】5-fold 确认层的均值标准误(pp)
     passed: bool = False
     note: str = ""
 
@@ -289,16 +290,19 @@ class SignificanceGate:
     ) -> CandidateResult:
         """评估单个候选特征对指定位置 Top-k 命中率的边际增益。
 
-        两阶段（性能优化，避免生产日循环卡死）：
-          - 阶段 A（快速初筛）：train/test split（70/30）单模型拟合，
-            base+cand vs base 的测试集精度差作为增益估计。基线持平态下
-            绝大多数候选增益≈0，判为未达准入门（不提权），不进入阶段 B。
-          - 阶段 B（置换检验）：仅对阶段 A 增益达 oos_lift_pp 阈值的候选，
-            才跑置换检验确认增益非随机（同样带早停护栏）。
-        FDR-BH 在函数外批量校正。
+        三阶段（性能优化，避免生产日循环卡死）：
+          - 阶段 A1（快速初筛）：70/30 单 split，base+cand vs base 精度差未达
+            oos_lift_pp 阈值 → 直接判噪声候选（基线持平态下绝大多数在此被拦）。
+          - 阶段 A2（【P2-10 第十五轮 2026-12-03】多折确认）：仅初筛过门槛者，
+            跑 5-fold StratifiedKFold 重复测量增益，记录均值±SE（写入
+            oos_lift_pp / oos_lift_se_pp）。判据 = 均值 ≥ 阈值 且 均值-2×SE > 0，
+            拦截"单 split 侥幸过线、多折不可复现"的噪声点估计。
+          - 阶段 B（置换检验）：对 A2 存活者，在单 split 上做置换检验确认增益
+            非随机（带早停护栏；对照的是单 split 增益，与 A2 互为独立证据）。
+        FDR-BH 在函数外批量校正（第十五轮起为全假设族）。
         """
         from lightgbm import LGBMClassifier  # type: ignore
-        from sklearn.model_selection import train_test_split
+        from sklearn.model_selection import StratifiedKFold, train_test_split
 
         name = candidate.name or "cand_unnamed"
         res = CandidateResult(name=name, transform_type="auto", pos=pos)
@@ -307,28 +311,53 @@ class SignificanceGate:
             y_pos = y if y.dtype != object else y.astype(int)
             cand_arr = candidate.fillna(0).values.reshape(-1, 1)
             base_arr = base_X.fillna(0).values
+            y_arr = y_pos.values
 
             Xtr, Xte, ytr, yte, cand_tr, cand_te = train_test_split(
-                base_arr, y_pos.values, cand_arr, test_size=0.3, random_state=self.seed,
-                stratify=y_pos.values,
+                base_arr, y_arr, cand_arr, test_size=0.3, random_state=self.seed,
+                stratify=y_arr,
             )
 
-            def fit_acc(X_train: np.ndarray, X_test: np.ndarray) -> float:
+            def _fit_score(X_train, y_train, X_test, y_test) -> float:
                 clf = LGBMClassifier(n_estimators=40, num_leaves=15, learning_rate=0.05,
                                      n_jobs=1, verbosity=-1)
-                clf.fit(X_train, ytr)
-                return float(clf.score(X_test, yte))
+                clf.fit(X_train, y_train)
+                return float(clf.score(X_test, y_test))
 
-            # 阶段 A：用 split 评估 base 与 base+cand（候选同步切分，长度一致）
-            base_acc = fit_acc(Xtr, Xte)
-            cand_acc = fit_acc(np.hstack([Xtr, cand_tr]), np.hstack([Xte, cand_te]))
+            # 阶段 A1：单 split 初筛（候选同步切分，长度一致）
+            base_acc = _fit_score(Xtr, ytr, Xte, yte)
+            cand_acc = _fit_score(np.hstack([Xtr, cand_tr]), ytr, np.hstack([Xte, cand_te]), yte)
             gain = cand_acc - base_acc
             res.oos_lift_pp = round(gain * 100.0, 4)
 
-            # 阶段 A 初筛：增益未达 OOS 阈值 => 直接判噪声候选，跳过置换检验（省时）
+            # A1 初筛：增益未达 OOS 阈值 => 直接判噪声候选，跳过后续（省时）
             if res.oos_lift_pp < self.oos_lift_pp:
                 res.note = f"未过OOS增益门(噪声候选, lift={res.oos_lift_pp:.3f}pp)"
                 return res
+
+            # 阶段 A2：5-fold 多折确认（均值±SE；判据 均值≥阈值 且 均值-2×SE>0）
+            try:
+                skf = StratifiedKFold(n_splits=5, shuffle=True, random_state=self.seed)
+                x_full = np.hstack([base_arr, cand_arr])
+                diffs = []
+                for tr_idx, te_idx in skf.split(base_arr, y_arr):
+                    b = _fit_score(base_arr[tr_idx], y_arr[tr_idx],
+                                   base_arr[te_idx], y_arr[te_idx])
+                    c = _fit_score(x_full[tr_idx], y_arr[tr_idx],
+                                   x_full[te_idx], y_arr[te_idx])
+                    diffs.append(c - b)
+                d = np.asarray(diffs, dtype=float)
+                mean_gain = float(d.mean())
+                se = float(d.std(ddof=1) / np.sqrt(len(d))) if len(d) > 1 else 0.0
+                res.oos_lift_pp = round(mean_gain * 100.0, 4)
+                res.oos_lift_se_pp = round(se * 100.0, 4)
+                if mean_gain * 100.0 < self.oos_lift_pp or (mean_gain - 2.0 * se) <= 0.0:
+                    res.note = (f"未过多折OOS确认(均值={res.oos_lift_pp:.3f}pp, "
+                                f"SE={res.oos_lift_se_pp:.3f}pp, 单split初筛={gain * 100.0:.3f}pp)")
+                    return res
+            except ValueError as e:
+                # 小样本/类数不足导致分层折失败 → 保守沿用单 split 证据继续阶段 B
+                res.note = f"多折确认跳过({e}), 沿用单split证据; "
 
             # 阶段 B：置换检验（带早停护栏）
             rng = np.random.default_rng(self.seed)
@@ -337,7 +366,7 @@ class SignificanceGate:
             for _ in range(self.n_perm):
                 perm_tr = rng.permutation(cand_tr.ravel()).reshape(-1, 1)
                 perm_te = rng.permutation(cand_te.ravel()).reshape(-1, 1)
-                perm_acc = fit_acc(np.hstack([Xtr, perm_tr]), np.hstack([Xte, perm_te]))
+                perm_acc = _fit_score(np.hstack([Xtr, perm_tr]), ytr, np.hstack([Xte, perm_te]), yte)
                 n_done += 1
                 if perm_acc - base_acc >= gain:
                     n_exceed += 1
@@ -346,10 +375,10 @@ class SignificanceGate:
             perm_p_est = n_exceed / n_done
             res.perm_p = round(float(perm_p_est), 4)
 
-            # 初步通过（FDR 在批量层做）
+            # 初步通过（FDR 在批量层做，第十五轮起为全假设族）
             if res.perm_p < self.permutation_p:
                 res.passed = True
-                res.note = "通过置换门+OOS增益门(待FDR批量校正)"
+                res.note = "通过置换门+多折OOS确认(待全族FDR校正)"
             else:
                 res.note = f"未过置换门(噪声候选, perm_p={res.perm_p:.3f}, n={n_done})"
         except Exception as e:  # 边界统一捕获异常并记录（含异常对象）
@@ -360,27 +389,34 @@ class SignificanceGate:
 def fdr_bh_correct(
     results: list[CandidateResult], q_threshold: float = 0.05
 ) -> list[CandidateResult]:
-    """FDR-BH 多重比较校正：对 perm_p 排序，q_value < threshold 才保留。
+    """FDR-BH 多重比较校正（全假设族）。
 
-    【第八轮 2026-12-03 门控审计】原实现把阈值硬编码为 0.05，配置 fdr_q_threshold
-    旋钮失效；现参数化并由调用方传入 SignificanceGate.fdr_q_threshold，使配置真正生效。
+    【第八轮 2026-12-03 门控审计】阈值参数化（原硬编码 0.05）。
+    【第十四轮 2026-12-03】q 值写回结构化字段 fdr_q（原只写 note）。
+    【P2-10 第十五轮 2026-12-03】族宽 m 从"仅置换过门者"扩大到**全部有效评估
+    结果**（含未过 OOS 初筛者 perm_p=1.0 与评估失败者）。旧窄族是假象来源：
+    415 项检验只按过门者数（m=4）校正，全族 Bonferroni 视角下无一存活（报告
+    7.16 复核结论）。全族语义：q = perm_p × m_family / rank_in_family；
+    未进阶段 B 的候选 perm_p 默认 1.0 → q ≥ 1 必然拦截、状态不变——只有已过
+    置换门的候选可能被翻转，向后兼容。无过门者时早退（无可翻转对象）。
     """
     passed = [r for r in results if r.passed]
     if not passed:
         return results
-    passed_sorted = sorted(passed, key=lambda r: r.perm_p)
-    m = len(passed_sorted)
-    for i, r in enumerate(passed_sorted, start=1):
+    family = [r for r in results if r.perm_p is not None]
+    family_sorted = sorted(family, key=lambda r: (r.perm_p, r.name))
+    m = len(family_sorted)
+    rank_of = {id(r): i for i, r in enumerate(family_sorted, start=1)}
+    for r in sorted(passed, key=lambda r: r.perm_p):
+        i = rank_of[id(r)]
         q = r.perm_p * m / i
-        # 【P2-10 第十四轮 2026-12-03 证据字段修复】旧实现只把 q 写进 note，
-        # 结构化字段 fdr_q 恒为默认 1.0——落盘 JSON 里过门者的 FDR 证据不可读。
         r.fdr_q = round(q, 4)
         if q < q_threshold:
             r.passed = True
-            r.note = f"FDR-BH 通过(q={q:.4f})"
+            r.note = f"FDR-BH 通过(全族m={m}, q={q:.4f})"
         else:
             r.passed = False
-            r.note = f"FDR-BH 拦截(q={q:.4f})"
+            r.note = f"FDR-BH 拦截(全族m={m}, q={q:.4f})"
     return results
 
 
@@ -469,6 +505,7 @@ def _save_discoveries(results: list[CandidateResult]) -> None:
                 "fdr_q": r.fdr_q,
                 "perm_p": r.perm_p,
                 "oos_lift_pp": r.oos_lift_pp,
+                "oos_lift_se_pp": r.oos_lift_se_pp,
                 "passed": r.passed,
                 "note": r.note,
             }

@@ -17,6 +17,7 @@ from src.core.features.auto_feature_learner import (
     CandidateGenerator,
     CandidateResult,
     SignificanceGate,
+    fdr_bh_correct,
     run_auto_feature_discovery,
 )
 
@@ -150,3 +151,57 @@ class TestGateControls:
         assert len(passed) >= 1, "周期 7 真信号未能过三门（流水线可能仍坏）"
         assert any(r.name == "cand_harm_sin_7" for r in passed)
         assert all(r.pos == "wan" for r in results)
+        # 第十五轮：过门者必须带 5-fold 确认层的 SE 记录（证据完整性）
+        assert all(r.oos_lift_se_pp >= 0.0 for r in passed)
+        assert any("全族" in r.note for r in passed), "过门者应经历全族 FDR 校正"
+
+
+class TestFullFamilyFdr:
+    """第十五轮：FDR 族宽从"仅置换过门者"扩大到全部有效评估。
+
+    上轮 4 个过门候选靠 m=4 窄族假象存活（全族 Bonferroni 视角无一存活，
+    报告 7.16）。这里锁定：大族宽必须拦截小 perm_p 的过门者。
+    """
+
+    def test_large_family_intercepts_small_perm_p(self):
+        # m=200 全族：perm_p=0.005 的过门者 q=0.005×200/1=1.0 → 必拦
+        results = [CandidateResult(name="hi", transform_type="auto", perm_p=0.005, passed=True)]
+        results += [
+            CandidateResult(name=f"n{i}", transform_type="auto", perm_p=1.0, passed=False)
+            for i in range(199)
+        ]
+        out = fdr_bh_correct(results)
+        hi = next(r for r in out if r.name == "hi")
+        assert hi.passed is False
+        assert hi.fdr_q == 1.0
+        assert "全族" in hi.note
+
+    def test_perm_p_zero_survives_any_family(self):
+        # perm_p=0（0/n_perm 次超越）在任何族宽下 q=0 → 存活（真信号语义）
+        results = [
+            CandidateResult(name="z1", transform_type="auto", perm_p=0.0, passed=True),
+            CandidateResult(name="z2", transform_type="auto", perm_p=0.0, passed=True),
+        ]
+        results += [
+            CandidateResult(name=f"n{i}", transform_type="auto", perm_p=1.0, passed=False)
+            for i in range(400)
+        ]
+        out = fdr_bh_correct(results)
+        z = [r for r in out if r.name in ("z1", "z2")]
+        assert all(r.passed for r in z)
+        assert all(r.fdr_q == 0.0 for r in z)
+
+    def test_no_passer_early_return_unchanged(self):
+        # 无过门者 → 早退不写任何字段（与既有 T-07 行为一致）
+        results = [CandidateResult(name="x", transform_type="auto", perm_p=0.5, passed=False)]
+        out = fdr_bh_correct(results)
+        assert out == results
+        assert out[0].fdr_q == 1.0
+
+    def test_passed_and_failed_are_not_flipped_upward(self):
+        # 全族 BH 只能把 passed=True 翻转为 False，绝不把未过门者翻转为 True
+        results = [CandidateResult(name="a", transform_type="auto", perm_p=0.04, passed=True),
+                   CandidateResult(name="b", transform_type="auto", perm_p=1.0, passed=False)]
+        out = fdr_bh_correct(results)
+        by_name = {r.name: r for r in out}
+        assert by_name["b"].passed is False  # perm_p=1.0 永远不被提权

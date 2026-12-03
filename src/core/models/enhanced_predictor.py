@@ -50,6 +50,7 @@ except ImportError as _sil_exc:
 
 from src.core.config import ModelConfig, get_model_config
 from src.core.constants import FUSION_DEFAULT_WEIGHTS, STACKING_MIN_PROB, STACKING_MIN_RATIO
+from src.core.models import digit_bias_recalibration as _dbr
 from src.core.models import model_inference_calibration as _model_calib
 from src.core.models import model_probs_ledger as _mpl
 from src.core.models import predictor_runtime as _predictor_runtime
@@ -3390,6 +3391,10 @@ class EnhancedPL5Predictor(WeightOptimizationMixin):
                     # 对匹配 (pos,digit) 的概率做有界回拉向 10% 公平基线（修模型自身偏置）。
                     p_final = self._apply_human_corrections_if_enabled(pos, p_final)
                     _snap_after_human = p_final.copy()  # [可审计性] 人工校正后 = 最终融合分布
+                    # 【2026-12-03 AI 自主对账】位置专属、步行前推、无泄漏的数字边际偏差
+                    # 重校准：消除模型固化的静态数字频率偏置。近均匀/数据不足/异常时
+                    # fail-open 原样返回（不改排名），随后仍走概率收缩修正过自信。
+                    p_final = _dbr.apply_digit_bias_recalibration(p_final, pos)
                     p_final = _predictor_runtime.apply_configured_shrinkage(p_final)
 
                     entropy = -np.sum(p_final * np.log(p_final + 1e-12))

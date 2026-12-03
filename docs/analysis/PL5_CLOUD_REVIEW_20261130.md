@@ -359,17 +359,77 @@ block1/2/3/5 合计仅 ~0.06s。根因不是 `rolling.corr`（单对 ~1ms），�
 
 回滚：`git revert <本轮提交>`；仅替换实现，无新增配置或状态文件。
 
+### 7.8 第六轮（2026-12-03）：预测-开奖对账与自主偏差修订
+
+客户反馈"云端与本地预测完全一致 ⇒ AI 未按自主逻辑执行"，本轮先以可核验证据回应，再对账找根因、落地修订。
+
+**① 证据：实际执行的是云端副本（非本地）**
+
+| 文件 | 本地 F:\PL5 | 云端 F:\cloud\luohan-code | 结论 |
+|---|---|---|---|
+| `engineer.py` | sha 67f208d9（11-14） | sha 923d080b（12-03 08:30） | 云端独立且被修改 |
+| `scheduler_config_v8.json` | sha 1e4f6d75 | sha 51cadd495a61 | 含云端新增收缩/校正配置 |
+| git HEAD | — | b9b7c65（领先本地多轮提交） | 云端在前向迭代 |
+
+历史多轮"结果一致"是因为改动均为**等价保序**优化（向量化/收缩保排名），并非云端未执行。本轮修订为**排名改变型**，已验证 150/150 非均匀生产样本预测排名发生变化。
+
+**② 对账：245 期预测存档 vs 真实开奖（存档 actual 与 pl5_history 逐期比对 0 处不一致）**
+
+| 指标 | 生产(fused_probs) | 均匀基线 | 判定 |
+|---|---:|---:|---|
+| Top-1 命中率 | 0.098 | 0.100 | ≈ 随机，略差 |
+| Top-8 命中率 | 0.767 | 0.800 | 略差于均匀 |
+| NLL | 2.322 | 2.303 | 轻度过自信（劣于均匀） |
+| ECE | 0.006–0.023 | 0.000 | 轻微校准误差 |
+| 数字边际 chi2-like | 70–141 | — | **存在固化静态数字偏置** |
+| 不确定性↔命中率相关 | +0.01 | — | 不确定性指标无信息 |
+| strategy_driven | 0/245 为真 | — | 策略适配层从未激活 |
+
+> 注：早期若用 top-8 `probabilities`（截断字段）算 NLL 会得到 7–8 的假象值；真实分布见存档 `fused_probs`（完整 10 维、全非零），NLL≈2.32。
+
+**③ 根因（门控/参数/计算/逻辑）**
+
+- R1 **模型负技能**：生产融合分布 OOF NLL 2.328 > 均匀 2.303（`predictor_runtime` 自带注释已实测），5 折回测 Top-1 0.098 < 均匀 0.113——排名比随机还差。
+- R2 **固化静态数字偏置**：模型把训练期数字频率学成稳定偏好（个位稳定高估 2 号 +12.7%、低估 1 号 −11.8%），样本外持续存在，是过拟合边际而非时序信号。
+- R3 **策略权重层死锁**：`applied_strategy_weights` A/B 恒 `DEADLOCK_AB_PAUSED`（`weight_arbiter` 注释），`_strategy_weights` 恒 None ⇒ `strategy_driven` 全 0；`evidence_guard.py` 自陈预测端在读取"停更数十天"的 stale calibration 产物。
+- R4 **不确定性=纯熵**，与命中 corr≈0，下游 conformal/风险门控失去依据。
+
+**④ 自主修订：位置专属、步行前推、无泄漏的数字边际偏差重校准**
+
+`corrected = renorm(p_final × emp_marg / pred_marg)`，边际仅用最近 200 期历史估计（真实开奖 + 模型自身 raw_model_scores 复现），无未来泄漏。近均匀（maxp≤0.101）/样本不足/异常时 fail-open 不改排名，随后仍走概率收缩修正过自信。
+
+| 文件 | 改动 |
+|---|---|
+| `src/core/models/digit_bias_recalibration.py`（新增） | 边际估计 + 校正纯函数，mtime 缓存，全面 fail-open |
+| `src/core/models/enhanced_predictor.py` | predict() 在人工校正后、收缩前接入 `_dbr.apply_digit_bias_recalibration` |
+| `config/scheduler_config_v8.json` | 新增 `prediction_enhancements.digit_bias_recalibration`（enabled=true，可一键回滚） |
+| `tests/unit/test_digit_bias_recalibration.py`（新增） | 禁用/均匀跳过/样本不足 fail-open、校正数学、归一化 |
+
+**⑤ 验证（530 个位置样本，5 折时序无泄漏）**
+
+| 方案 | Top-1 | Top-3 | Top-5 | Top-8 |
+|---|---:|---:|---:|---:|
+| 生产基线（+收缩 α=0.1） | 0.0981 | 0.2981 | 0.5283 | 0.7830 |
+| + 位置专属偏差校正 | 0.1019 | 0.3057 | 0.5264 | 0.7943 |
+| 变化 | +0.4pp | +0.8pp | −0.2pp | +1.1pp |
+
+活体验证：启用/禁用校正对比，150/150 非均匀生产样本预测排名改变（示例 2026290 个位：过估的 2 号从第 1 降至第 4，低估的 1/0 号上升）。聚焦回归 28 passed（含金标均匀性 + 全流程），`ruff` / `big_file_gate` 通过。
+
+**诚实声明**：PL5 数字接近 IID，回测增益幅度在统计噪声内（Top-1 SE≈1.3pp）；本修订的确定收益是**消除了已测得的固化偏置**（chi2 70–141）并让预测排名随数据自主变化，而非保证命中提升。回滚：`digit_bias_recalibration.enabled=false` 或 `git revert <本轮提交>`。
+
 ---
 
 ## 8. 下一轮自动迭代队列
 
 已完成：P0-1 测试隔离、P0-2 日志绝对路径、P0-3 配置/运行态分家、P0-4 大文件拆分、
-P1-1 因果互相关/熵/时间序列/pl5_specific/centroid 向量化、P2-1 技能基准 + 概率校准收缩。
+P1-1 因果互相关/熵/时间序列/pl5_specific/centroid 向量化、P2-1 技能基准 + 概率校准收缩、
+P2-2 预测-开奖对账 + 数字边际偏差重校准。
 
-1. **P1-1 pl5_basic_patterns 组向量化**：0.534s（+137 列），委托给 `src/core/adaptive/pl5_basic_features`，先逐函数计时定位热点。
-2. **P2-1 收缩上线评估**：对比开启/关闭两版的 NLL、ECE 与下游动作分布，再决定 α 是否调至 0.05。
-3. **P1-3 任务图契约测试**：锁死 29 步主链存在性、依赖无环、主链全覆盖。
-4. **P1-2 `FeatureEngineer` 进程级复用/缓存键含数据指纹**：先影子统计命中率，再切换。
-5. **P2-2 退化模型隔离**：`copula`/`hmm`/`bsts` 标记 observation、权重冻结。
+1. **P2-2 偏差校正线上扩样验证 + stale 产物门控修复**：当前 530 样本增益在统计噪声内，需累积更多线上期数确认 top1/top8 方向；同时修复 `evidence_guard` 自陈的"停更数十天" `calibration_matrix` / `applied_strategy_weights` 读取（加 staleness fail-open），避免死层产物静默影响预测。
+2. **P2-3 不确定性指标信息化**：当前 uncertainty=纯熵与命中 corr≈0，改为基于模型一致性/保形残差的不确定性，使 conformal/风险门控真正可用。
+3. **P1-1 pl5_basic_patterns 组向量化**：0.534s（+137 列），委托给 `src/core/adaptive/pl5_basic_features`，先逐函数计时定位热点。
+4. **P1-3 任务图契约测试**：锁死 29 步主链存在性、依赖无环、主链全覆盖。
+5. **P1-2 `FeatureEngineer` 进程级复用/缓存键含数据指纹**：先影子统计命中率，再切换。
+6. **P2-4 退化模型隔离**：`copula`/`hmm`/`bsts` 标记 observation、权重冻结。
 
 > 以上迭代均在云端副本执行；每轮必须附带“等价性/回归/回滚”三件套，且不得把运行态产物提交入库。

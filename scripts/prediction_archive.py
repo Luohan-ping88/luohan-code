@@ -43,6 +43,19 @@ if str(ROOT) not in sys.path:
 
 POSITIONS = ["wan", "qian", "bai", "shi", "ge"]
 POS_NAMES = {"wan": "万位", "qian": "千位", "bai": "百位", "shi": "十位", "ge": "个位"}
+# 【P2-12 第十七轮 2026-12-04】不确定性三分量允许落盘的键白名单
+# （defining keys 见 src/core/models/uncertainty_decomposition.decompose）。
+# 白名单化避免上游附加字段无界写入归档；纯数值/None，JSON 安全。
+UNCERTAINTY_DETAIL_KEYS = (
+    "aleatoric",
+    "epistemic",
+    "boundary_risk",
+    "combined",
+    "model_agreement",
+    "boundary_margin",
+    "top_k",
+    "n_models",
+)
 
 # i.i.d. 检验基线(随机猜即可达到) —— 来自 src/core/feedback_learning.py
 HIT_BASELINE = {"top1": 0.10, "top3": 0.30, "top5": 0.50, "top8": 0.80}
@@ -511,6 +524,22 @@ def save_prediction(
                 else None
             ),
             "conformal_source": p.get("conformal_source"),
+            # 【P2-12 第十七轮 2026-12-04】不确定性三分量透传：生产预测链路
+            # （src/app/tasks/prediction.py，按 config.prediction_enhancements
+            # .uncertainty_decomposition 默认 enabled=true）为每位置附加
+            # uncertainty_detail（aleatoric/epistemic/boundary_risk/combined…），
+            # 但本写入方显式挑选字段时把它丢弃 —— 实测 1225 个位置槽 0 条留痕，
+            # 队列项 14（P2-12）因此永远无法评估（与保形元数据同一断链模式）。
+            # 纯透传 + 键白名单，缺失写 None 保持 schema 稳定；不改任何预测数值。
+            "uncertainty_detail": (
+                {
+                    _k: _to_jsonable(_v)
+                    for _k, _v in p["uncertainty_detail"].items()
+                    if _k in UNCERTAINTY_DETAIL_KEYS
+                }
+                if isinstance(p.get("uncertainty_detail"), dict)
+                else None
+            ),
         }
 
     # 【2026-10-06·防两份预测加固】同期覆盖前保留对账事实：send_report 若异常

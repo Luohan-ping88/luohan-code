@@ -223,19 +223,25 @@ def evaluate(
     except Exception as e:  # 边界统一捕获异常并记录（含异常对象）
         logger.warning(f"[drift_guard] 持久化失败: {e}")
 
-    # 持续追踪：Brier/LogLoss/ECE/覆盖 写入 metric_history.jsonl（仅样本充足时记数值行）
-    if len(labels) >= ece_min_samples:
-        _append_metric_history(
-            {
-                "evaluated_at": state["evaluated_at"],
-                "n_samples": len(labels),
-                "empirical_coverage": state["empirical_coverage"],
-                "ece": state["ece"],
-                "brier": state["brier"],
-                "logloss": state["logloss"],
-                "conformal_empirical_coverage": state["conformal_empirical_coverage"],
-            }
-        )
+    # 【P2-9 2026-12-03 活证据可观测性】每轮评估都写一行历史（含 halt/warning 决策），
+    # 便于上线后回溯统计实际触发频次。ECE/Brier/LogLoss 在样本不足时为 None，
+    # 但决策仍须留痕——覆盖类熔断在早期窗口可能无 fused_probs（ece=None），
+    # 若仅样本充足才写行，这类熔断会从历史中消失，无法判断"没触发"是真健康还是链路断。
+    _append_metric_history(
+        {
+            "evaluated_at": state["evaluated_at"],
+            "n_samples": len(labels),
+            "empirical_coverage": state["empirical_coverage"],
+            "ece": state["ece"],
+            "brier": state["brier"],
+            "logloss": state["logloss"],
+            "conformal_empirical_coverage": state["conformal_empirical_coverage"],
+            "halt": state["halt"],
+            "warning": state["warning"],
+            "reasons": state["reasons"],
+            "warnings": state["warnings"],
+        }
+    )
     if halt:
         logger.warning(f"[drift_guard] 熔断触发: {reasons}")
     return state

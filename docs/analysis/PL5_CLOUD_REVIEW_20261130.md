@@ -747,6 +747,70 @@ asw exists=False  fresh=False
 
 ---
 
+### 7.14 第十二轮（2026-12-03）：P2-9 drift 熔断活证据观察 + 可观测性补全
+
+**① 取证前的语义对齐（经验 100026032：信号不触发先对账链路口径）**
+
+滚动回放必须与生产 `evaluate()` 同数据链、同窗口口径，否则"没触发"可能是链路断了而非真健康。先做对齐校验：用完整真实归档跑一次 `evaluate()`，必须复现生产活状态：
+
+| 项 | 生产活状态 `logs/calibration_drift_state.json` | 回放复现 |
+|---|---|---|
+| halt | false | false |
+| ece | 0.041 | 0.041 |
+| empirical_coverage | 0.7733 | 0.7733 |
+| n_records | 60 | 60 |
+
+**ALIGN = PASS**（差值 <1e-3）。回放脚本 monkeypatch `STATE_PATH`/`METRIC_HISTORY_PATH` 到临时目录，绝不污染生产 logs。
+
+**② 当前活状态**：健康——`halt=false, warning=false, ece=0.041, coverage=0.7733`（窗口 60，期至 2026319）。
+
+**③ 滚动回放（111 个窗口，N=15..125，期 2026191–2026319）**
+
+| 阈值配置 | halt | warning-only | 健康 |
+|---|---|---|---|
+| **新 0.09 / 0.06**（+ 预警带 0.075 / 0.755） | **7（6.3%）** | 16（14.4%） | 88（79.3%） |
+| 旧 0.15 / 0.10（无预警带） | 0（0.0%） | — | 111（100%） |
+
+- 旧阈值 **0/111 从不触发**，印证第九轮"过松"的判断；收紧到 0.09/0.06 后误杀率 **6.3% < 10% 预算**，可接受。
+- **halt 集中在两段真实退化**，非健康期随机误杀：
+  - 覆盖塌陷：p2026207–210，经验覆盖 0.707–0.733（早期窗口无 fused_probs，ece=None，**纯覆盖类熔断**）；
+  - ECE 尖峰：p2026229–235，ECE 0.092–0.101（>0.09 熔断线）。
+- 分布：ECE p50=0.0413、p95=0.0842、max=0.1008；覆盖 p50=0.7643、p5=0.7478、min=0.7067。仅 4 个窗口 ECE>0.09、3 个窗口覆盖<0.74。
+- 预警带生效：14.4% 窗口在真正熔断前给出 warning 先兆（覆盖<0.755 或 ECE>0.075 但未越熔断线）。
+
+**④ 阈值判定**：误杀率 6.3% 在预算内，且触发聚集于真实退化期（覆盖塌陷 / ECE 尖峰），方向正确 → **不回调**，保持 `drift_ece_threshold=0.09`、`drift_coverage_tolerance=0.06`、预警带 0.075/0.755。
+
+**⑤ 降级通知送达演练**
+
+- 生产**尚未发生真实 halt**（当前健康），故真实送达率暂无活样本；做模拟演练证明接线与发送契约成立。
+- 新增接线回归测试 `tests/unit/test_drift_halt_wiring.py`（4 项），覆盖 `reporting._evaluate_drift_and_notify()`：
+  - halt → 主邮件阻断（`send_email=False`）**且** `send_degraded_drift_notice(state, period, LOGS_DIR)` 被调用；
+  - 健康 → 正常发送、不发降级通知；
+  - `evaluate` 抛异常 → fail-open（按正常发送），不崩；
+  - 降级通知发送异常 → 被吞掉，主邮件仍阻断、主循环不崩。
+- 既有 `test_degraded_notice.py`（8 项）覆盖发送/6h 去重锁/重试/认证失败/外层异常容错。两组合计证明：**halt 时降级通知必送达（有凭据则真发，无凭据 fail-safe 返回 False 不崩）**。
+- 为可测试性，把 `run_send_report` 内的熔断分支提取为模块函数 `_evaluate_drift_and_notify()`，**行为与 fail-open 语义完全不变**（纯提取重构）。
+
+**⑥ 可观测性补全（本轮唯一代码改动）**
+
+发现缺口：`metric_history.jsonl` 此前**仅在 ECE 样本充足时才写行**，而覆盖类熔断（早期窗口 ece=None）会从历史中**完全消失**——上线后无法回溯统计活触发频次，只能看到最后一期 state，无法判断"没触发"是真健康还是链路断。
+
+| 文件 | 改动 |
+|---|---|
+| `src/core/monitor/calibration_drift_guard.py` | `_append_metric_history` 改为**每轮评估都写一行**，并新增 `halt` / `warning` / `reasons` / `warnings` 字段；ECE/Brier/LogLoss 样本不足时为 None 但决策仍留痕。无消费方依赖旧 schema（仅 guard 自身写入 + 单测 monkeypatch），纯附加。 |
+| `src/app/tasks/reporting.py` | 熔断分支提取为 `_evaluate_drift_and_notify()`（纯重构，行为不变）以便单测。 |
+| `tests/unit/test_drift_halt_wiring.py`（新增） | 4 项接线回归测试。 |
+
+**⑦ 验证 / 回滚**
+
+- 等价性：`reporting` 提取前后熔断分支逻辑逐行一致；guard 历史写行仅新增字段、不删字段。
+- 聚焦回归：drift 相关 17 项单测通过（4 新 + 8 降级通知 + 5 守卫）；`ruff` All checks passed；`big_file_gate` PASS（两文件均不在监控清单）；生产 `logs/calibration_drift_state.json` 时间戳/内容未被污染。
+- 回滚：`git revert <本轮提交>`；或单独回退 guard 字段（无下游消费，删除即恢复旧行为）。
+
+**诚实声明**：本轮不改模型、不改概率、不改推荐号码，只补**活证据可观测性**与**接线回归测试**；不宣称预测能力提升。P2-9 结论：阈值保持不变，降级通知接线已验证，后续靠 `metric_history.jsonl` 累积真实触发样本。
+
+---
+
 ## 8. 下一轮自动迭代队列
 
 已完成：P0-1 测试隔离、P0-2 日志绝对路径、P0-3 配置/运行态分家、P0-4 大文件拆分、
@@ -757,7 +821,8 @@ P2-2 预测-开奖对账 + 数字边际偏差重校准、
 **第八轮门控合理性深度审计（信号上限 +0.4~0.8pp + 逐门功效；drift 影子预警带上线；特征三门 n_perm/FDR 正确性修复）**、
 **第九轮执行候选四项（drift 阈值收紧 0.15→0.09 / 容差 0.10→0.06 + halt 降级通知邮件 + 特征发现周级接线 + regret min_periods 5→10）**、
 **第十轮学习产物时效门控（artifact_freshness 配置化 TTL 14 天 + calibration_matrix / applied_strategy_weights fail-open 拒绝消费）**、
-**第十一轮不确定性三分量（aleatoric / epistemic / boundary_risk 附加字段，不接门控）**。
+**第十一轮不确定性三分量（aleatoric / epistemic / boundary_risk 附加字段，不接门控）**、
+**第十二轮 P2-9 drift 熔断活证据观察（阈值保持 0.09/0.06 不回调 + 降级通知接线验证 + metric_history 每轮留痕决策）**。
 
 1. **P2-2 偏差校正线上扩样验证**（stale 产物门控部分 ✅ 第十轮已完成）：当前 530 样本增益在统计噪声内，需累积更多线上期数确认 top1/top8 方向。注意：重新拟合校准矩阵后 `cal_top8_*` 字段才会恢复，重拟合前该字段缺失属预期。
 2. ~~**P2-3 不确定性指标信息化**~~ ✅ 第十一轮已落地：三分量附加字段（`aleatoric`/`epistemic`/`boundary_risk`/`combined`），旧 uncertainty 保持不变；实测边界风险信息量最强（四分位 6.02pp）但未显著（<1 SE）。
@@ -769,7 +834,7 @@ P2-2 预测-开奖对账 + 数字边际偏差重校准、
 8. ~~**P2-6 drift 熔断器收紧**~~ ✅ 第九轮已落地：`drift_ece_threshold` 0.15→0.09、`drift_coverage_tolerance` 0.10→0.06（回放误杀率 6.3%）；影子预警带同步调到阈值之下（0.075 / 0.755）。
 9. ~~**P2-7 drift halt 降级邮件**~~ ✅ 第九轮已落地：`email_sender.send_degraded_drift_notice` 独立 fail-safe 发送 + 6h 去重，halt 时不再静默丢信（不附预测号码）。
 10. ~~**P2-8 特征三门接线 + regret 阻尼复核**~~ ✅ 第九轮已落地：特征发现周级接线（默认关闭，7 天去重 + 历史量 + 候选上限守卫，结果不自动接入预测）；`regret_min_periods` 5→10（walk-forward 回放证明 0/125 分歧、零 top-k 影响）。
-11. **P2-9 drift 熔断活证据观察**：收紧后观察 `logs/calibration_drift_state.json` 的 halt/warning 实际触发频次与降级通知送达率；若误杀率超预期（>10%）或长期无触发，回调阈值。同时确认降级通知在真实 halt 时能送达（需一次真实 halt 或模拟演练）。
+11. ~~**P2-9 drift 熔断活证据观察**~~ ✅ 第十二轮已完成：滚动回放 111 窗口（语义对齐 PASS，复现活状态 ece=0.041/cov=0.7733/halt=false），新阈值误杀率 6.3%（<10%）且 halt 集中于真实退化期（覆盖塌陷 p207–210 / ECE 尖峰 p229–235）→ **不回调**；旧阈值 0/111 印证过松。降级通知经模拟演练（4 项接线回归测试）证明 halt 时必送达。补全 `metric_history.jsonl` 每轮留痕 halt/warning 决策（此前覆盖类熔断 ece=None 不留痕），后续靠其累积真实触发样本。
 12. **P2-10 特征发现启用评审**：保持 `feature_discovery_enabled=false` 影子观察；若开启后三门有通过候选，人工审阅 `logs/mask_discovery_*.json` 的 FDR/置换/OOS 证据，确认增益经多重检验校正后再决定是否接入生产预测（绝不自动上线）。
 13. **P2-11 conformal 影子转生产评估**：conformal 目前只写元数据不改输出；待不确定性指标积累足够样本后，评估是否把 conformal 集合接入 top-k/概率修正。
 14. **P2-12 不确定性三分量长期跟踪**：累积 ≥2500 位置样本后重算 `boundary_risk / epistemic` 与命中的相关性；仅当通过置换检验（|corr| > 2 SE）且方向稳定，才考虑接入风险门控或报告分级。当前结论：三者均未显著，禁止据此调 rank。

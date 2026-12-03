@@ -2,10 +2,14 @@
 邮件发送模块 - 发送预测报告到邮箱
 V10.0版本 - 全彩色清晰版
 """
+import json
+import os
 import smtplib
 import ssl
+import time
 from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
+from pathlib import Path
 from typing import Any
 
 from src.core.utils.logger import logger
@@ -57,6 +61,149 @@ class EmailSender:
 
         logger.info(f"✓ 邮件发送成功: {recipient_email}")
         return True
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# 【P2-7 第九轮 2026-12-03】校准漂移熔断降级通知邮件
+# halt=True 时 analyze_and_send 会阻断正常预测邮件（不基于退化模型做动作）；
+# 但"纯阻断、无通知"会让用户把"熔断拦截"误判为"系统没发/故障"。本模块在
+# halt 触发时另发一封短通知：说明漂移指标 + 本期预测已被安全暂扣 + 下期恢复，
+# 不附任何预测号码。fail-safe：任何异常返回 False，绝不抛出中断主循环。
+# ─────────────────────────────────────────────────────────────────────────────
+
+_NOTICE_LOCK_DEDUP_SECONDS = 6 * 3600  # 同期 6 小时内不重复发降级通知
+
+
+def _resolve_email_credentials() -> dict:
+    """与 analyze_and_send 相同的凭据解析顺序（env > prod.json > json > 旧路径）。
+
+    返回 {"sender","recipient","auth_code","valid"}；valid=False 表示不可用。
+    """
+    sender = os.environ.get("PL5_EMAIL", "")
+    auth = os.environ.get("PL5_AUTH_CODE", "")
+    recipient = os.environ.get("PL5_RECIPIENT", "")
+    if not auth:
+        cfg_dir = Path(__file__).resolve().parent.parent.parent / "config"
+        for cp in (
+            cfg_dir / "email_config.prod.json",
+            cfg_dir / "email_config.json",
+            Path(__file__).resolve().parent.parent.parent / "email_config.json",
+        ):
+            if cp.exists():
+                try:
+                    ec = json.loads(cp.read_text(encoding="utf-8"))
+                    sender = sender or ec.get("from_email", "")
+                    auth = auth or ec.get("auth_code", "")
+                    recipient = recipient or ec.get("to_email", "")
+                    if auth:
+                        break
+                except Exception as _e:  # 边界统一捕获异常并记录（含异常对象）
+                    logger.warning(f"[degraded-notice] 读取邮件配置失败 {cp}: {_e}")
+    valid = bool(auth and sender and auth != "your_auth_code")
+    if valid and not recipient:
+        recipient = sender
+    return {"sender": sender, "recipient": recipient, "auth_code": auth, "valid": valid}
+
+
+def _build_degraded_notice_html(drift_state: dict, period: str) -> str:
+    ece = drift_state.get("ece")
+    cov = drift_state.get("empirical_coverage")
+    reasons = drift_state.get("reasons") or []
+    warnings = drift_state.get("warnings") or []
+    reason_txt = "；".join(str(r) for r in reasons) if reasons else "（详见 logs/calibration_drift_state.json）"
+    ece_txt = f"{float(ece):.4f}" if isinstance(ece, (int, float)) else "N/A"
+    cov_txt = f"{float(cov):.4f}" if isinstance(cov, (int, float)) else "N/A"
+    warn_extra = (
+        f"<li>影子预警：{'; '.join(str(w) for w in warnings)}</li>" if warnings else ""
+    )
+    now_str = now_utc8().strftime("%Y-%m-%d %H:%M:%S")
+    return f"""<!DOCTYPE html><html><head><meta charset="UTF-8"></head>
+<body style="font-family:-apple-system,'Segoe UI','Microsoft YaHei',sans-serif;background:#FFF5F5;padding:16px;">
+<div style="max-width:560px;margin:0 auto;background:#fff;border:1px solid #FFCDD2;border-radius:12px;padding:20px;box-shadow:0 4px 12px rgba(0,0,0,.06);">
+  <h2 style="color:#C62828;margin:0 0 8px;">⚠️ 排列五预测降级通知</h2>
+  <p style="color:#5D4037;font-size:13px;line-height:1.7;">
+    第 <b>{period}</b> 期校准健康度未达标，系统已触发<b>漂移熔断</b>：
+    本期预测号码已被安全暂扣（不基于退化模型输出做动作），预测仍本地归档。
+  </p>
+  <div style="background:#FFF3E0;border-radius:8px;padding:12px;margin:12px 0;font-size:13px;color:#5D4037;">
+    <div>📊 漂移指标（近 {drift_state.get('window', 60)} 期，n={drift_state.get('n_records')}）：</div>
+    <ul style="margin:6px 0 0;padding-left:20px;line-height:1.8;">
+      <li>ECE（期望校准误差）= <b>{ece_txt}</b>（越小越好）</li>
+      <li>Top-8 经验覆盖 = <b>{cov_txt}</b></li>
+      <li>熔断原因：{reason_txt}</li>
+      {warn_extra}
+    </ul>
+  </div>
+  <p style="color:#5D4037;font-size:13px;line-height:1.7;">
+    下一周期系统会重新评估校准健康度；若指标回到健康区间，预测邮件将自动恢复正常发送。
+    详情可查看 <code>logs/calibration_drift_state.json</code>。
+  </p>
+  <p style="color:#9E9E9E;font-size:11px;margin-top:16px;">PL5 智能预测系统 · {now_str} · 本通知由系统自动生成</p>
+</div>
+</body></html>"""
+
+
+def _notice_already_sent(lock_path: Path, period: str) -> bool:
+    if not lock_path.exists():
+        return False
+    try:
+        lock = json.loads(lock_path.read_text(encoding="utf-8"))
+    except Exception:  # 边界统一捕获全部异常（兜底）
+        return False
+    if lock.get("period") != period:
+        return False
+    ts = lock.get("ts")
+    return bool(ts) and (time.time() - float(ts)) < _NOTICE_LOCK_DEDUP_SECONDS
+
+
+def send_degraded_drift_notice(drift_state: dict, period: str, logs_dir) -> bool:
+    """halt 触发时发送降级通知邮件（不附预测）。返回是否发送成功；异常返回 False。"""
+    try:
+        logs_path = Path(logs_dir)
+        lock_path = logs_path / "drift_degraded_notice_lock.json"
+        if _notice_already_sent(lock_path, str(period)):
+            logger.info(f"[degraded-notice] 第{period}期降级通知 6h 内已发，跳过重复发送")
+            return True  # 视为已完成，不算失败
+
+        cred = _resolve_email_credentials()
+        if not cred["valid"]:
+            logger.warning("[degraded-notice] 邮件凭据不可用，降级通知未发送（非致命）")
+            return False
+
+        html = _build_degraded_notice_html(drift_state, str(period))
+        subject = f"⚠️ 排列五第{period}期预测降级通知 - {now_utc8().strftime('%Y-%m-%d')}"
+        sender = EmailSender(cred["sender"], cred["auth_code"])
+        # 同正常邮件：3 次重试，间隔递增；认证失败不再重试
+        for attempt, delay in enumerate([5, 15, 30]):
+            try:
+                sender.send_report(
+                    recipient_email=cred["recipient"],
+                    subject=subject,
+                    html_content=html,
+                )
+                # 成功后落去重锁
+                try:
+                    lock_path.parent.mkdir(parents=True, exist_ok=True)
+                    lock_path.write_text(
+                        json.dumps({"period": str(period), "ts": time.time(), "status": "sent"}),
+                        encoding="utf-8",
+                    )
+                except Exception as _we:  # 边界统一捕获异常并记录（含异常对象）
+                    logger.warning(f"[degraded-notice] 去重锁写入失败(非阻断): {_we}")
+                logger.info(f"✓ 降级通知发送成功: {cred['recipient']}")
+                return True
+            except smtplib.SMTPAuthenticationError as auth_err:
+                logger.error(f"[degraded-notice] SMTP认证失败，不再重试: {auth_err}")
+                return False
+            except Exception as _se:  # 边界统一捕获异常并记录（含异常对象）
+                if attempt == 2:
+                    logger.error(f"[degraded-notice] 发送失败(重试耗尽): {_se}")
+                    return False
+                time.sleep(delay)
+        return False
+    except Exception as _e:  # 边界统一捕获异常并记录（含异常对象）
+        logger.warning(f"[degraded-notice] 降级通知发送异常(已吞掉, 不影响主循环): {_e}")
+        return False
 
 
 def _extract_topk_buckets(predictions):

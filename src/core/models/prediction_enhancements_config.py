@@ -42,6 +42,11 @@ DEFAULTS: dict[str, Any] = {
     "drift_coverage_tolerance": 0.10,  # 实测覆盖低于 参考-容差 即熔断
     "drift_ece_threshold": 0.05,  # 期望校准误差(ECE)超阈值即熔断
     "drift_min_periods": 15,  # 至少多少期才评估/熔断
+    # F. 周级自动特征发现（低频，默认关闭；第九轮 2026-12-03 接入主链）
+    "feature_discovery_enabled": False,
+    "feature_discovery_week_interval_days": 7,  # 两次发现的最小间隔(天)
+    "feature_discovery_max_candidates": 200,  # 候选上限，控制计算预算
+    "feature_discovery_min_history": 800,  # 至少多少期历史才跑
 }
 
 # 各开关/参数的类型，用于读取时强制转换
@@ -61,6 +66,10 @@ _TYPES = {
     "drift_coverage_tolerance": float,
     "drift_ece_threshold": float,
     "drift_min_periods": int,
+    "feature_discovery_enabled": bool,
+    "feature_discovery_week_interval_days": int,
+    "feature_discovery_max_candidates": int,
+    "feature_discovery_min_history": int,
 }
 
 

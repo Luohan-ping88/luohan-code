@@ -718,7 +718,12 @@ def reconcile_all(processed_csv):
         from src.core.models.prediction_enhancements_config import load_cfg as _enh
 
         _cfg = _enh()
-        if _cfg.get("conformal_enabled") or _cfg.get("regret_enabled") or _cfg.get("drift_enabled"):
+        if (
+            _cfg.get("conformal_enabled")
+            or _cfg.get("regret_enabled")
+            or _cfg.get("drift_enabled")
+            or _cfg.get("feature_discovery_enabled")
+        ):
             _run_enhancement_updates(ARCHIVE_JSON, _cfg)
     except Exception as _ue:
         logger.warning(f"[归档] 增强更新失败(不影响主链): {_ue}")
@@ -798,6 +803,93 @@ def _run_enhancement_updates(archive_json, cfg):
             )
         except Exception as _e:
             logger.warning(f"[增强] 漂移熔断评估失败: {_e}")
+
+    # 【F 周级自动特征发现】默认关闭；开启后每周跑一次，结果仅落盘审阅，不自动接入预测。
+    if cfg.get("feature_discovery_enabled"):
+        try:
+            _run_weekly_feature_discovery(cfg)
+        except Exception as _e:
+            logger.warning(f"[增强] 周级特征发现失败(不影响主链): {_e}")
+
+
+# ─────────────────────────────────────────────
+# 2c. 周级自动特征发现（低频，默认关闭；第九轮 2026-12-03 接入主链）
+# ─────────────────────────────────────────────
+_FEATURE_DISCOVERY_LOCK = "feature_discovery_last_run.json"
+
+
+def _fd_last_run_path() -> Path:
+    return ROOT / "logs" / _FEATURE_DISCOVERY_LOCK
+
+
+def _fd_should_run(interval_days: int) -> bool:
+    """距上次成功运行不足 interval_days 则跳过；缺锁/损坏视为应运行。"""
+    p = _fd_last_run_path()
+    if not p.exists():
+        return True
+    try:
+        rec = json.loads(p.read_text(encoding="utf-8"))
+        ts = float(rec.get("ts", 0))
+        now = datetime.now(timezone.utc).timestamp()
+        return (now - ts) >= interval_days * 86400
+    except Exception:
+        return True
+
+
+def _fd_mark_run(period: str) -> None:
+    p = _fd_last_run_path()
+    try:
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(
+            json.dumps({"period": str(period), "ts": datetime.now(timezone.utc).timestamp()}),
+            encoding="utf-8",
+        )
+    except Exception as _we:
+        logger.warning(f"[增强] 特征发现去重锁写入失败(非阻断): {_we}")
+
+
+def _run_weekly_feature_discovery(cfg):
+    """低频触发自动特征发现：周期去重 + 历史量门槛 + 候选上限控预算。
+
+    结果仅通过 auto_feature_learner 落盘（mask_discovery/invalid_features state），
+    不自动接入生产预测——需人工审阅三门结果后再决定启用，避免伪信号上线。
+    """
+    interval = int(cfg.get("feature_discovery_week_interval_days", 7))
+    if not _fd_should_run(interval):
+        logger.info(f"[增强] 特征发现距上次运行不足 {interval} 天，跳过")
+        return
+
+    import pandas as pd
+
+    from src.core.adaptive.pl5_morphology_features import _load_history
+    from src.core.features.auto_feature_learner import run_auto_feature_discovery
+
+    history = _load_history()
+    periods = sorted(history)
+    min_hist = int(cfg.get("feature_discovery_min_history", 800))
+    if len(periods) < min_hist:
+        logger.info(f"[增强] 特征发现历史不足 {len(periods)}<{min_hist}，跳过")
+        return
+
+    df = pd.DataFrame([{"period": p, **history[p]} for p in periods])
+    base_feature_cols = list(POSITIONS)
+    y_by_pos = {pos: df[pos].astype(int) for pos in POSITIONS}
+
+    max_cand = int(cfg.get("feature_discovery_max_candidates", 200))
+    results = run_auto_feature_discovery(
+        df,
+        y_by_pos,
+        base_feature_cols,
+        max_candidates=max_cand,
+        positions=list(POSITIONS),
+        target_top_k=8,
+    )
+    n_total = len(results)
+    n_passed = sum(1 for r in results if getattr(r, "passed", False))
+    logger.info(
+        f"[增强] 周级特征发现完成: 候选 {n_total} 通过 {n_passed}（结果已落盘, 不自动接入预测）"
+    )
+    _fd_mark_run(str(periods[-1]))
 
 
 # ─────────────────────────────────────────────

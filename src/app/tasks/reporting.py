@@ -171,7 +171,10 @@ def run_send_report(self):
 
         # 【E 校准漂移熔断】发信前先刷新校准健康度评估(写 state)，再查询熔断状态；
         # 若触发则阻断邮件发送(预测仍归档)。evaluate() 复用当日对账归档 prediction_archive.json。
+        # 【P2-7 第九轮】halt 时不再"纯阻断无通知"，而是另发一封降级通知邮件，
+        # 让用户能区分"熔断拦截"与"系统没发/故障"；降级通知不附任何预测号码。
         _send_email = True
+        _drift_state: dict = {}
         try:
             from pathlib import Path as _Path
 
@@ -186,7 +189,8 @@ def run_send_report(self):
                 logger.info(
                     f"  [熔断] 校准评估完成: n={_drift_state.get('n_records')} "
                     f"覆盖={_drift_state.get('empirical_coverage')} "
-                    f"ECE={_drift_state.get('ece')} halt={_drift_state.get('halt')}"
+                    f"ECE={_drift_state.get('ece')} halt={_drift_state.get('halt')} "
+                    f"warning={_drift_state.get('warning')}"
                 )
             else:
                 logger.warning("  [熔断] 归档文件不存在，跳过校准评估(按正常发送)")
@@ -197,6 +201,16 @@ def run_send_report(self):
                     "  [熔断] 校准漂移熔断已触发，本周期预测邮件发送被阻断"
                     "(不基于退化模型做动作)。详见 logs/calibration_drift_state.json"
                 )
+                # 发降级通知（fail-safe：失败不影响主循环，预测已归档）
+                try:
+                    from src.app.email_sender import send_degraded_drift_notice
+
+                    _notice_ok = send_degraded_drift_notice(
+                        _drift_state, next_period, LOGS_DIR
+                    )
+                    logger.info(f"  [熔断] 降级通知邮件发送结果: {_notice_ok}")
+                except Exception as _ne:  # 边界统一捕获异常并记录（含异常对象）
+                    logger.warning(f"  [熔断] 降级通知发送异常(已吞掉, 不影响主循环): {_ne}")
         except Exception as _he:  # 边界统一捕获异常并记录（含异常对象）
             logger.warning(f"  [熔断] 查询熔断状态失败(按正常发送): {_he}")
 

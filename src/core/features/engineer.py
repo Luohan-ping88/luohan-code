@@ -1280,7 +1280,9 @@ class FeatureEngineerV9:
             for pos in positions:
                 centroids[pos] = df[pos].rolling(window=window, min_periods=3).mean()
 
-            # 计算两两位置的质心相关性
+            # 两两质心相关：每对只算一次，单对特征与整体均值共用同一份结果
+            # （原实现把 10 对相关算了两遍，这里消除重复计算）
+            pair_corrs = {}
             for i, pos1 in enumerate(positions):
                 for j, pos2 in enumerate(positions):
                     if i < j:
@@ -1289,33 +1291,24 @@ class FeatureEngineerV9:
                             .rolling(window=window, min_periods=5)
                             .corr(centroids[pos2])
                         )
+                        pair_corrs[(pos1, pos2)] = corr
                         name = f"cntrd_corr_{pos1}_{pos2}_{window}"
                         new_cols[name] = corr
                         new_names.append(name)
 
-            # 所有位置质心的整体相关性（简化版）
-            # 计算每对质心的相关性均值
-            all_corr_values = []
-            for i, pos1 in enumerate(positions):
-                for j, pos2 in enumerate(positions):
-                    if i < j:
-                        corr_val = (
-                            centroids[pos1]
-                            .rolling(window=window, min_periods=5)
-                            .corr(centroids[pos2])
-                        )
-                        all_corr_values.append(corr_val)
-            # 取所有相关性的均值
-            if all_corr_values:
-                mean_corr = sum(all_corr_values) / len(all_corr_values)
+            # 所有位置质心的整体相关性（简化版）：取每对相关性的均值
+            if pair_corrs:
+                mean_corr = sum(pair_corrs.values()) / len(pair_corrs)
                 name = f"cntrd_all_corr_mean_{window}"
                 new_cols[name] = mean_corr.fillna(0)
                 new_names.append(name)
 
-            # 质心同步移动指标
-            centroid_changes = pd.DataFrame({pos: centroids[pos].diff() for pos in positions})
-            sync_movement = centroid_changes.apply(
-                lambda x: (x > 0).all() or (x < 0).all(), axis=1
+            # 质心同步移动指标：向量化（原 apply(axis=1) 逐行 7794 次 Python 调用）
+            # 与原 lambda 语义一致：某行 5 个位置质心变化全正或全负 → 1；
+            # 含 NaN 的比较为 False → 该行全正/全负判定为 False → 0。
+            changes = pd.DataFrame({pos: centroids[pos].diff() for pos in positions})
+            sync_movement = (
+                (changes > 0).all(axis=1) | (changes < 0).all(axis=1)
             ).astype(int)
             name = f"cntrd_all_sync_{window}"
             new_cols[name] = sync_movement

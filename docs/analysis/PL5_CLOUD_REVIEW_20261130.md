@@ -334,14 +334,39 @@ git revert 7b0d17a
 
 回滚：`git revert <本轮提交>`；仅替换实现，无新增配置或状态文件。
 
+### 7.7 第五轮（2026-12-03）：centroid 组 block4 向量化
+
+先逐块计时定位：centroid 组 0.920s 里 block4（跨位置相关性）独占 0.786s，而
+block1/2/3/5 合计仅 ~0.06s。根因不是 `rolling.corr`（单对 ~1ms），而是：
+1. 10 对质心相关被**算了两遍**（单对列 + 整体均值各一遍）；
+2. 同步移动指标用 `DataFrame.apply(axis=1)` 逐行 7794 次 Python 调用。
+
+| 文件 | 改动 |
+|---|---|
+| `src/core/features/engineer.py` | `_add_centroid_features` block4：相关每对只算一次存入 `pair_corrs`，单对列与整体均值共用；同步移动改为 `(changes>0).all(axis=1) \| (changes<0).all(axis=1)` |
+| `tests/test_cross_period_state.py` | 新增 `test_centroid_block4_matches_naive`：逐对相关 / 整体均值 / 同步移动与旧朴素实现逐值一致（含方法尾部 inf→0 填充） |
+
+验证（真实 7794 行，快照 246 列作基准）：
+
+| 指标 | 优化前 | 优化后 | 提升 |
+|---|---:|---:|---:|
+| `centroid` 组 | 0.920s | 0.139s | 6.6× |
+| block4 | 0.786s | <0.02s | ≫1× |
+| 全 246 列最大绝对误差 | — | 0.0 | 逐位一致 |
+| 21 组合计（估） | 4.646s | ≈1.88s | −60% |
+| 聚焦回归 | — | 75 passed | 通过 |
+| `ruff` / `big_file_gate` | — | 通过 / PASS | — |
+
+回滚：`git revert <本轮提交>`；仅替换实现，无新增配置或状态文件。
+
 ---
 
 ## 8. 下一轮自动迭代队列
 
 已完成：P0-1 测试隔离、P0-2 日志绝对路径、P0-3 配置/运行态分家、P0-4 大文件拆分、
-P1-1 因果互相关/熵/时间序列/pl5_specific 向量化、P2-1 技能基准 + 概率校准收缩。
+P1-1 因果互相关/熵/时间序列/pl5_specific/centroid 向量化、P2-1 技能基准 + 概率校准收缩。
 
-1. **P1-1 centroid 组向量化**：0.890s（+246 列），先逐函数计时再动。
+1. **P1-1 pl5_basic_patterns 组向量化**：0.534s（+137 列），委托给 `src/core/adaptive/pl5_basic_features`，先逐函数计时定位热点。
 2. **P2-1 收缩上线评估**：对比开启/关闭两版的 NLL、ECE 与下游动作分布，再决定 α 是否调至 0.05。
 3. **P1-3 任务图契约测试**：锁死 29 步主链存在性、依赖无环、主链全覆盖。
 4. **P1-2 `FeatureEngineer` 进程级复用/缓存键含数据指纹**：先影子统计命中率，再切换。

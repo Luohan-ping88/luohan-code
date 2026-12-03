@@ -216,5 +216,54 @@ def test_pl5_specific_scalar_windows_match_naive():
     assert np.all(fu._kolmogorov_complexity_approx(short["wan"]) == 0)
 
 
+def test_centroid_block4_matches_naive():
+    """质心 block4：两两相关只算一次 + 同步移动向量化，必须与旧朴素实现逐值一致。
+
+    旧实现把 10 对质心相关各算两遍（单对列 + 整体均值各一遍），并用
+    ``apply(axis=1)`` 逐行判断同步移动；重构后必须输出完全相同。
+    """
+    positions = ["wan", "qian", "bai", "shi", "ge"]
+    df = _make_df(120, seed=31)
+    fe = FeatureEngineerV9(use_config=False, enable_parallel=False)
+    out = fe._add_centroid_features(df)
+
+    cfg = fe.config.config.get("centroid", {}) if fe.config else {}
+    correlation_windows = cfg.get("correlation_windows", [10, 20])
+
+    def _tail(s):
+        # 与方法尾部完全一致：inf→nan→0
+        return s.replace([np.inf, -np.inf], np.nan).fillna(0)
+
+    for window in correlation_windows:
+        centroids = {p: df[p].rolling(window=window, min_periods=3).mean() for p in positions}
+
+        # 朴素：每对相关算两遍
+        pair_corrs = {}
+        all_corr_values = []
+        for i, p1 in enumerate(positions):
+            for j, p2 in enumerate(positions):
+                if i < j:
+                    c = centroids[p1].rolling(window=window, min_periods=5).corr(centroids[p2])
+                    pair_corrs[(p1, p2)] = c
+                    all_corr_values.append(c)
+        for (p1, p2), c in pair_corrs.items():
+            got = out[f"cntrd_corr_{p1}_{p2}_{window}"].to_numpy(dtype=float)
+            assert np.allclose(
+                got, _tail(c).to_numpy(dtype=float), equal_nan=True
+            ), (p1, p2, window)
+        if all_corr_values:
+            mean_corr = sum(all_corr_values) / len(all_corr_values)
+            got = out[f"cntrd_all_corr_mean_{window}"].to_numpy(dtype=float)
+            assert np.allclose(got, _tail(mean_corr).to_numpy(dtype=float), equal_nan=True), window
+
+        # 朴素：逐行 apply 同步移动
+        changes = pd.DataFrame({p: centroids[p].diff() for p in positions})
+        naive_sync = changes.apply(
+            lambda x: (x > 0).all() or (x < 0).all(), axis=1
+        ).astype(int)
+        got = out[f"cntrd_all_sync_{window}"].to_numpy(dtype=int)
+        assert np.array_equal(got, naive_sync.to_numpy(dtype=int)), window
+
+
 if __name__ == "__main__":
     raise SystemExit(pytest.main([__file__, "-v"]))

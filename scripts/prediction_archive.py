@@ -498,6 +498,19 @@ def save_prediction(
                 _mk: (list(_mv) if isinstance(_mv, (list, tuple)) else [])[:8]
                 for _mk, _mv in (p.get("model_top_k") or {}).items()
             }),
+            # 【P2-11 第十六轮 2026-12-03】保形覆盖集元数据透传：生产预测器
+            # (enhanced_predictor) 已按 config 08-05 接线计算 conformal_set/coverage/
+            # source（只写元数据不改 top_k/概率），但本写入方此前显式挑选字段时把
+            # 这三个键丢弃 —— 影子观察 0 条留痕（实测 110 条归档 0 元数据，经验
+            # 100026032"看似接线实际链路断"模式）。纯透传，来源缺失时写 None
+            # 保持 schema 稳定；不改变任何预测行为。
+            "conformal_set": _to_jsonable(p.get("conformal_set")),
+            "conformal_coverage": (
+                round(float(p["conformal_coverage"]), 4)
+                if isinstance(p.get("conformal_coverage"), (int, float))
+                else None
+            ),
+            "conformal_source": p.get("conformal_source"),
         }
 
     # 【2026-10-06·防两份预测加固】同期覆盖前保留对账事实：send_report 若异常

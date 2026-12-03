@@ -458,6 +458,26 @@ def run_final_prediction(self):
                             )
             except Exception as _cale:  # 边界统一捕获异常并记录（含异常对象）
                 logger.debug(f"[replay] 校准置信度附加失败(不写字段): {_cale}")
+            # 【第十一轮 P2-3】不确定性三分量：只附加 uncertainty_detail，
+            # 不改 top_k / probabilities / uncertainty（旧纯熵与命中 corr≈-0.009）。
+            try:
+                from src.core.models.uncertainty_decomposition import (
+                    summary_from_record as _unc_summary,
+                )
+
+                _enh_cfg = getattr(self, "_enhancement_cfg", None)
+                if not isinstance(_enh_cfg, dict):
+                    _enh_cfg = (getattr(self, "config", None) or {}).get(
+                        "prediction_enhancements", {}
+                    )
+                for _pos_u, _pred_u in prediction.items():
+                    if not isinstance(_pred_u, dict):
+                        continue
+                    _ud = _unc_summary(_enh_cfg, _pred_u)
+                    if _ud is not None:
+                        _pred_u["uncertainty_detail"] = _ud
+            except Exception as _uce:  # 边界统一捕获异常并记录（含异常对象）
+                logger.debug(f"[replay] 不确定性三分量附加失败(不写字段): {_uce}")
             # 【A2-2/A2-3 不确定性矩阵·影子】默认 OFF；开启后经 forward_fn 采样计算期级 EPU，
             # 仅记账不动作（P3）；失败/未配置 forward_fn → 不写字段，绝不阻断主链（P2）。
             try:

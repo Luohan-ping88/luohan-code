@@ -702,6 +702,51 @@ asw exists=False  fresh=False
 
 ---
 
+### 7.13 第十一轮（2026-12-03）：不确定性指标信息化（P2-3）
+
+**① 取证：旧 uncertainty 确实无信息量**
+
+`pos_result["uncertainty"] = entropy / ln(10)`（仅偶然不确定性）。真实 archive 625 个位置样本：
+
+| 指标 | corr(·, top8_hit) | 四分位命中差 |
+|---|---|---|
+| 旧 `uncertainty`（归一化熵） | **-0.009** | 2.85pp |
+
+**② 三分量设计（越大越不确定，∈[0,1]）**
+
+| 分量 | 定义 | 证据（480 位置样本） |
+|---|---|---|
+| `aleatoric` | 融合分布归一化熵（与旧 uncertainty 完全一致） | corr -0.017，四分位 3.33pp |
+| `boundary_risk` | `1 - Σ(top-8 概率)` = 模型自评漏选概率 | corr **-0.030**，四分位 **6.02pp**（最强） |
+| `epistemic` | `1 - 模型 top-1 同票率`（6 模型归一化） | 一致度 corr +0.051，四分位 3.34pp |
+| `combined` | `aleatoric` 与 `boundary_risk` 等权均值 | `epistemic` 仅诊断，不并入 |
+
+诚实结论：n=480 时相关系数标准误约 **0.046**，三者**均未达统计显著**（<1 SE）。因此只做**可解释的附加字段**，不接任何门控。
+
+**③ 落地（纯附加，零数值影响）**
+
+| 文件 | 改动 |
+|---|---|
+| `src/core/models/uncertainty_decomposition.py`（新增） | `decompose / from_record / summary_from_record` 纯函数；`model_top_k` 直接取 top-1，避免依赖未持久化的逐模型全分布 |
+| `src/app/tasks/prediction.py` | 预测结果后处理循环附加 `uncertainty_detail`；不改 top_k / probabilities / uncertainty |
+| `config/scheduler_config_v8.json` | `prediction_enhancements.uncertainty_decomposition`（`enabled=true`, `top_k=8`） |
+
+**为什么不改 `enhanced_predictor.py`**：`big_file_gate` 对已监控大文件执行"只减不增"（首版试改 +24 行被 BLOCK）。改为在任务层后处理，既守住收缩纪律，也让附加逻辑与预测主链解耦。
+
+**④ 等价性 / 验证**
+
+- 等价性锚点单测：`aleatoric` 与旧 `uncertainty = entropy/ln(10)` 逐样本一致（abs 1e-5）。
+- 真实 archive 实测输出示例：`{"aleatoric":0.9827,"epistemic":0.8,"boundary_risk":0.1425,"combined":0.5626,"model_agreement":0.3333,"boundary_margin":0.0044,"top_k":8,"n_models":6}`。
+- 新增单测 22 个；聚焦回归 62 passed；e2e 7 passed；`ruff` All checks passed；`big_file_gate` PASS。
+
+**⑤ 回滚**
+
+`uncertainty_decomposition.enabled=false` → 不再写 `uncertainty_detail`（下游无消费方，删字段即完全回到旧行为）；或 `git revert <本轮提交>`。
+
+**诚实声明**：本轮只提升不确定性的**可解释性与可观测性**，未改变任何推荐号码或概率，不宣称预测能力提升；三分量当前均不显著，需累积样本后再评估是否可用于门控。
+
+---
+
 ## 8. 下一轮自动迭代队列
 
 已完成：P0-1 测试隔离、P0-2 日志绝对路径、P0-3 配置/运行态分家、P0-4 大文件拆分、
@@ -711,10 +756,11 @@ P2-2 预测-开奖对账 + 数字边际偏差重校准、
 **形态特征审计 + pl5_morphology 候选组（三门未过，保持关闭，随数据累积重跑）**、
 **第八轮门控合理性深度审计（信号上限 +0.4~0.8pp + 逐门功效；drift 影子预警带上线；特征三门 n_perm/FDR 正确性修复）**、
 **第九轮执行候选四项（drift 阈值收紧 0.15→0.09 / 容差 0.10→0.06 + halt 降级通知邮件 + 特征发现周级接线 + regret min_periods 5→10）**、
-**第十轮学习产物时效门控（artifact_freshness 配置化 TTL 14 天 + calibration_matrix / applied_strategy_weights fail-open 拒绝消费）**。
+**第十轮学习产物时效门控（artifact_freshness 配置化 TTL 14 天 + calibration_matrix / applied_strategy_weights fail-open 拒绝消费）**、
+**第十一轮不确定性三分量（aleatoric / epistemic / boundary_risk 附加字段，不接门控）**。
 
 1. **P2-2 偏差校正线上扩样验证**（stale 产物门控部分 ✅ 第十轮已完成）：当前 530 样本增益在统计噪声内，需累积更多线上期数确认 top1/top8 方向。注意：重新拟合校准矩阵后 `cal_top8_*` 字段才会恢复，重拟合前该字段缺失属预期。
-2. **P2-3 不确定性指标信息化**：当前 uncertainty=纯熵与命中 corr≈0，改为基于模型一致性/保形残差的不确定性，使 conformal/风险门控真正可用。
+2. ~~**P2-3 不确定性指标信息化**~~ ✅ 第十一轮已落地：三分量附加字段（`aleatoric`/`epistemic`/`boundary_risk`/`combined`），旧 uncertainty 保持不变；实测边界风险信息量最强（四分位 6.02pp）但未显著（<1 SE）。
 3. **P1-1 pl5_basic_patterns 组向量化**：0.534s（+137 列），委托给 `src/core/adaptive/pl5_basic_features`，先逐函数计时定位热点。
 4. **P1-3 任务图契约测试**：锁死 29 步主链存在性、依赖无环、主链全覆盖。
 5. **P1-2 `FeatureEngineer` 进程级复用/缓存键含数据指纹**：先影子统计命中率，再切换。
@@ -725,6 +771,7 @@ P2-2 预测-开奖对账 + 数字边际偏差重校准、
 10. ~~**P2-8 特征三门接线 + regret 阻尼复核**~~ ✅ 第九轮已落地：特征发现周级接线（默认关闭，7 天去重 + 历史量 + 候选上限守卫，结果不自动接入预测）；`regret_min_periods` 5→10（walk-forward 回放证明 0/125 分歧、零 top-k 影响）。
 11. **P2-9 drift 熔断活证据观察**：收紧后观察 `logs/calibration_drift_state.json` 的 halt/warning 实际触发频次与降级通知送达率；若误杀率超预期（>10%）或长期无触发，回调阈值。同时确认降级通知在真实 halt 时能送达（需一次真实 halt 或模拟演练）。
 12. **P2-10 特征发现启用评审**：保持 `feature_discovery_enabled=false` 影子观察；若开启后三门有通过候选，人工审阅 `logs/mask_discovery_*.json` 的 FDR/置换/OOS 证据，确认增益经多重检验校正后再决定是否接入生产预测（绝不自动上线）。
-13. **P2-11 conformal 影子转生产评估**：conformal 目前只写元数据不改输出；待 P2-3 不确定性指标可用后，评估是否把 conformal 集合接入 top-k/概率修正。
+13. **P2-11 conformal 影子转生产评估**：conformal 目前只写元数据不改输出；待不确定性指标积累足够样本后，评估是否把 conformal 集合接入 top-k/概率修正。
+14. **P2-12 不确定性三分量长期跟踪**：累积 ≥2500 位置样本后重算 `boundary_risk / epistemic` 与命中的相关性；仅当通过置换检验（|corr| > 2 SE）且方向稳定，才考虑接入风险门控或报告分级。当前结论：三者均未显著，禁止据此调 rank。
 
 > 以上迭代均在云端副本执行；每轮必须附带“等价性/回归/回滚”三件套，且不得把运行态产物提交入库。

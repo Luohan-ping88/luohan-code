@@ -49,6 +49,11 @@
     "auto_apply": false,
     "model_probs_ledger_enabled": true,
     "model_probs_ledger_note": "【M1-06 2026-11-13】逐模型概率台账已开启：仅写 logs/model_probs_ledger/，不参与预测；env PL5_MODEL_PROBS_LEDGER=0 可临时关闭。",
+    "uncertainty_decomposition": {
+      "enabled": true,
+      "top_k": 8,
+      "note": "【第十一轮 P2-3 2026-12-03】不确定性三分量附加字段（aleatoric 熵 / epistemic 模型 top-1 分歧 / boundary_risk 第k与k+1裕度）。实测旧 uncertainty（纯熵）与 top8 命中 corr≈-0.009；model_top1_agreement 与命中 corr≈+0.051（n=480，约 1.1 SE 未显著）。严格只写 uncertainty_detail 新键，不改 top_k/概率/uncertainty；关闭即不写该字段。"
+    },
     "probability_shrinkage": {
       "enabled": true,
       "alpha": 0.1,

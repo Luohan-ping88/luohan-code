@@ -1022,6 +1022,47 @@ asw exists=False  fresh=False
 
 ---
 
+### 7.20 第十八轮（2026-12-04）：P2-12 留痕断点上游根治——uncertainty_detail 必须在写盘前附加
+
+**问题（第十七轮修复后仍 0 留痕）**：第十七轮修了 `save_prediction` 的白名单丢弃，预期 12-04 日循环起 `uncertainty_detail` 开始留痕。但 12-04 日循环跑完（04:07 完成，29/29）后统计归档：**246 期中 `uncertainty_detail` 1230 个位置槽 0 条非空**，而同批新增的 `conformal_set/coverage/source` 已有 5 条非空（证明透传层 `save_prediction` 工作正常）。说明断点不在归档写入层，而在**更上游**。
+
+**根因定位（证据链）**：
+1. 活产物 `logs/final_prediction.json`（12-04 循环，期 2026324）wan 位置键集合含 `conformal_set` 但**完全不含 `uncertainty_detail`**（连 None 键都没有）。
+2. `run_final_prediction`（`src/app/tasks/prediction.py`，活路径，由 `auto_scheduler_v8.py:4977` 调用）中：`prediction_info` 在 L319 定型 → `final_prediction.json` 在 L343 写盘 → 前置归档 `archive_prediction_if_absent` 在其后；而 `uncertainty_detail` 的附加原在**经验回放块内**（写盘之后），只喂给 `record_prediction_with_retry` 快照，**不进 `final_prediction.json`、不进前置归档、不进 send_report→save_prediction**。
+3. 配置 `prediction_enhancements.uncertainty_decomposition.enabled=true`（已确认开启），故非开关关闭。
+
+**落地（上游根治，纯元数据）**：抽出模块级函数 `attach_uncertainty_detail(enh_cfg, prediction)`（fail-safe：disabled / 形状不全 / 异常 → 不写键，schema 不变），在 `run_final_prediction` 中**写 `final_prediction.json` 之前**（`prediction_info` 构建前、orientation_head apply 之后）调用一次；删除经验回放块内的冗余重复附加。**只写 `uncertainty_detail` 新键，绝不改动 top_k / probabilities / uncertainty / weights_used / fused_probs / model_top_k**（`summary_from_record` 为纯函数，只读融合概率与逐模型 top-k）。
+
+**证据（只读，不修改生产运行态）**：
+- 归档字段覆盖（12-04 循环后，修复前快照）：
+
+| 字段 | 槽位 | 非空 | 结论 |
+|---|---:|---:|---|
+| `conformal_set/coverage/source` | 1230 | 5 | ✅ 透传层工作（5 个新期 2026320–2026324） |
+| `fused_probs` / `model_top_k` | 1230 | 485 | 既有 |
+| `uncertainty_detail` | 1230 | **0** | ❌ 上游断链（本轮修复对象） |
+
+- 探测（`F:\cloud\_sync\r18_probe_summary.py`，仓库外）：`summary_from_record` 对真实形状记录返回完整 8 键 dict（aleatoric/epistemic/boundary_risk/combined/model_agreement/boundary_margin/top_k/n_models，与归档白名单 `UNCERTAINTY_DETAIL_KEYS` 对齐）；附加前后 `top_k`/`probabilities`/`uncertainty` **字节一致**（等价性）；`enabled=false` → 返回 None（向后兼容）。
+- 集成留痕验证：修复后下一次日循环（≥2026-12-05）的 `final_prediction.json` 五位置应含 `uncertainty_detail`，归档对应期应非空；本轮 helper 级单测已锁定行为，顺序由代码位置保证。
+
+| 文件 | 改动 |
+|---|---|
+| `src/app/tasks/prediction.py` | 新增 `attach_uncertainty_detail`；在写盘前调用；移除下游冗余块。 |
+| `tests/unit/test_uncertainty_detail_attachment.py`（新增） | 5 项：附加产生留痕+键⊆白名单 / 数值不变等价性 / disabled 不写键 / 配置缺失默认开启 / 畸形 fail-safe / 幂等。 |
+
+**验证 / 回滚**
+- 等价性：纯附加元数据键，不触碰任何预测数值；旧消费方 `.get` 兼容。`summary_from_record` 探测证明 top_k/prob/uncertainty 不变。
+- 聚焦回归：新增 5 项 + 相邻归档透传（uncertainty_detail 3 + conformal 2）全过；golden/跨期/e2e **23 passed**；全量 unit **3294 passed / 10 failed / 17 skipped**——10 个失败全部落在与本次无关的预存文件（`test_feature_config_validation`、`test_gate_api_surface` 扇入31、`test_o37_logger_namespace`、`test_o67_git_resolver` 环境无 git、`test_omission_pool_features`），均为第十二轮已确认的预存失败或环境问题，**0 新增失败**，无失败涉及 `prediction.py`。`ruff` All checks passed；`big_file_gate` PASS（监控 6 文件无增长）。
+- 一键回滚：`git revert <本轮提交>`；或删除 `attach_uncertainty_detail` 调用（恢复"不附加"旧行为，schema 不变）。
+
+**裁决 / 后续**：本轮只修留痕断链，**不接门控、不调 rank**。自 2026-12-05 循环起 `uncertainty_detail` 开始真实积累；队列项 14（P2-12）仍待 n≥2500 后按同口径复算（置换检验，|corr|>2SE 且方向稳定），在此之前禁止接入。P0-5（项 18，通用附加元数据登记表）仍在队列——本轮做的是 P2-12 的专项根治，登记表属下一轮可维护性治理。
+
+**附：本轮还澄清了"两份报告"疑问**——`bf3b2c9a`（AI 迭代任务，本轮 6 分钟）与 `PL5_Cloud_DailyCycle`（生产日循环，~4 小时）是两个独立定时任务；迭代报告"日循环尚未启动"是 00:07 时刻的如实旁证，与 02:23 快照"训练中"、04:07"完成"时间线自洽。后续迭代报告标题将明确标注任务名，避免混淆。
+
+**诚实声明**：本轮修复的是留痕断链（可观测性/正确性），不改模型、概率、推荐号码；PL5 近 IID，信号上限仍 ~+0.4–0.8pp top1，不得对外宣称预测优势。
+
+---
+
 ## 8. 下一轮自动迭代队列
 
 已完成：P0-1 测试隔离、P0-2 日志绝对路径、P0-3 配置/运行态分家、P0-4 大文件拆分、
@@ -1038,7 +1079,8 @@ P2-2 预测-开奖对账 + 数字边际偏差重校准、
 **第十四轮 P2-10-续 特征发现流水线修复（按位置评估 + 候选/base 全族 past-only + fdr_q 证据字段；415 项评估 0 失败；4 个过门候选经人工复核判定为多重检验噪声，绝不接入；正/负控制单测证明门有区分力）**、
 **第十五轮 P2-10-终 三门证据强化（全族 FDR + A2 多折 5-fold 均值±SE 确认层；real 重跑 0 通过——上轮 4 候选全部被 A2 实测杀灭；shuffle-y 空基线假通过率 0/415=0%；P2-10 链路闭环）**、
 **第十六轮 P2-11 conformal 影子转生产评估（归档写入透传修复影子留痕断点；walk-forward 465 项评估：集合均宽 9.23/覆盖低于同尺寸随机基线/恒等式 465/465 证明排序不变 → 裁决不接入，保持影子）**、
-**第十七轮 P2-12 不确定性三分量留痕修复（归档透传 uncertainty_detail，此前 1225 槽 0 留痕；480 样本回放三分量 |corr|≤1.11SE 全不显著；样本门槛 2500 未达，维持仅观察）**。
+**第十七轮 P2-12 不确定性三分量留痕修复（归档透传 uncertainty_detail，此前 1225 槽 0 留痕；480 样本回放三分量 |corr|≤1.11SE 全不显著；样本门槛 2500 未达，维持仅观察）**、
+**第十八轮 P2-12 留痕断点上游根治（uncertainty_detail 原在写盘后才附加→归档仍 0 留痕；抽 attach_uncertainty_detail 在写 final_prediction.json 前调用，纯元数据不改预测数值；自 2026-12-05 循环起真实积累）**。
 
 1. **P2-2 偏差校正线上扩样验证**（stale 产物门控部分 ✅ 第十轮已完成）：当前 530 样本增益在统计噪声内，需累积更多线上期数确认 top1/top8 方向。注意：重新拟合校准矩阵后 `cal_top8_*` 字段才会恢复，重拟合前该字段缺失属预期。
 2. ~~**P2-3 不确定性指标信息化**~~ ✅ 第十一轮已落地：三分量附加字段（`aleatoric`/`epistemic`/`boundary_risk`/`combined`），旧 uncertainty 保持不变；实测边界风险信息量最强（四分位 6.02pp）但未显著（<1 SE）。
@@ -1053,7 +1095,7 @@ P2-2 预测-开奖对账 + 数字边际偏差重校准、
 11. ~~**P2-9 drift 熔断活证据观察**~~ ✅ 第十二轮已完成：滚动回放 111 窗口（语义对齐 PASS，复现活状态 ece=0.041/cov=0.7733/halt=false），新阈值误杀率 6.3%（<10%）且 halt 集中于真实退化期（覆盖塌陷 p207–210 / ECE 尖峰 p229–235）→ **不回调**；旧阈值 0/111 印证过松。降级通知经模拟演练（4 项接线回归测试）证明 halt 时必送达。补全 `metric_history.jsonl` 每轮留痕 halt/warning 决策（此前覆盖类熔断 ece=None 不留痕），后续靠其累积真实触发样本。
 12. ~~**P2-10 特征发现启用评审**~~ ✅ 第十三轮已完成（**保持关闭**）：开评三段对账发现特征发现链路从未真正跑通——缺陷①调用点非法 kwargs `positions=/target_top_k=` 致 `TypeError` 被外层 `try/except` 吞掉（本轮已修 + 新增 `TestFeatureDiscoveryContract` 签名守卫）；修后影子跑真实三门暴露缺陷②池化 `y`(38970) 与 `base`/候选(7794) 形状不匹配，83/83 候选全部评估失败（"0 通过"是崩溃伪影，**非**无信号证据）；缺陷③ `base_feature_cols=list(POSITIONS)` 池化后目标在特征中（泄漏）且与生产派生特征契约不符。②③使流水线无法产出可信三门证据 → **保持 `feature_discovery_enabled=false`**，②③列入下轮队列专用修复（修通后才能做真正的三门影子评审）。附带 regret 参数回放：walk-forward 复现生产活状态（L∞=1.88e-4，链路健康），`shrink=0.30` 比 `shrink=0` 偏离小 55× → 参数全部不动；`forgetting` 死键（函数体 0 引用）标注 no-op。
 13. ~~**P2-11 conformal 影子转生产评估**~~ ✅ 第十六轮已完成（**裁决：不接入，保持影子**）：修复影子留痕断点（`save_prediction` 透传 conformal_set/coverage/source，此前 110 条归档 0 元数据）；walk-forward 回放 465 项评估给出三重否决证据——保形集合均宽 9.23（覆盖 0.916 < 同尺寸随机基线 0.923，每成员效率≈均匀基线零分辨力）、恒等式 465/465（集合≡概率排序前缀，接入不可能改变排序质量）、概率修正 top-8 仅 3.2% 期变化且命中 delta +0.4pp=噪声。样本仍不足（n=96 < 窗口 150）继续积累；数学核心固化为契约单测。`conformal_enabled=true` 影子语义不变（元数据 + drift guard 消费）。
-14. **P2-12 不确定性三分量长期跟踪**（第十七轮已修复留痕断点）：`save_prediction` 现透传 `uncertainty_detail`，自 2026-12-04 起每期自动积累。当前可评估 480 位置样本（<2500 门槛），三分量与 top8 命中相关性全部不显著（最大 |r|=0.0505，1.11SE，perm_p=0.276）。待 n≥2500（约新增 500 期）后按同口径（置换检验，|corr|>2SE 且方向稳定）复算，在此之前**禁止**接入风险门控或据此调 rank。
+14. **P2-12 不确定性三分量长期跟踪**（第十七轮修复归档透传 + **第十八轮根治上游写盘后附加断链**）：`run_final_prediction` 现已在写 `final_prediction.json` 前附加 `uncertainty_detail`，自 **2026-12-05** 循环起每期真实留痕（此前 12-04 循环因修复在写盘后，归档仍 0 条）。当前可评估 480 位置样本（<2500 门槛），三分量与 top8 命中相关性全部不显著（最大 |r|=0.0505，1.11SE，perm_p=0.276）。待 n≥2500（约新增 500 期）后按同口径（置换检验，|corr|>2SE 且方向稳定）复算，在此之前**禁止**接入风险门控或据此调 rank。
 15. ~~**P2-10-续 特征发现流水线修复（专用轮）**~~ ✅ 第十四轮已完成：②改按位置评估（415 项评估 0 失败，伪影消除）；③base 改 past-only 滞后参考（lag1-3，不含当期数字）+ 候选滚动/差分/交互统一 shift(1)（泄漏消除）；附带修复 `fdr_bh_correct` 结构化 `fdr_q` 字段恒 1.0 的证据缺陷。影子重跑三门（7794 期）：4 个候选过门（+1.11~+1.71pp），人工复核**判定为多重检验噪声不接入**——BH 族仅 4 个置换过门者（全族 Bonferroni 415×0.005≈2≫0.05 无一存活）、lift 落在 415 项噪声极值带内、跨位置结构不连贯。`feature_discovery_enabled` 保持 false；证据强化见项 16。
 16. ~~**P2-10-终 三门证据强化后再评审**~~ ✅ 第十五轮已完成（P2-10 链路闭环）：(a) `fdr_bh_correct` 全族化（m=全部 415 项有效评估，窄族假象路径堵死）；(b) `evaluate` 加 A2 多折确认层（5-fold 均值±SE，判据 均值≥阈值 且 均值-2SE>0，拦截单 split 侥幸点估计）；(c) shuffle-y 空基线标定：415 项 **0 通过，假通过率 0.0%**（噪声地板干净，强化门在纯噪声下保持沉默）；(d) 上轮 4 个候选存留复核——**全部 KILLED 于 A2**（单 split +1.11~+1.71pp → 5 折均值 -0.257~+0.026pp，SE 0.24~0.48，无一达 2σ 显著），实测坐实"噪声"裁决，无需再等复现观察。`feature_discovery_enabled` **保持 false**（近 IID 下开启无意义且无存活候选）。
 17. **P2-10 观察性尾款（低频）**：每累积 ~500 期新数据后，用强化后的流水线（三阶段 + 全族 FDR）影子重跑一次发现（`_run_weekly_feature_discovery` 已带 7 天去重锁，计算预算 ~350-750s/次周级可接受）；若某候选在多折确认下持续存活且跨复现稳定，才再议人工评审接入——在那之前 `feature_discovery_enabled=false`，绝不自动上线。P2-10 主链已闭环，本项仅为长期观测，不阻塞其他队列项。

@@ -145,3 +145,50 @@
 ---
 
 **诚实声明**：本轮修复的是长期跟踪项的**数据留痕断点**，未改模型、未改概率、未改推荐号码；三分量在当前 480 样本下全部不显著，禁止据此调整 rank 或对外宣称预测优势。PL5 近 IID，可预测信号上限约 +0.4~0.8pp top1。
+
+---
+
+## 十、第十八轮追加（2026-12-04，同日第二次迭代）
+
+### 10.1 关于"同一天两份报告"的澄清
+
+本文件（第十七轮，00:07 生成）与监控快照（02:23）看似矛盾，实则描述**两个独立定时任务在不同时刻**的状态，时间线完全自洽：
+
+| 来源 | 时刻 | 对象 | 断言 | 核实 |
+|---|---|---|---|---|
+| 本报告第十七轮 | 00:07 | **迭代任务 `bf3b2c9a`** | "定时任务执行完成" + "日循环尚未启动" | ✅ 日循环 `start` 记录为 00:10:02，00:07 确未到点 |
+| 监控快照 | 02:23 | **生产日循环 `PL5_Cloud_DailyCycle`** | 00:10 启动、training 中、未 finish | ✅ 训练途中间态 |
+| 本轮核实 | 04:07 后 | 同上 | 已完成 | ✅ `finish` 04:07:06，29/29，exit 0 |
+
+根因：报告标题"定时任务执行完成"未点名任务，易与生产日循环混淆。**改进**：后续迭代报告标题显式标注 `bf3b2c9a`（迭代任务），与生产日循环区分。
+
+### 10.2 本轮修复：P2-12 留痕断点上游根治（队列项 14）
+
+**发现**：第十七轮修了 `save_prediction` 白名单丢弃后，12-04 日循环跑完归档仍 **`uncertainty_detail` 1230 槽 0 条非空**，而同批 `conformal_*` 已 5 条非空——证明透传层正常，断点在**更上游**。
+
+**根因**：`run_final_prediction`（`src/app/tasks/prediction.py`，活路径）把 `uncertainty_detail` 附加放在**经验回放块内（写 `final_prediction.json` 之后）**，导致该键只进快照、不进归档/邮件。实测 `final_prediction.json`（期 2026324）wan 位有 `conformal_set` 但无 `uncertainty_detail`。配置 `enabled=true`，非开关关闭。
+
+**落地**：抽 `attach_uncertainty_detail(enh_cfg, prediction)`，在写 `final_prediction.json` **之前**调用；移除下游冗余块。**纯元数据，不改 top_k/probabilities/uncertainty/weights**。新增 5 项契约单测。
+
+**取证（只读）**：
+- 归档字段覆盖（修复前快照，246 期）：`conformal_*` 非空 5 / `uncertainty_detail` 非空 **0**。
+- `summary_from_record` 探测：真实形状输入返回完整 8 键 dict，且 top_k/prob/uncertainty 附加前后字节一致；`enabled=false`→None。
+- 自 2026-12-05 循环起 `uncertainty_detail` 开始真实积累；待 n≥2500 复算，在此之前**不接门控、不调 rank**。
+
+### 10.3 日循环对照（PL5_Cloud_DailyCycle，更新）
+
+- 12-04 循环：`start` 00:10:02 → `finish` 04:07:06，29/29，exit 0，duration 14224.5s。
+- 归档从 245 期 → **246 期**（新增 2026320–2026324，2026324 待对账，正常）。
+- `data/raw/pl5_history.txt`：7798 行（+4），最新期 2026323。
+- `conformal_set` 留痕 5 条（2026320–2026324）= P2-11 透传修复生效的直接证据；`uncertainty_detail` 仍 0 = 本轮修复对象（12-05 起增长）。
+
+### 10.4 测试与提交
+
+- 新增 5 项单测全过；相邻归档透传（uncertainty_detail 3 + conformal 2）全过；golden/跨期/e2e **23 passed**；全量 unit **3294 passed / 10 failed / 17 skipped**——10 失败均为预存无关项（feature_config / gate_api 扇入31 / o37 / o67 无 git / omission_pool），**0 新增失败**。
+- `ruff` All checks passed；`big_file_gate` PASS（监控 6 文件无增长）。
+- 覆盖率未采集（定向轮次）；基线仍 45.15% @ `022b743`。
+- 提交：`<待推送>`（`src/app/tasks/prediction.py` + 新增单测 + 分析文档 7.20 + 本报告追加）。
+
+### 10.5 诚实声明
+
+本轮修复的是**留痕断链（可观测性/正确性）**，未改模型、未改概率、未改推荐号码；三分量在 480 样本下全不显著，禁止据此调 rank 或宣称预测优势。PL5 近 IID，信号上限仍 ~+0.4–0.8pp top1。

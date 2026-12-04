@@ -12,6 +12,31 @@ from src.core.utils.time_utils import now_utc8
 logger = get_logger(__name__)
 
 
+def attach_uncertainty_detail(enh_cfg, prediction):
+    """【P2-12 第十八轮 2026-12-04】为每位置预测字典附加 uncertainty_detail。
+
+    纯元数据附加：**只**写 ``uncertainty_detail`` 新键，绝不改动
+    ``top_k / probabilities / uncertainty / weights_used`` 等任何预测数值
+    （summary_from_record 为纯函数，只读 fused_probs + model_top_k）。
+
+    fail-safe：配置未开启（``uncertainty_decomposition.enabled=false``）、
+    输入形状不全或任何异常 → 不写该键（向后兼容：final_prediction.json
+    schema 不变）。调用方必须在写 final_prediction.json 与前置归档**之前**
+    调用本函数，否则留痕只进经验回放快照、归档 0 条（本修复要根治的断点）。
+    """
+    try:
+        from src.core.models.uncertainty_decomposition import summary_from_record
+
+        for _pos, _pred in (prediction or {}).items():
+            if not isinstance(_pred, dict):
+                continue
+            _ud = summary_from_record(enh_cfg, _pred)
+            if _ud is not None:
+                _pred["uncertainty_detail"] = _ud
+    except Exception as _e:  # 边界统一捕获异常并记录（含异常对象）
+        logger.debug("[uncertainty] 三分量附加失败(不写字段): %s", _e)
+
+
 def run_final_prediction(self):
     """生成最终预测结果 - 【V10.4修复】整合佐证结果"""
     logger.info("=" * 80)
@@ -278,6 +303,18 @@ def run_final_prediction(self):
         except Exception as _oh_aexc:  # 边界统一捕获异常并记录（含异常对象）
             logger.warning(f"[orientation_head] apply 校正跳过(fail-open): {_oh_aexc}")
 
+        # 【P2-12 第十八轮 2026-12-04】不确定性三分量留痕修复：必须在写
+        # final_prediction.json（见下 prediction_info → json.dump）与前置归档
+        # 之前附加。原实现把附加放在经验回放块内（写盘之后），导致
+        # uncertainty_detail 只进快照、归档 1225 个位置槽 0 条留痕，队列项 14
+        # （P2-12）永远凑不满 2500 样本门槛。纯元数据附加，不改任何预测数值。
+        _unc_cfg = getattr(self, "_enhancement_cfg", None)
+        if not isinstance(_unc_cfg, dict):
+            _unc_cfg = (getattr(self, "config", None) or {}).get(
+                "prediction_enhancements", {}
+            )
+        attach_uncertainty_detail(_unc_cfg, prediction)
+
         # 保存预测结果
         prediction_info = {
             "prediction_time": now_utc8().isoformat(),
@@ -458,26 +495,9 @@ def run_final_prediction(self):
                             )
             except Exception as _cale:  # 边界统一捕获异常并记录（含异常对象）
                 logger.debug(f"[replay] 校准置信度附加失败(不写字段): {_cale}")
-            # 【第十一轮 P2-3】不确定性三分量：只附加 uncertainty_detail，
-            # 不改 top_k / probabilities / uncertainty（旧纯熵与命中 corr≈-0.009）。
-            try:
-                from src.core.models.uncertainty_decomposition import (
-                    summary_from_record as _unc_summary,
-                )
-
-                _enh_cfg = getattr(self, "_enhancement_cfg", None)
-                if not isinstance(_enh_cfg, dict):
-                    _enh_cfg = (getattr(self, "config", None) or {}).get(
-                        "prediction_enhancements", {}
-                    )
-                for _pos_u, _pred_u in prediction.items():
-                    if not isinstance(_pred_u, dict):
-                        continue
-                    _ud = _unc_summary(_enh_cfg, _pred_u)
-                    if _ud is not None:
-                        _pred_u["uncertainty_detail"] = _ud
-            except Exception as _uce:  # 边界统一捕获异常并记录（含异常对象）
-                logger.debug(f"[replay] 不确定性三分量附加失败(不写字段): {_uce}")
+            # 【P2-12 第十八轮 2026-12-04】uncertainty_detail 已在写
+            # final_prediction.json 之前统一附加（attach_uncertainty_detail），
+            # 此处不再重复计算，避免"写盘后才附加 → 归档 0 留痕"的断链。
             # 【A2-2/A2-3 不确定性矩阵·影子】默认 OFF；开启后经 forward_fn 采样计算期级 EPU，
             # 仅记账不动作（P3）；失败/未配置 forward_fn → 不写字段，绝不阻断主链（P2）。
             try:

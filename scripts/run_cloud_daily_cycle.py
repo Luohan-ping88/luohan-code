@@ -58,6 +58,44 @@ def _status_snapshot() -> dict:
     }
 
 
+def _lingering_children() -> dict:
+    """记录收尾时刻仍存活的子进程（只记录，不 kill）。
+
+    背景：12-04 轮次结束后仍留有 CPU=0/RSS=0 的同脚本壳进程，父进程已退出。
+    这里只做证据留痕，避免自动 kill 误杀正在收尾的 worker。
+    psutil 不可用时返回空结果，不影响主流程。
+    """
+    try:
+        import psutil
+    except Exception as exc:  # 依赖缺失不阻断日循环
+        return {"available": False, "error": f"{type(exc).__name__}: {exc}"}
+
+    children = []
+    try:
+        for ch in psutil.Process(os.getpid()).children(recursive=True):
+            try:
+                with ch.oneshot():
+                    cmdline = " ".join(ch.cmdline())
+                    if "run_cloud_daily_cycle.py" not in cmdline:
+                        continue
+                    children.append(
+                        {
+                            "pid": ch.pid,
+                            "status": ch.status(),
+                            "started_at": datetime.fromtimestamp(ch.create_time())
+                            .astimezone()
+                            .isoformat(),
+                            "cpu_sec": round(sum(ch.cpu_times()[:2]), 1),
+                            "rss_mb": round(ch.memory_info().rss / 1024 / 1024, 1),
+                        }
+                    )
+            except Exception:
+                continue
+    except Exception as exc:
+        return {"available": True, "error": f"{type(exc).__name__}: {exc}"}
+    return {"available": True, "count": len(children), "processes": children}
+
+
 def main() -> int:
     os.chdir(ROOT)
     started = _now()
@@ -97,6 +135,7 @@ def main() -> int:
             "exit_code": exit_code,
             "status": snapshot if "snapshot" in locals() else {},
             "error": error,
+            "lingering_children": _lingering_children(),
         }
         _append(record)
         print(json.dumps(record, ensure_ascii=False, default=str))

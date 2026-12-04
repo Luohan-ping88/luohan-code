@@ -1063,6 +1063,44 @@ asw exists=False  fresh=False
 
 ---
 
+### 7.21 第十九轮（2026-12-04）：P0-5 归档附加元数据登记表 + 契约测试（队列项 18）
+
+**问题（结构性）**：`save_prediction` 用硬编码字段白名单重建每位置记录，上游新增附加字段若未登记会被**静默丢弃**。已发生两次——`conformal_*`（第十六轮）、`uncertainty_detail`（第十七/十八轮），每次各浪费一整轮才发现，且长期跟踪项因样本永远凑不满门槛而无法评估。需要从结构上杜绝第三、四次。
+
+**落地（登记表 + 运行时告警 + 契约单测）**，全部在 `scripts/prediction_archive.py`：
+- `ARCHIVED_VALUE_KEYS`：参与命中评估的 6 个预测数值键（top_k / probabilities / uncertainty / weights_used / fused_probs / model_top_k）。
+- `ATTACHED_METADATA_REGISTRY`：附加元数据登记表（conformal_set / conformal_coverage / conformal_source / uncertainty_detail），每条带 `source`（生产者位置）与 `purpose`（用途）。
+- `UNARCHIVED_DIAGNOSTIC_KEYS`：生产者会输出但**有意不归档**的 17 个诊断键，每条写明原因（如 `_bayesian_report` 仅当日报告、`fallback` 未训练兜底不应出现）。
+- `ARCHIVED_PER_POSITION_KEYS = 值键 + 附加元数据`（10 键），作为归档 schema 的唯一契约。
+- `classify_producer_keys(keys)`：把生产者键分为 values/metadata/diagnostic/**unknown** 四类。
+- `_warn_unregistered_keys()`：`save_prediction` 写入前检出未登记键 → WARNING 留痕（只告警不写盘，避免无界写入），不再静默。
+
+**契约单测**（`tests/unit/test_archive_metadata_registry.py`，7 项）：
+1. 生产者键快照（27 键，来源 2026-12-04 `final_prediction.json` 25 键 + `uncertainty_detail` + `fallback`）全部可分类，`unknown == []`；
+2. 三类互斥且覆盖全集；
+3. `save_prediction` 实际写出的位置键严格等于 `ARCHIVED_PER_POSITION_KEYS`；
+4. 合成新键 `brand_new_boost` 被标 unknown（证明门有区分力）；
+5. `save_prediction` 对未登记键 WARNING 留痕且不写入归档；
+6. 登记表条目必须有来源/用途、诊断键必须有原因；
+7. `KNOWN_PRODUCER_KEYS` 与三类并集一致。
+
+**证据**：改动只涉及归档写入层的键分类与告警，**不触碰任何预测数值**；全量单元不含本模块的预测路径改动。定向 17 passed（登记表 7 + 三分量 5 + 归档透传 3 + 保形 2）；聚焦回归 `test_prediction_archive_timestamp` + golden + 跨期 + e2e **44 passed**；`ruff` 通过；`big_file_gate` PASS（`prediction_archive.py` 不在监控清单，未新增巨型文件）。
+
+| 文件 | 改动 |
+|---|---|
+| `scripts/prediction_archive.py` | 新增值键/附加元数据/诊断键三张登记表 + `classify_producer_keys` + `_warn_unregistered_keys`；`save_prediction` 写入前告警。 |
+| `tests/unit/test_archive_metadata_registry.py`（新增） | 7 项契约测试（分类完整、互斥、schema 严格一致、新键被拦、告警留痕、来源完整、已知集一致）。 |
+
+**验证 / 回滚**
+- 等价性：纯键分类与日志，`predictions` 数值不变；旧归档 schema 完全不变（仍 10 键）。
+- 回滚：`git revert <本轮提交>`；或删除 `_warn_unregistered_keys` 调用（登记表与测试可保留，不影响运行）。
+
+**后续**：新增附加字段的标准流程固化为「登记表登记 → `save_prediction` 透传 → 补契约单测」三步；下一轮若上游新增字段，契约单测会直接失败并给出待登记键。
+
+**诚实声明**：本轮为可维护性治理，零预测数值影响，不改模型、概率、推荐号码；PL5 近 IID，信号上限仍 ~+0.4–0.8pp top1。
+
+---
+
 ## 8. 下一轮自动迭代队列
 
 已完成：P0-1 测试隔离、P0-2 日志绝对路径、P0-3 配置/运行态分家、P0-4 大文件拆分、
@@ -1080,7 +1118,8 @@ P2-2 预测-开奖对账 + 数字边际偏差重校准、
 **第十五轮 P2-10-终 三门证据强化（全族 FDR + A2 多折 5-fold 均值±SE 确认层；real 重跑 0 通过——上轮 4 候选全部被 A2 实测杀灭；shuffle-y 空基线假通过率 0/415=0%；P2-10 链路闭环）**、
 **第十六轮 P2-11 conformal 影子转生产评估（归档写入透传修复影子留痕断点；walk-forward 465 项评估：集合均宽 9.23/覆盖低于同尺寸随机基线/恒等式 465/465 证明排序不变 → 裁决不接入，保持影子）**、
 **第十七轮 P2-12 不确定性三分量留痕修复（归档透传 uncertainty_detail，此前 1225 槽 0 留痕；480 样本回放三分量 |corr|≤1.11SE 全不显著；样本门槛 2500 未达，维持仅观察）**、
-**第十八轮 P2-12 留痕断点上游根治（uncertainty_detail 原在写盘后才附加→归档仍 0 留痕；抽 attach_uncertainty_detail 在写 final_prediction.json 前调用，纯元数据不改预测数值；自 2026-12-05 循环起真实积累）**。
+**第十八轮 P2-12 留痕断点上游根治（uncertainty_detail 原在写盘后才附加→归档仍 0 留痕；抽 attach_uncertainty_detail 在写 final_prediction.json 前调用，纯元数据不改预测数值；自 2026-12-05 循环起真实积累）**、
+**第十九轮 P0-5 归档附加元数据登记表 + 契约测试（三张登记表 + 四分类 + 写入前未登记键告警 + 7 项契约单测，从结构上杜绝白名单静默丢弃第三次）**。
 
 1. **P2-2 偏差校正线上扩样验证**（stale 产物门控部分 ✅ 第十轮已完成）：当前 530 样本增益在统计噪声内，需累积更多线上期数确认 top1/top8 方向。注意：重新拟合校准矩阵后 `cal_top8_*` 字段才会恢复，重拟合前该字段缺失属预期。
 2. ~~**P2-3 不确定性指标信息化**~~ ✅ 第十一轮已落地：三分量附加字段（`aleatoric`/`epistemic`/`boundary_risk`/`combined`），旧 uncertainty 保持不变；实测边界风险信息量最强（四分位 6.02pp）但未显著（<1 SE）。
@@ -1099,7 +1138,7 @@ P2-2 预测-开奖对账 + 数字边际偏差重校准、
 15. ~~**P2-10-续 特征发现流水线修复（专用轮）**~~ ✅ 第十四轮已完成：②改按位置评估（415 项评估 0 失败，伪影消除）；③base 改 past-only 滞后参考（lag1-3，不含当期数字）+ 候选滚动/差分/交互统一 shift(1)（泄漏消除）；附带修复 `fdr_bh_correct` 结构化 `fdr_q` 字段恒 1.0 的证据缺陷。影子重跑三门（7794 期）：4 个候选过门（+1.11~+1.71pp），人工复核**判定为多重检验噪声不接入**——BH 族仅 4 个置换过门者（全族 Bonferroni 415×0.005≈2≫0.05 无一存活）、lift 落在 415 项噪声极值带内、跨位置结构不连贯。`feature_discovery_enabled` 保持 false；证据强化见项 16。
 16. ~~**P2-10-终 三门证据强化后再评审**~~ ✅ 第十五轮已完成（P2-10 链路闭环）：(a) `fdr_bh_correct` 全族化（m=全部 415 项有效评估，窄族假象路径堵死）；(b) `evaluate` 加 A2 多折确认层（5-fold 均值±SE，判据 均值≥阈值 且 均值-2SE>0，拦截单 split 侥幸点估计）；(c) shuffle-y 空基线标定：415 项 **0 通过，假通过率 0.0%**（噪声地板干净，强化门在纯噪声下保持沉默）；(d) 上轮 4 个候选存留复核——**全部 KILLED 于 A2**（单 split +1.11~+1.71pp → 5 折均值 -0.257~+0.026pp，SE 0.24~0.48，无一达 2σ 显著），实测坐实"噪声"裁决，无需再等复现观察。`feature_discovery_enabled` **保持 false**（近 IID 下开启无意义且无存活候选）。
 17. **P2-10 观察性尾款（低频）**：每累积 ~500 期新数据后，用强化后的流水线（三阶段 + 全族 FDR）影子重跑一次发现（`_run_weekly_feature_discovery` 已带 7 天去重锁，计算预算 ~350-750s/次周级可接受）；若某候选在多折确认下持续存活且跨复现稳定，才再议人工评审接入——在那之前 `feature_discovery_enabled=false`，绝不自动上线。P2-10 主链已闭环，本项仅为长期观测，不阻塞其他队列项。
-18. **P0-5 归档附加元数据登记表 + 契约测试（可维护性）**：`save_prediction` 硬编码字段白名单已两次静默丢弃上游附加元数据（`conformal_*` 第十六轮、`uncertainty_detail` 第十七轮），各浪费一轮才发现。方案：集中 `ATTACHED_METADATA_KEYS` 登记表；单测比对预测器输出键集合与登记表并集，未登记的新附加字段直接失败；归档 schema 版本化说明。零预测数值影响、可一键回滚。
+18. ~~**P0-5 归档附加元数据登记表 + 契约测试（可维护性）**~~ ✅ 第十九轮已完成：`prediction_archive.py` 新增 `ARCHIVED_VALUE_KEYS` / `ATTACHED_METADATA_REGISTRY`（带 source/purpose）/ `UNARCHIVED_DIAGNOSTIC_KEYS`（带不归档原因）三张登记表 + `classify_producer_keys` 四分类 + `save_prediction` 写入前未登记键 WARNING 留痕；新增 7 项契约单测（快照 27 键全覆盖、三类互斥、归档 schema 严格等于 10 键契约、合成新键被拦、告警留痕、来源完整）。标准流程固化为「登记 → 透传 → 补单测」。零预测数值影响。
 19. **P1-4 日循环训练耗时治理（性能，先证据后改）**：`logs/cycle_timing.json`（2026-12-03）显示 `training` 10178.1s 占总 15346.8s 的 66.3%，而 `incremental_training` 仅 6.2s（1642×）。先做只读取证：训练是否每次全量重训、哪些子模型可在期级增量、降频/增量替代后 top-k 与 NLL 等价性；证明等价（或差异在噪声内）再改调度，保留开关与一键回滚。禁止未取证直接改训练频率。
 
 > 以上迭代均在云端副本执行；每轮必须附带“等价性/回归/回滚”三件套，且不得把运行态产物提交入库。

@@ -192,3 +192,37 @@
 ### 10.5 诚实声明
 
 本轮修复的是**留痕断链（可观测性/正确性）**，未改模型、未改概率、未改推荐号码；三分量在 480 样本下全不显著，禁止据此调 rank 或宣称预测优势。PL5 近 IID，信号上限仍 ~+0.4–0.8pp top1。
+
+---
+
+## 十一、第十九轮追加（2026-12-04，队列项 18 / P0-5）
+
+### 11.1 目标与问题
+
+`save_prediction` 用硬编码白名单重建每位置记录，上游新增附加字段未登记即被**静默丢弃**（已两次：`conformal_*` 第十六轮、`uncertainty_detail` 第十七/十八轮）。本轮建立登记表 + 契约测试，从结构上杜绝第三次。
+
+### 11.2 落地
+
+- `prediction_archive.py` 新增三张登记表：
+  - `ARCHIVED_VALUE_KEYS`（6 个预测数值键）；
+  - `ATTACHED_METADATA_REGISTRY`（4 个附加元数据键，每条带 source/purpose）；
+  - `UNARCHIVED_DIAGNOSTIC_KEYS`（17 个诊断键，每条带不归档原因）。
+- `ARCHIVED_PER_POSITION_KEYS` = 值键 + 附加元数据（10 键），作为归档 schema 唯一契约。
+- `classify_producer_keys` 四分类（values/metadata/diagnostic/unknown）。
+- `save_prediction` 写入前调用 `_warn_unregistered_keys`：检出未登记键 → WARNING 留痕（只告警不写盘）。
+- 新增 `tests/unit/test_archive_metadata_registry.py` 7 项契约单测。
+
+### 11.3 探测数据（生产者键快照）
+
+`logs/final_prediction.json`（2026-12-04，期 2026324）五位置并集 **25 键**；另加 `uncertainty_detail`（12-05 起）与 `fallback`（兜底路径），共 **27 键**，全部可分类，`unknown == []`。
+
+### 11.4 验证与提交
+
+- 定向 17 passed（登记表 7 + 三分量 5 + 归档透传 3 + 保形 2）；聚焦回归（归档时间戳 + golden + 跨期 + e2e）**44 passed**。
+- `ruff` All checks passed；`big_file_gate` PASS。
+- 覆盖率未采集（定向轮次）；基线仍 45.15% @ `022b743`。
+- 提交：`<待推送>`（`scripts/prediction_archive.py` + 新增契约单测 + 分析文档 7.21 + 本报告追加）。
+
+### 11.5 诚实声明
+
+本轮为可维护性治理，**零预测数值影响**，不改模型、概率、推荐号码；PL5 近 IID，信号上限仍 ~+0.4–0.8pp top1。

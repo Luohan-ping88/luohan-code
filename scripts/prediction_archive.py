@@ -57,6 +57,121 @@ UNCERTAINTY_DETAIL_KEYS = (
     "n_models",
 )
 
+# ─────────────────────────────────────────────
+# P0-5 归档附加元数据登记表（第十九轮 2026-12-04）
+# ─────────────────────────────────────────────
+# 背景：save_prediction 用硬编码字段白名单重建每位置记录。上游（预测器 / 预测任务）
+# 新增的附加字段若未在此登记，会被**静默丢弃**——已发生两次（conformal_* 第十六轮、
+# uncertainty_detail 第十七/十八轮），各浪费一整轮才发现，且长期跟踪项因样本永远
+# 凑不满而无法评估。本登记表把"生产者输出键"显式分类为三类，配合契约单测
+# (tests/unit/test_archive_metadata_registry.py) 与运行时告警，从结构上杜绝第三次。
+#
+# 分类规则（四选一，未登记 ⇒ 运行时 WARNING + 契约单测失败）：
+#   1. ARCHIVED_VALUE_KEYS      —— 参与命中评估的预测数值，逐位置写入归档；
+#   2. ATTACHED_METADATA_REGISTRY —— 附加元数据，逐位置写入归档（键 ⊆ 本表）；
+#   3. UNARCHIVED_DIAGNOSTIC_KEYS —— 生产者会输出但**有意不归档**的诊断键（必须写原因）；
+#   4. 其余 —— 视为未登记，禁止静默丢弃。
+ARCHIVED_VALUE_KEYS = (
+    "top_k",
+    "probabilities",
+    "uncertainty",
+    "weights_used",
+    "fused_probs",
+    "model_top_k",
+)
+
+# 附加元数据登记表：键 -> {"source": 生产者位置, "purpose": 用途}
+# 新增此类字段时：先在此登记，再在 save_prediction 的 preds 构建处透传，最后补契约单测。
+ATTACHED_METADATA_REGISTRY = {
+    "conformal_set": {
+        "source": "src/core/models/enhanced_predictor.py::conformal_set_builder",
+        "purpose": "保形覆盖集（影子元数据，不参与 top_k 排序）",
+    },
+    "conformal_coverage": {
+        "source": "src/core/models/enhanced_predictor.py::conformal_set_builder",
+        "purpose": "保形经验覆盖率（影子）",
+    },
+    "conformal_source": {
+        "source": "src/core/models/enhanced_predictor.py::conformal_set_builder",
+        "purpose": "保形校准来源标记（empirical/None）",
+    },
+    "uncertainty_detail": {
+        "source": "src/app/tasks/prediction.py::attach_uncertainty_detail",
+        "purpose": "不确定性三分量（aleatoric/epistemic/boundary_risk/combined…，P2-12 长期跟踪）",
+    },
+}
+
+# 生产者会输出、但**有意不归档**的诊断键：键 -> 不归档原因。
+# 新增诊断字段必须在此登记原因，否则契约单测失败。
+UNARCHIVED_DIAGNOSTIC_KEYS = {
+    "_bayesian_report": "贝叶斯诊断明细，仅供当日报告，归档不消费",
+    "_runtime_conclusions": "运行时结论摘要，仅供当日日志",
+    "_short_window_break": "短窗突破内部标记，不参与归档评估",
+    "_swb_blend": "短窗融合中间量，已在 fused_probs 体现",
+    "abstained_models": "弃权模型名单，诊断用",
+    "confidence_adjusted": "佐证一致性调整标记（boosted/reduced）",
+    "consistency_score": "佐证一致性分值，当日报告用",
+    "conviction": "信号置信档位（high/none），派生自 signal_score",
+    "ensemble_method": "集成方法名，model_info 已记录",
+    "fused_probs_shrunk": "收缩后概率中间量，已在 probabilities 体现",
+    "fusion_mode": "融合模式名，权重链路已记录",
+    "shrink_alpha": "概率收缩系数，中间量",
+    "signal_score": "信号分（派生量），不参与命中评估",
+    "strategy_driven": "是否策略驱动标记，model_info 已记录",
+    "temperature": "温度参数，中间量",
+    "weights_effective": "有效融合权重（weights_used 已归档）",
+    "fallback": "未训练/兜底路径标记，生产不应出现",
+}
+
+# 归档中每位置实际写出的键（save_prediction 构建 preds 的契约）：
+# 预测数值 6 键 + 附加元数据 4 键。
+ARCHIVED_PER_POSITION_KEYS = tuple(ARCHIVED_VALUE_KEYS) + tuple(ATTACHED_METADATA_REGISTRY)
+
+# 生产者输出键的已知全集（用于运行时"未登记键"检测）
+KNOWN_PRODUCER_KEYS = frozenset(ARCHIVED_VALUE_KEYS) | frozenset(
+    ATTACHED_METADATA_REGISTRY
+) | frozenset(UNARCHIVED_DIAGNOSTIC_KEYS)
+
+
+def classify_producer_keys(keys):
+    """把生产者某位置字典的键分类，供契约单测断言。
+
+    Returns:
+        {"values": [...], "metadata": [...], "diagnostic": [...], "unknown": [...]}
+        ``unknown`` 非空 = 上游新增了未登记字段（会被静默丢弃）→ 必须登记。
+    """
+    ks = set(keys or ())
+    return {
+        "values": sorted(ks & set(ARCHIVED_VALUE_KEYS)),
+        "metadata": sorted(ks & set(ATTACHED_METADATA_REGISTRY)),
+        "diagnostic": sorted(ks & set(UNARCHIVED_DIAGNOSTIC_KEYS)),
+        "unknown": sorted(ks - KNOWN_PRODUCER_KEYS),
+    }
+
+
+def _warn_unregistered_keys(predictions, period):
+    """检出生产者的未登记附加键并 WARNING 留痕（绝不抛错，不影响归档主流程）。
+
+    只告警不写盘：是否透传由人工在 ATTACHED_METADATA_REGISTRY 登记决定，
+    避免"未登记字段被无界写入归档"又一类隐患。
+    """
+    try:
+        unknown = set()
+        for pos in POSITIONS:
+            d = predictions.get(pos)
+            if isinstance(d, dict):
+                unknown |= set(d) - KNOWN_PRODUCER_KEYS
+        if unknown:
+            logger.warning(
+                "[归档] 第%s期检出未登记的预测附加键 %s —— 若需长期跟踪，请在 "
+                "prediction_archive.ATTACHED_METADATA_REGISTRY 登记并在 save_prediction "
+                "透传；否则该字段不会进入归档（P0-5 契约）",
+                period,
+                sorted(unknown),
+            )
+    except Exception:  # 边界统一捕获：告警失败不得影响归档
+        pass
+
 # i.i.d. 检验基线(随机猜即可达到) —— 来自 src/core/feedback_learning.py
 HIT_BASELINE = {"top1": 0.10, "top3": 0.30, "top5": 0.50, "top8": 0.80}
 # 业务目标阈值(理想目标；与无信息基线并列展示，**不设上限**)
@@ -478,6 +593,10 @@ def save_prediction(
     """
     period = int(period)
     arch = _load_archive()
+
+    # 【P0-5 第十九轮 2026-12-04】未登记键告警：生产者新增附加字段但登记表未覆盖时，
+    # 不得静默丢弃（已两次浪费整轮才发现）。只告警不写盘，契约由单测锁定。
+    _warn_unregistered_keys(predictions, period)
 
     preds = {}
     for pos in POSITIONS:

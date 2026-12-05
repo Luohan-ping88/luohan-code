@@ -7,7 +7,8 @@ combined …），但 save_prediction 的写入方显式挑选字段时把它丢
 1225 个位置槽 0 条留痕，队列项 14（P2-12，需 ≥2500 位置样本）因此永远无法
 评估（与保形元数据同一"看似接线、实际归档断链"模式）。
 
-本文件锁定：白名单透传、缺失为 None、不改 top_k / uncertainty。
+本文件锁定：白名单透传；缺失/畸形时按 fused_probs+model_top_k 兜底重算
+（第二十一轮契约，覆盖归档源为 pre_sale_prediction 的情形）；不改 top_k / uncertainty。
 """
 
 import scripts.prediction_archive as pa
@@ -68,21 +69,26 @@ def test_uncertainty_detail_passthrough_whitelisted(monkeypatch, tmp_path):
     assert saved["2099003"]["predictions"]["ge"]["uncertainty"] == 0.9971
 
 
-def test_uncertainty_detail_absent_is_none(monkeypatch, tmp_path):
+def test_uncertainty_detail_absent_is_recomputed(monkeypatch, tmp_path):
+    """缺失时用融合概率兜底重算（第二十一轮契约：归档源无该字段仍要留痕）。"""
     saved = {}
     _patch_io(monkeypatch, saved, tmp_path)
     pa.save_prediction("2099004", _mk_predictions(False))
     for pos in POSITIONS:
-        assert saved["2099004"]["predictions"][pos]["uncertainty_detail"] is None
+        ud = saved["2099004"]["predictions"][pos]["uncertainty_detail"]
+        assert isinstance(ud, dict), f"{pos}: 有融合输入应重算而非 None"
+        assert set(ud) <= set(pa.UNCERTAINTY_DETAIL_KEYS)
 
 
-def test_uncertainty_detail_malformed_is_none(monkeypatch, tmp_path):
-    """上游异常类型（float/str）不得抛错，按 None 落盘（fail-safe）。"""
+def test_uncertainty_detail_malformed_is_recomputed(monkeypatch, tmp_path):
+    """上游异常类型（float/str）不得抛错；有融合输入则重算，绝不落异常值。"""
     saved = {}
     _patch_io(monkeypatch, saved, tmp_path)
     preds = _mk_predictions(False)
     preds["wan"]["uncertainty_detail"] = 0.5  # 旧口径的纯浮点
     preds["qian"]["uncertainty_detail"] = "bad"
     pa.save_prediction("2099005", preds)
-    assert saved["2099005"]["predictions"]["wan"]["uncertainty_detail"] is None
-    assert saved["2099005"]["predictions"]["qian"]["uncertainty_detail"] is None
+    for pos in ("wan", "qian"):
+        ud = saved["2099005"]["predictions"][pos]["uncertainty_detail"]
+        assert isinstance(ud, dict)
+        assert set(ud) <= set(pa.UNCERTAINTY_DETAIL_KEYS)

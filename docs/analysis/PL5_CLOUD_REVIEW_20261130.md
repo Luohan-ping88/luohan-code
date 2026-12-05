@@ -1133,6 +1133,36 @@ asw exists=False  fresh=False
 
 ---
 
+### 7.23 第二十一轮（2026-12-06）：P2-12 第三条断点——归档源是 pre_sale_prediction，兜底重算
+
+**问题**：12-05 日循环完成（00:10:11→04:16:01，29/29）后，`logs/final_prediction.json` 已带 `uncertainty_detail`（26 键），但归档仍 **0/1230 槽非空**。
+
+**根因（证据链）**：
+1. 归档 2026325 记录：`source=precomputed_reuse`，`predicted_at=2026-12-05T04:14:36`，位置键 10 个且 `uncertainty_detail` 为 None。
+2. `logs/pre_sale_prediction.json`：`latest_period=2026324 next_period=2026325`，wan **23 键，无 `uncertainty_detail`**；`logs/final_prediction.json` wan **26 键，有**。
+3. `src/app/analyze_and_send.py:298` 预计算预测加载顺序为 `("pre_sale_prediction.json", "final_prediction.json")` —— **pre_sale 优先**，故归档消费的是不含该字段的 pre_sale 产物。
+4. 第十八轮 `attach_uncertainty_detail` 只在 `run_final_prediction`（产出 final）调用，pre_sale 路径不经过 → 归档永远拿不到。
+
+**落地（归档层兜底，最小改动）**：`scripts/prediction_archive.py` 新增 `_uncertainty_detail_for_position(p)`：
+- 优先透传 `p["uncertainty_detail"]`；
+- 缺失/畸形时，用纯函数 `summary_from_record(prediction_enhancements, p)` 从 `fused_probs + model_top_k` 重算（配置只读、进程内缓存）；
+- 只保留 `UNCERTAINTY_DETAIL_KEYS` 白名单；异常返回 None（schema 稳定）。
+- 纯元数据：只读融合概率，**不改 top_k / probabilities / uncertainty / weights_used**。
+
+**证据（只读，真实 pre_sale 产物）**：对 `logs/pre_sale_prediction.json` 五位置调用新 helper → **5/5 产出 8 键 dict**，`top_k/probabilities/uncertainty` 前后完全一致。
+
+**契约变更**：旧单测断言「缺失/畸形 → None」，现改为「有融合输入 → 兜底重算」（`test_uncertainty_detail_archive.py` 两项更新；无输入才 None，见 `test_uncertainty_detail_fallback.py`）。
+
+**验证 / 回滚**
+- 归档相关 6 文件 **30 passed**（兜底 5 + 透传/契约 25）；聚焦回归 golden/跨期/e2e **23 passed**；`ruff` 通过；`big_file_gate` PASS（`prediction_archive.py` 不在监控清单）。
+- 回滚：`git revert <本轮提交>`（恢复「缺失写 None」；归档立即回到 0 留痕但不影响预测）。
+
+**遗留**：已写入的 2026325 槽仍为 None（修复自**下一次**归档起生效）；如需回补该期，可从其归档内 `fused_probs+model_top_k` 确定性重算，但本轮不自动改写生产归档，留作只读工具评估。
+
+**诚实声明**：本轮为留痕链路修复，零预测数值影响；自 2026-12-06 归档起 `uncertainty_detail` 应开始真实留痕，待 n≥2500 再按同口径复算，在此之前不接门控、不调 rank。
+
+---
+
 ## 8. 下一轮自动迭代队列
 
 已完成：P0-1 测试隔离、P0-2 日志绝对路径、P0-3 配置/运行态分家、P0-4 大文件拆分、
@@ -1152,7 +1182,8 @@ P2-2 预测-开奖对账 + 数字边际偏差重校准、
 **第十七轮 P2-12 不确定性三分量留痕修复（归档透传 uncertainty_detail，此前 1225 槽 0 留痕；480 样本回放三分量 |corr|≤1.11SE 全不显著；样本门槛 2500 未达，维持仅观察）**、
 **第十八轮 P2-12 留痕断点上游根治（uncertainty_detail 原在写盘后才附加→归档仍 0 留痕；抽 attach_uncertainty_detail 在写 final_prediction.json 前调用，纯元数据不改预测数值；自 2026-12-05 循环起真实积累）**、
 **第十九轮 P0-5 归档附加元数据登记表 + 契约测试（三张登记表 + 四分类 + 写入前未登记键告警 + 7 项契约单测，从结构上杜绝白名单静默丢弃第三次）**、
-**第二十轮 P0-6 运行态回滚护栏（实证 `git restore -- data models` 抹掉日循环更新：history 7798→7794、归档回退 245 期/2026319；新增护栏脚本 + 8 单测，收尾不再裸 restore）**。
+**第二十轮 P0-6 运行态回滚护栏（实证 `git restore -- data models` 抹掉日循环更新：history 7798→7794、归档回退 245 期/2026319；新增护栏脚本 + 8 单测，收尾不再裸 restore）**、
+**第二十一轮 P2-12 第三断点（归档源为 `pre_sale_prediction`（23 键无该字段）而非 final；`save_prediction` 加纯函数兜底重算，真实 pre_sale 五位置 5/5 产出 8 键，数值不变）**。
 
 1. **P2-2 偏差校正线上扩样验证**（stale 产物门控部分 ✅ 第十轮已完成）：当前 530 样本增益在统计噪声内，需累积更多线上期数确认 top1/top8 方向。注意：重新拟合校准矩阵后 `cal_top8_*` 字段才会恢复，重拟合前该字段缺失属预期。
 2. ~~**P2-3 不确定性指标信息化**~~ ✅ 第十一轮已落地：三分量附加字段（`aleatoric`/`epistemic`/`boundary_risk`/`combined`），旧 uncertainty 保持不变；实测边界风险信息量最强（四分位 6.02pp）但未显著（<1 SE）。
@@ -1167,7 +1198,7 @@ P2-2 预测-开奖对账 + 数字边际偏差重校准、
 11. ~~**P2-9 drift 熔断活证据观察**~~ ✅ 第十二轮已完成：滚动回放 111 窗口（语义对齐 PASS，复现活状态 ece=0.041/cov=0.7733/halt=false），新阈值误杀率 6.3%（<10%）且 halt 集中于真实退化期（覆盖塌陷 p207–210 / ECE 尖峰 p229–235）→ **不回调**；旧阈值 0/111 印证过松。降级通知经模拟演练（4 项接线回归测试）证明 halt 时必送达。补全 `metric_history.jsonl` 每轮留痕 halt/warning 决策（此前覆盖类熔断 ece=None 不留痕），后续靠其累积真实触发样本。
 12. ~~**P2-10 特征发现启用评审**~~ ✅ 第十三轮已完成（**保持关闭**）：开评三段对账发现特征发现链路从未真正跑通——缺陷①调用点非法 kwargs `positions=/target_top_k=` 致 `TypeError` 被外层 `try/except` 吞掉（本轮已修 + 新增 `TestFeatureDiscoveryContract` 签名守卫）；修后影子跑真实三门暴露缺陷②池化 `y`(38970) 与 `base`/候选(7794) 形状不匹配，83/83 候选全部评估失败（"0 通过"是崩溃伪影，**非**无信号证据）；缺陷③ `base_feature_cols=list(POSITIONS)` 池化后目标在特征中（泄漏）且与生产派生特征契约不符。②③使流水线无法产出可信三门证据 → **保持 `feature_discovery_enabled=false`**，②③列入下轮队列专用修复（修通后才能做真正的三门影子评审）。附带 regret 参数回放：walk-forward 复现生产活状态（L∞=1.88e-4，链路健康），`shrink=0.30` 比 `shrink=0` 偏离小 55× → 参数全部不动；`forgetting` 死键（函数体 0 引用）标注 no-op。
 13. ~~**P2-11 conformal 影子转生产评估**~~ ✅ 第十六轮已完成（**裁决：不接入，保持影子**）：修复影子留痕断点（`save_prediction` 透传 conformal_set/coverage/source，此前 110 条归档 0 元数据）；walk-forward 回放 465 项评估给出三重否决证据——保形集合均宽 9.23（覆盖 0.916 < 同尺寸随机基线 0.923，每成员效率≈均匀基线零分辨力）、恒等式 465/465（集合≡概率排序前缀，接入不可能改变排序质量）、概率修正 top-8 仅 3.2% 期变化且命中 delta +0.4pp=噪声。样本仍不足（n=96 < 窗口 150）继续积累；数学核心固化为契约单测。`conformal_enabled=true` 影子语义不变（元数据 + drift guard 消费）。
-14. **P2-12 不确定性三分量长期跟踪**（第十七轮修复归档透传 + **第十八轮根治上游写盘后附加断链**）：`run_final_prediction` 现已在写 `final_prediction.json` 前附加 `uncertainty_detail`，自 **2026-12-05** 循环起每期真实留痕（此前 12-04 循环因修复在写盘后，归档仍 0 条）。当前可评估 480 位置样本（<2500 门槛），三分量与 top8 命中相关性全部不显著（最大 |r|=0.0505，1.11SE，perm_p=0.276）。待 n≥2500（约新增 500 期）后按同口径（置换检验，|corr|>2SE 且方向稳定）复算，在此之前**禁止**接入风险门控或据此调 rank。
+14. **P2-12 不确定性三分量长期跟踪**（第十七轮修复归档透传 + **第十八轮根治上游写盘后附加断链** + **第二十一轮补齐第三条断点：归档源实为 `pre_sale_prediction`（无该字段），`save_prediction` 已加纯函数兜底重算**）：自 **2026-12-06** 归档起 `uncertainty_detail` 应真实留痕（此前 final 有、归档 0）。当前可评估 480 位置样本（<2500 门槛），三分量与 top8 命中相关性全部不显著（最大 |r|=0.0505，1.11SE，perm_p=0.276）。待 n≥2500（约新增 500 期）后按同口径（置换检验，|corr|>2SE 且方向稳定）复算，在此之前**禁止**接入风险门控或据此调 rank。
 15. ~~**P2-10-续 特征发现流水线修复（专用轮）**~~ ✅ 第十四轮已完成：②改按位置评估（415 项评估 0 失败，伪影消除）；③base 改 past-only 滞后参考（lag1-3，不含当期数字）+ 候选滚动/差分/交互统一 shift(1)（泄漏消除）；附带修复 `fdr_bh_correct` 结构化 `fdr_q` 字段恒 1.0 的证据缺陷。影子重跑三门（7794 期）：4 个候选过门（+1.11~+1.71pp），人工复核**判定为多重检验噪声不接入**——BH 族仅 4 个置换过门者（全族 Bonferroni 415×0.005≈2≫0.05 无一存活）、lift 落在 415 项噪声极值带内、跨位置结构不连贯。`feature_discovery_enabled` 保持 false；证据强化见项 16。
 16. ~~**P2-10-终 三门证据强化后再评审**~~ ✅ 第十五轮已完成（P2-10 链路闭环）：(a) `fdr_bh_correct` 全族化（m=全部 415 项有效评估，窄族假象路径堵死）；(b) `evaluate` 加 A2 多折确认层（5-fold 均值±SE，判据 均值≥阈值 且 均值-2SE>0，拦截单 split 侥幸点估计）；(c) shuffle-y 空基线标定：415 项 **0 通过，假通过率 0.0%**（噪声地板干净，强化门在纯噪声下保持沉默）；(d) 上轮 4 个候选存留复核——**全部 KILLED 于 A2**（单 split +1.11~+1.71pp → 5 折均值 -0.257~+0.026pp，SE 0.24~0.48，无一达 2σ 显著），实测坐实"噪声"裁决，无需再等复现观察。`feature_discovery_enabled` **保持 false**（近 IID 下开启无意义且无存活候选）。
 17. **P2-10 观察性尾款（低频）**：每累积 ~500 期新数据后，用强化后的流水线（三阶段 + 全族 FDR）影子重跑一次发现（`_run_weekly_feature_discovery` 已带 7 天去重锁，计算预算 ~350-750s/次周级可接受）；若某候选在多折确认下持续存活且跨复现稳定，才再议人工评审接入——在那之前 `feature_discovery_enabled=false`，绝不自动上线。P2-10 主链已闭环，本项仅为长期观测，不阻塞其他队列项。

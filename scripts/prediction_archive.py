@@ -172,6 +172,48 @@ def _warn_unregistered_keys(predictions, period):
     except Exception:  # 边界统一捕获：告警失败不得影响归档
         pass
 
+
+# ── P2-12 第二十一轮（2026-12-06）：归档源为 pre_sale_prediction 的兜底重算 ──
+# 实证：归档 2026325 的 source=precomputed_reuse，取自 logs/pre_sale_prediction.json
+# （23 键，无 uncertainty_detail），而 final_prediction.json（26 键，有）不是归档源。
+# 第十八轮只在 final 路径附加，故归档仍 0 留痕。此处对缺失字段用纯函数
+# summary_from_record(fused_probs + model_top_k) 重算，覆盖任何归档来源。
+_ENHANCEMENT_CFG_CACHE = None
+
+
+def _load_prediction_enhancements():
+    """读取 config/scheduler_config_v8.json 的 prediction_enhancements（只读，进程内缓存）。"""
+    global _ENHANCEMENT_CFG_CACHE
+    if _ENHANCEMENT_CFG_CACHE is not None:
+        return _ENHANCEMENT_CFG_CACHE
+    try:
+        cfg_path = Path(__file__).resolve().parents[1] / "config" / "scheduler_config_v8.json"
+        with open(cfg_path, "r", encoding="utf-8") as f:
+            _ENHANCEMENT_CFG_CACHE = (json.load(f) or {}).get("prediction_enhancements", {}) or {}
+    except Exception:
+        _ENHANCEMENT_CFG_CACHE = {}
+    return _ENHANCEMENT_CFG_CACHE
+
+
+def _uncertainty_detail_for_position(p):
+    """位置级 uncertainty_detail：优先透传；缺失则用纯函数从融合概率重算。
+
+    纯元数据：只读 ``fused_probs`` / ``model_top_k``，绝不改动
+    ``top_k`` / ``probabilities`` / ``uncertainty`` / ``weights_used``。
+    缺失输入或异常时返回 None（schema 稳定，fail-safe）。
+    """
+    ud = p.get("uncertainty_detail")
+    if not isinstance(ud, dict):
+        try:
+            from src.core.models.uncertainty_decomposition import summary_from_record
+
+            ud = summary_from_record(_load_prediction_enhancements(), p)
+        except Exception:
+            ud = None
+    if isinstance(ud, dict):
+        return {k: _to_jsonable(v) for k, v in ud.items() if k in UNCERTAINTY_DETAIL_KEYS}
+    return None
+
 # i.i.d. 检验基线(随机猜即可达到) —— 来自 src/core/feedback_learning.py
 HIT_BASELINE = {"top1": 0.10, "top3": 0.30, "top5": 0.50, "top8": 0.80}
 # 业务目标阈值(理想目标；与无信息基线并列展示，**不设上限**)
@@ -643,22 +685,11 @@ def save_prediction(
                 else None
             ),
             "conformal_source": p.get("conformal_source"),
-            # 【P2-12 第十七轮 2026-12-04】不确定性三分量透传：生产预测链路
-            # （src/app/tasks/prediction.py，按 config.prediction_enhancements
-            # .uncertainty_decomposition 默认 enabled=true）为每位置附加
-            # uncertainty_detail（aleatoric/epistemic/boundary_risk/combined…），
-            # 但本写入方显式挑选字段时把它丢弃 —— 实测 1225 个位置槽 0 条留痕，
-            # 队列项 14（P2-12）因此永远无法评估（与保形元数据同一断链模式）。
-            # 纯透传 + 键白名单，缺失写 None 保持 schema 稳定；不改任何预测数值。
-            "uncertainty_detail": (
-                {
-                    _k: _to_jsonable(_v)
-                    for _k, _v in p["uncertainty_detail"].items()
-                    if _k in UNCERTAINTY_DETAIL_KEYS
-                }
-                if isinstance(p.get("uncertainty_detail"), dict)
-                else None
-            ),
+            # 【P2-12 第十七/二十一轮】三分量：优先透传 uncertainty_detail；
+            # 归档源为 pre_sale_prediction（不含该字段）时，由纯函数从
+            # fused_probs + model_top_k 重算，保证队列项 14 有样本。
+            # 纯元数据，不改任何预测数值；缺失/异常写 None 保持 schema 稳定。
+            "uncertainty_detail": _uncertainty_detail_for_position(p),
         }
 
     # 【2026-10-06·防两份预测加固】同期覆盖前保留对账事实：send_report 若异常

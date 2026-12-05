@@ -1,0 +1,14 @@
+#!/bin/sh
+# 提交前工作目录边界校验。
+# 仅在云端仓库启用：git config core.hooksPath scripts/git-hooks
+# 作用：拒绝在非云端仓库根、或暂存路径越界时提交。
+repo_root=$(git rev-parse --show-toplevel 2>/dev/null) || exit 1
+if command -v python >/dev/null 2>&1; then
+    PY=python
+elif command -v py >/dev/null 2>&1; then
+    PY=py
+else
+    echo "[boundary] 未找到 python，拒绝提交（工作目录护栏）" >&2
+    exit 1
+fi
+exec "$PY" "$repo_root/scripts/guard/workdir_boundary.py"

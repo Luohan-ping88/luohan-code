@@ -101,3 +101,58 @@ def test_whitelist_only(monkeypatch, tmp_path):
     pos["uncertainty_detail"] = {"aleatoric": 0.1, "evil_key": 999}
     out = _save(monkeypatch, tmp_path, pos)
     assert set(out["uncertainty_detail"]) == {"aleatoric"}
+
+
+# ── 配置读取与重算异常的降级路径（第二十一轮新增代码 184-215 行） ──
+
+
+def test_load_enhancements_reads_repo_config(monkeypatch):
+    monkeypatch.setattr(pa, "_ENHANCEMENT_CFG_CACHE", None)
+    cfg = pa._load_prediction_enhancements()
+    assert isinstance(cfg, dict)
+    assert cfg["uncertainty_decomposition"]["enabled"] is True
+
+
+def test_load_enhancements_cache_hit_skips_io(monkeypatch):
+    cached = {"uncertainty_decomposition": {"enabled": False}}
+    monkeypatch.setattr(pa, "_ENHANCEMENT_CFG_CACHE", cached)
+
+    def _boom(*_a, **_k):
+        raise AssertionError("缓存命中时不应再读文件")
+
+    monkeypatch.setattr("builtins.open", _boom)
+    assert pa._load_prediction_enhancements() is cached
+
+
+def test_load_enhancements_unreadable_config_is_empty(monkeypatch):
+    monkeypatch.setattr(pa, "_ENHANCEMENT_CFG_CACHE", None)
+    monkeypatch.setattr("builtins.open", lambda *_a, **_k: (_ for _ in ()).throw(OSError("x")))
+    assert pa._load_prediction_enhancements() == {}
+    # 异常结果也被缓存，避免每个位置重复尝试 IO
+    assert pa._ENHANCEMENT_CFG_CACHE == {}
+
+
+def test_recompute_exception_yields_none(monkeypatch, tmp_path):
+    import src.core.models.uncertainty_decomposition as ud
+
+    def _raise(*_a, **_k):
+        raise RuntimeError("recompute failed")
+
+    monkeypatch.setattr(ud, "summary_from_record", _raise)
+    out = _save(monkeypatch, tmp_path, _base_pos())
+    assert out["uncertainty_detail"] is None
+
+
+def test_recompute_non_dict_yields_none(monkeypatch, tmp_path):
+    import src.core.models.uncertainty_decomposition as ud
+
+    monkeypatch.setattr(ud, "summary_from_record", lambda *_a, **_k: [0.1, 0.2])
+    out = _save(monkeypatch, tmp_path, _base_pos())
+    assert out["uncertainty_detail"] is None
+
+
+def test_present_empty_dict_is_not_recomputed(monkeypatch, tmp_path):
+    pos = _base_pos()
+    pos["uncertainty_detail"] = {}
+    out = _save(monkeypatch, tmp_path, pos)
+    assert out["uncertainty_detail"] == {}

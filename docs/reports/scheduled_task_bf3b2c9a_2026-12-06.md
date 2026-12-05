@@ -109,3 +109,86 @@
 | 12-06 产物 | **无**（文件名含 20261206 的产物 0 个） | `deliverables/` 扫描 |
 
 **结论**：12-05 日循环完整成功（取数→训练→预测→对账→邮件→报告），且本轮确认其预测已携带 `uncertainty_detail`，但归档源为 pre-sale 导致未留痕——已在归档层兜底修复，自下一次归档起生效。12-06 截至报告时刻尚未到启动点，无异常。
+
+## 八、补充运行：测试覆盖补齐（手动触发）
+
+**触发**：客户要求“指向 Luohan-ping88/luohan-code 重新跑补充测试覆盖”，手动执行于 2026-12-06 07:04（Asia/Shanghai）。
+**说明**：上一轮该任务曾因执行环境无代码而空跑；本轮先校验工作目录，再执行覆盖审查。
+
+### 8.1 工作目录校验（第一步）
+
+| 检查 | 结果 |
+|---|---|
+| `git rev-parse --show-toplevel` | `F:\cloud\luohan-code` |
+| 远端 `origin` | `https://github.com/Luohan-ping88/luohan-code.git` |
+| 起始 HEAD | `a50aa24`，`main` |
+| 本地 `F:\PL5` | 未读写、未执行 git |
+
+### 8.2 审查范围与结论
+
+逐提交核对近 10 天源码改动是否带测试：
+
+- 带测试：`87a5919`、`c0b7d23`、`89979d9`、`9858bfc`、`17e4b86`、`c68fefd` 等；
+- 唯一缺测试的源码改动是 `0e577ca`（`_lingering_children`），已在上一轮补齐（`98218a3`，5 例）；
+- 本轮发现 `87a5919` 虽带 5 例，但新增函数 `_load_prediction_enhancements` / `_uncertainty_detail_for_position` 的**配置读取与异常降级分支未覆盖**。
+
+### 8.3 覆盖率缺口与补测
+
+定向测量（仅相关测试，非全量）：
+
+| 指标 | 补测前 | 补测后 |
+|---|---|---|
+| `scripts/prediction_archive.py` 行覆盖 | 25%（Stmts 584，Miss 439） | 26%（Miss 435） |
+| 新增代码 184–215 行 | 部分分支未覆盖 | 全部覆盖（Missing 列表已不含该区间） |
+| 该文件相关测试 | 8 passed | 14 passed |
+
+新增 6 例（`tests/unit/test_uncertainty_detail_fallback.py`）：
+
+1. 配置读取：真实 `scheduler_config_v8.json` 中 `uncertainty_decomposition.enabled=true`；
+2. 缓存命中：不再触发文件 IO；
+3. 配置不可读：降级为 `{}` 且异常结果同样缓存；
+4. 重算异常：降级 `None`，不抛错；
+5. 重算返回非 dict：降级 `None`；
+6. 显式空 dict：按“已有字段”处理，不重算。
+
+### 8.4 验证
+
+| 项目 | 结果 |
+|---|---|
+| 定向测试（fallback + archive） | **14 passed** |
+| 相关回归集（含护栏/回滚/归档/收尾 6 个文件） | **38 passed** |
+| `ruff check` | All checks passed |
+| 工作目录护栏 | `{"ok": true, "root": "F:\\cloud\\luohan-code", ...}` |
+| 全量测试与全量覆盖率 | **未执行**（本轮按模块定向；棘轮基线 45.15% 未重新测量） |
+
+### 8.5 生产侧实证（修复是否真的生效）
+
+读取 `data/archive/prediction_archive.json`（247 期）：
+
+| 期号 | 归档 source | 位置槽 | `uncertainty_detail` 非空 |
+|---|---|---|---|
+| 2026325 | `precomputed_reuse` | 5 | **0**（修复前） |
+| 2026326 | `precomputed_reuse` | 5 | **5/5**（修复后） |
+
+说明 `87a5919` 的兜底重算在真实日循环归档中已生效，且归档源正是 pre-sale 路径。
+
+### 8.6 本轮提交
+
+| SHA | 时间 | 改动 | 说明 |
+|---|---|---|---|
+| `980e699` | 2026-12-06 07:03:50 +08:00 | 1 文件 +55 | 新增 6 例降级路径测试 |
+
+### 8.7 与日循环对照（12-06）
+
+| 检查项 | 结果 | 证据 |
+|---|---|---|
+| 是否启动 | **已启动**：`start` 2026-12-06T01:00:00.330387+08:00，PID 9832，cwd 为云端仓库 | `logs/cloud_daily_cycle_history.jsonl` |
+| 是否完成 | **已完成**：`finish` 2026-12-06T05:03:58，耗时 14637.8s，exit 0 | 同上 |
+| 成功数 | **29/29**，`last_run_success=true`，无失败/超时任务 | finish 记录 `status` 字段 |
+| 残留子进程 | 2 个，状态 `stopped`（仅留痕，未 kill） | finish 记录 `lingering_children` |
+| 训练/推理/预测 | 已形成，归档 2026326 含 5/5 `uncertainty_detail` | `data/archive/prediction_archive.json` |
+
+### 8.8 遗留项
+
+1. 全量测试与全量覆盖率本轮未跑（按任务要求只做模块定向），棘轮基线状态沿用 45.15%，下一次定时轮应补测。
+2. `2026325` 的历史留痕仍为空；如需回补需另立只读回填轮，本轮不改写生产归档。

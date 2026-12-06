@@ -16,7 +16,9 @@
       对比顺序 = 【Top8 为基数核验】 → Top5 → Top3 (对照 i.i.d. 基线 0.80/0.50/0.30)
       给出最佳/最差位置、根因分析、优化建议(坚持"以实际数据为准")。
 
-所有写操作均防御式, 绝不抛异常影响调用方(邮件/日循环)。
+所有写操作均防御式：解析/渲染/增强更新失败绝不抛异常影响调用方(邮件/日循环)。
+唯一例外是**归档落盘本身**——写入失败或写后读回不一致会抛 ``RuntimeError``，
+由调用方防御式捕获并告警（不能把"没保存成功"伪装成成功）。
 """
 
 import json
@@ -292,23 +294,55 @@ def _load_archive():
     return {}
 
 
+def _read_archive_text(path):
+    """读回归档文件文本（独立函数便于单测注入读回不一致）。"""
+    return Path(path).read_text(encoding="utf-8")
+
+
 def _save_archive(arch):
+    """原子写归档，并做**写后读回校验**。
+
+    Returns:
+        True —— 仅当磁盘内容与本次写入**逐字节一致**。
+
+    Raises:
+        RuntimeError: 写入失败或读回内容与写入不一致。
+
+    背景（2026-12-06 客户令）：云端 2026320–2026324 五期预测未进入归档，而系统
+    从未告警/对账 —— 归档是命中评估的唯一事实源，「写盘成功但实际没落」绝不能
+    静默通过。原实现 write→replace 后不再确认，故在此强制读回比对。
+    """
     ARCHIVE_DIR.mkdir(parents=True, exist_ok=True)
+    payload = json.dumps(arch, indent=2, ensure_ascii=False)
     # 原子写：先写临时文件再 rename，避免进程崩溃/并发写导致 canonical JSON 损坏。
     # 客户原则要求"每期预测结果保存"是决策依据 → 归档数据完整性优先。
     _tmp = ARCHIVE_JSON.with_suffix(".tmp")
     try:
-        _tmp.write_text(json.dumps(arch, indent=2, ensure_ascii=False), encoding="utf-8")
+        _tmp.write_text(payload, encoding="utf-8")
         _tmp.replace(ARCHIVE_JSON)  # os.replace：同文件系统内原子替换
     except Exception:
-        # 兜底：仍尝试直接写，保证不丢数据；失败则上抛交由调用方防御式吞掉
+        # 兜底：仍尝试直接写，保证不丢数据；两者都失败才上抛。
         try:
-            ARCHIVE_JSON.write_text(
-                json.dumps(arch, indent=2, ensure_ascii=False), encoding="utf-8"
-            )
+            ARCHIVE_JSON.write_text(payload, encoding="utf-8")
         except Exception as e:
-            logger.warning(f"[prediction_archive.py:L111] 静默异常已留痕: {e!r}")
-        raise
+            logger.error(f"[归档] 写入失败(原子写与直写均失败): {e!r}")
+            raise
+
+    # 写后读回校验：任何读取失败或内容不一致都必须显式失败。
+    try:
+        on_disk = _read_archive_text(ARCHIVE_JSON)
+    except Exception as e:
+        logger.error(f"[归档] 写后读回失败: {e!r}")
+        raise RuntimeError(f"归档写后读回失败: {e!r}") from e
+    if on_disk != payload:
+        logger.error(
+            "[归档] 写后读回校验失败：磁盘内容与本次写入不一致 "
+            "(disk=%d bytes, expected=%d bytes)",
+            len(on_disk),
+            len(payload),
+        )
+        raise RuntimeError("归档写后读回校验失败：磁盘内容与本次写入不一致")
+    return True
 
 
 # ─────────────────────────────────────────────
@@ -792,7 +826,12 @@ def save_prediction(
         )
 
     arch[str(period)] = rec
-    _save_archive(arch)
+    _saved = _save_archive(arch)
+    if _saved is not True:
+        # 落盘未通过读回校验 → 必须可见（调用方防御式捕获并告警）：
+        # 静默丢期正是 2026320–2026324 缺口长期未被发现的根因。
+        logger.error("[归档] 第%d期写入未通过读回校验(返回 %r)", period, _saved)
+        raise RuntimeError(f"第{period}期归档写入未通过读回校验: {_saved!r}")
 
     REPORTS_DIR.mkdir(parents=True, exist_ok=True)
     html = render_prediction_doc(rec)
@@ -858,10 +897,82 @@ def archive_prediction_if_absent(
 # ─────────────────────────────────────────────
 # 2. 对账(次日 data_fetch 后调用)
 # ─────────────────────────────────────────────
-def reconcile_all(processed_csv):
+def check_archive_gap(arch, latest_prediction_period=None):
+    """校验归档未断号：**最新预测期号 − 归档最大期号 ≤ 1**，且最新预测期在档。
+
+    Args:
+        arch: 归档字典（键=期号字符串）。
+        latest_prediction_period: 日循环最近一次产出的预测目标期号（int/str/None）。
+            为 None 时无法校验，返回 ``ok=True`` 并注明 reason（不静默，可审计）。
+
+    Returns:
+        dict::
+            {
+              "ok": bool,
+              "latest_prediction_period": int|None,
+              "archive_max_period": int|None,
+              "gap": int|None,           # latest − archive_max
+              "missing": [int, ...],     # 缺口期号（已排序，最多 1000 条）
+              "reason": str,
+            }
+
+    背景（2026-12-06 客户令）：云端 AI 自产 2026323/2026324 预测未入归档，系统
+    从未发现。本函数是"每轮对账"的断号闸门：最新预测期若领先归档最大期超过 1，
+    或最新预测期本身缺失，则 ``ok=False``，由调用方 fail 任务（不得静默跳过）。
+    """
+    result = {
+        "ok": True,
+        "latest_prediction_period": None,
+        "archive_max_period": None,
+        "gap": None,
+        "missing": [],
+        "reason": "",
+    }
+    try:
+        periods = sorted({int(k) for k in (arch or {}) if str(k).isdigit()})
+        if not periods:
+            result["ok"] = False
+            result["reason"] = "归档为空"
+            return result
+        archive_max = periods[-1]
+        result["archive_max_period"] = archive_max
+        if latest_prediction_period is None:
+            result["reason"] = "未提供最新预测期号，跳过断号校验"
+            return result
+
+        latest = int(latest_prediction_period)
+        result["latest_prediction_period"] = latest
+        result["gap"] = latest - archive_max
+        present = set(periods)
+
+        if latest - archive_max > 1:
+            result["ok"] = False
+            # 上限 1000，避免异常期号导致超大列表
+            missing = [p for p in range(archive_max + 1, latest + 1) if p not in present]
+            result["missing"] = missing[:1000]
+            result["reason"] = (
+                f"最新预测期 {latest} 领先归档最大期 {archive_max} 达 {latest - archive_max} 期"
+            )
+        elif latest - archive_max < 0 and latest not in present:
+            # 归档最大期已超过最新预测期，但最新预测期本身缺失（内部断号）
+            result["ok"] = False
+            result["missing"] = [latest]
+            result["reason"] = f"最新预测期 {latest} 不在归档中"
+    except Exception as e:  # 校验失败必须显式失败，不得静默放行
+        result["ok"] = False
+        result["reason"] = f"断号校验异常: {e!r}"
+    return result
+
+
+def reconcile_all(processed_csv, latest_prediction_period=None):
     """按计划号查真实开奖, 对已归档但未对账的预测计算每位置 top8/5/3 命中。
 
-    Returns: {"reconciled":n, "pending":n, "total":n}
+    Args:
+        processed_csv: 已处理数据 CSV（含 period/wan/qian/bai/shi/ge）。
+        latest_prediction_period: 日循环最近一次产出的预测目标期号；用于断号校验
+            （见 :func:`check_archive_gap`）。None 时跳过该项校验。
+
+    Returns: {"reconciled":n, "pending":n, "total":n, "gap_ok":bool, "gap":{...}}
     """
     import pandas as pd
 
@@ -920,7 +1031,24 @@ def reconcile_all(processed_csv):
     except Exception as _ue:
         logger.warning(f"[归档] 增强更新失败(不影响主链): {_ue}")
 
-    return {"reconciled": reconciled, "pending": pending, "total": len(arch)}
+    # 【2026-12-06 客户令】断号闸门：最新预测期 − 归档最大期 ≤ 1，否则显式失败信号。
+    # 只计算并返回，由调用方（task_reconcile_archive）决定 fail；不得静默跳过。
+    gap = check_archive_gap(arch, latest_prediction_period)
+    if not gap["ok"]:
+        logger.error(
+            "[对账归档] 归档断号: %s (missing=%s)",
+            gap["reason"],
+            gap["missing"][:20],
+        )
+
+    return {
+        "reconciled": reconciled,
+        "pending": pending,
+        "total": len(arch),
+        "gap_ok": gap["ok"],
+        "gap": gap,
+        "gaps": gap["missing"],
+    }
 
 
 # ─────────────────────────────────────────────

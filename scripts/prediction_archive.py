@@ -912,7 +912,8 @@ def check_archive_gap(arch, latest_prediction_period=None):
               "latest_prediction_period": int|None,
               "archive_max_period": int|None,
               "gap": int|None,           # latest − archive_max
-              "missing": [int, ...],     # 缺口期号（已排序，最多 1000 条）
+              "missing": [int, ...],     # 尾部缺口期号（已排序，最多 1000 条）
+              "internal_missing": [int, ...],  # 低于最大期的内部空洞（只报告不 fail）
               "reason": str,
             }
 
@@ -926,6 +927,7 @@ def check_archive_gap(arch, latest_prediction_period=None):
         "archive_max_period": None,
         "gap": None,
         "missing": [],
+        "internal_missing": [],
         "reason": "",
     }
     try:
@@ -944,6 +946,13 @@ def check_archive_gap(arch, latest_prediction_period=None):
         result["latest_prediction_period"] = latest
         result["gap"] = latest - archive_max
         present = set(periods)
+        # 【2026-12-07】内部断号：低于归档最大期的空洞。原闸门只看尾部，
+        # 2026320–2026324 这类"被更晚期次掩盖"的缺口会漏检（实测当前归档有 10 个
+        # 内部空洞仍返回 ok=True）。这里只报告不 fail：历史已存在若干待查空洞，
+        # 直接 fail 会阻断日循环；由调用方 WARNING 留痕，待清理后再评估是否升级。
+        result["internal_missing"] = [
+            p for p in range(periods[0], archive_max) if p not in present
+        ][:1000]
 
         if latest - archive_max > 1:
             result["ok"] = False
@@ -1040,6 +1049,13 @@ def reconcile_all(processed_csv, latest_prediction_period=None):
             gap["reason"],
             gap["missing"][:20],
         )
+    if gap.get("internal_missing"):
+        # 内部空洞（被更晚期次掩盖）不阻断主链，但必须可见——2026320–2026324 正是此类。
+        logger.warning(
+            "[对账归档] 归档内部断号 %d 期（尾部闸门不覆盖，仅告警）: %s",
+            len(gap["internal_missing"]),
+            gap["internal_missing"][:20],
+        )
 
     return {
         "reconciled": reconciled,
@@ -1048,6 +1064,7 @@ def reconcile_all(processed_csv, latest_prediction_period=None):
         "gap_ok": gap["ok"],
         "gap": gap,
         "gaps": gap["missing"],
+        "internal_gaps": gap.get("internal_missing", []),
     }
 
 

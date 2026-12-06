@@ -1500,7 +1500,22 @@ class TaskHandlersMixin:
             from src.core.config import PROCESSED_DATA_DIR
 
             csv = PROCESSED_DATA_DIR / "pl5_processed.csv"
-            summary = reconcile_all(str(csv))
+            # 【2026-12-06 客户令】断号校验的"最新预测期"：取日循环最近产出的
+            # final/pre_sale 预测目标期号（next_period）中最大者。取不到则传 None
+            # （reconcile_all 会注明"跳过断号校验"，不静默）。
+            _latest_pred = None
+            for _fn in ("final_prediction.json", "pre_sale_prediction.json"):
+                try:
+                    _fp = LOGS_DIR / _fn
+                    if not _fp.exists():
+                        continue
+                    _np = json.loads(_fp.read_text(encoding="utf-8")).get("next_period")
+                    if _np is not None:
+                        _np_i = int(_np)
+                        _latest_pred = _np_i if _latest_pred is None else max(_latest_pred, _np_i)
+                except Exception as _np_e:
+                    logger.warning(f"  [对账归档] 读取 {_fn} 的 next_period 失败: {_np_e}")
+            summary = reconcile_all(str(csv), latest_prediction_period=_latest_pred)
             logger.info(f"  [对账归档] 完成: {summary}")
 
             # 【经验回放】把真实对账结果回填到经验回放库（按 target_period JOIN，去重避免重复计数）
@@ -1661,6 +1676,12 @@ class TaskHandlersMixin:
                 )
             except Exception as _rg:
                 logger.warning(f"  [F2-2 replay_gate] 执行失败(不影响主链): {_rg}")
+            # 【2026-12-06 客户令】断号闸门：有缺口必须 FAIL，不得静默跳过。
+            # 放在 replay/audit 之后，保证已对账事实先落库，再显式报失败。
+            if not summary.get("gap_ok", True):
+                _gap_msg = f"归档断号: {summary.get('gap', {}).get('reason', 'unknown')}"
+                logger.error(f"  [对账归档] {_gap_msg} (missing={summary.get('gaps', [])[:20]})")
+                raise RuntimeError(_gap_msg)
             if self.workflow_enabled and self.orchestrator:
                 try:
                     self.orchestrator.complete_task("reconcile_archive")

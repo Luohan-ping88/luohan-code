@@ -897,6 +897,16 @@ def archive_prediction_if_absent(
 # ─────────────────────────────────────────────
 # 2. 对账(次日 data_fetch 后调用)
 # ─────────────────────────────────────────────
+# 【2026-12-08】已解释/待查的历史内部空洞基线。低于归档最大期的空洞若在此集合内：
+# 仅 INFO 计数；不在集合内的"新增空洞"才 WARNING 告警——避免固定历史空洞每天刷屏、
+# 淹没真正的新缺口。清理或确认合法后必须从本集合删除（队列项 23）；禁止把新空洞
+# 直接加进来"消音"（加基线需在分析文档记录原因与日期）。
+_KNOWN_ARCHIVE_HOLES = frozenset({
+    2026190, 2026202, 2026203, 2026224, 2026233,  # 历史空洞，待查（队列项 23）
+    2026320, 2026321, 2026322, 2026323, 2026324,  # 2026-12-04 git restore 回滚永久丢失
+})
+
+
 def check_archive_gap(arch, latest_prediction_period=None):
     """校验归档未断号：**最新预测期号 − 归档最大期号 ≤ 1**，且最新预测期在档。
 
@@ -914,6 +924,7 @@ def check_archive_gap(arch, latest_prediction_period=None):
               "gap": int|None,           # latest − archive_max
               "missing": [int, ...],     # 尾部缺口期号（已排序，最多 1000 条）
               "internal_missing": [int, ...],  # 低于最大期的内部空洞（只报告不 fail）
+              "new_internal_missing": [int, ...],  # 不在已知基线内的新增空洞（WARNING）
               "reason": str,
             }
 
@@ -928,6 +939,7 @@ def check_archive_gap(arch, latest_prediction_period=None):
         "gap": None,
         "missing": [],
         "internal_missing": [],
+        "new_internal_missing": [],
         "reason": "",
     }
     try:
@@ -953,6 +965,11 @@ def check_archive_gap(arch, latest_prediction_period=None):
         result["internal_missing"] = [
             p for p in range(periods[0], archive_max) if p not in present
         ][:1000]
+        # 【2026-12-08】已知历史基线之外的"新增空洞"才告警，避免固定 10 个历史空洞
+        # 每天刷 WARNING、淹没真正的新缺口（如未来再出现 2026330 这类遗漏）。
+        result["new_internal_missing"] = [
+            p for p in result["internal_missing"] if p not in _KNOWN_ARCHIVE_HOLES
+        ]
 
         if latest - archive_max > 1:
             result["ok"] = False
@@ -1049,12 +1066,17 @@ def reconcile_all(processed_csv, latest_prediction_period=None):
             gap["reason"],
             gap["missing"][:20],
         )
-    if gap.get("internal_missing"):
-        # 内部空洞（被更晚期次掩盖）不阻断主链，但必须可见——2026320–2026324 正是此类。
+    if gap.get("new_internal_missing"):
         logger.warning(
-            "[对账归档] 归档内部断号 %d 期（尾部闸门不覆盖，仅告警）: %s",
+            "[对账归档] 新增归档内部断号 %d 期（不在已知基线，需登记/回补）: %s",
+            len(gap["new_internal_missing"]),
+            gap["new_internal_missing"][:20],
+        )
+    elif gap.get("internal_missing"):
+        # 全部为已登记的历史空洞：仅 INFO，不刷 WARNING。
+        logger.info(
+            "[对账归档] 归档内部断号 %d 期均为已知基线（见 _KNOWN_ARCHIVE_HOLES）",
             len(gap["internal_missing"]),
-            gap["internal_missing"][:20],
         )
 
     return {
@@ -1065,6 +1087,7 @@ def reconcile_all(processed_csv, latest_prediction_period=None):
         "gap": gap,
         "gaps": gap["missing"],
         "internal_gaps": gap.get("internal_missing", []),
+        "new_internal_gaps": gap.get("new_internal_missing", []),
     }
 
 

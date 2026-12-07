@@ -78,9 +78,10 @@
 
 - 本地测试提交（HTTPS 推送前）：`678d9fc` — `test(archive): 覆盖 task_reconcile_archive 断号闸门 fail_task 与降级路径`（1 file, +241）
 - 本地报告提交（HTTPS 推送前）：`479132a` — `docs(report): 2026-12-07 回归测试覆盖补齐报告`
-- 远端最终提交：`d539177` — `test(coverage): 覆盖 task_reconcile_archive 断号闸门与降级路径 + 2026-12-07 报告`
+- 远端内容提交：`d539177` — `test(coverage): 覆盖 task_reconcile_archive 断号闸门与降级路径 + 2026-12-07 报告`
   - 原因：`git push origin main` 因设备码认证被取消而失败（`fatal: User canceled device code authentication` / `No anonymous write access`），按任务要求改用 GitHub 接口（`push_files`）一次性写入测试与报告；
-  - 对齐：`git fetch origin main` + `git reset --soft origin/main` 后，本地 `HEAD == origin/main == d539177`，两个交付文件与远端逐字节一致（`git status` 无差异）。
+  - 说明：`d539177` 之后仅对本报告做过 SHA 准确性补充说明（纯文档提交）；远端最终 HEAD 以 `git rev-parse origin/main` 实测为准。
+  - 对齐：`git fetch origin main` + `git reset --soft origin/main` 后，本地 `HEAD == origin/main`，测试与报告文件与远端一致（`git status` 无差异）。
 
 ## 6. 未覆盖遗留项
 

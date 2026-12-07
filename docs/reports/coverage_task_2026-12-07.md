@@ -46,7 +46,7 @@
 
 - 工具口径：pytest 9.0.2 + pytest-cov 7.1.0 + coverage 7.13.5，`--cov-report=term-missing`，语句覆盖率，`--cov=src.app._scheduler_task_handlers`。
 - 基线测量 commit：`79603c2`（本轮开工 HEAD）。
-- 补测后测量 commit：`678d9fc`（测试提交）。
+- 补测后测量 commit：`678d9fc`（本地测试提交）。
 
 | 被测对象 | 基线 | 补测后 | 说明 |
 |---|---|---|---|
@@ -76,8 +76,11 @@
 
 ## 5. 提交 SHA
 
-- 测试提交：`678d9fc` — `test(archive): 覆盖 task_reconcile_archive 断号闸门 fail_task 与降级路径`（1 file, +241）
-- 本报告提交：紧随 `678d9fc` 的下一次提交（仅新增本文件）
+- 本地测试提交（HTTPS 推送前）：`678d9fc` — `test(archive): 覆盖 task_reconcile_archive 断号闸门 fail_task 与降级路径`（1 file, +241）
+- 本地报告提交（HTTPS 推送前）：`479132a` — `docs(report): 2026-12-07 回归测试覆盖补齐报告`
+- 远端最终提交：`d539177` — `test(coverage): 覆盖 task_reconcile_archive 断号闸门与降级路径 + 2026-12-07 报告`
+  - 原因：`git push origin main` 因设备码认证被取消而失败（`fatal: User canceled device code authentication` / `No anonymous write access`），按任务要求改用 GitHub 接口（`push_files`）一次性写入测试与报告；
+  - 对齐：`git fetch origin main` + `git reset --soft origin/main` 后，本地 `HEAD == origin/main == d539177`，两个交付文件与远端逐字节一致（`git status` 无差异）。
 
 ## 6. 未覆盖遗留项
 

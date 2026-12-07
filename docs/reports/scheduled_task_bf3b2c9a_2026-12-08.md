@@ -24,7 +24,7 @@
 6. 测试：新增 3 项单测；`pytest` 归档闸门两文件 **21 passed**；`ruff` 通过；`big_file_gate` PASS；聚焦回归 **23 passed**；`workdir_boundary` `ok=true`。
 7. 证据（只读 `F:\cloud\_sync\r23_baseline_proof.py`）：真实归档 `new_internal_missing=[]`；合成移除 2026300 → `[2026300]`。
 8. 文档：分析文档 7.25 节、队列项 23 更新；提交 `4b9c6a6`。
-9. 生成本报告并随改动提交、DNS 旁路推送 `main`。
+9. 生成本报告并随改动提交；DNS 旁路推送：**首次主 IP（140.82.112.3）超时 >180s**，停止后用**备用 IP（140.82.112.4）重试成功**（`c4cde8f..4ad2af5`），最终 `origin/main...HEAD` 同步 0/0。
 
 ## 三、测试明细
 

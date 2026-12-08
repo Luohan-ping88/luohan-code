@@ -83,7 +83,7 @@ class TaskHandlersMixin:
                 return True
 
             # 子进程编码：Windows 默认 cp936，父进程若按 utf-8 解码会得到乱码
-            # （2026-10-20 首跑实测：[LAO]  A=5 ...）。强制子进程 stdout 走 utf-8。
+            # （2026-10-20 首跑实测：[LAO] ɼ A=5 ...）。强制子进程 stdout 走 utf-8。
             _env = dict(os.environ)
             _env["PYTHONIOENCODING"] = "utf-8"
             _env["PYTHONUTF8"] = "1"

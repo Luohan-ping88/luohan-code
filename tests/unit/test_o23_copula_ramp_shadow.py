@@ -9,7 +9,7 @@ O-23 定性（2026-09-28，代码审查 + 零假设蒙特卡洛反证）：
     不可区分，属**结构性伪信号**而非编码 bug。
 
 本测试与 O-18 同构：**不复刻实现**，从生产文件切出打点源码原样 exec，
-确��测的就是生产逻辑本身。打点为纯只读，不改变任何数值。
+确认测的就是生产逻辑本身。打点为纯只读，不改变任何数值。
 
 配套修复：src/core/models/advanced_sequence.py 的 np.math.gamma/lgamma
 （numpy 2.4.4 已移除 np.math -> AttributeError -> t-copula 分支静默返回 0.1）。
@@ -54,7 +54,7 @@ class _FakeLogger:
 @pytest.fixture()
 def prod_state():
     sys.path.insert(0, str(ROOT))
-    import src.core.models.enhanced_predictor as ep  # noqa: PLC0415
+    import src.core.models.enhanced_predictor as ep
 
     ep._O23_RAMP_SEEN.clear()
     ep._O23_RAMP_CNT[0] = 0

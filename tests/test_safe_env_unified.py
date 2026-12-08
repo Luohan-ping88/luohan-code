@@ -22,7 +22,7 @@ MONITOR = ROOT / "monitor"
 if str(MONITOR) not in sys.path:
     sys.path.insert(0, str(MONITOR))
 
-import pl5_proc_utils as pu
+import pl5_proc_utils as pu  # noqa: E402
 
 
 @pytest.fixture(autouse=True)
@@ -88,7 +88,7 @@ def test_all_thread_keys_consistent(monkeypatch):
 
 
 def test_fast_mode_flags_stripped(monkeypatch):
-    """生产模式铁律：任何快速/跳过开关都不得传染给子进��。"""
+    """生产模式铁律：任何快速/跳过开关都不得传染给子进程。"""
     _low_mem(monkeypatch)
     for flag in pu.FAST_MODE_FLAGS:
         monkeypatch.setenv(flag, "1")

@@ -918,7 +918,6 @@ def check_archive_gap(arch, latest_prediction_period=None):
 
     Returns:
         dict::
-
             {
               "ok": bool,
               "latest_prediction_period": int|None,

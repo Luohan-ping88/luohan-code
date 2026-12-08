@@ -227,6 +227,7 @@ ARCHIVE_JSON = ARCHIVE_DIR / "prediction_archive.json"
 REPORTS_DIR = ARCHIVE_DIR / "reports"
 AUDIT_HTML = ARCHIVE_DIR / "audit_report.html"
 AUDIT_JSON = ARCHIVE_DIR / "audit_report.json"
+STABILITY_JSON = ARCHIVE_DIR / "stability_report.json"
 
 # 【H-2 2026-11-04】「重跑覆盖」拦截阈值（秒）：显式预测时刻比已归档时刻**晚**超过
 # 该时长时，判定为重跑覆盖（新产物时间冒充原始预测时间），保留原值不采纳。
@@ -990,6 +991,139 @@ def check_archive_gap(arch, latest_prediction_period=None):
     return result
 
 
+# ─────────────────────────────────────────────
+# 2a. 预测稳定性审计（2026-12-08 客户令：自主补齐检测机制）
+# ─────────────────────────────────────────────
+# 背景：十位 Top8 曾连续 4 期使用同一集合（仅顺序变化），十位 BSTS 排名连续 58 期
+# 不变；既有退化守卫只看 KL 近均匀，没有检查"用户直接看到的候选集合是否长期不变"。
+# 本审计把这类结果合理性异常变成每日可观测信号：只报告/告警，不改预测、不阻断对账。
+STABILITY_MODEL_NAMES = ("stacking", "hmm", "copula", "bsts", "mamba", "itransformer")
+TOP8_SET_STREAK_ALERT = 3       # 同一 Top8 集合连续 >=3 期：告警
+MODEL_RANK_STREAK_ALERT = 10    # 同一底模完整排名连续 >=10 期：告警
+
+
+def _terminal_repeat_streak(values):
+    """返回序列末尾与最新值连续相同的期数（最新值缺失时返回 0）。"""
+    if not values:
+        return 0
+    latest = values[-1]
+    if latest is None or latest == () or latest == []:
+        return 0
+    streak = 1
+    for i in range(len(values) - 1, 0, -1):
+        prev = values[i - 1]
+        if prev is None or prev == () or prev == [] or values[i] != prev:
+            break
+        streak += 1
+    return streak
+
+
+def _distribution_stats(fused_probs):
+    """返回 (KL vs 均匀分布, Top8 边界 margin)；输入非 10 维有效概率时返回 (None, None)。"""
+    import math
+
+    try:
+        p = [float(v) for v in fused_probs]
+    except (TypeError, ValueError):
+        return None, None
+    if len(p) != 10 or any(not math.isfinite(v) for v in p):
+        return None, None
+    total = sum(p)
+    if total <= 0:
+        return None, None
+    p = [max(v, 1e-12) / total for v in p]
+    kl = sum(v * math.log(v / 0.1) for v in p)
+    ordered = sorted(p, reverse=True)
+    return kl, ordered[7] - ordered[8]
+
+
+def build_stability_audit(arch=None, write=True):
+    """审计 Top8 集合重复、底模排名恒定与融合概率退化。
+
+    Args:
+        arch: 归档字典；None 时读取 ``ARCHIVE_JSON``。
+        write: 是否写 ``data/archive/stability_report.json``（单测可关闭）。
+
+    Returns:
+        dict: 每位置 streak/KL/边界 margin + alerts。告警阈值只用于提示，
+        不改变预测数值，也不应被当作命中率证据。
+    """
+    arch = _load_archive() if arch is None else arch
+    periods = sorted((int(k) for k in arch if str(k).isdigit()))
+    report = {
+        "generated_at": datetime.now().isoformat(timespec="seconds"),
+        "n_periods": len(periods),
+        "latest_period": periods[-1] if periods else None,
+        "thresholds": {
+            "top8_set_streak": TOP8_SET_STREAK_ALERT,
+            "model_rank_streak": MODEL_RANK_STREAK_ALERT,
+        },
+        "positions": {},
+        "alerts": [],
+        "summary": {},
+    }
+    for pos in POSITIONS:
+        records = [arch[str(p)].get("predictions", {}).get(pos) or {} for p in periods]
+        top8_sets = [tuple(sorted((r.get("top_k") or [])[:8])) for r in records]
+        set_streak = _terminal_repeat_streak(top8_sets)
+        kl, margin = _distribution_stats(records[-1].get("fused_probs")) if records else (None, None)
+        pos_info = {
+            "latest_top8": list((records[-1].get("top_k") or [])[:8]) if records else [],
+            "latest_set": list(top8_sets[-1]) if top8_sets else [],
+            "top8_set_streak": set_streak,
+            "kl_uniform": kl,
+            "near_uniform": kl is not None and kl < 0.01,
+            "top8_boundary_margin": margin,
+            "models": {},
+        }
+        if set_streak >= TOP8_SET_STREAK_ALERT:
+            report["alerts"].append({
+                "type": "top8_set_repeat",
+                "position": pos,
+                "streak": set_streak,
+                "set": list(top8_sets[-1]),
+                "message": f"{POS_NAMES[pos]} Top8 集合已连续 {set_streak} 期不变（仅排序变化）",
+            })
+        for model in STABILITY_MODEL_NAMES:
+            rankings = [
+                tuple((r.get("model_top_k") or {}).get(model) or []) for r in records
+            ]
+            streak = _terminal_repeat_streak(rankings)
+            pos_info["models"][model] = {
+                "same_rank_streak": streak,
+                "constant_alert": streak >= MODEL_RANK_STREAK_ALERT,
+            }
+            if streak >= MODEL_RANK_STREAK_ALERT:
+                report["alerts"].append({
+                    "type": "model_rank_constant",
+                    "position": pos,
+                    "model": model,
+                    "streak": streak,
+                    "message": f"{POS_NAMES[pos]} {model} 排名已连续 {streak} 期完全不变",
+                })
+        report["positions"][pos] = pos_info
+
+    report["summary"] = {
+        "alert_count": len(report["alerts"]),
+        "top8_repeat_positions": [
+            a["position"] for a in report["alerts"] if a["type"] == "top8_set_repeat"
+        ],
+        "constant_model_rankings": [
+            f"{a['position']}:{a['model']}"
+            for a in report["alerts"] if a["type"] == "model_rank_constant"
+        ],
+    }
+    if write:
+        try:
+            ARCHIVE_DIR.mkdir(parents=True, exist_ok=True)
+            STABILITY_JSON.write_text(
+                json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8"
+            )
+        except Exception as e:  # 旁路报告失败不得影响对账主链
+            logger.warning(f"[稳定性审计] 报告写盘失败(不影响主链): {e!r}")
+    return report
+
+
 def reconcile_all(processed_csv, latest_prediction_period=None):
     """按计划号查真实开奖, 对已归档但未对账的预测计算每位置 top8/5/3 命中。
 
@@ -1079,6 +1213,22 @@ def reconcile_all(processed_csv, latest_prediction_period=None):
             len(gap["internal_missing"]),
         )
 
+    # 【2026-12-08】结果合理性检测：候选集合/底模排名长期不变必须可见。
+    # 只告警、不 fail：稳定性异常是模型改进信号，不应阻断开奖对账与交付。
+    try:
+        stability = build_stability_audit(arch)
+        for alert in stability["alerts"][:20]:
+            logger.warning("[稳定性审计] %s", alert["message"])
+        if stability["summary"]["alert_count"] > 20:
+            logger.warning(
+                "[稳定性审计] 其余 %d 条告警见 %s",
+                stability["summary"]["alert_count"] - 20,
+                STABILITY_JSON,
+            )
+    except Exception as _se:  # 检测失败不得影响对账主链，但必须留痕
+        logger.warning(f"[稳定性审计] 执行失败(不影响主链): {_se!r}")
+        stability = {"error": repr(_se), "alerts": [], "summary": {"alert_count": None}}
+
     return {
         "reconciled": reconciled,
         "pending": pending,
@@ -1088,6 +1238,7 @@ def reconcile_all(processed_csv, latest_prediction_period=None):
         "gaps": gap["missing"],
         "internal_gaps": gap.get("internal_missing", []),
         "new_internal_gaps": gap.get("new_internal_missing", []),
+        "stability": stability,
     }
 
 

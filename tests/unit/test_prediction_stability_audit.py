@@ -1,3 +1,12 @@
+"""预测稳定性审计契约测试（2026-12-08）。
+
+锁定用户可见异常的自动检测：
+- 同一位置 Top8 集合连续 >=3 期不变（仅排序变化）必须告警；
+- 同一底模完整排名连续 >=10 期不变必须告警；
+- 融合概率 KL 与 Top8 边界 margin 可复现；
+- 每日 reconcile_all 必须携带 stability 结果，检测失败不得阻断对账。
+"""
+
 import json
 import logging
 import math

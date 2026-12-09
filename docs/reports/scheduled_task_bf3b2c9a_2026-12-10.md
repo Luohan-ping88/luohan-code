@@ -23,7 +23,7 @@
 5. 测试：新增 `tests/unit/test_reconcile_fail_policy.py` 5 项；对账/闸门相关 **26 passed**；`ruff` All checks passed；`big_file_gate` PASS；聚焦回归 **23 passed**；`workdir_boundary` `ok=true`。
 6. 证据（只读 `F:\cloud\_sync\r25_fail_policy_proof.py`）：真实归档 `should_fail=False`；合成移除 2026300 → `should_fail=True`。
 7. 文档：分析文档 7.27 节、队列项 23 完成；提交 `b97ee21`。
-8. 生成本报告并随改动提交、DNS 旁路推送 `main`。
+8. 生成本报告并随改动提交；DNS 旁路推送：**首次备用 IP（140.82.112.4）连接重置（exit 128）**，等待 60s 后用**主 IP（140.82.112.3）重试成功**（`228b0aa..f2fad4d`），最终 `origin/main...HEAD` 同步 0/0。
 
 ## 三、测试明细
 

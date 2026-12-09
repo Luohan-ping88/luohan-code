@@ -1124,6 +1124,21 @@ def build_stability_audit(arch=None, write=True):
     return report
 
 
+def should_fail_reconcile(summary):
+    """对账完成后是否应判定为失败。
+
+    失败条件：① 尾部断号（``gap_ok=False``）；② 出现**新增**内部断号
+    （``new_internal_gaps`` 非空，不在 ``_KNOWN_ARCHIVE_HOLES`` 基线内）。
+    已知历史空洞不触发失败——2026-12-10 已核实 10 个空洞全部存在于原始历史，
+    均为真实永久丢失，故登记为基线；新增空洞必须显式失败，不得只 WARNING。
+    """
+    if not isinstance(summary, dict):
+        return False
+    if not summary.get("gap_ok", True):
+        return True
+    return bool(summary.get("new_internal_gaps"))
+
+
 def reconcile_all(processed_csv, latest_prediction_period=None):
     """按计划号查真实开奖, 对已归档但未对账的预测计算每位置 top8/5/3 命中。
 

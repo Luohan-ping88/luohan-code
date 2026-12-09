@@ -1496,7 +1496,7 @@ class TaskHandlersMixin:
             ROOT = Path(__file__).resolve().parent.parent.parent
             if str(ROOT) not in sys.path:
                 sys.path.insert(0, str(ROOT))
-            from scripts.prediction_archive import build_audit, reconcile_all
+            from scripts.prediction_archive import build_audit, reconcile_all, should_fail_reconcile
             from src.core.config import PROCESSED_DATA_DIR
 
             csv = PROCESSED_DATA_DIR / "pl5_processed.csv"
@@ -1688,11 +1688,19 @@ class TaskHandlersMixin:
                 )
             except Exception as _rg:
                 logger.warning(f"  [F2-2 replay_gate] 执行失败(不影响主链): {_rg}")
-            # 【2026-12-06 客户令】断号闸门：有缺口必须 FAIL，不得静默跳过。
-            # 放在 replay/audit 之后，保证已对账事实先落库，再显式报失败。
-            if not summary.get("gap_ok", True):
-                _gap_msg = f"归档断号: {summary.get('gap', {}).get('reason', 'unknown')}"
-                logger.error(f"  [对账归档] {_gap_msg} (missing={summary.get('gaps', [])[:20]})")
+            # 【2026-12-10 客户令升级】断号闸门：尾部断号 **或新增内部断号** 均 FAIL。
+            # 已知历史空洞在 _KNOWN_ARCHIVE_HOLES 基线内（10 个全部存在于原始历史、
+            # 属真实永久丢失），不阻断；新增空洞不得只 WARNING 静默。
+            if should_fail_reconcile(summary):
+                _new_internal = summary.get("new_internal_gaps") or []
+                if _new_internal:
+                    _gap_msg = f"归档新增内部断号: {_new_internal[:20]}"
+                else:
+                    _gap_msg = f"归档断号: {summary.get('gap', {}).get('reason', 'unknown')}"
+                logger.error(
+                    f"  [对账归档] {_gap_msg} (missing={summary.get('gaps', [])[:20]}, "
+                    f"new_internal={_new_internal[:20]})"
+                )
                 raise RuntimeError(_gap_msg)
             if self.workflow_enabled and self.orchestrator:
                 try:

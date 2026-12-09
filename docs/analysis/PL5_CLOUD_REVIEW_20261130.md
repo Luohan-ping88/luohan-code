@@ -1250,6 +1250,33 @@ AFTER:  files_with_fffd = 0
 
 ---
 
+### 7.27 第二十五轮（2026-12-10）：新增内部断号由 WARNING 升级为对账任务 FAIL
+
+**前置验证**：12-09 日循环完成（01:00:05→04:58:36，29/29，exit 0，total 14312.9s）；归档 250 期（2026070–2026329），`uncertainty_detail` 覆盖 4 期/20 槽；无新增内部断号。
+
+**问题（正确性/数据完整性）**：`reconcile_all` 对**新增**内部断号只打 WARNING，而 handler 的失败判定只检查 `gap_ok`（尾部断号）。因此若未来某期预测未入档、又被更晚期次掩盖，对账任务仍会 `complete_task`，缺口只留在日志里——违反客户令「有缺口必须 FAIL，不得静默」。
+
+**落地**：
+- `scripts/prediction_archive.py` 新增 `should_fail_reconcile(summary)`：**尾部断号 或 `new_internal_gaps` 非空 → 失败**；已知历史空洞（在 `_KNOWN_ARCHIVE_HOLES` 基线内）不阻断。
+- `src/app/_scheduler_task_handlers.py` 对账收尾改用该函数：新增空洞时抛 `RuntimeError("归档新增内部断号: [...]")`，错误日志同时打印 `missing` 与 `new_internal`。
+
+**证据（只读）**：
+
+```
+REAL: gap_ok=True internal=10 new=[]        -> should_fail=False   (基线不阻断)
+SYNTHETIC(移除 2026300): new=[2026300]      -> should_fail=True    (新增即 FAIL)
+```
+
+**验证 / 回滚**
+- 新增 `tests/unit/test_reconcile_fail_policy.py` 5 项（干净不失败 / 尾部失败 / 新增失败 / 已知空洞不失败 / 非 dict 安全）；对账与闸门相关 **26 passed**；聚焦回归 golden/跨期/e2e **23 passed**；`ruff` All checks passed；`big_file_gate` PASS；`workdir_boundary` ok=true。
+- 回滚：`git revert <本轮提交>`（恢复仅尾部失败；新增内部断号退回 WARNING）。
+
+**影响边界**：仅改变"对账任务的失败判定"，不改归档内容、不改预测数值；新增断号出现时任务显式失败（`failed_tasks` 可见），不会静默丢数据。
+
+**诚实声明**：本轮为数据完整性闸门升级，零预测数值影响；2026-12-10 当前无新增空洞，故对当日日循环为 no-op。
+
+---
+
 ## 8. 下一轮自动迭代队列
 
 已完成：P0-1 测试隔离、P0-2 日志绝对路径、P0-3 配置/运行态分家、P0-4 大文件拆分、
@@ -1273,7 +1300,8 @@ P2-2 预测-开奖对账 + 数字边际偏差重校准、
 **第二十一轮 P2-12 第三断点（归档源为 `pre_sale_prediction`（23 键无该字段）而非 final；`save_prediction` 加纯函数兜底重算，真实 pre_sale 五位置 5/5 产出 8 键，数值不变）**、
 **第二十二轮 断号闸门内部空洞盲区（`check_archive_gap` 新增 `internal_missing`，实测 10 个内部空洞含 2026320–2026324 由不可见→可见；尾部语义不变，5 项单测）**、
 **第二十三轮 断号告警降噪（`_KNOWN_ARCHIVE_HOLES` 基线 + `new_internal_missing`：已知 10 空洞仅 INFO，新增空洞才 WARNING；真实归档 new=[]、合成移除 2026300 即暴露，3 项单测）**、
-**第二十四轮 源码乱码清理 + 编码卫生守卫（3 文件 6 个 U+FFFD 归零；新增 `test_source_encoding_hygiene` 扫描 src/scripts/tests；核查 10 个归档空洞全部存在于原始历史 → 均为真实预测丢失）**。
+**第二十四轮 源码乱码清理 + 编码卫生守卫（3 文件 6 个 U+FFFD 归零；新增 `test_source_encoding_hygiene` 扫描 src/scripts/tests；核查 10 个归档空洞全部存在于原始历史 → 均为真实预测丢失）**、
+**第二十五轮 新增内部断号升级为 FAIL（`should_fail_reconcile`：尾部断号或新增内部空洞 → 对账任务失败；已知基线不阻断；5 项单测，真实 False/合成 True）**。
 
 1. **P2-2 偏差校正线上扩样验证**（stale 产物门控部分 ✅ 第十轮已完成）：当前 530 样本增益在统计噪声内，需累积更多线上期数确认 top1/top8 方向。注意：重新拟合校准矩阵后 `cal_top8_*` 字段才会恢复，重拟合前该字段缺失属预期。
 2. ~~**P2-3 不确定性指标信息化**~~ ✅ 第十一轮已落地：三分量附加字段（`aleatoric`/`epistemic`/`boundary_risk`/`combined`），旧 uncertainty 保持不变；实测边界风险信息量最强（四分位 6.02pp）但未显著（<1 SE）。
@@ -1297,6 +1325,6 @@ P2-2 预测-开奖对账 + 数字边际偏差重校准、
 20. ~~**P0-6 运行态回滚护栏（数据完整性）**~~ ✅ 第二十轮已完成：实证 `git restore --worktree -- data models` 把日循环当天写入回滚（history 7798→7794、归档回退到 245 期/2026319、mtime 08:24:53），根因是 data/models 有 385/47 个被跟踪文件（初始快照 `0c2e7ab`）；新增 `scripts/lint/runtime_restore_guard.py` + 8 项单测，流程改为**收尾不再裸 restore**、只按显式路径 `git add`。
 21. **P0-6-续：运行态文件 untrack 可行性（数据完整性，只读取证优先）**：评估对 `data/`、`deliverables/` 下被跟踪的运行态文件执行 `git rm --cached`（保留工作树）以获得 restore 免疫力；前置条件是证明全新 clone 仍可运行（data 可重抓、models 可重训、归档可从日志重建），需先出只读证据再改，禁止盲改。同时排查 2026320–2026323 预归档预测是否在 `logs/` 有逐期快照可回补；无则如实记为永久缺口，禁止估算回填。
 22. ~~**断号闸门内部空洞盲区（正确性）**~~ ✅ 第二十二轮已完成：`check_archive_gap` 新增 `internal_missing`，实测真实归档 10 个内部空洞（含 2026320–2026324）由"不可见"变为"WARNING 可见"；尾部 `ok` 语义不变（不阻断日循环），新增 5 项单测。
-23. **归档内部空洞清理与闸门升级（数据完整性，先只读取证）**：10 个内部空洞已登记为 `_KNOWN_ARCHIVE_HOLES` 基线（第二十三轮），仅新增空洞告警。**第二十四轮核查：10 个空洞全部存在于 `data/raw/pl5_history.txt`（7802 行）→ 均为真实预测丢失、非合法空期**；2026320–2026324 为 12-04 回滚永久丢失，`2026190/2026202/2026203/2026224/2026233` 为更早历史丢失，均无法回补。后续可评估把新增内部空洞从"WARNING"升级为"fail 任务"（基线已确认可靠）。历史丢失期次禁止估算回填。
+23. ~~**归档内部空洞清理与闸门升级（数据完整性）**~~ ✅ 第二十五轮已完成升级：新增内部断号由 WARNING 升级为**对账任务 FAIL**（`should_fail_reconcile`）；已知基线 10 个空洞经核查全部存在于 `data/raw/pl5_history.txt`（7802 行）、属真实永久丢失（2026320–2026324 为 12-04 回滚丢失，其余为更早历史丢失，均无法回补），不阻断。证据：真实归档 `should_fail=False`；合成移除 2026300 → `True`。历史丢失期次禁止估算回填。
 
 > 以上迭代均在云端副本执行；每轮必须附带“等价性/回归/回滚”三件套，且不得把运行态产物提交入库。

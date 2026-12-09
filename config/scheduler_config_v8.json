@@ -65,7 +65,8 @@
       "min_samples": 50,
       "floor": 0.001,
       "uniform_skip_maxp": 0.101,
-      "note": "【2026-12-03 AI 自主对账】位置专属、步行前推、无泄漏的数字边际偏差重校准：corrected=renorm(p_final*emp_marg/pred_marg)，消除模型固化的静态数字频率偏置（对账 chi2-like 70~141）。仅用历史数据无未来泄漏；近均匀(maxp<=0.101)/样本不足(min_samples)/异常时 fail-open 不改排名。5 折无泄漏回测：top1 +0.4pp、top3 +0.8pp、top8 +1.1pp（复现：F:\\cloud\\_sync\\backtest_posbias.py）；回滚：enabled=false。"
+      "strength": 0.25,
+      "note": "【2026-12-09 调整】温度化数字边际校正 corrected=renorm(p_final*(emp_marg/pred_marg)^strength)。原 strength=1.0 的 200 期边际会覆盖当期信号、锁死 Top8 集合（十位连续 6 期同集合）。106 期无泄漏步行前推：strength=0.25 时 Top8=83.21%、集合相邻变化率=83.64%、NLL=2.31941；strength=1.0 时 Top8=83.93%、集合变化率仅 50.91%、NLL=2.37174。保留校准收益同时恢复候选集合响应；strength=0 等价关闭校正，enabled=false 可整体回滚。"
     },
     "degenerate_model_guard": {
       "enabled": true,

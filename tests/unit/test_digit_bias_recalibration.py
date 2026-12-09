@@ -78,7 +78,7 @@ def test_bias_correction_shifts_mass_toward_empirical(tmp_path):
     fused_over2 = np.array([0.05, 0.05, 0.40, 0.08, 0.08, 0.08, 0.08, 0.06, 0.06, 0.06])
     _write_raw_scores(s, "ge", [fused_over2] * 80)
     cfg = {"enabled": True, "history_path": str(h), "raw_scores_path": str(s),
-           "window": 200, "min_samples": 50, "floor": 1e-3}
+           "window": 200, "min_samples": 50, "floor": 1e-3, "strength": 1.0}
     p = fused_over2.copy()  # 当前也高估 digit 2
     out = dbr.apply_digit_bias_recalibration(p, "ge", cfg)
     assert out.sum() == pytest.approx(1.0)
@@ -92,3 +92,45 @@ def test_bias_correction_shifts_mass_toward_empirical(tmp_path):
 def test_bad_shape_fail_open():
     out = dbr.apply_digit_bias_recalibration(np.ones(8), "ge", {"enabled": True})
     assert np.allclose(out, np.ones(8))
+
+
+def _mock_marginals(monkeypatch):
+    pred = np.full(10, 0.1)
+    emp = np.array([0.2] + [0.8 / 9] * 9)
+    monkeypatch.setattr(dbr, "_get_marginals", lambda cfg: {"ge": (pred, emp, 100)})
+    return pred, emp
+
+
+def test_default_strength_quarter_preserves_period_signal(monkeypatch):
+    pred, emp = _mock_marginals(monkeypatch)
+    p = np.array([0.3] + [0.7 / 9] * 9)
+    out = dbr.apply_digit_bias_recalibration(p, "ge", {"enabled": True})
+    ratio = emp / pred
+    expected = p * np.power(ratio, 0.25)
+    expected /= expected.sum()
+    assert np.allclose(out, expected)
+    # 完整强度会把 digit 0 推得过高；1/4 强度必须显著保留原分布特征
+    full = p * ratio
+    full /= full.sum()
+    assert out[0] < full[0]
+    assert out[0] > p[0]
+
+
+def test_strength_one_matches_legacy_full_correction(monkeypatch):
+    pred, emp = _mock_marginals(monkeypatch)
+    p = np.array([0.3] + [0.7 / 9] * 9)
+    out = dbr.apply_digit_bias_recalibration(
+        p, "ge", {"enabled": True, "strength": 1.0}
+    )
+    expected = p * (emp / pred)
+    expected /= expected.sum()
+    assert np.allclose(out, expected)
+
+
+def test_strength_zero_disables_correction(monkeypatch):
+    _mock_marginals(monkeypatch)
+    p = np.array([0.3] + [0.7 / 9] * 9)
+    out = dbr.apply_digit_bias_recalibration(
+        p, "ge", {"enabled": True, "strength": 0.0}
+    )
+    assert np.allclose(out, p)

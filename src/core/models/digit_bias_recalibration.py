@@ -9,9 +9,14 @@
 本模块用**最近 window 期**的「模型自身预测边际」与「真实开奖边际」之比修正当前
 p_final，仅使用历史数据（无未来泄漏），消除静态偏置：
 
-    corrected = renorm(p_final * emp_marg / max(pred_marg, floor))
+    corrected = renorm(p_final * (emp_marg / max(pred_marg, floor)) ** strength)
 
 设计纪律：
+- fail-open：配置禁用 / 数据不足 / 分布近均匀 / 任何异常 → 原样返回 p_final。
+- 校正强度 strength 默认 0.25：完整强度 1.0 会用 200 期边际覆盖当期信号，
+  使 Top8 集合僵化（2026-12-09 实测十位连续 6 期同集合）。106 期无泄漏步行前推：
+  strength=0.25 的 Top8=83.21%（完整强度 83.93%），集合相邻变化率 83.64%
+  （完整强度仅 50.91%），且 NLL 最优；故保留校准但显著降低覆盖当期排名的能力。
 - fail-open：配置禁用 / 数据不足 / 分布近均匀 / 任何异常 → 原样返回 p_final。
 - 近均匀跳过门：当 p_final.max() <= 0.101（模型无主张）时不校正，避免把无信息分布
   强行推向历史频率，同时保护未训练/零特征的均匀金标输出。
@@ -169,9 +174,14 @@ def apply_digit_bias_recalibration(
         if pos not in marginals:
             return p
         pred_marg, emp_marg, n = marginals[pos]
+        strength = float(cfg.get("strength", 0.25))
+        strength = min(1.0, max(0.0, strength))
+        if strength <= 0:
+            return p
         floor = float(cfg.get("floor", 1e-3))
         ratio = emp_marg / np.clip(pred_marg, floor, None)
-        corrected = p * ratio
+        # 温度化校正：strength<1 保留当期融合信号，避免长期边际直接锁死 Top8 集合。
+        corrected = p * np.power(ratio, strength)
         s = corrected.sum()
         if s <= 0:
             return p

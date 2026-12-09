@@ -43,6 +43,8 @@ def archive_env(tmp_path, monkeypatch):
     monkeypatch.setattr(pa, "ARCHIVE_DIR", d)
     monkeypatch.setattr(pa, "ARCHIVE_JSON", d / "prediction_archive.json")
     monkeypatch.setattr(pa, "REPORTS_DIR", d / "reports")
+    # reconcile_all 内部会调用 build_stability_audit 并默认写盘，必须一并隔离
+    monkeypatch.setattr(pa, "STABILITY_JSON", d / "stability_report.json")
     return d
 
 

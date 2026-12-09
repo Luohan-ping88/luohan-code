@@ -24,6 +24,7 @@ def archive_env(tmp_path, monkeypatch):
     monkeypatch.setattr(pa, "ARCHIVE_DIR", d)
     monkeypatch.setattr(pa, "ARCHIVE_JSON", d / "prediction_archive.json")
     monkeypatch.setattr(pa, "REPORTS_DIR", d / "reports")
+    monkeypatch.setattr(pa, "STABILITY_JSON", d / "stability_report.json")
     # 避免触碰生产 models/ 与增强更新
     monkeypatch.setattr(pa, "_run_enhancement_updates", lambda *_a, **_k: None)
     return d

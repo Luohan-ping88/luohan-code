@@ -1,13 +1,5 @@
-"""预测稳定性审计契约测试（2026-12-08）。
-
-锁定用户可见异常的自动检测：
-- 同一位置 Top8 集合连续 >=3 期不变（仅排序变化）必须告警；
-- 同一底模完整排名连续 >=10 期不变必须告警；
-- 融合概率 KL 与 Top8 边界 margin 可复现；
-- 每日 reconcile_all 必须携带 stability 结果，检测失败不得阻断对账。
-"""
-
 import json
+import logging
 import math
 
 import pytest
@@ -141,3 +133,51 @@ def test_reconcile_all_survives_stability_failure(monkeypatch, tmp_path):
     summary = pa.reconcile_all(str(csv), latest_prediction_period=None)
     assert "audit failed" in summary["stability"]["error"]
     assert summary["reconciled"] == 0
+
+
+def test_report_write_failure_is_swallowed(monkeypatch, tmp_path, caplog):
+    """旁路报告写盘失败必须只告警，仍返回完整检测结果。"""
+    blocker = tmp_path / "blocker"
+    blocker.write_text("not a dir", encoding="utf-8")
+    monkeypatch.setattr(pa, "ARCHIVE_DIR", blocker)
+    monkeypatch.setattr(pa, "STABILITY_JSON", blocker / "stability_report.json")
+    caplog.set_level(logging.WARNING, logger="PL5.scripts.prediction_archive")
+
+    rep = pa.build_stability_audit(_arch(3), write=True)
+
+    assert rep["n_periods"] == 3
+    assert rep["positions"]["shi"]["top8_set_streak"] == 3
+    assert rep["summary"]["alert_count"] > 0
+    warnings = [r.getMessage() for r in caplog.records if "稳定性审计" in r.getMessage()]
+    assert any("报告写盘失败" in m for m in warnings)
+
+
+def test_write_false_does_not_touch_disk(monkeypatch, tmp_path):
+    target = tmp_path / "never.json"
+    monkeypatch.setattr(pa, "ARCHIVE_DIR", tmp_path / "never")
+    monkeypatch.setattr(pa, "STABILITY_JSON", target)
+
+    pa.build_stability_audit(_arch(2), write=False)
+
+    assert not target.exists()
+
+
+def test_reconcile_all_logs_alerts_and_overflow(monkeypatch, tmp_path, caplog):
+    """10 期完全静止 → 5 位置 × (1 Top8 + 6 底模) = 35 条告警；前 20 条逐条 WARNING，余 15 条汇总。"""
+    csv = tmp_path / "processed.csv"
+    csv.write_text("period,wan,qian,bai,shi,ge\n", encoding="utf-8")
+    monkeypatch.setattr(pa, "_load_archive", lambda: _arch(10))
+    monkeypatch.setattr(pa, "_save_archive", lambda _a: True)
+    monkeypatch.setattr(pa, "_run_enhancement_updates", lambda *_a, **_k: None)
+    monkeypatch.setattr(pa, "ARCHIVE_DIR", tmp_path / "archive")
+    monkeypatch.setattr(pa, "STABILITY_JSON", tmp_path / "archive" / "stability_report.json")
+    caplog.set_level(logging.INFO, logger="PL5.scripts.prediction_archive")
+
+    summary = pa.reconcile_all(str(csv), latest_prediction_period=None)
+
+    assert summary["stability"]["summary"]["alert_count"] == 35
+    messages = [r.getMessage() for r in caplog.records if "稳定性审计" in r.getMessage()]
+    # 只逐条打印前 20 条：wan/qian 各 7 条 + bai 的 Top8 与 5 条底模 → 仅前 3 个位置可见 Top8 告警
+    assert sum("Top8 集合已连续 10 期不变" in m for m in messages) == 3
+    assert any("其余 15 条告警" in m for m in messages)
+    assert summary["gap_ok"] is True

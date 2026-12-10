@@ -17,6 +17,16 @@ from src.core.utils.time_utils import now_utc8
 logger = get_logger(__name__)
 
 
+def _shadow_invalid_is_degenerate_only(fallback_hits, contract_failure, degenerate):
+    """M2 影子裁决无效是否**仅**因影子臂退化（≡基线）。
+
+    退化是"结构性无差异"（card 未带 model_weights），不是运行故障；每日固定出现
+    一条 ERROR 属噪声（2026-12-09/12-10 各 1 条，均为 degenerate）。fallback 命中
+    与 contract_failure 才是真实异常，仍按 ERROR 记录。
+    """
+    return bool(degenerate) and not fallback_hits and not contract_failure
+
+
 class TaskHandlersMixin:
     """从 src/app/auto_scheduler_v8.py 机械迁出，仅搬运不改逻辑。"""
 
@@ -1376,7 +1386,12 @@ class TaskHandlersMixin:
                                 _why.append("contract_failure=True")
                             if _degenerate:
                                 _why.append(f"degenerate_shadow(max|Δw|={_deg_gap:.1e})")
-                            logger.error(
+                            _log_invalid = (
+                                logger.warning
+                                if _shadow_invalid_is_degenerate_only(_fb_hits, _cf, _degenerate)
+                                else logger.error
+                            )
+                            _log_invalid(
                                 f"[M2影子] 卡 {c.get('card_id')} 裁决无效({'; '.join(_why) or 'unknown'}): "
                                 "⇒ 本条裁决标记 invalid, 不计入门控语料"
                             )

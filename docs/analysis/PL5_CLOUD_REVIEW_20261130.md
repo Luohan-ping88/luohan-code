@@ -1277,6 +1277,32 @@ SYNTHETIC(移除 2026300): new=[2026300]      -> should_fail=True    (新增即 
 
 ---
 
+### 7.28 第二十六轮（2026-12-11）：M2 影子"裁决无效"日志分级——仅退化降为 WARNING
+
+**前置验证**：12-10 日循环完成（01:00:05→05:06:03，29/29，exit 0，total 14760.1s）；training 9666.0s（65.5%）；归档 251 期（2026070–2026330），`uncertainty_detail` 覆盖 5 期/25 槽；`[对账归档] 归档内部断号 10 期均为已知基线` 1 条 INFO；`reconcile_archive` 1.6s。
+
+**问题（可观测性噪声）**：`[M2影子] ... 裁决无效(...)` 对所有 invalid 原因统一用 ERROR。但 `degenerate_shadow` 是"影子臂≡基线"的结构性无差异（card 未带 model_weights），不是运行故障；实测 **2026-12-09 04:58:13、2026-12-10 05:05:39 各 1 条**且原因均为 `degenerate_shadow`，属每日固定 ERROR 噪声，淹没了真正的回退/契约异常。
+
+**落地**：
+- 新增纯函数 `_shadow_invalid_is_degenerate_only(fallback_hits, contract_failure, degenerate)`：仅当**退化**且无 fallback、无 contract_failure 时为 True。
+- 判定无效时按该函数选择日志级别：True → `logger.warning`，否则 `logger.error`。**裁决结果、`backtest_status=invalid`、台账字段、R1 计数规则全部不变**。
+
+**前后对比**：
+
+| 指标 | 前（12-09 / 12-10 实测） | 后（预期，代码判定） |
+|---|---|---|
+| 退化无效日志级别 | ERROR（各 1 条/日） | **WARNING**（同内容，仍留痕） |
+| fallback / contract_failure | ERROR | **ERROR（不变）** |
+| 裁决（INVALID_BACKTEST）/ 台账 | — | 不变 |
+
+**验证 / 回滚**
+- 新增 `tests/unit/test_shadow_invalid_log_severity.py` 5 项（退化单因/fallback/契约/混合/非退化）；连同 O-98 契约锁、对账策略共 **19 passed**；聚焦回归 golden/跨期/e2e **23 passed**；`ruff` All checks passed；`big_file_gate` PASS；`workdir_boundary` ok=true。
+- 回滚：`git revert <本轮提交>`（恢复统一 ERROR，零其他影响）。
+
+**诚实声明**：本轮只改日志级别，不改任何裁决、概率、推荐号码与门控语料；下一轮日循环可核验 `[M2影子]` ERROR 计数由 1 降为 0、WARNING 保留。
+
+---
+
 ## 8. 下一轮自动迭代队列
 
 已完成：P0-1 测试隔离、P0-2 日志绝对路径、P0-3 配置/运行态分家、P0-4 大文件拆分、
@@ -1301,7 +1327,8 @@ P2-2 预测-开奖对账 + 数字边际偏差重校准、
 **第二十二轮 断号闸门内部空洞盲区（`check_archive_gap` 新增 `internal_missing`，实测 10 个内部空洞含 2026320–2026324 由不可见→可见；尾部语义不变，5 项单测）**、
 **第二十三轮 断号告警降噪（`_KNOWN_ARCHIVE_HOLES` 基线 + `new_internal_missing`：已知 10 空洞仅 INFO，新增空洞才 WARNING；真实归档 new=[]、合成移除 2026300 即暴露，3 项单测）**、
 **第二十四轮 源码乱码清理 + 编码卫生守卫（3 文件 6 个 U+FFFD 归零；新增 `test_source_encoding_hygiene` 扫描 src/scripts/tests；核查 10 个归档空洞全部存在于原始历史 → 均为真实预测丢失）**、
-**第二十五轮 新增内部断号升级为 FAIL（`should_fail_reconcile`：尾部断号或新增内部空洞 → 对账任务失败；已知基线不阻断；5 项单测，真实 False/合成 True）**。
+**第二十五轮 新增内部断号升级为 FAIL（`should_fail_reconcile`：尾部断号或新增内部空洞 → 对账任务失败；已知基线不阻断；5 项单测，真实 False/合成 True）**、
+**第二十六轮 M2 影子退化日志降噪（仅 degenerate-only 降为 WARNING，fallback/契约异常仍 ERROR；5 项单测；裁决与台账零变更）**。
 
 1. **P2-2 偏差校正线上扩样验证**（stale 产物门控部分 ✅ 第十轮已完成）：当前 530 样本增益在统计噪声内，需累积更多线上期数确认 top1/top8 方向。注意：重新拟合校准矩阵后 `cal_top8_*` 字段才会恢复，重拟合前该字段缺失属预期。
 2. ~~**P2-3 不确定性指标信息化**~~ ✅ 第十一轮已落地：三分量附加字段（`aleatoric`/`epistemic`/`boundary_risk`/`combined`），旧 uncertainty 保持不变；实测边界风险信息量最强（四分位 6.02pp）但未显著（<1 SE）。

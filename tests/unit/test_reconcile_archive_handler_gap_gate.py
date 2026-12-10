@@ -135,6 +135,45 @@ def test_legacy_summary_without_gap_ok_still_completes(env, calls):
     assert host.orchestrator.failed == []
 
 
+def test_new_internal_gap_fails_with_specific_message(env, calls):
+    """b97ee21：尾部无断号但出现新增内部空洞，也必须 FAIL 并给出专属消息。"""
+    calls["summary"] = {
+        "reconciled": 0,
+        "gap_ok": True,
+        "gap": {"ok": True, "reason": "归档无尾部断号"},
+        "gaps": [],
+        "internal_gaps": [2026325],
+        "new_internal_gaps": [2026325],
+    }
+    host = _Host()
+
+    assert handlers.TaskHandlersMixin.task_reconcile_archive(host) is False
+
+    assert host.orchestrator.failed == [
+        ("reconcile_archive", "归档新增内部断号: [2026325]")
+    ]
+    assert host.orchestrator.completed == []
+    assert host.orchestrator.started == ["reconcile_archive"]
+
+
+def test_known_internal_holes_still_complete(env, calls):
+    """已知基线空洞（new_internal_gaps 为空）不阻断对账任务。"""
+    calls["summary"] = {
+        "reconciled": 0,
+        "gap_ok": True,
+        "gap": {"ok": True, "reason": "归档无尾部断号"},
+        "gaps": [],
+        "internal_gaps": [2026320, 2026321],
+        "new_internal_gaps": [],
+    }
+    host = _Host()
+
+    assert handlers.TaskHandlersMixin.task_reconcile_archive(host) is True
+
+    assert host.orchestrator.completed == ["reconcile_archive"]
+    assert host.orchestrator.failed == []
+
+
 def test_corrupt_prediction_file_is_skipped(env, calls):
     calls["summary"] = {"reconciled": 0, "gap_ok": True}
     (env["logs"] / "final_prediction.json").write_text("{broken", encoding="utf-8")

@@ -15,8 +15,10 @@ from __future__ import annotations
 
 import ast
 import json
+import logging
 import re
 from pathlib import Path
+from types import SimpleNamespace
 
 import numpy as np
 import pytest
@@ -1166,3 +1168,58 @@ def test_evidence_site_checker_has_teeth(bad_ref):
         _assert_site_ref_resolves(bad_ref, label="negative-control")
     # 失败信息必须能直接读懂：至少含被校验的原始锚点
     assert bad_ref in str(excinfo.value)
+
+
+# --------------------------------------------------- 2026-12-12 R-N4 identity 豁免
+
+
+def _decision(final, mode="strategy_override"):
+    """最小 duck-typed 决策（只喂 ``_apply_contracts`` 用到的字段）。"""
+    return SimpleNamespace(
+        final_weights=np.asarray(final, dtype=float),
+        mode=mode,
+        anchor_source="explicit_model_weights",
+        normalization={},
+        bit_identical_to_anchor=True,
+        notes="",
+        contract_failures=[],
+    )
+
+
+def test_identity_anchor_with_zero_weight_skips_floor(tmp_path, caplog):
+    """identity 透传时，锚自带的 0 权重不得触发 min-floor 失败（否则是无效告警）。
+
+    对应 2026-12-11 04:34:56 生产日志：五位置各 1 条「fail-closed 回退锚
+    explicit_model_weights」，但回退目标就是当前值 ⇒ 失败判定无意义。
+    """
+    arb = FusionWeightArbiter(_cfg(tmp_path))
+    w = np.array([0.40, 0.10, 0.10, 0.15, 0.25, 0.00])
+    anchor = FusionCandidate(
+        source="explicit_model_weights", available=True, weights=w.copy(), adopted=True
+    )
+    dec = _decision(w.copy())
+
+    with caplog.at_level(logging.WARNING, logger="src.core.fusion.weight_arbiter"):
+        arb._apply_contracts(dec, [anchor], anchor)
+
+    assert dec.contract_failures == []
+    assert "CONTRACT_FAIL" not in dec.notes
+    assert "硬契约校验失败" not in caplog.text
+    assert np.array_equal(dec.final_weights, w), "identity 透传必须逐位不变"
+
+
+def test_non_identity_subfloor_still_fails(tmp_path):
+    """阴性对照：真实采纳（final ≠ anchor）且含 sub-floor 权重时，仍必须 fail-closed。"""
+    arb = FusionWeightArbiter(_cfg(tmp_path))
+    base = np.array([0.30, 0.10, 0.10, 0.15, 0.20, 0.15])
+    final = np.array([0.50, 0.10, 0.10, 0.10, 0.19, 0.01])
+    anchor = FusionCandidate(
+        source="explicit_model_weights", available=True, weights=base.copy(), adopted=True
+    )
+    dec = _decision(final, mode="learned_delta")
+
+    arb._apply_contracts(dec, [anchor], anchor)
+
+    assert "VIOLATES_MIN_WEIGHT_FLOOR" in dec.contract_failures
+    assert np.array_equal(dec.final_weights, base), "失败必须回退锚"
+

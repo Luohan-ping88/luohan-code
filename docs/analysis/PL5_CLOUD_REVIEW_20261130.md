@@ -1303,6 +1303,32 @@ SYNTHETIC(移除 2026300): new=[2026300]      -> should_fail=True    (新增即 
 
 ---
 
+### 7.29 第二十七轮（2026-12-12）：R-N4 min-floor 对 identity 透传豁免
+
+**前置验证**：12-11 日循环完成（01:00:04→05:09:22，29/29，exit 0，total 14959.5s）；training 9717.7s（65.0%）；归档 252 期（2026070–2026331），`uncertainty_detail` 覆盖 6 期/30 槽；**12-11 全天 `| ERROR |` = 0 条**，7.28 的降噪已在生产生效（05:08:56 该条为 `WARNING ... 裁决无效(degenerate_shadow...)`）。
+
+**问题（契约判定自相矛盾）**：`_apply_contracts` 无条件用 `min(final) < w_min_floor(0.02)` 校验 R-N4。但 `strategy_override` 是 identity 透传（`final_weights = anchor.weights`），而锚可能合法含 0 权重（如 `explicit_model_weights` 未启用某模型）。此时判失败后的"补救"是回退锚——与当前状态逐位相同，等于**无补救**，只产生 WARNING + `CONTRACT_FAIL` 留痕并掩盖真实采纳路径的契约失败。实测 **2026-12-11 04:34:56 五位置各 1 条**（锚 `explicit_model_weights`），2026-12-10 为 0 条（随显式权重是否含 0 触发，非每日固定）。
+
+**落地**：
+- R-N4 仅在 `final` 与锚**非逐位相同**时校验；identity/override 透传豁免。
+- R-N3（归一化）/R-N5（L∞ 偏移）不变；真实采纳（`final ≠ anchor`）仍严格 fail-closed。
+
+**前后对比**：
+
+| 指标 | 前（实测） | 后（预期/用例） |
+|---|---|---|
+| identity 锚含 0 权重 | `VIOLATES_MIN_WEIGHT_FLOOR` + WARNING + CONTRACT_FAIL | **无失败、无告警、逐位不变** |
+| 真实采纳 sub-floor（final≠anchor） | fail-closed 回退锚 | **不变（阴性对照用例）** |
+| 权重输出 | identity 逐位 = 锚 | 逐位 = 锚（零数值变化） |
+
+**验证 / 回滚**
+- `tests/test_fusion_arbitration.py` 全量 **45 passed**（含新增 identity 豁免与阴性对照 2 项）；聚焦回归 golden/跨期/e2e **23 passed**；`ruff` All checks passed；`big_file_gate` PASS；`workdir_boundary` ok=true。
+- 回滚：`git revert <本轮提交>`（恢复无条件 R-N4，零其他影响）。
+
+**诚实声明**：本轮只改"何时校验"，不改任何权重数值与裁决输出；identity 路径逐位不变。
+
+---
+
 ## 8. 下一轮自动迭代队列
 
 已完成：P0-1 测试隔离、P0-2 日志绝对路径、P0-3 配置/运行态分家、P0-4 大文件拆分、
@@ -1328,7 +1354,8 @@ P2-2 预测-开奖对账 + 数字边际偏差重校准、
 **第二十三轮 断号告警降噪（`_KNOWN_ARCHIVE_HOLES` 基线 + `new_internal_missing`：已知 10 空洞仅 INFO，新增空洞才 WARNING；真实归档 new=[]、合成移除 2026300 即暴露，3 项单测）**、
 **第二十四轮 源码乱码清理 + 编码卫生守卫（3 文件 6 个 U+FFFD 归零；新增 `test_source_encoding_hygiene` 扫描 src/scripts/tests；核查 10 个归档空洞全部存在于原始历史 → 均为真实预测丢失）**、
 **第二十五轮 新增内部断号升级为 FAIL（`should_fail_reconcile`：尾部断号或新增内部空洞 → 对账任务失败；已知基线不阻断；5 项单测，真实 False/合成 True）**、
-**第二十六轮 M2 影子退化日志降噪（仅 degenerate-only 降为 WARNING，fallback/契约异常仍 ERROR；5 项单测；裁决与台账零变更）**。
+**第二十六轮 M2 影子退化日志降噪（仅 degenerate-only 降为 WARNING，fallback/契约异常仍 ERROR；5 项单测；裁决与台账零变更）**、
+**第二十七轮 R-N4 min-floor 对 identity 透传豁免（final≡anchor 时不再产生无效 CONTRACT_FAIL；真实采纳仍严格 fail-closed；45+23 passed；权重零数值变化）**。
 
 1. **P2-2 偏差校正线上扩样验证**（stale 产物门控部分 ✅ 第十轮已完成）：当前 530 样本增益在统计噪声内，需累积更多线上期数确认 top1/top8 方向。注意：重新拟合校准矩阵后 `cal_top8_*` 字段才会恢复，重拟合前该字段缺失属预期。
 2. ~~**P2-3 不确定性指标信息化**~~ ✅ 第十一轮已落地：三分量附加字段（`aleatoric`/`epistemic`/`boundary_risk`/`combined`），旧 uncertainty 保持不变；实测边界风险信息量最强（四分位 6.02pp）但未显著（<1 SE）。

@@ -1326,7 +1326,14 @@ class FusionWeightArbiter:
         if not np.isfinite(s) or abs(s - 1.0) > 1e-9:
             failures.append("NORMALIZATION_DRIFT")
         # R-N4
-        if float(np.min(w)) < self._cfg.w_min_floor:
+        # 【2026-12-12】identity/override 透传（final 与锚逐位相同）时跳过 min-floor 校验：
+        # 锚是调用方给定的既有基线，可能合法含 0 权重（如 explicit_model_weights 未启用
+        # 某模型）。此时"fail-closed 回退锚"与当前状态同值，判定失败只会产生 WARNING
+        # 与 CONTRACT_FAIL 留痕（实测 2026-12-11 04:34:56 五位置各 1 条，12-10 为 0 条，
+        # 随显式权重是否含 0 触发），并掩盖真实采纳路径的契约失败。
+        # 真实采纳（final ≠ anchor）仍严格校验。
+        _identity_to_anchor = w.shape == base.shape and bool(np.array_equal(w, base))
+        if not _identity_to_anchor and float(np.min(w)) < self._cfg.w_min_floor:
             failures.append("VIOLATES_MIN_WEIGHT_FLOOR")
         # R-N5
         if float(np.max(np.abs(w - base))) > self._cfg.max_linf_delta + 1e-12:

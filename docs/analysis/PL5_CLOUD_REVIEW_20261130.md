@@ -1376,6 +1376,59 @@ SYNTHETIC(移除 2026300): new=[2026300]      -> should_fail=True    (新增即 
 
 ---
 
+### 7.32 第三十轮（2026-12-13）：P2-2 校准矩阵重拟合与统一评估（客户指定第一优先）
+
+**校准环节清单与现状**
+
+| 环节 | 实现 | 启用 | 样本来源 / 窗口 | 作用 |
+|---|---|---|---|---|
+| `probability_shrinkage` | `predictor_runtime.apply_configured_shrinkage`（`p=αp+(1-α)/10`，α=0.1） | **是** | 一期一算，无训练 | 严格单调，只改概率口径，不改排序 |
+| `digit_bias_recalibration` | `digit_bias_recalibration.apply_digit_bias_recalibration` | **是** | `raw_model_scores.jsonl` 末 200 期 + `pl5_history.txt` 末 200 行，`min_samples=50`，`strength=0.25` | 位置数字边际偏置校正 |
+| `calibration_matrix`（isotonic） | `calibration_matrix.py`，`refit_default()` 每日对账后自动重拟合 | **是** | 已对账 archive（含 fused_probs+actual），当前 **103 期 / 5150 样本**（5 位置 ×103 期 ×10 数字） | 只服务置信口径，**不改 top-k 排序** |
+| `conformal_set_builder` | `predictor_v9` / `enhanced_predictor` 内嵌 | **是**（target 0.85，cal_window 150） | 滚动历史 | 生成 Top-k 集合覆盖，非概率校准 |
+| `calibration_loop`（温度 T） | `src/core/calibration/calibration_loop.py` | **否**（旁路批处理，仅 `scripts/run_calibration_loop.py` 手动触发） | 不参与日循环 | 离线研究 |
+
+**本轮重拟合（2026-12-13 00:04:01）**：`refit_default()` 成功，5/5 位置，103 期，每位置 1030 样本；knots 数 `wan=14, qian=8, bai=10, shi=10, ge=13`；`meta.diag = {ece_top1_cal: 0.0330, joint_mean_q: 0.3872, joint_hit: 0.2524, joint_overconf: 0.1348}`。重拟合前后 knots 与 meta 一致（新增仅 diag 字段），映射零变化。
+
+**统一评估（walk-forward，无未来泄漏）**：raw 112 期（2026212–2026331），预热 60 期，OOS **49 期 ×5 = 245 样本**；每个时点只用 `<t` 的 raw 分数与历史数字估计边际。
+
+| 口径 | NLL | Brier | ECE(top1, 10 等宽箱) | Top1 | Top3 | Top5 | Top8 |
+|---|---|---|---|---|---|---|---|
+| base（6 模型加权融合） | 2.30531 | 0.90029 | 0.0351 | 12.65% [9.1,17.4] | 33.88% | 54.29% | 82.86% |
+| + shrinkage(α=0.1) | **2.29937** | 0.89932 | 0.0209 | 12.65% | 33.88% | 54.29% | 82.86% |
+| + shrinkage + digit(0.25) | 2.30008 | 0.89946 | **0.0119** | 12.65% | 33.88% | 52.24% | 84.90% |
+| i.i.d. 基线 | — | — | — | 10% | 30% | 50% | 80% |
+
+配对 ΔNLL（±1.96SE）：`base-shrink = +0.00594 ± 0.02958`、`base-digit = +0.00523 ± 0.03269`、`shrink-digit = -0.00071 ± 0.01176`，**全部落在噪声内**。即：校准改善的是概率口径（ECE 0.0351→0.0119），**不是预测能力**；digit 的 Top8 +2.04pp / Top5 −2.05pp 亦在噪声内，不得当作增益。
+
+**calibration_matrix（isotonic，Top8 命中指示）OOS**：43 期 ×5 = 215 样本。
+
+| 口径 | Brier | NLL(命中) | ECE | mean_q | 实际命中 |
+|---|---|---|---|---|---|
+| raw Top8 概率和 | 0.17008 | **0.53033** | 0.0548 | 0.8455 | 79.07% |
+| per-digit isotonic 后 Top8 和 | **0.16466** | 0.56243 | **0.0251** | 0.8158 | 79.07% |
+| 期级直接校准（cover_pos） | 0.19961 | 1.05603 | 0.1240 | 0.7475 | 79.07% |
+| 池化校准（cover_pool） | 0.17539 | 0.59783 | 0.0681 | 0.7633 | 79.07% |
+
+→ per-digit isotonic 的 ECE 减半（0.0548→0.0251），Brier 略好（Δ 在噪声内），排序不变；期级直接校准因 43 期样本过小反而更差，**不采用**。
+
+**期级联合覆盖过度自信（新发现）**：`cal_top8_all5` 采用五位置独立连乘，实测 **预测均值 0.3872 vs 实际全中率 0.2524**（103 期，Wilson 95% CI 约 [17.7%,34.6%]，预测值落在区间外）；OOS 43 期为 0.3617 vs 0.2791，过度自信 **+13.48pp**。滚动 κ 修正（κ=Σhit/Σq，最小 40 期）OOS ΔBrier `+0.00535 ± 0.00880`，**无改善**，故不做数值修正。
+
+**结论（启用 / 保持现状 / 关闭）**
+- `probability_shrinkage`：**保持启用**（ECE 0.0351→0.0209，NLL 同向但噪声内，排序严格不变）。
+- `digit_bias_recalibration`：**保持启用，strength 维持 0.25**（ECE 最优 0.0119；top-k 无显著变化，不得宣称增益）。
+- `calibration_matrix`：**保持启用**（per-digit ECE 减半），但 `cal_top8_all5` 只能作**上限参考**，保守置信用 `cal_top8_min_pos`；过度自信已写入 `meta.diag` 并在 >10pp 时 WARNING（本次已触发）。
+- `conformal`：本轮未评估（集合覆盖口径，需单独做覆盖率/宽度评估），不改配置。
+- **回滚**：矩阵每次重拟合自动保留旧文件语义（仅 5/5 就绪才覆盖），配置项 `probability_shrinkage.enabled` / `digit_bias_recalibration.enabled` 可一键关闭。
+
+**样本量如实说明**：可用 raw scores 仅 113 期（2026212 起）、已对账且有 fused_probs 103 期；Top1 ±5pp 置信区间需约 380 期，当前 Top1 的 95% CI 为 [9.1,17.4]，**尚不足以判定是否真实优于 10% 基线**。在样本补齐前不做门控/调权。
+
+**复现命令**：`python F:\cloud\_sync\r30_calibration_eval.py`、`r30b_coverage_calib.py`、`r30d_joint_coverage.py`、`r30e_kappa.py`、`r30c_refit_run.py`（均在仓库外，只读 archive/raw/history）。
+
+**诚实声明**：本轮仅新增诊断（`meta.diag` + WARNING）并重拟合矩阵，未改任何概率数值、top-k 排序、推荐号码与门控；所有结论均为噪声内/描述性，不构成预测力提升声明。
+
+---
+
 ## 8. 下一轮自动迭代队列
 
 已完成：P0-1 测试隔离、P0-2 日志绝对路径、P0-3 配置/运行态分家、P0-4 大文件拆分、
@@ -1402,9 +1455,12 @@ P2-2 预测-开奖对账 + 数字边际偏差重校准、
 **第二十四轮 源码乱码清理 + 编码卫生守卫（3 文件 6 个 U+FFFD 归零；新增 `test_source_encoding_hygiene` 扫描 src/scripts/tests；核查 10 个归档空洞全部存在于原始历史 → 均为真实预测丢失）**、
 **第二十五轮 新增内部断号升级为 FAIL（`should_fail_reconcile`：尾部断号或新增内部空洞 → 对账任务失败；已知基线不阻断；5 项单测，真实 False/合成 True）**、
 **第二十六轮 M2 影子退化日志降噪（仅 degenerate-only 降为 WARNING，fallback/契约异常仍 ERROR；5 项单测；裁决与台账零变更）**、
-**第二十七轮 R-N4 min-floor 对 identity 透传豁免（final≡anchor 时不再产生无效 CONTRACT_FAIL；真实采纳仍严格 fail-closed；45+23 passed；权重零数值变化）**。
+**第二十七轮 R-N4 min-floor 对 identity 透传豁免（final≡anchor 时不再产生无效 CONTRACT_FAIL；真实采纳仍严格 fail-closed；45+23 passed；权重零数值变化）**、
+**第二十八轮 校准矩阵自动重拟合（对账后 refit_default，103 期/5150 样本，根治 47.7 天过期）**、
+**第二十九轮 自主解题技能封装（`.trae/skills/pl5-autonomous-solver/`）+ P1-4 按客户拍板关闭**、
+**第三十轮 P2-2 统一评估（walk-forward NLL/Brier/ECE/top-k；三项校准保持启用；新发现 joint Top8 过度自信 13.48pp 并落 meta.diag+告警，不修正数值）**。
 
-1. **P2-2 偏差校正线上扩样验证**（stale 产物门控部分 ✅ 第十轮已完成）：当前 530 样本增益在统计噪声内，需累积更多线上期数确认 top1/top8 方向。注意：重新拟合校准矩阵后 `cal_top8_*` 字段才会恢复，重拟合前该字段缺失属预期。
+1. ~~**P2-2 校准矩阵重拟合与统一评估**~~ ✅ **第三十轮（2026-12-13）完成**：矩阵每日对账后自动重拟合（103 期/5150 样本，knots 14/8/10/10/13）；walk-forward（49 期×5）显示 shrinkage ECE 0.0351→0.0209、digit 0.0119，NLL 差异均在噪声内；per-digit isotonic Top8 ECE 0.0548→0.0251；**新发现** `cal_top8_all5` 独立连乘过度自信 13.48pp（0.3872 vs 0.2524），已写入 `meta.diag` 并告警，保守口径改用 `cal_top8_min_pos`。结论：三项校准均保持启用，top-k 排序不变；样本 103 期仍不足以判定 Top1 优于 10% 基线。复现脚本：`F:\cloud\_sync\r30*.py`。
 2. ~~**P2-3 不确定性指标信息化**~~ ✅ 第十一轮已落地：三分量附加字段（`aleatoric`/`epistemic`/`boundary_risk`/`combined`），旧 uncertainty 保持不变；实测边界风险信息量最强（四分位 6.02pp）但未显著（<1 SE）。
 3. **P1-1 pl5_basic_patterns 组向量化**：0.534s（+137 列），委托给 `src/core/adaptive/pl5_basic_features`，先逐函数计时定位热点。
 4. **P1-3 任务图契约测试**：锁死 29 步主链存在性、依赖无环、主链全覆盖。

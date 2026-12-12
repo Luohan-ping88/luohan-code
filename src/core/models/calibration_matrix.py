@@ -164,6 +164,11 @@ class CalibrationMatrix:
               "cal_pos_sums": 各位置 10 数字校准概率和（健康 ≈1.0，偏离大=映射失真诊断），
               "cal_n_periods": 训练期数（溯源），
             }；任一位置无映射时返回 None（fail-closed，不产出半截置信）。
+
+        注意（2026-12-13 P2-2 评估）：``cal_top8_all5`` 是「五位置独立连乘」近似，
+        实测系统性高估（103 期预测均值 0.3872 vs 实际全中率 0.2524；OOS 43 期
+        0.3617 vs 0.2791）。该字段只应作上限参考，保守置信请用 ``cal_top8_min_pos``；
+        失真程度每次重拟合写入 ``meta.diag``（joint_mean_q / joint_hit / joint_overconf）。
         """
         top8_cal: list[float] = []
         top5_cal: list[float] = []
@@ -270,6 +275,69 @@ class CalibrationMatrix:
             return None
 
 
+def _diagnostics(
+    cm: "CalibrationMatrix", archive: dict[str, Any], min_periods: int = 30
+) -> dict[str, Any]:
+    """校准健康自检（描述性，不改任何映射与输出）。
+
+    2026-12-13 P2-2 评估发现：``cal_top8_all5`` 用「五位置独立连乘」，实测 103 期
+    预测均值 0.3872 而实际全中率仅 0.2524（OOS 43 期 0.3617 vs 0.2791），系统性过度
+    自信；per-digit isotonic 本身的 ECE 则明显优于原始概率（0.0548→0.0251）。
+    故保留映射、把失真量化进 ``meta.diag`` 并告警，供消费方改用 ``cal_top8_min_pos``。
+    """
+    confs: list[float] = []
+    hits: list[int] = []
+    joint_q: list[float] = []
+    joint_hit: list[int] = []
+    for rec in archive.values():
+        try:
+            if not (rec.get("reconciled") and rec.get("actual")):
+                continue
+            preds = rec.get("predictions") or {}
+            fps = {p: (preds.get(p) or {}).get("fused_probs") or [] for p in POSITIONS}
+            if not all(len(fps[p]) >= 10 for p in POSITIONS):
+                continue
+            for p in POSITIONS:
+                cal = cm.calibrate_probs(p, fps[p])
+                if cal is None:
+                    continue
+                y = int(rec["actual"][p])
+                confs.append(max(cal))
+                hits.append(1 if int(np.argmax(np.asarray(fps[p][:10], float))) == y else 0)
+            conf = cm.period_confidence(fps)
+            if conf:
+                joint_q.append(float(conf["cal_top8_all5"]))
+                joint_hit.append(
+                    1
+                    if all(
+                        int(rec["actual"][p]) in np.argsort(-np.asarray(fps[p][:10], float))[:8].tolist()
+                        for p in POSITIONS
+                    )
+                    else 0
+                )
+        except (KeyError, TypeError, ValueError):
+            continue
+    if len(joint_q) < min_periods or not confs:
+        return {}
+    confs_a = np.asarray(confs, float)
+    hits_a = np.asarray(hits, float)
+    edges = np.linspace(0.0, 1.0, 11)
+    ece_num = 0.0
+    for i in range(10):
+        m = (confs_a >= edges[i]) & (confs_a <= edges[i + 1]) if i == 0 else (
+            confs_a > edges[i]) & (confs_a <= edges[i + 1])
+        if m.sum():
+            ece_num += float(m.sum()) * abs(float(hits_a[m].mean()) - float(confs_a[m].mean()))
+    diag = {
+        "n_eval_periods": len(joint_q),
+        "ece_top1_cal": round(ece_num / len(confs_a), 4),
+        "joint_mean_q": round(float(np.mean(joint_q)), 4),
+        "joint_hit": round(float(np.mean(joint_hit)), 4),
+        "joint_overconf": round(float(np.mean(joint_q) - np.mean(joint_hit)), 4),
+    }
+    return diag
+
+
 def refit_default(
     archive_path: Path | str = _ARCHIVE_PATH,
     save_path: Path | str = DEFAULT_CALIB_PATH,
@@ -290,6 +358,22 @@ def refit_default(
     if not ok or not cm.is_ready():
         logger.warning(f"[calibration] 重拟合未就绪(保留旧文件): {cm.meta()}")
         return {"ok": False, "reason": "not_ready", "meta": cm.meta()}
+    # 健康自检：量化期级连乘的过度自信（只写 meta，不改映射/输出）
+    try:
+        _arch = json.loads(Path(archive_path).read_text(encoding="utf-8"))
+        _arch = _arch.get("records", _arch)
+        _diag = _diagnostics(cm, _arch)
+        if _diag:
+            cm._meta["diag"] = _diag
+            if float(_diag.get("joint_overconf", 0.0)) > 0.10:
+                logger.warning(
+                    "[calibration] 期级 Top8 连乘过度自信 %.4f（预测 %.4f vs 实际 %.4f，n=%d）；"
+                    "消费方应改用 cal_top8_min_pos",
+                    _diag["joint_overconf"], _diag["joint_mean_q"], _diag["joint_hit"],
+                    _diag["n_eval_periods"],
+                )
+    except Exception as _de:  # 诊断失败不影响重拟合落盘
+        logger.debug("[calibration] 健康自检跳过: %s", _de)
     if not cm.save(save_path):
         return {"ok": False, "reason": "save_failed", "meta": cm.meta()}
     return {"ok": True, "meta": cm.meta(), "path": str(save_path)}

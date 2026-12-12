@@ -197,6 +197,28 @@ class TestRefitDefault:
         assert res["ok"] is False
         assert (tmp_path / "cal.json").exists() is False
 
+    def test_refit_records_diag_without_changing_mapping(self, tmp_path):
+        """P2-2：重拟合写入 meta.diag（过度自信自检），且不改变校准映射。"""
+        import json
+
+        arch = self._write_archive(tmp_path, 40)
+        out = tmp_path / "cal.json"
+        res = refit_default(archive_path=arch, save_path=out)
+        assert res["ok"] is True
+        diag = res["meta"]["diag"]
+        assert set(diag) == {
+            "n_eval_periods", "ece_top1_cal", "joint_mean_q", "joint_hit", "joint_overconf",
+        }
+        assert diag["n_eval_periods"] == 40
+        assert 0.0 <= diag["joint_mean_q"] <= 1.0
+        assert 0.0 <= diag["joint_hit"] <= 1.0
+        assert abs(diag["joint_overconf"] - (diag["joint_mean_q"] - diag["joint_hit"])) < 1e-6
+        # 诊断只写 meta：映射仍可正常推理
+        cm = CalibrationMatrix.load(out)
+        assert cm is not None and cm.is_ready()
+        assert cm.period_confidence({p: [0.1] * 10 for p in POSITIONS}) is not None
+        assert json.loads(out.read_text(encoding="utf-8"))["meta"]["diag"] == diag
+
     def test_fit_exception_returns_reason_and_keeps_file(self, tmp_path):
         """合法 JSON 但非 dict ⇒ _collect_samples 的 archive.items() 抛 AttributeError，
         不被 fit_from_archive（仅捕 OSError/JSONDecodeError）捕获 ⇒ 冒泡到

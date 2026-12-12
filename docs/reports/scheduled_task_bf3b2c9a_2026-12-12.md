@@ -103,3 +103,34 @@
 | 12-12 产物 | **无**（文件名含 20261212 的产物 0 个） | `deliverables/` 扫描 |
 
 **结论**：12-11 日循环完整成功（取数→训练→预测→对账→邮件→报告），`uncertainty_detail` 覆盖扩至 6 期/30 槽；12-12 截至报告时刻尚未到启动点，无异常。本轮消除 identity 透传下的无效契约失败与告警，真实采纳路径的 fail-closed 保护不变。
+
+---
+
+## 八、当日追加（08:10，客户指示：遗留项由 AI 自主根治）——P2-2 校准矩阵自动重拟合
+
+**触发**：客户明确指出遗留问题不应长期挂账，由 AI 自主完成修复、迭代与升级。本轮追加直接处理 P2-2。
+
+**根因**：`models/calibration_matrix.json` 只有手动 CLI 入口（`python -m src.core.models.calibration_matrix`），日循环 29 个任务中**没有任何任务调用重拟合**，因此必然过期；12-12 实测已 47.7 天未更新，`load_default()` 返回 None，`cal_top8_*` 字段缺失。
+
+**改动（提交 `10dc0a3`，2026-12-12 08:10:31，4 文件 +110）**：
+- `src/core/models/calibration_matrix.py`：新增 `refit_default()`，仅 5 位置全部就绪才覆盖旧文件，失败返回原因不抛异常。
+- `src/app/_scheduler_task_handlers.py`：`reconcile_archive` 对账完成、断号闸门通过后自动调用（样本无未来数据，失败仅 WARNING）。
+- `tests/unit/test_calibration_matrix.py`：新增 `TestRefitDefault` 3 项（成功落盘 / 样本不足保留旧文件字节不变 / 损坏归档返回原因）。
+- `docs/analysis/PL5_CLOUD_REVIEW_20261130.md`：新增 7.30 节。
+
+**前后对比（同机实测）**：
+
+| 指标 | 前 | 后 |
+|---|---|---|
+| `load_default()` | None（47.7 天 > 14 天 TTL，拒绝消费） | **ready（5/5 位置）** |
+| 训练样本 | — | **103 期 × 5 位置 × 10 = 5150 样本** |
+| `cal_top8_all5` | 不产出 | **0.321849**（随机基线 0.8⁵=0.32768，无虚高） |
+
+**验证**：`test_calibration_matrix.py + test_artifact_freshness.py` **34 passed**；聚焦回归 **23 passed**；`ruff` All checks passed；`big_file_gate` PASS；`workdir_boundary` `ok=true`（staged_count=4）。
+
+**说明**：工作区 `models/calibration_matrix.json` 已同步刷新（运行态产物，不随代码提交）；此后每日对账后自动重拟合，过期问题在机制上消除。不改 top-k 排序、fused_probs 与推荐号码。
+
+**其余遗留项处置口径**：
+- **P1-4 训练耗时**：下一轮做只读等价性取证（每日是否全量重训、可否增量替代、top-k/NLL 等价），证据达标再改调度并保留回滚开关。
+- **运行态 untrack**：需先证明全新 clone 可运行，再评估 `git rm --cached`。
+- **P2-12**：样本仅 6 期/30 槽，统计上无法加速到 n≥2500，只能随日循环积累；在此之前不接门控、不调 rank。

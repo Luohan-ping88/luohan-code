@@ -196,3 +196,27 @@ class TestRefitDefault:
         res = refit_default(archive_path=bad, save_path=tmp_path / "cal.json")
         assert res["ok"] is False
         assert (tmp_path / "cal.json").exists() is False
+
+    def test_fit_exception_returns_reason_and_keeps_file(self, tmp_path):
+        """合法 JSON 但非 dict ⇒ _collect_samples 的 archive.items() 抛 AttributeError，
+        不被 fit_from_archive（仅捕 OSError/JSONDecodeError）捕获 ⇒ 冒泡到
+        refit_default 的 fit_exception 分支（287-289），且不得落盘。"""
+        bad = tmp_path / "bad.json"
+        bad.write_text("[1, 2, 3]", encoding="utf-8")
+        out = tmp_path / "cal.json"
+        res = refit_default(archive_path=bad, save_path=out)
+        assert res["ok"] is False
+        assert res["reason"].startswith("fit_exception:")
+        assert "AttributeError" in res["reason"]
+        assert out.exists() is False
+
+    def test_save_failure_returns_save_failed(self, tmp_path, monkeypatch):
+        """save() 返回 False ⇒ 不得用残缺结果覆盖，返回 save_failed（294）。"""
+        arch = self._write_archive(tmp_path, 20)
+        out = tmp_path / "cal.json"
+        monkeypatch.setattr(CalibrationMatrix, "save", lambda self, path=None: False)
+        res = refit_default(archive_path=arch, save_path=out)
+        assert res["ok"] is False
+        assert res["reason"] == "save_failed"
+        assert "meta" in res
+        assert out.exists() is False

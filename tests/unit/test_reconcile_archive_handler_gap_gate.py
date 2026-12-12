@@ -13,6 +13,7 @@ ddd2aea 给日循环的 ``TaskHandlersMixin.task_reconcile_archive`` 增加两�
 """
 
 import json
+import logging
 
 import pytest
 
@@ -20,6 +21,7 @@ import scripts.prediction_archive as pa
 import src.app._scheduler_task_handlers as handlers
 import src.core.config as config
 import src.core.learning.replay_gate as replay_gate_mod
+import src.core.models.calibration_matrix as cm_mod
 
 
 class _Orch:
@@ -76,6 +78,14 @@ def calls(monkeypatch):
 
     monkeypatch.setattr(pa, "reconcile_all", _reconcile)
     monkeypatch.setattr(pa, "build_audit", _audit)
+    # 【P2-2 2026-12-12】隔离对账后自动重拟合：默认 stub 成功，避免既有 gap_ok=True
+    # 用例无参调用 refit_default() 写入生产 models/calibration_matrix.json
+    # （触发 O-8 生产零写入哨兵）。需验证接线契约的用例在自身 monkeypatch 中覆盖。
+    monkeypatch.setattr(
+        cm_mod,
+        "refit_default",
+        lambda *a, **k: {"ok": True, "meta": {"n_periods": 0}},
+    )
     return recorded
 
 
@@ -277,3 +287,66 @@ def test_replay_gate_exception_is_swallowed(env, calls, monkeypatch):
     monkeypatch.setattr(replay_gate_mod, "replay_gate", _gate_boom)
 
     assert handlers.TaskHandlersMixin.task_reconcile_archive(_Host()) is True
+
+
+# ─────────────────────────────────────────────
+# P2-2 2026-12-12：对账后自动重拟合校准矩阵（refit_default）接线契约
+# 生产 src/app/_scheduler_task_handlers.py 1724-1733：成功 INFO / 未落盘 WARNING /
+# 异常被吞 WARNING；三种情况都不得阻断对账主链（仍 complete_task，返回 True）。
+# ─────────────────────────────────────────────
+def test_refit_success_logs_info_and_completes(env, calls, monkeypatch, caplog):
+    calls["summary"] = {"reconciled": 0, "gap_ok": True}
+    seen = []
+
+    def _ok(*a, **k):
+        seen.append((a, k))
+        return {"ok": True, "meta": {"n_periods": 252, "cal_top8_all5": 0.41}}
+
+    monkeypatch.setattr(cm_mod, "refit_default", _ok)
+    host = _Host()
+
+    with caplog.at_level(logging.INFO):
+        assert handlers.TaskHandlersMixin.task_reconcile_archive(host) is True
+
+    assert len(seen) == 1, "对账成功后必须恰好调用一次 refit_default"
+    assert host.orchestrator.completed == ["reconcile_archive"]
+    assert host.orchestrator.failed == []
+    assert "校准矩阵已重拟合" in caplog.text
+    assert "n_periods" in caplog.text  # meta 透传进日志
+
+
+def test_refit_not_ok_logs_warning_and_still_completes(env, calls, monkeypatch, caplog):
+    """降级契约：重拟合未落盘只告警，不得 fail_task，主链仍 complete。"""
+    calls["summary"] = {"reconciled": 0, "gap_ok": True}
+
+    monkeypatch.setattr(
+        cm_mod, "refit_default", lambda *a, **k: {"ok": False, "reason": "not_ready"}
+    )
+    host = _Host()
+
+    with caplog.at_level(logging.INFO):
+        assert handlers.TaskHandlersMixin.task_reconcile_archive(host) is True
+
+    assert host.orchestrator.completed == ["reconcile_archive"]
+    assert host.orchestrator.failed == []
+    assert "校准矩阵重拟合未落盘" in caplog.text
+    assert "not_ready" in caplog.text
+
+
+def test_refit_exception_is_swallowed_and_completes(env, calls, monkeypatch, caplog):
+    """异常被吞：不得冒泡为对账失败，主链仍 complete（不影响日循环）。"""
+    calls["summary"] = {"reconciled": 0, "gap_ok": True}
+
+    def _boom(*a, **k):
+        raise RuntimeError("calib disk full")
+
+    monkeypatch.setattr(cm_mod, "refit_default", _boom)
+    host = _Host()
+
+    with caplog.at_level(logging.INFO):
+        assert handlers.TaskHandlersMixin.task_reconcile_archive(host) is True
+
+    assert host.orchestrator.completed == ["reconcile_archive"]
+    assert host.orchestrator.failed == []
+    assert "校准矩阵重拟合失败" in caplog.text
+    assert "calib disk full" in caplog.text

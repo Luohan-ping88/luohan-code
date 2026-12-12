@@ -54,7 +54,10 @@ htmlcov/
 
 # ---- 工具/IDE 目录 ----
 .dumate/
-.trae/
+# 排除 .trae 内容但保留目录本身，使下面可例外纳入项目技能
+.trae/*
+# 例外：项目技能（自主解题流程与证据脚本）属于交付物，随版本管理
+!.trae/skills/
 .codebuddy/
 .vscode/
 .idea/

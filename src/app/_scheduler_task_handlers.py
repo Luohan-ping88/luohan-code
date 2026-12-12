@@ -1717,6 +1717,20 @@ class TaskHandlersMixin:
                     f"new_internal={_new_internal[:20]})"
                 )
                 raise RuntimeError(_gap_msg)
+            # 【P2-2·2026-12-12】对账后自动重拟合校准矩阵。此前仅 CLI 手动入口，
+            # 日循环无人调用 ⇒ 矩阵 46.6 天未更新、被 14 天 TTL 拒绝消费。
+            # 放在对账完成之后：此时归档已含最新 actual，样本无未来数据；
+            # 失败仅告警，不影响对账主链。
+            try:
+                from src.core.models.calibration_matrix import refit_default
+
+                _cal = refit_default()
+                if _cal.get("ok"):
+                    logger.info(f"  [对账归档] 校准矩阵已重拟合: {_cal.get('meta')}")
+                else:
+                    logger.warning(f"  [对账归档] 校准矩阵重拟合未落盘: {_cal.get('reason')}")
+            except Exception as _cal_e:  # 边界统一捕获异常并记录（含异常对象）
+                logger.warning(f"  [对账归档] 校准矩阵重拟合失败(不影响主链): {_cal_e}")
             if self.workflow_enabled and self.orchestrator:
                 try:
                     self.orchestrator.complete_task("reconcile_archive")

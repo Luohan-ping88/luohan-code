@@ -1329,6 +1329,33 @@ SYNTHETIC(移除 2026300): new=[2026300]      -> should_fail=True    (新增即 
 
 ---
 
+### 7.30 第二十八轮（2026-12-12 追加）：P2-2 校准矩阵自动重拟合（根治 47.7 天过期）
+
+**根因**：`models/calibration_matrix.json` 只有手动入口 `python -m src.core.models.calibration_matrix`，**日循环没有任何任务调用它**，因此必然随时间过期；12-12 实测 `load_default()` 因 47.7 天 > 14 天 TTL 返回 None，`cal_top8_*` 置信字段整体缺失。
+
+**落地**：
+- `calibration_matrix.py` 新增 `refit_default(archive_path, save_path)`：从最新已对账归档重拟合；**仅 5 位置全部就绪才覆盖旧文件**（防残缺矩阵替换可用矩阵）；任何失败返回原因不抛异常。
+- `_scheduler_task_handlers.py` 在 `reconcile_archive` 对账完成、断号闸门通过之后调用 `refit_default()`：此时归档已含最新 actual，无未来数据；失败仅 WARNING，不影响对账主链。
+
+**前后对比（同机实测，`F:\cloud\_sync\r28_calibration_proof.py`）**：
+
+| 指标 | 前 | 后 |
+|---|---|---|
+| `load_default()` | None（47.7 天 > 14 天，拒绝消费） | **ready（5/5 位置）** |
+| 训练样本 | — | **103 期 × 5 位置 × 10 = 5150 样本**（`n_periods=103`；仅含具备 10 维 fused_probs 且已对账期） |
+| `period_confidence` | 不产出 | `cal_top8_all5=0.321849`、`cal_top8_min_pos`、`cal_top5_all5`、`cal_pos_sums`、`cal_n_periods=103` |
+| 参照 | 随机基线 0.8⁵ = 0.32768 | 0.3218 ≈ 基线，无虚高 |
+
+**验证 / 回滚**
+- 新增 `TestRefitDefault` 3 项（成功落盘 / 样本不足保留旧文件字节不变 / 损坏归档返回原因）；`test_calibration_matrix.py + test_artifact_freshness.py` **34 passed**；聚焦回归 golden/跨期/e2e **23 passed**；`ruff` All checks passed；`big_file_gate` PASS；`workdir_boundary` ok=true。
+- 回滚：`git revert <本轮提交>`（移除自动调用，矩阵仍可手动 CLI 重拟合）。
+
+**影响边界**：只恢复"校准置信口径"的供给，不改 top-k 排序、不改 fused_probs、不改推荐号码；校准仅服务置信字段（`cal_top8_*`）。
+
+**诚实声明**：本轮同时刷新了工作区 `models/calibration_matrix.json`（运行态产物，不随代码提交）；此后每日对账后自动重拟合，TTL 过期问题在机制上消除。
+
+---
+
 ## 8. 下一轮自动迭代队列
 
 已完成：P0-1 测试隔离、P0-2 日志绝对路径、P0-3 配置/运行态分家、P0-4 大文件拆分、

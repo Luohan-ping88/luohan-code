@@ -270,6 +270,31 @@ class CalibrationMatrix:
             return None
 
 
+def refit_default(
+    archive_path: Path | str = _ARCHIVE_PATH,
+    save_path: Path | str = DEFAULT_CALIB_PATH,
+) -> dict[str, Any]:
+    """从最新归档重拟合并落盘（日循环对账后自动调用）。
+
+    仅在 5 位置全部拟合成功时覆盖旧文件，避免用残缺矩阵替换可用矩阵；
+    任何失败都返回原因而不抛异常（调用方告警但不阻断主链）。
+    背景：此前只有 ``python -m src.core.models.calibration_matrix`` 手动入口，
+    日循环无人调用 ⇒ 矩阵 46.6 天未更新，触发 14 天 TTL 拒绝消费（P2-2）。
+    """
+    cm = CalibrationMatrix()
+    try:
+        ok = cm.fit_from_archive(archive_path)
+    except Exception as exc:  # 边界统一捕获异常并记录（含异常对象）
+        logger.warning(f"[calibration] 重拟合异常(保留旧文件): {exc!r}")
+        return {"ok": False, "reason": f"fit_exception: {exc!r}"}
+    if not ok or not cm.is_ready():
+        logger.warning(f"[calibration] 重拟合未就绪(保留旧文件): {cm.meta()}")
+        return {"ok": False, "reason": "not_ready", "meta": cm.meta()}
+    if not cm.save(save_path):
+        return {"ok": False, "reason": "save_failed", "meta": cm.meta()}
+    return {"ok": True, "meta": cm.meta(), "path": str(save_path)}
+
+
 def load_default(max_age_days: float | None = None) -> CalibrationMatrix | None:
     """惰性加载默认路径校准矩阵（缺失/损坏/过期返回 None，调用方零侵入回退）。
 

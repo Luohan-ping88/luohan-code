@@ -11,6 +11,7 @@ from src.core.models.calibration_matrix import (
     POSITIONS,
     CalibrationMatrix,
     _collect_samples,
+    refit_default,
 )
 
 
@@ -152,3 +153,46 @@ class TestWiring:
             "cal_top8_all5", "cal_top8_min_pos", "cal_top5_all5",
             "cal_pos_sums", "cal_n_periods",
         }
+
+
+class TestRefitDefault:
+    """P2-2：日循环自动重拟合入口（此前仅 CLI，矩阵 46.6 天未更新）。"""
+
+    def _write_archive(self, tmp_path, n_periods=20):
+        import json
+
+        p = tmp_path / "archive.json"
+        p.write_text(json.dumps(_synthetic_archive(n_periods)), encoding="utf-8")
+        return p
+
+    def test_success_writes_fresh_matrix(self, tmp_path):
+        arch = self._write_archive(tmp_path, 20)
+        out = tmp_path / "cal.json"
+        res = refit_default(archive_path=arch, save_path=out)
+        assert res["ok"] is True
+        assert out.exists()
+        cm = CalibrationMatrix.load(out)
+        assert cm is not None and cm.is_ready()
+        assert cm.meta()["n_periods"] == 20
+
+    def test_not_ready_keeps_existing_file(self, tmp_path):
+        """样本不足时不得用空矩阵覆盖已有可用文件。"""
+        import json
+
+        good = self._write_archive(tmp_path, 20)
+        out = tmp_path / "cal.json"
+        assert refit_default(archive_path=good, save_path=out)["ok"] is True
+        before = out.read_bytes()
+
+        few = tmp_path / "few.json"
+        few.write_text(json.dumps(_synthetic_archive(3)), encoding="utf-8")
+        res = refit_default(archive_path=few, save_path=out)
+        assert res["ok"] is False and res["reason"] == "not_ready"
+        assert out.read_bytes() == before, "旧矩阵被残缺结果覆盖"
+
+    def test_corrupt_archive_returns_reason(self, tmp_path):
+        bad = tmp_path / "bad.json"
+        bad.write_text("{not json", encoding="utf-8")
+        res = refit_default(archive_path=bad, save_path=tmp_path / "cal.json")
+        assert res["ok"] is False
+        assert (tmp_path / "cal.json").exists() is False

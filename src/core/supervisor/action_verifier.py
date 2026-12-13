@@ -251,11 +251,15 @@ def _apply_breaker(
 
         bad = int(entry.get("consecutive_bad") or 0)
         if not b.get("open") and bad >= threshold:
+            # 【2026-12-14】区分「技术验证失败」与「动作无效（无 edge/未生效）」：
+            # 2026-12-13 生产 validate_signal 因连续无 edge 触发熔断，reason 却写成
+            # "验证未通过"，易被误读为验证链路故障。判定语义不变，仅修正文案。
+            _kind = "动作无效（无 edge/未生效）" if entry.get("status") == "ineffective" else "验证未通过"
             b.update({
                 "open": True,
                 "tripped_at_cycle": current_cycle,
                 "trip_count": int(b.get("trip_count") or 0) + 1,
-                "reason": f"连续 {bad} 次验证未通过（阈值 {threshold}）",
+                "reason": f"连续 {bad} 次{_kind}（阈值 {threshold}）",
             })
 
         if b.get("open"):

@@ -6,7 +6,12 @@ collect_more_data 数据前进/停滞/回退、incremental_retrain 新模型落�
 """
 import json
 
-from src.core.supervisor.action_verifier import _new_entry, cycle_gap, verify_and_learn
+from src.core.supervisor.action_verifier import (
+    _apply_breaker,
+    _new_entry,
+    cycle_gap,
+    verify_and_learn,
+)
 
 FAST_VERIFY = {"pending_max_cycles": 2, "no_edge_threshold": 1}
 FAST_BREAKER = {"failure_threshold": 1, "reset_after_cycles": 3}
@@ -118,6 +123,9 @@ class TestValidateSignal:
         entry = out["state"]["tracking"]["validate_signal"]
         assert entry["status"] == "ineffective"
         assert out["guard"]["open_actions"] == ["validate_signal"]
+        # 2026-12-14：无 edge 属「动作无效」，不得写成「验证未通过」（易误读为链路故障）
+        assert "动作无效" in out["guard"]["reason"]
+        assert "验证未通过" not in out["guard"]["reason"]
 
 
 class TestCollectMoreData:
@@ -303,3 +311,15 @@ class TestNoEdgeStreakSource:
         assert entry["status"] == "verified"
         assert entry["evidence"]["edge_detected"] is True
         assert entry["no_edge_streak"] == 0
+
+
+def test_breaker_reason_separates_failed_from_ineffective():
+    """failed 仍写「验证未通过」；ineffective 写「动作无效」（2026-12-14 文案区分）。"""
+    failed = {"x": {"status": "failed", "consecutive_bad": 3}}
+    b = _apply_breaker({}, failed, "2026312", {"failure_threshold": 3, "reset_after_cycles": 5}, False)
+    assert "验证未通过" in b["reason"]
+
+    ineff = {"y": {"status": "ineffective", "consecutive_bad": 3}}
+    b2 = _apply_breaker({}, ineff, "2026312", {"failure_threshold": 3, "reset_after_cycles": 5}, False)
+    assert "动作无效" in b2["reason"]
+    assert "验证未通过" not in b2["reason"]

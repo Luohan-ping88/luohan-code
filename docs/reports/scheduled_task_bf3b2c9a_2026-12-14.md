@@ -151,3 +151,20 @@
 | 12-14 产物 | **无**（文件名含 20261214 的产物 0 个） | `deliverables/` 扫描 |
 
 **P2-2 复现命令**：`python F:\cloud\_sync\r30c_refit_run.py`；`r30_calibration_eval.py`；`r31_smooth_iso.py`（均为仓库外只读脚本）。
+
+---
+
+## 八、当日追加（07:57）：12-14 未启动根因定位、触发器重建与补跑
+
+**根因（证据）**：12-14 无 `start` 记录、`scheduler_v8_status.json` 停在 12-13、`logs/` 在 01:00 前后零写入；机器未关机（LastBootUpTime 2026-12-13 08:28:02）；`schtasks /Query /TN PL5_Cloud_DailyCycle` 报「找不到指定文件」，`C:\Windows\System32\Tasks` 下无任何 PL5 任务文件（连本地 `PL5_DailyCycle` 也不存在）；无任何常驻进程指向 `run_cloud_daily_cycle.py`。**结论：01:00 触发器在本机已不存在，属于调度层失效，不是流水线/代码故障。** 任务被谁删除、何时删除无证据（Task Scheduler Operational 日志 `IsEnabled=False`）。
+
+**处置（系统级变更，无仓库代码改动）**：
+
+| 时间 | 动作 | 证据 |
+|---|---|---|
+| 07:56:41 | 重建 `PL5_Cloud_DailyCycle`：每日 01:00、`StartWhenAvailable`、执行上限 8h、RunLevel Highest、工作目录 `F:\cloud\luohan-code` | `Register-ScheduledTask` 返回 OK；`State=Ready`；`NextRunTime=2026-12-15 01:00` |
+| 07:56:52 | `Start-ScheduledTask` 手动补跑 12-14 | history 新增 `{"event":"start","started_at":"2026-12-14T07:56:52","pid":12360,"entry":"scripts/run_cloud_daily_cycle.py"}`；任务 `State=Running` |
+
+**预期与核验**：历史单轮约 3.96h，预计 11:50–12:00 完成；本轮为手动补跑，**完成状态、29 任务成败、邮件/报告产物需在结束后复核**（本报告提交时仍在运行，不预判结果）。
+
+**遗留（调度可靠性）**：① 开启 Task Scheduler Operational 日志，保留触发审计；② 健康检查增加硬告警——01:10 仍无 `start` 即判「触发器失效」，不再写成「未到启动点」；③ 排查 PL5 任务消失的环境原因（如系统还原/镜像重建）。

@@ -64,11 +64,17 @@ def _collect_samples(
             fps = {p: (preds.get(p) or {}).get("fused_probs") or [] for p in POSITIONS}
             if not all(len(fps[p]) >= 10 for p in POSITIONS):
                 continue
+            # 2026-12-13 修复：先完成全部 5 位置的类型转换再写样本/计数。
+            # 此前 n_periods 先自增、再按位置顺序逐位置 append，一旦某期 actual 缺键
+            # 或含非数字，该期会被计入期数并留下「前半位置有样本、后半位置没有」的
+            # 半截数据（实测 20 期归档坏 1 期 → n_periods=20、ge 少 10 条样本）。
+            d_trues = {p: int(rec["actual"][p]) for p in POSITIONS}
+            fps_v = {p: [float(v) for v in fps[p][:10]] for p in POSITIONS}
             n_periods += 1
             for p in POSITIONS:
-                d_true = int(rec["actual"][p])
+                d_true = d_trues[p]
                 for d in range(10):
-                    samples[p].append((float(fps[p][d]), 1 if d == d_true else 0))
+                    samples[p].append((fps_v[p][d], 1 if d == d_true else 0))
         except (KeyError, TypeError, ValueError):
             continue
     meta = {"n_periods": n_periods, **{f"n_{p}": len(samples[p]) for p in POSITIONS}}

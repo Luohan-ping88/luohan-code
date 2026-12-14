@@ -5,8 +5,13 @@
 健康检查（只读）：
 
 ```powershell
-python .trae/skills/pl5-autonomous-solver/scripts/daily_evidence.py
+python .trae/skills/pl5-autonomous-solver/scripts/daily_evidence.py   # 含 trigger watchdog 段
+python scripts/guard/cycle_trigger_watchdog.py   # 退出码 3 = 触发器失效（01:10 后仍无 start）
 ```
+
+2026-12-14 起生效：Task Scheduler Operational 日志已开启（`IsEnabled=True`），
+触发器丢失/未触发可从事件日志取证；`PL5_Cloud_DailyCycle` 已重建（每日 01:00、
+`StartWhenAvailable`、8h 上限），当天 07:56 手动补跑。
 
 当日 ERROR 聚合（注意 `-CaseSensitive`，否则 `src.core.utils.errors` 会误命中）：
 

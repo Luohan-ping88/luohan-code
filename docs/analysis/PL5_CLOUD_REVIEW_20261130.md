@@ -1468,7 +1468,7 @@ SYNTHETIC(移除 2026300): new=[2026300]      -> should_fail=True    (新增即 
 **现象**：12-14 日循环未启动，无 `start` 记录、无日志写入；机器正常开机。
 **根因**：`PL5_Cloud_DailyCycle` 计划任务在本机**不存在**（`schtasks` 查询报找不到文件、`C:\Windows\System32\Tasks` 无 PL5 任务文件），01:00 无人拉起 `scripts/run_cloud_daily_cycle.py`。属调度层失效，非代码故障；删除时间与操作者无证据（Task Scheduler Operational 日志禁用）。
 **处置**：07:56:41 重建任务（每日 01:00、`StartWhenAvailable`、8h 执行上限、RunLevel Highest、cwd=仓库根）；07:56:52 手动补跑，history 出现 `start pid=12360`，任务 Running；下一次自动触发 2026-12-15 01:00。
-**待办**：开启 Task Scheduler Operational 日志；健康检查加「01:10 无 start ⇒ 触发器失效」硬告警；排查任务消失的环境原因。
+**待办落实情况（当日稍后完成）**：① Task Scheduler Operational 日志已开启（`wevtutil ... /e:true`，`IsEnabled=True`）；② 新增只读看门狗 `scripts/guard/cycle_trigger_watchdog.py`（默认 01:00+10 分钟宽限，超时无 start 即 `trigger_failure`、退出码 3），并接入技能健康检查 `daily_evidence.py` 的 `trigger watchdog` 段；8 项单测通过，CLI 实测 `status=ok`（当日 07:56 手动补跑已识别为已启动）；③ 任务消失的环境原因（系统还原/镜像重建）仍无证据，列为观察项。
 **诚实声明**：本次为 Windows 系统级变更，未改任何仓库代码；补跑结果须在结束后复核，不预判成功。
 
 ---

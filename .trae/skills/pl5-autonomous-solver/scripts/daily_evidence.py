@@ -30,6 +30,21 @@ if h.exists():
         except Exception:
             print("raw:", line[:160])
 
+print("\n==== trigger watchdog ====")
+try:
+    import importlib.util as _ilu
+
+    _spec = _ilu.spec_from_file_location(
+        "cycle_trigger_watchdog", ROOT / "scripts" / "guard" / "cycle_trigger_watchdog.py"
+    )
+    _wd = _ilu.module_from_spec(_spec)
+    _spec.loader.exec_module(_wd)
+    _r = _wd.check_trigger(LOGS / "cloud_daily_cycle_history.jsonl")
+    print(f"  status={_r['status']} started_at={_r['started_at']} deadline={_r['deadline']}")
+    print(f"  {_r['detail']}")
+except Exception as _e:
+    print(f"  watchdog unavailable: {_e}")
+
 print("\n==== scheduler status ====")
 s = load(LOGS / "scheduler_v8_status.json")
 for k in ("last_run", "last_successful_run", "last_run_success", "last_run_success_count",

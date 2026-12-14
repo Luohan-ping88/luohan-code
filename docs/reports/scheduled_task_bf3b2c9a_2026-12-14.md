@@ -168,3 +168,19 @@
 **预期与核验**：历史单轮约 3.96h，预计 11:50–12:00 完成；本轮为手动补跑，**完成状态、29 任务成败、邮件/报告产物需在结束后复核**（本报告提交时仍在运行，不预判结果）。
 
 **遗留（调度可靠性）**：① 开启 Task Scheduler Operational 日志，保留触发审计；② 健康检查增加硬告警——01:10 仍无 `start` 即判「触发器失效」，不再写成「未到启动点」；③ 排查 PL5 任务消失的环境原因（如系统还原/镜像重建）。
+
+---
+
+## 九、当日追加（08:05）：审计日志开启 + 触发器看门狗落地
+
+| 项 | 结果 | 证据 |
+|---|---|---|
+| Task Scheduler Operational 日志 | **已开启**（`wevtutil sl ... /e:true` 退出码 0，`IsEnabled=True`，RecordCount=0） | `Get-WinEvent -ListLog` 实测 |
+| 触发器看门狗 | 新增 `scripts/guard/cycle_trigger_watchdog.py`（只读；默认 01:00+10 分钟宽限；`trigger_failure` 退出码 3） | CLI 实测 `{"status":"ok","started_at":"2026-12-14T07:56:52","deadline":"2026-12-14T01:10:00"}`，退出码 0 |
+| 健康检查集成 | `daily_evidence.py` 新增 `trigger watchdog` 段，输出 status/started_at/deadline | 实跑输出 `status=ok` |
+| 单测 | 新增 `tests/unit/test_cycle_trigger_watchdog.py` **8 passed**（已启动/未到点/超时失效/文件缺失/finish 不掩盖/坏行跳过/自定义阈值/CLI 退出码） | pytest 输出 |
+| 静态与护栏 | `ruff` All checks passed；`big_file_gate` PASS；`workdir_boundary` ok=true | 本轮命令输出 |
+
+**行为口径变化**：此后「01:10 仍无 start」直接判**触发器失效**（含检查计划任务名的指引），不再写成「未到启动点」；手动补跑产生的当天 `start` 记录会被识别为已启动，不误报。
+
+**影响**：新增只读脚本与测试，未改日循环、模型、概率与门控；补跑仍在运行（`State=Running`）。

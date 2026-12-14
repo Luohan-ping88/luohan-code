@@ -1520,6 +1520,34 @@ SYNTHETIC(移除 2026300): new=[2026300]      -> should_fail=True    (新增即 
 
 **诚实声明**：本轮未改概率数值、排序、权重与门控；caller 仅影响日志文本。
 
+### 7.37 第三十五轮（2026-12-15）：P1-3 任务图契约测试（主链存在性 / 无环 / 全覆盖）
+
+**问题**：`run_full_pipeline` 严格按 `custom_tasks` 顺序执行，而 `DEP-GATE` 只按「上游失败」阻断、**不会等待未完成的依赖**。因此任务图的三个属性一旦被静默破坏（少一步、依赖成环、依赖排在消费方之后），故障表现都是"任务跳过/被阻断"，而非显式报错：既有 `test_scheduler_chain.py` 用的是 `orchestrator.__init__` 里的**静态旧图副本**（含 `extra_training` 等已删除任务、缺 `reconcile_archive`/`self_evolve`）并跳过未知任务，对真实 29 步主链无锁定力。
+
+**证据（仓库外只读脚本 `F:\cloud\_sync\r32_task_graph.py`）**：用真实 `config/scheduler_config_v8.json` 重建主链，实测
+
+| 项 | 实测值 |
+|---|---|
+| 主链步数 | **29**（与 `logs/scheduler_v8_status.json` 的 `task_chain` 逐项相等，`equal=True`） |
+| 处理器覆盖 | 29/29 均在 `task_map`（`_registry` 33 项，未挂链 4 项：`learning_digest`/`lateral_supply`/`signal_pool`/`param_bank`） |
+| 依赖键集合 | 严格等于主链集合（无多余/缺失） |
+| 环 | 0（DFS 三色） |
+| 依赖指向已关闭任务 | 0 |
+| 依赖晚于消费方（顺序违约） | 0 |
+| 孤儿任务（除 `data_fetch`） | 0 |
+
+**落地**：新增 `tests/unit/test_task_graph_contract.py`（30 例，纯内存构造、`orchestrator=None`，零运行态读写）：
+
+1. **存在性**：生产配置恰好 29 步且顺序固定；全关闭配置退化为 16 步核心链；全开启配置 30 步（`lateral_supply` 追加）；锚点断言（`process_monitor` 紧跟 `data_fetch`、`continuous_review` 紧跟 `reconcile_archive`、`research_sweep` 紧跟 `send_report` 之前、`observability_center_sweep` 收尾）。
+2. **无环 + 顺序一致**：三套配置（生产 / 全开 / 全关）各跑环检测、悬空依赖、顺序违约、孤儿检查；另锁 `send_report` 仅依赖 `pre_sale_prediction`、`learning_contract` 依赖 `self_evolve`+`evaluation` 且排在其后、`observability_center_sweep` 晚于 `supervisor_sweep`/`auto_action_sweep`（O-111② `pipeline.healthy` 结构性恒 False 的防线）。
+3. **负对照 6 例**：人为构造环、顺序倒置、丢处理器、悬空依赖、孤儿、删链，证明检查器对真实违约有区分力（非恒真）。
+
+**等价性**：本轮**零生产代码改动**，仅新增测试。主链 29 步与线上 `task_chain` 逐项相等（`equal=True`）；`test_scheduler_chain` / `test_workflow_orchestrator` / `test_v8_lateral_tasks_guard` / `test_o109_self_evolve_state_wiring` / 新契约共 **72 passed**；聚焦回归（golden 融合确定性 / 跨周期状态 / e2e 全流水线）**23 passed**；`ruff` All checks passed；`big_file_gate` PASS；`workdir_boundary` `ok=true`。
+
+**回滚**：删除 `tests/unit/test_task_graph_contract.py` 即完全回退（无配置键、无生产调用点、无落盘）。
+
+**诚实声明**：本轮是**可维护性/正确性护栏**，不改变任何预测数值、排序、权重、门控与调度时点；不构成预测能力提升证据。
+
 ---
 
 ## 8. 下一轮自动迭代队列
@@ -1551,12 +1579,14 @@ P2-2 预测-开奖对账 + 数字边际偏差重校准、
 **第二十七轮 R-N4 min-floor 对 identity 透传豁免（final≡anchor 时不再产生无效 CONTRACT_FAIL；真实采纳仍严格 fail-closed；45+23 passed；权重零数值变化）**、
 **第二十八轮 校准矩阵自动重拟合（对账后 refit_default，103 期/5150 样本，根治 47.7 天过期）**、
 **第二十九轮 自主解题技能封装（`.trae/skills/pl5-autonomous-solver/`）+ P1-4 按客户拍板关闭**、
-**第三十轮 P2-2 统一评估（walk-forward NLL/Brier/ECE/top-k；三项校准保持启用；新发现 joint Top8 过度自信 13.48pp 并落 meta.diag+告警，不修正数值）**。
+**第三十轮 P2-2 统一评估（walk-forward NLL/Brier/ECE/top-k；三项校准保持启用；新发现 joint Top8 过度自信 13.48pp 并落 meta.diag+告警，不修正数值）**、
+**第三十一~三十四轮 12-14/12-15 运维与可观测性（P2-2 复检勘误 / 触发器重建 / 静默吞异常治理 / O-35 定位）**、
+**第三十五轮 P1-3 任务图契约测试（29 步主链存在性 + 依赖无环 + 主链全覆盖；30 例含 6 项负对照）**。
 
 1. ~~**P2-2 校准矩阵重拟合与统一评估**~~ ✅ **第三十轮（2026-12-13）完成**：矩阵每日对账后自动重拟合（103 期/5150 样本，knots 14/8/10/10/13）；walk-forward（49 期×5）显示 shrinkage ECE 0.0351→0.0209、digit 0.0119，NLL 差异均在噪声内；per-digit isotonic Top8 ECE 0.0548→0.0251；**新发现** `cal_top8_all5` 独立连乘过度自信 13.48pp（0.3872 vs 0.2524），已写入 `meta.diag` 并告警，保守口径改用 `cal_top8_min_pos`。结论：三项校准均保持启用，top-k 排序不变；样本 103 期仍不足以判定 Top1 优于 10% 基线。复现脚本：`F:\cloud\_sync\r30*.py`。
 2. ~~**P2-3 不确定性指标信息化**~~ ✅ 第十一轮已落地：三分量附加字段（`aleatoric`/`epistemic`/`boundary_risk`/`combined`），旧 uncertainty 保持不变；实测边界风险信息量最强（四分位 6.02pp）但未显著（<1 SE）。
 3. **P1-1 pl5_basic_patterns 组向量化**：0.534s（+137 列），委托给 `src/core/adaptive/pl5_basic_features`，先逐函数计时定位热点。
-4. **P1-3 任务图契约测试**：锁死 29 步主链存在性、依赖无环、主链全覆盖。
+4. ~~**P1-3 任务图契约测试**~~ ✅ **第三十五轮（2026-12-15）完成**：锁定真实 29 步主链（与线上 `task_chain` 逐项相等）、依赖无环/无悬空/无孤儿/顺序无违约、每步有处理器；新增 `tests/unit/test_task_graph_contract.py` 30 例（三套配置 × 五项不变量 + 6 项负对照证明门有区分力）。零生产代码改动、可整文件回滚。
 5. **P1-2 `FeatureEngineer` 进程级复用/缓存键含数据指纹**：先影子统计命中率，再切换。
 6. **P2-4 退化模型隔离（影子已上线）**：`degenerate_model_guard` 已以 mode=shadow 在 predict() 旁路观测，每周期落 `logs/degenerate_guard/`；待活证据（KL<0.01 模型被剔除后融合 NLL/top-k 不退化）确认后切 mode=active 重归一化权重。当前 530 样本回测差异在噪声内，不强行切换。
 7. **P2-5 形态特征三门长期跟踪**：`pl5_morphology`（012路/和尾/对子/升降/跨期重号/AC）候选组已就位但三门未过，保持关闭；每累积 ~500 期新数据重跑 `run_morphology_oos_experiment`，过门（FDR+置换+OOS）才启用。同步重跑 `pl5_basic` 对照。

@@ -3,6 +3,7 @@
 自 ``enhanced_predictor.py`` 机械迁出（大文件门禁拆分，仅搬运不改逻辑）。
 运行时通过 ``EnhancedPL5Predictor(WeightOptimizationMixin)`` 继承。
 """
+import inspect
 import json
 import os
 import time
@@ -372,10 +373,23 @@ class WeightOptimizationMixin:
             # 正是经此路径静默清空且当时无任何留痕——此行即该类态的实时指纹。
             _prev_clear = getattr(self, "_strategy_weights", None)
             if _prev_clear is not None:
+                # 【2026-12-15】原告警只说"调用方应排查"却不给调用方，12-14 生产出现 1 次
+                # 无法定位来源。此处用调用栈补 caller=函数@文件:行，仍不改判定与行为。
+                _caller = "unknown"
+                try:
+                    _fb = inspect.currentframe().f_back
+                    if _fb is not None:
+                        _caller = (
+                            f"{_fb.f_code.co_name}@"
+                            f"{os.path.basename(_fb.f_code.co_filename)}:{_fb.f_lineno}"
+                        )
+                except Exception:
+                    pass  # 仅取调用栈用于留痕，失败不影响清空语义
                 logger.warning(
                     "[O-35][S-SWITCH] 策略权重被清空 → 回落动态权重 | prev=%s | "
-                    "调用方应排查为何传 model_weights=None",
+                    "caller=%s",
                     np.round(_prev_clear, 3).tolist(),
+                    _caller,
                 )
             self._strategy_weights = None
 

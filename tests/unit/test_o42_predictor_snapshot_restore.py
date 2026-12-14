@@ -175,3 +175,21 @@ def test_scan_nonempty() -> None:
 
 if __name__ == "__main__":  # pragma: no cover
     raise SystemExit(pytest.main([__file__, "-q"]))
+
+
+def test_o35_clear_warning_names_caller(monkeypatch) -> None:
+    """2026-12-15：清空策略权重的告警必须带 caller=函数@文件:行，便于定位来源。"""
+    import src.core.models._predictor_weight_mixin as mixin
+
+    p = _predictor()
+    p.apply_strategy_weights(
+        {"stacking": 0.28, "hmm": 0.08, "copula": 0.08, "bsts": 0.14, "mamba": 0.16,
+         "itransformer": 0.26}
+    )
+    assert p._strategy_weights is not None
+    calls = []
+    monkeypatch.setattr(mixin.logger, "warning", lambda fmt, *a, **k: calls.append(fmt % a))
+    p.apply_strategy_weights(None)
+    assert p._strategy_weights is None, "清空语义不得改变"
+    assert calls, "清空时必须留痕"
+    assert "caller=" in calls[0] and "test_o35_clear_warning_names_caller" in calls[0]

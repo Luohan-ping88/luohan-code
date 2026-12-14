@@ -16,6 +16,7 @@
 from __future__ import annotations
 
 import json
+import logging
 from pathlib import Path
 from typing import Any
 
@@ -199,4 +200,6 @@ def _log(run_logger, level: str, msg: str) -> None:
     try:
         fn(msg)
     except Exception:
-        pass
+        logging.getLogger("PL5.src.core.learning.replay_gate").debug(
+            "[silent-except] run_logger 写入失败(忽略)", exc_info=True
+        )

@@ -184,3 +184,23 @@
 **行为口径变化**：此后「01:10 仍无 start」直接判**触发器失效**（含检查计划任务名的指引），不再写成「未到启动点」；手动补跑产生的当天 `start` 记录会被识别为已启动，不误报。
 
 **影响**：新增只读脚本与测试，未改日循环、模型、概率与门控；补跑仍在运行（`State=Running`）。
+
+---
+
+## 十、当日追加（08:25）：代码质量巡检——静默吞异常治理
+
+**运行状况**：补跑进行中（07:56 启动），12-14 `| ERROR |` = **0**；WARNING 10 条均为既有结构性观察（O-15 thin margin ×5、O-23 copula ramp ×5），无新增异常；归档 254 期、254/254 已对账、ud 8 期。
+
+**修复**：6 处 `except Exception: pass` 改为 `[silent-except]` debug 留痕（`_scheduler_task_handlers`×2、`fusion/ledger`、`_predictor_weight_mixin`、`replay_gate`、`experience_replay`），行为与返回值不变。
+
+**前后对比**：
+
+| 指标 | 前 | 后 |
+|---|---|---|
+| 裸静默吞异常 | 9 处 | **3 处（全部登记/注释）** |
+| 无注释且无登记 | 8 处 | **0 处** |
+| 防回归 | 无 | 新增守卫测试 2 项（未登记即失败、白名单有界） |
+
+**验证**：守卫 **2 passed**；相关模块 **173 passed**；聚焦回归 **23 passed**（125.41s）；`ruff` All checks passed；`big_file_gate` PASS；`workdir_boundary` `ok=true`。
+
+**遗留**：`enhanced_predictor.py` / `auto_scheduler_v8.py` 两处静默点因属 big_file_gate 监控巨文件而登记保留，后续专项处理；全量 unit 与覆盖率本轮仍未采集。

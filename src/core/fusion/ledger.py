@@ -332,8 +332,8 @@ class ArbitrationLedger:
         except Exception as e:
             try:
                 record["ledger_error"] = repr(e)
-            except Exception:
-                pass
+            except Exception as _e2:
+                logger.debug("[silent-except] %s 台账错误字段回填失败(忽略): %r", LOG_PREFIX, _e2)
             logger.warning("%s 台账序列化失败(非阻断): %r", LOG_PREFIX, e)
             return
 

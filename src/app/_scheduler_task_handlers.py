@@ -806,8 +806,8 @@ class TaskHandlersMixin:
                             k: (v or {}).get("verdict", "UNKNOWN")
                             for k, v in (_d.get("dimensions") or {}).items()
                         }
-                    except Exception:
-                        pass
+                    except Exception as _e:
+                        logger.debug(f"[silent-except][supervisor] 快照解析失败(忽略): {_e!r}")
             else:
                 logger.warning(f"[supervisor] 采集脚本缺失: {_script}")
 
@@ -901,8 +901,8 @@ class TaskHandlersMixin:
                         execution = _d.get("last_execution") or {}
                         verify = _d.get("last_verify") or {}
                         guard = _d.get("guard") or {}
-                    except Exception:
-                        pass
+                    except Exception as _e:
+                        logger.debug(f"[silent-except][auto_action] 状态回读失败(忽略): {_e!r}")
                 if verify:
                     logger.info(
                         f"[auto_action] verify={verify.get('status')} "

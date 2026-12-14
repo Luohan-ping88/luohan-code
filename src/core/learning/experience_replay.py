@@ -380,7 +380,9 @@ def record_prediction_with_retry(
             try:
                 _time.sleep(retry_delay_s)
             except Exception:
-                pass
+                logging.getLogger("PL5.src.core.learning.experience_replay").debug(
+                    "[silent-except] snapshot 重试 sleep 失败(忽略)", exc_info=True
+                )
     meta = {
         "attempts": attempts,
         "snapshot_ok": bool(ok),

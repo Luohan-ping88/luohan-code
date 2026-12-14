@@ -1473,6 +1473,30 @@ SYNTHETIC(移除 2026300): new=[2026300]      -> should_fail=True    (新增即 
 
 ---
 
+### 7.35 第三十三轮（2026-12-14 08:25）：生产代码静默吞异常治理（可观测性）
+
+**问题**：`src/` 下存在 9 处 `except Exception: pass` 裸静默（融合台账、权重配置注入、经验回放、回放舱门、调度器、监督快照回读等），异常发生时零痕迹，排障只能猜。
+
+**处置**：把其中 6 处改为 `[silent-except]` **debug** 留痕（`handlers`×2、`fusion/ledger`、`_predictor_weight_mixin`、`replay_gate`、`experience_replay`），级别取 debug 以免可选路径的常规失败刷成 WARNING 噪声；**不改任何行为与返回值**。
+
+**前后对比（同口径 grep）**
+
+| 指标 | 前 | 后 |
+|---|---|---|
+| 裸 `except Exception: pass` | 9 处 | **3 处（全部登记）** |
+| 其中无注释、无登记 | 8 处 | **0 处** |
+| 留痕方式 | 无 | `[silent-except]` + `exc_info`，debug 级 |
+
+剩余 3 处：`oc_runtime.py:47`（pass 行自带「最后兜底：仅内存计数」注释）、`enhanced_predictor.py:2953`（`_mc_seq_cache` 旁路缓存）、`auto_scheduler_v8.py:1624`（`emit_span` 埋点）——后两者属 big_file_gate 监控的巨型文件，登记在守卫白名单中，避免为清理而增长。
+
+**防回归**：新增 `tests/unit/test_no_silent_except.py`（2 项）：① 未登记/无注释的静默吞异常直接失败；② 白名单例外有界（每文件 ≤1），例外被清理时提醒收缩白名单。
+
+**验证**：守卫 2 passed；相关模块（replay/ledger/weight_mixin/auto_action/supervisor）**173 passed**；聚焦回归 **23 passed**；`ruff` 通过；`big_file_gate` PASS；`workdir_boundary` ok=true。
+
+**诚实声明**：本轮仅日志留痕与静态守卫，未改模型、概率、排序与调度语义；12-14 补跑仍在进行，日循环 0 ERROR。
+
+---
+
 ## 8. 下一轮自动迭代队列
 
 已完成：P0-1 测试隔离、P0-2 日志绝对路径、P0-3 配置/运行态分家、P0-4 大文件拆分、

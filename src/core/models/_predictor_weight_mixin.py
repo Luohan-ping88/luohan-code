@@ -494,8 +494,8 @@ class WeightOptimizationMixin:
         if cfg is not None and _ld:
             try:
                 cfg.ledger_dir = _ld
-            except Exception:
-                pass
+            except Exception as _e:
+                logger.debug("[silent-except] fusion cfg ledger_dir 注入失败(忽略): %r", _e)
         self._fusion_cfg_cache = cfg
         return cfg
 

@@ -5,11 +5,16 @@ collect_more_data 数据前进/停滞/回退、incremental_retrain 新模型落�
 熔断触发/自动复位/手动复位。所有写操作走 tmp_path，不碰生产 logs/ 与 models/。
 """
 import json
+from datetime import datetime
 
+import src.core.supervisor.action_verifier as av
 from src.core.supervisor.action_verifier import (
     _apply_breaker,
     _new_entry,
+    _read_json,
+    _ts_ge,
     cycle_gap,
+    verify_action,
     verify_and_learn,
 )
 
@@ -323,3 +328,128 @@ def test_breaker_reason_separates_failed_from_ineffective():
     b2 = _apply_breaker({}, ineff, "2026312", {"failure_threshold": 3, "reset_after_cycles": 5}, False)
     assert "动作无效" in b2["reason"]
     assert "验证未通过" not in b2["reason"]
+
+
+# ───────────────────────── 降级 / 异常分支（2026-12-14 补齐）─────────────────────────
+
+
+class TestReadJsonDegrade:
+    """_read_json 对缺失/损坏文件必须 fail-open 返回 {}，不得向上抛。"""
+
+    def test_missing_file_returns_empty(self, tmp_path):
+        assert _read_json(tmp_path / "no_such_file.json") == {}
+
+    def test_corrupt_file_returns_empty(self, tmp_path):
+        path = tmp_path / "corrupt.json"
+        path.write_text("{not valid json", encoding="utf-8")
+        assert _read_json(path) == {}
+
+
+class TestCycleGapEdgeCases:
+    """cycle_gap 剩余分支：混合时区 ISO 回退、跨年跳 >1 年、非 7 位整数。"""
+
+    def test_iso_fallback_mixed_tzinfo(self):
+        # 一端 tz-aware、一端 naive：剥 tz 后按本地墙钟比整日差（98-99）
+        assert cycle_gap("2026-11-22T01:00:00+08:00", "2026-11-21T01:00:00") == 1
+
+    def test_multi_year_jump(self):
+        # cy > by+1：(cy-by)*366 - b_issue + c_issue（113）
+        assert cycle_gap(2028001, 2026365) == 368
+
+    def test_non_seven_digit_ints(self):
+        # 两端均为整数但 < 1_000_000：直接差（114）
+        assert cycle_gap(105, 100) == 5
+
+
+class TestTsGeDegrade:
+    """_ts_ge 任一输入不可解析（None）→ None，不做判断。"""
+
+    def test_either_none_returns_none(self):
+        now = datetime.now()
+        assert _ts_ge(None, None) is None
+        assert _ts_ge(now, None) is None
+        assert _ts_ge(None, now) is None
+
+
+class TestVerifyActionDegrade:
+    """逐动作验证的降级路径：状态缺失/缺字段/未知动作/异常一律 fail-safe。"""
+
+    def test_validate_signal_missing_state(self, tmp_path):
+        status, detail, evidence = verify_action("validate_signal", tmp_path, {})
+        assert status == "failed"
+        assert "信号门状态缺失" in detail
+        assert evidence == {}
+
+    def test_validate_signal_missing_verdict(self, tmp_path):
+        _write(tmp_path / "models" / "signal_gate_state.json", {
+            "fdr_edge": False, "edge_detected": False,
+            "updated_at": "2026-11-22T02:00:00",
+        })
+        status, detail, evidence = verify_action("validate_signal", tmp_path, {})
+        assert status == "failed"
+        assert "缺少 verdict" in detail
+        assert evidence["edge_detected"] is False
+
+    def test_collect_more_data_missing_state(self, tmp_path):
+        status, detail, _ = verify_action("collect_more_data", tmp_path, {})
+        assert status == "pending"
+        assert "数据版本状态缺失" in detail
+
+    def test_collect_more_data_unparseable_period(self, tmp_path):
+        _write(tmp_path / "models" / "data_version.json", {"latest_period": "not-an-int"})
+        status, detail, evidence = verify_action("collect_more_data", tmp_path, {})
+        assert status == "pending"
+        assert "期号不可比较" in detail
+        assert evidence["latest_period"] == "not-an-int"
+
+    def test_incremental_retrain_missing_log(self, tmp_path):
+        status, detail, _ = verify_action("incremental_retrain", tmp_path, {})
+        assert status == "pending"
+        assert "模型版本日志缺失" in detail
+
+    def test_unknown_action_not_applicable(self, tmp_path):
+        status, detail, evidence = verify_action("no_such_action", tmp_path, {})
+        assert status == "not_applicable"
+        assert "no_such_action" in detail
+        assert "无验证口径" in detail
+        assert evidence == {}
+
+    def test_verifier_exception_degrades_to_pending(self, tmp_path, monkeypatch):
+        def boom(root, entry):
+            raise RuntimeError("disk full")
+        monkeypatch.setitem(av._VERIFIERS, "boom", boom)
+        status, detail, evidence = verify_action("boom", tmp_path, {})
+        assert status == "pending"
+        assert "验证异常(降级 pending)" in detail
+        assert "disk full" in detail
+        assert evidence == {}
+
+
+class TestCycleDedup:
+    """同一周期已检查过的 pending 项不再重复验证（last_check_cycle 去重）。"""
+
+    def test_pending_already_checked_this_cycle_is_skipped(self, tmp_path):
+        prev = {
+            "tracking": {
+                "validate_signal": {
+                    "exec_cycle": "2026311",
+                    "exec_ts": "2026-11-22T01:00:00+08:00",
+                    "status": "pending",
+                    "detail": "待验证",
+                    "evidence": {},
+                    "verified": 0, "failed": 0, "ineffective": 0,
+                    "consecutive_bad": 0, "no_edge_streak": 0,
+                    "pending_since": "2026311",
+                    "last_check_cycle": "2026312",  # == current_cycle
+                },
+            },
+            "breaker": {},
+        }
+        out = _run(tmp_path, prev=prev, cycle="2026312")
+        entry = out["state"]["tracking"]["validate_signal"]
+        # 未被重新验证：状态保持 pending、计数不增、无 verification 记录（347）
+        assert entry["status"] == "pending"
+        assert entry["verified"] == 0 and entry["failed"] == 0
+        assert entry["last_check_cycle"] == "2026312"
+        assert out["last_verify"] is None
+        assert out["state"]["last_verify"] is None

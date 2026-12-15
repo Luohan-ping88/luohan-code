@@ -115,7 +115,17 @@
 
 ## 八、提交与推送
 
-见本轮 `git log` 与推送结果（末行汇总）。提交仅含上表文件；`logs/`、`models/math_theory_directive.json` 属运行态产物，未纳入提交。
+- 提交：`d79d48c feat(scheduler): 新增数学理论阶段 math_theory 作为主链第 0 步（23:00 唤醒，1-2h 预算，降级不阻断）`
+- 基线：已 rebase 到 `origin/main = d989bed`（云端定时 A+B 那笔），无冲突；分支 `trae/agent-4a823b9ceb0ba1c8`，工作树干净。
+- **推送未完成**：`git push -u origin HEAD` 返回 `could not read Username for 'https://github.com': terminal prompts disabled`。
+  本沙箱无 GitHub 凭据（无 `~/.git-credentials`、无 SSH key、`gh auth status` 未登录；
+  `TRAE_REMOTE_AGENT_TOKEN`/`CFS_TOKEN` 均非 GitHub PAT），只读 `fetch` 正常、`push` 不可用。
+- 交付包（供有凭据一侧直接推送/打补丁，已 `git bundle verify` 通过）：
+  - `/trae/shared/agv2_11142cf0300a6cc889abc7aac125466f4a2f07c8/math-theory-phase/math_theory_d79d48c.bundle`（45K，基线 d989bed）
+  - `/trae/shared/agv2_11142cf0300a6cc889abc7aac125466f4a2f07c8/math-theory-phase/0001-math-theory-phase.patch`（136K）
+- 推送命令（在具备凭据的环境）：`git fetch <bundle> && git checkout -b trae/agent-4a823b9ceb0ba1c8 FETCH_HEAD && git push -u origin HEAD`，
+  或 `git am 0001-math-theory-phase.patch && git push`。
+- 提交仅含上表文件；`logs/`、`models/math_theory_directive.json` 属运行态产物，未纳入提交。
 
 ## 九、诚实声明
 

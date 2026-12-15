@@ -1,0 +1,13 @@
+[Unit]
+Description=Trigger PL5 cloud daily cycle at 01:00 Asia/Shanghai
+
+[Timer]
+# 21:00 前的时间点在 systemd 中也支持，这里用本地时区整点。
+OnCalendar=*-*-* 01:00:00
+# 关键：Persistent=true 让机器在 01:00 关机/离线时，开机后立即补跑漏掉的这一轮。
+Persistent=true
+AccuracySec=1min
+Unit=pl5-daily-cycle.service
+
+[Install]
+WantedBy=timers.target

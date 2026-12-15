@@ -1,0 +1,5 @@
+# 云端部署脚本与 systemd 单元必须以 LF 入库，避免 Windows 客户端
+# (core.autocrlf=true) 把 CRLF 带进仓库后，Linux 上 bash 报 "$'\r': command not found"。
+*.sh    text eol=lf
+*.timer text eol=lf
+*.service text eol=lf

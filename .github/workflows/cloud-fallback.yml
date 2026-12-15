@@ -1,0 +1,47 @@
+name: Cloud fallback health check
+
+# 方案 B：轻量兜底。只做「最近一轮是否按时成功」的判定与告警，
+# 不跑训练/推理（单轮约 4 小时，托管运行器不适合承担，且费用会超额度）。
+#
+# 判定依据：方案 A 每轮结束会把心跳写到 data/archive/cloud_cycle_heartbeat.json
+# 并随产物提交回仓库；本工作流读该心跳判断主执行是否按时成功。
+# logs/ 不入库，因此这里不读运行历史。
+#
+# 启用前提：方案 A 至少成功跑过一次并产生心跳，否则会如实告警"无记录"。
+on:
+  schedule:
+    # 17:20 UTC = 次日 01:20 Asia/Shanghai，比 01:00 主执行晚 20 分钟。
+    - cron: "20 17 * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: cloud-fallback
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  healthcheck:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      PL5_EMAIL: ${{ secrets.PL5_EMAIL }}
+      PL5_AUTH_CODE: ${{ secrets.PL5_AUTH_CODE }}
+      PL5_RECIPIENT: ${{ secrets.PL5_RECIPIENT }}
+      PL5_SMTP_SERVER: ${{ vars.PL5_SMTP_SERVER }}
+      PL5_SMTP_PORT: ${{ vars.PL5_SMTP_PORT }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      # 只用标准库，无需 pip install；异常时发告警并让 job 变红。
+      - name: Evaluate latest daily cycle
+        run: python scripts/cloud/daily_healthcheck.py --alert --max-age-hours 26

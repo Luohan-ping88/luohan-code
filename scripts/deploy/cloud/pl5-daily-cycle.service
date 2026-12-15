@@ -1,0 +1,16 @@
+[Unit]
+Description=PL5 cloud daily cycle (idempotent, catch-up aware)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=@ROOT@
+Environment=PYTHONUNBUFFERED=1
+Environment=PL5_TZ=Asia/Shanghai
+Environment=PYTHONIOENCODING=utf-8
+# 若要以专用用户运行，取消下一行注释并确保该用户对仓库与 .venv-cloud 有读写权限。
+# User=pl5
+ExecStart=/bin/bash @ROOT@/scripts/deploy/cloud/run_cycle.sh
+TimeoutStartSec=8h
+Nice=5

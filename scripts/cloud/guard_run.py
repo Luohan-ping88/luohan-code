@@ -42,6 +42,12 @@ def acquire_lock(path: Path):
     except OSError:
         return None
     try:
+        # 锁文件为空时先写 1 字节：Windows 的 msvcrt.locking 要求锁定区域存在，
+        # 否则会抛 OSError 被误判为"已被占用"，导致永远跳过执行。
+        fh.seek(0, os.SEEK_END)
+        if fh.tell() == 0:
+            fh.write(" ")
+            fh.flush()
         if os.name == "nt":
             import msvcrt
 

@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "enabled": false,
+  "updated_at": null,
+  "last_started_at": null,
+  "last_finished_at": null,
+  "exit_code": null,
+  "duration_sec": null,
+  "error": null,
+  "records": 0,
+  "host": null
+}

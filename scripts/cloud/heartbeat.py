@@ -24,14 +24,23 @@ HEARTBEAT_REL = Path("data") / "archive" / "cloud_cycle_heartbeat.json"
 SCHEMA_VERSION = 1
 
 
-def build_heartbeat(records: list[dict], now: datetime | None = None) -> dict:
-    """从历史记录生成心跳字典（纯函数）。无记录时返回带空字段的心跳。"""
+def build_heartbeat(
+    records: list[dict], now: datetime | None = None, enabled: bool = True
+) -> dict:
+    """从历史记录生成心跳字典（纯函数）。无记录时返回带空字段的心跳。
+
+    ``enabled`` 表示"云端主执行是否已启用"：
+      - 仓库内预置的初始心跳为 False（方案 A 尚未上线，方案 B 不得告警）；
+      - 方案 A 每轮写入 True，此后方案 B 才按断档/失败判定。
+    没有这个开关，CI 检出后看到空心跳会每天误报"无记录"。
+    """
     now_local = policy.to_local(now) or datetime.now(policy.LOCAL_TZ)
     run = policy.latest_run(records)
     start = run["start"]
     finish = run["finish"]
     return {
         "schema": SCHEMA_VERSION,
+        "enabled": bool(enabled),
         "updated_at": now_local.isoformat(),
         "last_started_at": None if start is None else start["at"].isoformat(),
         "last_finished_at": None if finish is None else finish["at"].isoformat(),
@@ -48,6 +57,7 @@ def write_heartbeat(
     history_path: Path | None = None,
     out_path: Path | None = None,
     now: datetime | None = None,
+    enabled: bool = True,
 ) -> Path:
     """读取历史并原子写入心跳文件，返回心跳路径。异常向上抛出（调用方决定是否吞）。"""
     root = Path(root)
@@ -60,7 +70,7 @@ def write_heartbeat(
         text = history_path.read_text(encoding="utf-8", errors="replace")
     except OSError:
         text = ""
-    heartbeat = build_heartbeat(policy.parse_history(text), now=now)
+    heartbeat = build_heartbeat(policy.parse_history(text), now=now, enabled=enabled)
 
     out_path.parent.mkdir(parents=True, exist_ok=True)
     tmp = out_path.with_suffix(out_path.suffix + ".tmp")

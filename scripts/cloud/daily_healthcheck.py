@@ -33,6 +33,7 @@ _REASON_TEXT = {
     "no_finish": "最近一轮只有 start、没有 finish（可能被杀/仍在跑）",
     "stale": "最近一轮完成时间已超过阈值（断档）",
     "failed": "最近一轮退出码非 0（有失败任务或异常）",
+    "cloud_not_enabled": "云端方案尚未启用（心跳 enabled=false），不告警",
 }
 
 
@@ -84,6 +85,9 @@ def build_report(
         source = "history"
 
     verdict = policy.evaluate_last_run(records, now=now, max_age_hours=max_age_hours)
+    if isinstance(heartbeat, dict) and heartbeat.get("enabled") is False:
+        # 仓库内预置的初始心跳：云端主执行尚未启用，不构成故障，也不得告警。
+        verdict.update({"ok": True, "reason": "cloud_not_enabled", "age_hours": None})
     verdict["source"] = source
     verdict["heartbeat_path"] = str(heartbeat_path) if heartbeat_path else None
     verdict["heartbeat_updated_at"] = (
@@ -100,10 +104,14 @@ def build_report(
     return verdict
 
 
-def _alert_body(report: dict) -> tuple[str, str]:
+def _alert_body(report: dict, note: str = "") -> tuple[str, str]:
     lines = [
         "PL5 云端日循环巡检发现异常。",
         f"判定: {report.get('reason')} —— {report.get('reason_text')}",
+    ]
+    if note:
+        lines.append(f"阶段明细: {note}")
+    lines += [
         f"检查时间: {report.get('checked_at')}",
         f"最近开始: {report.get('last_started_at')}",
         f"最近完成: {report.get('last_finished_at')}",
@@ -149,6 +157,9 @@ def main(argv: list[str] | None = None) -> int:
         help="最近一轮完成时间的最大允许小时数",
     )
     parser.add_argument("--alert", action="store_true", help="异常时发送告警邮件")
+    parser.add_argument(
+        "--note", default="", help="补充到告警正文的阶段明细（如各阶段退出码）"
+    )
     parser.add_argument("--now", default="", help="覆盖当前时间（ISO8601，便于复现）")
     args = parser.parse_args(argv)
 
@@ -176,7 +187,7 @@ def main(argv: list[str] | None = None) -> int:
         return 2
 
     if not report["ok"] and args.alert:
-        body_text, body_html = _alert_body(report)
+        body_text, body_html = _alert_body(report, note=args.note)
         subject = f"[PL5] 云端日循环异常: {report['reason']}"
         report["alert_sent"] = alert_mod.send_alert(
             subject, body_text, body_html, root=root

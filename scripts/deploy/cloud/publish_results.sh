@@ -14,7 +14,10 @@ fi
 
 cd "$ROOT" || exit 1
 
+# data/ 在 .gitignore 中，新增文件默认被忽略；心跳必须强制加入，
+# 否则方案 B 在 CI 里永远读不到（会每天误判断档）。
 git add -A -- data models docs/reports 2>/dev/null
+git add -f data/archive/cloud_cycle_heartbeat.json 2>/dev/null || true
 if git diff --cached --quiet; then
   echo "[publish] 无产物变更，跳过提交"
   exit 0
@@ -28,15 +31,24 @@ if [ -n "$PYTHON" ]; then
   fi
 fi
 
-git -c user.name="${PL5_GIT_USER:-pl5-cloud-bot}" \
-    -c user.email="${PL5_GIT_EMAIL:-pl5-cloud-bot@local}" \
-    commit --quiet -m "chore(cloud): daily artifacts $(date +%F)"
+if ! git -c user.name="${PL5_GIT_USER:-pl5-cloud-bot}" \
+        -c user.email="${PL5_GIT_EMAIL:-pl5-cloud-bot@local}" \
+        commit --quiet -m "chore(cloud): daily artifacts $(date +%F)"; then
+  echo "[publish] 提交失败" >&2
+  exit 1
+fi
 
 if [ -n "${PL5_GIT_TOKEN:-}" ]; then
   REPO="${PL5_GIT_REPO:-Luohan-ping88/luohan-code}"
-  git push --quiet "https://x-access-token:${PL5_GIT_TOKEN}@github.com/${REPO}.git" HEAD:main
+  if ! git push --quiet "https://x-access-token:${PL5_GIT_TOKEN}@github.com/${REPO}.git" HEAD:main; then
+    echo "[publish] 推送失败（token 或网络）" >&2
+    exit 1
+  fi
 else
-  git push --quiet origin HEAD:main
+  if ! git push --quiet origin HEAD:main; then
+    echo "[publish] 推送失败（网络或凭据）" >&2
+    exit 1
+  fi
 fi
 
 echo "[publish] 已回写并推送"

@@ -91,24 +91,47 @@ journalctl -u pl5-daily-cycle.service -n 100 --no-pager
 | 当天已成功跑完 | 再触发时跳过，不重复跑 |
 | 当天已开跑但失败 | 不自动重跑（单轮 4 小时），但返回失败码让 unit 变红并告警 |
 | 已过 01:30 当天仍无记录 | 立即补跑（对应 2026-12-14 场景） |
-| 两个调度器同时触发 | 文件锁保证只有一个执行 |
-| 心跳超过 26 小时未更新 | B 判定 `stale` 并发告警 |
+| 两个调度器同时触发 | 文件锁保证只有一个执行（锁文件写 1 字节占位，Windows 下也能锁） |
+| 心跳 `enabled=false` | 视为"云端未启用"，不告警（避免 Actions 每日误报 no_history） |
+| 心跳 26 小时未更新 | B 判定 `stale` 并发告警 |
 
-## 验证清单
+### 退出码（run_cycle.sh）
 
-```bash
-# 判定逻辑单测
-python -m pytest tests/unit/test_cloud_schedule_policy.py -q
+| 码 | 含义 | 触发条件 |
+|---|---|---|
+| 0 | 全部正常 | — |
+| 1 | 日循环失败 | guard_run 返回非 0 |
+| 2 | 心跳写入失败 | 心跳文件未能生成 |
+| 3 | 产物回写失败 | 护栏 / commit / push 失败 |
+| 4 | 代码拉取失败 | `git pull --ff-only` 失败 |
 
-# 决策干跑（不执行日循环）
-python scripts/cloud/guard_run.py --dry-run
+任一阶段失败都会让 unit 变红，并在同一轮发出告警（正文附带 `cycle/heartbeat/publish/pull` 明细）。
 
-# 健康检查（不告警）
-python scripts/cloud/daily_healthcheck.py
+## 已执行的本地验证（2026-12-15）
 
-# 指定时间复现 12-14 漏跑场景
-python scripts/cloud/guard_run.py --dry-run --now 2026-12-14T09:00:00+08:00
-```
+| 项 | 命令 | 结果 |
+|---|---|---|
+| 判定/补跑/锁/失败传播/退出码/告警 fail-safe | `pytest tests/unit/test_cloud_{schedule_policy,exit_code,healthcheck_gate,guard_run}.py -q` | **47 passed** |
+| 首轮心跳门控 | `python scripts/cloud/daily_healthcheck.py` | `cloud_not_enabled`，退出 0，不误报 |
+| 12-14 漏跑复现 | `python scripts/cloud/guard_run.py --dry-run --now 2026-12-14T05:00:00+08:00` | `missed_today`，会补跑 |
+| 幂等 | 集成测试连续两次调用 | 第二次 `already_started_today`，历史不增加 |
+| 退出码合成 | `python scripts/cloud/exit_code.py --publish 1 --text` | `3 产物回写失败` |
+
+集成测试用桩入口（stub 日循环）在临时仓库里真实走完"子进程 + 文件 + 锁 + 历史"路径，
+但**没有**执行真实的 4 小时日循环。
+
+## 必须由客户提供或操作（我无法代办）
+
+| # | 事项 | 具体内容 |
+|---|---|---|
+| 1 | 云主机 | 地址 / 系统 / 登录方式；建议 4 核 8GB、Ubuntu 22.04+、磁盘 ≥ 20GB、可出网 |
+| 2 | Actions Secrets | `PL5_EMAIL`、`PL5_AUTH_CODE`、`PL5_RECIPIENT`（必填）；Variables `PL5_SMTP_SERVER`、`PL5_SMTP_PORT`（可选） |
+| 3 | SMTP 凭证 | 发件邮箱 + 授权码（不是登录密码），需允许 SMTP_SSL 465 |
+| 4 | `PL5_GIT_TOKEN` | 细粒度 PAT，仅限本仓库，`Contents: Read and write`；不要给 admin 权限 |
+| 5 | 仓库写入许可 | 确认允许云端提交 `data/ models/ docs/reports/` 到 main（或改为 PR 模式） |
+| 6 | 数据源出网 | 云端需能访问日循环抓取的数据源域名 |
+
+就绪前心跳保持 `enabled=false`，方案 B 不会告警；这属于"尚未启用"，不是故障。
 
 ## 回滚
 
@@ -121,18 +144,13 @@ sudo systemctl daemon-reload
 代码侧无破坏性改动：新增文件全部是独立脚本与 workflow，删除即回到原状态；
 `run_cloud_daily_cycle.py` 未修改。
 
-## 本机与云端的执行权切换
+## 上线顺序（不能颠倒）
 
-迁移完成后必须只保留一个执行点，否则会双跑：
+1. 云端执行 `bootstrap.sh`，配置环境变量，再执行 `install.sh`；
+2. 手动 `systemctl start pl5-daily-cycle.service` 跑一轮，确认心跳 `enabled=true` 且 `exit_code=0`；
+3. 配置 Actions Secrets，手动触发一次 workflow，确认告警链路符合预期；
+4. 以上验证通过后，再停用本机 Windows 任务 `PL5_Cloud_DailyCycle`；
+5. 本机 Trae 任务 `bf3b2c9a`、`b24238d5` 改为巡检与报告。
 
-1. 云端 A 首次成功、心跳正常；
-2. 再停用本机 Windows 任务 `PL5_Cloud_DailyCycle`；
-3. 本机 Trae 的两个定时任务（`bf3b2c9a`、`b24238d5`）改为只做巡检/报告，不再作为唯一执行点。
+顺序不能反：先启用云端并验证，再停本机，否则会双跑。
 
-顺序不能反：先启用云端并验证，再停本机。
-
-## 未验证项（如实声明）
-
-- 本次未在真实云主机上执行 `bootstrap.sh` / `install.sh`，仅在仓库内完成脚本与单测；
-- 未配置真实 GitHub Secrets，方案 B 的邮件链路未端到端验证；
-- `git pull --ff-only` 在"上一轮回写失败导致本地有未提交产物"时的行为，需在真机首次运行时观察日志。

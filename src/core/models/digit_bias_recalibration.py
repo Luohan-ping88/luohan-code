@@ -50,9 +50,32 @@ def _load_cfg() -> dict:
         cfg = json.loads(DEFAULT_CONFIG.read_text(encoding="utf-8"))
         sec = cfg.get("prediction_enhancements", {})
         dbr = sec.get("digit_bias_recalibration", {}) if isinstance(sec, dict) else {}
-        return dbr if isinstance(dbr, dict) else {}
+        dbr = dbr if isinstance(dbr, dict) else {}
     except Exception:
         return {}
+    return _merge_math_theory_strength(dbr)
+
+
+def _merge_math_theory_strength(dbr: dict) -> dict:
+    """【数学理论阶段 2026-12-15】合并 ``digit_bias_strength``（**只降不升**）。
+
+    当数学阶段在本周期给出了「边际非平稳/出现反例」的反例证据时，长期窗口边际的
+    可信度下降 ⇒ 降低校正强度；任何异常/无输入/降级 一律原样返回（行为零变化）。
+    """
+    try:
+        from src.core.research.math_theory_bridge import prediction_overrides
+
+        ov = prediction_overrides(configured_strength=dbr.get("strength", 0.25))
+        strength = ov.get("digit_bias_strength")
+        if strength is None:
+            return dbr
+        merged = dict(dbr)
+        merged["strength"] = strength
+        merged["math_theory_source"] = "models/math_theory_directive.json"
+        return merged
+    except Exception as exc:
+        logger.debug("[digit_bias_recalibration] 数学理论旋钮合并跳过: %s", exc)
+        return dbr
 
 
 def _file_signature(path: Path) -> int:

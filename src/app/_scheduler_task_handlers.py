@@ -30,6 +30,15 @@ def _shadow_invalid_is_degenerate_only(fallback_hits, contract_failure, degenera
 class TaskHandlersMixin:
     """从 src/app/auto_scheduler_v8.py 机械迁出，仅搬运不改逻辑。"""
 
+    def task_math_theory(self):
+        """任务0: 数学理论阶段（实现见 src/app/tasks/math_theory.py）。
+
+        永真返回：超时/异常一律降级，绝不阻断后续 data_fetch → 训练 → 预测。
+        """
+        from src.app.tasks.math_theory import run_math_theory
+
+        return run_math_theory(self)
+
     def task_learning_artifact_sweep(self):
         """【学习产物观测·2026-10-20 客户拍板】把学习产物演进接入可观测中心。
 

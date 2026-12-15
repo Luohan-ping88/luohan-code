@@ -111,7 +111,8 @@ predict(latest_features, recent_data, top_k=8)
 AutoSchedulerV8.run_full_pipeline()【唯一执行器】
    │  22:45 PL5_PreCycleAuditGate 审计门 → GATE_PASS 后由 guard/keepalive 拉起 pl5_daily → schedule --once
    │  （23:20 PL5_DailyCycle 仅作幂等兜底，走 scripts/ensure_cycle_launch.py → guard._maybe_restart）
-   │  按 26 任务依赖图顺序执行；上游失败/超时 → 下游 BLOCKED（依赖门控）
+   │  按任务依赖图顺序执行（生产 30 步；上游失败/超时 → 下游 BLOCKED）
+   │  第 0 步 math_theory（23:00 起 1–2h，数学假设/证明/实验/证据链；降级不阻断）
    │  data → 训练 → 验证 → 预测 → 报告邮件
    │  → 影子扫描（signal/horizon/admission/oc）
    │  → task_learning_contract（每周期单点，幂等）
@@ -324,9 +325,15 @@ f:\PL5
 
 - `AutoSchedulerV8`（`src/app/auto_scheduler_v8.py`）：
   - `__init__`：加载配置、初始化工作流编排器与智能时间调度器、构建 `task_map`。
-  - `_build_task_map()`：定义 `custom_tasks` 完整任务链（`data_fetch` → 训练 → 预测 → 验证 → `send_report`）及任务名→处理函数映射。
+  - `_build_task_map()`：定义 `custom_tasks` 完整任务链（`math_theory` → `data_fetch` → 训练 → 预测 → 验证 → `send_report`）及任务名→处理函数映射；动态挂链逻辑见 `src/app/scheduler/chain_wiring.py`。
   - `run_full_pipeline()`：依 `custom_tasks` 顺序执行，含续跑跳过、错误分类、重试、GC 释放、状态记录。
   - `run()/run_task()`：定时调度与单任务执行。生产入口为 `pl5_daily.py schedule --once`，由 L1 `monitor/pl5_guard.py` 在 22:45 审计门放行后拉起（周期锚点 23:01）；Windows 计划任务 `PL5_DailyCycle` 每日 23:20 调用 `scripts/ensure_cycle_launch.py` 作为幂等兜底（复用 `guard._maybe_restart` 的全部护栏）。
+- **数学理论阶段**（`src/core/research/math_theory_lab.py` + `math_theory_bridge.py` + `src/app/tasks/math_theory.py`）：
+  主链第 0 步（`math_theory_phase.enabled`，默认开；`start_time=23:00`，`budget_min` 代码夹到 [60,120] 分钟）。
+  提假设 → 证明/反例 → 置换/bootstrap 实验 → 证据链（`logs/math_theory/`）→ 白名单有界输入
+  （`models/math_theory_directive.json`）。降级（超时/异常/历史不足）时 knobs 为空、任务恒返回 True；
+  消费端只认同周期 `status=ok`（训练 `feature_selection_method`；预测 `probability_shrinkage_alpha` /
+  `digit_bias_strength` 只降不升）。状态文件已在 `config/state_registry.yaml` 登记。
 - `analyze_and_send()`（`analyze_and_send.py`）：推理研究 → 生成分析报告（读取佐证链结果、策略信息）→ 邮件去重/熔断 → 发送。
 - `EmailSender`（`email_sender.py`）：SMTP 发送 HTML/plain 邮件。
 

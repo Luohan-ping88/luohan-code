@@ -104,8 +104,12 @@ $tasks = @(
     },
     @{
         Name        = "${TaskNamePrefix}DataFetch"
-        Description = "PL5 - 唤醒占位 (23:01; 实际执行由 PL5_DailyCycle 统一负责)"
-        Time        = "23:01"
+        # 【2026-12-15 数学理论阶段】唤醒锚点由 23:01 提前到 23:00：机器先醒，
+        # 主链仍在既有 23:01 周期锚点（CYCLE_BOUNDARY，受审计门/配额/guard 护栏锁定）
+        # 由 guard/sentinel 幂等拉起；拉起后**第一个**执行的是 math_theory（1–2h），
+        # 随后才是 data_fetch/训练/预测。本任务仍为 --wake-only，不执行任何任务。
+        Description = "PL5 - 唤醒占位 (23:00; 数学理论阶段起跑，实际执行由 PL5_DailyCycle 统一负责)"
+        Time        = "23:00"
         Argument    = "-m src.app.auto_scheduler_v8 --wake-only"
         WakeToRun   = $true
     },
@@ -285,7 +289,7 @@ Write-Host ("  任务创建完成: {0} 成功, {1} 失败" -f $ok, $fail) -Foreg
 Write-Host "================================================================" -ForegroundColor Cyan
 Write-Host ""
 Write-Host "  已注册任务（与系统内部调度保持一致）:" -ForegroundColor Green
-Write-Host "    23:01  自动获取开奖数据          (WakeToRun=True)"  -ForegroundColor White
+Write-Host "    23:00  唤醒→数学理论阶段(1–2h)   (WakeToRun=True)"  -ForegroundColor White
 Write-Host "    23:16  评估预测准确性          (WakeToRun=True)"  -ForegroundColor White
 Write-Host "    03:31  策略优化学习            (WakeToRun=True)"  -ForegroundColor White
 Write-Host "    05:01  深度学习训练            (WakeToRun=True)"  -ForegroundColor White

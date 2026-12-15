@@ -1,13 +1,17 @@
 """P1-3 任务图契约（2026-12-15 第三十一轮）。
 
 锁死三件事，防止“静默改链”回归：
-  1. **主链存在性**：生产配置下 `custom_tasks` 必须恰好是 29 步且顺序固定；
-     全关闭配置退化为 16 步核心链，全开启配置为 30 步（lateral_supply 追加）。
+  1. **主链存在性**：生产配置下 `custom_tasks` 必须恰好是 30 步且顺序固定
+     （2026-12-15 起新增第 0 步 `math_theory`：数学理论阶段）；
+     全关闭配置退化为 16 步核心链，全开启配置为 31 步（lateral_supply 追加）。
   2. **依赖无环**：`_build_task_dependencies()` 产出的图必须是无环 DAG，
      且不指向已关闭任务、键集合严格等于当前主链集合。
-  3. **主链全覆盖**：主链每一步都有可调用处理器；除 data_fetch 外无孤儿任务；
-     每条依赖在 `custom_tasks` 中排在消费方之前（run_full_pipeline 严格按该顺序执行，
-     DEP-GATE 只按“上游失败”阻断，不会因顺序错位而等待）。
+  3. **主链全覆盖**：主链每一步都有可调用处理器；除入口任务（math_theory / data_fetch）
+     外无孤儿任务；每条依赖在 `custom_tasks` 中排在消费方之前（run_full_pipeline 严格按该
+     顺序执行，DEP-GATE 只按“上游失败”阻断，不会因顺序错位而等待）。
+
+math_theory **刻意不进入任何下游依赖**：数学阶段超时/失败必须不阻断日循环
+（handler 恒返回 True），因此 data_fetch 的依赖仍为空，二者都是合法入口。
 
 构造实例一律 `__new__` 跳过重型 `__init__`，orchestrator 置 None ⇒ 不读写任何运行态文件。
 """
@@ -43,6 +47,7 @@ CORE_CHAIN = [
 
 # 生产配置（config/scheduler_config_v8.json）实测主链（2026-12-15 与本文件同轮盘点）
 PROD_CHAIN = [
+    "math_theory",
     "data_fetch",
     "process_monitor",
     "reconcile_archive",
@@ -76,6 +81,7 @@ PROD_CHAIN = [
 
 # 全开启（含默认关闭的 lateral_supply / signal_gate / process_monitor / continuous_review）
 ALL_ON_CHAIN = [
+    "math_theory",
     "data_fetch",
     "process_monitor",
     "reconcile_archive",
@@ -127,6 +133,7 @@ _CONDITIONAL_KEYS = _DEFAULT_ON_KEYS + [
     "direction_admission_shadow",
     "continuous_review",
     "process_monitor",
+    "math_theory_phase",
 ]
 
 
@@ -198,7 +205,7 @@ def _order_violations(chain, deps) -> list[tuple[str, str]]:
 
 
 def _orphans(deps) -> list[str]:
-    return [t for t, ds in deps.items() if t != "data_fetch" and not ds]
+    return [t for t, ds in deps.items() if t not in ("data_fetch", "math_theory") and not ds]
 
 
 @pytest.fixture(scope="module")
@@ -207,22 +214,35 @@ def prod_sched() -> AutoSchedulerV8:
 
 
 class TestChainExistence:
-    def test_production_chain_is_exactly_29_steps(self, prod_sched):
+    def test_production_chain_is_exactly_30_steps(self, prod_sched):
         assert prod_sched.custom_tasks == PROD_CHAIN, (
             "生产主链结构变化：如为有意调整，请同步更新本契约与 docs/analysis 记录；"
             f"实际={prod_sched.custom_tasks}"
         )
 
+    def test_math_theory_is_first_step(self, prod_sched):
+        # 数学理论阶段必须最先执行（在 data_fetch/训练/预测之前产出可复核输入）
+        assert prod_sched.custom_tasks[0] == "math_theory"
+        assert prod_sched.task_dependencies["math_theory"] == []
+        # 且 data_fetch 不依赖它（超时/失败不得阻断日循环）
+        assert prod_sched.task_dependencies["data_fetch"] == []
+
+    def test_math_theory_disabled_restores_chain(self):
+        cfg = _prod()
+        cfg["math_theory_phase"] = {"enabled": False}
+        assert _build(cfg).custom_tasks == [t for t in PROD_CHAIN if t != "math_theory"]
+
     def test_all_off_degrades_to_core_16(self):
         assert _build(_all_off()).custom_tasks == CORE_CHAIN
 
-    def test_all_on_is_30_steps_with_lateral_supply(self):
+    def test_all_on_is_31_steps_with_lateral_supply(self):
         assert _build(_all_on()).custom_tasks == ALL_ON_CHAIN
 
     def test_insertion_anchors(self):
         chain = _build(_all_on()).custom_tasks
-        assert chain[0] == "data_fetch"
-        assert chain[1] == "process_monitor"  # 锚 data_fetch+1（治理门同周期证据）
+        assert chain[0] == "math_theory"  # 第 0 步：数学理论阶段
+        assert chain[1] == "data_fetch"
+        assert chain[2] == "process_monitor"  # 锚 data_fetch+1（治理门同周期证据）
         assert chain[chain.index("continuous_review") - 1] == "reconcile_archive"  # 对账之后
         assert chain[chain.index("research_sweep") + 1] == "send_report"  # 交付之前沉淀证据
         assert chain[-1] == "observability_center_sweep"  # OC 快照永远收尾

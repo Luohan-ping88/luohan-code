@@ -11,11 +11,13 @@ PL5 是一套单机自动化排列五分析与预测系统，核心是**日循�
 
 - **统一入口**：`main.py`（`train` / `predict` / `analyze` / `schedule [--once]` / `status`）
 - **日循环**：周期锚点 **23:01**；启动前审计门 `PL5_PreCycleAuditGate`（22:45）判定 `GATE_PASS` 后，
-  由 guard/keepalive 自愈拉起 `pl5_daily.py schedule --once`。`PL5_DailyCycle` 计划任务
+  由 guard/keepalive 自愈拉起 `pl5_daily.py schedule --once`。**23:00** 计划任务先唤醒机器
+  （`--wake-only`），主链启动后第 0 步执行**数学理论阶段**（`math_theory`，1–2h 可配、超时降级不阻断），
+  其可复核结论经白名单有界输入驱动随后的训练与预测。`PL5_DailyCycle` 计划任务
   已启用，但动作改为 **23:20 调用 `scripts/ensure_cycle_launch.py`**（幂等兜底：主链在跑或
   本周期已完成即退出，绝不绕过审计门/配额/内存/双拉锁——它复用 `monitor.pl5_guard._maybe_restart`
-  这一条唯一启动路径）。`src/app/auto_scheduler_v8.py` 为**唯一执行器**：主链 **26 步**
-  （`workflow_state.tasks`）、任务映射 **30 项**（`task_map`，含非逐期挂载处理器，两者口径不同）；
+  这一条唯一启动路径）。`src/app/auto_scheduler_v8.py` 为**唯一执行器**：生产主链 **30 步**
+  （`workflow_state.tasks`）、任务映射 **34 项**（`task_map`，含非逐期挂载处理器，两者口径不同）；
   上游失败自动阻断下游（`BLOCKED`）
 - **自学习**：每周期末尾单点评估学习契约（`super_learning`，幂等），决策供下一周期训练消费
 - **监控守护**：`monitor/pl5_guard.py` / `cycle_sentinel.py` + 统一告警中心

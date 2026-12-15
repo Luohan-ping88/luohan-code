@@ -554,12 +554,15 @@ class AutoSchedulerV8(TaskHandlersMixin):
             "send_report",
         ]
 
+        from src.app.scheduler.chain_wiring import wire_math_theory_task as _mtp  # 数学理论第0步
+        _mtp(self.custom_tasks, self.config)
         # ── 任务名 → (显示名称, 处理函数) ──
         # 【自愈加固·2026-08-15】改用「名称字符串 + 运行时解析」构造，而非直接引用
-        # self.task_* 方法对象。原因：2026-08-14 曾因误删某 def 行，导致本字面量在
-        # 构造期即抛 AttributeError，整条主链 11h 流水线崩溃并被 L1 反复重启（crash-loop）。
+        # self.task_* 方法对象：2026-08-14 曾因误删某 def 行使本字面量构造期抛 AttributeError，
+        # 整条主链 11h 流水线崩溃并被 L1 反复重启（crash-loop）。
         # 现改为「单点缺失不再连坐」，并配合下方启动自检「主链缺失则早起失败、清晰报错」。
         _registry = [
+            ("math_theory", "任务0:  数学理论阶段", "task_math_theory"),  # 2026-12-15 主链第 0 步
             ("data_fetch", "任务1:  数据获取", "task_fetch_data"),
             ("reconcile_archive", "任务1b: 预测对账归档", "task_reconcile_archive"),
             ("learning_digest", "任务1c: 学习经验纪要(四步对账)", "task_learning_digest"),
@@ -645,12 +648,9 @@ class AutoSchedulerV8(TaskHandlersMixin):
             ("auto_action_sweep", "任务29: 闭环监督动作仲裁与执行", "task_auto_action_sweep"),
             # 【2026-08-31 删除额外任务】原 8 个额外优化任务(extra_training/hyperparameter_tune/
             # ensemble_refine/auto_learn_task/strategy_selection/ga_optimizer/sa_optimizer/full_training)
-            # 仅在已废弃的 run() 旧循环(_execute_extra_optimization_tasks)中"计划"触发，生产主链
-            # run_full_pipeline 从不触发；且主链 16 步约 9.5~11.5h，完成时已临近下一周期开奖，
-            # 无剩余时间执行，客户确认予以删除（详见审计报告）。注册任务由 28 降为 20。
-            # 【2026-10-17 LBSC M0-A/M2 前置】增补 process_monitor(任务18, 锚 data_fetch+1) 与
-            # lateral_supply(任务19, 锚 send_report 之前) 两个 config-gated 任务: 注册任务 20→22;
-            # 二者默认 enabled=false 不挂链, custom_tasks 主链 16 步不变, 启用时动态插入。
+            # 仅在已废弃的 run() 旧循环中"计划"触发，生产主链从不触发且无剩余时间，客户确认删除
+            # （详见审计报告）。注册任务 28→20；【2026-10-17 LBSC】增补 process_monitor/lateral_supply
+            # 两个 config-gated 任务(20→22)，默认 enabled=false 不挂链、启用时动态插入。
         ]
         self.task_map = {}
         _unresolved = []

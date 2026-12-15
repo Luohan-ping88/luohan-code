@@ -34,6 +34,10 @@ def load_shrinkage_cfg() -> dict:
 
     配置可能被 predict 的每个位置各读一次，故按 ``mtime_ns`` 缓存：文件一变即失效，
     未变时只付一次 ``stat``。返回的 dict 是缓存对象，调用方只读不改。
+
+    【数学理论阶段 2026-12-15】合并 ``models/math_theory_directive.json`` 的
+    白名单旋钮 ``probability_shrinkage_alpha``（[0.05,0.20] 有界、同周期 status=ok）。
+    无可用输入时返回**原配置对象**，调用方行为与未接入前逐位一致。
     """
     path = REPO_ROOT / "config" / "scheduler_config_v8.json"
     try:
@@ -43,16 +47,36 @@ def load_shrinkage_cfg() -> dict:
     cached = _SHRINKAGE_CFG_CACHE.get("entry")
     key = (str(path), mtime)
     if cached is not None and cached[0] == key:
-        return cached[1]
+        sh = cached[1]
+    else:
+        try:
+            cfg = json.loads(path.read_text(encoding="utf-8"))
+            sec = cfg.get("prediction_enhancements", {})
+            sh = sec.get("probability_shrinkage", {}) if isinstance(sec, dict) else {}
+            sh = sh if isinstance(sh, dict) else {}
+        except Exception:
+            sh = {}
+        _SHRINKAGE_CFG_CACHE["entry"] = (key, sh)
+    return _merge_math_theory_alpha(sh)
+
+
+def _merge_math_theory_alpha(sh: dict) -> dict:
+    """把数学理论阶段的 alpha 合并进收缩配置（失败/无输入原样返回）。"""
     try:
-        cfg = json.loads(path.read_text(encoding="utf-8"))
-        sec = cfg.get("prediction_enhancements", {})
-        sh = sec.get("probability_shrinkage", {}) if isinstance(sec, dict) else {}
-        sh = sh if isinstance(sh, dict) else {}
-    except Exception:
-        sh = {}
-    _SHRINKAGE_CFG_CACHE["entry"] = (key, sh)
-    return sh
+        from src.core.research.math_theory_bridge import prediction_overrides
+
+        ov = prediction_overrides()
+        alpha = ov.get("probability_shrinkage_alpha")
+        if alpha is None or not sh.get("enabled", True):
+            return sh
+        merged = dict(sh)
+        merged["alpha"] = alpha
+        merged["math_theory_source"] = "models/math_theory_directive.json"
+        return merged
+    except Exception as exc:
+        logger.debug("[math_theory] 收缩旋钮合并跳过(非阻断): %s", exc)
+        return sh
+
 
 
 def apply_probability_shrinkage(p_final, cfg: dict):

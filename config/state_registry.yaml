@@ -558,3 +558,52 @@ states:
     atomic: false
     mode: observation
     notes: 闭环监督验证台账（jsonl 追加）：每周期一条「上一周期执行 → 验证结论 → 熔断守卫」，仅审计写、当前无生产读取点；回灌消费 auto_action_verify_state.json。
+
+  # ── 数学理论阶段（2026-12-15）──
+  - name: math_theory_directive
+    path: models/math_theory_directive.json
+    owner: src.core.research.math_theory_lab
+    writers: [src.core.research.math_theory_lab]
+    readers:
+      - src.core.research.math_theory_bridge
+      - src.app.tasks.training
+      - src.core.models.predictor_runtime
+      - src.core.models.digit_bias_recalibration
+    cadence: daily
+    max_age_days: 2
+    atomic: true
+    mode: production_input
+    notes: |
+      数学理论阶段（日循环第 0 步，23:00 起 1–2h 预算）的有界输入：只含白名单旋钮
+      （训练 feature_selection_method；预测 probability_shrinkage_alpha / digit_bias_strength）。
+      消费端经 src.core.research.math_theory_bridge 校验：schema 匹配 + status=ok +
+      cycle_date == 当前周期（23:01 锚定）+ 生成时间 26h 内，否则整份忽略（fail-open = 行为零变化）。
+      降级（timeout/degraded/历史不足）时 knobs 为空且 apply_* 为 false。
+
+  - name: math_theory_session
+    path: logs/math_theory/session.json
+    owner: src.core.research.math_theory_lab
+    writers: [src.core.research.math_theory_lab]
+    readers: [src.app.tasks.math_theory, src.core.state_registry]
+    cadence: daily
+    max_age_days: 2
+    atomic: true
+    mode: observation
+    notes: |
+      数学理论阶段会话（假设 → 证明/反例 → 实验设计 → 结果 → 复现参数 seed/data_sha256）。
+      含 claims、robustness（多窗口稳健性深化）、stop_reason、evidence_sha256；
+      当日副本 logs/math_theory/session_<cycle_date>.json。纯观测，不参与预测数值。
+
+  - name: math_theory_evidence
+    path: logs/math_theory/evidence_chain.jsonl
+    owner: src.core.research.math_theory_lab
+    writers: [src.core.research.math_theory_lab]
+    readers: [src.app.tasks.math_theory]
+    cadence: daily
+    max_age_days: 2
+    atomic: false
+    mode: observation
+    notes: |
+      证据链追加台账（每周期一行：cycle_date / status / evidence_sha256 / 每条命题的
+      id+kind+status+data_sha256+seed），供人工复核与后续科研复用；append-only 幂等。
+

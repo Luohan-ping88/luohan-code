@@ -78,6 +78,28 @@ def run_train(self):
         except Exception as e:  # 边界统一捕获异常并记录（含异常对象）
             logger.warning(f"  读取评估反馈失败(不影响训练): {e}")
 
+        # 【数学理论阶段 2026-12-15】消费上一步产出的可复核结论（白名单 + 有界 + 同周期）。
+        # 无可用 directive / 降级 / 过期 / 异常 ⇒ 空 dict，训练行为与未接入前逐位一致。
+        try:
+            from src.core.research.math_theory_bridge import training_overrides
+
+            _mt = training_overrides()
+            _mt_method = _mt.get("feature_selection_method")
+            if _mt_method and _mt_method != best_config.get("feature_selection_method"):
+                logger.info(
+                    "[数学理论] 采用已验证结论调整特征选择: %s -> %s（证据见 "
+                    "models/math_theory_directive.json）",
+                    best_config.get("feature_selection_method"),
+                    _mt_method,
+                )
+                best_config["feature_selection_method"] = _mt_method
+            elif _mt_method:
+                logger.info("[数学理论] 与既有特征选择一致(%s)，不重复改动", _mt_method)
+            else:
+                logger.info("[数学理论] 本周期无可用训练输入（降级/证据不足）⇒ 保持既有配置")
+        except Exception as e:  # 边界统一捕获异常并记录（含异常对象）
+            logger.warning(f"  读取数学理论输入失败(不影响训练): {e}")
+
         self.log_status("深度学习", "特征工程", 20)
         engineer = FeatureEngineer()
         df_features = engineer.extract_all_features(

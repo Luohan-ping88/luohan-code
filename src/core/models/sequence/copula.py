@@ -1,4 +1,4 @@
-﻿"""多元 Copula 模型（自 advanced_sequence.py 机械迁出，仅搬运不改逻辑）。"""
+"""多元 Copula 模型（自 advanced_sequence.py 机械迁出，仅搬运不改逻辑）。"""
 import math
 
 import numpy as np

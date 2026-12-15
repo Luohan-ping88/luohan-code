@@ -31,7 +31,10 @@ from pathlib import Path
 
 import numpy as np
 
-logger = logging.getLogger(__name__)
+# 【O-32/O-37 补登记 2026-12-15】原写 getLogger(__name__)：本模块被 main.py /
+# auto_scheduler_v8 以 `python main.py` 方式运行时 __name__ == "__main__" 派生路径不一致，
+# 渲染标签会丢掉 PL5 前缀（test_o37_logger_namespace 实测判红）。改为与模块路径一致的显式字面量。
+logger = logging.getLogger("PL5.src.core.models.digit_bias_recalibration")
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 DEFAULT_HISTORY = REPO_ROOT / "data" / "raw" / "pl5_history.txt"

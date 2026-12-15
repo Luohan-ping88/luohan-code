@@ -5,13 +5,17 @@
     （process_monitor == data_fetch+1；lateral_supply 在 send_report 之前）、
     task_map 两键 handler callable。
   - 层2 默认关：config={} / 节缺失 / enabled="garbage"（非布尔真值）→ 两任务都不挂链
-    （失败关闭语义，插入块严格 `is True` 判断）。
-  - 层3 AST：_registry 字面量含两新元组；两 handler 的 except 体内存在 `return False`；
-    两 insert 块 If.test 含 `.get("enabled", False)` 默认 False 字面量。
+    （失败关闭语义，门控严格 `is True` 判断）。
+  - 层3 锁：注册表含两新元组（真源 src/app/scheduler/task_registry.py）；
+    两 handler 的 except 体内存在 `return False`；两门控默认 False 且严格布尔。
   - 层4（既有测试更新见 test_scheduler_chain.py / test_o20_all_success_gate.py）。
 
 构造实例复用 tests/unit/test_scheduler_chain.py 的 _bare_scheduler() 范式
 （__new__ 跳过重型 __init__，仅注入最小属性），全程不触碰生产状态/结果文件。
+
+【2026-12-15 架构重构】任务注册表/门控规则已从 auto_scheduler_v8.py 迁到
+src/app/scheduler/task_registry.py（原实现为 ~330 行顺序 if/else + 三份主链副本）。
+层3 断言随之指向声明式真源，不再解析已不存在的 `_registry` 局部字面量与 insert if 块。
 """
 
 import ast
@@ -21,6 +25,7 @@ from types import SimpleNamespace
 import pytest
 
 from src.app.auto_scheduler_v8 import AutoSchedulerV8
+from src.app.scheduler.task_registry import GATED_TASKS, TASK_REGISTRY
 
 SRC_PATH = Path(__file__).resolve().parents[2] / "src" / "app" / "auto_scheduler_v8.py"
 
@@ -120,22 +125,9 @@ def _find_function(tree: ast.Module, name: str):
     return None
 
 
-def _registry_entries(tree: ast.Module) -> list[tuple]:
-    """提取 _build_task_map 内 _registry 字面量的全部三元组。"""
-    for node in ast.walk(tree):
-        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and node.name == "_build_task_map":
-            for stmt in ast.walk(node):
-                if isinstance(stmt, ast.Assign) and any(
-                    isinstance(t, ast.Name) and t.id == "_registry" for t in stmt.targets
-                ):
-                    entries = []
-                    for elt in stmt.value.elts:
-                        if isinstance(elt, ast.Tuple) and len(elt.elts) == 3 and all(
-                            isinstance(e, ast.Constant) for e in elt.elts
-                        ):
-                            entries.append(tuple(e.value for e in elt.elts))
-                    return entries
-    return []
+def _registry_entries() -> list[tuple]:
+    """注册表三元组（真源：task_registry.TASK_REGISTRY）。"""
+    return list(TASK_REGISTRY)
 
 
 def _has_except_return_false(fn) -> bool:
@@ -152,39 +144,17 @@ def _has_except_return_false(fn) -> bool:
     return False
 
 
-def _has_enabled_default_false_if(tree: ast.Module, section: str) -> bool:
-    """_build_task_map 内是否存在 If.test 含 `.get("enabled", False)` 且指向该配置节。"""
-    build_fn = _find_function(tree, "_build_task_map")
-    assert build_fn is not None, "_build_task_map 必须存在"
-    for node in ast.walk(build_fn):
-        if not isinstance(node, ast.If):
-            continue
-        for sub in ast.walk(node.test):
-            if (
-                isinstance(sub, ast.Call)
-                and isinstance(sub.func, ast.Attribute)
-                and sub.func.attr == "get"
-                and len(sub.args) == 2
-                and isinstance(sub.args[0], ast.Constant)
-                and sub.args[0].value == "enabled"
-                and isinstance(sub.args[1], ast.Constant)
-                and sub.args[1].value is False
-            ):
-                consts = {
-                    c.value
-                    for c in ast.walk(node.test)
-                    if isinstance(c, ast.Constant)
-                }
-                if section in consts:
-                    return True
-    return False
+def _has_enabled_default_false_if(section: str) -> bool:
+    """门控声明是否满足「默认 False + 严格布尔」的失败关闭语义（声明式真源）。"""
+    gate = next((g for g in GATED_TASKS if g.config_key == section), None)
+    return bool(gate is not None and gate.default is False and gate.strict is True)
 
 
 class TestLayer3AstLock:
-    """层3 AST：注册表元组 / except return False / insert 块默认 False 字面量。"""
+    """层3 锁：注册表元组 / except return False / 门控默认 False 且严格布尔。"""
 
     def test_registry_contains_new_entries(self):
-        entries = _registry_entries(_module_tree())
+        entries = _registry_entries()
         assert (
             "process_monitor",
             "任务18: 过程监控证据产出",
@@ -207,7 +177,7 @@ class TestLayer3AstLock:
         assert _has_except_return_false(fn), f"{handler_name} 的 except 体内缺 return False"
 
     @pytest.mark.parametrize("section", ["process_monitor", "lateral_supply"])
-    def test_insert_block_defaults_false_literal(self, section):
-        assert _has_enabled_default_false_if(_module_tree(), section), (
-            f"{section} insert 块 If.test 必须含 .get(\"enabled\", False) 默认 False 字面量"
+    def test_gate_defaults_false_and_strict(self, section):
+        assert _has_enabled_default_false_if(section), (
+            f"{section} 门控必须 default=False 且 strict=True（失败关闭：非布尔真值视为关闭）"
         )

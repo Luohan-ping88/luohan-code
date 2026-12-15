@@ -1,4 +1,4 @@
-﻿"""贝叶斯结构时序模型（自 advanced_sequence.py 机械迁出，仅搬运不改逻辑）。"""
+"""贝叶斯结构时序模型（自 advanced_sequence.py 机械迁出，仅搬运不改逻辑）。"""
 import numpy as np
 from scipy import stats
 

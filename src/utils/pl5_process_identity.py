@@ -83,6 +83,13 @@ def _norm(text: str | None) -> str:
 
 def _resolve_under_project(path_str: str) -> Path | None:
     """若 path_str 解析后位于 PROJECT_ROOT 之下则返回其 Path，否则返回 None。"""
+    # 【可移植性修复 2026-12-15】POSIX 上 ``Path("C:\\other")`` **不是绝对路径**，
+    # 会被拼成 PROJECT_ROOT/"C:\\other" 并 relative_to 成功 ⇒ 他处的 Windows 进程被
+    # 误判为本系统进程（本项目在 Linux/CI 上运行时实测 test_fixes_b6_b7_version 判红）。
+    # 在 POSIX 下 Windows 盘符/UNC 路径不可能位于本 POSIX 项目根之下，故一律按"非本系统"。
+    # Windows 下 os.name == "nt"，本分支不生效 ⇒ 原有判定逻辑与结果零变更。
+    if os.name != "nt" and path_str and (len(path_str) > 1 and path_str[1] == ":"):
+        return None
     try:
         p = Path(path_str)
         if not p.is_absolute():

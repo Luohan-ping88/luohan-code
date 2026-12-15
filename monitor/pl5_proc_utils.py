@@ -18,12 +18,26 @@ from src.core.utils.logger import get_logger  # noqa: E402  # O-32 补全：统�
 import contextlib
 import json as _json_util
 import logging
-import msvcrt
 import os
 import subprocess
 import time
 
 import psutil
+
+# 【架构·可移植性 2026-12-15】msvcrt 是 Windows-only 模块，而本库被
+# src/core/data/collector.py 以 **模块级** 方式导入 —— 在非 Windows 环境（Linux 云端副本/
+# CI 容器）会让整条数据层 import 失败，主链路根本无法启动。
+# 现改为「按平台选择底层字节锁实现」，Windows 分支逻辑与行为保持原样不变：
+#   * Windows: msvcrt.locking(LK_NBLCK/LK_UNLCK) —— 进程退出时由 OS 自动释放；
+#   * POSIX  : fcntl.flock(LOCK_EX|LOCK_NB / LOCK_UN) —— 同样是 OS 级、进程退出自动释放。
+try:  # pragma: no cover - 平台分支
+    import msvcrt  # type: ignore[import-not-found]
+except ImportError:  # pragma: no cover - 非 Windows
+    msvcrt = None  # type: ignore[assignment]
+    try:
+        import fcntl
+    except ImportError:  # 极简环境（无 fcntl）：退化为无锁，仅告警
+        fcntl = None  # type: ignore[assignment]
 
 # 【2026-09-24 O-9 批次A】模块级日志器：except 块禁止 print（客户硬约束）
 # 注：guard/sentinel 启动时已 logging.basicConfig（见 pl5_guard.py:82、cycle_sentinel.py:78），
@@ -117,12 +131,29 @@ def cycle_launch_lock(timeout: float = 3.0):
     _CYCLE_LAUNCH_LOCK_PATH.parent.mkdir(parents=True, exist_ok=True)
     f = open(str(_CYCLE_LAUNCH_LOCK_PATH), "a+b")
     acquired = False
+
+    def _try_lock() -> None:
+        """尝试获取非阻塞独占锁；失败抛 OSError（由调用方轮询重试）。"""
+        if msvcrt is not None:  # Windows：与原实现完全一致
+            f.seek(0)
+            msvcrt.locking(f.fileno(), msvcrt.LK_NBLCK, 1)
+        elif fcntl is not None:  # POSIX 等价实现
+            fcntl.flock(f.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+        # 两者皆无（极简环境）：acquired 直接置 True，退化为「不做跨进程互斥」
+
+    def _unlock() -> None:
+        """释放锁；异常语义与原实现一致（仅留痕，由 f.close() OS 兜底）。"""
+        if msvcrt is not None:
+            f.seek(0)
+            msvcrt.locking(f.fileno(), msvcrt.LK_UNLCK, 1)
+        elif fcntl is not None:
+            fcntl.flock(f.fileno(), fcntl.LOCK_UN)
+
     try:
         deadline = time.time() + timeout
         while time.time() < deadline:
             try:
-                f.seek(0)
-                msvcrt.locking(f.fileno(), msvcrt.LK_NBLCK, 1)
+                _try_lock()
                 acquired = True
                 break
             except (OSError, IOError):
@@ -133,8 +164,7 @@ def cycle_launch_lock(timeout: float = 3.0):
             yield
         finally:
             try:
-                f.seek(0)
-                msvcrt.locking(f.fileno(), msvcrt.LK_UNLCK, 1)
+                _unlock()
             except (OSError, IOError) as e:
                 # 【2026-09-24 O-9 批次A】控制流零变更：外层 finally 的 f.close()
                 # 仍会释放字节锁（OS 级兜底），此处仅补留痕。

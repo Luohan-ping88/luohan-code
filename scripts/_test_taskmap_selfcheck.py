@@ -54,7 +54,13 @@ print(f"[OK] A) 全部主链处理器解析成功: task_map={len(inst.task_map)}
 # ── B) 误删主链 def → 早起失败 ──
 inst2 = make_stub()
 # 模拟 2026-08-14 事故：task_reconcile_archive 的 def 被删（方法在类上，须从类删）
-del Cls.task_reconcile_archive
+# 【2026-12-15 修复】该 handler 现由 TaskHandlersMixin 提供（src/app/_scheduler_task_handlers.py），
+# 并非 AutoSchedulerV8 自身属性 ⇒ 原 `del Cls.task_reconcile_archive` 必然抛 AttributeError，
+# 使本自检（pre_cycle_deep_audit P1.4 门）恒失败。改为在 MRO 中定位真正持有该方法的类，
+# 删除后于 finally 恢复，避免污染同进程后续逻辑。
+_owner = next(c for c in Cls.__mro__ if "task_reconcile_archive" in c.__dict__)
+_removed = _owner.__dict__["task_reconcile_archive"]
+delattr(_owner, "task_reconcile_archive")
 # 【2026-10-08 复检修复·O-50】负例必然让 _build_task_map() 走模块级 logger
 # （auto_scheduler_v8.py:L80 `get_logger("scheduler")`）打出 2 条 ERROR 到
 # logs/system.log —— 与「主链 def 真被误删」的告警**完全同形**，导致每日复检第 4 条
@@ -80,6 +86,7 @@ try:
         print(f"[FAIL] B) 仍抛 AttributeError 崩溃循环: {e}")
         sys.exit(1)
 finally:
+    setattr(_owner, "task_reconcile_archive", _removed)
     _sched_log.setLevel(_prev_level)
 
 print("ALL_SELFCHECK_PASS")

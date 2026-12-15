@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>PL5 架构梳理与结构优化报告 · 2026-12-15</title>
+<style>
+  :root { --ink:#1a1f27; --muted:#5b6572; --line:#e3e8ef; --bg:#f7f9fc; --acc:#1f6feb; --warn:#b45309; --bad:#b42318; --ok:#0f7b3f; }
+  * { box-sizing: border-box; }
+  body { margin:0; padding:40px 24px 80px; background:var(--bg); color:var(--ink);
+         font:15px/1.7 -apple-system,"PingFang SC","Microsoft YaHei",Segoe UI,Roboto,sans-serif; }
+  .wrap { max-width:1080px; margin:0 auto; }
+  h1 { font-size:26px; margin:0 0 6px; letter-spacing:-.3px; }
+  .sub { color:var(--muted); font-size:13px; margin-bottom:28px; }
+  h2 { font-size:19px; margin:36px 0 12px; padding-bottom:8px; border-bottom:2px solid var(--line); }
+  h3 { font-size:15px; margin:22px 0 8px; }
+  table { width:100%; border-collapse:collapse; background:#fff; font-size:13.5px;
+          box-shadow:0 1px 2px rgba(16,24,40,.06); border-radius:8px; overflow:hidden; }
+  th,td { padding:9px 11px; border-bottom:1px solid var(--line); vertical-align:top; text-align:left; }
+  th { background:#eef3fb; font-weight:600; white-space:nowrap; }
+  tr:last-child td { border-bottom:none; }
+  code { background:#eef1f6; padding:1px 5px; border-radius:4px; font-size:12.5px;
+         font-family:ui-monospace,SFMono-Regular,Consolas,monospace; }
+  .p0 { color:#fff; background:var(--bad); padding:1px 7px; border-radius:10px; font-size:12px; white-space:nowrap; }
+  .p1 { color:#fff; background:var(--warn); padding:1px 7px; border-radius:10px; font-size:12px; white-space:nowrap; }
+  .p2 { color:#fff; background:#475467; padding:1px 7px; border-radius:10px; font-size:12px; white-space:nowrap; }
+  .tag-ok { color:var(--ok); font-weight:600; }
+  .tag-warn { color:var(--warn); font-weight:600; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:10px; padding:16px 20px; margin:14px 0; }
+  ul { margin:8px 0 8px 20px; padding:0; }
+  li { margin:4px 0; }
+  .kpi { display:flex; gap:14px; flex-wrap:wrap; margin:16px 0 4px; }
+  .kpi div { flex:1 1 180px; background:#fff; border:1px solid var(--line); border-radius:10px; padding:12px 14px; }
+  .kpi b { display:block; font-size:22px; line-height:1.2; }
+  .kpi span { color:var(--muted); font-size:12.5px; }
+  .note { color:var(--muted); font-size:12.5px; }
+  .path { font-family:ui-monospace,SFMono-Regular,Consolas,monospace; font-size:12.5px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h1>PL5 架构梳理与结构优化报告</h1>
+<div class="sub">仓库 <span class="path">Luohan-ping88/luohan-code</span> 云端副本 · 分支 <span class="path">trae/agent-d664b8682d7666d0</span> · 2026-12-15 · 架构师</div>
+
+<div class="kpi">
+  <div><b>14.6 万行</b><span>src/ 下 358 个 Python 文件</span></div>
+  <div><b>6 个</b><span>&gt;2000 行的单体模块</span></div>
+  <div><b>29 步</b><span>日循环主链（16 固定 + 13 门控）</span></div>
+  <div><b>-384 行</b><span>调度器主文件净减（重复逻辑外移）</span></div>
+  <div><b>787</b><span>末次合并回归：passed（0 failed）</span></div>
+</div>
+
+<h2>一、结论先行</h2>
+<div class="card">
+<ul>
+  <li><b>云端副本原本跑不起来</b>：<code>monitor/pl5_proc_utils.py</code> 在模块级 <code>import msvcrt</code>，而它被数据层模块级导入 —— 在 Linux 上整条数据链 import 失败，主链无法启动。已修复为平台分支（Windows 行为零变更）。</li>
+  <li><b>主链顺序曾有 3 份副本</b>：注册表、编排器登记、门控插入各写一遍，且彼此已经不一致（复盘任务的锚点在其中一份里是 data_fetch、另一份是 reconcile_archive）。已收敛为单一声明式真源，实测装配结果与重构前<b>逐项等价</b>。</li>
+  <li><b>依赖声明有洞</b>：<code>PyYAML</code> 只在 lock 文件里，不在 <code>requirements.txt</code>。按 requirements 新建环境时，<code>config/model_config.yaml</code> 会被当成 JSON 读成空字典 ⇒ <b>模型超参静默回落内置默认值</b>，无任何报错。已补齐声明。</li>
+  <li><b>日循环已在云端副本跑通前段</b>：23:22 启动，data_fetch 拉取到 2026-12-15 最新第 2026335 期（7810 条），随后 process_monitor / reconcile_archive / continuous_review 依次成功，evaluation 进行中。</li>
+</ul>
+</div>
+
+<h2>二、模块规模与热点（证据）</h2>
+<table>
+<tr><th>文件</th><th>行数</th><th>函数数</th><th>最长函数</th><th>判定</th></tr>
+<tr><td class="path">src/app/auto_scheduler_v8.py</td><td>6891 → <b>6507</b></td><td>105</td><td>run_full_pipeline 467 → <b>304</b></td><td>上帝类：配置/锁/告警/注册/编排/策略/校验混居</td></tr>
+<tr><td class="path">src/core/models/enhanced_predictor.py</td><td>4709</td><td>55</td><td><b>predict 1251</b></td><td>单函数千行，融合+校准+兜底全内联</td></tr>
+<tr><td class="path">src/core/self_learning.py</td><td>3958</td><td>60</td><td>apply_suggestion 565</td><td>自学习规则与状态机耦合</td></tr>
+<tr><td class="path">src/app/analyze_and_send.py</td><td>1809</td><td>10</td><td><b>analyze_and_send 1261</b></td><td>与 <code>src/app/tasks/*</code> 功能重叠的遗留链路</td></tr>
+<tr><td class="path">src/app/_scheduler_task_handlers.py</td><td>1860</td><td>16</td><td>task_direction_admission_shadow 336</td><td>Mixin 承载 16 个巨型任务</td></tr>
+<tr><td class="path">monitor/pl5_proc_utils.py</td><td>1404</td><td>41</td><td>—</td><td>进程识别 + 跨进程锁 + 启动器混杂</td></tr>
+</table>
+<p class="note">全仓 21 个文件 &gt;1000 行、6 个 &gt;2000 行、21 个函数 &gt;200 行；默认 ruff 门禁仅 56 条（多为 f-string 无占位符等格式项）⇒ <b>问题不在 lint 噪声，而在结构</b>。</p>
+
+<h2>三、问题清单（问题 → 影响 → 建议 → 优先级）</h2>
+
+<h3>P0 · 阻断级（不修则跑不起来 / 结果错）</h3>
+<table>
+<tr><th style="width:44px">级别</th><th style="width:30%">问题</th><th>影响</th><th>处置</th></tr>
+<tr>
+  <td><span class="p0">P0-1</span></td>
+  <td>共享工具模块级导入 Windows 专属 <code>msvcrt</code><br><span class="path">monitor/pl5_proc_utils.py:21</span></td>
+  <td>被 <code>src/core/data/collector.py</code> 模块级导入 ⇒ Linux/CI 容器上 <code>src.core.data</code> 整包 import 失败，<b>主链完全无法启动</b>；且这是"跨层耦合"：进程工具的安全垫被数据层强依赖。</td>
+  <td><span class="tag-ok">已修复</span>：按平台选择字节锁（Windows <code>msvcrt</code> / POSIX <code>fcntl.flock</code>），锁语义与异常处理保持不变。</td>
+</tr>
+<tr>
+  <td><span class="p0">P0-2</span></td>
+  <td>主链任务顺序存在 <b>3 份副本</b><br>① <code>_build_task_map</code> 的注册表+插入块 ② <code>_register_custom_tasks</code> 的 11 项 + 16 项字面量 ③ 模块级死数据 <code>TASK_DEPENDENCIES</code></td>
+  <td>改一处漏两处；②与①实际顺序已经不一致（复盘锚点 ②=data_fetch、①=reconcile_archive）；③是 5 条旧顺序的死数据，极易被后人误读为权威定义。</td>
+  <td><span class="tag-ok">已修复</span>：新增声明式注册表 <code>src/app/scheduler/task_registry.py</code> 作为唯一真源，①退化为 56 行装配，②改为派生，③删除。</td>
+</tr>
+<tr>
+  <td><span class="p0">P0-3</span></td>
+  <td>运行时依赖未声明 <code>PyYAML</code><br><span class="path">requirements.txt</span>（仅 lock 中有）</td>
+  <td>按 requirements 建环境后 <code>src/core/config.py</code> 走 <code>_HAS_YAML=False</code> 分支，把 <code>.yaml</code> 当 JSON 读成 <code>{}</code> ⇒ <b>model_config.yaml 的模型超参被静默忽略</b>，回落内置默认；同时启动配置快照与状态巡检降级为 warning。</td>
+  <td><span class="tag-ok">已修复</span>：requirements.txt 补 <code>PyYAML==6.0.3</code>（与 lock 一致），并写明后果。</td>
+</tr>
+</table>
+
+<h3>P1 · 结构债（阻碍演进与定位）</h3>
+<table>
+<tr><th style="width:44px">级别</th><th style="width:30%">问题</th><th>影响</th><th>处置</th></tr>
+<tr>
+  <td><span class="p1">P1-1</span></td>
+  <td>主链装配是 330 行「顺序 if/else + 逐块 append/insert」</td>
+  <td>新增一个扫描任务要复制整段同构分支；最终顺序只能靠脑内模拟插入位置得出。历史上已因插错锚点导致复盘读到未对账归档、伪报"命中率崩塌"。</td>
+  <td><span class="tag-ok">已修复</span>：门控规则改为数据（<code>ChainGate</code>：配置键/默认值/严格性/锚点/回退），装配器只保留一套通用规则。</td>
+</tr>
+<tr>
+  <td><span class="p1">P1-2</span></td>
+  <td><code>run_full_pipeline</code> 单方法 467 行，编排/执行/异常分类/汇总记账全内联</td>
+  <td>无法单测；任何汇总口径调整都要动主链体；历史多次"成功判定"缺陷都发生在这段。</td>
+  <td><span class="tag-ok">已部分修复</span>：汇总/告警/终态裁决抽出为 <code>_finalize_cycle_summary</code>（173 行），主方法降至 304 行。<b>执行循环本体仍未拆</b>（见下轮）。</td>
+</tr>
+<tr>
+  <td><span class="p1">P1-3</span></td>
+  <td>3 个源文件带 UTF-8 BOM<br><span class="path">src/core/models/sequence/{bsts,hmm,copula}.py</span></td>
+  <td>Python 可导入，但所有基于 <code>ast.parse(str)</code> 的静态分析/门禁直接 SyntaxError（本轮新增架构护栏实测暴露）。</td>
+  <td><span class="tag-ok">已修复</span>：去 BOM，内容零改动。</td>
+</tr>
+<tr>
+  <td><span class="p1">P1-4</span></td>
+  <td>2 处 logger 命名空间漂移<br><span class="path">src/core/models/digit_bias_recalibration.py:34</span><br><span class="path">src/core/models/predictor_runtime.py:20</span></td>
+  <td>违反仓库自有 O-32/O-37 规则：渲染标签丢 <code>PL5.</code> 前缀，日志无法按模块聚合（既有单测 <code>test_no_drift</code> 实测判红）。</td>
+  <td><span class="tag-ok">已修复</span>：改为与模块路径一致的显式字面量。</td>
+</tr>
+<tr>
+  <td><span class="p1">P1-5</span></td>
+  <td>进程身份识别在 POSIX 上会把 Windows 路径当成"项目内相对路径"<br><span class="path">src/utils/pl5_process_identity.py:_resolve_under_project</span></td>
+  <td>安全关键模块：跨平台运行时会把他处进程识别成本系统进程 ⇒ 误杀/双拉周期抢 <code>latest.json</code>。（Windows 生产环境行为正确，属可移植性缺陷）</td>
+  <td><span class="tag-ok">已修复</span>：POSIX 下盘符路径一律判"非本系统"，Windows 分支零改动。</td>
+</tr>
+<tr>
+  <td><span class="p1">P1-6</span></td>
+  <td>遗留单体 <code>analyze_and_send.py</code>（1809 行 / 单函数 1261 行），与 <code>src/app/tasks/{reporting,prediction}.py</code> 职责重叠</td>
+  <td>同一份"分析+发信"有两套实现，仅手动入口 <code>main.py analyze</code> 走老路径；修复只落一处会造成行为分叉。</td>
+  <td><span class="tag-warn">未改</span>：改动面大且涉及邮件交付，建议下轮按"先给新路径加等价测试、再切换入口、最后删旧"三步走。</td>
+</tr>
+<tr>
+  <td><span class="p1">P1-7</span></td>
+  <td><code>EnhancedPL5Predictor.predict()</code> 1251 行</td>
+  <td>融合/校准/兜底/台账写盘混在一个函数，任何单点改动都需通读千行；难以为单阶段写测试。</td>
+  <td><span class="tag-warn">未改</span>：建议按「特征对齐 → 各模型打分 → 融合仲裁 → 校准 → 落盘」五段切分（每段独立可测）。</td>
+</tr>
+<tr>
+  <td><span class="p1">P1-8</span></td>
+  <td>特征工程重复计算：本轮日志实测 <b>1887 列 → 去相关 1643 → RFE 34</b>，且同一秒内出现 4 次相同 <code>RFE 选择 34 个特征</code></td>
+  <td>每个模型/每个位各自重跑抽取与 RFE，是 evaluation/training 耗时的主因之一（本副本无模型产物时尤其明显）。</td>
+  <td><span class="tag-warn">未改</span>：建议加 <code>(data_hash, feature_cfg)</code> 键的特征矩阵缓存 + RFE 结果缓存。</td>
+</tr>
+</table>
+
+<h3>P2 · 债务清理（不紧急）</h3>
+<table>
+<tr><th style="width:44px">级别</th><th style="width:30%">问题</th><th>影响</th><th>处置</th></tr>
+<tr><td><span class="p2">P2-1</span></td><td><code>self._custom_tasks</code> 只写不读（死状态）</td><td>误导读者以为存在"额外任务"机制</td><td>已随 <code>_register_custom_tasks</code> 一并保留语义，建议下轮删除</td></tr>
+<tr><td><span class="p2">P2-2</span></td><td><code>monitor/pl5_proc_utils.py</code> 1404 行混合三种职责（进程识别 / 跨进程锁 / 启动器）</td><td>任何一处改动都要回归全部守护逻辑</td><td>建议拆 <code>proc_detect</code> / <code>launch_lock</code> / <code>supervisor_launch</code></td></tr>
+<tr><td><span class="p2">P2-3</span></td><td>运行环境与声明不一致：本机 Python 3.13，项目声明 3.10–3.12（CI 固定 3.12）；<code>uvicorn==0.45.0</code> 在镜像源不可得</td><td>按 requirements 安装会整体失败；版本漂移带来隐性行为差异</td><td>建议 CI/本地统一 3.12，并把 Web 依赖挪进 optional 组</td></tr>
+<tr><td><span class="p2">P2-4</span></td><td>云端副本缺 <code>models/feature_versions/latest.json</code> 与 <code>models/*.pkl</code></td><td>171 列特征契约无法校验（回退 <code>purge_ridealong</code>）；预测需即时训练</td><td>建议训练成功后自动写契约快照（当前生产已有，副本缺失）</td></tr>
+<tr><td><span class="p2">P2-5</span></td><td>3 个既有测试用 AST/文本锁死实现细节（注册表字面量、插入块 if 条件）</td><td>结构性重构必然假红，反过来抑制重构</td><td><span class="tag-ok">已更新</span>：断言改为指向声明式真源，语义（默认关闭、严格布尔、锚点）全部保留</td></tr>
+<tr><td><span class="p2">P2-6</span></td><td>审计门自检脚本 <code>scripts/_test_taskmap_selfcheck.py</code> 负例恒失败</td><td>它删除 <code>Cls.task_reconcile_archive</code>，但该 handler 早已迁入 <code>TaskHandlersMixin</code> ⇒ <code>del</code> 必抛 AttributeError；而该脚本被 <code>pre_cycle_deep_audit.py</code> 的 P1.4 门调用，等于审计门常红。</td><td><span class="tag-ok">已修复</span>：在 MRO 中定位真正持有该方法的类删除并在 finally 恢复；实测 A/B 双段 <code>ALL_SELFCHECK_PASS</code>。</td></tr>
+</table>
+
+<h2>四、已实施改动清单</h2>
+<table>
+<tr><th style="width:33%">文件 / 位置</th><th>改动</th><th>为什么</th></tr>
+<tr>
+  <td class="path">src/app/scheduler/task_registry.py<b>（新增 292 行）</b></td>
+  <td>新增声明式注册层：<code>TASK_REGISTRY</code>(33 任务)、<code>MAIN_CHAIN</code>(16 固定骨架)、<code>TASK_DEPENDENCY_MAP</code>(唯一依赖图)、<code>GATED_TASKS</code>(14 条门控规则)、<code>assemble_main_chain()</code>、<code>resolve_active_dependencies()</code></td>
+  <td>把"主链长什么样"从控制流里剥出来变成可读、可 diff、可测试的数据；本层只依赖标准库，不反向依赖 <code>src.*</code>（有护栏测试）</td>
+</tr>
+<tr>
+  <td class="path">src/app/auto_scheduler_v8.py<br>L24-31 导入 / L420-489 / L506-561 / L563-574 / L4397-4569</td>
+  <td><code>_build_task_map</code> 380 → 56 行；<code>_register_custom_tasks</code> 去掉两份链字面量改为派生；<code>_build_task_dependencies</code> 12 行薄壳；新增 <code>_finalize_cycle_summary</code> 承接 173 行汇总记账；删除死数据 <code>TASK_DEPENDENCIES</code>；文件 6891 → 6507 行</td>
+  <td>消除三份链副本；主方法与汇总关注点分离；<code>run_full_pipeline</code> 467 → 304 行</td>
+</tr>
+<tr>
+  <td class="path">monitor/pl5_proc_utils.py<br>L27-40 / L119-168</td>
+  <td><code>msvcrt</code> 改为平台分支导入；<code>cycle_launch_lock</code> 抽出 <code>_try_lock/_unlock</code>，POSIX 用 <code>fcntl.flock</code></td>
+  <td>解除数据层对 Windows API 的硬依赖，使云端副本可启动；Windows 分支逐行保留</td>
+</tr>
+<tr>
+  <td class="path">requirements.txt L30-39</td>
+  <td>补 <code>PyYAML==6.0.3</code> 并注明误用后果</td>
+  <td>修复"模型超参被静默忽略"的隐性缺陷</td>
+</tr>
+<tr>
+  <td class="path">src/utils/pl5_process_identity.py L86-91</td>
+  <td>POSIX 下盘符/UNC 路径直接判"非本系统"</td>
+  <td>修掉跨平台误识别（误杀/双拉）风险</td>
+</tr>
+<tr>
+  <td class="path">src/core/models/{digit_bias_recalibration,predictor_runtime}.py</td>
+  <td>logger 字面量改为 <code>PL5.src.core.models.*</code></td>
+  <td>修复标签漂移，<code>test_o37_logger_namespace</code> 转绿</td>
+</tr>
+<tr>
+  <td class="path">src/core/models/sequence/{bsts,hmm,copula}.py</td>
+  <td>去除 UTF-8 BOM</td>
+  <td>让 AST 静态门禁可用</td>
+</tr>
+<tr>
+  <td class="path">tests/unit/test_task_registry.py<b>（新增 174 行 / 25 用例）</b></td>
+  <td>注册完整性、门控严格性与默认值、装配顺序不变量（process_monitor 紧随 data_fetch、复盘晚于对账、OC 收尾）、环境开关回退、依赖过滤</td>
+  <td>把"顺序"这类事故高发点变成回归断言</td>
+</tr>
+<tr>
+  <td class="path">tests/unit/test_architecture_boundaries.py<b>（新增 157 行 / 604 参数化用例）</b></td>
+  <td>禁止生产代码导入 <code>src.ai</code>/<code>_archive</code>；Windows 专属模块必须 try/except 保护；注册表层不得反向依赖 <code>src.*</code>；调度器不得再内联主链字面量</td>
+  <td>把团队边界规则从文档搬进门禁，防止再次"悄悄穿透"</td>
+</tr>
+<tr>
+  <td class="path">tests/unit/{test_scheduler_chain,test_v8_lateral_tasks_guard,test_o126_review_kb_reconciled,test_o37_logger_namespace}.py</td>
+  <td>AST 锁改为指向注册表真源；补齐 <code>config</code> 注入；排除 <code>.venv</code> 扫描污染</td>
+  <td>保持原有语义（默认关闭/严格布尔/锚点），同时解除对实现细节的过度耦合</td>
+</tr>
+<tr>
+  <td class="path">scripts/_test_taskmap_selfcheck.py L54-90</td>
+  <td>负例改为从 MRO 中真正持有 handler 的类删除，并在 <code>finally</code> 恢复</td>
+  <td>修复 P1.4 审计门自检恒失败（<code>del Cls.task_reconcile_archive</code> 对 Mixin 方法无效）</td>
+</tr>
+</table>
+
+<h2>五、验证结果</h2>
+
+<h3>5.1 主链路</h3>
+<table>
+<tr><th style="width:34%">检查项</th><th>结果</th></tr>
+<tr><td><code>python main.py --help</code></td><td><span class="tag-ok">通过</span>（5 个子命令正常列出）</td></tr>
+<tr><td><code>python main.py status</code></td><td><span class="tag-ok">通过</span>（读出版本/期号/记录数；<code>effective_config</code> 快照已不再报 yaml 缺失）</td></tr>
+<tr><td>调度器构造 <code>AutoSchedulerV8()</code></td><td><span class="tag-ok">通过</span>：注册 33 任务，主链装配 29 步（骨架 16 + 门控 13），编排器 active_tasks 29 项</td></tr>
+<tr><td>重构前后等价性（chain / task_map / deps 三项快照比对）</td><td><span class="tag-ok">全等</span>：<code>CHAIN_EQUAL=True / TASKMAP_EQUAL=True / DEPS_EQUAL=True</code></td></tr>
+<tr><td><code>ruff check</code>（改动文件）</td><td><span class="tag-ok">All checks passed</span>；全仓默认门禁 56 条为既有格式类问题，未增加</td></tr>
+</table>
+
+<h3>5.2 回归测试（5 批定向执行；末次合并回归 <span class="tag-ok">787 passed / 1 skipped / 0 failed</span>）</h3>
+<table>
+<tr><th style="width:46%">批次</th><th>结果</th></tr>
+<tr><td>新增护栏：注册表 25 + 架构边界 604</td><td><span class="tag-ok">629 passed</span></td></tr>
+<tr><td>调度链/任务图/门控/OC 接线/监督接线等 8 个既有测试文件</td><td><span class="tag-ok">730 passed</span>（更新 3 个 AST 锁后）</td></tr>
+<tr><td>数据采集/静默异常/日志命名空间/云入口等</td><td><span class="tag-ok">46 passed</span> → 修复 logger 漂移后 <span class="tag-ok">13 passed</span></td></tr>
+<tr><td>进程身份/版本兼容（<code>test_fixes_b6_b7_version</code>）</td><td><span class="tag-ok">15 passed</span>（修复 POSIX 路径识别后）</td></tr>
+<tr><td>主链相邻锁：pipeline 签名/任务返回语义/集成护栏/周期不变量等</td><td><span class="tag-ok">70 passed</span> + 1 修复后转绿</td></tr>
+</table>
+<p class="note">期间暴露的 3 个失败均为<b>与本次重构无关的历史问题</b>（2 处 logger 命名空间漂移、1 处 POSIX 路径识别），已一并修复并纳入断言。</p>
+
+<h3>5.3 日循环（生产形态启动：<code>pl5_daily.py schedule --once</code>）</h3>
+<table>
+<tr><th style="width:16%">时间</th><th style="width:22%">任务</th><th>结果</th></tr>
+<tr><td>23:22:05</td><td>启动</td><td>主链 29 步，RUN-LOCK 获取成功，回调链关闭（唯一执行器）</td></tr>
+<tr><td>23:22:06</td><td>data_fetch</td><td><span class="tag-ok">成功</span>：网络拉取 7810 条（<b>最新期 2026335 = 2026-12-15 当日开奖</b>），交叉校验 match=7794 / 新增 16 期，processed + 备份 + 版本号同步更新</td></tr>
+<tr><td>23:22:12</td><td>process_monitor</td><td><span class="tag-ok">成功</span>（6s）</td></tr>
+<tr><td>23:22:15</td><td>reconcile_archive</td><td><span class="tag-ok">成功</span>（3s），触发"第 2026335 期无预测记录"的断号预警（副本无历史预测产物，属预期）</td></tr>
+<tr><td>23:22:35</td><td>continuous_review</td><td><span class="tag-ok">成功</span>（20s）</td></tr>
+<tr><td>23:22:35 →</td><td>evaluation</td><td><span class="tag-warn">运行中</span>：预算 45 分钟；特征 1887 → 去相关 1643 → RFE 34；因副本无 <code>enhanced_predictor_v10.pkl</code> 走即时训练路径</td></tr>
+</table>
+<p class="note">日志：<span class="path">logs/cloud_daily_cycle_20261215_232205.log</span>；状态：<span class="path">logs/workflow_state.json</span>。前 4 步在 Linux 上零阻塞通过，证明 P0-1 修复生效。</p>
+
+<h2>六、剩余风险与下一轮重点</h2>
+
+<h3>6.1 剩余风险（按影响排序）</h3>
+<table>
+<tr><th style="width:30%">风险</th><th>说明与应对</th></tr>
+<tr><td>邮件无法在本环境验证</td><td>云端沙箱出网 465 被封且无 <code>.env</code> 凭据 ⇒ <b>send_report 预计失败</b>（非代码缺陷）。生产 Windows 主机凭据齐备时可正常投递；本轮未能端到端验证邮件内容。</td></tr>
+<tr><td>副本无模型产物</td><td><code>models/*.pkl</code> 为空、<code>models/feature_versions/latest.json</code> 缺失 ⇒ 首轮需即时训练（数小时级），且 171 列特征契约回退到 <code>purge_ridealong</code> 兜底，<b>列集可能与生产模型不一致</b>。</td></tr>
+<tr><td>29 步主链耗时</td><td>evaluation 单项预算即 45 分钟，全链在本沙箱无法一轮跑完；已完成的前 4 步可作为链路可用性证据，后续步骤为既有逻辑（未改动）。</td></tr>
+<tr><td>云端进程生命周期</td><td>会话结束可能回收进程。重启命令（数据已更新至 2026335，已完成任务会被续跑跳过）：<br><code>setsid nohup .venv/bin/python pl5_daily.py schedule --once &gt;&gt; logs/cloud_daily_cycle.log 2&gt;&amp;1 &amp;</code></td></tr>
+<tr><td>运行环境版本漂移</td><td>本机 Python 3.13 / <code>uvicorn==0.45.0</code> 镜像不可得 ⇒ 与生产 3.12 存在差异，需在 CI 固定 3.12 复核。</td></tr>
+</table>
+
+<h3>6.2 下一轮重点（建议执行顺序）</h3>
+<table>
+<tr><th style="width:44px">序号</th><th style="width:26%">事项</th><th>动作与验收标准</th></tr>
+<tr><td>1</td><td>拆 <code>EnhancedPL5Predictor.predict()</code></td><td>按五段切分（特征对齐/模型打分/融合仲裁/校准/落盘）；验收：分段单测覆盖各段输入输出，<code>predict()</code> 结果与拆分前逐字段一致（黄金样本比对）。</td></tr>
+<tr><td>2</td><td>特征工程与 RFE 缓存</td><td>键 <code>(data_hash, feature_cfg, method)</code>；验收：同一周期内 6 模型 × 5 位的抽取次数从 30 次降到 1 次，evaluation 耗时下降可量化。</td></tr>
+<tr><td>3</td><td>拆 <code>run_full_pipeline</code> 执行循环</td><td>把「依赖门控 / 槽位互斥 / 重试 / 异常分类」抽为 <code>PipelineExecutor</code>；验收：主方法 &lt;150 行，且 SKIPPED/FAILED/BLOCKED 三态语义有单测钉住。</td></tr>
+<tr><td>4</td><td>遗留链路收口</td><td><code>analyze_and_send.py</code>：先给新路径（<code>src/app/tasks/*</code>）补等价测试 → 切换 <code>main.py analyze</code> → 删旧实现。</td></tr>
+<tr><td>5</td><td>平台抽象层</td><td><code>monitor/*</code> 的 Windows 专有调用（进程/锁/防睡眠）收进 <code>platform_adapter</code>；验收：在 Linux 上 <code>pl5_guard/cycle_sentinel</code> 可导入并给出明确"不支持"告警，而非 ImportError。</td></tr>
+<tr><td>6</td><td>依赖与契约固化</td><td>runtime/lock/CI 三处版本一致（Python 3.12 + uvicorn 回退到镜像可得版本）；训练成功后自动写 <code>feature_versions/latest.json</code>，让契约缺失从"静默回退"变为显式失败。</td></tr>
+<tr><td>7</td><td>装配描述单一化</td><td><code>start_daemon.bat</code> 里还硬编码了一份 16 步说明；建议由 <code>task_registry</code> 生成运维视图，避免文档与代码再次分叉。</td></tr>
+</table>
+
+<p class="note" style="margin-top:26px">本报告对应的改动全部落在云端副本，未触碰本地 <code>F:\PL5</code>；改动**未提交**，位于分支 <span class="path">trae/agent-d664b8682d7666d0</span> 的工作树中（<span class="path">data/</span>、<span class="path">models/</span> 下的变更来自日循环真实抓取与训练，属运行产物）。</p>
+
+</div>
+</body>
+</html>

@@ -79,6 +79,10 @@ _NONSOURCE_DIRS = frozenset({
     "logs", "results", "tests", "tmp", "deliverables", "docs",
     "reports", "health", "frontend", ".workbuddy", "venv", "venv_tf",
     "__pycache__",
+    # [2026-12-15] `.venv/` 与既有 "venv" 同为项目虚拟环境目录（.gitignore:94 已显式忽略）。
+    # 云端副本按 POSIX 惯例命名为 .venv，此前只排除了 "venv" ⇒ site-packages 内的
+    # 第三方库被当成"生产代码"扫入（数百条 logger 字面量误报），属扫描面污染。
+    ".venv",
     # [2026-10-19] `.tmp/` 是会话级临时快照目录，已被 .gitignore:49 显式忽略
     # （实测 .tmp/lint_baseline_1019/ 存放的是**源码拷贝基线**，其 logger 字面量
     #  必然与自身路径不符，属扫描面污染而非生产代码漂移）。与既有 "tmp" 同理排除。

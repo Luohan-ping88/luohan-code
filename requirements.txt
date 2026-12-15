@@ -30,3 +30,11 @@ uvicorn==0.45.0
 # --- 工具 ---
 requests==2.33.1
 python-dotenv==1.2.2
+# 【2026-12-15 架构审计·补齐漏声明】PyYAML 是 config/model_config.yaml 的解析器，
+# 也是 src/core/config_effective.py（启动配置快照）与 src/core/state_registry.py（状态巡检）
+# 的**硬依赖**，但历史上只出现在 requirements-lock.txt，未进本文件 → 按本文件新建 venv 时：
+#   1) src/core/config.py 走 `_HAS_YAML=False` 分支，把 .yaml 当 JSON 读 → 得到 {} →
+#      **config/model_config.yaml 里的模型超参被静默忽略**，回落内置默认值（无报错、仅 info 日志）；
+#   2) main.py 启动的 effective_config 快照与 OC 状态巡检静默降级为 warning。
+PyYAML==6.0.3
+

@@ -98,8 +98,19 @@ def _bare_orchestrator():
 
 def _bare_scheduler():
     """跳过重型 __init__ 的 AutoSchedulerV8 实例，仅挂载链测试所需最小属性。"""
+    import json
+    from pathlib import Path
+
     obj = AutoSchedulerV8.__new__(AutoSchedulerV8)
     obj.orchestrator = _bare_orchestrator()
+    # 【2026-12-15】_register_custom_tasks 的排序基准改为 assemble_main_chain(self.config)
+    # （与 run_full_pipeline 同一真源），故必须注入 config。此处读真实调度配置，
+    # 保证测试覆盖生产口径（含 config 门控任务）。
+    obj.config = json.loads(
+        (Path(__file__).resolve().parents[2] / "config" / "scheduler_config_v8.json").read_text(
+            encoding="utf-8"
+        )
+    )
     return obj
 
 

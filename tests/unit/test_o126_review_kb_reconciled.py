@@ -112,10 +112,19 @@ class TestO126aChainOrder:
         assert order.index("process_monitor") < order.index("reconcile_archive")
 
     def test_anchor_is_not_hardcoded_data_fetch(self):
-        """正向断言：锚点退化链首选 reconcile_archive（防有人改回 data_fetch）。"""
-        code = _compact(_read("src/app/auto_scheduler_v8.py"))
-        assert '("reconcile_archive","data_fetch")if_after_data' in code
+        """正向断言：锚点退化链首选 reconcile_archive（防有人改回 data_fetch）。
+
+        【2026-12-15 架构重构】锚点声明从 if/else 代码块迁到
+        ``src/app/scheduler/task_registry.GATED_TASKS``，断言随之指向声明式真源。
+        """
+        from src.app.scheduler.task_registry import GATED_TASKS
+
+        gate = next(g for g in GATED_TASKS if g.task == "continuous_review")
+        assert gate.anchor == "reconcile_archive", "首选锚点必须是 reconcile_archive（已对账）"
+        assert gate.alternate == ("before", "send_report"), "回退锚点应为 send_report 之前"
+        assert gate.env_flag == "PL5_REVIEW_AFTER_DATA"
         # 反向：旧写法 "_anchor = "data_fetch" if _after_data else "send_report"" 必须消失
+        code = _compact(_read("src/app/auto_scheduler_v8.py"))
         assert '_anchor="data_fetch"if_after_data' not in code
 
 

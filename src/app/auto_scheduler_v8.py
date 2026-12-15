@@ -21,6 +21,12 @@ from src.app.scheduler.helpers import (  # noqa: F401  兼容测试再导出
     _json_safe,
     _out_of_sample_top1,
 )
+from src.app.scheduler.task_registry import (
+    MAIN_CHAIN,
+    TASK_REGISTRY,
+    assemble_main_chain,
+    resolve_active_dependencies,
+)
 from src.app.scheduler.task_retry_mgr import TaskHistoryManager, TaskRetryManager
 from src.app.scheduler.win_task import (
     _task_slot_acquire,
@@ -85,14 +91,9 @@ from src.core.workflow.intelligent_time_scheduler import IntelligentTimeSchedule
 
 logger = get_logger("scheduler")
 
-# 任务依赖关系定义
-TASK_DEPENDENCIES = {
-    "data_fetch": [],
-    "evaluation": ["data_fetch"],
-    "optimization": ["evaluation"],
-    "training": ["optimization"],
-    "send_report": ["training"],
-}
+# 【架构清理 2026-12-15】原模块级 TASK_DEPENDENCIES（5 条旧顺序）全仓库无引用，
+# 却与 _build_task_dependencies() 的真实依赖图并存，极易被误读为权威定义。
+# 依赖真源已统一到 src/app/scheduler/task_registry.TASK_DEPENDENCY_MAP，故此处删除死数据。
 
 
 
@@ -417,23 +418,24 @@ class AutoSchedulerV8(TaskHandlersMixin):
                 self.orchestrator = None
 
     def _register_custom_tasks(self):
+        """把主链任务登记进编排器状态表（顺序真源 = task_registry）。
+
+        架构（2026-12-15 重构）：原实现内联了 11 项 ``main_chain_tasks`` 与 16 项
+        ``expected_order`` 两份主链字面量，并自带一段 continuous_review 的 env 插入逻辑
+        —— 这是全仓库第 3 份主链顺序副本，且与 ``_build_task_map`` 的实际装配顺序已经不一致
+        （此处把复盘插在 data_fetch 之后，实际主链是 reconcile_archive 之后）。
+        现统一由 ``assemble_main_chain`` 派生，杜绝「改一处漏一处」。
+        """
         if not self.orchestrator:
             return
         from src.core.workflow.orchestrator import TaskStatus
 
-        main_chain_tasks = [
-            "reconcile_archive",
-            "self_evolve",
-            "incremental_training",
-            "first_prediction_verification",
-            "second_prediction_verification",
-            "third_prediction_verification",
-            "deep_strategy_optimization",
-            "prediction_preview",
-            "final_prediction",
-            "final_prediction_verification",
-            "pre_sale_prediction",
-        ]
+        # 预先登记的任务集（历史上不含 data_fetch/evaluation/optimization/training/send_report，
+        # 这些由 _sync_chain_tasks_into_orchestrator_state 后续补登记）。
+        _PRE_REGISTER_SKIP = frozenset(
+            {"data_fetch", "evaluation", "optimization", "training", "send_report"}
+        )
+        main_chain_tasks = [t for t in MAIN_CHAIN if t not in _PRE_REGISTER_SKIP]
 
         # 【2026-08-31 删除额外任务】原 8 个额外任务不再注册（主链不触发、无执行时间，
         # 客户确认删除）。extra_tasks 置空后 all_custom_tasks == main_chain_tasks。
@@ -463,38 +465,10 @@ class AutoSchedulerV8(TaskHandlersMixin):
             if task_name in self.orchestrator.task_order:
                 self.orchestrator.task_order.remove(task_name)
 
-        expected_order = [
-            "data_fetch",
-            "reconcile_archive",
-            "evaluation",
-            "optimization",
-            "training",
-            "self_evolve",
-            "incremental_training",
-            "first_prediction_verification",
-            "second_prediction_verification",
-            "third_prediction_verification",
-            "deep_strategy_optimization",
-            "prediction_preview",
-            "final_prediction",
-            "final_prediction_verification",
-            "pre_sale_prediction",
-            "send_report",
-        ]
-        # 【2026-08-29 复盘前置】本表决定 orchestrator.task_order 的排序，必须与
-        # custom_tasks 的插入位置一致（同一开关），否则 sort_key 取不到该键时会
-        # 返回 len(expected_order) 而把复盘重新甩到末尾，前移失效。
-        if "continuous_review" not in expected_order:
-            _after_data = os.environ.get("PL5_REVIEW_AFTER_DATA", "1").strip().lower() in (
-                "1",
-                "true",
-                "yes",
-                "on",
-            )
-            if _after_data:
-                expected_order.insert(1, "continuous_review")  # data_fetch 之后
-            else:
-                expected_order.insert(len(expected_order) - 1, "continuous_review")  # send_report 之前
+        # 排序基准 = 本轮真实主链（含 config 门控任务），与 run_full_pipeline 的执行顺序同源。
+        # 历史注释：本表决定 orchestrator.task_order 的排序，必须与 custom_tasks 一致，
+        # 否则 sort_key 取不到键时返回 len(expected_order)，把任务重新甩到末尾。
+        expected_order = assemble_main_chain(self.config)[0]
 
         def sort_key(task):
             """嵌套排序键：按 expected_order 位置排序，未知任务排最后。"""
@@ -530,131 +504,22 @@ class AutoSchedulerV8(TaskHandlersMixin):
             self.time_scheduler = None
 
     def _build_task_map(self):
-        """【新增】集中构建任务名→处理器映射，并同步更新 custom_tasks 列表。
-        所有任务的注册都在此处完成，setup_schedule / run_full_pipeline / run_task_manually
-        均从这里读取，保证一致性。
-        """
-        # ── 完整佐证链任务列表（与 setup_schedule 中的定时任务完全一致）──
-        self.custom_tasks = [
-            "data_fetch",
-            "reconcile_archive",
-            "evaluation",
-            "optimization",
-            "training",
-            "self_evolve",
-            "incremental_training",
-            "first_prediction_verification",
-            "second_prediction_verification",
-            "third_prediction_verification",
-            "deep_strategy_optimization",
-            "prediction_preview",
-            "final_prediction",
-            "final_prediction_verification",
-            "pre_sale_prediction",
-            "send_report",
-        ]
+        """集中构建任务名→处理器映射，并装配本轮主链。
 
-        # ── 任务名 → (显示名称, 处理函数) ──
-        # 【自愈加固·2026-08-15】改用「名称字符串 + 运行时解析」构造，而非直接引用
-        # self.task_* 方法对象。原因：2026-08-14 曾因误删某 def 行，导致本字面量在
-        # 构造期即抛 AttributeError，整条主链 11h 流水线崩溃并被 L1 反复重启（crash-loop）。
-        # 现改为「单点缺失不再连坐」，并配合下方启动自检「主链缺失则早起失败、清晰报错」。
-        _registry = [
-            ("data_fetch", "任务1:  数据获取", "task_fetch_data"),
-            ("reconcile_archive", "任务1b: 预测对账归档", "task_reconcile_archive"),
-            ("learning_digest", "任务1c: 学习经验纪要(四步对账)", "task_learning_digest"),
-            ("evaluation", "任务2:  评估分析", "task_evaluate"),
-            ("optimization", "任务3:  策略优化", "task_optimize"),
-            ("training", "任务4:  深度训练", "task_train"),
-            ("self_evolve", "任务4b: 自进化分析", "task_self_evolve"),
-            ("incremental_training", "任务5/7/8: 增量训练", "task_incremental_train"),
-            (
-                "first_prediction_verification",
-                "任务6:  首次预测验证",
-                "task_first_prediction_verification",
-            ),
-            (
-                "second_prediction_verification",
-                "任务6b: 二次预测验证",
-                "task_second_prediction_verification",
-            ),
-            (
-                "third_prediction_verification",
-                "任务6c: 三次预测验证",
-                "task_third_prediction_verification",
-            ),
-            (
-                "deep_strategy_optimization",
-                "任务9:  深度策略优化",
-                "task_deep_strategy_optimization",
-            ),
-            ("prediction_preview", "任务10: 预测预生成", "task_prediction_preview"),
-            ("final_prediction", "任务11: 最终预测", "task_final_prediction"),
-            (
-                "final_prediction_verification",
-                "任务12: 最终预测验证",
-                "task_final_prediction_verification",
-            ),
-            ("pre_sale_prediction", "任务13: 售前最终预测", "task_pre_sale_prediction"),
-            ("send_report", "任务14: 发送报告", "task_send_report"),
-            # 【科研平台·完整接骨】可选任务: 默认不挂主链(由 research_sweep.enabled 控制)
-            ("research_sweep", "任务15: 科研主轴扫描", "task_research_sweep"),
-            # 【自动化复盘迭代·2026-08-17】闭环优化模块：记录推理+数据变化、构建知识库、
-            # 追踪因果轨迹、FDR+置换门挖掘可复用策略。默认开启(纯观测安全)，插 send_report 前。
-            ("continuous_review", "任务15b: 自动化复盘迭代", "task_continuous_review"),
-            # 【逐期信号门控·选择性预测】可选任务: 默认不挂主链(由 signal_gate.enabled 控制)
-            ("signal_gate_sweep", "任务16: 逐期信号门控扫描", "task_signal_gate_sweep"),
-            ("horizon_drift_sweep", "任务17: 多视界分布漂移扫描", "task_horizon_drift_sweep"),
-            # 【LBSC M0-A·2026-10-17】过程监控证据产出: config-gated(process_monitor.enabled,
-            # 代码默认 False, 真值由 config 供), 启用时插主链 data_fetch 之后(治理门同周期证据)。
-            ("process_monitor", "任务18: 过程监控证据产出", "task_process_monitor"),
-            # 【LBSC M2 前置·2026-10-17】侧边界供给裁决(影子): config-gated(lateral_supply.enabled,
-            # 代码默认 False, 真值由 config 供), 启用时插主链 send_report 之前(影子裁决, 零落地)。
-            ("lateral_supply", "任务19: 侧边界供给裁决(影子)", "task_lateral_supply_sweep"),
-            # 【OC 可决策面·2026-10-19 客户授权全线接线】OC 决策 artifact + 假设池 + genome 回放:
-            # config-gated(oc_decision.enabled, 代码默认 False), 启用时插 send_report 之前;
-            # 产出全部落 OC 自留地(logs/oc_decisions/ + models/observability_center_decisions.json),
-            # 绝不写 direction_cards/guidance 生产台账, 绝不改 gate_verdict / 权重 / pkl。
-            ("oc_decision_sweep", "任务20: OC可决策面扫描(影子)", "task_oc_decision_sweep"),
-            # 【M2 影子准入对照·2026-10-19 客户授权】方向卡 L0 影子裁决(空转根因纠正):
-            # config-gated(direction_admission_shadow.enabled, 代码默认 False), 启用时插
-            # send_report 之前; 对当日 L0 卡在内存副本上跑 walk-forward+置换影子裁决,
-            # 结果只写 logs/oc_decisions/admission_shadow/, 绝不改卡/台账/gate_verdict。
-            ("direction_admission_shadow", "任务21: 方向卡准入影子对照(M2)", "task_direction_admission_shadow"),
-            # 【学习产物观测·2026-10-20 客户拍板 Q1/Q2/Q3/Q4】把 A 类学习产物 + B 类会话状态 +
-            # 模型层演进接入 OC：产出 logs/oc_learning_artifacts.json（供 collect_learning_artifacts
-            # 消费）+ 逐期 history（漂移/效果配对基线）。收敛判定只回答「稳定 / 漂移 / 结构性变化」，
-            # 绝不判「变好/变坏」（命中率恒等 0.80，校准方向 <100 期不可判）。
-            # 锚 send_report 之后：纯只读观测，不需要前置数据；非阻断，异常不影响交付。
-            ("learning_artifact_sweep", "任务22: 学习产物观测(OC)", "task_learning_artifact_sweep"),
-            # 【审计 H3/H6 2026-10-25】统一学习契约唯一评估点：所有证据产出后执行一次，
-            # 训练侧只消费上一周期契约。默认启用；config.learning_contract.enabled=false 可回退。
-            ("learning_contract", "任务23: 统一学习契约", "task_learning_contract"),
-            # 【审计 H8 2026-10-25】OC 统一快照 + system_health：主链最后一个观测任务。
-            ("observability_center_sweep", "任务24: 可观测中心统一快照", "task_observability_center_sweep"),
-            # 【M1-06 2026-11-18】prospective 锁箱逐期同步 + 达标后自动评估：
-            # 每周期 sync 必跑；评估仅在期数达标时跑（避免 results/ 每日堆积 NOT_READY）。
-            ("lockbox_sweep", "任务27: 锁箱同步与评估", "task_lockbox_sweep"),
-            ("signal_pool", "任务25: 信号经验池(不判噪声)", "task_signal_pool"),
-            ("param_bank", "任务26: 模型参数库(MoE稀疏启用)", "task_param_bank"),
-            # 【监督子系统 2026-11-22】六维只读监督：训练推理/逻辑策略/学习回灌/函数应用/
-            # 超参激活/闭环态。每周期产出 md 报告 + json 快照，纯观测非阻断。
-            ("supervisor_sweep", "任务28: 六维监督子系统", "task_supervisor_sweep"),
-            # 【闭环监督 2026-11-22】动作仲裁与执行：六维 verdict × super_learning → 下一训练动作，
-            # shadow 仅记录；apply 按白名单真实执行，全程非阻断。
-            ("auto_action_sweep", "任务29: 闭环监督动作仲裁与执行", "task_auto_action_sweep"),
-            # 【2026-08-31 删除额外任务】原 8 个额外优化任务(extra_training/hyperparameter_tune/
-            # ensemble_refine/auto_learn_task/strategy_selection/ga_optimizer/sa_optimizer/full_training)
-            # 仅在已废弃的 run() 旧循环(_execute_extra_optimization_tasks)中"计划"触发，生产主链
-            # run_full_pipeline 从不触发；且主链 16 步约 9.5~11.5h，完成时已临近下一周期开奖，
-            # 无剩余时间执行，客户确认予以删除（详见审计报告）。注册任务由 28 降为 20。
-            # 【2026-10-17 LBSC M0-A/M2 前置】增补 process_monitor(任务18, 锚 data_fetch+1) 与
-            # lateral_supply(任务19, 锚 send_report 之前) 两个 config-gated 任务: 注册任务 20→22;
-            # 二者默认 enabled=false 不挂链, custom_tasks 主链 16 步不变, 启用时动态插入。
-        ]
-        self.task_map = {}
-        _unresolved = []
-        for _key, _disp, _hname in _registry:
+        架构（2026-12-15 重构）：任务清单、主链骨架、依赖图、config 门控插入规则统一收敛到
+        ``src/app/scheduler/task_registry.py``；本方法只保留「解析处理器 → 装配 → 校验 →
+        同步编排器」四步。重构前这里用 ~330 行顺序 if/else 表达同一套规则，主链最终顺序只能
+        靠人工模拟插入位置得到（并已因此插错锚点：复盘曾排到对账之前，读到未对账归档 → 伪报
+        命中率崩塌）。
+        """
+        # ── 1) 解析处理器 ──
+        # 用「名称字符串 + 运行时解析」构造，而非直接引用 self.task_* 方法对象：
+        # 2026-08-14 曾因误删某 def 行，导致字面量在构造期即抛 AttributeError，
+        # 整条 11h 主链崩溃并被 L1 反复重启（crash-loop）。现改为「单点缺失不再连坐」，
+        # 并由下方启动自检在主链缺任务时早起失败、清晰报错。
+        self.task_map: dict[str, tuple] = {}
+        _unresolved: list[str] = []
+        for _key, _disp, _hname in TASK_REGISTRY:
             _h = getattr(self, _hname, None)
             if callable(_h):
                 self.task_map[_key] = (_disp, _h)
@@ -665,9 +530,16 @@ class AutoSchedulerV8(TaskHandlersMixin):
                 )
         if _unresolved:
             logger.error(f"[_build_task_map] 共 {len(_unresolved)} 个处理器无法解析: {_unresolved}")
+        logger.info(
+            f"[task_map] 已注册 {len(self.task_map)} 个任务, 主链骨架 {len(MAIN_CHAIN)} 步"
+        )
 
-        # ── 【启动自检·防回归】主链(custom_tasks)任一处理器缺失 → 早起失败、清晰报错，
-        #    绝不进入「构造期 AttributeError → L1 反复重启」的崩溃-自愈循环 ──
+        # ── 2) 装配主链：固定骨架 + config 门控任务（顺序/锚点/严格性由注册表声明）──
+        self.custom_tasks, _enabled_gates = assemble_main_chain(self.config)
+        for _gate in _enabled_gates:
+            logger.info(f"{_gate.log_tag} {_gate.log_msg}")
+
+        # ── 3) 启动自检·防回归：主链任一处理器缺失 → 早起失败，绝不进入崩溃-自愈循环 ──
         _main_missing = [k for k in self.custom_tasks if k not in self.task_map]
         if _main_missing:
             raise RuntimeError(
@@ -675,232 +547,11 @@ class AutoSchedulerV8(TaskHandlersMixin):
                 f"请检查 auto_scheduler_v8.py 是否误删了对应 def 方法。"
             )
         logger.info(
-            f"[task_map] 已注册 {len(self.task_map)} 个任务, custom_tasks 共 {len(self.custom_tasks)} 步"
+            f"[task_map] 主链装配完成: {len(self.custom_tasks)} 步"
+            f"(骨架 {len(MAIN_CHAIN)} + 门控挂链 {len(self.custom_tasks) - len(MAIN_CHAIN)})"
         )
 
-        # ── 【科研平台·完整接骨】仅在 research_sweep.enabled 时把扫描任务插入主链 ──
-        # 插入位置: send_report 之前(先沉淀证据再出报告)。默认 enabled=false -> 完全不挂链。
-        if self.config.get("research_sweep", {}).get("enabled", False):
-            if "research_sweep" not in self.custom_tasks:
-                if "send_report" in self.custom_tasks:
-                    _idx = self.custom_tasks.index("send_report")
-                    self.custom_tasks.insert(_idx, "research_sweep")
-                else:
-                    self.custom_tasks.append("research_sweep")
-                logger.info("[科研扫描] research_sweep.enabled=true, 已插入主链(send_report 之前)")
-        else:
-            # 确保默认关闭时不混入主链
-            if "research_sweep" in self.custom_tasks:
-                self.custom_tasks.remove("research_sweep")
-
-        # ── 【逐期信号门控·选择性预测】仅在 signal_gate.enabled 时插入主链 ──
-        # 【审计 H1/H7 2026-10-25】插入位置改为 send_report 之后：扫描为影子观测，
-        # 不得阻塞交付；其结论供末尾 learning_contract 消费。
-        if self.config.get("signal_gate", {}).get("enabled", False):
-            if "signal_gate_sweep" not in self.custom_tasks:
-                self.custom_tasks.append("signal_gate_sweep")
-                logger.info("[信号门控] signal_gate.enabled=true, 已挂主链(send_report 之后)")
-        else:
-            if "signal_gate_sweep" in self.custom_tasks:
-                self.custom_tasks.remove("signal_gate_sweep")
-
-        # ── 【LBSC M2 前置·侧边界供给裁决(影子)】仅在 lateral_supply.enabled 时插入主链 ──
-        # 【审计 H1/H7】send_report 之后；影子裁决不得阻塞交付。
-        if self.config.get("lateral_supply", {}).get("enabled", False) is True:
-            if "lateral_supply" not in self.custom_tasks:
-                self.custom_tasks.append("lateral_supply")
-                logger.info("[LBSC] lateral_supply.enabled=true, 已挂主链(send_report 之后, 影子裁决)")
-        else:
-            if "lateral_supply" in self.custom_tasks:
-                self.custom_tasks.remove("lateral_supply")
-
-        # ── 【多视界分布漂移扫描】仅在 horizon_drift.enabled 时插入主链 ──
-        # 【审计 H1/H7】send_report 之后（影子扫描不阻塞交付）。
-        if self.config.get("horizon_drift", {}).get("enabled", False):
-            if "horizon_drift_sweep" not in self.custom_tasks:
-                self.custom_tasks.append("horizon_drift_sweep")
-                logger.info("[分布漂移] horizon_drift.enabled=true, 已挂主链(send_report 之后)")
-        else:
-            if "horizon_drift_sweep" in self.custom_tasks:
-                self.custom_tasks.remove("horizon_drift_sweep")
-
-        # ── 【OC 可决策面·2026-10-19】仅在 oc_decision.enabled 时插入主链 ──
-        # 【审计 H1/H7】send_report 之后；影子决策不得阻塞交付。
-        if self.config.get("oc_decision", {}).get("enabled", False) is True:
-            if "oc_decision_sweep" not in self.custom_tasks:
-                self.custom_tasks.append("oc_decision_sweep")
-                logger.info("[OC] oc_decision.enabled=true, 已挂主链(send_report 之后, 影子)")
-        else:
-            if "oc_decision_sweep" in self.custom_tasks:
-                self.custom_tasks.remove("oc_decision_sweep")
-
-        # ── 【M2 影子准入对照·2026-10-19】仅在 direction_admission_shadow.enabled 时插入主链 ──
-        # 【审计 H1/H7】send_report 之后；24min 级影子裁决不得延迟交付。
-        if self.config.get("direction_admission_shadow", {}).get("enabled", False) is True:
-            if "direction_admission_shadow" not in self.custom_tasks:
-                self.custom_tasks.append("direction_admission_shadow")
-                logger.info("[M2影子] direction_admission_shadow.enabled=true, 已挂主链(send_report 之后)")
-        else:
-            if "direction_admission_shadow" in self.custom_tasks:
-                self.custom_tasks.remove("direction_admission_shadow")
-
-        # ── 【学习产物观测·2026-10-20 客户拍板 Q4】默认启用, 插在 send_report 之后 ──
-        # 纯只读观测(采集 A/B/M 三类产物 + 收敛判定 + 效果配对), 只写 logs/, 不碰预测。
-        # 放在交付之后: 不影响 send_report 时点; 非阻断, 异常仅告警。
-        # 关闭方式: config.learning_artifact_sweep.enabled = false。
-        if self.config.get("learning_artifact_sweep", {}).get("enabled", True) is True:
-            if "learning_artifact_sweep" not in self.custom_tasks:
-                self.custom_tasks.append("learning_artifact_sweep")
-                logger.info(
-                    "[学习产物] learning_artifact_sweep.enabled=true, 已挂主链末尾(交付之后, 只读)"
-                )
-        else:
-            if "learning_artifact_sweep" in self.custom_tasks:
-                self.custom_tasks.remove("learning_artifact_sweep")
-
-        # ── 【M1-06 2026-11-18】prospective 锁箱逐期同步 + 达标后自动评估 ──
-        # 每周期必跑 sync（幂等，只追加新开奖期）；评估仅在期数达标时跑，
-        # 避免每天往 results/ 落一份 NOT_READY 报告。纯观测、非阻断。
-        # 必须排在 observability_center_sweep 之前, 否则 OC 快照会看到本任务 pending
-        # （O-111② 同类问题），导致 pipeline.healthy 结构性恒 False。
-        if self.config.get("prospective_lockbox", {}).get("enabled", True) is True:
-            if "lockbox_sweep" not in self.custom_tasks:
-                self.custom_tasks.append("lockbox_sweep")
-                logger.info(
-                    "[锁箱] prospective_lockbox.enabled=true, 已挂主链"
-                    "(交付之后/OC 快照之前)"
-                )
-        else:
-            if "lockbox_sweep" in self.custom_tasks:
-                self.custom_tasks.remove("lockbox_sweep")
-
-        # ── 【审计 H3/H6 2026-10-25】统一学习契约：主链最后一个任务 ──
-        # 必须在 signal_gate / horizon_drift / self_evolve / evaluation 全部产出后执行；
-        # 追加到末尾可确保不阻塞 send_report 交付，同时让契约吃到本周期最新证据。
-        if self.config.get("learning_contract", {}).get("enabled", True) is True:
-            if "learning_contract" not in self.custom_tasks:
-                self.custom_tasks.append("learning_contract")
-                logger.info(
-                    "[学习契约] learning_contract.enabled=true, 已挂主链末尾"
-                    "(全部证据产出后单点评估)"
-                )
-        else:
-            if "learning_contract" in self.custom_tasks:
-                self.custom_tasks.remove("learning_contract")
-
-        # ── 【监督子系统 2026-11-22】六维只读监督：挂 learning_contract 之后、OC 之前 ──
-        # 必须排在 observability_center_sweep 之前，否则 OC 快照会看到本任务 pending
-        # （O-111② 同类问题），导致 pipeline.healthy 结构性恒 False。读上一周期终态文件。
-        if self.config.get("supervisory_subsystem", {}).get("enabled", True) is True:
-            if "supervisor_sweep" not in self.custom_tasks:
-                self.custom_tasks.append("supervisor_sweep")
-                logger.info(
-                    "[监督] supervisory_subsystem.enabled=true, 已挂主链"
-                    "(learning_contract 之后/OC 快照之前)"
-                )
-        else:
-            if "supervisor_sweep" in self.custom_tasks:
-                self.custom_tasks.remove("supervisor_sweep")
-
-        # ── 【闭环监督 2026-11-22】动作仲裁与执行：必须排在 supervisor_sweep 之后、
-        # observability_center_sweep 之前（依赖本周期六维快照，且避免 OC 快照看到本任务
-        # pending → O-111② pipeline.healthy 结构性恒 False）。
-        if self.config.get("closed_loop_auto_action", {}).get("enabled", True) is True:
-            if "auto_action_sweep" not in self.custom_tasks:
-                self.custom_tasks.append("auto_action_sweep")
-                logger.info(
-                    "[闭环监督] closed_loop_auto_action.enabled=true, 已挂主链"
-                    "(supervisor 之后/OC 快照之前, mode 由 config 决定)"
-                )
-        else:
-            if "auto_action_sweep" in self.custom_tasks:
-                self.custom_tasks.remove("auto_action_sweep")
-
-        # ── 【审计 H8 2026-10-25】OC 统一快照 + 统一健康视图：主链最后执行 ──
-        if self.config.get("observability_center", {}).get("enabled", True) is True:
-            if "observability_center_sweep" not in self.custom_tasks:
-                self.custom_tasks.append("observability_center_sweep")
-                logger.info(
-                    "[可观测中心] observability_center_sweep.enabled=true, 已挂主链末尾"
-                    "(OC 快照 + system_health)"
-                )
-        else:
-            if "observability_center_sweep" in self.custom_tasks:
-                self.custom_tasks.remove("observability_center_sweep")
-
-        # ── 【自动化复盘迭代·2026-08-17】仅在 continuous_review.enabled 时插入主链 ──
-        # 模块纯观测+证据门控, 非阻断: 异常仅告警, 不影响后续 send_report。
-        #
-        # 【2026-08-29 客户洞察·复盘前置】原插入于 send_report 之前(周期末尾)，导致
-        # 本周期产出的复盘假设只能被**下一周期**的 research_sweep 消费 ——
-        # 因 research_sweep 插在主链更靠前的位置，它读 review_hypotheses.json
-        # 时读到的是上一周期的产物，经验闭环**滞后 1 日**。故前移至排产早段，
-        # 使 research_sweep 得以消费**本周期**假设，经验闭环由滞后 1 日变为本周期即时。
-        #
-        # 【O-126a·2026-11-01 修正锚点】原锚点写死 "data_fetch"，注释断言
-        # 「复盘的唯一硬依赖是 pl5_processed.csv」—— 这个断言是错的：复盘真正的数据源是
-        # prediction_archive.json 的 reconciled/hits，而那是 **reconcile_archive(任务1b)**
-        # 的产物，任务链里 reconcile_archive 本来就紧跟 data_fetch。
-        # 锚在 data_fetch+1 会把 continuous_review 插到 reconcile_archive **之前**
-        # （process_monitor 同样锚 data_fetch+1 且后插，实测顺序变成
-        #  data_fetch -> process_monitor -> continuous_review -> reconcile_archive），
-        # 于是复盘每轮都以「未对账」状态读取归档 -> hits 兜底填 0 -> 因果层报出
-        # 「命中率 0.7733→0.2、Δ=-0.5733、p=0.0」的伪崩塌（2026-11-01 实测：
-        # 23:11:56 复盘、23:12:11 才对账，KB 中 22/217 期 hits 全 0）。
-        # 现锚定到 reconcile_archive 之后：既不改变「排产早段、research_sweep 可消费本周期
-        # 假设」的原意（仍在 evaluation 之前），又让复盘读到已对账的事实。
-        # 回退开关：PL5_REVIEW_AFTER_DATA=0 恢复"send_report 之前"的旧行为。
-        if self.config.get("continuous_review", {}).get("enabled", False):
-            if "continuous_review" not in self.custom_tasks:
-                _after_data = os.environ.get("PL5_REVIEW_AFTER_DATA", "1").strip().lower() in (
-                    "1",
-                    "true",
-                    "yes",
-                    "on",
-                )
-                # 优先 reconcile_archive；退化链保证「绝不排到对账之前」。
-                _anchor_pref = (
-                    ("reconcile_archive", "data_fetch") if _after_data else ("send_report",)
-                )
-                _anchor = next((a for a in _anchor_pref if a in self.custom_tasks), None)
-                if _anchor is not None:
-                    _idx = self.custom_tasks.index(_anchor) + (1 if _after_data else 0)
-                    self.custom_tasks.insert(_idx, "continuous_review")
-                    logger.info(
-                        f"[自动化复盘] continuous_review.enabled=true, 已插入主链"
-                        f"({_anchor} {'之后' if _after_data else '之前'})"
-                        + ("" if _after_data else " [PL5_REVIEW_AFTER_DATA=0 旧行为]")
-                    )
-                else:
-                    self.custom_tasks.append("continuous_review")
-        else:
-            if "continuous_review" in self.custom_tasks:
-                self.custom_tasks.remove("continuous_review")
-
-        # ── 【LBSC M0-A·过程监控证据产出】仅在 process_monitor.enabled 时插入主链 ──
-        # 插入位置: data_fetch 之后(锚 data_fetch+1)。
-        # ⚠️ 顺序耦合已收敛(O-126a·2026-11-01): continuous_review 的锚点改为
-        # reconcile_archive 之后，两块的相对次序不再依赖本块的书写位置——
-        # 现固定为 data_fetch -> process_monitor(+1) -> reconcile_archive -> continuous_review。
-        # 保留"本块位于 continuous_review 块之后"的书写顺序，仅为与历史 diff 对齐、降低回归风险。
-        # 默认 enabled=false(代码级字面量, 真值由 config 供) -> 不挂链;
-        # 严格 `is True` 判断: 非布尔真值(如字符串)一律视为关闭(失败关闭, 层2 测试锁)。
-        if self.config.get("process_monitor", {}).get("enabled", False) is True:
-            if "process_monitor" not in self.custom_tasks:
-                if "data_fetch" in self.custom_tasks:
-                    _idx = self.custom_tasks.index("data_fetch")
-                    self.custom_tasks.insert(_idx + 1, "process_monitor")
-                else:
-                    self.custom_tasks.append("process_monitor")
-                logger.info(
-                    "[过程监控] process_monitor.enabled=true, 已插入主链(data_fetch 之后)"
-                    "——治理门同周期证据(M0-A)"
-                )
-        else:
-            if "process_monitor" in self.custom_tasks:
-                self.custom_tasks.remove("process_monitor")
-
-        # 主链成员至此最终定型（含 enabled 开关动态插入的扫描任务），同步进编排器状态表
+        # ── 4) 依赖图 + 编排器状态同步（主链成员至此最终定型）──
         self.task_dependencies = self._build_task_dependencies()
         self._sync_chain_tasks_into_orchestrator_state()
         if self.orchestrator is not None:
@@ -910,7 +561,7 @@ class AutoSchedulerV8(TaskHandlersMixin):
                 logger.warning(f"[task_map] active_tasks 登记失败(完成判定回退 task_order): {_at_e!r}")
 
     def _build_task_dependencies(self) -> dict[str, list[str]]:
-        """【审计 H2】单一依赖图。
+        """【审计 H2】按当前主链过滤依赖图（依赖真源 = task_registry.TASK_DEPENDENCY_MAP）。
 
         设计原则：
           - 核心链严格串行：data_fetch → reconcile → evaluation → optimization →
@@ -918,55 +569,9 @@ class AutoSchedulerV8(TaskHandlersMixin):
             final → final_verif → pre_sale → send_report；
           - 扫描/观测任务挂在交付之后或作为叶子，不阻塞 send_report；
           - learning_contract 依赖本周期全部关键证据（self_evolve/signal/horizon/evaluation）。
-        运行时只保留当前 custom_tasks 中实际存在的依赖，避免“配置关闭的任务”造成永久阻断。
+        运行时只保留当前 custom_tasks 中实际存在的依赖，避免"配置关闭的任务"造成永久阻断。
         """
-        deps = {
-            "data_fetch": [],
-            "process_monitor": ["data_fetch"],
-            "continuous_review": ["data_fetch"],
-            "reconcile_archive": ["data_fetch"],
-            "learning_digest": ["reconcile_archive"],
-            "evaluation": ["data_fetch", "reconcile_archive"],
-            "optimization": ["evaluation"],
-            "training": ["optimization"],
-            "self_evolve": ["training"],
-            "incremental_training": ["self_evolve"],
-            "first_prediction_verification": ["incremental_training"],
-            "second_prediction_verification": ["first_prediction_verification"],
-            "third_prediction_verification": ["second_prediction_verification"],
-            "deep_strategy_optimization": ["third_prediction_verification"],
-            "prediction_preview": ["deep_strategy_optimization"],
-            "final_prediction": ["prediction_preview"],
-            "final_prediction_verification": ["final_prediction"],
-            "pre_sale_prediction": ["final_prediction_verification"],
-            # 交付优先：扫描任务即使失败也不阻断邮件。
-            "send_report": ["pre_sale_prediction"],
-            "research_sweep": ["pre_sale_prediction"],
-            "signal_gate_sweep": ["send_report"],
-            "horizon_drift_sweep": ["signal_gate_sweep"],
-            "lateral_supply": ["signal_gate_sweep"],
-            "oc_decision_sweep": ["horizon_drift_sweep"],
-            "direction_admission_shadow": ["oc_decision_sweep"],
-            "learning_artifact_sweep": ["send_report"],
-            # 【M1-06 2026-11-18】锁箱同步/评估只读 processed + 归档 + 台账，挂交付之后（非阻断）
-            "lockbox_sweep": ["send_report"],
-            # 【监督子系统 2026-11-22】六维只读监督，读上一周期终态文件，挂交付之后（非阻断）
-            "supervisor_sweep": ["send_report"],
-            # 【闭环监督 2026-11-22】影子动作仲裁依赖本周期六维快照（非阻断）
-            "auto_action_sweep": ["supervisor_sweep"],
-            "learning_contract": [
-                "self_evolve",
-                "evaluation",
-            ],
-            # 【P1-A 2026-11-22】OC 须晚于两份监督任务（否则 O-111② 结构性恒 False；关闭任务由 active 过滤剔除）
-            "observability_center_sweep": ["send_report", "supervisor_sweep", "auto_action_sweep"],
-            # 【2026-11-03】信号经验池读的是各 sweep 落盘的状态 ⇒ 挂在可观测中心之后（链尾）
-            "signal_pool": ["observability_center_sweep"],
-            # 【2026-11-03】参数库挂在信号池之后（两者都只读状态、链尾）
-            "param_bank": ["signal_pool"],
-        }
-        active = set(self.custom_tasks)
-        return {task: [d for d in deps.get(task, []) if d in active] for task in active}
+        return resolve_active_dependencies(self.custom_tasks)
 
     def _sync_chain_tasks_into_orchestrator_state(self):
         """【2026-09-18 sweep 注册时序修复】把主链(custom_tasks)实际包含、但编排器状态表
@@ -4771,170 +4376,7 @@ class AutoSchedulerV8(TaskHandlersMixin):
             # ⚠️ 默认 0（行为与历史完全一致）：开启后与 pl5_guard.py:343 MAX_RESTARTS
             # 重启配额有交互——任务只是慢而非坏时会频繁重拉、白耗配额甚至撞日上限。
             # 故默认关闭，由人工评估后灰度开启。
-            _SKIPPED_ABNORMAL_REASONS = frozenset({"task_slot_timeout", "no handler"})
-
-            def _timeout_blocks_success() -> bool:
-                """根治开关：异常 SKIPPED 是否阻断 all_success。默认关闭。"""
-
-                raw = os.environ.get("PL5_TASK_TIMEOUT_BLOCKS_SUCCESS", "0").strip().lower()
-                return raw in ("1", "true", "yes", "on")
-
-            _timeout_blocks = _timeout_blocks_success()
-
-            def _counted_as_done(r):
-                """嵌套判定：SUCCESS / SUCCESS_WITH_WARNING / SKIPPED(良性跳过) 计为已完成。"""
-
-                st = r.get("status")
-                if st in ("SUCCESS", "SUCCESS_WITH_WARNING"):
-                    return True
-                if st == "SKIPPED":
-                    if _timeout_blocks and r.get("reason") in _SKIPPED_ABNORMAL_REASONS:
-                        return False
-                    return True
-                return False
-
-            success_count = sum(1 for r in results.values() if _counted_as_done(r))
-            total_executed = len(results)
-
-            # 【修复D2】仅当全部任务成功才记为"成功运行"；失败/部分失败轮次如实记录，
-            # 避免 scheduler_v8_status.json 误报成功（历史缺陷：失败轮次也被记为成功）。
-            all_success = total_executed > 0 and success_count == total_executed
-            self.current_status["last_run_at"] = now_utc8().isoformat()
-            self.current_status["last_run_success"] = bool(all_success)
-            self.current_status["last_run_success_count"] = success_count
-            self.current_status["last_run_total"] = total_executed
-            failed_tasks = [k for k, v in results.items() if v.get("status") == "FAILED"]
-            blocked_tasks = [k for k, v in results.items() if v.get("status") == "BLOCKED"]
-            # 【2026-10-05 止血·SEV3 缺陷A】reason=task_slot_timeout 语义是「本任务等待执行槽位
-            # 6h 未获执行」，绝非良性跳过。原实现下它被 _counted_as_done 与良性 SKIPPED 一视同仁
-            # 计入成功分子 → all_success 为真 → 刷写 last_successful_run →
-            # L1 monitor/pl5_guard.py 与 L2 monitor/cycle_sentinel.py 经
-            # pl5_proc_utils.today_cycle_done()（输入只有 last_successful_run 一个字段）
-            # 判定「本周期已完成」而整晚不再重拉 ⇒ 静默失效且事后不可发现。
-            # 本步仅补**可观测性**记账：并入 last_failed_tasks（触发
-            # scripts/run_history_persistence_check.py 的 L1-1b 告警）+ 独立字段
-            # last_timeout_tasks（便于程序化读取）。**仍计入 success_count**
-            # ⇒ guard / sentinel / last_run_success 行为零变更。
-            # 是否让超时阻断 all_success 属根治步（与 guard MAX_RESTARTS 配额有交互），另立。
-            timeout_tasks = [
-                k for k, v in results.items() if v.get("reason") == "task_slot_timeout"
-            ]
-            failed_tasks = failed_tasks + timeout_tasks + blocked_tasks
-            self.current_status["last_failed_tasks"] = failed_tasks
-            self.current_status["last_timeout_tasks"] = timeout_tasks
-            self.current_status["last_blocked_tasks"] = blocked_tasks
-            if all_success:
-                self.current_status["last_successful_run"] = now_utc8().isoformat()
-            self.save_current_status()
-
-            if blocked_tasks:
-                # 【审计 H2】阻断是“未执行”而非“执行失败”，必须独立告警，避免静默漏交付。
-                try:
-                    self.send_alert(
-                        "依赖门控",
-                        "任务因上游失败被阻断: " + ", ".join(blocked_tasks),
-                    )
-                except Exception as _alert_e:  # 边界统一捕获异常并记录（含异常对象）
-                    logger.warning(f"[DEP-GATE] 阻断告警发送失败(非阻断): {_alert_e!r}")
-
-            structured_logger.log_operation_success(
-                StructuredLogger.OPERATION_TASK_SCHEDULE,
-                duration_sec * 1000,
-                {
-                    "total_tasks": len(task_chain),
-                    "success_count": success_count,
-                    "total_executed": total_executed,
-                    "duration_seconds": round(duration_sec, 2),
-                    # 【2026-10-05 止血·可观测性】原实现只输出 status，reason 被丢弃 ⇒
-                    # 「良性跳过 / 回调链已完成 / 槽位超时 6h 未执行」三种互斥语义在汇总里不可区分。
-                    # 带 reason 落盘，格式为 "STATUS:reason"（无 reason 时仍为裸 status，
-                    # 保证既有 grep 'SKIPPED' 口径不受影响）。
-                    "task_results": {
-                        k: (v["status"] if not v.get("reason") else f"{v['status']}:{v['reason']}")
-                        for k, v in results.items()
-                    },
-                },
-            )
-
-            logger.info("\n" + "=" * 80)
-            # 【2026-10-05 修复】原「N/N 成功」口径混淆：分母是任务总数而非成功数，
-            # 且把「回调链已完成」与「真跳过」并列计入 ⇒ 值班无法从这一行判断本轮是否健康
-            # （本次已实际消耗一整轮事故分诊）。改为三态显式分解。
-            _n_executed = sum(
-                1
-                for v in results.values()
-                if v.get("status") in ("SUCCESS", "SUCCESS_WITH_WARNING")
-            )
-            _n_reused = sum(
-                1
-                for v in results.values()
-                if v.get("reason")
-                in ("already_completed_in_current_cycle", "completed_by_other_executor")
-            )
-            _n_failed = sum(1 for v in results.values() if v.get("status") == "FAILED")
-            _n_blocked = sum(1 for v in results.values() if v.get("status") == "BLOCKED")
-            logger.info(
-                f"完整流程执行完毕: {success_count}/{total_executed} 完成, 耗时 {duration_sec:.1f}s"
-                f"（主链执行 {_n_executed} / 复用回调链结果 {_n_reused} / "
-                f"未执行(槽位超时) {len(timeout_tasks)} / 失败 {_n_failed} / "
-                f"依赖阻断 {_n_blocked}）"
-            )
-            if _timeout_blocks:
-                logger.warning(
-                    "[TASK-TIMEOUT] 根治开关 PL5_TASK_TIMEOUT_BLOCKS_SUCCESS=1 已启用："
-                    "槽位超时任务不计入成功数，可阻断 all_success（注意 guard MAX_RESTARTS 配额消耗）"
-                )
-            for task_name, result in results.items():
-                reason = result.get("reason")
-                status_icon = (
-                    "✓"
-                    if result.get("status") in ("SUCCESS", "SUCCESS_WITH_WARNING")
-                    else "↷" if result.get("status") == "SKIPPED" else "✗"
-                )
-                logger.info(
-                    f"  {status_icon} {task_name}: {result['status']}"
-                    + (f" ({reason})" if reason else "")
-                )
-            if timeout_tasks:
-                # 超时任务不入 success_count 的阻断判定（根治步另立），但必须留 ERROR 级硬证据，
-                # 否则本类故障在日志里零 ERROR、完全静默。
-                logger.error(
-                    f"[TASK-TIMEOUT] 本轮 {len(timeout_tasks)} 个任务等待执行槽位超时(6h)未执行: "
-                    f"{timeout_tasks}；已计入 last_failed_tasks，但按止血步仍计入成功数，"
-                    f"需人工确认是否重拉"
-                )
-            logger.info("=" * 80)
-
-            # 【2026-08-24 修复·进程退出保障】主链完成后必须释放 joblib/loky 的
-            # 进程池管理线程(ExecutorManagerThread/QueueFeederThread 均为非 daemon)，
-            # 否则即便主线程已 return，解释器也会因非 daemon 线程存活而拒绝退出，
-            # 导致 `schedule --once` 进程(如 pl5_daily.py)永久挂起、持续占用内存。
-            # 此处显式 shutdown 可复用执行器，避免进程泄漏。
-            try:
-                from joblib.externals.loky import get_reusable_executor
-
-                get_reusable_executor().shutdown(wait=False)
-            except Exception as _loky_err:  # 边界统一捕获异常并记录（含异常对象）
-                logger.debug(f"[进程清理] loky 执行器关闭跳过(非致命): {_loky_err}")
-
-            # 【审计 H8】成功任务自动恢复同名调度告警（闭环）。
-            try:
-                from src.core.monitoring.alert_center import resolve_alert
-
-                for _t, _r in results.items():
-                    if _r.get("status") in ("SUCCESS", "SUCCESS_WITH_WARNING"):
-                        resolve_alert("scheduler", dedup_key=_t, reason="task success")
-            except Exception as _ar_e:  # 边界统一捕获异常并记录（含异常对象）
-                logger.warning(f"[alert_center] 告警恢复失败(非阻断): {_ar_e!r}")
-
-            # 【审计 H7】主链结束时统一裁决周期终态（completed/failed + end_time）。
-            if self.workflow_enabled and self.orchestrator:
-                try:
-                    self.orchestrator.finalize_cycle(results)
-                except Exception as _fin_e:  # 边界统一捕获异常并记录（含异常对象）
-                    logger.warning(f"[finalize_cycle] 周期终态裁决失败(非阻断): {_fin_e!r}")
-
-            return success_count == total_executed
+            return self._finalize_cycle_summary(results, task_chain, duration_sec)
 
         except Exception as e:
             duration_sec = (now_utc8() - start_time).total_seconds()
@@ -4951,6 +4393,180 @@ class AutoSchedulerV8(TaskHandlersMixin):
                     logger.warning(f"[finalize_cycle] 异常路径终态裁决失败(非阻断): {_fin_e!r}")
             self.send_alert("完整流程", str(e))
             return False
+
+    def _finalize_cycle_summary(self, results: dict, task_chain: list, duration_sec: float) -> bool:
+        """周期末汇总：成功判定 / 状态落盘 / 告警联动 / 逐任务结果打印。
+
+        架构（2026-12-15 重构）：从 run_full_pipeline 内联抽出，主方法只保留「编排 + 执行」
+        职责，汇总记账独立成方法（可单测、可复用）。判定语义与抽取前逐行一致：
+          - SUCCESS / SUCCESS_WITH_WARNING / 良性 SKIPPED 计入分子；
+          - 分母 = 本轮产出结果的全部任务（含 FAILED/BLOCKED），故真实失败时 all_success=False；
+          - task_slot_timeout 是否阻断由 PL5_TASK_TIMEOUT_BLOCKS_SUCCESS 控制（默认关闭，行为不变）。
+        """
+        _SKIPPED_ABNORMAL_REASONS = frozenset({"task_slot_timeout", "no handler"})
+
+        def _timeout_blocks_success() -> bool:
+            """根治开关：异常 SKIPPED 是否阻断 all_success。默认关闭。"""
+
+            raw = os.environ.get("PL5_TASK_TIMEOUT_BLOCKS_SUCCESS", "0").strip().lower()
+            return raw in ("1", "true", "yes", "on")
+
+        _timeout_blocks = _timeout_blocks_success()
+
+        def _counted_as_done(r):
+            """嵌套判定：SUCCESS / SUCCESS_WITH_WARNING / SKIPPED(良性跳过) 计为已完成。"""
+
+            st = r.get("status")
+            if st in ("SUCCESS", "SUCCESS_WITH_WARNING"):
+                return True
+            if st == "SKIPPED":
+                if _timeout_blocks and r.get("reason") in _SKIPPED_ABNORMAL_REASONS:
+                    return False
+                return True
+            return False
+
+        success_count = sum(1 for r in results.values() if _counted_as_done(r))
+        total_executed = len(results)
+
+        # 【修复D2】仅当全部任务成功才记为"成功运行"；失败/部分失败轮次如实记录，
+        # 避免 scheduler_v8_status.json 误报成功（历史缺陷：失败轮次也被记为成功）。
+        all_success = total_executed > 0 and success_count == total_executed
+        self.current_status["last_run_at"] = now_utc8().isoformat()
+        self.current_status["last_run_success"] = bool(all_success)
+        self.current_status["last_run_success_count"] = success_count
+        self.current_status["last_run_total"] = total_executed
+        failed_tasks = [k for k, v in results.items() if v.get("status") == "FAILED"]
+        blocked_tasks = [k for k, v in results.items() if v.get("status") == "BLOCKED"]
+        # 【2026-10-05 止血·SEV3 缺陷A】reason=task_slot_timeout 语义是「本任务等待执行槽位
+        # 6h 未获执行」，绝非良性跳过。原实现下它被 _counted_as_done 与良性 SKIPPED 一视同仁
+        # 计入成功分子 → all_success 为真 → 刷写 last_successful_run →
+        # L1 monitor/pl5_guard.py 与 L2 monitor/cycle_sentinel.py 经
+        # pl5_proc_utils.today_cycle_done()（输入只有 last_successful_run 一个字段）
+        # 判定「本周期已完成」而整晚不再重拉 ⇒ 静默失效且事后不可发现。
+        # 本步仅补**可观测性**记账：并入 last_failed_tasks（触发
+        # scripts/run_history_persistence_check.py 的 L1-1b 告警）+ 独立字段
+        # last_timeout_tasks（便于程序化读取）。**仍计入 success_count**
+        # ⇒ guard / sentinel / last_run_success 行为零变更。
+        # 是否让超时阻断 all_success 属根治步（与 guard MAX_RESTARTS 配额有交互），另立。
+        timeout_tasks = [
+            k for k, v in results.items() if v.get("reason") == "task_slot_timeout"
+        ]
+        failed_tasks = failed_tasks + timeout_tasks + blocked_tasks
+        self.current_status["last_failed_tasks"] = failed_tasks
+        self.current_status["last_timeout_tasks"] = timeout_tasks
+        self.current_status["last_blocked_tasks"] = blocked_tasks
+        if all_success:
+            self.current_status["last_successful_run"] = now_utc8().isoformat()
+        self.save_current_status()
+
+        if blocked_tasks:
+            # 【审计 H2】阻断是“未执行”而非“执行失败”，必须独立告警，避免静默漏交付。
+            try:
+                self.send_alert(
+                    "依赖门控",
+                    "任务因上游失败被阻断: " + ", ".join(blocked_tasks),
+                )
+            except Exception as _alert_e:  # 边界统一捕获异常并记录（含异常对象）
+                logger.warning(f"[DEP-GATE] 阻断告警发送失败(非阻断): {_alert_e!r}")
+
+        structured_logger.log_operation_success(
+            StructuredLogger.OPERATION_TASK_SCHEDULE,
+            duration_sec * 1000,
+            {
+                "total_tasks": len(task_chain),
+                "success_count": success_count,
+                "total_executed": total_executed,
+                "duration_seconds": round(duration_sec, 2),
+                # 【2026-10-05 止血·可观测性】原实现只输出 status，reason 被丢弃 ⇒
+                # 「良性跳过 / 回调链已完成 / 槽位超时 6h 未执行」三种互斥语义在汇总里不可区分。
+                # 带 reason 落盘，格式为 "STATUS:reason"（无 reason 时仍为裸 status，
+                # 保证既有 grep 'SKIPPED' 口径不受影响）。
+                "task_results": {
+                    k: (v["status"] if not v.get("reason") else f"{v['status']}:{v['reason']}")
+                    for k, v in results.items()
+                },
+            },
+        )
+
+        logger.info("\n" + "=" * 80)
+        # 【2026-10-05 修复】原「N/N 成功」口径混淆：分母是任务总数而非成功数，
+        # 且把「回调链已完成」与「真跳过」并列计入 ⇒ 值班无法从这一行判断本轮是否健康
+        # （本次已实际消耗一整轮事故分诊）。改为三态显式分解。
+        _n_executed = sum(
+            1
+            for v in results.values()
+            if v.get("status") in ("SUCCESS", "SUCCESS_WITH_WARNING")
+        )
+        _n_reused = sum(
+            1
+            for v in results.values()
+            if v.get("reason")
+            in ("already_completed_in_current_cycle", "completed_by_other_executor")
+        )
+        _n_failed = sum(1 for v in results.values() if v.get("status") == "FAILED")
+        _n_blocked = sum(1 for v in results.values() if v.get("status") == "BLOCKED")
+        logger.info(
+            f"完整流程执行完毕: {success_count}/{total_executed} 完成, 耗时 {duration_sec:.1f}s"
+            f"（主链执行 {_n_executed} / 复用回调链结果 {_n_reused} / "
+            f"未执行(槽位超时) {len(timeout_tasks)} / 失败 {_n_failed} / "
+            f"依赖阻断 {_n_blocked}）"
+        )
+        if _timeout_blocks:
+            logger.warning(
+                "[TASK-TIMEOUT] 根治开关 PL5_TASK_TIMEOUT_BLOCKS_SUCCESS=1 已启用："
+                "槽位超时任务不计入成功数，可阻断 all_success（注意 guard MAX_RESTARTS 配额消耗）"
+            )
+        for task_name, result in results.items():
+            reason = result.get("reason")
+            status_icon = (
+                "✓"
+                if result.get("status") in ("SUCCESS", "SUCCESS_WITH_WARNING")
+                else "↷" if result.get("status") == "SKIPPED" else "✗"
+            )
+            logger.info(
+                f"  {status_icon} {task_name}: {result['status']}"
+                + (f" ({reason})" if reason else "")
+            )
+        if timeout_tasks:
+            # 超时任务不入 success_count 的阻断判定（根治步另立），但必须留 ERROR 级硬证据，
+            # 否则本类故障在日志里零 ERROR、完全静默。
+            logger.error(
+                f"[TASK-TIMEOUT] 本轮 {len(timeout_tasks)} 个任务等待执行槽位超时(6h)未执行: "
+                f"{timeout_tasks}；已计入 last_failed_tasks，但按止血步仍计入成功数，"
+                f"需人工确认是否重拉"
+            )
+        logger.info("=" * 80)
+
+        # 【2026-08-24 修复·进程退出保障】主链完成后必须释放 joblib/loky 的
+        # 进程池管理线程(ExecutorManagerThread/QueueFeederThread 均为非 daemon)，
+        # 否则即便主线程已 return，解释器也会因非 daemon 线程存活而拒绝退出，
+        # 导致 `schedule --once` 进程(如 pl5_daily.py)永久挂起、持续占用内存。
+        # 此处显式 shutdown 可复用执行器，避免进程泄漏。
+        try:
+            from joblib.externals.loky import get_reusable_executor
+
+            get_reusable_executor().shutdown(wait=False)
+        except Exception as _loky_err:  # 边界统一捕获异常并记录（含异常对象）
+            logger.debug(f"[进程清理] loky 执行器关闭跳过(非致命): {_loky_err}")
+
+        # 【审计 H8】成功任务自动恢复同名调度告警（闭环）。
+        try:
+            from src.core.monitoring.alert_center import resolve_alert
+
+            for _t, _r in results.items():
+                if _r.get("status") in ("SUCCESS", "SUCCESS_WITH_WARNING"):
+                    resolve_alert("scheduler", dedup_key=_t, reason="task success")
+        except Exception as _ar_e:  # 边界统一捕获异常并记录（含异常对象）
+            logger.warning(f"[alert_center] 告警恢复失败(非阻断): {_ar_e!r}")
+
+        # 【审计 H7】主链结束时统一裁决周期终态（completed/failed + end_time）。
+        if self.workflow_enabled and self.orchestrator:
+            try:
+                self.orchestrator.finalize_cycle(results)
+            except Exception as _fin_e:  # 边界统一捕获异常并记录（含异常对象）
+                logger.warning(f"[finalize_cycle] 周期终态裁决失败(非阻断): {_fin_e!r}")
+
+        return success_count == total_executed
 
     # ------------------------------------------------------------------
     # 【B+H 修复·2026-09-03】数据新鲜度闸门（B+H 合并）

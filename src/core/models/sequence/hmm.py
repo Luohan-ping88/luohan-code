@@ -1,4 +1,4 @@
-﻿"""隐马尔可夫模型（自 advanced_sequence.py 机械迁出，仅搬运不改逻辑）。"""
+"""隐马尔可夫模型（自 advanced_sequence.py 机械迁出，仅搬运不改逻辑）。"""
 import logging  # noqa: F401
 
 import numpy as np

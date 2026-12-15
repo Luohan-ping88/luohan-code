@@ -17,7 +17,9 @@ from pathlib import Path
 
 import numpy as np
 
-logger = logging.getLogger(__name__)
+# 【O-32/O-37 补登记 2026-12-15】原写 getLogger(__name__) ⇒ 渲染标签可能丢 PL5 前缀
+# （test_o37_logger_namespace 实测判红）。改为与模块路径一致的显式字面量。
+logger = logging.getLogger("PL5.src.core.models.predictor_runtime")
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 SHRINKAGE_DEFAULT_ALPHA = 0.1  # 保守正则：接近 OOF 最优（0–0.05），保留排名语义

@@ -82,7 +82,11 @@ MAX_RESTARTS_PER_DAY = MAX_PIPELINE_RESTARTS_PER_DAY
 
 _DETACH_FLAGS = (
     subprocess.CREATE_NEW_PROCESS_GROUP | subprocess.CREATE_NO_WINDOW | subprocess.DETACHED_PROCESS
-)
+    if sys.platform == "win32"
+    else 0
+)  # 【2026-12-16 跨平台修复】CREATE_NO_WINDOW / DETACHED_PROCESS 仅 Windows 存在，
+# 原代码在模块级无条件取属性 ⇒ Linux/CI 上 import 本模块即 AttributeError
+# （与 2026-12-15 审计中 msvcrt 同类事故）；POSIX 上传 0（默认行为已足够）。
 
 LOGS.mkdir(parents=True, exist_ok=True)
 logging.basicConfig(

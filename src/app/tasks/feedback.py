@@ -295,6 +295,26 @@ def run_feedback_learning(self) -> bool:
         except Exception as _oh_exc:  # 边界统一捕获异常并记录（含异常对象）
             logger.warning(f"[orientation_head] 影子运行跳过(fail-open): {_oh_exc}")
 
+        # 【2026-12-16·融合层收缩回拉影子】旁路影子: enabled=false 直接返回 None（零计算）。
+        # 只读 models/prediction_history.json，只写 logs/shadow/fusion_prior_shadow.jsonl，
+        # 绝不改 fused_probs / 生产台账；apply_weight 在模块内被强制归零。
+        try:
+            from src.core.fusion.prior_shrink_shadow import is_enabled as _ps_enabled
+
+            if _ps_enabled():
+                from src.core.fusion.prior_shrink_shadow import run_shadow as _ps_run
+
+                _ps_rec = _ps_run(period=str(next_period))
+                if _ps_rec:
+                    logger.info(
+                        f"[prior_shrink_shadow] {_ps_rec['period']}: "
+                        f"TV={_ps_rec['tv_prod_vs_shadow_mean']:.4f} "
+                        f"Top8重合={_ps_rec['top8_overlap_mean']:.3f} "
+                        f"w={_ps_rec['shadow_weight']:.2f} (只记录不生效)"
+                    )
+        except Exception as _ps_exc:  # 边界统一捕获异常并记录（含异常对象）
+            logger.warning(f"[prior_shrink_shadow] 影子运行跳过(fail-open): {_ps_exc}")
+
         # 知识图谱反馈报告(检验而非假设)
         try:
             fa = FeedbackAnalyzer()

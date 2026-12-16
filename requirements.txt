@@ -25,7 +25,10 @@ psutil==7.2.2
 
 # --- Web 服务（ai/api, tools/api_layer）---
 fastapi==0.136.1
-uvicorn==0.45.0
+# 【2026-12-16 修复】原钉 uvicorn==0.45.0 在 PyPI 上不存在（最高 0.44.0），
+# 导致 `pip install -r requirements.txt` 在全新 venv 上整体解析失败（云副本实测：
+# 连 numpy 都装不上，主链无法启动）。改为当前可用最新版。
+uvicorn==0.44.0
 
 # --- 工具 ---
 requests==2.33.1

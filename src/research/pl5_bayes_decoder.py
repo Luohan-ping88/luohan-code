@@ -62,10 +62,12 @@ __all__ = [
     "POSITIONS",
     "HDirichletFit",
     "KappaFit",
+    "ProfileKappaFit",
     "digit_sum_pmf",
     "dm_loglik",
     "empirical_sum_pmf",
     "fit_kappa",
+    "fit_kappa_profile",
     "global_threshold_selection",
     "kl_div",
     "kl_gate",
@@ -270,6 +272,134 @@ def fit_kappa(
         grid=grid,
         logliks=logliks,
         refined=refined,
+    )
+
+
+@dataclass(frozen=True)
+class ProfileKappaFit:
+    """``κ`` 的**无固定上界**剖面似然估计（2026-12-16 改进）。
+
+    与 :class:`KappaFit` 的差别：不再把 ``1e5`` 当作硬上界，而是
+        * 在很宽的 ``log10 κ ∈ [log_lo, log_hi]`` 上求极大；
+        * 用**似然比区间**（``loglik ≥ max − 0.5χ²_{1,level}``）给出区间；
+        * 若极大落在搜索区间右端，显式标记 ``censored_upper=True``——
+          意思是「数据希望 κ 更大（更强收缩）」，而不是「κ 恰为 1e5」。
+    """
+
+    kappa: float
+    loglik: float
+    ci_lo: float
+    ci_hi: float
+    censored_upper: bool
+    censored_lower: bool
+    threshold_drop: float
+    n_evals: int
+
+    def as_dict(self) -> dict[str, Any]:
+        return {
+            "kappa": float(self.kappa),
+            "loglik": float(self.loglik),
+            "ci_lo": float(self.ci_lo),
+            "ci_hi": float(self.ci_hi),
+            "censored_upper": bool(self.censored_upper),
+            "censored_lower": bool(self.censored_lower),
+            "threshold_drop": float(self.threshold_drop),
+            "n_evals": int(self.n_evals),
+        }
+
+
+def fit_kappa_profile(
+    counts: Any,
+    prior_mean: Any | None = None,
+    alpha: float = DEFAULT_ALPHA,
+    log_lo: float = -8.0,
+    log_hi: float = 8.0,
+    n_grid: int = 81,
+    level: float = 0.95,
+) -> ProfileKappaFit:
+    """``κ`` 的剖面似然估计 + 似然比区间（不设固定上界）。
+
+    为什么必须放弃固定上界：在「位置之间无差异」（i.i.d. 均匀）的数据上，边际似然
+    关于 ``κ`` **单调递增**，任何有限上界都会被顶到边界，从而把「越收缩越好」误读成
+    「κ 恰为此值」。本函数把这一点**显式化**为 ``censored_upper`` 标记 + 下界很大的
+    区间，调用方据此得到正确语义：数据支持「退化为池化边际」。
+
+    Args:
+        counts: 计数矩阵 ``(P, 10)``。
+        prior_mean: 先验均值 ``m``；``None`` 时用 :func:`pooled_prior_mean`。
+        alpha: 计算 ``prior_mean`` 时的平滑强度。
+        log_lo: ``log10 κ`` 搜索下界。
+        log_hi: ``log10 κ`` 搜索上界。
+        n_grid: 对数网格点数。
+        level: 似然比区间的置信水平（仅支持 0.95/0.99）。
+
+    Returns:
+        :class:`ProfileKappaFit`。
+    """
+    arr = _as_counts(counts)
+    m = pooled_prior_mean(arr, alpha) if prior_mean is None else np.asarray(prior_mean, float)
+    m = m / m.sum()
+    if not log_lo < log_hi:
+        raise ValueError(f"log_lo 必须小于 log_hi，实际 {log_lo} ≥ {log_hi}")
+    drop_table = {0.95: 1.920729410347062, 0.99: 3.317340663525814}
+    key = round(float(level), 2)
+    if key not in drop_table:
+        raise ValueError(f"level 仅支持 0.95/0.99，实际 {level}")
+    drop = drop_table[key]
+
+    logs = np.linspace(float(log_lo), float(log_hi), int(n_grid))
+    logliks = np.array([dm_loglik(arr, m, float(10.0**x)) for x in logs])
+    best = int(np.argmax(logliks))
+
+    # 三点抛物线细化（与 fit_kappa 同法，但作用在 log10 κ 上）
+    best_log = float(logs[best])
+    if 0 < best < logs.size - 1:
+        x3 = logs[best - 1 : best + 2]
+        y3 = logliks[best - 1 : best + 2]
+        denom = y3[0] - 2.0 * y3[1] + y3[2]
+        if denom < 0:
+            step = x3[1] - x3[0]
+            vertex = x3[1] + step * (y3[0] - y3[2]) / (2.0 * denom)
+            if logs[best - 1] < vertex < logs[best + 1]:
+                cand = float(10.0**vertex)
+                if dm_loglik(arr, m, cand) >= logliks[best]:
+                    best_log = vertex
+    kappa = float(10.0**best_log)
+    peak = float(dm_loglik(arr, m, kappa))
+    target = peak - drop
+
+    def _cross(direction: int) -> float:
+        """从极大点向外找 ``loglik`` 跌破 ``target`` 的位置，再二分细化到 ~1e-12 级。"""
+        idx = best
+        while 0 <= idx + direction < logs.size:
+            nxt = idx + direction
+            if logliks[nxt] <= target:
+                above, below = float(logs[idx]), float(logs[nxt])
+                for _ in range(50):
+                    mid = 0.5 * (above + below)
+                    if dm_loglik(arr, m, float(10.0**mid)) > target:
+                        above = mid
+                    else:
+                        below = mid
+                return float(10.0**above)
+            idx = nxt
+        return float(10.0 ** logs[0 if direction < 0 else -1])
+
+    ci_lo = _cross(-1)
+    ci_hi = _cross(+1)
+    # 截断判据：极大点落在边界，**或**边界处的 loglik 仍在区间阈值之内
+    # （后者对应「似然已进入平台区」，在纯 float64 下 argmax 会随噪声跳动）
+    censored_upper = bool(best == logs.size - 1 or (peak - logliks[-1]) < drop)
+    censored_lower = bool(best == 0 or (peak - logliks[0]) < drop)
+    return ProfileKappaFit(
+        kappa=kappa,
+        loglik=peak,
+        ci_lo=ci_lo,
+        ci_hi=ci_hi,
+        censored_upper=censored_upper,
+        censored_lower=censored_lower,
+        threshold_drop=drop,
+        n_evals=int(logs.size),
     )
 
 

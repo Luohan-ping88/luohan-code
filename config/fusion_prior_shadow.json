@@ -1,0 +1,12 @@
+{
+  "_comment": "融合层「向收缩边际回拉」影子通道（2026-12-16 建）。影子通道只读模型台账、只写 logs/shadow/，绝不改生产 fused_probs。enabled=true 时每个日循环额外算一份 shadow_probs 供累积评估；apply_weight 恒为 0（本模块会强制归零），即：这项改动当前对生产口径零影响。",
+  "_evidence": "deliverables/innovation-2026-12-15/report.md：生产 fused_probs log-loss 2.31949 劣于均匀 2.30259；log-linear 回拉 w=0.75 在后 46 期 Δ=-0.0214 (95% CI [-0.0385,-0.0042])。",
+  "_created": "2026-12-16",
+  "_boundary": "OC 三层边界：影子观测层自由（observe），生产守门层绝不自动 apply。",
+  "enabled": true,
+  "shadow_weight": 0.75,
+  "apply_weight": 0.0,
+  "prior_window": 200,
+  "alpha": 0.5,
+  "log_path": "logs/shadow/fusion_prior_shadow.jsonl"
+}

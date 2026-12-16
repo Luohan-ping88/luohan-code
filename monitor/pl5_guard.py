@@ -187,7 +187,10 @@ except Exception as _e:  # 留痕失败绝不能拖垮 guard
 
 _DETACH_FLAGS = (
     subprocess.CREATE_NEW_PROCESS_GROUP | subprocess.CREATE_NO_WINDOW | subprocess.DETACHED_PROCESS
-)
+    if sys.platform == "win32"
+    else 0
+)  # 【2026-12-16 跨平台修复】这三个常量仅 Windows 存在；
+# 模块级无条件取属性会让 Linux/CI 上 import 本模块直接 AttributeError。
 
 
 def _launch(script_path: Path, log_name: str, extra_args=None) -> int:

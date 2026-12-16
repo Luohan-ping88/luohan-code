@@ -1,0 +1,221 @@
+{
+  "meta": {
+    "script": "scripts/research/run_eprocess_experiment.py",
+    "module": "src/research/pl5_eprocess_gate.py",
+    "seed": 20261216,
+    "data": "data/processed/pl5_processed.csv",
+    "n_draws": 7810,
+    "created": "2026-12-16 23:16:19",
+    "elapsed_s": 10.43
+  },
+  "A_calibration": {
+    "alpha_0.05": {
+      "e1_fpr": 0.033,
+      "e2_fpr": 0.02,
+      "nominal": 0.05,
+      "trials": 1000,
+      "n_periods": 300,
+      "burn_in": 800,
+      "kappa_mixture": [
+        1.0,
+        10.0,
+        100.0
+      ],
+      "elapsed_s": 3.371,
+      "ville_ok": true
+    },
+    "alpha_0.01": {
+      "e1_fpr": 0.004,
+      "e2_fpr": 0.002,
+      "nominal": 0.01,
+      "trials": 1000,
+      "n_periods": 300,
+      "burn_in": 800,
+      "kappa_mixture": [
+        1.0,
+        10.0,
+        100.0
+      ],
+      "elapsed_s": 3.179,
+      "ville_ok": true
+    }
+  },
+  "A2_peeking_inflation": {
+    "alpha": 0.05,
+    "trials": 1000,
+    "curve": [
+      {
+        "n_periods": 200,
+        "fpr": 0.356
+      },
+      {
+        "n_periods": 400,
+        "fpr": 0.364
+      },
+      {
+        "n_periods": 800,
+        "fpr": 0.399
+      },
+      {
+        "n_periods": 1600,
+        "fpr": 0.433
+      }
+    ]
+  },
+  "B_power": {
+    "alternative": {
+      "desc": "位置0数字0概率0.25，其余数字均分；位置1-4均匀",
+      "rate_known_direction": 0.09233151537307274,
+      "rate_if_q_uniform": 0.0
+    },
+    "theoretical_bound_known": 61.77503370988356,
+    "arms": {
+      "e1_known_direction": {
+        "arm": "e1",
+        "n_paths": 300,
+        "detection_rate": 0.9866666666666667,
+        "median_crossing": 39.0,
+        "q25_crossing": 24.0,
+        "q75_crossing": 67.0,
+        "alpha": 0.05,
+        "burn_in": 800,
+        "horizon": 200,
+        "burn_from_null": false
+      },
+      "e2_universal": {
+        "arm": "e2",
+        "n_paths": 300,
+        "detection_rate": 0.6266666666666667,
+        "median_crossing": 99.5,
+        "q25_crossing": 68.75,
+        "q75_crossing": 129.25,
+        "alpha": 0.05,
+        "burn_in": 800,
+        "horizon": 200,
+        "burn_from_null": false
+      },
+      "e1_change_point_burn_null": {
+        "arm": "e1",
+        "n_paths": 300,
+        "detection_rate": 0.05333333333333334,
+        "median_crossing": 135.5,
+        "q25_crossing": 89.5,
+        "q75_crossing": 164.75,
+        "alpha": 0.05,
+        "burn_in": 800,
+        "horizon": 200,
+        "burn_from_null": true
+      }
+    }
+  },
+  "B2_in_sample_counterexample": {
+    "trials": 500,
+    "fpr": 0.7,
+    "nominal": 0.05,
+    "horizon": 200,
+    "burn_in": 800,
+    "note": "q 用含监控窗的数据估计 ⇒ 鞅性破坏，误报率远超名义水平"
+  },
+  "C_real_data": {
+    "e2_kappas": [
+      1.0,
+      10.0,
+      100.0
+    ],
+    "e2_max_log_bf": 0.09968265953027688,
+    "e2_max_e": 1.1048202582595994,
+    "e2_max_e_period": "2004003",
+    "e2_final_log_bf": -79.41939346670979,
+    "e2_final_e": 3.2254897141925097e-35,
+    "e2_always_valid_p_final": 0.9051246051328561,
+    "e2_crossing_alpha05": null,
+    "e2_crossing_alpha01": null,
+    "e2_period0_bias_final": 3.2254897141925097e-35,
+    "e1_rolling_windows": 27,
+    "e1_rolling_crossings": 0,
+    "e1_rolling_max_e": 18.673874784949195,
+    "e1_rolling_detail": [
+      {
+        "start_period": "2019195",
+        "end_period": "2020093",
+        "max_e": 1.3623311646255198,
+        "crossed": false
+      },
+      {
+        "start_period": "2020094",
+        "end_period": "2021031",
+        "max_e": 1.1765293284523959,
+        "crossed": false
+      },
+      {
+        "start_period": "2021032",
+        "end_period": "2021281",
+        "max_e": 1.114334065949087,
+        "crossed": false
+      },
+      {
+        "start_period": "2021282",
+        "end_period": "2022180",
+        "max_e": 1.3874258285778511,
+        "crossed": false
+      },
+      {
+        "start_period": "2022181",
+        "end_period": "2023079",
+        "max_e": 3.5951041179610113,
+        "crossed": false
+      },
+      {
+        "start_period": "2023080",
+        "end_period": "2023329",
+        "max_e": 1.8042366588592207,
+        "crossed": false
+      },
+      {
+        "start_period": "2023330",
+        "end_period": "2024228",
+        "max_e": 1.2975404073031873,
+        "crossed": false
+      },
+      {
+        "start_period": "2024229",
+        "end_period": "2025126",
+        "max_e": 5.069887464675404,
+        "crossed": false
+      },
+      {
+        "start_period": "2025127",
+        "end_period": "2026025",
+        "max_e": 1.2562973647953615,
+        "crossed": false
+      },
+      {
+        "start_period": "2026026",
+        "end_period": "2026275",
+        "max_e": 4.609087285705738,
+        "crossed": false
+      }
+    ],
+    "g_test_full_history": {
+      "statistic": 41.34653040291962,
+      "crit_95": 67.50055231441111,
+      "reject_95": false,
+      "n_periods": 7810,
+      "mle_position0": [
+        0.09846350832266325,
+        0.09641485275288092,
+        0.10051216389244558,
+        0.09897567221510883,
+        0.10384122919334186,
+        0.10076824583866838,
+        0.09884763124199744,
+        0.09667093469910372,
+        0.10512163892445582,
+        0.10038412291933418
+      ]
+    },
+    "n_periods": 7810,
+    "first_period": "2004001",
+    "last_period": "2026335"
+  }
+}

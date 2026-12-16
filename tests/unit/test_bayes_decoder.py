@@ -294,3 +294,63 @@ def test_input_validation():
         B.global_threshold_selection(_random_probs(1), 3)
     with pytest.raises(ValueError):
         B.poisson_binomial_pmf([0.2, 1.2])
+
+
+# ---------------------------------------------------------------------------
+# 2026-12-16 增设：κ 的无界化剖面估计
+# ---------------------------------------------------------------------------
+
+
+def test_profile_kappa_recovers_truth_and_ci_covers():
+    """合成 Dir(κ m) 数据：点估计落在真值量级内，区间有限且随样本量收窄。
+
+    注意：先验均值 ``m`` 也由同一批数据估计（经验贝叶斯），会把位置异质性部分吸进
+    ``κ``，因此 ``κ̂`` 对生成真值有**已知的向上偏差**；本测试固定住「量级正确 +
+    区间随 N 收窄」这两个可检验性质，而不是要求无偏。
+    """
+    kappa_true = 50.0
+    rng = np.random.default_rng(71)
+    m = np.full(B.N_DIGITS, 0.1)
+    probs = rng.dirichlet(kappa_true * m, size=5)
+    small = np.stack([rng.multinomial(400, probs[i]).astype(float) for i in range(5)])
+    large = np.stack([rng.multinomial(4000, probs[i]).astype(float) for i in range(5)])
+
+    prof_large = B.fit_kappa_profile(large)
+    prof_small = B.fit_kappa_profile(small)
+    grid = B.fit_kappa(large)
+
+    assert prof_large.censored_upper is False
+    assert 25.0 < prof_large.kappa < 400.0, prof_large.as_dict()
+    assert prof_large.ci_lo <= prof_large.kappa <= prof_large.ci_hi
+    assert 0.5 < prof_large.kappa / grid.kappa < 2.0, (prof_large.kappa, grid.kappa)
+    # 极大点附近似然几乎平坦（差 ~1e-2 nats），故只要求两者等价而非严格更优
+    assert abs(prof_large.loglik - grid.loglik) < 1e-1
+    # 样本量放大 10 倍，区间必然收窄
+    wide = prof_small.ci_hi / max(prof_small.ci_lo, 1e-12)
+    narrow = prof_large.ci_hi / max(prof_large.ci_lo, 1e-12)
+    assert narrow < wide, (narrow, wide)
+
+
+def test_profile_kappa_marks_censoring_on_iid_uniform():
+    """i.i.d. 均匀数据：边际似然单调递增 ⇒ 显式标记上界截断，且下界很大。"""
+    rng = np.random.default_rng(72)
+    draws = rng.integers(0, B.N_DIGITS, size=(5000, 5))
+    counts = np.stack(
+        [np.bincount(draws[:, i], minlength=B.N_DIGITS).astype(float) for i in range(5)]
+    )
+    prof = B.fit_kappa_profile(counts)
+    assert prof.censored_upper is True
+    assert prof.censored_lower is False
+    assert prof.ci_lo > 1e3, prof.as_dict()
+    # 后验在 κ 很大时必然退化为池化边际（与 M1 的极限命题一致）
+    fit = B.posterior_probs(counts, kappa=prof.kappa)
+    pooled = B.pooled_prior_mean(counts)
+    assert np.max(np.abs(fit.probs - np.tile(pooled, (5, 1)))) < 5e-3
+
+
+def test_profile_kappa_rejects_bad_arguments():
+    counts = np.full((5, B.N_DIGITS), 10.0)
+    with pytest.raises(ValueError):
+        B.fit_kappa_profile(counts, log_lo=2.0, log_hi=1.0)
+    with pytest.raises(ValueError):
+        B.fit_kappa_profile(counts, level=0.9)

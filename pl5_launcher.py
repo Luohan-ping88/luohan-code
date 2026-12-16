@@ -71,7 +71,9 @@ log = logging.getLogger("pl5_launcher")
 
 _DETACH_FLAGS = (
     subprocess.CREATE_NEW_PROCESS_GROUP | subprocess.CREATE_NO_WINDOW | subprocess.DETACHED_PROCESS
-)
+    if sys.platform == "win32"
+    else 0
+)  # 【2026-12-16 跨平台修复】同 monitor/pl5_guard.py：POSIX 上传 0 即可。
 
 
 def _reset_workflow_state():

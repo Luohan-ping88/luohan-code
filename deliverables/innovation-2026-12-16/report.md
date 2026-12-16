@@ -172,7 +172,7 @@ lightgbm 4.6.0 / hmmlearn 0.3.3 / fastapi 0.136.1 / uvicorn 0.44.0；
 | 32 个失败是否本轮引入 | **否**：把 `HEAD` 导出到 `/tmp/base` 原样复跑同样 12 个测试文件，得到**同样 32 个失败**（`11.90s, 32 failed, 95 passed`）。全部是既有的「解析源码结构 / Windows 路径 / 多进程互斥」型断言，与本轮改动无关 |
 | 新增单测 | `test_eprocess_gate.py` 14 例、`test_prior_shrink_shadow.py` 12 例、`test_bayes_decoder.py` 追加 3 例，**全绿**；架构边界 / 无静默吞异常两条护栏亦通过 |
 | 日循环 | `.venv/bin/python pl5_daily.py schedule --once`（`setsid` 独立会话，PPID=1 存活） |
-| 推进情况 | `data_fetch` 完成（7811 条，最新期 **2026336**）→ `evaluation` 进行中（LightGBM 训练日志正常）→ 其余任务按依赖顺序排队 |
+| 推进情况 | `data_fetch` 完成（7811 条，最新期 **2026336**）→ `evaluation` 完成（23:21:00 → 23:53:54，约 33 分钟；结论 `should_retrain=True`，Top-3 准确率 0.3067，最佳策略 `default` score 0.7867）→ `optimization` 进行中 |
 | 日志 | `logs/cloud_daily_cycle_20261216_232031.log`、状态 `logs/workflow_state.json` |
 
 > 首启一次在 23:16:47 被工具会话回收（日志停在「滚动窗口」），已改用 `setsid + </dev/null`

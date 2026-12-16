@@ -1438,5 +1438,73 @@
       "recent_deviation": -0.05,
       "recommended_action": "evaluate_strategy_correction_for_bai_toward_neg_digit5"
     }
+  },
+  {
+    "id": "SUG-6E6D06EC",
+    "timestamp": "2026-12-16T23:55:16.720953+08:00",
+    "category": "correction_advisory",
+    "priority": 1,
+    "priority_label": "常规",
+    "status": "pending",
+    "title": "偏振校正建议 [wan位 digit6 neg]",
+    "description": "跨 2 尺度确认同向偏差，有效持续≈224 期（重叠窗位移 25）；建议评估策略校正（影子，不自动落地）。",
+    "confidence_level": 0.318,
+    "reasoning": "跨 2 尺度确认同向持续（重叠窗位移）25 期(>=2)，有效持续≈224 期；建议评估策略校正（影子，不自动改权重）",
+    "effect_estimation": {
+      "improvement_range": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "expected_gain_pct": 0.0
+    },
+    "source_metrics": {
+      "position": "wan",
+      "digit": 6,
+      "direction": "neg",
+      "confirmed_scales": [
+        50,
+        200
+      ],
+      "sustained_periods": 25,
+      "approx_persistence_draws": 224,
+      "sigma": -1.65,
+      "recent_deviation": -0.035,
+      "recommended_action": "evaluate_strategy_correction_for_wan_toward_neg_digit6"
+    }
+  },
+  {
+    "id": "SUG-C96030CD",
+    "timestamp": "2026-12-16T23:55:16.721024+08:00",
+    "category": "correction_advisory",
+    "priority": 1,
+    "priority_label": "常规",
+    "status": "pending",
+    "title": "偏振校正建议 [shi位 digit9 neg]",
+    "description": "跨 2 尺度确认同向偏差，有效持续≈105 期（重叠窗位移 26）；建议评估策略校正（影子，不自动落地）。",
+    "confidence_level": 0.317,
+    "reasoning": "跨 2 尺度确认同向持续（重叠窗位移）26 期(>=2)，有效持续≈105 期；建议评估策略校正（影子，不自动改权重）",
+    "effect_estimation": {
+      "improvement_range": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "expected_gain_pct": 0.0
+    },
+    "source_metrics": {
+      "position": "shi",
+      "digit": 9,
+      "direction": "neg",
+      "confirmed_scales": [
+        100,
+        200
+      ],
+      "sustained_periods": 26,
+      "approx_persistence_draws": 105,
+      "sigma": -1.67,
+      "recent_deviation": -0.05,
+      "recommended_action": "evaluate_strategy_correction_for_shi_toward_neg_digit9"
+    }
   }
 ]

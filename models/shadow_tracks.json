@@ -8682,6 +8682,32 @@
       "created_at": 1795967892.1772718,
       "last_updated": 1795967892.1772718,
       "note": "window reset @ structural_break | token={\"breakout_detected\":true,\"breakout_layer\":\"C_change_aware\",\"breakout_positions\":[\"ge\",\"qian\"],\"high_structure_positions\":[\"ge\",\"qian\"],\"n_conditional_significant\":2,\"n_primary_significant\":0,\"structure_level_consensus\":true}"
+    },
+    {
+      "track_id": "direction_arbiter_d2__1797436510",
+      "site_id": "direction_arbiter_d2",
+      "hypothesis": "D2 重算触发=stale n_sig=0 drift_pass=0",
+      "created_period": 1797436510,
+      "hit_spec": "top5_4pos",
+      "p0": 0.0625,
+      "looks": [
+        10,
+        20,
+        30
+      ],
+      "alpha_tier": "alpha=0.050(M=1)",
+      "crit": [
+        3,
+        5,
+        5
+      ],
+      "status": "ACTIVE",
+      "observations": [],
+      "preregistered": true,
+      "shared_with": [],
+      "created_at": 1797436510.040243,
+      "last_updated": 1797436510.040243,
+      "note": "auto-opened by shadow adapter"
     }
   ],
   "queue": []

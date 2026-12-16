@@ -7,6 +7,8 @@
 from __future__ import annotations
 
 import json
+import os
+import sys
 from datetime import datetime, timedelta, timezone
 
 from scripts.cloud import guard_run
@@ -141,3 +143,48 @@ def test_bad_now_returns_env_error(tmp_path):
     root = _make_repo(tmp_path)
     assert guard_run.main(["--repo", str(root), "--now", "not-a-time"]) == 2
     assert _history(root) == []
+
+
+class _FakeMsvcrt:
+    """模拟 Windows msvcrt：锁定区域必须已存在，否则抛 OSError。"""
+
+    LK_NBLCK = 2
+
+    def __init__(self):
+        self.size_at_lock = None
+
+    def locking(self, fd, mode, nbytes):
+        self.size_at_lock = os.fstat(fd).st_size
+        if self.size_at_lock < nbytes:
+            raise OSError("permission denied")
+
+
+def test_acquire_lock_nt_writes_byte_before_locking(tmp_path, monkeypatch):
+    """回归 a1d610b：空锁文件在 Windows 上必须先写 1 字节，否则永远拿不到锁。
+
+    该修复只在 os.name == "nt" 分支生效，CI/Linux 上跑不到；这里注入 msvcrt 桩，
+    复现"空文件 → locking 抛 OSError"的真实条件，防止回归后云主机静默跳过执行。
+    """
+    fake = _FakeMsvcrt()
+    monkeypatch.setitem(sys.modules, "msvcrt", fake)
+    monkeypatch.setattr(guard_run.os, "name", "nt")
+
+    fh = guard_run.acquire_lock(tmp_path / "logs" / ".pl5_cycle.lock")
+    try:
+        assert fh is not None
+        assert fake.size_at_lock == 1
+    finally:
+        fh.close()
+
+
+def test_acquire_lock_nt_returns_none_when_locking_refused(tmp_path, monkeypatch):
+    class _Refusing:
+        LK_NBLCK = 2
+
+        def locking(self, fd, mode, nbytes):
+            raise OSError("already locked")
+
+    monkeypatch.setitem(sys.modules, "msvcrt", _Refusing())
+    monkeypatch.setattr(guard_run.os, "name", "nt")
+
+    assert guard_run.acquire_lock(tmp_path / "logs" / ".pl5_cycle.lock") is None

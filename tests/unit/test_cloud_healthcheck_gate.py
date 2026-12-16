@@ -115,3 +115,55 @@ def test_alert_body_includes_stage_note():
     text, html = hc._alert_body(report, note="cycle=0 publish=1 pull=0 final=3")
     assert "阶段明细: cycle=0 publish=1 pull=0 final=3" in text
     assert "publish=1" in html
+
+
+def test_status_summary_rejects_corrupt_or_non_object(tmp_path):
+    """状态文件是调度器旁证；损坏或非对象时必须降级为不可用，不能中断巡检。"""
+    corrupt = tmp_path / "status.json"
+    corrupt.write_text("{not-json", encoding="utf-8")
+    assert hc._status_summary(corrupt) == {"available": False}
+
+    corrupt.write_text("[1, 2, 3]", encoding="utf-8")
+    assert hc._status_summary(corrupt) == {"available": False}
+
+    assert hc._status_summary(tmp_path / "absent.json") == {"available": False}
+
+
+def test_alert_body_includes_status_summary_when_available():
+    report = {
+        "reason": "failed",
+        "reason_text": "最近一轮退出码非 0",
+        "checked_at": NOW,
+        "last_started_at": "2026-12-15T01:00:03+08:00",
+        "last_finished_at": "2026-12-15T04:58:00+08:00",
+        "age_hours": 4.0,
+        "exit_code": 1,
+        "error": "publish failed",
+        "history_path": "x",
+        "history_exists": True,
+        "history_records": 2,
+        "status": {
+            "available": True,
+            "last_run": "2026-12-15T04:58:00+08:00",
+            "last_run_success": False,
+            "failed_tasks": ["task_a"],
+            "timeout_tasks": ["task_b"],
+        },
+    }
+
+    text, html = hc._alert_body(report)
+
+    assert "失败任务: ['task_a']" in text
+    assert "超时任务: ['task_b']" in text
+    assert "task_a" in html
+
+
+def test_bad_now_returns_env_error(tmp_path, capsys):
+    """--now 解析失败必须返回 2 且输出 JSON 错误，而不是带着默认时间继续巡检。"""
+    rc = hc.main(
+        ["--repo", str(tmp_path), "--heartbeat", str(tmp_path / "hb.json"), "--now", "not-a-time"]
+    )
+
+    assert rc == 2
+    out = json.loads(capsys.readouterr().out.strip())
+    assert "无法解析" in out["error"]

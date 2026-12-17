@@ -188,3 +188,11 @@ def test_acquire_lock_nt_returns_none_when_locking_refused(tmp_path, monkeypatch
     monkeypatch.setattr(guard_run.os, "name", "nt")
 
     assert guard_run.acquire_lock(tmp_path / "logs" / ".pl5_cycle.lock") is None
+
+
+def test_acquire_lock_returns_none_when_parent_is_unusable(tmp_path):
+    """logs 路径被普通文件占用时，锁获取必须降级为 None 而非抛异常中断入口。"""
+    blocker = tmp_path / "logs"
+    blocker.write_text("not a directory", encoding="utf-8")
+
+    assert guard_run.acquire_lock(blocker / ".pl5_cycle.lock") is None

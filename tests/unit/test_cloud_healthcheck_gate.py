@@ -167,3 +167,46 @@ def test_bad_now_returns_env_error(tmp_path, capsys):
     assert rc == 2
     out = json.loads(capsys.readouterr().out.strip())
     assert "无法解析" in out["error"]
+
+
+def test_status_summary_maps_scheduler_fields(tmp_path):
+    """告警正文靠这份映射列出失败/超时任务，字段错位会让运维看到空列表。"""
+    status = tmp_path / "status.json"
+    status.write_text(
+        json.dumps(
+            {
+                "last_run": "2026-12-15T04:58:00+08:00",
+                "last_successful_run": "2026-12-14T05:00:00+08:00",
+                "last_run_success": False,
+                "last_run_success_count": 27,
+                "last_run_total": 29,
+                "last_failed_tasks": ["task_a"],
+                "last_timeout_tasks": ["task_b"],
+            },
+            ensure_ascii=False,
+        ),
+        encoding="utf-8",
+    )
+
+    summary = hc._status_summary(status)
+
+    assert summary["available"] is True
+    assert summary["success_count"] == 27
+    assert summary["total"] == 29
+    assert summary["failed_tasks"] == ["task_a"]
+    assert summary["timeout_tasks"] == ["task_b"]
+
+
+def test_build_report_crash_returns_env_error(tmp_path, capsys, monkeypatch):
+    """巡检自身异常必须 exit 2（红），不能落成 0 让 unit 误判为健康。"""
+
+    def _boom(*args, **kwargs):
+        raise RuntimeError("boom")
+
+    monkeypatch.setattr(hc, "build_report", _boom)
+
+    rc = hc.main(["--repo", str(tmp_path), "--heartbeat", str(tmp_path / "hb.json")])
+
+    assert rc == 2
+    out = json.loads(capsys.readouterr().out.strip())
+    assert "RuntimeError" in out["error"]

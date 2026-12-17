@@ -1,0 +1,49 @@
+{
+  "seed": 20261217,
+  "data": {
+    "raw_file": "data/raw/pl5_history.txt",
+    "crowd_min_year": 2006,
+    "note": "crowd 通道仅用固定奖(pirze=100000)+有销售+2006 年及以后样本"
+  },
+  "exp1_draw_channel": {
+    "n_null_sim": 4000,
+    "n_bootstrap": 4000,
+    "alpha": 0.05,
+    "economic": {
+      "ticket_price": 2.0,
+      "prize_fixed": 100000.0,
+      "breakeven_edge": 2.0
+    },
+    "walkforward": {
+      "windows": [20, 50, 100, 300, 1000, 3000],
+      "k_list": [1, 3, 5, 8],
+      "min_train": 3000
+    }
+  },
+  "exp2_crowd_channel": {
+    "train_frac": 0.70,
+    "n_boot": 200,
+    "block": 20,
+    "features": {
+      "B0": [],
+      "B1": ["t_index"],
+      "M1_digit": ["cnt0", "cnt1", "cnt2", "cnt3", "cnt5", "cnt6", "cnt7", "cnt8", "cnt9"],
+      "M2_pattern": ["nd2", "nd3", "nd4", "dsum_dev", "dsum_dev2", "asc", "desc", "small_share", "has0"],
+      "M3_full": ["cnt0", "cnt1", "cnt2", "cnt3", "cnt5", "cnt6", "cnt8", "nd2", "nd3", "nd4", "dsum_dev", "dsum_dev2", "asc", "small_share", "has0"]
+    }
+  },
+  "exp3_selection_optimism": {
+    "n_random_strategies": 2000,
+    "k": 8,
+    "windows": [20, 50, 100, 300, 1000, 3000],
+    "n_null_sim": 120,
+    "alpha": 0.05
+  },
+  "exp4_kelly_growth": {
+    "n_sim": 400000,
+    "return_rate": 0.5,
+    "n_tickets": 10000000,
+    "wealth_fraction": 0.01,
+    "n_draws_growth": 100
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "meta": {
+    "n": 7429,
+    "seed": 20261217,
+    "config": {
+      "n_random_strategies": 2000,
+      "k": 8,
+      "windows": [
+        20,
+        50,
+        100,
+        300,
+        1000,
+        3000
+      ],
+      "n_null_sim": 120,
+      "alpha": 0.05
+    }
+  },
+  "real": {
+    "tag": "real",
+    "n_is": 3714,
+    "n_oos": 3715,
+    "M": 2013,
+    "k": 8,
+    "baseline": 0.8,
+    "is_max": 0.8088463544845581,
+    "is_max_strategy": "rand_1566",
+    "is_excess": 0.00884634256362915,
+    "oos_of_is_max": 0.8017380833625793,
+    "oos_excess_of_is_max": 0.0017380714416503906,
+    "is_mean_excess": 1.519918441772461e-05,
+    "oos_mean_excess": 1.7881393432617188e-05,
+    "is_sd_across_strategies": 0.0031203902326524258,
+    "oos_sd_across_strategies": 0.0022646130528301,
+    "M_eff": 43.951797730149906,
+    "eps_union_bound": 0.037781636184000066,
+    "eps_eff_bound": 0.030209343633413998,
+    "guard_rejects_search": true
+  },
+  "null_simulation": {
+    "n_sim": 120,
+    "is_excess_mean": 0.009372925758361817,
+    "is_excess_p95": 0.011487683653831482,
+    "is_excess_max": 0.014231204986572266,
+    "oos_excess_mean": 0.0002639502286911011,
+    "oos_excess_p95": 0.00518513023853302,
+    "p_value_observed_vs_null": 0.6446280991735537
+  },
+  "verdict": {
+    "selection_effect_real": false,
+    "note": "IS 超额与零分布不可区分 → 策略搜索未发现真实结构；OOS 全部回落到基线"
+  }
+}

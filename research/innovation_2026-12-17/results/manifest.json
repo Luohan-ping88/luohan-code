@@ -1,0 +1,92 @@
+{
+  "generated_at": "2026-12-17 23:53:14",
+  "total_seconds": 409.1,
+  "python": "3.13.5 (main, Aug 10 2026, 12:06:59) [GCC 14.2.0]",
+  "platform": "Linux-6.18.5-x86_64-with-glibc2.41",
+  "packages": {
+    "numpy": "2.5.3",
+    "pandas": "3.0.5",
+    "scipy": "1.18.0"
+  },
+  "seed": 20261217,
+  "data_file": "data/raw/pl5_history.txt",
+  "data_sha256_16": "f49a7b375e1a9ddb",
+  "experiments": {
+    "exp1_draw_channel": {
+      "description": "抽签通道: 边际偏置 / 边缘上限 / 独立性 / 滚动样本外 / 功效",
+      "seconds": 10.1,
+      "ok": true
+    },
+    "exp1b_anomaly_audit": {
+      "description": "候选异常审计: 窗口频率→下一期数字的方向性效应与 look-elsewhere 校正",
+      "seconds": 114.5,
+      "ok": true
+    },
+    "exp2_crowd_channel": {
+      "description": "人群通道: 人气场 Poisson 回归与样本外检验",
+      "seconds": 7.9,
+      "ok": true
+    },
+    "exp3_selection_optimism": {
+      "description": "选择乐观偏差与多重比较护栏",
+      "seconds": 265.4,
+      "ok": true
+    },
+    "exp4_kelly_growth": {
+      "description": "固定奖 vs 池式派奖的经济价值分离",
+      "seconds": 4.1,
+      "ok": true
+    },
+    "exp5_theory_checks": {
+      "description": "理论主张的数值核验(T2/T3/T4)",
+      "seconds": 6.7,
+      "ok": true
+    }
+  },
+  "result_files": [
+    {
+      "name": "crowd_model.npz",
+      "bytes": 801534
+    },
+    {
+      "name": "exp1_draw_channel.json",
+      "bytes": 33843
+    },
+    {
+      "name": "exp1b_anomaly_audit.json",
+      "bytes": 2198
+    },
+    {
+      "name": "exp2_crowd_channel.json",
+      "bytes": 13279
+    },
+    {
+      "name": "exp3_selection_optimism.json",
+      "bytes": 1436
+    },
+    {
+      "name": "exp4_kelly_growth.json",
+      "bytes": 17491
+    },
+    {
+      "name": "exp5_theory_checks.json",
+      "bytes": 1978
+    }
+  ],
+  "figures": [
+    "fig1_draw_channel_bias_and_edge.png",
+    "fig2_walkforward_hitrate.png",
+    "fig3_crowd_popularity.png",
+    "fig4_selection_optimism.png",
+    "fig5_crowd_economics.png",
+    "fig6_T2_scaling.png"
+  ],
+  "logs": [
+    "exp1_draw_channel.log",
+    "exp1b_anomaly_audit.log",
+    "exp2_crowd_channel.log",
+    "exp3_selection_optimism.log",
+    "exp4_kelly_growth.log",
+    "exp5_theory_checks.log"
+  ]
+}

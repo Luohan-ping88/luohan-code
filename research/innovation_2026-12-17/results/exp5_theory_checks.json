@@ -1,0 +1,84 @@
+{
+  "meta": {
+    "seed": 20261217
+  },
+  "T2_scaling": {
+    "rows": [
+      {
+        "n": 1500,
+        "mean_excess": 0.8264347956578327,
+        "median_excess": 0.8124556144197536,
+        "sd": 0.1527757673014
+      },
+      {
+        "n": 3000,
+        "mean_excess": 0.529244518169383,
+        "median_excess": 0.5075076827720164,
+        "sd": 0.0883385374813776
+      },
+      {
+        "n": 6000,
+        "mean_excess": 0.3689698538839245,
+        "median_excess": 0.36754312090470687,
+        "sd": 0.0618421082897722
+      },
+      {
+        "n": 12000,
+        "mean_excess": 0.24235334250121884,
+        "median_excess": 0.2399577641642867,
+        "sd": 0.035487645045896604
+      },
+      {
+        "n": 24000,
+        "mean_excess": 0.17212444920928666,
+        "median_excess": 0.16923632255317933,
+        "sd": 0.026059195627821153
+      }
+    ],
+    "slope": -0.5653720360911845,
+    "theory_slope": -0.5,
+    "passed": true
+  },
+  "T3_unbiased": {
+    "design_value": 0.9360136796935239,
+    "est_offset_mean": 0.9328945584523974,
+    "est_offset_ci95": [
+      0.9253570529912624,
+      0.9389024494356274
+    ],
+    "est_naive_mean": 36.876635864135864,
+    "naive_relative_bias_pct": 3839.753944216955,
+    "passed": true
+  },
+  "T4_threshold": {
+    "rows": [
+      {
+        "N": 100000.0,
+        "lambda": 1.0,
+        "qstar": null,
+        "qstar_closed_form_pred": null
+      },
+      {
+        "N": 1000000.0,
+        "lambda": 10.0,
+        "qstar": 0.49652939238805477,
+        "qstar_closed_form_pred": 0.4
+      },
+      {
+        "N": 10000000.0,
+        "lambda": 100.00000000000001,
+        "qstar": 0.5000344515162023,
+        "qstar_closed_form_pred": 0.49
+      },
+      {
+        "N": 100000000.0,
+        "lambda": 1000.0000000000001,
+        "qstar": 0.5000344515162026,
+        "qstar_closed_form_pred": 0.499
+      }
+    ],
+    "limit_theory": 0.5,
+    "max_rel_err_closed_form": 1.3881073919442527e-14,
+    "passed": true
+  }
+}

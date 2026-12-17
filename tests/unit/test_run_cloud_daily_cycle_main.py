@@ -47,13 +47,14 @@ def _setup(monkeypatch, tmp_path, status=None):
     monkeypatch.chdir(tmp_path)
 
 
-def _install_scheduler(monkeypatch, raises=None):
+def _install_scheduler(monkeypatch, raises=None, returns=True):
     fake = types.ModuleType("src.app.auto_scheduler_v8")
 
     class AutoSchedulerV8:
         def run_full_pipeline(self):
             if raises is not None:
                 raise raises
+            return returns
 
     fake.AutoSchedulerV8 = AutoSchedulerV8
     monkeypatch.setitem(sys.modules, "src.app.auto_scheduler_v8", fake)
@@ -110,6 +111,24 @@ def test_task_failure_exit_one(monkeypatch, tmp_path):
     finish = _history()[1]
     assert finish["exit_code"] == 1
     assert finish["status"]["last_run_success"] is False
+
+
+def test_stale_success_status_with_false_return_exits_one(monkeypatch, tmp_path):
+    """重叠执行：run_full_pipeline 提前返回 False 且不更新状态文件。
+
+    此时状态文件仍是上一轮的 ``last_run_success=True``，若只看快照会假绿；
+    退出码必须同时要求本轮返回值为 True。
+    """
+    _setup(monkeypatch, tmp_path, status=STATUS)
+    _install_scheduler(monkeypatch, returns=False)
+
+    code = mod.main()
+
+    assert code == 1
+    finish = _history()[1]
+    assert finish["exit_code"] == 1
+    assert finish["pipeline_return"] is False
+    assert finish["status"]["last_run_success"] is True
 
 
 def test_missing_status_file_degrades_to_failure(monkeypatch, tmp_path):

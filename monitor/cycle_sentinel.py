@@ -32,6 +32,7 @@ USAGE
 """
 
 import logging
+import os
 import subprocess
 import sys
 from datetime import datetime
@@ -80,9 +81,16 @@ MAX_RESTARTS_PER_DAY = MAX_PIPELINE_RESTARTS_PER_DAY
 # pl5_launcher.py / pl5_guard.py 三处副本漂移，自愈路径因此显著更慢。
 # 现统一从 build_safe_env() 现算（含内存感知降级），禁止再内联副本。
 
-_DETACH_FLAGS = (
-    subprocess.CREATE_NEW_PROCESS_GROUP | subprocess.CREATE_NO_WINDOW | subprocess.DETACHED_PROCESS
-)
+# 【云端 Linux 可运行性 2026-12-17】CREATE_* 是 Windows 专属常量；原模块级直接
+# 取属性会让 sentinel 在 Linux 导入即 AttributeError（云端守卫/单测无法加载）。
+# POSIX 无对应需求，置 0（subprocess 接受 creationflags=0）。
+_DETACH_FLAGS = 0
+if os.name == "nt":
+    _DETACH_FLAGS = (
+        subprocess.CREATE_NEW_PROCESS_GROUP
+        | subprocess.CREATE_NO_WINDOW
+        | subprocess.DETACHED_PROCESS
+    )
 
 LOGS.mkdir(parents=True, exist_ok=True)
 logging.basicConfig(

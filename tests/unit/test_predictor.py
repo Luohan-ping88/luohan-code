@@ -379,6 +379,11 @@ class TestStackingEnsemble:
         assert stacking._fitted is True
         assert len(stacking.position_models) == 5  # 5个位置
         assert len(stacking.meta_models) == 5
+        # 回归锁（2026-12-17）：基模型训练/装配曾因缩进错误被留在 for 循环外，
+        # 每个位置只保留最后一个基模型（元特征其余切片恒 0）。必须全部装配。
+        n_base = len(stacking.BASE_MODELS)
+        for pos in ["wan", "qian", "bai", "shi", "ge"]:
+            assert len(stacking.position_models[pos]) == n_base
 
     @pytest.mark.unit
     @pytest.mark.slow

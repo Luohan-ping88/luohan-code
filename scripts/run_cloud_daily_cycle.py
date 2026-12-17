@@ -112,14 +112,17 @@ def main() -> int:
 
     exit_code = 2
     error = None
+    pipeline_ok = None
     try:
         from src.app.auto_scheduler_v8 import AutoSchedulerV8
 
         scheduler = AutoSchedulerV8()
-        scheduler.run_full_pipeline()
+        pipeline_ok = scheduler.run_full_pipeline()
         snapshot = _status_snapshot()
-        # run_full_pipeline 内部已按「真实失败/阻断」写 last_run_success
-        exit_code = 0 if snapshot.get("last_run_success") else 1
+        # run_full_pipeline 内部已按「真实失败/阻断」写 last_run_success；
+        # 但重叠执行时它会提前返回 False 且不更新状态文件，此时若只看状态
+        # 会读到上一轮的 True（假绿），故必须同时要求本轮返回值为 True。
+        exit_code = 0 if (pipeline_ok is True and snapshot.get("last_run_success")) else 1
     except Exception as exc:  # 计划任务必须留下失败证据，不能静默退出
         error = f"{type(exc).__name__}: {exc}"
         traceback.print_exc()
@@ -133,6 +136,7 @@ def main() -> int:
             "pid": os.getpid(),
             "duration_sec": round((datetime.now() - started_monotonic).total_seconds(), 1),
             "exit_code": exit_code,
+            "pipeline_return": pipeline_ok,
             "status": snapshot if "snapshot" in locals() else {},
             "error": error,
             "lingering_children": _lingering_children(),

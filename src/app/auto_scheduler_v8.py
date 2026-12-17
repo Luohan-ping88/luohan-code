@@ -4484,7 +4484,7 @@ class AutoSchedulerV8(TaskHandlersMixin):
         except Exception as e:  # 边界统一捕获异常并记录（含异常对象）
             logger.warning(f"[复盘报告] 生成失败(非阻断): {e}")
 
-    def run_full_pipeline(self):
+    def run_full_pipeline(self) -> bool:
         """运行完整流程 - 增强版，带结构化日志和错误分类"""
         logger.info("\n" + "=" * 80)
         logger.info("开始执行完整自动化流程 (增强错误处理)")
@@ -4497,8 +4497,8 @@ class AutoSchedulerV8(TaskHandlersMixin):
 
         # 【2026-07-28修复】重入锁：若已有调度实例在跑任务，本次直接中止，避免重叠执行
         if not self._acquire_run_lock():
-            logger.error("[RUN-LOCK] 检测到重叠执行，退出本次流水线")
-            return
+            logger.error("[RUN-LOCK] 检测到重叠执行，退出本次流水线（返回 False，避免日循环读旧状态假绿）")
+            return False
 
         # 使用完整佐证链（与 setup_schedule 的 custom_tasks 保持一致）
         task_chain = self.custom_tasks
@@ -4934,7 +4934,7 @@ class AutoSchedulerV8(TaskHandlersMixin):
                 except Exception as _fin_e:  # 边界统一捕获异常并记录（含异常对象）
                     logger.warning(f"[finalize_cycle] 周期终态裁决失败(非阻断): {_fin_e!r}")
 
-            return success_count == total_executed
+            return bool(all_success)
 
         except Exception as e:
             duration_sec = (now_utc8() - start_time).total_seconds()

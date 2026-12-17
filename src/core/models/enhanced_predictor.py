@@ -604,14 +604,14 @@ class StackingEnsemble:
                                 p[c] = raw[i, ci]
                         oof_proba[val_idx] = self._safe_proba(p)
 
-            raw_meta_X[:, b_idx * 10 : (b_idx + 1) * 10] = oof_proba
-            logger.info(
-                f"[心跳] 位置 {pos} 基模型 {name} 训练完成 "
-                f"({b_idx+1}/{n_base}, 已用 {time.time()-_pos_start:.1f}s)"
-            )
+                raw_meta_X[:, b_idx * 10 : (b_idx + 1) * 10] = oof_proba
+                logger.info(
+                    f"[心跳] 位置 {pos} 基模型 {name} 训练完成 "
+                    f"({b_idx+1}/{n_base}, 已用 {time.time()-_pos_start:.1f}s)"
+                )
 
-            clf.fit(X, y)
-            base_fitted[name] = clf
+                clf.fit(X, y)
+                base_fitted[name] = clf
 
             self.position_models[pos] = base_fitted
 

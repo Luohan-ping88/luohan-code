@@ -185,9 +185,15 @@ try:
 except Exception as _e:  # 留痕失败绝不能拖垮 guard
     log.warning("[pl5_guard.py:L92] 启动留痕失败(不影响 guard 运行): %r", _e)
 
-_DETACH_FLAGS = (
-    subprocess.CREATE_NEW_PROCESS_GROUP | subprocess.CREATE_NO_WINDOW | subprocess.DETACHED_PROCESS
-)
+# 【云端 Linux 可运行性 2026-12-17】CREATE_* 为 Windows 专属常量；POSIX 置 0，
+# 否则 guard 在 Linux 导入即 AttributeError（云端单测/守卫无法加载）。
+_DETACH_FLAGS = 0
+if os.name == "nt":
+    _DETACH_FLAGS = (
+        subprocess.CREATE_NEW_PROCESS_GROUP
+        | subprocess.CREATE_NO_WINDOW
+        | subprocess.DETACHED_PROCESS
+    )
 
 
 def _launch(script_path: Path, log_name: str, extra_args=None) -> int:

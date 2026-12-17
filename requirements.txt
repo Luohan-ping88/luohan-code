@@ -30,3 +30,7 @@ uvicorn==0.45.0
 # --- 工具 ---
 requests==2.33.1
 python-dotenv==1.2.2
+# 【云端可运行性 2026-12-17】src/core/state_registry.py 与 src/core/config_effective.py
+# 在模块级 `import yaml`；此前只在 requirements-lock.txt 中有 PyYAML，裸装
+# requirements.txt 时状态契约巡检/配置快照会静默降级（No module named 'yaml'）。
+PyYAML==6.0.3

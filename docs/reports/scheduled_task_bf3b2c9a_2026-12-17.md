@@ -122,7 +122,7 @@ hmmlearn 0.3.3 / scipy 1.16.3 / PyYAML 6.0.3 / fastapi 0.141.1 / uvicorn 0.44.0�
 python -m src.app.auto_scheduler_v8 --task fetch
 ```
 
-结果（`/tmp/stage_fetch.log`，退出码 0）：
+结果（`docs/reports/evidence_2026-12-17/01_fetch.log`，退出码 0）：
 
 - 网络拉取成功：7812 条记录（本次未触发 430/429 限流），最新期号 **2026337**；
 - R1 交叉校验：`match=7794 primary_only(新期)=18 secondary_only=0`；
@@ -161,12 +161,13 @@ python -m src.app.auto_scheduler_v8 --task train
 - 单组合耗时约 15 min（其中 Mamba 纯 NumPy 训练约 12 min），这与生产
   `cycle_timing` 中 training 9165.9 s（占 65%）的口径一致。
 - 由于动态验证组合数多、完整训练预计 > 2 h，本沙箱在 00:15 主动停止该单任务，
-  未把它当作「已完成训练」；停止前日志完整保留（`/tmp/stage_train.log`，10451 行）。
+  未把它当作「已完成训练」；停止前日志完整保留
+  （`docs/reports/evidence_2026-12-17/04_train_milestones.log`，原始日志 10451 行）。
 
 **（B）降规模端到端验证（真实 6 模型栈，不写邮件）**
 
 ```bash
-python /tmp/verify_e2e.py    # 全量特征工程 + 最近 1200 期训练 + 推理
+python docs/reports/evidence_2026-12-17/06_verify_e2e.py    # 全量特征工程 + 最近 1200 期训练 + 推理
 ```
 
 实测：
@@ -185,7 +186,7 @@ python /tmp/verify_e2e.py    # 全量特征工程 + 最近 1200 期训练 + 推�
 python main.py predict
 ```
 
-结果（`/tmp/stage_predict.log`，退出码 0，`results/prediction_2026338.json` 已生成）：
+结果（`docs/reports/evidence_2026-12-17/02_predict.log`，退出码 0，`results/prediction_2026338.json` 已生成）：
 
 | 位置 | Top-8 | Top-3 | 融合权重（stacking/hmm/copula/bsts/mamba/itransformer） |
 |---|---|---|---|
@@ -203,9 +204,9 @@ python main.py predict
 
 ```bash
 # 直接跑：会重新训练内部模型，>900 s 未完成（与训练同因）
-python /tmp/verify_report.py
+python -c "from src.app.analyze_and_send import analyze_and_send; analyze_and_send(send_email=False)"
 # 复用已落盘预测（等价于日循环 pre_sale/final_prediction → send_report 的 precomputed 路径）
-python /tmp/verify_report2.py
+python docs/reports/evidence_2026-12-17/07_verify_report_reuse.py
 ```
 
 - 复用预测路径 **159.59 s 完成**，退出码 0；

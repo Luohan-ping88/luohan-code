@@ -90,6 +90,7 @@ def evaluate(
     conformal_state: dict | None = None,
     warn_ece: float | None = None,
     warn_coverage_floor: float | None = None,
+    eprocess_state_path: Path | None = None,
 ) -> dict:
     """评估校准健康度，写 halt 状态。返回状态字典。
 
@@ -202,6 +203,26 @@ def evaluate(
         except Exception as _le:  # 边界统一捕获异常并记录（含异常对象）
             logger.warning(f"[drift_guard] LogLoss 计算失败(非阻断): {_le}")
 
+    # 5. 顺序校准 e-process（SAVCE，2026-12-18 新增；**纯观测，不参与 halt**）
+    #    固定阈值在「每日重复看同一窗口」下没有误报保证；e-process 提供 Ville 保证的
+    #    任意时点告警水平（α=0.05 ⇒ 阈值 20）。仅在调用方显式给出状态路径时运行，
+    #    避免单元测试/只读调用产生隐式落盘。
+    eproc_state = None
+    if eprocess_state_path is not None:
+        try:
+            from src.core.monitoring.calibration_eprocess import update_from_archive
+
+            eproc_state = update_from_archive(archive_json, Path(eprocess_state_path))
+            if eproc_state.get("rejected_once"):
+                logger.warning(
+                    "[drift_guard] 顺序校准 e-process 曾越过阈值: "
+                    f"log10e={eproc_state.get('log10_e')} steps={eproc_state.get('steps')} "
+                    f"(仅观测，不阻断发信)"
+                )
+        except Exception as _ee:  # 边界统一捕获异常并记录（含异常对象）
+            logger.warning(f"[drift_guard] 校准 e-process 更新失败(非阻断): {_ee}")
+            eproc_state = {"error": str(_ee)}
+
     state = {
         "evaluated_at": now_utc8().isoformat(timespec="seconds"),
         "halt": halt,
@@ -211,6 +232,7 @@ def evaluate(
         "brier": round(brier_val, 4) if brier_val is not None else None,
         "logloss": round(logloss_val, 4) if logloss_val is not None else None,
         "conformal_empirical_coverage": round(conf_cov, 4) if conf_cov is not None else None,
+        "eprocess": eproc_state,
         "expected_coverage": expected_coverage,
         "reasons": reasons,
         "warning": bool(warnings),
@@ -236,6 +258,8 @@ def evaluate(
             "brier": state["brier"],
             "logloss": state["logloss"],
             "conformal_empirical_coverage": state["conformal_empirical_coverage"],
+            "eprocess_log10e": (eproc_state or {}).get("log10_e"),
+            "eprocess_rejected": bool((eproc_state or {}).get("rejected_once", False)),
             "halt": state["halt"],
             "warning": state["warning"],
             "reasons": state["reasons"],

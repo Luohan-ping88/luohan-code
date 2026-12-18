@@ -10,6 +10,7 @@ import logging
 import numpy as np
 import pytest
 
+import src.core.adaptive.drift_detector as _dd
 from src.core.adaptive import (
     AdaptiveLRController,
     DriftDetector,
@@ -20,6 +21,16 @@ from src.core.adaptive import (
     StrategyAdaptor,
     StrategyContext,
 )
+
+
+@pytest.fixture(autouse=True)
+def _isolate_drift_paths(tmp_path, monkeypatch):
+    """O-8 零生产写入（2026-12-18）：DriftDetector.fit_reference 默认 update=True
+    会把合成基线写进 models/drift_baseline.json、把合成历史追加进 drift_history.json。
+    实测 23:27 的测试运行污染了日循环将消费的漂移基线（features 变成 f0..f2），
+    故在此把落盘路径重定向到 tmp。"""
+    monkeypatch.setattr(_dd, "_BASELINE_PATH", tmp_path / "drift_baseline.json")
+    monkeypatch.setattr(_dd, "_HISTORY_PATH", tmp_path / "drift_history.json")
 
 
 # ───────────────────────── AdaptiveLRController ─────────────────────────

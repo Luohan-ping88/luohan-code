@@ -1,0 +1,194 @@
+{
+  "generated_at": "2026-12-18T23:19:30",
+  "archive": "/workspace/luohan-code-yhnzevwi/data/archive/prediction_archive.json",
+  "alpha": 0.05,
+  "threshold_e": 20.0,
+  "bet_grid": [
+    0.02,
+    0.05,
+    0.1,
+    0.2,
+    0.35,
+    0.5,
+    0.7
+  ],
+  "data": {
+    "valid_periods": 118,
+    "steps": 516,
+    "mean_p": 0.85945,
+    "hit_rate": 0.7655,
+    "bias_pp": 9.394,
+    "p_min": 0.8114,
+    "p_max": 0.9999
+  },
+  "E_real_application": {
+    "steps": 516,
+    "log10_e": 5.6195,
+    "max_log10_e": 5.6565,
+    "e_value": 416417.5172,
+    "rejected_once": true,
+    "first_reject_step": 43,
+    "first_reject_day": 9,
+    "direction": "overconfident",
+    "implied_flip_prob": 2.4e-06,
+    "curve_tail": [
+      5.2649,
+      5.4672,
+      5.4269,
+      5.3718,
+      5.3402,
+      5.543,
+      5.4943,
+      5.4527,
+      5.6565,
+      5.6195
+    ]
+  },
+  "A_martingale": {
+    "T60": {
+      "bet_grid": [
+        0.02,
+        0.05,
+        0.1,
+        0.2
+      ],
+      "mean_e": 1.00354,
+      "dev_from_1": 0.00354,
+      "se": 0.00277,
+      "z": 1.275
+    },
+    "T245": {
+      "bet_grid": [
+        0.02,
+        0.05,
+        0.1,
+        0.2
+      ],
+      "mean_e": 0.9936,
+      "dev_from_1": -0.0064,
+      "se": 0.01096,
+      "z": -0.584
+    }
+  },
+  "B_ville": {
+    "T60": {
+      "false_alarm_rate": 0.0,
+      "mc_se_at_alpha": 0.0063,
+      "bound_alpha": 0.05,
+      "within_bound": true,
+      "max_log10e_median": 0.0883
+    },
+    "T245": {
+      "false_alarm_rate": 0.02,
+      "mc_se_at_alpha": 0.0063,
+      "bound_alpha": 0.05,
+      "within_bound": true,
+      "max_log10e_median": 0.127
+    }
+  },
+  "C_power_vs_fixed_rule": {
+    "delta_0.01": {
+      "kl_per_step": 0.003173,
+      "theory_days_log20": 188.83,
+      "eprocess_power": 0.043,
+      "eprocess_days": {
+        "n": 17,
+        "mean": 52.76471,
+        "median": 50.0,
+        "p05": 22.2,
+        "p95": 89.0,
+        "sd": 24.56758
+      },
+      "fixed_rule_power": 0.0,
+      "fixed_rule_days": {
+        "n": 0
+      },
+      "efficiency_ratio": null,
+      "note": "power<0.5, 延迟中位数无意义（选择偏差）"
+    },
+    "delta_0.02": {
+      "kl_per_step": 0.008076,
+      "theory_days_log20": 74.19,
+      "eprocess_power": 0.1,
+      "eprocess_days": {
+        "n": 40,
+        "mean": 55.575,
+        "median": 53.0,
+        "p05": 21.8,
+        "p95": 94.25,
+        "sd": 23.78632
+      },
+      "fixed_rule_power": 0.0,
+      "fixed_rule_days": {
+        "n": 0
+      },
+      "efficiency_ratio": null,
+      "note": "power<0.5, 延迟中位数无意义（选择偏差）"
+    },
+    "delta_0.05": {
+      "kl_per_step": 0.028577,
+      "theory_days_log20": 20.97,
+      "eprocess_power": 0.655,
+      "eprocess_days": {
+        "n": 262,
+        "mean": 53.14122,
+        "median": 51.0,
+        "p05": 17.0,
+        "p95": 96.95,
+        "sd": 26.24828
+      },
+      "fixed_rule_power": 0.19,
+      "fixed_rule_days": {
+        "n": 76,
+        "mean": 75.60526,
+        "median": 71.0,
+        "p05": 60.0,
+        "p95": 99.25,
+        "sd": 14.29693
+      },
+      "efficiency_ratio": 2.43,
+      "note": "ok"
+    },
+    "delta_0.1": {
+      "kl_per_step": 0.077208,
+      "theory_days_log20": 7.76,
+      "eprocess_power": 0.998,
+      "eprocess_days": {
+        "n": 399,
+        "mean": 26.17293,
+        "median": 21.0,
+        "p05": 11.0,
+        "p95": 60.2,
+        "sd": 15.12985
+      },
+      "fixed_rule_power": 0.912,
+      "fixed_rule_days": {
+        "n": 365,
+        "mean": 64.10411,
+        "median": 60.0,
+        "p05": 60.0,
+        "p95": 87.8,
+        "sd": 9.36032
+      },
+      "efficiency_ratio": 2.71,
+      "note": "ok"
+    }
+  },
+  "D_fixed_rule_null": {
+    "theta_0.05": {
+      "false_alarm_rate": 0.085,
+      "window_days": 60,
+      "guarantee": "none (fixed threshold, repeated looks)"
+    },
+    "theta_0.09": {
+      "false_alarm_rate": 0.0,
+      "window_days": 60,
+      "guarantee": "none (fixed threshold, repeated looks)"
+    }
+  },
+  "conclusion": {
+    "ville_holds": true,
+    "martingale_ok": true,
+    "real_data_verdict": "校准显著失准（e-process 越过阈值）"
+  }
+}

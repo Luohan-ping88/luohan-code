@@ -1548,6 +1548,96 @@ SYNTHETIC(移除 2026300): new=[2026300]      -> should_fail=True    (新增即 
 
 **诚实声明**：本轮是**可维护性/正确性护栏**，不改变任何预测数值、排序、权重、门控与调度时点；不构成预测能力提升证据。
 
+### 7.38 第三十六轮（2026-12-18）：云端可运行性硬阻断 + KS 通道真实化 + SAVCE 顺序校准 e-process
+
+**问题 1（P0，阻塞主链路）**：`monitor/pl5_proc_utils.py` 模块级无条件 `import msvcrt`
+（Windows-only）。云端副本为 Linux，`src/core/data/collector.py` → `monitor.pl5_proc_utils`
+导入即 `ModuleNotFoundError: No module named 'msvcrt'`，数据链与 e2e 测试全部不可用
+（`tests/e2e/test_full_pipeline.py` 收集阶段直接 ERROR）。
+
+**落地 1**：按平台探测（`msvcrt`/`fcntl`），抽出 `_lock_acquire_nb` / `_lock_release`，
+空锁文件先写 1 字节（Windows 字节锁要求锁定区域存在，与 `scripts/cloud/guard_run.py` 一致）。
+新增 `tests/unit/test_cycle_launch_lock_posix.py`（真实子进程持锁 → 父进程判 Busy → 子进程退出后可重入；
+异常路径释放），证明互斥语义未退化为无锁。
+
+**问题 2（P1，机制性 no-op）**：`DriftDetector.detect` 的 KS 分支
+`rq = (… if False else col)` 恒等于 `col`，随后 `ks_2samp(col, col)` → KS **恒 0.0**；
+`drift_detection.ks_threshold` 配置键从未被消费（死键）。
+
+**落地 2**：新增 `_ks_vs_reference`：用基线已存的 `edges+hist` 在「箱内均匀」假设下还原
+分段线性参考 CDF，计算单样本 KS；判定阈值取 `ks_threshold + 1/(2·n_bins)`，以补偿
+分位箱还原的分辨率下限（实测同分布 KS≈0.05，直接用 0.05 会误报）。报告新增
+`ks_threshold / ks_flag_threshold / max_ks / ks_flagged_count`，逐特征新增 `ks_flagged`。
+顺带消除 `fit_reference` 中重复两次的 `_bin_edges()` 计算。
+
+**前后证据（`scripts/analysis/drift_ks_evidence.py`，同数据同种子）**：
+
+| 场景 | 旧实现 max_ks | 新实现 max_ks | 新实现 ks_flagged |
+|---|---|---|---|
+| 同分布 | 0.0 | 0.0553 | 0/3 |
+| 位移 +2σ | 0.0 | 0.6972 | 3/3 |
+| 尺度 ×3 | 0.0 | 0.2486 | 3/3 |
+
+产物：`docs/reports/drift_ks_before_after_2026-12-18.json`（`old_ks_all_zero=true`、
+`new_discriminates=true`）。修复前 KS 通道对任何漂移都无区分力，修复后与 PSI 一致地
+识别位移/尺度漂移。
+
+**问题 3（P1，统计保证缺口）**：校准熔断 `calibration_drift_guard.evaluate` 使用固定阈值
+（ECE 0.09 / 覆盖容差 0.06），但每日对同一窗口重复"看"，没有任何"连续监看误报率"保证；
+阈值只能靠经验回放调参（第九轮、第十二轮均为此付出多轮回放成本）。
+
+**自主算法构造（SAVCE）**：把「模型自报 Top-8 概率 p_t vs 实际命中 y_t」看作 Bernoulli 校准序列，
+定义可预测赌注下的资本过程
+
+```
+K_t = Π_{s≤t} (1 + λ_s (y_s − p_s)),  λ_s = ±a / max(p_s, 1−p_s), a∈(0,1)
+```
+
+- **非负性**：单步因子 ∈ [1−a, 1+a)，最坏亏损比例恰为 a；
+- **鞅性**：H0（E[y_s|F_{s−1}]=p_s）下 E[1+λ_s(y_s−p_s)|F_{s−1}]=1 ⇒ E[K_t]=1；
+- **定理（Ville）**：P_{H0}(∃t: K_t ≥ 1/α) ≤ α —— 允许任意多次查看而无需 Bonferroni 修正，
+  这是固定阈值规则不具备的性质；
+- **对冲**：对未知偏差方向/幅度取 a 网格（0.02…0.7）× 正负两向共 14 个分量做等权混合，
+  混合鞅仍是鞅（期望 1），以稳健功效换单一赌注的脆弱性；
+- **功效上界**：单步可分辨信息 ≤ KL(Bernoulli(p−δ)‖Bernoulli(p)) ≈ δ²/(2p(1−p))，
+  实现取 `a` 越大越快、单步回撤越深。
+
+**落地 3**：新增 `src/core/monitoring/calibration_eprocess.py`（纯函数 + 幂等状态；
+`replay_archive` 只消费有效对账记录，按 period 增量、重复调用不重复计步）；
+`calibration_drift_guard.evaluate(..., eprocess_state_path=None)` 仅在显式传路径时更新，
+字段写入 `state["eprocess"]` 与 `metric_history`，**不参与 halt**；`reporting.py` 每日传入
+`models/calibration_eprocess_state.json`，形成真实每日留痕。
+
+**数学验证与真实应用（`scripts/analysis/savce_evidence.py`，种子 20261218）**：
+
+| 验证项 | 结果 |
+|---|---|
+| 鞅性质 H0：E[K_T] | T60 均值 1.0035（z=1.28）；T245 均值 0.9936（z=−0.58，4SE 内） |
+| Ville 连续监看误报 | T60 0.0%、T245 2.0%，均 ≤ α=5%（1200 次 MC） |
+| 阴性对照 | p=0.9 且从不命中 → 30 步内拒绝；反方向欠自信 60 步内拒绝；30 步短期 H0 不拒绝 |
+| 功效（δ=0.05） | 检出率 65.5%，中位 51 天；理论下界 20.97 天（效率比 2.43） |
+| 对照固定规则（θ=0.09/60 天窗） | 同场景检出率 19%，中位 71 天；θ=0.05 时 H0 误报 8.5%（无保证） |
+| 真实归档（118 期 / 516 步） | mean p=0.8594 vs 命中 0.7655（**过度自信 9.39pp**）；e=4.16×10⁵（log10 5.62），第 9 天首次越过阈值，方向 = overconfident，反向证据强度 ≤2.4×10⁻⁶ |
+
+**解读**：真实归档给出的是"模型自报 Top-8 概率质量系统性高于实际命中率"的 anytime-valid 证据，
+与第三十轮 `cal_top8_all5` 过度自信 12.86pp 的发现方向一致、口径不同（本口径为二元覆盖校准）。
+该结论**不**意味着 top-k 排序可被改进：命中率 76.55% 仍略低于 i.i.d. 的 80%。
+
+**测试**：新增 `tests/unit/test_calibration_eprocess.py`（15 例：鞅均值、Ville 上界、
+双向阴性对照、极端 p 夹逼、状态回滚、归档幂等/增量、回溯补录剔除、观测接线不改 halt）、
+`tests/unit/test_drift_detector_ks.py`（5 例）、`tests/unit/test_cycle_launch_lock_posix.py`（2 例）；
+受影响既有用例（自进化 6 + 熔断 3）全过，合计 **31 passed**；聚焦回归 **23 passed**；
+`ruff`（改动文件）All checks passed；`big_file_gate` PASS；`workdir_boundary` `ok=true`。
+
+**回滚**：删除 `src/core/monitoring/calibration_eprocess.py` + 三处接线（guard/reporting 的
+`eprocess_state_path` 参数与字段）+ 两个举证脚本 + 三个测试文件即完全回退；
+`DriftDetector` 的 KS 修复可单独 `git revert`（无配置键变更，字段为新增）；
+`pl5_proc_utils` 的平台分支在 Windows 上走原 `msvcrt` 路径，行为不变。
+
+**诚实声明**：本轮不改变任何预测数值、top-k 排序、融合权重、既有门控阈值与调度时点。
+SAVCE 只新增"校准是否失准"的 anytime-valid 观测证据，不构成预测能力提升；
+真实数据检出过度自信 ≠ 可以通过调参提升命中率。
+
 ---
 
 ## 8. 下一轮自动迭代队列
@@ -1581,7 +1671,8 @@ P2-2 预测-开奖对账 + 数字边际偏差重校准、
 **第二十九轮 自主解题技能封装（`.trae/skills/pl5-autonomous-solver/`）+ P1-4 按客户拍板关闭**、
 **第三十轮 P2-2 统一评估（walk-forward NLL/Brier/ECE/top-k；三项校准保持启用；新发现 joint Top8 过度自信 13.48pp 并落 meta.diag+告警，不修正数值）**、
 **第三十一~三十四轮 12-14/12-15 运维与可观测性（P2-2 复检勘误 / 触发器重建 / 静默吞异常治理 / O-35 定位）**、
-**第三十五轮 P1-3 任务图契约测试（29 步主链存在性 + 依赖无环 + 主链全覆盖；30 例含 6 项负对照）**。
+**第三十五轮 P1-3 任务图契约测试（29 步主链存在性 + 依赖无环 + 主链全覆盖；30 例含 6 项负对照）**、
+**第三十六轮 云端可运行性 P0（msvcrt→fcntl 双平台锁）+ KS 通道真实化 + SAVCE 顺序校准 e-process（Ville 保证 + 真实归档过度自信 9.39pp 举证）**。
 
 1. ~~**P2-2 校准矩阵重拟合与统一评估**~~ ✅ **第三十轮（2026-12-13）完成**：矩阵每日对账后自动重拟合（103 期/5150 样本，knots 14/8/10/10/13）；walk-forward（49 期×5）显示 shrinkage ECE 0.0351→0.0209、digit 0.0119，NLL 差异均在噪声内；per-digit isotonic Top8 ECE 0.0548→0.0251；**新发现** `cal_top8_all5` 独立连乘过度自信 13.48pp（0.3872 vs 0.2524），已写入 `meta.diag` 并告警，保守口径改用 `cal_top8_min_pos`。结论：三项校准均保持启用，top-k 排序不变；样本 103 期仍不足以判定 Top1 优于 10% 基线。复现脚本：`F:\cloud\_sync\r30*.py`。
 2. ~~**P2-3 不确定性指标信息化**~~ ✅ 第十一轮已落地：三分量附加字段（`aleatoric`/`epistemic`/`boundary_risk`/`combined`），旧 uncertainty 保持不变；实测边界风险信息量最强（四分位 6.02pp）但未显著（<1 SE）。
@@ -1606,5 +1697,13 @@ P2-2 预测-开奖对账 + 数字边际偏差重校准、
 21. **P0-6-续：运行态文件 untrack 可行性（数据完整性，只读取证优先）**：评估对 `data/`、`deliverables/` 下被跟踪的运行态文件执行 `git rm --cached`（保留工作树）以获得 restore 免疫力；前置条件是证明全新 clone 仍可运行（data 可重抓、models 可重训、归档可从日志重建），需先出只读证据再改，禁止盲改。同时排查 2026320–2026323 预归档预测是否在 `logs/` 有逐期快照可回补；无则如实记为永久缺口，禁止估算回填。
 22. ~~**断号闸门内部空洞盲区（正确性）**~~ ✅ 第二十二轮已完成：`check_archive_gap` 新增 `internal_missing`，实测真实归档 10 个内部空洞（含 2026320–2026324）由"不可见"变为"WARNING 可见"；尾部 `ok` 语义不变（不阻断日循环），新增 5 项单测。
 23. ~~**归档内部空洞清理与闸门升级（数据完整性）**~~ ✅ 第二十五轮已完成升级：新增内部断号由 WARNING 升级为**对账任务 FAIL**（`should_fail_reconcile`）；已知基线 10 个空洞经核查全部存在于 `data/raw/pl5_history.txt`（7802 行）、属真实永久丢失（2026320–2026324 为 12-04 回滚丢失，其余为更早历史丢失，均无法回补），不阻断。证据：真实归档 `should_fail=False`；合成移除 2026300 → `True`。历史丢失期次禁止估算回填。
+24. ~~**P0-7 云端副本 POSIX 可运行性（msvcrt 硬阻断）**~~ ✅ 第三十六轮已完成：`pl5_proc_utils` 平台分支 + 真实子进程互斥测试；e2e 由"收集期 ImportError"恢复为 23 passed。
+25. ~~**P1-5 漂移 KS 通道 no-op**~~ ✅ 第三十六轮已完成：分箱 CDF 还原 KS + 分辨率修正阈值；前后证据 `docs/reports/drift_ks_before_after_2026-12-18.json`。
+26. ~~**P1-6 校准连续监看误报保证（SAVCE）**~~ ✅ 第三十六轮完成**观测闭环**（Ville 验证 + 真实归档过度自信 9.39pp）。下一步（**需单独评审，不得直接接门控**）：积累 ≥90 天真实 e-value 轨迹，评估作为 ECE 熔断的补充预警带；届时判据为「e-process 报警且 ECE 同步越界」双证据，单方不阻断。
+27. **P1-7 `monitor/` 平台化（下一轮首选）**：`cycle_sentinel.py` / `pl5_guard.py` 模块级 `subprocess.CREATE_NEW_PROCESS_GROUP` 等在 POSIX 导入即 `AttributeError`，云端监控与监控类单测不可用；方案照 `scripts/cloud/guard_run.py` 分支（`start_new_session=True`），同时把 `monitor/` 纳入 ruff 门禁。
+28. **P1-8 依赖与环境的可复现性**：`uvicorn==0.45.0` 等 pin 在镜像/Py3.13 不存在；装最新会引入 pandas 3.0 Copy-on-Write 导致 e2e `underlying array is read-only`。建议云端固定 Python 3.12 + `requirements-lock.txt`，并在 CI 增加 5 分钟冒烟（import + `main.py status`）。
+29. **P1-9 漂移实现合并（两面一源）**：`adaptive/drift_detector.py` 与 `features/feature_support.py::FeatureDriftDetector` 职责重叠、口径两套；先出字段契约测试与差异清单，再抽公共分箱/PSI 纯函数。
+30. **P2-13 SAVCE 口径扩展（观察项）**：当前用 Top-8 质量 vs 二元命中；archive 中仅 480/1225 槽有 `fused_probs`（完整 10 维）。待 `fused_probs` 覆盖 ≥80% 后，可增加「PIT 均匀性」多头 e-process（使用完整分布信息，单步信息量更高），同样只观测不门控。
+
 
 > 以上迭代均在云端副本执行；每轮必须附带“等价性/回归/回滚”三件套，且不得把运行态产物提交入库。

@@ -61,17 +61,12 @@ class DriftDetector:
         self.psi_threshold_severe = float(cfg.get("psi_threshold_severe", 0.25))
         self.ks_threshold = float(cfg.get("ks_threshold", 0.05))
         self.n_bins = int(cfg.get("n_bins", 10))
+        # 【2026-12-18】KS 判定阈值必须高于「分箱 CDF 还原」的分辨率下限
+        # （每箱约 1/n_bins 质量，箱内均匀假设带来的 CDF 误差上界 ≈ 1/(2·n_bins)）。
+        # 直接用 0.05 会把同分布样本的还原误差当漂移（实测同分布 KS≈0.05）。
+        self.ks_flag_threshold = self.ks_threshold + 1.0 / (2.0 * max(1, self.n_bins))
         self.reference: dict[str, Any] | None = None
         self._load_baseline()
-
-        try:
-            from scipy import stats  # type: ignore
-
-            self._has_scipy = True
-            self._stats = stats
-        except Exception:  # 边界统一捕获全部异常（兜底）
-            self._has_scipy = False
-            self._stats = None
 
     # ------------------------------------------------------------------
     def _load_baseline(self) -> None:
@@ -121,6 +116,43 @@ class DriftDetector:
         js = 0.5 * np.sum(p * np.log(p / m)) + 0.5 * np.sum(q * np.log(q / m))
         return kl, float(js)
 
+    @staticmethod
+    def _ks_vs_reference(x: np.ndarray, edges: np.ndarray, hist: np.ndarray) -> float:
+        """当前样本相对**参考分箱 CDF** 的 KS 统计量（双样本 KS 的单样本化近似）。
+
+        【2026-12-18 修复】原实现对 `col` 与自身做 ``ks_2samp``（变量 rq 恒等于 col，
+        中间还有 `if False` 死分支），统计量恒为 0.0：KS 漂移通道永久 no-op，
+        配置键 ``drift_detection.ks_threshold`` 也从未被消费。
+
+        基线只落盘 edges+hist（不保留原始样本），因此在「箱内均匀」假设下把参考分布
+        还原为分段线性 CDF：F(x) 在箱内按计数比例线性插值，箱外取 0/1。再按标准
+        单样本 KS 定义取 sup_x |F_n(x) - F(x)|（在样本点处求值）。该近似对箱宽内的
+        形状不敏感（每箱约 1/n_bins 质量），足以检测整体位移/尺度漂移。
+
+        已知分辨率下限：10 分位箱的线性还原在尾部箱（如正态最高十分位跨越
+        [1.28σ, max]）会带来约 3~5% 的 CDF 偏差，实测同分布 KS≈0.05。故**判定**
+        不使用原始 ks_threshold，而用 ks_flag_threshold = ks_threshold + 1/(2·n_bins)
+        （见 __init__），避免把还原误差当漂移。
+        """
+        x = np.sort(np.asarray(x, dtype=float))
+        x = x[np.isfinite(x)]
+        if x.size < 2:
+            return 0.0
+        edges = np.asarray(edges, dtype=float)
+        hist = np.asarray(hist, dtype=float)
+        if edges.size < 2 or hist.size != edges.size - 1 or hist.sum() <= 0:
+            return 0.0
+        cdf = np.concatenate([[0.0], np.cumsum(hist) / hist.sum()])
+        idx = np.clip(np.searchsorted(edges, x, side="right") - 1, 0, hist.size - 1)
+        lo, hi = edges[idx], edges[idx + 1]
+        frac = np.clip((x - lo) / np.maximum(hi - lo, 1e-12), 0.0, 1.0)
+        f_ref = cdf[idx] + frac * (cdf[idx + 1] - cdf[idx])
+        f_ref = np.where(x < edges[0], 0.0, f_ref)
+        f_ref = np.where(x > edges[-1], 1.0, f_ref)
+        n = x.size
+        i = np.arange(1, n + 1, dtype=float)
+        return float(max(np.max(i / n - f_ref), np.max(f_ref - (i - 1.0) / n), 0.0))
+
     # ------------------------------------------------------------------
     def fit_reference(
         self,
@@ -137,9 +169,12 @@ class DriftDetector:
         for j in range(d):
             col = X[:, j]
             col = col[np.isfinite(col)]
+            # 【2026-12-18】原实现把 _bin_edges() 算了两遍（一次取边界、一次喂 histogram），
+            # 171 特征 × 6000 样本的重复百分位计算纯属浪费；抽出一次复用。
+            edges = self._bin_edges(col, self.n_bins)
             ref["features"][names[j]] = {
-                "edges": self._bin_edges(col, self.n_bins).tolist(),
-                "hist": np.histogram(col, bins=self._bin_edges(col, self.n_bins))[0].tolist(),
+                "edges": edges.tolist(),
+                "hist": np.histogram(col, bins=edges)[0].tolist(),
                 "mean": float(np.mean(col)) if col.size else 0.0,
                 "std": float(np.std(col)) if col.size else 0.0,
             }
@@ -190,24 +225,9 @@ class DriftDetector:
             cur_hist, _ = np.histogram(X[:, j], bins=edges)
             ref_hist = np.array(rmeta["hist"], dtype=float)
             psi = self._psi(ref_hist, cur_hist)
-            # KS
-            ks = 0.0
-            if self._has_scipy:
-                try:
-                    col = X[:, j][np.isfinite(X[:, j])]
-                    rcol = np.array(rmeta["hist"], dtype=float)
-                    if col.size and rcol.sum() > 0:
-                        # 用分位数还原参考样本做近似 KS
-                        rq = (
-                            np.random.default_rng(0).choice(
-                                col, size=min(len(col), 2000), replace=False
-                            )
-                            if False
-                            else col
-                        )
-                        ks = float(self._stats.ks_2samp(col, rq).statistic)
-                except Exception:  # 边界统一捕获全部异常（兜底）
-                    ks = 0.0
+            # KS（相对参考分箱 CDF；不再依赖 scipy，也不再与自身比较）
+            col = X[:, j][np.isfinite(X[:, j])]
+            ks = self._ks_vs_reference(col, edges, ref_hist)
             # KL / JS
             kl, js = self._kl_js(ref_hist.astype(float), cur_hist.astype(float))
             feats.append(
@@ -215,6 +235,7 @@ class DriftDetector:
                     "name": fname,
                     "psi": round(psi, 5),
                     "ks": round(ks, 5),
+                    "ks_flagged": bool(ks > self.ks_flag_threshold),
                     "kl": round(kl, 5),
                     "js": round(js, 5),
                     "kind": "numeric",
@@ -248,6 +269,12 @@ class DriftDetector:
             "max_psi": round(max_psi, 5),
             "mean_psi": round(mean_psi, 5),
             "label_drift": round(label_drift, 5),
+            # KS 通道汇总（消费 model_config.yaml 的 drift_detection.ks_threshold，
+            # 原该配置键为死键：KS 恒 0 且无处使用）。仅诊断，不参与 level 判定。
+            "ks_threshold": self.ks_threshold,
+            "ks_flag_threshold": round(self.ks_flag_threshold, 5),
+            "max_ks": round(max((f["ks"] for f in feats), default=0.0), 5),
+            "ks_flagged_count": int(sum(1 for f in feats if f.get("ks_flagged"))),
             "n_features": d,
             "features": sorted(feats, key=lambda f: -abs(f["psi"]))[:30],
             "cycle": cycle,
@@ -255,7 +282,9 @@ class DriftDetector:
         }
         self._append_history(report)
         logger.info(
-            f"[Drift] 漂移等级={level.value} drift_score={drift_score:.4f} label_drift={label_drift:.4f}"
+            f"[Drift] 漂移等级={level.value} drift_score={drift_score:.4f} "
+            f"label_drift={label_drift:.4f} max_ks={report['max_ks']:.4f} "
+            f"ks_flagged={report['ks_flagged_count']}/{d}"
         )
         return report
 

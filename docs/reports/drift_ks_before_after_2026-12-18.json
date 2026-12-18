@@ -1,0 +1,71 @@
+{
+  "generated_at": "2026-12-18T23:28:39.033768",
+  "old": {
+    "same": {
+      "ks_per_feature": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "max_ks": 0.0,
+      "level": "stable",
+      "ks_flagged_count": null
+    },
+    "shift+2sigma": {
+      "ks_per_feature": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "max_ks": 0.0,
+      "level": "severe",
+      "ks_flagged_count": null
+    },
+    "scale_x3": {
+      "ks_per_feature": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "max_ks": 0.0,
+      "level": "severe",
+      "ks_flagged_count": null
+    }
+  },
+  "new": {
+    "same": {
+      "ks_per_feature": [
+        0.04712,
+        0.05525,
+        0.04805
+      ],
+      "max_ks": 0.05525,
+      "level": "stable",
+      "ks_flagged_count": 0
+    },
+    "shift+2sigma": {
+      "ks_per_feature": [
+        0.6972,
+        0.68927,
+        0.67097
+      ],
+      "max_ks": 0.6972,
+      "level": "severe",
+      "ks_flagged_count": 3
+    },
+    "scale_x3": {
+      "ks_per_feature": [
+        0.24858,
+        0.23686,
+        0.24499
+      ],
+      "max_ks": 0.24858,
+      "level": "severe",
+      "ks_flagged_count": 3
+    }
+  },
+  "verdict": {
+    "old_ks_all_zero": true,
+    "new_discriminates": true
+  }
+}

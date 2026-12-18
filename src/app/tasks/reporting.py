@@ -93,13 +93,18 @@ def _evaluate_drift_and_notify(next_period: str) -> tuple[bool, dict]:
         )
 
         _arch_json = LOGS_DIR.parent / "data" / "archive" / "prediction_archive.json"
+        # 【2026-12-18】顺序校准 e-process 状态（观测专用，不参与 halt 判定）
+        _eprocess_state = LOGS_DIR.parent / "models" / "calibration_eprocess_state.json"
         if _arch_json.exists():
-            drift_state = evaluate(_Path(_arch_json))
+            drift_state = evaluate(
+                _Path(_arch_json), eprocess_state_path=_Path(_eprocess_state)
+            )
             logger.info(
                 f"  [熔断] 校准评估完成: n={drift_state.get('n_records')} "
                 f"覆盖={drift_state.get('empirical_coverage')} "
                 f"ECE={drift_state.get('ece')} halt={drift_state.get('halt')} "
-                f"warning={drift_state.get('warning')}"
+                f"warning={drift_state.get('warning')} "
+                f"e_process_log10e={(drift_state.get('eprocess') or {}).get('log10_e')}"
             )
         else:
             logger.warning("  [熔断] 归档文件不存在，跳过校准评估(按正常发送)")

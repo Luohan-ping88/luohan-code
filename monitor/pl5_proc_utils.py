@@ -18,10 +18,24 @@ from src.core.utils.logger import get_logger  # noqa: E402  # O-32 补全：统�
 import contextlib
 import json as _json_util
 import logging
-import msvcrt
 import os
 import subprocess
 import time
+
+# 【2026-12-18 云端副本可运行性】原 `import msvcrt` 是模块级无条件导入，
+# 在 POSIX（Linux 云端副本）上直接 ModuleNotFoundError，导致所有
+# `from monitor.pl5_proc_utils import ...` 的调用方（src/core/data/collector.py 等）
+# 连带整条数据链无法导入——主链路在云端副本完全不可运行。
+# 这里改为按平台探测：Windows 用 msvcrt 字节锁，POSIX 用 fcntl.flock，
+# 与仓库既有跨平台写法（scripts/cloud/guard_run.py）保持一致。
+try:  # Windows
+    import msvcrt  # type: ignore[import-not-found]
+except ImportError:  # POSIX
+    msvcrt = None  # type: ignore[assignment]
+try:  # POSIX
+    import fcntl  # type: ignore[import-not-found]
+except ImportError:  # Windows
+    fcntl = None  # type: ignore[assignment]
 
 import psutil
 
@@ -93,12 +107,40 @@ _WATCHDOG_SCRIPTS = ("pl5_guard.py",)
 # guard 与 sentinel 各自基于状态判定「pipeline 缺失 -> 重启」，存在 TOCTOU 竞态：
 # 二者可能同时读到 pipeline 未运行，从而双拉周期抢 workflow_state/latest.json。
 # 用 logs/cycle_launch.lock 上的 OS 字节锁把「再判缺失 + 启动」做成跨进程原子操作。
-# Windows 上 msvcrt.locking 在进程退出时由 OS 自动释放，无陈旧锁文件风险。
+# Windows 上 msvcrt.locking / POSIX 上 fcntl.flock 均在进程退出时由 OS 自动释放，
+# 无陈旧锁文件风险。POSIX 分支供云端副本（Linux）使用，语义与 Windows 分支一致。
 _CYCLE_LAUNCH_LOCK_PATH = Path(__file__).resolve().parent.parent / "logs" / "cycle_launch.lock"
 
 
 class CycleLaunchLockBusy(Exception):
     """另一启动器(guard/sentinel)正持有 cycle_launch 锁，本次应跳过启动决策。"""
+
+
+def _lock_acquire_nb(f) -> bool:
+    """非阻塞获取独占文件锁；成功 True，被占用 False。
+
+    Windows：msvcrt 1 字节锁（需锁定区域存在，故调用前保证文件有 1 字节）。
+    POSIX：fcntl.flock LOCK_EX|LOCK_NB（BlockingIOError ⊂ OSError 由调用方捕获）。
+    两者都不可用时降级为「恒获取」并告警：单机单实例部署下退化为无锁，
+    优于让 guard/sentinel 永久判 Busy 而使周期永不启动。
+    """
+    if msvcrt is not None:
+        f.seek(0)
+        msvcrt.locking(f.fileno(), msvcrt.LK_NBLCK, 1)
+        return True
+    if fcntl is not None:
+        fcntl.flock(f.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+        return True
+    _LOGGER.warning("[pl5_proc_utils] 无可用文件锁原语(msvcrt/fcntl)，cycle_launch 锁降级为无锁")
+    return True
+
+
+def _lock_release(f) -> None:
+    if msvcrt is not None:
+        f.seek(0)
+        msvcrt.locking(f.fileno(), msvcrt.LK_UNLCK, 1)
+    elif fcntl is not None:
+        fcntl.flock(f.fileno(), fcntl.LOCK_UN)
 
 
 @contextlib.contextmanager
@@ -118,13 +160,17 @@ def cycle_launch_lock(timeout: float = 3.0):
     f = open(str(_CYCLE_LAUNCH_LOCK_PATH), "a+b")
     acquired = False
     try:
+        # Windows 字节锁要求锁定区域存在：空文件先写入 1 字节（与 guard_run.py 一致）。
+        f.seek(0, os.SEEK_END)
+        if f.tell() == 0:
+            f.write(b" ")
+            f.flush()
         deadline = time.time() + timeout
         while time.time() < deadline:
             try:
-                f.seek(0)
-                msvcrt.locking(f.fileno(), msvcrt.LK_NBLCK, 1)
-                acquired = True
-                break
+                acquired = _lock_acquire_nb(f)
+                if acquired:
+                    break
             except (OSError, IOError):
                 time.sleep(0.05)
         if not acquired:
@@ -133,8 +179,7 @@ def cycle_launch_lock(timeout: float = 3.0):
             yield
         finally:
             try:
-                f.seek(0)
-                msvcrt.locking(f.fileno(), msvcrt.LK_UNLCK, 1)
+                _lock_release(f)
             except (OSError, IOError) as e:
                 # 【2026-09-24 O-9 批次A】控制流零变更：外层 finally 的 f.close()
                 # 仍会释放字节锁（OS 级兜底），此处仅补留痕。

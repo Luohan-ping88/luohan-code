@@ -90,3 +90,15 @@ def test_degenerate_reference_is_safe():
     hist = np.array([10.0, 10.0])
     assert det._ks_vs_reference(np.array([0.5]), edges, hist) == 0.0
     assert det._ks_vs_reference(np.array([0.1, 0.2]), edges, np.array([10.0])) == 0.0
+    # 常量参考列（edges 全等）不得被判成 1.0 假漂移
+    assert det._ks_vs_reference(np.array([0.0, 0.0, 0.0]), np.zeros(11), np.full(10, 5.0)) == 0.0
+
+
+def test_constant_feature_not_flagged():
+    """真实数据里大量常量/哑变量列：同值输入不得触发 KS 报警。"""
+    det = DriftDetector()
+    det.reference = None
+    det.fit_reference(np.zeros((500, 2)), ["const_a", "const_b"])
+    rep = det.detect(np.zeros((500, 2)), ["const_a", "const_b"])
+    assert rep["max_ks"] == 0.0
+    assert rep["ks_flagged_count"] == 0

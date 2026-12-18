@@ -45,7 +45,7 @@
 | 套件 | 命令 | 结果 |
 |---|---|---|
 | 聚焦回归（golden / 跨周期 / e2e） | `pytest tests/golden/test_fusion_determinism.py tests/test_cross_period_state.py tests/e2e/test_full_pipeline.py -q` | **23 passed**（137.3s，914 warnings）— 与历史基线 23 一致；修复前 e2e 收集期 `ModuleNotFoundError: msvcrt` |
-| 新增/受影响单测 | `pytest tests/unit/test_calibration_eprocess.py tests/unit/test_drift_detector_ks.py tests/unit/test_calibration_drift_guard.py tests/unit/test_cycle_launch_lock_posix.py tests/test_adaptive_self_evolution.py -q` | **38 passed**（11.6s） |
+| 新增/受影响单测 | `pytest tests/unit/test_calibration_eprocess.py tests/unit/test_drift_detector_ks.py tests/unit/test_calibration_drift_guard.py tests/unit/test_cycle_launch_lock_posix.py tests/test_adaptive_self_evolution.py -q` | **39 passed**（10.2s） |
 | 全量 unit | 未执行 | 需小时级；本轮已覆盖改动面 + 聚焦回归 |
 | 覆盖率 | 未采集 | 本轮未跑 coverage；棘轮基线仍为 45.15% @ `022b743`（未验证） |
 
@@ -98,7 +98,8 @@
 | data_fetch | 7813 期，source=lecai，errors=0，fallback=False，688ms |
 | reconcile_archive | 完成；校准矩阵重拟合 n_periods=96，`ece_top1_cal=0.0324`，`joint_overconf=0.1614` |
 | continuous_review | 完成（新增推理 0 条） |
-| evaluation | 进行中（RFE 选特征） |
+| evaluation | 进行中（RFE 选特征 / HMM 拟合 / Copula 跨位置依赖观测） |
+| 跨位置依赖（本轮实测，n=7783） | Kendall τ 平均 0.0062、最大 0.0164（p=0.030），FDR-BH 显著位置对 **0/20** —— 未检出可检出的跨位置依赖，与"近 IID"既有结论一致 |
 | 产物 | `models/calibration_eprocess_state.json`（516 步 / log10 e=5.6195 / last_period=2026319，二次调用 `new_periods=0` 幂等） |
 
 ## 六、发现的问题、失败原因分类与遗留

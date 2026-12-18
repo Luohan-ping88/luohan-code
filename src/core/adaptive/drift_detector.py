@@ -142,6 +142,12 @@ class DriftDetector:
         hist = np.asarray(hist, dtype=float)
         if edges.size < 2 or hist.size != edges.size - 1 or hist.sum() <= 0:
             return 0.0
+        # 【2026-12-18】退化参考（常量列/重复边界/单一非空箱）上分箱 CDF 不是分布，
+        # KS 会算出 1.0 的假报警；此时交由 PSI 通道判断，KS 返回 0。
+        if not np.isfinite(edges).all() or edges[-1] - edges[0] <= 1e-12:
+            return 0.0
+        if int(np.count_nonzero(hist)) <= 1:
+            return 0.0
         cdf = np.concatenate([[0.0], np.cumsum(hist) / hist.sum()])
         idx = np.clip(np.searchsorted(edges, x, side="right") - 1, 0, hist.size - 1)
         lo, hi = edges[idx], edges[idx + 1]

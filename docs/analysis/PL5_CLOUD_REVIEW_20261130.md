@@ -1625,8 +1625,8 @@ K_t = Π_{s≤t} (1 + λ_s (y_s − p_s)),  λ_s = ±a / max(p_s, 1−p_s), a∈
 
 **测试**：新增 `tests/unit/test_calibration_eprocess.py`（15 例：鞅均值、Ville 上界、
 双向阴性对照、极端 p 夹逼、状态回滚、归档幂等/增量、回溯补录剔除、观测接线不改 halt）、
-`tests/unit/test_drift_detector_ks.py`（5 例）、`tests/unit/test_cycle_launch_lock_posix.py`（2 例）；
-受影响既有用例（自进化 6 + 熔断 3 等）全过，合计 **38 passed**；聚焦回归 **23 passed**；
+`tests/unit/test_drift_detector_ks.py`（6 例）、`tests/unit/test_cycle_launch_lock_posix.py`（2 例）；
+受影响既有用例（自进化 6 + 熔断 3 等）全过，合计 **39 passed**；聚焦回归 **23 passed**；
 `ruff`（改动文件）All checks passed；`big_file_gate` PASS；`workdir_boundary` `ok=true`。
 
 **回滚**：删除 `src/core/monitoring/calibration_eprocess.py` + 三处接线（guard/reporting 的

@@ -146,14 +146,14 @@ main.py / pl5_daily.py / scripts/run_cloud_daily_cycle.py
 | `src/app/tasks/reporting.py` | 传入 e-process 状态路径 + 日志 | 观测接线 |
 | `scripts/analysis/savce_evidence.py` | 举证脚本（鞅/Ville/功效/真实数据） | 举证 |
 | `scripts/analysis/drift_ks_evidence.py` | KS before/after 举证脚本 | 举证 |
-| `tests/unit/*` | 3 个新测试文件（22 例）+ 复用既有自进化/熔断用例 | 护栏 |
+| `tests/unit/*` | 3 个新测试文件（23 例）+ 复用既有自进化/熔断用例 | 护栏 |
 
 ## 5. 验证结果
 
 | 项 | 结果 |
 |---|---|
 | 聚焦回归（golden + 跨周期 + e2e） | **23 passed**（与基线 23 一致；修复前 e2e 无法收集） |
-| 新增/受影响单测 | **38 passed**（e-process 15 / KS 5 / 锁 2 / 自进化 6 / 熔断等 10） |
+| 新增/受影响单测 | **39 passed**（e-process 15 / KS 6 / 锁 2 / 自进化 6 / 熔断等 10） |
 | ruff（改动文件） | 新增/修改文件 **All checks passed**；`pl5_proc_utils.py` 12 项均为存量问题（基线 13 项，未新增） |
 | big_file_gate | **PASS**（无增长、无新巨文件） |
 | workdir_boundary | `{"ok": true, "staged_count": 0, "errors": []}` |

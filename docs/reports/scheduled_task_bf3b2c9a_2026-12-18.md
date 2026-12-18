@@ -56,7 +56,9 @@
 
 | SHA | 文件数 | 行数 | 摘要 |
 |---|---:|---|---|
-| `7a13687` | 16 | 见 `git show --stat` | POSIX 可运行性 P0（msvcrt→fcntl）+ KS 通道真实化 + SAVCE e-process + 举证脚本/证据 + 测试卫生（drift 落盘隔离） |
+| `7a13687` | 16 | +1852 / −41 | POSIX 可运行性 P0（msvcrt→fcntl）+ KS 通道真实化 + SAVCE e-process + 举证脚本/证据 + 测试卫生（drift 落盘隔离） |
+| `99f176f` | 3 | +153 / −2 | 当日报告 + 结构与质量评审 + 分析文档 7.38 |
+| `e95205f` | 5 | +25 / −6 | 常量/单箱参考列 KS 假报警护栏（6 例）+ 文档数字对齐 |
 
 汇报内容：`src/core/monitoring/calibration_eprocess.py`（新增）、
 `monitor/pl5_proc_utils.py`、`src/core/adaptive/drift_detector.py`、

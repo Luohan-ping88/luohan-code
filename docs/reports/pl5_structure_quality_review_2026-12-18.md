@@ -153,7 +153,7 @@ main.py / pl5_daily.py / scripts/run_cloud_daily_cycle.py
 | 项 | 结果 |
 |---|---|
 | 聚焦回归（golden + 跨周期 + e2e） | **23 passed**（与基线 23 一致；修复前 e2e 无法收集） |
-| 新增/受影响单测 | **31 passed**（e-process 15 / KS 5 / 锁 2 / 自进化 6 / 熔断 3） |
+| 新增/受影响单测 | **38 passed**（e-process 15 / KS 5 / 锁 2 / 自进化 6 / 熔断等 10） |
 | ruff（改动文件） | 新增/修改文件 **All checks passed**；`pl5_proc_utils.py` 12 项均为存量问题（基线 13 项，未新增） |
 | big_file_gate | **PASS**（无增长、无新巨文件） |
 | workdir_boundary | `{"ok": true, "staged_count": 0, "errors": []}` |

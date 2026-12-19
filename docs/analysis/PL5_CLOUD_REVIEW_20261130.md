@@ -1548,6 +1548,50 @@ SYNTHETIC(移除 2026300): new=[2026300]      -> should_fail=True    (新增即 
 
 **诚实声明**：本轮是**可维护性/正确性护栏**，不改变任何预测数值、排序、权重、门控与调度时点；不构成预测能力提升证据。
 
+### 7.38 第三十六轮（2026-12-19）：云端主链可运行性根治 + 联合覆盖相干性理论（放大律/三分解/MEJ）
+
+**问题 1（P0，云端整链不可运行）**：云端（Linux）副本 `python main.py schedule --once` 实测 29 步全部 BLOCKED，首错
+`数据获取失败: No module named 'msvcrt'`（23:14:21）。根因是两处「Windows-only 依赖在模块级无条件求值」：
+
+| 位置 | 语句 | 影响 |
+|---|---|---|
+| `monitor/pl5_proc_utils.py:21` | `import msvcrt` | 被 `src/core/data/collector.py:15` 导入 ⇒ **链首 data_fetch 直接失败**，DEP-GATE 连锁阻断 29 步 |
+| `monitor/pl5_guard.py:188` / `monitor/cycle_sentinel.py:84` | `subprocess.CREATE_NEW_PROCESS_GROUP \| ...` 模块级求值 | POSIX 无该常量 ⇒ `import`/测试收集 AttributeError（`test_restart_cap` 实测收集中断） |
+
+**修复**：字节锁按平台分支（Windows 保留 `msvcrt.locking` 语义；POSIX 用 `fcntl.flock`，同样进程退出自动释放），
+锁文件补 1 字节前导（Windows 语义）；detach flags 在非 Windows 退化为 `0`。新增
+`tests/unit/test_monitor_crossplatform.py`（6 例，子进程导入 + 互斥/可重入/锁文件非空）。修复后同一条命令
+data_fetch 成功（7814 条、最新期 2026339）并进入 evaluation/training。
+
+**问题 2（P1，口径失真且有明确数学结构）**：`cal_top8_all5`（五位置校准 Top-8 覆盖连乘）持续高估 16pp，但此前只被
+标注「近似」，未回答「该修边际还是修依赖」。本轮给出并验证了三段理论（新增
+`src/core/models/joint_hit_coherence.py`，纯函数）：
+
+1. **放大律**：`dQ/Q = Σ_p dq_p/q_p` ⇒ 联合相对偏差 = 各位置相对偏差之和（等水平时放大 **k=5** 倍）；
+   绝对量 `ΔQ = Σ_p δ_p·Π_{r≠p}q_r`，等偏差时 `δ·k·q^{k-1}`（q=0.8 时 **2.05×**）。
+2. **三分解恒等式**：`Ā−Ȳ = (Ā−Πp̂) + (Πp̂−Ȳ)`，两项可加、量纲同为联合概率。
+3. **MEJ（边际指数校正）**：`s_p=log p̂_p/log q̄_p`，`Q^MEJ=Π q_p^{s_p}`；只用边际命中率（样本 ×k）估计，
+   保留逐期模型信息，比「在 96 个联合事件上拟合单一温度」方差小。
+
+**证据（`scripts/analysis/joint_hit_coherence.py`，滚动样本外）**：
+
+| 项 | 值 |
+|---|---|
+| 开奖层依赖（7814 期 × 10 组 10×10 G 检验，BH-FDR） | **0/10 显著**（最小 q=0.630；最大 G=96.4，p=0.117） |
+| 归档 walk-forward（76 期）× 三分解 | 总偏差 **+17.73pp** = 边际 **+11.41pp** + 依赖 **+6.32pp**（SE 6.08pp，**z=+1.04 不显著**） |
+| 命中指示 φ（76 期） | max|φ|=0.16，噪声尺度 0.115（≈1.4σ） |
+| 命中数 K 分布 RPS（独立泊松二项 vs 实测） | 0.0072；实测 K=5 占 21.1%，独立预测 38.8% |
+| 联合置信样本外（56 期）Brier / LogLoss | 现行连乘 **0.1982 / 0.5868**；MEJ **0.1698 / 0.5225**；直接频率 0.1624 / 0.5094 |
+| 配对 bootstrap ΔMSE（MEJ−现行） | **−0.0284，95%CI [−0.0529, −0.0008]（显著更优）** |
+| 直接频率 / EB 凸组合 vs 现行 | −0.0358，CI 跨 0（不显著）；EB 权重收敛到 w=0（纯频率） |
+
+**落地边界**：生产只新增 `meta.joint_coherence` 诊断段（`refit_default` → `_joint_coherence`，实盘 96 期：
+总偏差 0.1614 = 边际 0.1283 + 依赖 0.0331；MEJ 联合估计 0.2655 vs 实测 0.2292，过度自信由 16.1pp 降至 3.6pp），
+**不改** `cal_top8_all5` 数值、不改排序、不改权重与门控；`diag` 键集合保持不变（既有契约测试原样通过）。
+
+**诚实声明**：MEJ 是置信口径校正，不是预测能力提升；PL5 近 IID（G 检验 0/10 显著、φ≈噪声），Top-k 排序不变。
+直接频率虽有最低点估计 Brier，但 56 期样本下 CI 跨 0，**暂不切换生产口径**，留待样本累积后复审。
+
 ---
 
 ## 8. 下一轮自动迭代队列
@@ -1581,7 +1625,8 @@ P2-2 预测-开奖对账 + 数字边际偏差重校准、
 **第二十九轮 自主解题技能封装（`.trae/skills/pl5-autonomous-solver/`）+ P1-4 按客户拍板关闭**、
 **第三十轮 P2-2 统一评估（walk-forward NLL/Brier/ECE/top-k；三项校准保持启用；新发现 joint Top8 过度自信 13.48pp 并落 meta.diag+告警，不修正数值）**、
 **第三十一~三十四轮 12-14/12-15 运维与可观测性（P2-2 复检勘误 / 触发器重建 / 静默吞异常治理 / O-35 定位）**、
-**第三十五轮 P1-3 任务图契约测试（29 步主链存在性 + 依赖无环 + 主链全覆盖；30 例含 6 项负对照）**。
+**第三十五轮 P1-3 任务图契约测试（29 步主链存在性 + 依赖无环 + 主链全覆盖；30 例含 6 项负对照）**、
+**第三十六轮 云端可运行性根治（msvcrt/`CREATE_*` 跨平台，链首恢复）+ 联合覆盖相干性理论（放大律/三分解/MEJ，只写 meta 诊断）**。
 
 1. ~~**P2-2 校准矩阵重拟合与统一评估**~~ ✅ **第三十轮（2026-12-13）完成**：矩阵每日对账后自动重拟合（103 期/5150 样本，knots 14/8/10/10/13）；walk-forward（49 期×5）显示 shrinkage ECE 0.0351→0.0209、digit 0.0119，NLL 差异均在噪声内；per-digit isotonic Top8 ECE 0.0548→0.0251；**新发现** `cal_top8_all5` 独立连乘过度自信 13.48pp（0.3872 vs 0.2524），已写入 `meta.diag` 并告警，保守口径改用 `cal_top8_min_pos`。结论：三项校准均保持启用，top-k 排序不变；样本 103 期仍不足以判定 Top1 优于 10% 基线。复现脚本：`F:\cloud\_sync\r30*.py`。
 2. ~~**P2-3 不确定性指标信息化**~~ ✅ 第十一轮已落地：三分量附加字段（`aleatoric`/`epistemic`/`boundary_risk`/`combined`），旧 uncertainty 保持不变；实测边界风险信息量最强（四分位 6.02pp）但未显著（<1 SE）。
@@ -1606,5 +1651,9 @@ P2-2 预测-开奖对账 + 数字边际偏差重校准、
 21. **P0-6-续：运行态文件 untrack 可行性（数据完整性，只读取证优先）**：评估对 `data/`、`deliverables/` 下被跟踪的运行态文件执行 `git rm --cached`（保留工作树）以获得 restore 免疫力；前置条件是证明全新 clone 仍可运行（data 可重抓、models 可重训、归档可从日志重建），需先出只读证据再改，禁止盲改。同时排查 2026320–2026323 预归档预测是否在 `logs/` 有逐期快照可回补；无则如实记为永久缺口，禁止估算回填。
 22. ~~**断号闸门内部空洞盲区（正确性）**~~ ✅ 第二十二轮已完成：`check_archive_gap` 新增 `internal_missing`，实测真实归档 10 个内部空洞（含 2026320–2026324）由"不可见"变为"WARNING 可见"；尾部 `ok` 语义不变（不阻断日循环），新增 5 项单测。
 23. ~~**归档内部空洞清理与闸门升级（数据完整性）**~~ ✅ 第二十五轮已完成升级：新增内部断号由 WARNING 升级为**对账任务 FAIL**（`should_fail_reconcile`）；已知基线 10 个空洞经核查全部存在于 `data/raw/pl5_history.txt`（7802 行）、属真实永久丢失（2026320–2026324 为 12-04 回滚丢失，其余为更早历史丢失，均无法回补），不阻断。证据：真实归档 `should_fail=False`；合成移除 2026300 → `True`。历史丢失期次禁止估算回填。
+24. ~~**P0 云端主链可运行性（msvcrt / CREATE_* 跨平台）**~~ ✅ 第三十六轮已完成：`pl5_proc_utils` 字节锁分支（POSIX=`fcntl.flock`）、`pl5_guard`/`cycle_sentinel` detach flags 非 Windows 取 0；6 例跨平台单测；修复后链首 data_fetch 恢复（7814 条 / 2026339）。**回滚**：仅两文件平台分支，`os.name=="nt"` 路径逐字未变。
+25. **P2-13 联合置信口径切换评审（待样本）**：`meta.joint_coherence` 已上线并每日留痕。切换判据（预先注册）：walk-forward ≥200 期 且 MEJ（或 EB 凸组合）对 `cal_top8_all5` 的配对 ΔMSE 95%CI 上界 <0 且 Top-k 排序不变（排序用原始概率，结构上不受影响）。未达判据前 `cal_top8_all5` **数值与语义一律不动**，消费方继续用 `cal_top8_min_pos`。复现：`python scripts/analysis/joint_hit_coherence.py`。
+26. **环境可复现性（依赖清单版本不可解析，P1）**：`requirements.txt:28 uvicorn==0.45.0`、`requirements-dev.txt:7 pytest-cov==7.1.0` 在 PyPI/镜像均无此版本（实际最高 0.44.0 / 7.0.0），`pip install -r` 直接解析失败；云端建环境只能按核心子集手工裁剪。建议：改为 `>=` 且上限锁定，或把 web/dev 依赖拆为可选并在 CI 只装 runtime 子集；改动前需在 Windows 生产 venv 上验证 `pip check`。
+27. **Windows-only 测试假设清理（P1）**：`tests/unit/test_restart_cap.py` 在 POSIX 收集即因 `subprocess.CREATE_NEW_PROCESS_GROUP` 失败（guard/sentinel 已修，但测试/脚本层仍有 `scripts/deploy/*` 直用 Windows 常量）。建议把部署脚本的平台常量集中到一个 `platform_flags` 工具并补 skipif。
 
 > 以上迭代均在云端副本执行；每轮必须附带“等价性/回归/回滚”三件套，且不得把运行态产物提交入库。

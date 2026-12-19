@@ -185,8 +185,17 @@ try:
 except Exception as _e:  # 留痕失败绝不能拖垮 guard
     log.warning("[pl5_guard.py:L92] 启动留痕失败(不影响 guard 运行): %r", _e)
 
+# 【2026-12-19 云端可运行性】CREATE_* 常量仅 Windows 存在；模块级求值会让
+# ``import monitor.pl5_guard`` 在 POSIX 直接 AttributeError（云端测试收集即报错）。
+# 非 Windows 用 0（POSIX 无 creationflags 语义，Popen 默认即等价分离）。
 _DETACH_FLAGS = (
-    subprocess.CREATE_NEW_PROCESS_GROUP | subprocess.CREATE_NO_WINDOW | subprocess.DETACHED_PROCESS
+    (
+        subprocess.CREATE_NEW_PROCESS_GROUP
+        | subprocess.CREATE_NO_WINDOW
+        | subprocess.DETACHED_PROCESS
+    )
+    if os.name == "nt"
+    else 0
 )
 
 

@@ -32,6 +32,7 @@ USAGE
 """
 
 import logging
+import os
 import subprocess
 import sys
 from datetime import datetime
@@ -80,8 +81,16 @@ MAX_RESTARTS_PER_DAY = MAX_PIPELINE_RESTARTS_PER_DAY
 # pl5_launcher.py / pl5_guard.py 三处副本漂移，自愈路径因此显著更慢。
 # 现统一从 build_safe_env() 现算（含内存感知降级），禁止再内联副本。
 
+# 【2026-12-19 云端可运行性】同 pl5_guard.py：CREATE_* 仅 Windows 存在，
+# 模块级求值会让 POSIX 上 import/测试收集直接 AttributeError；非 Windows 取 0。
 _DETACH_FLAGS = (
-    subprocess.CREATE_NEW_PROCESS_GROUP | subprocess.CREATE_NO_WINDOW | subprocess.DETACHED_PROCESS
+    (
+        subprocess.CREATE_NEW_PROCESS_GROUP
+        | subprocess.CREATE_NO_WINDOW
+        | subprocess.DETACHED_PROCESS
+    )
+    if os.name == "nt"
+    else 0
 )
 
 LOGS.mkdir(parents=True, exist_ok=True)

@@ -344,6 +344,59 @@ def _diagnostics(
     return diag
 
 
+def _joint_coherence(
+    cm: "CalibrationMatrix", archive: dict[str, Any], min_periods: int = 30
+) -> dict[str, Any]:
+    """联合覆盖相干性诊断（第三十六轮新增，只写 ``meta.joint_coherence``）。
+
+    动机：``_diagnostics`` 只给出「过度自信总量」，无法回答「该修边际还是修依赖」。
+    本函数把总量拆成 边际校准项 + 依赖项（恒等式见
+    ``src/core/models/joint_hit_coherence.py`` 模块 docstring 第二节），并给出
+    MEJ 校正后的联合估计、命中数分布 RPS 与命中指示 φ——全部是**描述性诊断**，
+    不改变任何预测数值/排序/置信输出。
+    """
+    try:
+        from src.core.models.joint_hit_coherence import POSITIONS as JC_POS
+        from src.core.models.joint_hit_coherence import summarize
+    except ImportError as e:  # 可选增强项：缺失即跳过，不影响重拟合
+        logger.debug("[calibration] 相干性诊断跳过(import): %s", e)
+        return {}
+
+    q_rows: list[list[float]] = []
+    hit_rows: list[list[int]] = []
+    for rec in archive.values():
+        try:
+            if not (rec.get("reconciled") and rec.get("actual")):
+                continue
+            preds = rec.get("predictions") or {}
+            fps = {p: (preds.get(p) or {}).get("fused_probs") or [] for p in JC_POS}
+            if not all(len(fps[p]) >= 10 for p in JC_POS):
+                continue
+            q_row: list[float] = []
+            hit_row: list[int] = []
+            for p in JC_POS:
+                cal = cm.calibrate_probs(p, fps[p])
+                if cal is None:
+                    q_row = []
+                    break
+                q_row.append(float(min(1.0, float(np.sort(np.asarray(cal, float))[-8:].sum()))))
+                hit_row.append(
+                    1
+                    if int(rec["actual"][p])
+                    in np.argsort(-np.asarray(fps[p][:10], float))[:8].tolist()
+                    else 0
+                )
+            if not q_row:
+                continue
+            q_rows.append(q_row)
+            hit_rows.append(hit_row)
+        except (KeyError, TypeError, ValueError):
+            continue
+    if len(q_rows) < min_periods:
+        return {}
+    return summarize(q_rows, hit_rows)
+
+
 def refit_default(
     archive_path: Path | str = _ARCHIVE_PATH,
     save_path: Path | str = DEFAULT_CALIB_PATH,
@@ -365,6 +418,7 @@ def refit_default(
         logger.warning(f"[calibration] 重拟合未就绪(保留旧文件): {cm.meta()}")
         return {"ok": False, "reason": "not_ready", "meta": cm.meta()}
     # 健康自检：量化期级连乘的过度自信（只写 meta，不改映射/输出）
+    _arch: dict[str, Any] = {}
     try:
         _arch = json.loads(Path(archive_path).read_text(encoding="utf-8"))
         _arch = _arch.get("records", _arch)
@@ -380,6 +434,14 @@ def refit_default(
                 )
     except Exception as _de:  # 诊断失败不影响重拟合落盘
         logger.debug("[calibration] 健康自检跳过: %s", _de)
+    # 【第三十六轮】联合覆盖相干性诊断：把过度自信拆成「边际校准项 + 依赖项」
+    try:
+        if _arch:
+            _joint = _joint_coherence(cm, _arch)
+            if _joint:
+                cm._meta["joint_coherence"] = _joint
+    except Exception as _je:  # 诊断增强项失败同样不阻断落盘
+        logger.debug("[calibration] 联合相干性诊断跳过: %s", _je)
     if not cm.save(save_path):
         return {"ok": False, "reason": "save_failed", "meta": cm.meta()}
     return {"ok": True, "meta": cm.meta(), "path": str(save_path)}

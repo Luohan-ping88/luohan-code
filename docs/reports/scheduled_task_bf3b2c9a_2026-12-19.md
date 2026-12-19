@@ -155,7 +155,10 @@ s_p = log p̂_p / log q̄_p        Q^MEJ = Π_p q_p^{s_p}
 | 23:20:13 | 断点续跑：`检测到上一轮已完成 4/29 个任务`（data_fetch/process_monitor/reconcile_archive/continuous_review） | 运行日志第 50 行 |
 | 23:22:17 | training 启动（模型加载缺 `enhanced_predictor_v10.pkl` 属首次训练预期告警） | 运行日志 |
 | 23:24:54–23:25:02 | 五位置逐位模型训练完成（wan/qian/bai/shi/ge，每位 ~8.3s）；Copula 5 维 7784 样本拟合完成；跨位置 τ 观测 0/20 显著 | `[心跳] 位置 ge 全部模型训练完成`、`[N-09]` |
-| 之后 | stacking / 序列模型训练进行中（单核 75% CPU、RSS 545MB），未在沙箱存活期内收尾 | `ps` 实测 |
+| 23:40:00 | 训练进入第二轮（同序五位置 + Copula 再拟合），为 stacking/融合阶段重训基模型 | 运行日志 9162–9172 行 |
+| 23:55:34 | `[Stacking V2] 初始化完成`（基学习器 rf+lgbm、logistic 元学习器、5 折），六处「推理延迟≤5s」校验通过 | 运行日志 14829 行起 |
+| 23:58:02 | 训练进入第三轮（样本 7794，Copula τ 复算 0/20 显著） | 运行日志 18940–18944 行 |
+| 之后 | 仍在 training 内循环（单核 86% CPU、进程 CPU 时间 30 分钟），未在沙箱存活期内收尾 | `ps` 实测 |
 
 ### 6.2 产物路径（本轮已生成）
 
@@ -214,13 +217,25 @@ python main.py schedule --once        # 单轮完整主链（29 步），支持�
 | 项 | 值 |
 |---|---|
 | 分支 | `trae/agent-22b0df88e745c2d1`（基于云端副本 HEAD `6ff5ef2`） |
-| 提交 | 见文末「提交记录」（提交后回填 SHA） |
-| 推送 | 见 §8.1 |
+| 提交 | `d20b424`（10 文件，+1482 / −7），见 §8.1 后续修订 |
+| 推送 | **未推送**（无凭据通道） |
 | 未入库 | `logs/`、`results/`、`data/`、`models/` 运行态产物按仓库纪律不提交；仅提交源码/测试/脚本/文档 |
 
-### 8.1 推送状态
+### 8.1 推送状态（如实说明）
 
-本轮结束时回填（远端 `origin` 是否可达、推送结果与远端 SHA 核对）。
+`git push -u origin HEAD` 实测失败：
+
+```
+致命错误：could not read Username for 'https://github.com': terminal prompts disabled
+```
+
+环境无 GitHub token/SSH 私钥/`gh` 凭据（`env` 与 `git config` 均无），因此**本轮未推送**，仅在本地分支提交。
+推送通道可用时的等价操作：
+
+```bash
+git push -u origin trae/agent-22b0df88e745c2d1     # 或按团队流程合入 main
+# 推送后核对：git rev-list --left-right --count origin/main...HEAD
+```
 
 ## 九、下一轮计划
 
@@ -242,4 +257,9 @@ python main.py schedule --once        # 单轮完整主链（29 步），支持�
 
 ## 附：提交记录
 
-（提交后回填 SHA 与推送核对结果）
+| SHA | 说明 |
+|---|---|
+| `d20b424` | 主提交：P0 跨平台修复 + 联合覆盖相干性理论 + 测试 + 分析文档 7.38 + 本报告 |
+| 后续补录 | 运行时间线/推送状态回填（如为独立提交，SHA 见 `git log`） |
+
+推送核对：**未推送**（无凭据），详见 §8.1。

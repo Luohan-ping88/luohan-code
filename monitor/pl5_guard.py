@@ -185,9 +185,18 @@ try:
 except Exception as _e:  # 留痕失败绝不能拖垮 guard
     log.warning("[pl5_guard.py:L92] 启动留痕失败(不影响 guard 运行): %r", _e)
 
+_POSIX = os.name != "nt"
 _DETACH_FLAGS = (
-    subprocess.CREATE_NEW_PROCESS_GROUP | subprocess.CREATE_NO_WINDOW | subprocess.DETACHED_PROCESS
+    0
+    if _POSIX
+    else (
+        subprocess.CREATE_NEW_PROCESS_GROUP
+        | subprocess.CREATE_NO_WINDOW
+        | subprocess.DETACHED_PROCESS
+    )
 )
+# POSIX 无 creationflags：用新会话脱离父进程，避免随终端/父进程退出被回收。
+_DETACH_KWARGS = {"start_new_session": True} if _POSIX else {}
 
 
 def _launch(script_path: Path, log_name: str, extra_args=None) -> int:
@@ -206,6 +215,7 @@ def _launch(script_path: Path, log_name: str, extra_args=None) -> int:
             stderr=subprocess.STDOUT,
             creationflags=_DETACH_FLAGS,
             close_fds=True,
+            **_DETACH_KWARGS,
         )
     log.info(
         f"launched {script_path.name} pid={proc.pid} -> {log_name} "

@@ -16,7 +16,7 @@ import pytest
 
 from src.core.models import online_regret_weights as rw
 
-ARCHIVE = pathlib.Path("F:/PL5/data/archive/prediction_archive.json")
+ARCHIVE = pathlib.Path(__file__).resolve().parents[2] / "data" / "archive" / "prediction_archive.json"
 
 
 @pytest.fixture()

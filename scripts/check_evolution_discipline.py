@@ -17,7 +17,9 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
-ROOT = Path(r"F:\PL5")
+# 仓库根按本文件位置推导（原硬编码 F:\PL5 会让 Linux/云端副本上所有规则文件
+# 都判为「(file missing)」，纪律检查整体假红）。
+ROOT = Path(__file__).resolve().parents[1]
 
 # ---------------------------------------------------------------- A. 表述层
 # (违禁短语, 为什么禁, 正确表述)

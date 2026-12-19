@@ -53,16 +53,32 @@ if str(_p5_root) not in _p5_sys.path:
 
 from src.core.utils.logger import get_logger  # O-32 补全：统一 PL5 命名空间  # noqa: E402
 
-_stream = sys.stderr
-if hasattr(sys.stderr, "buffer"):
-    _stream = io.TextIOWrapper(
-        sys.stderr.buffer, encoding="utf-8", errors="replace", line_buffering=True
+# 【O-8 生产零写入】日志配置改为显式调用（main/scheduler 入口），不再在 import 期
+# logging.basicConfig(FileHandler)：原实现会让任何 import 本模块的代码（含 pytest 采集）
+# 在 cwd 下凭空创建 logs/backup.log，触发测试隔离哨兵 HARD，且 cwd 非项目根时日志写错位置。
+_log_configured = False
+
+
+def _configure_logging() -> None:
+    """幂等配置日志：仅 CLI/调度入口调用，import 期零文件写入。"""
+    global _log_configured
+    if _log_configured:
+        return
+    _log_configured = True
+    log_dir = _p5_root / "logs"
+    log_dir.mkdir(parents=True, exist_ok=True)
+    stream = sys.stderr
+    if hasattr(stream, "buffer"):
+        stream = io.TextIOWrapper(
+            stream.buffer, encoding="utf-8", errors="replace", line_buffering=True
+        )
+    logging.basicConfig(
+        level=logging.INFO,
+        format="%(asctime)s - %(name)s - %(levelname)s - %(message)s",
+        handlers=[logging.FileHandler(str(log_dir / "backup.log"), encoding="utf-8"), logging.StreamHandler(stream)],
     )
-logging.basicConfig(
-    level=logging.INFO,
-    format="%(asctime)s - %(name)s - %(levelname)s - %(message)s",
-    handlers=[logging.FileHandler("logs/backup.log", encoding="utf-8"), logging.StreamHandler(_stream)],
-)
+
+
 logger = logging.getLogger("PL5.scripts.utility.auto_backup")
 
 
@@ -783,6 +799,7 @@ def start_auto_backup_scheduler(schedule_time: str = "02:00"):
 
 def main():
     """主函数"""
+    _configure_logging()
     parser = argparse.ArgumentParser(description="PL5 自动备份系统")
     parser.add_argument("--daily", action="store_true", help="执行每日备份")
     parser.add_argument("--manual", action="store_true", help="执行手动备份")

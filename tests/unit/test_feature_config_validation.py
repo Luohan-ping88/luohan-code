@@ -170,11 +170,12 @@ class TestNoConfigEnableSet:
         "volatility_range",
     }
 
-    def test_default_config_has_21_groups(self):
+    def test_default_config_has_22_groups(self):
         from src.core.features.engineer import FeatureConfig
 
-        assert len(FeatureConfig.DEFAULT_CONFIG) == 21, (
-            "DEFAULT_CONFIG 组数应等于 feature_config_v9.json 的 21 组（结构不变量）"
+        assert len(FeatureConfig.DEFAULT_CONFIG) == 22, (
+            "DEFAULT_CONFIG 组数应等于 feature_config_v9.json 的 22 组（结构不变量；"
+            "2026-12-19 补入 pl5_morphology 后由 21 升为 22）"
         )
 
     def test_no_config_path_equals_legacy_16(self):

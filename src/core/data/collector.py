@@ -15,6 +15,7 @@ import requests
 from monitor.pl5_proc_utils import current_cycle_start
 from src.core.config import LOGS_DIR
 from src.core.monitoring.performance_monitor import track_performance
+from src.core.utils.atomic_io import atomic_replace, atomic_write_text
 from src.core.utils.errors import (
     DataError,
     DataLoadError,
@@ -360,8 +361,8 @@ class PL5DataCollectorV8:
                     logger.warning("获取的数据内容过少，可能无效")
                     return None
 
-                with open(self.raw_data_path, "w", encoding="utf-8") as f:
-                    f.write(response.text)
+                # 原子写：中途崩溃/断电不得留下半截 raw，否则下次会拿残缺缓存当上游数据。
+                atomic_write_text(self.raw_data_path, response.text)
 
                 duration_ms = (time.time() - start_time) * 1000
                 structured_logger.log_operation_success(
@@ -852,6 +853,7 @@ class PL5DataCollectorV8:
             logger.warning(f"[R1] 交叉校验执行失败(非阻断，沿用原数据): {_cv_e!r}")
 
         # 保存到 processed 目录
+        processed_tmp = None
         try:
             # 【2026-10-14 修复】必须走实例属性 self.processed_data_path（构造期统一派生，
             #   并且是 O-8 测试隔离的重定向锚点）：原先用模块常量 PROCESSED_DATA_DIR 现拼
@@ -866,11 +868,20 @@ class PL5DataCollectorV8:
             # 不落盘，避免被表格软件当作数值显示时吞掉前导零(如 07509→7509)。
             # 内存 df 仍保留该列；engineer 在特征工程时也会按需用分位列重新合成，
             # 且合成采用字符串拼接(非 int)，前导零永不丢失。
-            df.drop(columns=["full_number"], errors="ignore").to_csv(processed_file, index=False)
+            # 原子写：processed 是交叉校验/后续训练的权威存量，写一半被读到会污染整批特征。
+            processed_tmp = processed_file.with_suffix(processed_file.suffix + ".tmp")
+            df.drop(columns=["full_number"], errors="ignore").to_csv(processed_tmp, index=False)
+            atomic_replace(processed_tmp, processed_file)
+            processed_tmp = None
             logger.info(
                 f"数据已保存到 processed 目录(已剔除派生合并列 full_number): {processed_file}"
             )
         except Exception as e:  # 边界统一捕获异常并记录（含异常对象）
+            if processed_tmp is not None:
+                try:
+                    processed_tmp.unlink(missing_ok=True)
+                except OSError:
+                    pass
             logger.warning(f"保存 processed 数据失败（非致命）: {e!s}")
 
         try:

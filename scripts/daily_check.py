@@ -95,6 +95,19 @@ def _resolve_git() -> str:
     if found:
         return found
 
+    # POSIX（CI/Linux 云端副本）：cron/systemd 同样可能不注入含 git 的 PATH，
+    # 补标准安装位，避免 git 健康检查恒 rc=-2 退化成 0/0/0。
+    if os.name != "nt":
+        for _posix_cand in (
+            "/usr/bin/git",
+            "/usr/local/bin/git",
+            "/opt/homebrew/bin/git",
+            "/snap/bin/git",
+        ):
+            if Path(_posix_cand).is_file():
+                return _posix_cand
+        return "git"
+
     _rel_candidates = (
         r"Programs\WorkBuddy\resources\vendor\PortableGit\mingw64\bin\git.exe",
         r"Programs\WorkBuddy\resources\vendor\PortableGit\cmd\git.exe",

@@ -30,3 +30,6 @@ uvicorn==0.45.0
 # --- 工具 ---
 requests==2.33.1
 python-dotenv==1.2.2
+# 配置解析：src/core/config.py（model_config.yaml）、config_effective.py、
+# state_registry.py 均依赖 yaml；缺失会让模型超参静默回落默认值，必须列入核心依赖。
+PyYAML==6.0.3

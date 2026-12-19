@@ -3,3 +3,7 @@
 *.sh    text eol=lf
 *.timer text eol=lf
 *.service text eol=lf
+
+# Windows 批处理必须以 CRLF 检出：cmd.exe 解析 LF-only .bat 会错位
+# （goto/label 与多行块被截断）。仓库内 .bat 统一按 CRLF 落盘。
+*.bat   text eol=crlf

@@ -53,9 +53,13 @@ SHAPE_CODES = ["asc", "desc", "concave", "convex", "flat", "mixed"]
 
 
 def _load_history(path: str = "data/raw/pl5_history.txt") -> dict[int, dict[str, int]]:
-    """解析 pl5_history.txt -> {period: {pos: digit}}。优先复用 signal_gate。"""
+    """解析 pl5_history.txt -> {period: {pos: digit}}。优先复用 signal_gate。
+
+    走 gate_api 而非直连 signal_gate：后者扇入有上限（gate_api 单点收口），
+    直连会让扇入 +1 触发 test_gate_api_surface 的 fan-in 门禁。
+    """
     try:
-        from src.core.adaptive.signal_gate import _load_history as _sg_load
+        from src.core.adaptive.gate_api import _load_history as _sg_load
 
         if path == "data/raw/pl5_history.txt":
             return _sg_load()
@@ -88,12 +92,18 @@ def _digit_matrix(history: dict[int, dict[str, int]]) -> tuple[list[int], np.nda
     return periods, D
 
 
-def _rolling(df_base: pd.DataFrame, name: str, arr: np.ndarray, periods: list[int]) -> None:
-    """写入原值 + 短/中/长滚动均值（min_periods=窗口，前若干行为 NaN，无泄漏）。"""
-    df_base[name] = arr.astype("float64")
-    ser = pd.Series(arr.astype("float64"), index=periods)
+def _rolling(cols: dict[str, np.ndarray], name: str, arr: np.ndarray, periods: list[int]) -> None:
+    """写入原值 + 短/中/长滚动均值（min_periods=窗口，前若干行为 NaN，无泄漏）。
+
+    结果先收集进 dict，由调用方一次性建表 —— 逐列 ``df[c] = ...`` 会让宽表
+    反复 realloc（pandas 实测 PerformanceWarning: highly fragmented），
+    在 ~160 列规模上成为特征工程的热点开销。
+    """
+    vals = arr.astype("float64")
+    cols[name] = vals
+    ser = pd.Series(vals, index=periods)
     for w in (SHORT, MEDIUM, LONG):
-        df_base[f"{name}_r{w}"] = ser.rolling(w, min_periods=w).mean().values
+        cols[f"{name}_r{w}"] = ser.rolling(w, min_periods=w).mean().to_numpy()
 
 
 def build_morphology_feature_matrix(
@@ -105,28 +115,28 @@ def build_morphology_feature_matrix(
     """
     periods, D = _digit_matrix(history)
     n = len(periods)
-    df = pd.DataFrame(index=periods)
+    cols: dict[str, np.ndarray] = {}
 
     # ── 1) 012 路：逐位路数 + 全号各路计数 ──
     route = D % 3  # (n,5)
     for j, pos in enumerate(POSITIONS):
         r = route[:, j]
-        _rolling(df, f"{pos}_route012", r, periods)
+        _rolling(cols, f"{pos}_route012", r, periods)
         for v in (0, 1, 2):
-            _rolling(df, f"{pos}_r{v}", (r == v).astype("int64"), periods)
+            _rolling(cols, f"{pos}_r{v}", (r == v).astype("int64"), periods)
     cnt0 = (route == 0).sum(axis=1)
     cnt1 = (route == 1).sum(axis=1)
     cnt2 = (route == 2).sum(axis=1)
-    _rolling(df, "agg_route0_cnt", cnt0, periods)
-    _rolling(df, "agg_route1_cnt", cnt1, periods)
-    _rolling(df, "agg_route2_cnt", cnt2, periods)
-    _rolling(df, "agg_route_max_cnt", np.maximum.reduce([cnt0, cnt1, cnt2]), periods)
+    _rolling(cols, "agg_route0_cnt", cnt0, periods)
+    _rolling(cols, "agg_route1_cnt", cnt1, periods)
+    _rolling(cols, "agg_route2_cnt", cnt2, periods)
+    _rolling(cols, "agg_route_max_cnt", np.maximum.reduce([cnt0, cnt1, cnt2]), periods)
 
     # ── 2) 和尾 ──
     sum_digits = D.sum(axis=1)
     sum_tail = sum_digits % 10
-    _rolling(df, "agg_sum_tail", sum_tail, periods)
-    _rolling(df, "agg_sum_tail_odd", sum_tail % 2, periods)
+    _rolling(cols, "agg_sum_tail", sum_tail, periods)
+    _rolling(cols, "agg_sum_tail_odd", sum_tail % 2, periods)
 
     # ── 3) 对子/组三形态 ──
     pair_count = np.zeros(n, dtype="int64")
@@ -135,9 +145,9 @@ def build_morphology_feature_matrix(
         vals, cnts = np.unique(D[i], return_counts=True)
         pair_count[i] = int((cnts >= 2).sum())
         max_freq[i] = int(cnts.max())
-    _rolling(df, "agg_pair_count", pair_count, periods)
-    _rolling(df, "agg_has_pair", (pair_count >= 1).astype("int64"), periods)
-    _rolling(df, "agg_max_freq", max_freq, periods)
+    _rolling(cols, "agg_pair_count", pair_count, periods)
+    _rolling(cols, "agg_has_pair", (pair_count >= 1).astype("int64"), periods)
+    _rolling(cols, "agg_max_freq", max_freq, periods)
 
     # ── 4) 升降凸凹形态（六态 one-hot）──
     diffs = D[:, 1:] - D[:, :-1]  # (n,4) 相邻位差
@@ -172,7 +182,7 @@ def build_morphology_feature_matrix(
             else:
                 shape[i] = "mixed"
     for code in SHAPE_CODES:
-        _rolling(df, f"shape_{code}", (shape == code).astype("int64"), periods)
+        _rolling(cols, f"shape_{code}", (shape == code).astype("int64"), periods)
 
     # ── 5) 跨期重号（仅用 D_{i-1}，无泄漏）──
     if n >= 2:
@@ -180,8 +190,8 @@ def build_morphology_feature_matrix(
         for i in range(1, n):
             repeat_prev[i] = int(len(set(D[i].tolist()) & set(D[i - 1].tolist())))
         # 第 0 期无上期，置 NaN（与滚动缺失一致，不强行填 0 避免偏斜）
-        _rolling(df, "agg_repeat_prev", repeat_prev, periods)
-        df.loc[periods[0], "agg_repeat_prev"] = np.nan
+        _rolling(cols, "agg_repeat_prev", repeat_prev, periods)
+        cols["agg_repeat_prev"][0] = np.nan
 
     # ── 6) AC 值：两两绝对差的不同值个数 − 4 ──
     ac = np.zeros(n, dtype="int64")
@@ -191,9 +201,9 @@ def build_morphology_feature_matrix(
             for b in range(a + 1, 5):
                 diffs_set.add(abs(int(D[i, a]) - int(D[i, b])))
         ac[i] = len(diffs_set) - 4
-    _rolling(df, "agg_ac", ac, periods)
+    _rolling(cols, "agg_ac", ac, periods)
 
-    return df
+    return pd.DataFrame(cols, index=periods)
 
 
 def build_morphology_feature_frame(
@@ -244,9 +254,15 @@ def add_pl5_morphology_features(df: pd.DataFrame) -> pd.DataFrame:
                 aligned[:m] = feat[c].values[:m]
                 out[c] = aligned
             return out
-        for c in feat.columns:
-            out[c] = feat[c].values
-        return out
+        # 一次性 concat 合并（~160 列）；逐列 `out[c] = ...` 会触发 pandas
+        # highly-fragmented 告警并带来 O(列数²) 的 realloc 开销。
+        # 仅在无重名列时走 concat，保证与「逐列覆盖」完全相同的列顺序/取值语义。
+        if any(c in out.columns for c in feat.columns):
+            for c in feat.columns:
+                out[c] = feat[c].to_numpy()
+            return out
+        feat.index = out.index
+        return pd.concat([out, feat], axis=1)
     except Exception as e:  # 边界统一捕获全部异常（fail-open）
         logger.warning(f"[pl5_morphology] 形态特征计算失败，降级返回原 df: {e!r}")
         return df.copy()

@@ -735,6 +735,9 @@ class FeatureConfig:
         "nonlinear",
         "pattern_recognition",
         "deep_learning",
+        # 【2026-12-19】pl5_morphology 同属 enabled=False 的新增组；不排除会让
+        # use_config=False 路径凭空多启 148 列形态特征（与既有组同名风险同前）。
+        "pl5_morphology",
     })
 
     def __init__(self, config_path: Path | None = None):  # 需人工确认（隐式 Optional）

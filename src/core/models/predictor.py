@@ -134,7 +134,9 @@ class CopulaModel:
         data = np.asarray(data, dtype=float)
         # pandas corr(method='kendall') 内部使用快速排序 O(n·log(n))，
         # 比手写 O(n²) Python 循环快 100 倍以上
-        tau = pd.DataFrame(data).corr(method="kendall").values
+        # 【兼容】pandas CoW（2.x 起）下 .values 可能是只读视图，必须先取可写副本，
+        # 否则下方 fill_diagonal 抛 ValueError: underlying array is read-only。
+        tau = pd.DataFrame(data).corr(method="kendall").to_numpy(copy=True)
         np.fill_diagonal(tau, 1.0)
         self.kendall_tau = tau
         self._fitted = True

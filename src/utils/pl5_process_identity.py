@@ -33,6 +33,7 @@ from __future__ import annotations
 import json
 import logging
 import os
+import re
 import time
 from pathlib import Path
 
@@ -81,9 +82,17 @@ def _norm(text: str | None) -> str:
     return (text or "").lower()
 
 
+# POSIX 上 Windows 绝对路径（C:\... / \\server\share）会被 Path.resolve() 当成
+# 相对路径拼到 PROJECT_ROOT 下，从而把"他处进程"误判成本系统进程（误杀风险）。
+_WIN_ABS_RE = re.compile(r"^(?:[A-Za-z]:[\\/]|\\\\)")
+
+
 def _resolve_under_project(path_str: str) -> Path | None:
     """若 path_str 解析后位于 PROJECT_ROOT 之下则返回其 Path，否则返回 None。"""
     try:
+        if os.name != "nt" and _WIN_ABS_RE.match(path_str):
+            # 非 Windows 宿主上不可能存在 C:\ 盘符路径 ⇒ 直接判为外部进程，绝不误杀。
+            return None
         p = Path(path_str)
         if not p.is_absolute():
             p = (PROJECT_ROOT / p).resolve()

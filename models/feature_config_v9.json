@@ -112,5 +112,9 @@
   "pl5_basic_patterns": {
     "enabled": true,
     "description": "排列五基本模式特征组(客户要求V-basic; 已强制开启)"
+  },
+  "pl5_morphology": {
+    "enabled": false,
+    "description": "排列五形态特征组(012路/和尾/对子/升降凸凹/跨期重号/AC值 + 短中长滚动均值); 默认关闭, 待 walk-forward 三门确认后启用"
   }
 }

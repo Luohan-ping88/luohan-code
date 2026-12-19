@@ -68,7 +68,12 @@ def check(root: Path, staged: list[str]) -> list[str]:
             resolved.relative_to(root)
         except ValueError:
             errors.append(f"outside_root: {name}")
-        if str(resolved).lower().startswith(FORBIDDEN_PREFIX):
+        # 原始暂存名与解析后路径都要查：POSIX 上 "F:\PL5\..." 会被 resolve 成
+        # 项目内的相对路径，只看 resolved 会漏判本地工作区路径混入提交。
+        _raw_norm = name.replace("/", "\\").lower()
+        if _raw_norm.startswith(FORBIDDEN_PREFIX) or str(resolved).lower().startswith(
+            FORBIDDEN_PREFIX
+        ):
             errors.append(f"local_workspace: {name}")
 
     return errors

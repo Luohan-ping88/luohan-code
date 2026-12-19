@@ -291,11 +291,49 @@ def _import_proc_utils():
     return pl5_proc_utils
 
 
+def _lock_fh(fh) -> bool:
+    """非阻塞独占字节锁（Windows: msvcrt / POSIX: flock）。拿不到返回 False。"""
+    try:
+        # Windows 的 msvcrt.locking 要求锁定区域存在：空文件先补 1 字节，
+        # 否则首次运行必抛 OSError 被误判为"另一实例在跑"，审计被永久跳过。
+        fh.seek(0, os.SEEK_END)
+        if fh.tell() == 0:
+            fh.write(b" ")
+            fh.flush()
+        fh.seek(0)
+        if os.name == "nt":
+            import msvcrt
+
+            msvcrt.locking(fh.fileno(), msvcrt.LK_NBLCK, 1)
+        else:
+            import fcntl
+
+            fcntl.flock(fh.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+        return True
+    except Exception:
+        return False
+
+
+def _unlock_fh(fh) -> None:
+    try:
+        fh.seek(0)
+        if os.name == "nt":
+            import msvcrt
+
+            msvcrt.locking(fh.fileno(), msvcrt.LK_UNLCK, 1)
+        else:
+            import fcntl
+
+            fcntl.flock(fh.fileno(), fcntl.LOCK_UN)
+    except Exception:
+        pass
+
+
 @contextlib.contextmanager
 def run_mutex(path=None):
     """进程级互斥（主防线）：同一时刻只允许一个 wrapper 推进审计。
 
-    用「文件存在 + 首字节区域 msvcrt 强制排他锁」，不用「文件存在即锁」
+    用「文件存在 + 首字节区域 OS 排他锁」，不用「文件存在即锁」
     —— 后者在进程被强杀后必然留下陈文件，变成永久互斥（同类 fail-open）。
     排他锁由 OS 在进程死亡时自动释放，无残留风险。
     拿不到锁文件（IO 异常）时**不阻塞**（按 acquired=True 放行）。
@@ -309,11 +347,7 @@ def run_mutex(path=None):
               file=sys.stderr)
         yield True
         return
-    try:
-        import msvcrt
-
-        msvcrt.locking(fh.fileno(), msvcrt.LK_NBLCK, 1)
-    except Exception:
+    if not _lock_fh(fh):
         # 已锁定（另一实例在跑）或平台不支持字节锁
         try:
             fh.close()
@@ -324,13 +358,7 @@ def run_mutex(path=None):
     try:
         yield True
     finally:
-        try:
-            import msvcrt
-
-            fh.seek(0)
-            msvcrt.locking(fh.fileno(), msvcrt.LK_UNLCK, 1)
-        except Exception:
-            pass
+        _unlock_fh(fh)
         try:
             fh.close()
         except Exception:

@@ -261,7 +261,13 @@ def test_root_logger_warns_when_log_file_unwritable(tmp_path: Path) -> None:
         f"实测 rc={proc.returncode}\nstdout={stdout!r}\nstderr={stderr!r}"
     )
     # ③ 告警必须带原异常信息（含 Errno），否则无法判断是「目录占位」还是「句柄占用」
-    assert "Errno 13" in combined or "PermissionError" in combined, (
+    # POSIX 下「路径是目录」抛 IsADirectoryError(21)，Windows 下抛 PermissionError(13)，
+    # 两者都是「原始异常已透出」的合格证据。
+    assert (
+        "Errno 13" in combined
+        or "PermissionError" in combined
+        or "IsADirectoryError" in combined
+    ), (
         f"告警未带原始异常信息，排障不可用: {combined!r}"
     )
 

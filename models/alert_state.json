@@ -1,6 +1,6 @@
 {
   "schema": "pl5.alert_state/1.0",
-  "updated_at": "2026-11-30T00:04:03.902183+08:00",
+  "updated_at": "2026-12-19T23:14:21.311025+08:00",
   "alerts": {
     "674208912ef9ad94": {
       "alert_id": "674208912ef9ad94",
@@ -583,6 +583,26 @@
       "resolve_reason": null,
       "provenance": {
         "pid": 8232,
+        "argv0": "main.py",
+        "caller": "alert_center.py:329"
+      }
+    },
+    "f23833df3ebf6c18": {
+      "alert_id": "f23833df3ebf6c18",
+      "severity": "ERROR",
+      "source": "scheduler",
+      "message": "任务因上游失败被阻断: process_monitor, reconcile_archive, continuous_review, evaluation, optimization, training, self_evolve, incremental_training, first_prediction_verification, second_prediction_verification, third_prediction_verification, deep_strategy_optimization, prediction_preview, final_prediction, final_prediction_verification, pre_sale_prediction, research_sweep, send_report, signal_gate_sweep, horizon_drift_sweep, oc_decision_sweep, direction_admission_shadow, learning_artifact_sweep, lockbox_sweep, learning_contract, supervisor_sweep, auto_action_sweep, observability_center_sweep",
+      "dedup_key": "依赖门控",
+      "status": "open",
+      "owner": "scheduler",
+      "first_seen": "2026-12-19T23:14:21.309869+08:00",
+      "last_seen": "2026-12-19T23:14:21.309869+08:00",
+      "count": 1,
+      "acknowledged_at": null,
+      "resolved_at": null,
+      "resolve_reason": null,
+      "provenance": {
+        "pid": 7052,
         "argv0": "main.py",
         "caller": "alert_center.py:329"
       }
@@ -2202,11 +2222,32 @@
         "argv0": "main.py",
         "caller": "alert_center.py:329"
       }
+    },
+    {
+      "event": "raised",
+      "alert_id": "f23833df3ebf6c18",
+      "severity": "ERROR",
+      "source": "scheduler",
+      "message": "任务因上游失败被阻断: process_monitor, reconcile_archive, continuous_review, evaluation, optimization, training, self_evolve, incremental_training, first_prediction_verification, second_prediction_verification, third_prediction_verification, deep_strategy_optimization, prediction_preview, final_prediction, final_prediction_verification, pre_sale_prediction, research_sweep, send_report, signal_gate_sweep, horizon_drift_sweep, oc_decision_sweep, direction_admission_shadow, learning_artifact_sweep, lockbox_sweep, learning_contract, supervisor_sweep, auto_action_sweep, observability_center_sweep",
+      "dedup_key": "依赖门控",
+      "status": "open",
+      "owner": "scheduler",
+      "first_seen": "2026-12-19T23:14:21.309869+08:00",
+      "last_seen": "2026-12-19T23:14:21.309869+08:00",
+      "count": 1,
+      "acknowledged_at": null,
+      "resolved_at": null,
+      "resolve_reason": null,
+      "provenance": {
+        "pid": 7052,
+        "argv0": "main.py",
+        "caller": "alert_center.py:329"
+      }
     }
   ],
   "_last_writer": {
-    "pid": 7064,
-    "argv0": "cycle_sentinel.py",
+    "pid": 7052,
+    "argv0": "main.py",
     "caller": "alert_center.py:198"
   }
 }

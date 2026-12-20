@@ -59,6 +59,15 @@
       "alpha": 0.1,
       "note": "【2026-12-01 AI 自主轨·概率校准】p_out=α·p+(1-α)/10 向均匀基线收缩，严格单调 ⇒ Top-k 排名与命中率不变，仅修正过自信（步行前推折外 NLL 2.3281→2.3034）。证据/复现：scripts/analysis/skill_benchmark.py；回滚：enabled=false。"
     },
+    "no_signal_gate": {
+      "enabled": true,
+      "window": 120,
+      "min_periods": 40,
+      "lambda_grid": 21,
+      "edge_t": -2.0,
+      "flat_epsilon": 0.0012,
+      "note": "【2026-12-20 实证审计】8 码集合的『影响力必须被样本外证据赢得』。125 期 480 个位置-期实测：覆盖率 0.7667（零假设 0.80）、真实数字平均名次 5.4833（5.5）、ΔNLL=+0.0198(t=+1.99) 劣于均匀；7794 期结构检验（边际/转移/冷热/遗漏/自相关/跨位置/日期）FDR 后全零 ⇒ 无技能。门在 BELOW_GATE 时按期号确定性轮转排除两位（覆盖期望仍 0.80，不再制造『某数字被系统性排除』的伪结构）；一旦样本外 ΔNLL<0 且 t≤edge_t 自动切回模型排序（EDGE_DETECTED）。证据/复现：scripts/analysis/prediction_kernel_audit.py；回滚：enabled=false 或 env PL5_NO_SIGNAL_GATE=0。"
+    },
     "digit_bias_recalibration": {
       "enabled": true,
       "window": 200,

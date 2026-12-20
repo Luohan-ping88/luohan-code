@@ -24,6 +24,8 @@ import pandas as pd
 
 from src.core.config import DATA_DIR, MODELS_DIR
 from src.core.data.collector import PL5DataCollector
+from src.core.evaluation import proper_scoring_gate as _psg
+from src.core.evaluation import regime_policy as _regime
 from src.core.features.engineer import FeatureEngineer
 from src.core.models.enhanced_predictor import EnhancedPL5Predictor
 from src.core.utils.atomic_io import atomic_write_json
@@ -646,6 +648,19 @@ class StrategyEvaluator:
         """
         try:
             cfg = (best_result or {}).get("strategy_config", {})
+            p = MODELS_DIR / "evaluation_feedback.json"
+            # 【2026-12-20】HOLD 且未评估到在任策略时 details 为空：沿用既有权重，
+            # 绝不把 None 覆盖写回生产反馈（否则等于静默清空生效权重）。
+            if not cfg and p.exists():
+                try:
+                    prev = json.loads(p.read_text(encoding="utf-8"))
+                    cfg = {
+                        "feature_selection": prev.get("feature_selection"),
+                        "ensemble_method": prev.get("ensemble_method"),
+                        "model_weights": prev.get("model_weights"),
+                    }
+                except Exception:  # 边界统一捕获：旧反馈不可读 → 不沿用，保持原行为
+                    cfg = {}
             payload = {
                 "best_strategy_name": best_strategy_name,
                 "feature_selection": cfg.get("feature_selection"),
@@ -655,9 +670,14 @@ class StrategyEvaluator:
                 "top3_accuracy": overall.get("top3_accuracy"),
                 "top5_accuracy": overall.get("top5_accuracy"),
                 "top8_accuracy": overall.get("top8_accuracy"),
+                # 【2026-12-20】恰当评分留痕：ΔNLL（越小越好，0=均匀基线）与裁决，
+                # 供 learning_history / 学习契约 / 健康聚合读取，替代纯 top8 口径。
+                "delta_nll": overall.get("delta_nll"),
+                "logloss": overall.get("logloss"),
+                "proper_scoring": overall.get("proper_scoring"),
+                "selection_verdict": (overall.get("proper_scoring") or {}).get("verdict"),
                 "timestamp": now_utc8().isoformat(),
             }
-            p = MODELS_DIR / "evaluation_feedback.json"
             atomic_write_json(p, payload)
             logger.info(
                 f"[评估反馈] 已持久化最佳策略: {best_strategy_name} "
@@ -1021,6 +1041,10 @@ class StrategyEvaluator:
             # 旧式 total_tests = test_window * 5 假设每个位置都跑满 test_window 期；
             # 一旦某位置因样本不足/跳过而少跑，分母虚高 => 命中率被系统性低估。
             actual_total_tests = 0
+            # 【2026-12-20】恰当评分累计（跨位置合并，语义同 _backtest_position）
+            nll_n = 0
+            nll_delta_sum = 0.0
+            nll_delta_sq = 0.0
 
             # 【O-25 P2 D2·2026-09-28】深度回测硬时限：第二阶段此前只有"进门"预算
             # （remaining_time>10min），进入后无任何时限——评估异常放大时可无限侵占
@@ -1049,6 +1073,9 @@ class StrategyEvaluator:
                 total_top5_hits += pos_results["top5_hits"]
                 total_top8_hits += pos_results["top8_hits"]
                 actual_total_tests += int(pos_results.get("total_tests", 0) or 0)
+                nll_n += int(pos_results.get("nll_n", 0) or 0)
+                nll_delta_sum += float(pos_results.get("nll_delta_sum", 0.0) or 0.0)
+                nll_delta_sq += float(pos_results.get("nll_delta_sq", 0.0) or 0.0)
 
                 if _pos_deadline is not None and now_utc8() > _pos_deadline:
                     _done = POSITION_NAMES.index(pos) + 1
@@ -1061,6 +1088,7 @@ class StrategyEvaluator:
 
             # 计算总体指标（分母=各位置实际测试数之和；全为 0 时返回 0.0 不除零）
             total_tests = actual_total_tests
+            _proper = _psg.summarize(nll_n, nll_delta_sum, nll_delta_sq)
             results["overall"] = {
                 "top1_accuracy": total_top1_hits / total_tests if total_tests > 0 else 0,
                 "top3_accuracy": total_top3_hits / total_tests if total_tests > 0 else 0,
@@ -1071,6 +1099,9 @@ class StrategyEvaluator:
                 "top3_hits": total_top3_hits,
                 "top5_hits": total_top5_hits,
                 "top8_hits": total_top8_hits,
+                "logloss": _proper.get("logloss"),
+                "delta_nll": _proper.get("delta_nll"),
+                "proper_scoring": _proper,
             }
 
             results["success"] = True
@@ -1161,6 +1192,12 @@ class StrategyEvaluator:
         top8_hits = 0
         total_tests = 0
         predict_errors = 0
+        # 【2026-12-20 打破死循环】同时累计恰当评分（ΔNLL）：top8_accuracy 的零假设
+        # 期望恒为 8/10=0.80（组合恒等式），排序差异全是采样噪声；ΔNLL 才能真正区分
+        # 「分布更接近真值」与「只是换了 8 个号码」。只存一阶/二阶和，不落逐样本数组。
+        nll_n = 0
+        nll_delta_sum = 0.0
+        nll_delta_sq = 0.0
 
         for i in range(test_window):
             target_idx = test_start_idx + i
@@ -1245,6 +1282,12 @@ class StrategyEvaluator:
                 if actual_value in top_k[:8]:
                     top8_hits += 1
 
+                _d = _psg.delta_nll(pos_pred.get("fused_probs"), actual_value)
+                if _d is not None:
+                    nll_n += 1
+                    nll_delta_sum += _d
+                    nll_delta_sq += _d * _d
+
             except Exception as e:  # 边界统一捕获异常并记录（含异常对象）
                 predict_errors += 1
                 logger.debug(
@@ -1267,6 +1310,10 @@ class StrategyEvaluator:
             "top3_accuracy": top3_hits / total_tests if total_tests > 0 else 0,
             "top5_accuracy": top5_hits / total_tests if total_tests > 0 else 0,
             "top8_accuracy": top8_hits / total_tests if total_tests > 0 else 0,
+            "nll_n": nll_n,
+            "nll_delta_sum": round(nll_delta_sum, 10),
+            "nll_delta_sq": round(nll_delta_sq, 10),
+            "proper_scoring": _psg.summarize(nll_n, nll_delta_sum, nll_delta_sq),
         }
 
     def evaluate_all_strategies(
@@ -1509,6 +1556,10 @@ class StrategyEvaluator:
 
             total_top1_hits = total_top3_hits = total_top5_hits = total_top8_hits = 0
             total_tests = 0
+            # 【2026-12-20】恰当评分累计（口径同 _backtest_position）
+            nll_n = 0
+            nll_delta_sum = 0.0
+            nll_delta_sq = 0.0
 
             for target_idx in range(start, end):
                 # 【2026-09-02 P0′修复 · 去除前视泄漏】
@@ -1584,10 +1635,17 @@ class StrategyEvaluator:
                     if actual_value in top_k[:8]:
                         total_top8_hits += 1
 
+                    _d = _psg.delta_nll(pos_pred.get("fused_probs"), actual_value)
+                    if _d is not None:
+                        nll_n += 1
+                        nll_delta_sum += _d
+                        nll_delta_sq += _d * _d
+
             if total_tests == 0:
                 return {"strategy_name": strategy_name, "success": False, "error": "无有效测试期"}
 
             # 计算总体指标（total_tests = 命中测试期数 × 5 个位置）
+            _proper = _psg.summarize(nll_n, nll_delta_sum, nll_delta_sq)
             results = {
                 "strategy_name": strategy_name,
                 "strategy_config": strategy,
@@ -1602,6 +1660,9 @@ class StrategyEvaluator:
                     "top3_hits": total_top3_hits,
                     "top5_hits": total_top5_hits,
                     "top8_hits": total_top8_hits,
+                    "logloss": _proper.get("logloss"),
+                    "delta_nll": _proper.get("delta_nll"),
+                    "proper_scoring": _proper,
                 },
             }
 
@@ -1622,20 +1683,101 @@ class StrategyEvaluator:
             logger.exception(f"评估策略 {strategy_name} 失败: {e}")
             return {"strategy_name": strategy_name, "success": False, "error": str(e)}
 
+    @staticmethod
+    def _incumbent_strategy_name() -> str:
+        """当前生效策略名（models/evaluation_feedback.json）；缺失/损坏 → ``default``。"""
+        try:
+            fb = json.loads((MODELS_DIR / "evaluation_feedback.json").read_text(encoding="utf-8"))
+            name = fb.get("best_strategy_name")
+            return str(name) if name else "default"
+        except Exception:  # 边界统一捕获：反馈缺失/损坏 = 无在任策略，回落默认
+            return "default"
+
     def _find_best_strategy(self, results: dict) -> dict:
-        """找出最佳策略"""
+        """选出最佳策略 —— 用恰当评分 + 显著性裁决，而不是恒等式命中率。
+
+        【2026-12-20 打破死循环】原实现按 ``overall['top8_accuracy']`` 排序。该指标的
+        零假设期望恒为 0.80（8 个互不相同数字覆盖 10 个数字中的 8 个），30 期窗口下单点
+        噪声约 3.27pp，因此排序结果每晚在噪声带内漂移，'更优策略'下一轮必然回退。
+
+        现交给 ``regime_policy``（拟合/保持/退场三态 + 切换边际）裁决：
+          1. 用**在任策略**的恰当评分证据判定状态：FIT（可拟合）/ HOLD（灰带）/
+             SHED（已失效）/ COLLECT（证据不足）；
+          2. FIT / HOLD 时，只有"挑战者自身 ACCEPT 且 ΔNLL 比在任者再好出
+             ``switch_margin``"才切换；SHED 时，未失效且更优的候选可接手；
+          3. 其余一律**不切换**（``hold=True``），保留 evaluation_feedback.json
+             里已生效的策略。'不切换'是有效结论，而不是再从噪声里挑赢家。
+
+        ``score`` 字段仍保留 top8_accuracy，仅供只读展示与历史兼容，不再参与排序。
+        ``PL5_PROPER_SCORING=0`` 可回滚为旧的 Top-8 排序。
+        """
+        if os.environ.get("PL5_PROPER_SCORING", "1").strip() in {"0", "false", "False", "off"}:
+            return self._find_best_strategy_legacy(results)
+
+        overalls = {
+            name: r["overall"]
+            for name, r in results.items()
+            if isinstance(r, dict) and r.get("success") and isinstance(r.get("overall"), dict)
+        }
+        if not overalls:
+            return self._find_best_strategy_legacy(results)
+
+        # 评估窗口通常 20–30 期 × 5 位 = 100–150 样本，故此处样本门槛下调到 100；
+        # 显著性门槛不动（p≤0.01、ΔNLL≤-0.01 才允许"拟合"）。
+        policy = {**_regime.DEFAULT_POLICY,
+                  "min_samples": min(_regime.DEFAULT_POLICY["min_samples"], 100)}
+        incumbent = self._incumbent_strategy_name()
+
+        if incumbent not in overalls:
+            # 冷启动/在任策略本次未评估：只接受"自身显著优于均匀"的候选，否则站在 default
+            acc = [
+                (_psg.improvement_of(o), name)
+                for name, o in overalls.items()
+                if _psg.verdict_of(o) == "ACCEPT" and _psg.improvement_of(o) is not None
+            ]
+            if acc:
+                acc.sort()
+                name = acc[0][1]
+                regime, sw = _regime.FIT, {"switch": True, "reason": "冷启动：候选自身显著优于均匀"}
+            else:
+                name = "default" if "default" in results else next(iter(results))
+                regime, sw = _regime.COLLECT, {"switch": False, "reason": "冷启动：无合格候选，用 default"}
+        else:
+            regime_info = _regime.decide(overalls[incumbent].get("proper_scoring") or {}, policy=policy)
+            regime = regime_info["state"]
+            sw = _regime.switch_target(overalls, incumbent, regime, policy)
+            name = sw.get("target") if sw.get("switch") else incumbent
+            logger.info(
+                f"[拟合政策] 在任={incumbent} 状态={regime}({regime_info.get('reason')}) "
+                f"→ {'切换 ' + str(name) if sw.get('switch') else '保持'} ({sw.get('reason')})"
+            )
+
+        result = results.get(name) or {}
+        overall = result.get("overall") or {}
+        gain = _psg.improvement_of(overall)
+        return {
+            "name": name,
+            "score": overall.get("top8_accuracy", 0) or 0,
+            "tiebreak": overall.get("top3_accuracy", 0) or 0,
+            "proper_score": None if gain is None else -gain,
+            "verdict": _psg.verdict_of(overall),
+            "regime": regime,
+            "hold": not bool(sw.get("switch")),
+            "selection_basis": (
+                f"regime_{regime.lower()}_switch" if sw.get("switch") else f"regime_{regime.lower()}_hold"
+            ),
+            "switch_reason": sw.get("reason"),
+            "details": result,
+        }
+
+    def _find_best_strategy_legacy(self, results: dict) -> dict:
+        """旧口径（Top-8 命中率排序）：仅用于 ``PL5_PROPER_SCORING=0`` 回滚。"""
         best_strategy = None
         best_score = -1
-
         for strategy_name, result in results.items():
             if result.get("success", False) and "overall" in result:
-                # 【2026-07-28修复】使用 Top-8 命中率作为主要评分指标（与运营目标一致：
-                # 用户关注的是「Top-8 是否命中」）；Top-3 仅作同分兜底排序。
-                # 原实现用 Top-3 且阶段一仅在 1 期样本上评估 → 选择纯噪声、且与命中目标错位。
                 score = result["overall"].get("top8_accuracy", 0)
                 tie = result["overall"].get("top3_accuracy", 0)
-                # 【2026-07-29修复】原写法误用未定义变量 best（NameError: name 'best' is not defined），
-                # 导致 optimization/佐证/深度策略优化 等 6 任务在 Top-8 同分时全部失败。应引用 best_strategy。
                 prev_tie = best_strategy["tiebreak"] if best_strategy else -1
                 if score > best_score or (score == best_score and tie > prev_tie):
                     best_score = score
@@ -1643,9 +1785,11 @@ class StrategyEvaluator:
                         "name": strategy_name,
                         "score": score,
                         "tiebreak": tie,
+                        "verdict": "LEGACY",
+                        "hold": False,
+                        "selection_basis": "legacy_top8_accuracy",
                         "details": result,
                     }
-
         return best_strategy
 
     def get_strategy_comparison_report(self, evaluation_result: dict) -> str:
@@ -1663,21 +1807,24 @@ class StrategyEvaluator:
 
         # 表头
         report.append(
-            f"{'策略名称':<20} {'Top-1':<8} {'Top-3':<8} {'Top-5':<8} {'Top-8':<8} {'状态':<10}"
+            f"{'策略名称':<20} {'Top-1':<8} {'Top-3':<8} {'Top-5':<8} {'Top-8':<8} "
+            f"{'ΔNLL':<10} {'裁决':<12}"
         )
-        report.append("-" * 80)
+        report.append("-" * 88)
 
         for strategy_name, result in strategies.items():
             if result.get("success", False):
                 overall = result.get("overall", {})
-                marker = " 🏆" if best and best.get("name") == strategy_name else ""
+                _d = overall.get("delta_nll")
+                _d_txt = f"{float(_d):+.5f}" if _d is not None else "n/a"
+                _v = _psg.verdict_of(overall)
                 report.append(
                     f"{strategy_name:<20} "
                     f"{overall.get('top1_accuracy', 0):.4f}{'':<4} "
                     f"{overall.get('top3_accuracy', 0):.4f}{'':<4} "
                     f"{overall.get('top5_accuracy', 0):.4f}{'':<4} "
                     f"{overall.get('top8_accuracy', 0):.4f}{'':<4} "
-                    f"✅{marker}"
+                    f"{_d_txt:<10} {_v:<12}"
                 )
             else:
                 report.append(
@@ -1686,8 +1833,11 @@ class StrategyEvaluator:
 
         if best:
             report.append("\n" + "=" * 80)
-            report.append(f"🏆 最佳策略: {best.get('name')}")
-            report.append(f"   Top-8命中率: {best.get('score', 0):.4f}")
+            if best.get("hold"):
+                report.append(f"⏸ 保留在任策略(HOLD): {best.get('name')} —— 无策略显著优于均匀分布")
+            else:
+                report.append(f"🏆 最佳策略: {best.get('name')} (ΔNLL={best.get('details', {}).get('overall', {}).get('delta_nll')})")
+            report.append(f"   Top-8命中率(仅展示, 零假设期望恒 0.80): {best.get('score', 0):.4f}")
             report.append("=" * 80)
 
         return "\n".join(report)

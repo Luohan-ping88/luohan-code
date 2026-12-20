@@ -32,6 +32,7 @@ USAGE
 """
 
 import logging
+import os
 import subprocess
 import sys
 from datetime import datetime
@@ -80,9 +81,18 @@ MAX_RESTARTS_PER_DAY = MAX_PIPELINE_RESTARTS_PER_DAY
 # pl5_launcher.py / pl5_guard.py 三处副本漂移，自愈路径因此显著更慢。
 # 现统一从 build_safe_env() 现算（含内存感知降级），禁止再内联副本。
 
+_POSIX = os.name != "nt"
 _DETACH_FLAGS = (
-    subprocess.CREATE_NEW_PROCESS_GROUP | subprocess.CREATE_NO_WINDOW | subprocess.DETACHED_PROCESS
+    0
+    if _POSIX
+    else (
+        subprocess.CREATE_NEW_PROCESS_GROUP
+        | subprocess.CREATE_NO_WINDOW
+        | subprocess.DETACHED_PROCESS
+    )
 )
+# POSIX 无 creationflags：用新会话脱离父进程，避免随终端/父进程退出被回收。
+_DETACH_KWARGS = {"start_new_session": True} if _POSIX else {}
 
 LOGS.mkdir(parents=True, exist_ok=True)
 logging.basicConfig(
@@ -186,6 +196,7 @@ def _launch(script: Path, log_name: str, args=None) -> int:
             stderr=subprocess.STDOUT,
             creationflags=_DETACH_FLAGS,
             close_fds=True,
+            **_DETACH_KWARGS,
         )
     log.info(
         f"launched {script.name} pid={proc.pid} -> {log_name} "

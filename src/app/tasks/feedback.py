@@ -200,10 +200,61 @@ def run_feedback_learning(self) -> bool:
 
         # 写入自学习系统(真正消费的信号)
         sl = SelfLearningSystem()
+        extra = {"model_position_hits": model_position_hits}
+        # 【2026-12-20 打破死循环】同时把「恰当评分」ΔNLL 写进学习历史：
+        # top8 命中率的零假设期望恒为 0.80（组合恒等式），涨跌都是采样噪声，用它
+        # 当学习目标必然「这轮提升、下轮回退」；ΔNLL(模型分布−均匀分布) 在无技能时
+        # 对称波动、有技能时才系统性为负，是能被积累与检验的目标。
+        try:
+            from src.core.models.no_signal_gate import window_evidence
+
+            _ev = window_evidence(window=30, min_periods=5)
+            if _ev:
+                extra["delta_nll"] = round(float(_ev["delta_nll"]), 6)
+                extra["delta_nll_n"] = int(_ev["n"])
+                extra["delta_nll_t"] = round(float(_ev["t"]), 4)
+                extra["nll_window_periods"] = 30
+                logger.info(
+                    "[feedback_learning] 恰当评分证据: ΔNLL=%+.5f (n=%d, t=%+.2f; "
+                    "0=与均匀分布等技能, 负值=优于均匀)",
+                    extra["delta_nll"],
+                    extra["delta_nll_n"],
+                    extra["delta_nll_t"],
+                )
+        except Exception as _ps_e:  # 边界统一捕获异常并记录（含异常对象）
+            logger.warning(f"[feedback_learning] 恰当评分证据计算失败(非阻断): {_ps_e}")
+        # 【2026-12-20】每期通道自证：盘点公开可得的信息通道，逐条做样本外条件检验。
+        # 外部物理信号（球位/球速/换球记录/机械态）属彩票中心机密、拿不到，所以
+        # "还能不能拟合"只能由公开通道的证据回答；全部不通过 → 停止拟合，等新信息源。
+        try:
+            from src.core.evaluation.information_channel_audit import run_and_persist
+
+            _ch = run_and_persist(df=data)
+            logger.info(
+                "[feedback_learning] 信息通道自证: verdict=%s accepted=%s tests=%s",
+                _ch.get("verdict"),
+                _ch.get("accepted_channels"),
+                _ch.get("n_tests"),
+            )
+        except Exception as _ch_e:  # 边界统一捕获异常并记录（含异常对象）
+            logger.warning(f"[feedback_learning] 信息通道自证失败(非阻断): {_ch_e}")
+        # 【2026-12-20】每期假设挖掘：机械枚举非常规假设 → 发现段显著 → 复制段复现，
+        # 只有两段都成立才登记 survivor。轮换批次，保证"每期都在挖"且成本可控。
+        try:
+            from src.core.evaluation.hypothesis_miner import run_cycle
+
+            _hm = run_cycle(df=data)
+            logger.info(
+                "[feedback_learning] 假设挖掘: batch=%s tests=%s survivors=%s",
+                _hm.get("batch"), _hm.get("n_tests"),
+                [x.get("channel") for x in _hm.get("survivors", [])],
+            )
+        except Exception as _hm_e:  # 边界统一捕获异常并记录（含异常对象）
+            logger.warning(f"[feedback_learning] 假设挖掘失败(非阻断): {_hm_e}")
         sl.record_prediction_accuracy(
             per_position_top8,
             edge,
-            extra={"model_position_hits": model_position_hits},
+            extra=extra,
         )
         weakness = sl.diagnose_weaknesses()
         logger.info(

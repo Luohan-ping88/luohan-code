@@ -15,6 +15,7 @@ import json
 import numpy as np
 
 from src.core.adaptive import SuperLearningCoordinator
+from src.core.evaluation import hypothesis_miner as _hm
 from src.core.evaluation import information_channel_audit as _audit
 from src.core.evaluation import proper_scoring_gate as psg
 from src.core.evaluation import regime_policy as _regime
@@ -423,3 +424,55 @@ def test_load_last_audit_handles_missing_and_corrupt(tmp_path):
     assert _audit.load_last_audit(p) == {}
     p.write_text("{not json", encoding="utf-8")
     assert _audit.load_last_audit(p) == {}
+
+
+# ───────────────────────────────────────────────────────────────────────────
+#  假设挖掘：机械枚举 + 双段复制（发现段显著不算数，复制段复现才算）
+# ───────────────────────────────────────────────────────────────────────────
+
+
+def _miner_df(n=1000, informative=True):
+    import pandas as pd
+
+    rng = np.random.default_rng(7)
+    wan = rng.integers(0, 10, n).tolist()
+    if informative:
+        for t in range(1, n):
+            wan[t] = (wan[t - 1] + 1) % 10
+    df = pd.DataFrame(
+        {
+            "period": [f"2020{i:04d}" for i in range(n)],
+            "date": pd.date_range("2020-01-01", periods=n, freq="D"),
+            "wan": wan,
+        }
+    )
+    for pos in ("qian", "bai", "shi", "ge"):
+        df[pos] = rng.integers(0, 10, n)
+    return df
+
+
+def test_miner_discovers_real_lag_rule():
+    rep = _hm.mine(_miner_df(informative=True), batch=0, batches=1)
+    assert rep["verdict"] == "SURVIVOR_FOUND"
+    assert any(s["channel"] == "lag1" and s["position"] == "wan" for s in rep["survivors"])
+
+
+def test_miner_random_data_has_no_survivor():
+    rep = _hm.mine(_miner_df(informative=False), batch=0, batches=1)
+    assert rep["survivors"] == []
+    assert rep["verdict"] == "NO_SURVIVOR"
+
+
+def test_miner_cycle_rotates_batches_and_trims(tmp_path):
+    p = tmp_path / "mining.json"
+    seen = []
+
+    def fake(_df=None, batch=0):
+        seen.append(batch)
+        return {"verdict": "NO_SURVIVOR", "survivors": [], "n_tests": 0}
+
+    for _ in range(3):
+        _hm.run_cycle(df=None, path=p, keep=2, miner=fake)
+    assert seen == [0, 1, 2]
+    data = json.loads(p.read_text(encoding="utf-8"))
+    assert len(data) == 2 and data[-1]["batch"] == 2

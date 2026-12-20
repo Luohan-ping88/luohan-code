@@ -238,6 +238,19 @@ def run_feedback_learning(self) -> bool:
             )
         except Exception as _ch_e:  # 边界统一捕获异常并记录（含异常对象）
             logger.warning(f"[feedback_learning] 信息通道自证失败(非阻断): {_ch_e}")
+        # 【2026-12-20】每期假设挖掘：机械枚举非常规假设 → 发现段显著 → 复制段复现，
+        # 只有两段都成立才登记 survivor。轮换批次，保证"每期都在挖"且成本可控。
+        try:
+            from src.core.evaluation.hypothesis_miner import run_cycle
+
+            _hm = run_cycle(df=data)
+            logger.info(
+                "[feedback_learning] 假设挖掘: batch=%s tests=%s survivors=%s",
+                _hm.get("batch"), _hm.get("n_tests"),
+                [x.get("channel") for x in _hm.get("survivors", [])],
+            )
+        except Exception as _hm_e:  # 边界统一捕获异常并记录（含异常对象）
+            logger.warning(f"[feedback_learning] 假设挖掘失败(非阻断): {_hm_e}")
         sl.record_prediction_accuracy(
             per_position_top8,
             edge,

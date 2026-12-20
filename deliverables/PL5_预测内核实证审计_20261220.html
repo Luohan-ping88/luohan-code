@@ -137,6 +137,31 @@
   机制级信息一旦可得，应作为新通道登记后重新自证，而不是直接放宽阈值。
 </p>
 
+<h3>0.3 假设挖掘器：机械枚举「非常规假设」，双段复制挡住自我欺骗</h3>
+<p>
+  授权自主迭代之后，真正的风险不是想不到新点子，而是<b>想得太多、再事后挑一个看起来
+  不错的</b>（多重比较 + 事后选择 = 必然出现假发现）。因此「跳出常规」被定义成两件
+  可执行的事：
+</p>
+<ul>
+  <li><b>机械枚举</b>：lag1–lag8、期号模 2–10、上期和值模 3/4/5/7、星期奇偶、
+      日期分桶、数字模 3 等 24 类假设 × 5 个位置 = <b>120 个可检验假设</b>；
+      每期只挖 1/4 批次，轮换覆盖，成本约 1.5 秒/期。</li>
+  <li><b>双段复制</b>：在 35%–70% 段「发现」（BH 校正 q≤0.05），必须在 70%–100% 段
+      「独立复现」（ΔNLL&lt;0、单侧 p≤0.05、覆盖率≥95%）才登记 survivor。</li>
+</ul>
+<p>
+  真实数据 7794 期、4 个批次全覆盖 120 个假设：<b>survivor = 0</b>
+  （<code>NO_SURVIVOR</code>）。这不是"没挖"，而是"挖过了、且在样本外站不住"。
+  阈值不透传、不手工放宽；一旦某个假设两段都成立，会自动进入台账，作为
+  <code>regime_policy</code> 的 FIT 证据。
+</p>
+<p class="note">
+  台账：<code>models/hypothesis_mining.json</code>（最近 60 轮，含每轮 batch/tests/
+  survivors）。测试里构造了一条真实规则（<code>wan<sub>t</sub> = (wan<sub>t−1</sub>+1) mod 10</code>），
+  挖掘器能在复制段把它检出——说明这套机制不是"永远返回 0"的橡皮章。
+</p>
+
 <h2>1. 证据 A：生产归档 vs 真实开奖</h2>
 <p class="note">
   数据源 <code>data/archive/prediction_archive.json</code>：只取
@@ -533,18 +558,20 @@
     <tr><td><code>src/core/strategy_evaluator.py</code></td><td>修改</td><td>overall 增补恰当评分；选择改为拟合四态 + 切换边际；反馈落 ΔNLL</td></tr>
     <tr><td><code>src/core/adaptive/super_learning.py</code></td><td>修改</td><td>学习分数优先 -ΔNLL；新增 <code>gates.proper</code></td></tr>
     <tr><td><code>src/app/_scheduler_task_handlers.py</code></td><td>修改</td><td>学习契约注入生产归档 ΔNLL 证据</td></tr>
-    <tr><td><code>src/app/tasks/feedback.py</code></td><td>修改</td><td>每日对账后写 30 期窗口 ΔNLL 到学习历史，并执行公开信息通道自证</td></tr>
+    <tr><td><code>src/app/tasks/feedback.py</code></td><td>修改</td><td>每日对账后写 ΔNLL 到学习历史，并执行通道自证 + 假设挖掘</td></tr>
+    <tr><td><code>src/core/evaluation/hypothesis_miner.py</code></td><td>新增</td><td>机械枚举 24 类假设、轮换批次、双段复制登记 survivor</td></tr>
     <tr><td><code>src/core/models/no_signal_gate.py</code></td><td>修改</td><td>新增 <code>window_evidence()</code> 供学习环复用同一口径</td></tr>
     <tr><td><code>scripts/analysis/dead_loop_break_audit.py</code></td><td>新增</td><td>第 6 节全部数字的只读复现脚本</td></tr>
     <tr><td><code>scripts/analysis/regime_fit_audit.py</code></td><td>新增</td><td>第 7 节全部数字的只读复现脚本</td></tr>
-    <tr><td><code>tests/unit/test_proper_scoring_gate.py</code></td><td>新增</td><td>30 条（ΔNLL 口径 / 拟合四态 / 切换边际 / 通道自证 / 回测累计 / 回滚）</td></tr>
+    <tr><td><code>tests/unit/test_proper_scoring_gate.py</code></td><td>新增</td><td>33 条（ΔNLL 口径 / 拟合四态 / 切换边际 / 通道自证 / 假设挖掘 / 回测累计 / 回滚）</td></tr>
   </tbody>
 </table>
 <p>复现：</p>
 <pre><code>python scripts/analysis/prediction_kernel_audit.py   # 第 1–4 节
 python scripts/analysis/dead_loop_break_audit.py     # 第 6 节
 python scripts/analysis/regime_fit_audit.py          # 第 7 节
-python -c "from src.core.evaluation.information_channel_audit import run_and_persist as r; print(r())"  # 0.2 节</code></pre>
+python -c "from src.core.evaluation.information_channel_audit import run_and_persist as r; print(r())"  # 0.2 节
+python -c "from src.core.evaluation.hypothesis_miner import mine; from src.core.data.collector import PL5DataCollector as C; d=C().load_processed_data(); print([mine(d,b)['verdict'] for b in range(4)])"  # 0.3 节</code></pre>
 <p>
   回滚：配置 <code>"no_signal_gate": {"enabled": false}</code>、环境变量
   <code>PL5_NO_SIGNAL_GATE=0</code>（门控）；<code>PL5_PROPER_SCORING=0</code>（策略选择口径）。

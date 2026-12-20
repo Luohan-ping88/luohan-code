@@ -421,6 +421,26 @@ class TaskHandlersMixin:
                 logger.warning(f"[学习契约] learning_history 读取失败(按空证据处理): {_lh_e}")
 
             mc = get_model_config()
+            # 【2026-12-20 打破死循环】恰当评分证据：用生产归档的配对 ΔNLL 判定
+            # 「当前融合分布是否真的优于均匀分布」。没有这个证据时，'重训/晋升' 只是
+            # 在 top8 命中率（零假设期望恒 0.80）的噪声上循环。
+            proper_report = {}
+            try:
+                from src.core.models.no_signal_gate import collect_evidence
+
+                _pe = collect_evidence()
+                if _pe:
+                    proper_report = {
+                        "delta_nll": _pe.get("delta_nll"),
+                        "t": _pe.get("t"),
+                        "n": _pe.get("n"),
+                        "lambda": _pe.get("lambda"),
+                        "verdict": _pe.get("verdict"),
+                        "source": "no_signal_gate.collect_evidence",
+                    }
+            except Exception as _pe_e:  # 边界统一捕获：证据缺失沿用 fail-open
+                logger.warning(f"[学习契约] 恰当评分证据读取失败(按无证据处理): {_pe_e}")
+
             result = SuperLearningCoordinator(mc).evaluate(
                 records,
                 drift_report=drift_report,
@@ -433,6 +453,7 @@ class TaskHandlersMixin:
                 oc_evidence=oc_evidence,
                 context_refs={c.source: c.to_dict() for c in checks},
                 context_fresh=context_fresh,
+                proper_report=proper_report,
                 force=False,
                 idempotent_same_cycle=True,
             )

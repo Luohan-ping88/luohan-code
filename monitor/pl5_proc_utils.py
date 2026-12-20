@@ -17,13 +17,21 @@ if str(_ROOT) not in sys.path:
 from src.core.utils.logger import get_logger  # noqa: E402  # O-32 补全：统一 PL5 命名空间
 import contextlib
 import json as _json_util
-import logging
-import msvcrt
 import os
 import subprocess
+import threading
 import time
 
 import psutil
+
+# 跨平台字节锁：Windows 用 msvcrt.locking，POSIX 用 fcntl.flock。
+# 本库位于主链（src/core/data/collector.py -> monitor.pl5_proc_utils），
+# 模块级硬 import msvcrt 会让 Linux/CI 直接 ImportError（CI 跑 ubuntu-latest）。
+if sys.platform == "win32":
+    import msvcrt as _msvcrt
+else:
+    _msvcrt = None
+    import fcntl as _fcntl
 
 # 【2026-09-24 O-9 批次A】模块级日志器：except 块禁止 print（客户硬约束）
 # 注：guard/sentinel 启动时已 logging.basicConfig（见 pl5_guard.py:82、cycle_sentinel.py:78），
@@ -101,6 +109,26 @@ class CycleLaunchLockBusy(Exception):
     """另一启动器(guard/sentinel)正持有 cycle_launch 锁，本次应跳过启动决策。"""
 
 
+def _lock_fd(fd: int):
+    """非阻塞独占字节锁（Windows: msvcrt / POSIX: flock）。被占用抛 OSError。"""
+    if _msvcrt is not None:
+        _msvcrt.locking(fd, _msvcrt.LK_NBLCK, 1)
+    else:
+        _fcntl.flock(fd, _fcntl.LOCK_EX | _fcntl.LOCK_NB)
+
+
+def _unlock_fd(fd: int):
+    if _msvcrt is not None:
+        _msvcrt.locking(fd, _msvcrt.LK_UNLCK, 1)
+    else:
+        _fcntl.flock(fd, _fcntl.LOCK_UN)
+
+
+# POSIX 的 flock 是「进程内可重入」的（同进程另开 fd 仍能拿到锁），与 Windows
+# msvcrt 语义不同；补一个进程内标志，保持「本进程内二次进入即 Busy」的原语义。
+_IN_PROCESS_LOCK = threading.Lock()
+
+
 @contextlib.contextmanager
 def cycle_launch_lock(timeout: float = 3.0):
     """跨进程互斥上下文：进入即尝试获取 logs/cycle_launch.lock 的独占字节锁。
@@ -115,38 +143,49 @@ def cycle_launch_lock(timeout: float = 3.0):
             return  # 让持有锁的启动器负责
     """
     _CYCLE_LAUNCH_LOCK_PATH.parent.mkdir(parents=True, exist_ok=True)
-    f = open(str(_CYCLE_LAUNCH_LOCK_PATH), "a+b")
-    acquired = False
+    if not _IN_PROCESS_LOCK.acquire(blocking=False):
+        raise CycleLaunchLockBusy("cycle_launch lock already held in this process")
     try:
-        deadline = time.time() + timeout
-        while time.time() < deadline:
-            try:
-                f.seek(0)
-                msvcrt.locking(f.fileno(), msvcrt.LK_NBLCK, 1)
-                acquired = True
-                break
-            except (OSError, IOError):
-                time.sleep(0.05)
-        if not acquired:
-            raise CycleLaunchLockBusy("cycle_launch lock busy (another launcher active)")
+        f = open(str(_CYCLE_LAUNCH_LOCK_PATH), "a+b")
+        acquired = False
         try:
-            yield
-        finally:
+            # Windows 的 msvcrt.locking 要求锁定区域已存在，空文件上锁会抛 OSError
+            # 并被误判为"锁被占用"→ 周期永不启动；先补 1 字节（同 scripts/cloud/guard_run.py）。
+            f.seek(0, os.SEEK_END)
+            if f.tell() == 0:
+                f.write(b" ")
+                f.flush()
+            deadline = time.time() + timeout
+            while time.time() < deadline:
+                try:
+                    f.seek(0)
+                    _lock_fd(f.fileno())
+                    acquired = True
+                    break
+                except (OSError, IOError):
+                    time.sleep(0.05)
+            if not acquired:
+                raise CycleLaunchLockBusy("cycle_launch lock busy (another launcher active)")
             try:
-                f.seek(0)
-                msvcrt.locking(f.fileno(), msvcrt.LK_UNLCK, 1)
-            except (OSError, IOError) as e:
-                # 【2026-09-24 O-9 批次A】控制流零变更：外层 finally 的 f.close()
-                # 仍会释放字节锁（OS 级兜底），此处仅补留痕。
-                # 留痕原因：本进程内再次 cycle_launch_lock() 会 LK_NBLCK 失败 →
-                # 抛 CycleLaunchLockBusy → guard/sentinel 跳过启动 → 周期静默不启动。
-                _LOGGER.error(
-                    "[pl5_proc_utils] cycle_launch 锁释放失败 (%s): %r —— "
-                    "本进程内后续周期启动将被判 Busy 而跳过",
-                    _CYCLE_LAUNCH_LOCK_PATH, e, exc_info=True,
-                )
+                yield
+            finally:
+                try:
+                    f.seek(0)
+                    _unlock_fd(f.fileno())
+                except (OSError, IOError) as e:
+                    # 【2026-09-24 O-9 批次A】控制流零变更：外层 finally 的 f.close()
+                    # 仍会释放字节锁（OS 级兜底），此处仅补留痕。
+                    # 留痕原因：本进程内再次 cycle_launch_lock() 会 LK_NBLCK 失败 →
+                    # 抛 CycleLaunchLockBusy → guard/sentinel 跳过启动 → 周期静默不启动。
+                    _LOGGER.error(
+                        "[pl5_proc_utils] cycle_launch 锁释放失败 (%s): %r —— "
+                        "本进程内后续周期启动将被判 Busy 而跳过",
+                        _CYCLE_LAUNCH_LOCK_PATH, e, exc_info=True,
+                    )
+        finally:
+            f.close()
     finally:
-        f.close()
+        _IN_PROCESS_LOCK.release()
 
 
 def _matches(p, scripts, require_schedule):

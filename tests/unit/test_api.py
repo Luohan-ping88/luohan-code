@@ -16,7 +16,13 @@ import os
 import pytest
 from fastapi import HTTPException
 
-import src.ai.api as api
+# 【O-8 生产零写入 2026-12-20】src/ai/api.py 在**导入期**调用
+# _load_or_create_jwt_secret()：无 JWT_SECRET 环境变量时会把随机密钥写进
+# config/.jwt_secret。测试只验纯逻辑，不该在导入时污染生产 config/，故在任何
+# 导入之前先注入测试专用密钥（该模块优先读环境变量，命中后不再落盘）。
+os.environ.setdefault("JWT_SECRET", "unit-test-only-secret-not-for-production")
+
+import src.ai.api as api  # noqa: E402
 
 
 # ───────────────────────────────────────────────────────────────────────────

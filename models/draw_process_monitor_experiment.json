@@ -1,0 +1,261 @@
+{
+  "schema": 1,
+  "generated_at": "2026-12-20T23:31:15.913100+08:00",
+  "seed": 20261220,
+  "quick": false,
+  "runtime_sec": 34.4,
+  "theory_ref": "docs/audit/draw_process_monitor_theory_20261220.md",
+  "config": {
+    "enabled": true,
+    "alpha": 0.01,
+    "bets": [
+      0.1,
+      0.2,
+      0.5,
+      1.0,
+      2.0
+    ],
+    "cusum_shift": 0.02,
+    "cusum_h": 10.0,
+    "warmup": 200
+  },
+  "E1_false_alarm_calibration": {
+    "alpha_0.05_e_process": {
+      "n_sims": 500,
+      "n_periods": 400,
+      "alpha": 0.05,
+      "false_alarms": 8,
+      "empirical_fpr": 0.016,
+      "fpr_ok": true,
+      "median_crossing": 106.0
+    },
+    "alpha_0.01_e_process": {
+      "n_sims": 500,
+      "n_periods": 400,
+      "alpha": 0.01,
+      "false_alarms": 4,
+      "empirical_fpr": 0.008,
+      "fpr_ok": true,
+      "median_crossing": 192.5
+    },
+    "alpha_0.05_peeking_ztest": {
+      "n_sims": 500,
+      "n_periods": 400,
+      "window": 120,
+      "alpha": 0.05,
+      "peek_every_period_fpr": 0.374,
+      "single_look_fpr": 0.046,
+      "nominal_alpha": 0.05,
+      "note": "同一份 H0 数据：单次检验 ≈ α（教科书正确），每期偷看则远超 α（多重比较）；e-process 的 Ville 界对任意停时成立，因此『每期都看』也不会超发。"
+    }
+  },
+  "E2_detection_delay": [
+    {
+      "delta": 0.02,
+      "target_digit": 3,
+      "n_sims": 150,
+      "pre_periods": 200,
+      "post_periods_cap": 1500,
+      "detected": 13,
+      "detection_rate": 0.0867,
+      "median_delay": 1212.0,
+      "p90_delay": 1482.4,
+      "cusum_detected": 7,
+      "cusum_median_delay": 1388.0,
+      "theory_mixture": {
+        "delta": 0.02,
+        "bet": 0.2,
+        "n_components": 50,
+        "growth_per_period": 0.00208335,
+        "kl_divergence": 0.00210247,
+        "delay_via_growth": 4088.2,
+        "delay_via_kl_lower_bound": 2190.4
+      },
+      "theory_oracle": {
+        "delta": 0.02,
+        "bet": 0.2,
+        "n_components": 1,
+        "growth_per_period": 0.00208335,
+        "kl_divergence": 0.00210247,
+        "delay_via_growth": 2210.5,
+        "delay_via_kl_lower_bound": 2190.4
+      }
+    },
+    {
+      "delta": 0.04,
+      "target_digit": 3,
+      "n_sims": 150,
+      "pre_periods": 200,
+      "post_periods_cap": 1500,
+      "detected": 107,
+      "detection_rate": 0.7133,
+      "median_delay": 1005.0,
+      "p90_delay": 1357.8000000000002,
+      "cusum_detected": 81,
+      "cusum_median_delay": 1261.0,
+      "theory_mixture": {
+        "delta": 0.04,
+        "bet": 0.5,
+        "n_components": 50,
+        "growth_per_period": 0.00790666,
+        "kl_divergence": 0.00800847,
+        "delay_via_growth": 1077.2,
+        "delay_via_kl_lower_bound": 575.0
+      },
+      "theory_oracle": {
+        "delta": 0.04,
+        "bet": 0.5,
+        "n_components": 1,
+        "growth_per_period": 0.00790666,
+        "kl_divergence": 0.00800847,
+        "delay_via_growth": 582.4,
+        "delay_via_kl_lower_bound": 575.0
+      }
+    },
+    {
+      "delta": 0.06,
+      "target_digit": 3,
+      "n_sims": 150,
+      "pre_periods": 200,
+      "post_periods_cap": 1500,
+      "detected": 149,
+      "detection_rate": 0.9933,
+      "median_delay": 595.0,
+      "p90_delay": 1021.2,
+      "cusum_detected": 147,
+      "cusum_median_delay": 905.0,
+      "theory_mixture": {
+        "delta": 0.06,
+        "bet": 0.5,
+        "n_components": 50,
+        "growth_per_period": 0.0163638,
+        "kl_divergence": 0.01724657,
+        "delay_via_growth": 520.5,
+        "delay_via_kl_lower_bound": 267.0
+      },
+      "theory_oracle": {
+        "delta": 0.06,
+        "bet": 0.5,
+        "n_components": 1,
+        "growth_per_period": 0.0163638,
+        "kl_divergence": 0.01724657,
+        "delay_via_growth": 281.4,
+        "delay_via_kl_lower_bound": 267.0
+      }
+    },
+    {
+      "delta": 0.1,
+      "target_digit": 3,
+      "n_sims": 150,
+      "pre_periods": 200,
+      "post_periods_cap": 1500,
+      "detected": 150,
+      "detection_rate": 1.0,
+      "median_delay": 293.5,
+      "p90_delay": 466.1,
+      "cusum_detected": 150,
+      "cusum_median_delay": 506.0,
+      "theory_mixture": {
+        "delta": 0.1,
+        "bet": 1.0,
+        "n_components": 50,
+        "growth_per_period": 0.04408236,
+        "kl_divergence": 0.04440301,
+        "delay_via_growth": 193.2,
+        "delay_via_kl_lower_bound": 103.7
+      },
+      "theory_oracle": {
+        "delta": 0.1,
+        "bet": 1.0,
+        "n_components": 1,
+        "growth_per_period": 0.04408236,
+        "kl_divergence": 0.04440301,
+        "delay_via_growth": 104.5,
+        "delay_via_kl_lower_bound": 103.7
+      }
+    }
+  ],
+  "E3_real_data_scan": {
+    "status": "OK",
+    "n_periods": 7794,
+    "last_period": "2026319",
+    "alpha": 0.01,
+    "threshold_log_e": 4.60517,
+    "positions": {
+      "wan": {
+        "n": 7794,
+        "log_e": -2.889784,
+        "e_value": 0.055588,
+        "alarm": false,
+        "log_kt_marg": -31.825773,
+        "log_kt_trans": -199.726653,
+        "suspect_digit": 8,
+        "cusum_max": 2.7241
+      },
+      "qian": {
+        "n": 7794,
+        "log_e": -3.496919,
+        "e_value": 0.030291,
+        "alarm": false,
+        "log_kt_marg": -31.938099,
+        "log_kt_trans": -211.613986,
+        "suspect_digit": 9,
+        "cusum_max": 2.8854
+      },
+      "bai": {
+        "n": 7794,
+        "log_e": 0.420553,
+        "e_value": 1.5228,
+        "alarm": false,
+        "log_kt_marg": -28.184122,
+        "log_kt_trans": -189.042665,
+        "suspect_digit": 4,
+        "cusum_max": 1.774
+      },
+      "shi": {
+        "n": 7794,
+        "log_e": 0.312232,
+        "e_value": 1.36647,
+        "alarm": false,
+        "log_kt_marg": -29.14824,
+        "log_kt_trans": -202.122695,
+        "suspect_digit": 4,
+        "cusum_max": 4.9073
+      },
+      "ge": {
+        "n": 7794,
+        "log_e": -2.616862,
+        "e_value": 0.073032,
+        "alarm": false,
+        "log_kt_marg": -31.118085,
+        "log_kt_trans": -207.27905,
+        "suspect_digit": 2,
+        "cusum_max": 4.1559
+      }
+    },
+    "max_log_e": 0.420553,
+    "any_alarm": false,
+    "verdict": "NO_DEVIATION",
+    "note": "log e 远低于阈值 ⇔ 在 7793 期量级上没有任何边际/转移偏离的证据；这是『当前窗口未检出边缘』的定量版本，而不是『永远不会有信号』的断言。"
+  },
+  "E4_dependence_power": [
+    {
+      "stay_prob": 0.14,
+      "null_stay_prob": 0.1,
+      "n_sims": 100,
+      "detected": 0,
+      "detection_rate": 0.0,
+      "median_delay": null,
+      "post_periods_cap": 2000
+    },
+    {
+      "stay_prob": 0.25,
+      "null_stay_prob": 0.1,
+      "n_sims": 100,
+      "detected": 92,
+      "detection_rate": 0.92,
+      "median_delay": 1618.0,
+      "post_periods_cap": 2000
+    }
+  ]
+}

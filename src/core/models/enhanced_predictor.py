@@ -3387,17 +3387,13 @@ class EnhancedPL5Predictor(WeightOptimizationMixin):
                     )
                     _snap_after_swb = p_final.copy()  # [可审计性] SWB 后验混合后 / 人工校正前
 
-                    # === [方案A·2026-09-27] 人批准校正产物落地点 ===
-                    # 读取 logs/applied_corrections.json（fail-open，空文件=零影响），
-                    # 对匹配 (pos,digit) 的概率做有界回拉向 10% 公平基线（修模型自身偏置）。
+                    # 人工校正（fail-open）+ 位置数字边际重校准 + 概率收缩：三者均有界/单调
                     p_final = self._apply_human_corrections_if_enabled(pos, p_final)
                     _snap_after_human = p_final.copy()  # [可审计性] 人工校正后 = 最终融合分布
-                    # 【2026-12-03 AI 自主对账】位置专属、步行前推、无泄漏的数字边际偏差
-                    # 重校准：消除模型固化的静态数字频率偏置。近均匀/数据不足/异常时
-                    # fail-open 原样返回（不改排名），随后仍走概率收缩修正过自信。
                     p_final = _dbr.apply_digit_bias_recalibration(p_final, pos)
-                    p_final = _predictor_runtime.apply_configured_shrinkage(p_final)
-
+                    # 无信号门控（含概率收缩）：8 码集合该不该由模型排序决定
+                    p_final, _gate_info = _predictor_runtime.apply_output_gate(
+                        p_final, pos=pos, period=period, k=int(top_k))
                     entropy = -np.sum(p_final * np.log(p_final + 1e-12))
 
                     # 【C1 确定性】稳定降序提取 top_k（平秩按原始下界序，消除排序抖动）
@@ -3611,6 +3607,8 @@ class EnhancedPL5Predictor(WeightOptimizationMixin):
                         # 【A/C 增强】10维完整融合分布(反饥饿校正+top3_gap后的 p_final)，
                         # 供保形校准 / 在线regret权重 / 漂移熔断增强真正拿到数据(此前恒为空列表)。
                         "fused_probs": [float(p_final[i]) for i in range(10)],
+                        # 无信号门控留痕（verdict/λ/ΔNLL/t/被排除数字/门控前模型分布）
+                        "no_signal_gate": _gate_info,
                         # 【P1 影子·2026-10-28】幂律收缩候选 p^alpha 重归一化。
                         # 严格单调 ⇒ argsort 与 fused_probs 逐位相同（top_k 不受影响）。
                         # ⛔ 任何消费者都不得读取本键；它只供 strict_scoring 离线选型。

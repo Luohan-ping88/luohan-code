@@ -83,3 +83,25 @@ def apply_configured_shrinkage(p_final):
     except Exception as exc:
         logger.debug("[probability_shrinkage] 静默异常留痕，维持原 p_final: %s", exc)
         return p_final
+
+
+def apply_output_gate(p_final, pos=None, period=None, k=8):
+    """生产入口：无信号门控 + 概率收缩（二者合流，避免二次压平排序）。
+
+    语义与证据见 ``src/core/models/no_signal_gate.py`` 模块 docstring。
+    - 门给出裁决（BELOW_GATE / EDGE_DETECTED）→ 用门输出的最终分布，
+      **不再**叠加 α 收缩：门已按样本外 λ 校准，二次收缩会把概率间隙压到
+      归档 4 位舍入以下，从而破坏 ``top_k ≡ argsort(prob)[:k]`` 契约。
+    - 门不裁决（关闭/样本不足/异常）→ 回落原有的 α 概率收缩（零行为改动）。
+    返回 ``(分布, 门控留痕 dict|None)``。
+    """
+    try:
+        from src.core.models.no_signal_gate import apply_gate
+
+        gated, info = apply_gate(p_final, pos=pos, period=period, k=k)
+        if info is not None:
+            return gated, info
+        return apply_configured_shrinkage(p_final), None
+    except Exception as exc:  # 边界统一捕获：门控失效绝不阻断预测主链
+        logger.debug("[no_signal_gate] 入口异常，回落原收缩: %s", exc)
+        return apply_configured_shrinkage(p_final), None

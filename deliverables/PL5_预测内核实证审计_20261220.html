@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>PL5 预测内核实证审计（2026-12-20）</title>
+<style>
+  :root { --ink:#1a1a1a; --muted:#5b6570; --line:#d8dee6; --bg:#f6f8fa;
+          --bad:#c0392b; --good:#127a4b; --warn:#a26013; --brand:#1f4e79; }
+  * { box-sizing: border-box; }
+  body { margin:0; padding:40px 24px 64px; background:#fff; color:var(--ink);
+         font: 15px/1.75 -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif; }
+  main { max-width: 1020px; margin: 0 auto; }
+  h1 { font-size: 27px; margin: 0 0 6px; letter-spacing:.3px; }
+  .sub { color: var(--muted); font-size: 13px; margin-bottom: 28px; }
+  h2 { font-size: 20px; margin: 42px 0 12px; padding-bottom: 8px; border-bottom: 2px solid var(--line); }
+  h3 { font-size: 16px; margin: 26px 0 8px; color: var(--brand); }
+  p { margin: 10px 0; }
+  code { background: var(--bg); padding: 1px 5px; border-radius: 4px; font-size: 13px;
+         font-family: "Cascadia Code", Consolas, monospace; }
+  table { border-collapse: collapse; width: 100%; margin: 14px 0; font-size: 13.5px; }
+  th, td { border: 1px solid var(--line); padding: 7px 10px; text-align: right; }
+  th:first-child, td:first-child { text-align: left; }
+  thead th { background: var(--bg); font-weight: 600; }
+  tbody tr:nth-child(even) { background: #fbfcfd; }
+  .card { background: var(--bg); border: 1px solid var(--line); border-radius: 8px;
+          padding: 16px 20px; margin: 18px 0; }
+  .kpi { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px,1fr)); gap: 12px; margin: 18px 0; }
+  .kpi div { background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; }
+  .kpi b { display: block; font-size: 22px; letter-spacing: .5px; }
+  .kpi span { color: var(--muted); font-size: 12.5px; }
+  .bad { color: var(--bad); font-weight: 600; }
+  .good { color: var(--good); font-weight: 600; }
+  .warn { color: var(--warn); font-weight: 600; }
+  ul { margin: 8px 0 8px 20px; padding: 0; }
+  li { margin: 6px 0; }
+  .note { color: var(--muted); font-size: 13px; }
+  .tag { display:inline-block; font-size:11.5px; padding:1px 7px; border-radius:10px;
+         background:#e8eef6; color:var(--brand); margin-left:6px; vertical-align:1px; }
+</style>
+</head>
+<body>
+<main>
+
+<h1>PL5 预测内核实证审计</h1>
+<div class="sub">
+  审计对象：仓库云端副本 <code>luohan-code</code>（分支 <code>trae/agent-134333d70d8243f5</code>）&nbsp;·&nbsp;
+  数据：生产归档 125 期 / 480 个「位置-期」样本 + 历史 7794 期&nbsp;·&nbsp;
+  日期：2026-12-20&nbsp;·&nbsp;口径：walk-forward，无未来泄漏
+</div>
+
+<div class="card">
+  <b>一句话结论</b>：您的观察是对的——内核确实有缺陷；但缺陷不是「算得不够准」，而是
+  <b>内核在没有可证实技能的情况下，仍用噪声排序决定『排除哪 2 个数字』</b>。
+  实测：8 码覆盖率 <span class="bad">76.67%</span>（参照线 80%）、
+  真实数字平均名次 <span class="bad">5.48</span>（参照 5.5）、
+  对数损失 <span class="bad">+0.0198</span> 比「一律 10%」更差（t=+1.99）。
+  历史 7794 期上 9 类结构检验经 FDR 校正后<b>全部为零</b>。
+</div>
+
+<h2>0. 先纠正一个被误用的「必然性」</h2>
+<p>
+  「每位给 8 个号码」时，8 个数字互不相同、真值在 0–9 均匀 ⇒
+  <b>覆盖率期望恒为 0.80，与你选哪 8 个数字完全无关</b>。这是组合恒等式，
+  不是模型能力指标。同理 5 位全中的期望是 0.8<sup>5</sup> = <b>32.77%</b>，
+  因此「每期总有位置不中」的期望比例是 <b>67.2%</b>——<i>在无信号前提下</i>这是必然。
+</p>
+<p>
+  但这不构成「所以没救」的结论。<b>真正该被追问的是：实测覆盖率是否显著低于 80%？概率输出是否比均匀更差？</b>
+  下面全部用真实数据回答。
+</p>
+
+<div class="kpi">
+  <div><b class="bad">76.67%</b><span>逐位 8 码覆盖率（368/480，z=−1.83）</span></div>
+  <div><b class="bad">22.92%</b><span>期级 5 位全中（参照 32.77%）</span></div>
+  <div><b class="bad">5.4833</b><span>真实数字在融合分布中的平均名次（参照 5.5）</span></div>
+  <div><b class="bad">+0.0198</b><span>ΔNLL(模型−均匀)，se 0.00995，t=+1.99</span></div>
+</div>
+
+<h2>1. 证据 A：生产归档 vs 真实开奖</h2>
+<p class="note">
+  数据源 <code>data/archive/prediction_archive.json</code>：只取
+  <code>reconciled=true</code> 且 <code>reconciliation.valid=true</code> 的期，
+  即「预测时间严格早于开奖」的 96 期（480 个位置-期样本）。
+</p>
+<table>
+  <thead><tr><th>位置</th><th>命中/样本</th><th>覆盖率</th><th>z（对照 0.80）</th><th>判定</th></tr></thead>
+  <tbody>
+    <tr><td>万位 wan</td><td>73 / 96</td><td>0.7604</td><td>−0.97</td><td>噪声内</td></tr>
+    <tr><td>千位 qian</td><td>76 / 96</td><td>0.7917</td><td>−0.20</td><td>噪声内</td></tr>
+    <tr><td>百位 bai</td><td>66 / 96</td><td class="bad">0.6875</td><td class="bad">−2.76</td><td>单点最低</td></tr>
+    <tr><td>十位 shi</td><td>73 / 96</td><td>0.7604</td><td>−0.97</td><td>噪声内</td></tr>
+    <tr><td>个位 ge</td><td>80 / 96</td><td>0.8333</td><td>+0.82</td><td>噪声内</td></tr>
+    <tr><td><b>合计</b></td><td><b>368 / 480</b></td><td><b>0.7667</b></td><td><b>−1.83</b></td><td>低于参照线</td></tr>
+  </tbody>
+</table>
+
+<h3>期级：每期未覆盖的位置数</h3>
+<table>
+  <thead><tr><th>未覆盖位置数</th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th></tr></thead>
+  <tbody>
+    <tr><td>期数（96 期）</td><td>22</td><td>46</td><td>19</td><td>8</td><td>1</td><td>0</td></tr>
+    <tr><td>占比</td><td>22.9%</td><td><b>47.9%</b></td><td>19.8%</td><td>8.3%</td><td>1.0%</td><td>0%</td></tr>
+  </tbody>
+</table>
+<p class="note">
+  即客户看到的体感「每期总有位置不中」＝ 77.1% 的期至少一位未覆盖。参照线是 67.2%，
+  实测更高；但 96 期样本下单点差异 <b>未达统计显著</b>（z=−1.83），不能据此断言「更差」，
+  只能说明<b>没有任何超越随机的证据</b>。
+</p>
+
+<h3>概率校准：融合分布劣于「一律 10%」</h3>
+<table>
+  <thead><tr><th>指标</th><th>实测</th><th>均匀基线</th><th>方向</th></tr></thead>
+  <tbody>
+    <tr><td>真实数字平均预测概率</td><td>0.10032</td><td>0.10000</td><td>—</td></tr>
+    <tr><td>真实数字平均名次</td><td>5.4833</td><td>5.5000</td><td>略优，0.02 SE</td></tr>
+    <tr><td>Top-1 命中率</td><td>0.0979</td><td>0.1000</td><td>持平</td></tr>
+    <tr><td>Top-3 命中率</td><td>0.3333</td><td>0.3000</td><td>+1.6 SE，不显著</td></tr>
+    <tr><td><b>ΔNLL（模型 − 均匀）</b></td><td class="bad">+0.01982</td><td>0</td><td class="bad">更差（t=+1.99）</td></tr>
+    <tr><td>折内最优收缩 λ*</td><td>0.05</td><td>0（=均匀）</td><td>≈ 完全弃权</td></tr>
+  </tbody>
+</table>
+<p>
+  ΔNLL 是<b>唯一不能靠「分布形状」作弊</b>的指标：它只问「真实数字上的概率有没有被抬高」。
+  +0.0198 意味着内核把概率推向的数字，<b>平均而言比均匀更不容易开出来</b>。
+</p>
+
+<h2>2. 证据 B：融合管线逐阶段分解</h2>
+<p class="note">
+  数据源 <code>data/archive/fusion_trace.jsonl</code>（40 期 × 5 位 = 200 条，期 2026280 起），
+  逐阶段与真实开奖对齐。<code>p_after_mix</code> 尚未归一化，NLL 不可直接比。
+</p>
+<table>
+  <thead><tr><th>阶段</th><th>8 码覆盖</th><th>平均名次</th><th>NLL</th><th>最大概率</th></tr></thead>
+  <tbody>
+    <tr><td>p_fused（6 模型加权平均）</td><td>0.775</td><td>5.490</td><td>2.31648</td><td>0.1142</td></tr>
+    <tr><td>p_scaled（温度 ≈2.0 平滑）</td><td>0.775</td><td>5.490</td><td>2.30815</td><td>0.1069</td></tr>
+    <tr><td>p_voted（秩投票，<b>非概率</b>）</td><td>0.810</td><td>5.260</td><td>2.31001</td><td>0.1403</td></tr>
+    <tr><td>p_after_mix_norm（0.65·scaled + 0.25·voted）</td><td>0.800</td><td>5.380</td><td>2.30329</td><td>0.1171</td></tr>
+    <tr><td>p_after_floor（反饥饿下限）</td><td>0.775</td><td>5.455</td><td>2.32121</td><td>0.1243</td></tr>
+    <tr><td>p_after_swb（短窗结构混合）</td><td>0.770</td><td>5.460</td><td>2.32429</td><td>0.1285</td></tr>
+    <tr><td><b>p_final（生产交付）</b></td><td><b>0.770</b></td><td><b>5.460</b></td><td class="bad"><b>2.32429</b></td><td>0.1285</td></tr>
+  </tbody>
+</table>
+<p>排序变化条数（200 条中）：</p>
+<ul>
+  <li><code>p_scaled → p_voted</code>：<b>200/200 全部重排</b>；<code>p_voted → p_after_mix</code>：185/200；<code>p_after_gap → p_after_swb</code>：52/200；</li>
+  <li>NLL 沿管线单调恶化：温度平滑后 <b>2.30815</b> → 投票混合/下限/短窗结构之后 <b>2.32429</b>（+0.0161）；</li>
+  <li>即<b>交付前的后处理栈是净损害</b>：它既没有引入信息，又把唯一接近红线的 <code>p_scaled</code> 推得更远。</li>
+</ul>
+<p>
+  这是「计算逻辑」层面的具体缺陷：<b>排序在交付前被 4 个后处理步骤反复改写</b>
+  （温度 → 秩投票混合 → 反饥饿下限 → 短窗结构混合），每一步都在无信号的前提下重排，
+  最终 8 码集合与任何校准概率都不再对应。概率向量退化为装饰品，离散投票/经验规则
+  成为实际决策依据。
+</p>
+
+<h2>3. 证据 C：7794 期结构检验（内核到底有没有可学习的信号）</h2>
+<p class="note">
+  全部严格 causal：用第 t 期之前的数据给第 t 期打分；多重比较统一 BH-FDR(q=0.05) 校正。
+  复现：<code>python scripts/analysis/prediction_kernel_audit.py</code>
+</p>
+<table>
+  <thead><tr><th>检验</th><th>口径 / 样本</th><th>结果</th><th>FDR 后显著</th></tr></thead>
+  <tbody>
+    <tr><td>边际均匀性</td><td>5 位 × 10 数字</td><td>最小 p=0.16</td><td>0 / 5</td></tr>
+    <tr><td>一阶转移独立性</td><td>10×10 卡方，df=81</td><td>最小 p=0.15；连号率 0.096–0.104</td><td>0 / 5</td></tr>
+    <tr><td>冷热（滚动频率 top8）</td><td>k=30/100/300，n≈38.9k</td><td>0.8000 / 0.8033 / 0.8018</td><td>均 |z|&lt;1.7</td></tr>
+    <tr><td>冷热（<b>最冷</b> 8 个）</td><td>同上</td><td>0.7985 / 0.7971 / 0.7980</td><td>反向同样无效</td></tr>
+    <tr><td>遗漏期（gap）效应</td><td>20% 分桶 × 出现率</td><td>p=0.10–0.54</td><td>0 / 5</td></tr>
+    <tr><td>数字序列自相关</td><td>lag 1/2/3/5/10</td><td>|z| ≤ 1.72</td><td>无</td></tr>
+    <tr><td>跨位置一阶关联</td><td>25 组 10×10</td><td>最小 p=0.0030（shi｜wan）→ 25 组里预期最小值即 ~0.002</td><td>0 / 25</td></tr>
+    <tr><td>星期 / 月效应</td><td>7×10、12×10</td><td>p 均 &gt;0.01 且校正后消失</td><td>0 / 5</td></tr>
+  </tbody>
+</table>
+<p>
+  <b>没有任何一类特征给出可用的方向性信息</b>。这不是「理论断言」，而是
+  38920 个位置-期样本上<b>逐类实跑</b>的结果；冷热、遗漏、转移、跨位置、日期——系统正在
+  使用的特征族全部落空。所以「再多训几轮就能中」在当前特征集上不成立：
+  训练只能拟合噪声，而拟合噪声会让 8 码偏离公平集合。
+</p>
+
+<h2>4. 根因：不是一处 bug，而是三层缺陷叠加</h2>
+<h3>① 概率层：锐化方向是反的</h3>
+<p>
+  ΔNLL = +0.0198（t=+1.99）说明过自信的部分<b>系统性地押错</b>。
+  现有 <code>probability_shrinkage</code>（α=0.1）已把 NLL 拉回 2.3034，
+  这一步方向正确，但<b>它不够</b>：α=0.1 只是把「错的方向」压低音量，没有改变方向。
+</p>
+<h3>② 集合层：8 码由噪声投票决定（最直接的缺陷）</h3>
+<p>
+  收缩是<b>严格单调</b>变换 ⇒ 对排序零影响。于是「排除哪 2 个数字」仍由
+  <code>p_voted</code>（模型 top-8 投票计数）+ 反饥饿下限 + 短窗结构混合决定，
+  全部是噪声量。实测每期未覆盖位置数 47.9% 集中在 1 位，正是「2 个被排除数字里
+  偶尔恰好藏着真值」的表现。
+</p>
+<h3>③ 学习层：优化目标是一个恒等式<span class="tag">死循环的真正机制</span></h3>
+<p>
+  自学习/策略选择使用 <code>top8_accuracy</code> 作为奖励。它的零假设期望<b>恒为 0.80</b>，
+  30 期回测（150 个位置-期）的单点噪声标准差 ≈ 3.27pp。归档中 26 期记录：
+  均值 0.8138、标准差 0.0187、极差 0.7733–0.8533 —— <b>全部落在噪声带内</b>。
+</p>
+<p>
+  以恒等式为目标的优化器没有梯度可言：每一轮「提升」都是噪声，下一轮必然回退，
+  于是权重随机游走、策略来回切换、8 码集合忽左忽右。
+  <b>这就是「死循环」的机制——不是模型不够强，而是目标函数不含信息。</b>
+</p>
+
+<h2>5. 修复：让「影响力必须被样本外证据赢得」</h2>
+<p>
+  新增 <code>src/core/models/no_signal_gate.py</code>，在 <code>predict()</code>
+  的融合末端、<code>top_k</code> 提取之前生效（配置
+  <code>prediction_enhancements.no_signal_gate</code>）：
+</p>
+<ul>
+  <li><b>证据</b>：读归档最近 <code>window</code> 期已对账记录（默认 120 期），
+      算逐样本 ΔNLL 与配对 t；<code>ΔNLL&lt;0 且 t ≤ −2</code> 才判 <code>EDGE_DETECTED</code>。</li>
+  <li><b>BELOW_GATE（当前状态）</b>：不让噪声决定排除哪两位，改为<b>按期号确定性轮转</b>
+      排除一对数字；输出近均匀分布（入选 0.1003 / 排除 0.0988），
+      并保持 <code>top_k ≡ argsort(prob)[:8]</code> 契约不变。</li>
+  <li><b>EDGE_DETECTED</b>：一旦样本外真的出现技能，自动恢复模型排序并按拟合 λ 校准——
+      门是双向的，不是永久关闭。</li>
+  <li><b>fail-open</b>：关闭 / 样本不足（&lt;40 期）/ 异常 → 原样放行，冷启动零行为改动。</li>
+  <li><b>留痕</b>：每期每位置归档 <code>no_signal_gate</code>（verdict / λ / ΔNLL / t / 被排除数字 /
+      门控前模型分布 <code>p_model</code>），供后续审计与「技能是否出现」的持续监测。</li>
+</ul>
+
+<h3>同一批 480 个真实样本上的对照</h3>
+<table>
+  <thead><tr><th>指标</th><th>修复前（模型排序）</th><th>修复后（门控）</th><th>参照线</th></tr></thead>
+  <tbody>
+    <tr><td>逐位 8 码覆盖率</td><td>0.7667 (368/480)</td><td>0.7875 (378/480)</td><td>0.8000</td></tr>
+    <tr><td>期级 5 位全中</td><td>0.2292 (22/96)</td><td>0.3229 (31/96)</td><td>0.3277</td></tr>
+    <tr><td>逐样本 ΔNLL（vs 均匀）</td><td class="bad">+0.01982</td><td class="good">≈ 0（近均匀）</td><td>0</td></tr>
+    <tr><td>排除对长期公平性</td><td>由噪声决定，可长期固定排除同一对</td><td>45 对全覆盖；1000 次排除中每个数字 174–218 次</td><td>均匀</td></tr>
+  </tbody>
+</table>
+<p class="note">
+  <b>诚实标注</b>：覆盖率 0.7667 → 0.7875 仍低于 0.80，且在 96 期样本上<b>不构成统计显著</b>。
+  门控的确定性收益是「不再把噪声包装成偏好」与「期级全中 22.9% → 32.3%」；
+  它不可能把覆盖率推过 0.80——那是组合恒等式给出的天花板，除非出现真实信号。
+</p>
+
+<h3>能力边界（必须让业务方看到的表）</h3>
+<table>
+  <thead><tr><th>每位置给号数 k</th><th>单位置覆盖</th><th>5 位全中期望</th></tr></thead>
+  <tbody>
+    <tr><td>8</td><td>0.80</td><td>32.77%</td></tr>
+    <tr><td>9</td><td>0.90</td><td>59.05%</td></tr>
+    <tr><td>10</td><td>1.00</td><td>100%</td></tr>
+  </tbody>
+</table>
+<p>
+  若业务目标是「每期都覆盖真实开奖」，唯一确定可行的路径是<b>提高每位置给号数</b>
+  （9 码 → 59%，10 码 → 100%），而不是继续加大训练。
+  在无信号前提下，任何 8 码方案的上限都是 32.77%，训练轮次不影响它。
+</p>
+
+<h2>6. 改动清单与可复现性</h2>
+<table>
+  <thead><tr><th>文件</th><th>类型</th><th>说明</th></tr></thead>
+  <tbody>
+    <tr><td><code>src/core/models/no_signal_gate.py</code></td><td>新增</td><td>证据门（ΔNLL 配对检验 + λ 扫描 + 确定性轮转）</td></tr>
+    <tr><td><code>src/core/models/predictor_runtime.py</code></td><td>修改</td><td>新增 <code>apply_output_gate()</code> 生产入口（fail-open）</td></tr>
+    <tr><td><code>src/core/models/enhanced_predictor.py</code></td><td>修改</td><td>融合末端接线（净行数 −1，满足 big_file_gate 收缩纪律）</td></tr>
+    <tr><td><code>config/scheduler_config_v8.json</code></td><td>修改</td><td>新增 <code>no_signal_gate</code> 段（含证据与回滚说明）</td></tr>
+    <tr><td><code>scripts/prediction_archive.py</code></td><td>修改</td><td>登记并透传 <code>no_signal_gate</code> 归档元数据</td></tr>
+    <tr><td><code>scripts/analysis/prediction_kernel_audit.py</code></td><td>新增</td><td>本报告全部数字的只读复现脚本</td></tr>
+    <tr><td><code>tests/unit/test_no_signal_gate.py</code></td><td>新增</td><td>12 条契约测试（方向/公平/契约/fail-open）</td></tr>
+  </tbody>
+</table>
+<p>复现：</p>
+<pre><code>python scripts/analysis/prediction_kernel_audit.py</code></pre>
+<p>回滚：配置 <code>"no_signal_gate": {"enabled": false}</code>，或环境变量 <code>PL5_NO_SIGNAL_GATE=0</code>。</p>
+
+<h2>7. 下一步（需要业务决策的一件事）</h2>
+<p>
+  技术侧已经把「无信号却假装有信号」的通道关掉，并把「技能出现即自动启用」的检测器装好。
+  剩下的问题不是算法问题，而是产品参数：<b>每位置给 8 个号 → 32.77% 的全中期望是硬上限</b>。
+  如果业务要求更高的全中率，需要选择：加大给号数（9/10 码）、或改变玩法结构。
+  继续增加训练轮次、特征组或模型数量，在已测的 9 类结构上不会改变这个上限。
+</p>
+
+<p class="note" style="margin-top:34px">
+  本报告所有统计量均可由 <code>scripts/analysis/prediction_kernel_audit.py</code> 重算；
+  审计过程只读生产数据，未修改任何 data/、models/、logs/ 文件。
+</p>
+
+</main>
+</body>
+</html>

@@ -101,6 +101,10 @@ ATTACHED_METADATA_REGISTRY = {
         "source": "src/app/tasks/prediction.py::attach_uncertainty_detail",
         "purpose": "不确定性三分量（aleatoric/epistemic/boundary_risk/combined…，P2-12 长期跟踪）",
     },
+    "no_signal_gate": {
+        "source": "src/core/models/no_signal_gate.py::apply_gate",
+        "purpose": "8 码集合无信号门控留痕（verdict/λ/ΔNLL/t/被排除数字/门控前模型分布）",
+    },
 }
 
 # 生产者会输出、但**有意不归档**的诊断键：键 -> 不归档原因。
@@ -725,6 +729,9 @@ def save_prediction(
             # fused_probs + model_top_k 重算，保证队列项 14 有样本。
             # 纯元数据，不改任何预测数值；缺失/异常写 None 保持 schema 稳定。
             "uncertainty_detail": _uncertainty_detail_for_position(p),
+            # 【2026-12-20】无信号门控留痕：verdict/λ/ΔNLL/t + 门控前模型分布(p_model)。
+            # 纯透传，不改任何既有字段；p_model 保证证据链不被门自身输出污染。
+            "no_signal_gate": _to_jsonable(p.get("no_signal_gate")),
         }
 
     # 【2026-10-06·防两份预测加固】同期覆盖前保留对账事实：send_report 若异常

@@ -1,0 +1,79 @@
+# PL5 日循环实跑 · 关键日志摘录（2026-12-20 23:48 → 00:24，人工终止）
+# 完整日志: /var/log/tool/command-execution/ce613229a4c054dbcd1386e58a5197b2/output.log（沙箱侧，9425 行）
+
+[23:48:15] [INFO] PL5 V10.3 自动调度器
+[23:48:16] [INFO] 配置加载成功: /workspace/luohan-code-q4e4c3o3/config/scheduler_config_v8.json
+[23:48:16] [INFO] 智能工作流配置加载成功: /workspace/luohan-code-q4e4c3o3/config/workflow_config.json
+[23:48:16] [INFO] [任务链] 主链任务顺序: ['data_fetch', 'reconcile_archive', 'evaluation', 'optimization', 'training', 'self_evolve', 'incremental_training', 'first_prediction_verification', 'second_prediction_verification', 'third_prediction_verification', 'deep_strategy_optimization', 'prediction_preview', 'final_prediction', 'final_prediction_verification', 'pre_sale_prediction', 'send_report']
+[23:48:16] [INFO] [自动化复盘] continuous_review.enabled=true, 已插入主链(reconcile_archive 之后)
+[23:48:16] [INFO] [OPERATION_START] TASK_SCHEDULE | details={'action': 'full_pipeline'}
+[23:48:16] [INFO] 执行任务: data_fetch
+[23:48:16] [INFO] 执行任务: continuous_review
+[23:48:16] [INFO] [OPERATION_START] TASK_SCHEDULE | details={'task': 'continuous_review', 'action': 'execute'}
+[23:48:16] [INFO] 【任务15b】自动化复盘迭代优化 (Continuous Review)
+[23:48:16] [INFO] 【自动化复盘迭代引擎】开始本轮复盘
+[23:48:16] [INFO] [复盘] 新增推理 0 条, 回补 0 条, 数据变化 0 条
+[23:48:18] [INFO] [滚动窗口] 启动短期变化监测 ...
+[23:48:36] [INFO] [滚动窗口] 已写出 /workspace/luohan-code-q4e4c3o3/logs/review_kb/rolling_window.json（窗口 10 期，历史 50 窗）
+[23:48:36] [INFO] [滚动窗口] 窗口 10 期监测完成, 预警信号 1 条
+[23:48:36] [INFO] [复盘] 完成: 用时 20.2s, 验证策略 0 条, 超参提案 0 条
+[23:48:36] [INFO] [复盘→科研] 导出 1 条复盘假设（策略 0 / 超参学习率 1 / 知识图谱致用 0）供科研四重门复核
+[23:48:36] [INFO] [WorkflowOrchestrator] 任务已完成: continuous_review
+[23:48:36] [INFO] [OPERATION_SUCCESS] TASK_SCHEDULE | duration=20251.63ms | result={'task': 'continuous_review', 'status': 'SUCCESS', 'retries': 0}
+[23:48:36] [INFO] 执行任务: evaluation
+[23:48:36] [INFO] [OPERATION_START] TASK_SCHEDULE | details={'task': 'evaluation', 'action': 'execute'}
+[23:48:36] [INFO] [OPERATION_START] MODEL_LOAD | details={'path': '/workspace/luohan-code-q4e4c3o3/models/enhanced_predictor_v10.pkl'}
+[23:48:36] [ERROR] [OPERATION_FAILURE] MODEL_LOAD | duration=0.00ms | error={'error_type': 'ModelLoadError', 'message': 'Model file not found: /workspace/luohan-code-q4e4c3o3/models/enhanced_predictor_v10.pkl', 'severity': 'medium', 'timestamp': '2026-12-20T23:48:36.907018+08:00', 'context': {'model_name': 'unknown', 'operation': 'load'}, 'original_error': None}
+[23:50:42] [INFO] [OPERATION_START] MODEL_LOAD | details={'path': '/workspace/luohan-code-q4e4c3o3/models/enhanced_predictor_v10.pkl'}
+[23:50:42] [ERROR] [OPERATION_FAILURE] MODEL_LOAD | duration=0.00ms | error={'error_type': 'ModelLoadError', 'message': 'Model file not found: /workspace/luohan-code-q4e4c3o3/models/enhanced_predictor_v10.pkl', 'severity': 'medium', 'timestamp': '2026-12-20T23:50:42.214810+08:00', 'context': {'model_name': 'unknown', 'operation': 'load'}, 'original_error': None}
+[23:52:41] [INFO] [心跳] 评估重训练开始: 用 7785 期(严格早于测试窗口) 重训评估模型, 特征 191 维
+[23:52:43] [INFO] [心跳] 位置 wan 模型训练开始 (特征维=191, 样本=7784)
+[23:52:51] [INFO] [心跳] 位置 wan Stacking 元学习器完成 (score=0.1059, 已用 7.9s)
+[23:52:52] [INFO] [心跳] 位置 wan HMM 训练完成 (已用 9.0s)
+[23:52:52] [INFO] [心跳] 位置 wan BSTS 训练完成 (已用 9.2s)
+[23:52:52] [INFO] [心跳] 位置 wan 全部模型训练完成 (总耗时 9.2s)
+[23:52:52] [INFO] [心跳] 位置 wan 训练完成 (serial, 1/5)
+[23:52:52] [INFO] [心跳] 位置 qian 模型训练开始 (特征维=191, 样本=7784)
+[23:52:59] [INFO] [心跳] 位置 qian Stacking 元学习器完成 (score=0.0999, 已用 7.0s)
+[23:53:00] [INFO] [心跳] 位置 qian HMM 训练完成 (已用 8.2s)
+[23:53:00] [INFO] [心跳] 位置 qian BSTS 训练完成 (已用 8.4s)
+[23:53:00] [INFO] [心跳] 位置 qian 全部模型训练完成 (总耗时 8.4s)
+[23:53:00] [INFO] [心跳] 位置 qian 训练完成 (serial, 2/5)
+[23:53:00] [INFO] [心跳] 位置 bai 模型训练开始 (特征维=191, 样本=7784)
+[23:53:07] [INFO] [心跳] 位置 bai Stacking 元学习器完成 (score=0.1064, 已用 6.9s)
+[23:53:08] [INFO] [心跳] 位置 bai HMM 训练完成 (已用 8.1s)
+[23:53:09] [INFO] [心跳] 位置 bai BSTS 训练完成 (已用 8.3s)
+[23:53:09] [INFO] [心跳] 位置 bai 全部模型训练完成 (总耗时 8.3s)
+[23:53:09] [INFO] [心跳] 位置 bai 训练完成 (serial, 3/5)
+[23:53:09] [INFO] [心跳] 位置 shi 模型训练开始 (特征维=191, 样本=7784)
+[23:53:16] [INFO] [心跳] 位置 shi Stacking 元学习器完成 (score=0.1039, 已用 7.0s)
+[23:53:17] [INFO] [心跳] 位置 shi HMM 训练完成 (已用 8.1s)
+[23:53:17] [INFO] [心跳] 位置 shi BSTS 训练完成 (已用 8.3s)
+[23:53:17] [INFO] [心跳] 位置 shi 全部模型训练完成 (总耗时 8.3s)
+[23:53:17] [INFO] [心跳] 位置 shi 训练完成 (serial, 4/5)
+[23:53:17] [INFO] [心跳] 位置 ge 模型训练开始 (特征维=191, 样本=7784)
+[23:53:24] [INFO] [心跳] 位置 ge Stacking 元学习器完成 (score=0.0973, 已用 6.7s)
+[23:53:25] [INFO] [心跳] 位置 ge HMM 训练完成 (已用 8.0s)
+[23:53:25] [INFO] [心跳] 位置 ge BSTS 训练完成 (已用 8.2s)
+[23:53:25] [INFO] [心跳] 位置 ge 全部模型训练完成 (总耗时 8.2s)
+[23:53:25] [INFO] [心跳] 位置 ge 训练完成 (serial, 5/5)
+[23:53:25] [INFO] [Copula] gaussian copula拟合完成, 5维, 7785样本
+[23:53:25] [INFO] [EnhancedPredictor] Copula模型训练完成
+[23:53:25] [INFO] [N-09] Copula 跨位置 Kendall τ 观测 (n=7785): 平均|τ|=0.0062, 最大|τ|=0.0165(p=0.029), FDR-BH(q=0.05)显著位置对=0/20。在样本量下各位置对 τ 与0无统计显著差异——'接近0≠等于0', 仅表明未检出可检出的跨位置依赖; copula 联合特征是否噪声须结合预测增益评估, 不下退化论断。
+[00:05:07] [INFO] [EnhancedPredictor] Mamba模型训练完成
+
+=== py-spy 栈取证（终止时刻采样） ===
+Process 21188: /workspace/.venv/bin/python pl5_daily.py schedule --once
+Python v3.13.5 (/usr/bin/python3.13)
+
+Thread 21188 (active+gil): "MainThread"
+    forward (src/core/models/mamba_predictor.py:114)
+    forward (src/core/models/mamba_predictor.py:213)
+    fit (src/core/models/mamba_predictor.py:371)
+    fit (src/core/models/mamba_predictor.py:605)
+    fit (src/core/models/enhanced_predictor.py:1592)
+    _fit_heldout_predictor (src/core/strategy_evaluator.py:304)
+    evaluate_strategy (src/core/strategy_evaluator.py:1017)
+    evaluate_all_strategies (src/core/strategy_evaluator.py:1436)
+    task_evaluate (src/app/auto_scheduler_v8.py:1802)
+    execute_with_retry (src/app/auto_scheduler_v8.py:1638)

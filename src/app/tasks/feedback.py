@@ -251,6 +251,20 @@ def run_feedback_learning(self) -> bool:
             )
         except Exception as _hm_e:  # 边界统一捕获异常并记录（含异常对象）
             logger.warning(f"[feedback_learning] 假设挖掘失败(非阻断): {_hm_e}")
+        # 【2026-12-20 在线监测】把「开奖过程本身有没有变」做成每期序贯检验：
+        # e-process（边际下注混合 + KT 转移混合，Ville 任意时有效）+ 逐数字 CUSUM。
+        # 与"预测是否更准"无关——它监测的是摇奖机制是否发生漂移，报警即意味着
+        # 应当重新评估信息通道，而不是继续在旧口径上训练。
+        try:
+            from src.core.evaluation.draw_process_monitor import run_and_persist as _dpm_run
+
+            _dp = _dpm_run(df=data)
+            logger.info(
+                "[feedback_learning] 开奖过程监测: verdict=%s 新增%s期 最新=%s",
+                _dp.get("verdict"), _dp.get("advanced_periods"), _dp.get("latest_period"),
+            )
+        except Exception as _dp_e:  # 边界统一捕获异常并记录（含异常对象）
+            logger.warning(f"[feedback_learning] 开奖过程监测失败(非阻断): {_dp_e}")
         sl.record_prediction_accuracy(
             per_position_top8,
             edge,

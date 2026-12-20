@@ -68,6 +68,15 @@
       "flat_epsilon": 0.0012,
       "note": "【2026-12-20 实证审计】8 码集合的『影响力必须被样本外证据赢得』。125 期 480 个位置-期实测：覆盖率 0.7667（零假设 0.80）、真实数字平均名次 5.4833（5.5）、ΔNLL=+0.0198(t=+1.99) 劣于均匀；7794 期结构检验（边际/转移/冷热/遗漏/自相关/跨位置/日期）FDR 后全零 ⇒ 无技能。门在 BELOW_GATE 时按期号确定性轮转排除两位（覆盖期望仍 0.80，不再制造『某数字被系统性排除』的伪结构）；一旦样本外 ΔNLL<0 且 t≤edge_t 自动切回模型排序（EDGE_DETECTED）。证据/复现：scripts/analysis/prediction_kernel_audit.py；回滚：enabled=false 或 env PL5_NO_SIGNAL_GATE=0。"
     },
+    "draw_process_monitor": {
+      "enabled": true,
+      "alpha": 0.01,
+      "bets": [0.1, 0.2, 0.5, 1.0, 2.0],
+      "cusum_shift": 0.02,
+      "cusum_h": 10.0,
+      "warmup": 200,
+      "note": "【2026-12-20 在线监测·数学验证】监测的是『开奖机制是否变』，不是『模型是否更准』。边际用下注混合 e-process（Ville 任意时有效：P(任意时刻 e≥1/α)≤α），结构相依用 KT/Dirichlet(1/2) 混合似然比，已知幅度漂移用 CUSUM（阈值 h ⇒ 误报 ≤ e^-h）。2000 次 H0 模拟实测误报 1.6%(α=5%)/0.4%(α=1%)；同数据下『每期偷看』的固定窗口 z 检验误报 37.3%（单次仅 5.3%），即 peeking 会放大误报——这是必须用 e-process 的直接证据。7794 期真实数据：max log_e=0.42「阈值 4.61」⇒ 当前窗口未检出机制漂移。证据/复现：scripts/analysis/draw_process_monitor_experiment.py；理论：docs/audit/draw_process_monitor_theory_20261220.md；回滚：enabled=false。"
+    },
     "digit_bias_recalibration": {
       "enabled": true,
       "window": 200,

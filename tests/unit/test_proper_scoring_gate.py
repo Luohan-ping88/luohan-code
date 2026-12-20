@@ -223,6 +223,19 @@ def _ov(delta, verdict, n=150):
     return {"proper_scoring": {"delta_nll": delta, "n": n, "verdict": verdict}}
 
 
+def test_regime_hold_distinguishes_information_gap_from_mechanism():
+    """HOLD 不是"被噪声挡住"：统计类信息要提示换信息源，机制类才是继续积累。"""
+    stat = _regime.decide(_ev(-0.002, p_better=0.30), evidence_class="statistical")
+    assert stat["state"] == _regime.HOLD
+    assert stat["evidence_class"] == "statistical"
+    assert "信息源" in stat["reason"]
+
+    mech = _regime.decide(_ev(-0.002, p_better=0.30), evidence_class="mechanism")
+    assert mech["state"] == _regime.HOLD
+    assert mech["evidence_class"] == "mechanism"
+    assert "继续积累" in mech["reason"]
+
+
 def test_regime_collect_when_evidence_insufficient():
     out = _regime.decide(_ev(-0.05, n=120))
     assert out["state"] == _regime.COLLECT

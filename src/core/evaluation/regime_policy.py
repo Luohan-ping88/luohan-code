@@ -1,5 +1,21 @@
 """拟合/切换政策：什么时候允许模型"拟合"结构，什么时候必须退场或换策略。
 
+## 先纠正一个术语：开奖里没有"噪声"
+
+数字型彩票的开奖是一个**确定性的物理/算法过程**：每期结果由当时的摇奖机状态、
+球组、气流或算法种子唯一确定，不存在"真实规律 + 随机噪声"这种生成模型。
+我们观测到的、无法解释的波动，来源是**信息缺口**（微观初始条件不可观测），
+不是系统内部的随机成分。因此：
+
+* 不能说"信号被噪声淹没了" —— 只能说"在现有信息集 F 下，P(y|F) 与 P(y) 不可区分"；
+* 因此改进方向不是"降噪"（平滑、正则、更多训练轮次），而是**扩展 F**：
+  摇奖设备/球组编号、开奖时间戳、销售截止数据、算法版本等机制级信息；
+* 一旦机制级信息可得，"拟合"才第一次有了对象；在此之前，统计拟合是在对空集拟合。
+
+本模块的 ``evidence_class`` 就是为这条区分保留的：``statistical``（历史衍生特征）
+与 ``mechanism``（机制可观测信息）。两者共用同一裁决口径，但 HOLD 的含义不同：
+前者意味着"该换信息源"，后者意味着"继续积累"。
+
 ## 为什么需要一套显式政策
 
 排列五这类数字型开奖**并非每期都无结构**：局部窗口里可能出现真实的频率偏移、
@@ -65,6 +81,7 @@ def decide(
     prev_state: str = COLLECT,
     prev_streak: int = 0,
     policy: dict | None = None,
+    evidence_class: str = "statistical",
 ) -> dict:
     """由恰当评分证据裁决拟合状态；返回新状态、λ_fit、原因与触发器明细。
 
@@ -74,9 +91,13 @@ def decide(
       - ``p_worse``：单侧 H1(ΔNLL>0) 的 p
       - ``n``：位置-期样本数
       - ``structural_break``：可选，结构性断点标志（断点后必须重新积累证据）
+    ``evidence_class``：``statistical``（历史衍生特征）/ ``mechanism``（机制可观测
+    信息，如设备、球组、算法版本）。阈值不分叉（机制级证据目前没有真实样本可
+    标定，禁止先验放宽），但 HOLD 的诊断含义不同：统计类意味着"该换信息源"。
     """
     cfg = {**DEFAULT_POLICY, **(policy or {})}
     ev = evidence if isinstance(evidence, dict) else {}
+    cls = "mechanism" if str(evidence_class).lower() == "mechanism" else "statistical"
     n = int(_num(ev.get("n"), 0) or 0)
     delta = _num(ev.get("delta_nll"))
     p_better = _num(ev.get("p_value"), 1.0)
@@ -96,6 +117,7 @@ def decide(
             "state": COLLECT,
             "lambda_fit": 0.0,
             "reason": f"证据不足(n={n}<{int(cfg['min_samples'])})，只累积不裁决",
+            "evidence_class": cls,
             "streak_no_gain": 0,
             "triggers": triggers,
         }
@@ -106,6 +128,7 @@ def decide(
             "state": COLLECT,
             "lambda_fit": 0.0,
             "reason": "结构性断点：旧拟合作废，重新积累证据",
+            "evidence_class": cls,
             "streak_no_gain": 0,
             "triggers": triggers,
         }
@@ -119,6 +142,7 @@ def decide(
             "state": SHED,
             "lambda_fit": 0.0,
             "reason": f"显著劣于均匀(ΔNLL={delta:+.4f}, p_worse={p_worse:.4f})，收回影响力",
+            "evidence_class": cls,
             "streak_no_gain": streak,
             "triggers": triggers,
         }
@@ -127,6 +151,7 @@ def decide(
             "state": SHED,
             "lambda_fit": 0.0,
             "reason": f"连续 {streak} 轮无改进(ΔNLL≥0)，视为拟合到期",
+            "evidence_class": cls,
             "streak_no_gain": streak,
             "triggers": triggers,
         }
@@ -138,17 +163,24 @@ def decide(
             "state": FIT,
             "lambda_fit": round(lam, 4),
             "reason": f"证据支持拟合(ΔNLL={delta:+.4f}, p={p_better:.4f})",
+            "evidence_class": cls,
             "streak_no_gain": 0,
             "triggers": triggers,
         }
 
+    hint = (
+        "现有信息集未检出条件依赖：继续加训练轮次不会产生信息，应扩展信息源"
+        if cls == "statistical"
+        else "机制级证据尚未达显著，继续积累"
+    )
     return {
         "state": HOLD,
         "lambda_fit": 0.0,
         "reason": (
             f"灰带：ΔNLL={delta:+.4f}，p_better={p_better:.3f}（进入需 ≤{cfg['entry_delta']} "
-            f"且 p≤{cfg['entry_p']}）→ 保持现状"
+            f"且 p≤{cfg['entry_p']}）→ 保持现状；{hint}"
         ),
+        "evidence_class": cls,
         "streak_no_gain": streak,
         "triggers": triggers,
     }

@@ -118,6 +118,7 @@ def summarize(
             "se": None,
             "t": 0.0,
             "p_value": 1.0,
+            "p_worse": 1.0,
             "alpha": float(alpha),
             "min_samples": int(min_samples),
         }
@@ -129,6 +130,8 @@ def summarize(
     se = sd / math.sqrt(n) if n > 1 else float("inf")
     t_stat = mean / se if (se > 0 and math.isfinite(se)) else 0.0
     p_value = _one_sided_p(t_stat, n - 1)
+    # 反向单侧：H1: ΔNLL > 0（显著劣于均匀）——「该退场/切走」的证据
+    p_worse = _one_sided_p(-t_stat, n - 1)
     if n < int(min_samples):
         verdict = "INSUFFICIENT"
     elif mean < 0 and p_value <= float(alpha):
@@ -143,6 +146,7 @@ def summarize(
         "se": None if not math.isfinite(se) else round(se, 6),
         "t": round(float(t_stat), 4),
         "p_value": round(float(p_value), 6),
+        "p_worse": round(float(p_worse), 6),
         "alpha": float(alpha),
         "min_samples": int(min_samples),
     }

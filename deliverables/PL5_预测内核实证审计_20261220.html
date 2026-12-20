@@ -378,7 +378,84 @@
   <li>HOLD 且未评估到在任策略时，<code>evaluation_feedback.json</code> 沿用既有权重，绝不把 <code>None</code> 写回生产。</li>
 </ul>
 
-<h2>7. 改动清单与可复现性</h2>
+<h2>7. 什么时候该拟合，什么时候该切换</h2>
+<p>
+  「数字型开奖偶尔存在可拟合结构」这个前提必须当真，否则就会滑向另一个极端。
+  本节把它变成可执行的政策：<b>拟合不是开关，而是带滞回的四态状态机</b>，
+  状态与切换全部由样本外恰当评分驱动。
+</p>
+
+<h3>7.1 先看事实：拟合窗口确实存在，但兑现不了</h3>
+<p>
+  对 7794 期做滚动 300 期窗口、逐位数字频率卡方检验（5 位 BH 校正，q≤0.05），
+  再用窗口内频率拟合并检验之后 60 期：
+</p>
+<table>
+  <thead><tr><th>量</th><th>实测</th><th>说明</th></tr></thead>
+  <tbody>
+    <tr><td>历史上窗口内显著的比例</td><td>19/248 = <b>7.7%</b></td>
+        <td>零假设下约 5%，确有少量"看起来有结构"的窗口</td></tr>
+    <tr><td>这些窗口的<b>样本内</b> ΔNLL</td><td>−0.0211</td>
+        <td>用同一批数据拟合，必然"很好"——这是过拟合幻觉</td></tr>
+    <tr><td>同样拟合的<b>样本外</b> ΔNLL</td><td class="bad">+0.0227</td>
+        <td>比「一律 10%」更差；19 个窗口里没有一个跑赢均匀（0.0%）</td></tr>
+    <tr><td>样本外 8 码覆盖</td><td>0.8025</td><td>与 0.80 基线无差别</td></tr>
+    <tr><td>30 期后仍显著的比例</td><td>57.9%（基准 7.7%）</td>
+        <td>高持续性来自窗口 87% 重叠，不是真实结构</td></tr>
+  </tbody>
+</table>
+<p class="note">
+  结论不是「不要拟合」，而是：<b>窗口内显著不能作为拟合依据，样本外 ΔNLL 才是</b>。
+  这也解释了为什么"看着有规律"的窗口最终都会回退。
+</p>
+
+<h3>7.2 四态政策（src/core/evaluation/regime_policy.py）</h3>
+<table>
+  <thead><tr><th>状态</th><th>进入条件</th><th>允许做什么</th></tr></thead>
+  <tbody>
+    <tr><td><b>COLLECT</b></td><td>n &lt; 300 位置-期，或检测到结构性断点</td>
+        <td>只累积证据：不拟合、不切换、不放开模型排序</td></tr>
+    <tr><td><b>FIT</b></td><td>ΔNLL ≤ −0.010 <b>且</b> 单侧 p ≤ 0.01（进入从严）</td>
+        <td>允许拟合：模型排序生效、λ_fit = clip(−ΔNLL/0.05, 0.1, 1)、允许增量训练</td></tr>
+    <tr><td><b>HOLD</b></td><td>改进不达标（灰带），但也未显著变差</td>
+        <td><b>保持现状</b>：不加码、不退场、不切换（抗噪声抖动）</td></tr>
+    <tr><td><b>SHED</b></td><td>显著劣于均匀（p_worse ≤ 0.05），或连续 2 轮 ΔNLL ≥ 0</td>
+        <td>收回影响力（输出退回轮转/均匀），允许换策略；旧拟合作废</td></tr>
+  </tbody>
+</table>
+<p>
+  进入用严阈值、退出用宽阈值，构成<b>滞回</b>：宁可晚一点相信，也不在噪声上反复开关；
+  断点后强制回到 COLLECT，必须重新积累样本外证据才允许再次拟合。
+</p>
+
+<h3>7.3 切换规则（换策略 / 换模型）</h3>
+<table>
+  <thead><tr><th>当前状态</th><th>切换条件</th><th>动作</th></tr></thead>
+  <tbody>
+    <tr><td>FIT / HOLD</td><td>挑战者自身 ACCEPT，且 ΔNLL 比在任者再低 ≥ 0.005 nats/样本</td>
+        <td>切换到该挑战者</td></tr>
+    <tr><td>SHED</td><td>存在未失效（ACCEPT/HOLD）且比在任者好 ≥ 0.005 的候选</td>
+        <td>切换（"least-bad"接手），否则仅收回影响力</td></tr>
+    <tr><td>COLLECT</td><td>—</td><td>不切换</td></tr>
+  </tbody>
+</table>
+<p>
+  切换边际 0.005 nats/样本 ≈ 每 100 个位置-期多 0.5 nat，足以区分"真的更好"与
+  "同一噪声的另一份抽样"，从机制上消除"每晚换一次策略"。
+</p>
+
+<h3>7.4 接线与回滚</h3>
+<ul>
+  <li>策略选择：<code>_find_best_strategy</code> 改用 <code>regime_policy</code>
+      （FIT/HOLD 需挑战者 ACCEPT + 边际；SHED 允许 least-bad 接手），返回
+      <code>regime / switch_reason</code> 留痕。</li>
+  <li>输出侧：<code>no_signal_gate</code> 仍按 ΔNLL 决定"模型排序 vs 确定性轮转"，
+      与政策同源（同一 <code>paired_evidence</code>）。</li>
+  <li>学习契约：<code>gates.proper</code> 未过 ACCEPT 不放行晋升（第 6 节）。</li>
+  <li>回滚：<code>PL5_PROPER_SCORING=0</code>（策略选择）、<code>PL5_NO_SIGNAL_GATE=0</code>（输出门控）。</li>
+</ul>
+
+<h2>8. 改动清单与可复现性</h2>
 <table>
   <thead><tr><th>文件</th><th>类型</th><th>说明</th></tr></thead>
   <tbody>
@@ -390,28 +467,32 @@
     <tr><td><code>scripts/analysis/prediction_kernel_audit.py</code></td><td>新增</td><td>本报告全部数字的只读复现脚本</td></tr>
     <tr><td><code>tests/unit/test_no_signal_gate.py</code></td><td>新增</td><td>12 条契约测试（方向/公平/契约/fail-open）</td></tr>
     <tr><td><code>src/core/evaluation/proper_scoring_gate.py</code></td><td>新增</td><td>ΔNLL 口径 + ACCEPT/HOLD/INSUFFICIENT 裁决（纯函数）</td></tr>
-    <tr><td><code>src/core/strategy_evaluator.py</code></td><td>修改</td><td>overall 增补恰当评分；策略选择改为 ACCEPT/HOLD；反馈落 ΔNLL</td></tr>
+    <tr><td><code>src/core/evaluation/regime_policy.py</code></td><td>新增</td><td>拟合四态（COLLECT/FIT/HOLD/SHED）+ 切换边际规则（纯函数）</td></tr>
+    <tr><td><code>src/core/strategy_evaluator.py</code></td><td>修改</td><td>overall 增补恰当评分；选择改为拟合四态 + 切换边际；反馈落 ΔNLL</td></tr>
     <tr><td><code>src/core/adaptive/super_learning.py</code></td><td>修改</td><td>学习分数优先 -ΔNLL；新增 <code>gates.proper</code></td></tr>
     <tr><td><code>src/app/_scheduler_task_handlers.py</code></td><td>修改</td><td>学习契约注入生产归档 ΔNLL 证据</td></tr>
     <tr><td><code>src/app/tasks/feedback.py</code></td><td>修改</td><td>每日对账后写 30 期窗口 ΔNLL 到学习历史</td></tr>
     <tr><td><code>src/core/models/no_signal_gate.py</code></td><td>修改</td><td>新增 <code>window_evidence()</code> 供学习环复用同一口径</td></tr>
     <tr><td><code>scripts/analysis/dead_loop_break_audit.py</code></td><td>新增</td><td>第 6 节全部数字的只读复现脚本</td></tr>
-    <tr><td><code>tests/unit/test_proper_scoring_gate.py</code></td><td>新增</td><td>16 条（ΔNLL 口径 / ACCEPT-HOLD / 回测累计 / 学习分数 / 回滚）</td></tr>
+    <tr><td><code>scripts/analysis/regime_fit_audit.py</code></td><td>新增</td><td>第 7 节全部数字的只读复现脚本</td></tr>
+    <tr><td><code>tests/unit/test_proper_scoring_gate.py</code></td><td>新增</td><td>24 条（ΔNLL 口径 / ACCEPT-HOLD / 拟合四态 / 切换边际 / 回测累计 / 回滚）</td></tr>
   </tbody>
 </table>
 <p>复现：</p>
 <pre><code>python scripts/analysis/prediction_kernel_audit.py   # 第 1–4 节
-python scripts/analysis/dead_loop_break_audit.py     # 第 6 节</code></pre>
+python scripts/analysis/dead_loop_break_audit.py     # 第 6 节
+python scripts/analysis/regime_fit_audit.py          # 第 7 节</code></pre>
 <p>
   回滚：配置 <code>"no_signal_gate": {"enabled": false}</code>、环境变量
   <code>PL5_NO_SIGNAL_GATE=0</code>（门控）；<code>PL5_PROPER_SCORING=0</code>（策略选择口径）。
 </p>
 
-<h2>8. 下一步（需要业务决策的一件事）</h2>
+<h2>9. 下一步（需要业务决策的一件事）</h2>
 <p>
-  技术侧现在做了三件事：①把「无信号却假装有信号」的通道关掉（第 5 节门控）；
+  技术侧现在做了四件事：①把「无信号却假装有信号」的通道关掉（第 5 节门控）；
   ②把学习目标从恒等式命中率换成可检验的 ΔNLL，并规定「无显著优势就不切换」（第 6 节）；
-  ③留下双向开关 —— 一旦 ΔNLL 显著为负，门控与晋升自动打开，不需要人工干预。
+  ③定义「什么时候拟合、什么时候切换」的四态政策与切换边际（第 7 节）；
+  ④留下双向开关 —— 一旦样本外 ΔNLL 显著为负，门控、拟合与晋升自动打开，无需人工干预。
 </p>
 <p>
   剩下的确实是产品参数：<b>每位置给 8 个号 → 32.77% 的全中期望是上限</b>。若业务要求更高的
@@ -420,8 +501,9 @@ python scripts/analysis/dead_loop_break_audit.py     # 第 6 节</code></pre>
 
 <p class="note" style="margin-top:34px">
   本报告第 1–4 节数字由 <code>scripts/analysis/prediction_kernel_audit.py</code> 复算，
-  第 6 节数字由 <code>scripts/analysis/dead_loop_break_audit.py</code> 复算；
-  两份脚本均只读生产数据，未修改任何 data/、models/、logs/ 文件。
+  第 6 节由 <code>scripts/analysis/dead_loop_break_audit.py</code>、第 7 节由
+  <code>scripts/analysis/regime_fit_audit.py</code> 复算；
+  三份脚本均只读生产数据，未修改任何 data/、models/、logs/ 文件。
 </p>
 
 </main>

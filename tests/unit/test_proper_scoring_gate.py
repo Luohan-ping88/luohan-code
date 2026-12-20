@@ -14,6 +14,7 @@ import numpy as np
 
 from src.core.adaptive import SuperLearningCoordinator
 from src.core.evaluation import proper_scoring_gate as psg
+from src.core.evaluation import regime_policy as _regime
 
 # ───────────────────────────────────────────────────────────────────────────
 #  纯函数：ΔNLL 与裁决
@@ -112,7 +113,8 @@ def test_find_best_strategy_accepts_lowest_delta_nll(monkeypatch):
     assert best["name"] == "rfe"
     assert best["hold"] is False
     assert best["verdict"] == "ACCEPT"
-    assert best["selection_basis"] == "proper_scoring_accept"
+    # 在任者处于灰带(HOLD)，挑战者自身 ACCEPT 且领先超过 switch_margin → 允许切换
+    assert best["selection_basis"] == "regime_hold_switch"
     # score 字段仍保留 top8（只读展示/历史兼容），但不参与排序
     assert best["score"] == 0.79
 
@@ -131,7 +133,7 @@ def test_find_best_strategy_holds_when_no_significant_edge(monkeypatch):
     assert best["hold"] is True
     assert best["name"] == "rfe"
     assert best["verdict"] == "HOLD"
-    assert best["selection_basis"] == "hold_no_significant_proper_score_edge"
+    assert best["selection_basis"] == "regime_hold_hold"
 
 
 def test_find_best_strategy_legacy_rollback(monkeypatch):
@@ -200,6 +202,90 @@ def test_super_learning_prefers_proper_score_as_learning_target(tmp_path, monkey
     assert abs(ev["mean_score"] - 0.02) < 1e-9
     # 命中率均值仅作诊断留痕，仍是 0.81
     assert ev["mean_top8_accuracy"] == 0.81
+
+
+# ───────────────────────────────────────────────────────────────────────────
+#  拟合/切换政策：FIT / HOLD / SHED / COLLECT 与切换边际
+# ───────────────────────────────────────────────────────────────────────────
+
+
+def _ev(delta, p_better=0.001, p_worse=0.999, n=480, brk=False):
+    return {
+        "delta_nll": delta,
+        "p_value": p_better,
+        "p_worse": p_worse,
+        "n": n,
+        "structural_break": brk,
+    }
+
+
+def _ov(delta, verdict, n=150):
+    return {"proper_scoring": {"delta_nll": delta, "n": n, "verdict": verdict}}
+
+
+def test_regime_collect_when_evidence_insufficient():
+    out = _regime.decide(_ev(-0.05, n=120))
+    assert out["state"] == _regime.COLLECT
+    assert out["lambda_fit"] == 0.0
+
+
+def test_regime_fit_requires_both_improvement_and_significance():
+    fit = _regime.decide(_ev(-0.02, p_better=0.001))
+    assert fit["state"] == _regime.FIT
+    assert fit["lambda_fit"] > 0
+
+    # 改进够大但不显著 → 不能拟合
+    assert _regime.decide(_ev(-0.02, p_better=0.20))["state"] == _regime.HOLD
+    # 显著但改进太小（< 0.01 nats/样本）→ 也不能拟合
+    assert _regime.decide(_ev(-0.005, p_better=0.001))["state"] == _regime.HOLD
+
+
+def test_regime_shed_on_significant_degradation():
+    out = _regime.decide(_ev(0.02, p_better=0.5, p_worse=0.01))
+    assert out["state"] == _regime.SHED
+    assert out["lambda_fit"] == 0.0
+
+
+def test_regime_shed_after_consecutive_no_gain():
+    # 已在 FIT，连续两轮 ΔNLL ≥ 0 且未显著变差 → 拟合到期
+    first = _regime.decide(_ev(0.001, p_better=0.45, p_worse=0.55), prev_state=_regime.FIT, prev_streak=0)
+    assert first["state"] == _regime.HOLD and first["streak_no_gain"] == 1
+    second = _regime.decide(_ev(0.001, p_better=0.45, p_worse=0.55), prev_state=_regime.FIT, prev_streak=1)
+    assert second["state"] == _regime.SHED
+
+
+def test_regime_structural_break_resets_to_collect():
+    out = _regime.decide(_ev(-0.05, p_better=0.001, brk=True))
+    assert out["state"] == _regime.COLLECT
+    assert "断点" in out["reason"]
+
+
+def test_switch_requires_margin_over_incumbent():
+    overalls = {
+        "default": _ov(-0.020, "ACCEPT"),
+        "rfe": _ov(-0.022, "ACCEPT"),   # 只领先 0.002 < margin 0.005
+        "stacking": _ov(-0.040, "ACCEPT"),
+    }
+    # 在任者 FIT：微弱领先不换
+    weak = _regime.switch_target({"default": overalls["default"], "rfe": overalls["rfe"]}, "default", _regime.FIT)
+    assert weak["switch"] is False
+    # 明显领先（0.02 > margin）才换
+    strong = _regime.switch_target(overalls, "default", _regime.FIT)
+    assert strong["switch"] is True and strong["target"] == "stacking"
+
+
+def test_switch_in_shed_allows_hold_candidate_but_not_in_hold():
+    overalls = {"default": _ov(0.03, "HOLD"), "rfe": _ov(0.005, "HOLD")}
+    # SHED：在任者已失效，未失效且更优的候选可以接手
+    assert _regime.switch_target(overalls, "default", _regime.SHED)["switch"] is True
+    # HOLD：挑战者必须自己 ACCEPT 才换
+    assert _regime.switch_target(overalls, "default", _regime.HOLD)["switch"] is False
+
+
+def test_switch_blocked_when_collecting():
+    overalls = {"default": _ov(-0.02, "ACCEPT"), "rfe": _ov(-0.05, "ACCEPT")}
+    out = _regime.switch_target(overalls, "default", _regime.COLLECT)
+    assert out["switch"] is False and out["target"] is None
 
 
 # ───────────────────────────────────────────────────────────────────────────

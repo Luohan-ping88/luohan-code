@@ -25,6 +25,7 @@ import pandas as pd
 from src.core.config import DATA_DIR, MODELS_DIR
 from src.core.data.collector import PL5DataCollector
 from src.core.evaluation import proper_scoring_gate as _psg
+from src.core.evaluation import regime_policy as _regime
 from src.core.features.engineer import FeatureEngineer
 from src.core.models.enhanced_predictor import EnhancedPL5Predictor
 from src.core.utils.atomic_io import atomic_write_json
@@ -1699,12 +1700,13 @@ class StrategyEvaluator:
         零假设期望恒为 0.80（8 个互不相同数字覆盖 10 个数字中的 8 个），30 期窗口下单点
         噪声约 3.27pp，因此排序结果每晚在噪声带内漂移，'更优策略'下一轮必然回退。
 
-        现按三层裁决：
-        1. 只有 ``proper_scoring.verdict == "ACCEPT"``（ΔNLL<0 且单侧 p≤α）的策略才有
-           资格成为'最佳'；
-        2. 合格者按 ΔNLL 升序（越小=分布越接近真值），同分再按 Top-3 兜底；
-        3. 无人通过 → **HOLD**：保留 evaluation_feedback.json 里已生效的策略，不切换
-           （返回 ``hold=True``）。'不切换'本身就是有效决策，而不是再从噪声里挑一个。
+        现交给 ``regime_policy``（拟合/保持/退场三态 + 切换边际）裁决：
+          1. 用**在任策略**的恰当评分证据判定状态：FIT（可拟合）/ HOLD（灰带）/
+             SHED（已失效）/ COLLECT（证据不足）；
+          2. FIT / HOLD 时，只有"挑战者自身 ACCEPT 且 ΔNLL 比在任者再好出
+             ``switch_margin``"才切换；SHED 时，未失效且更优的候选可接手；
+          3. 其余一律**不切换**（``hold=True``），保留 evaluation_feedback.json
+             里已生效的策略。'不切换'是有效结论，而不是再从噪声里挑赢家。
 
         ``score`` 字段仍保留 top8_accuracy，仅供只读展示与历史兼容，不再参与排序。
         ``PL5_PROPER_SCORING=0`` 可回滚为旧的 Top-8 排序。
@@ -1712,54 +1714,59 @@ class StrategyEvaluator:
         if os.environ.get("PL5_PROPER_SCORING", "1").strip() in {"0", "false", "False", "off"}:
             return self._find_best_strategy_legacy(results)
 
-        qualified = []
-        for strategy_name, result in results.items():
-            if not (isinstance(result, dict) and result.get("success") and "overall" in result):
-                continue
-            overall = result["overall"]
-            gain = _psg.improvement_of(overall)
-            if _psg.verdict_of(overall) != "ACCEPT" or gain is None:
-                continue
-            qualified.append((gain, -float(overall.get("top3_accuracy", 0) or 0), strategy_name, result))
+        overalls = {
+            name: r["overall"]
+            for name, r in results.items()
+            if isinstance(r, dict) and r.get("success") and isinstance(r.get("overall"), dict)
+        }
+        if not overalls:
+            return self._find_best_strategy_legacy(results)
 
-        if qualified:
-            qualified.sort(key=lambda x: (x[0], x[1]))
-            gain, _neg3, name, result = qualified[0]
-            overall = result["overall"]
-            logger.info(
-                f"[恰当评分] 策略 {name} 通过显著性门: ΔNLL={gain:+.5f} "
-                f"(n={overall.get('proper_scoring', {}).get('n')}, "
-                f"p={overall.get('proper_scoring', {}).get('p_value')})"
-            )
-            return {
-                "name": name,
-                "score": overall.get("top8_accuracy", 0),
-                "tiebreak": overall.get("top3_accuracy", 0),
-                "proper_score": -gain,
-                "verdict": "ACCEPT",
-                "hold": False,
-                "selection_basis": "proper_scoring_accept",
-                "details": result,
-            }
-
+        # 评估窗口通常 20–30 期 × 5 位 = 100–150 样本，故此处样本门槛下调到 100；
+        # 显著性门槛不动（p≤0.01、ΔNLL≤-0.01 才允许"拟合"）。
+        policy = {**_regime.DEFAULT_POLICY,
+                  "min_samples": min(_regime.DEFAULT_POLICY["min_samples"], 100)}
         incumbent = self._incumbent_strategy_name()
-        name = incumbent if incumbent in results else "default"
-        if name not in results:
-            name = next((k for k, v in results.items() if isinstance(v, dict)), incumbent)
+
+        if incumbent not in overalls:
+            # 冷启动/在任策略本次未评估：只接受"自身显著优于均匀"的候选，否则站在 default
+            acc = [
+                (_psg.improvement_of(o), name)
+                for name, o in overalls.items()
+                if _psg.verdict_of(o) == "ACCEPT" and _psg.improvement_of(o) is not None
+            ]
+            if acc:
+                acc.sort()
+                name = acc[0][1]
+                regime, sw = _regime.FIT, {"switch": True, "reason": "冷启动：候选自身显著优于均匀"}
+            else:
+                name = "default" if "default" in results else next(iter(results))
+                regime, sw = _regime.COLLECT, {"switch": False, "reason": "冷启动：无合格候选，用 default"}
+        else:
+            regime_info = _regime.decide(overalls[incumbent].get("proper_scoring") or {}, policy=policy)
+            regime = regime_info["state"]
+            sw = _regime.switch_target(overalls, incumbent, regime, policy)
+            name = sw.get("target") if sw.get("switch") else incumbent
+            logger.info(
+                f"[拟合政策] 在任={incumbent} 状态={regime}({regime_info.get('reason')}) "
+                f"→ {'切换 ' + str(name) if sw.get('switch') else '保持'} ({sw.get('reason')})"
+            )
+
         result = results.get(name) or {}
         overall = result.get("overall") or {}
-        logger.info(
-            f"[恰当评分] 无策略在 log loss 上显著优于均匀 → HOLD，保留在任策略 {name}"
-            f"（不切换；ΔNLL={overall.get('delta_nll')}）"
-        )
+        gain = _psg.improvement_of(overall)
         return {
             "name": name,
             "score": overall.get("top8_accuracy", 0) or 0,
             "tiebreak": overall.get("top3_accuracy", 0) or 0,
-            "proper_score": None,
-            "verdict": "HOLD",
-            "hold": True,
-            "selection_basis": "hold_no_significant_proper_score_edge",
+            "proper_score": None if gain is None else -gain,
+            "verdict": _psg.verdict_of(overall),
+            "regime": regime,
+            "hold": not bool(sw.get("switch")),
+            "selection_basis": (
+                f"regime_{regime.lower()}_switch" if sw.get("switch") else f"regime_{regime.lower()}_hold"
+            ),
+            "switch_reason": sw.get("reason"),
             "details": result,
         }
 

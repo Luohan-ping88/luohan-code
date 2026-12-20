@@ -233,6 +233,23 @@ def collect_evidence(cfg: dict | None = None) -> dict | None:
 # ──────────────────────────────────────────────────────────────
 
 
+def window_evidence(window: int = 30, min_periods: int = 5) -> dict | None:
+    """按「最近 window 个已对账期」计算配对 ΔNLL 证据，供自学习记录/学习契约复用。
+
+    与 :func:`collect_evidence` 的区别：不套用生产门限 ``min_periods=40``（门控要
+    足够样本才敢改输出），样本少时也返回数值与裁决，便于把「当前是否真有技能」
+    逐周期写进学习历史。返回 ``None`` 表示归档不可读或样本不足。
+    """
+    try:
+        rows = _archive_rows(int(window))
+        if len(rows) < int(min_periods) * len(POSITIONS):
+            return None
+        return paired_evidence(rows)
+    except Exception as exc:  # 边界统一捕获：证据计算失败 = 无证据，不阻断主链
+        logger.debug("[no_signal_gate] 窗口证据计算失败: %s", exc)
+        return None
+
+
 def rotation_excluded(period, pos: str, k: int, seed_text: str = "") -> list[int]:
     """确定性轮转：按期号（缺失时用模型分布的摘要）选出被排除的 ``10−k`` 个数字。
 

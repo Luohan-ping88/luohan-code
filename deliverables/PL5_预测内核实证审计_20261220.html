@@ -256,7 +256,129 @@
   在无信号前提下，任何 8 码方案的上限都是 32.77%，训练轮次不影响它。
 </p>
 
-<h2>6. 改动清单与可复现性</h2>
+<h2>6. 打破死循环：把学习目标从「恒等式命中率」换成「恰当评分」</h2>
+<p>
+  第 5 节的门解决的是「输出要不要听模型的」；这一节解决的是「学习环拿什么当目标」。
+  两者必须同时改：否则门只是把噪声挡在输出端，学习环内部仍在用没有梯度的指标空转，
+  每晚重选一次「最佳策略」，第二天必然回退。
+</p>
+
+<h3>6.1 死循环的闭合路径（改动前）</h3>
+<table>
+  <thead><tr><th>环节</th><th>目标函数</th><th>零假设下的期望</th><th>后果</th></tr></thead>
+  <tbody>
+    <tr><td>策略评估（6 策略 × 30 期）</td><td><code>overall.top8_accuracy</code></td>
+        <td>恒为 0.80（组合恒等式）</td><td>按噪声挑「最佳」，下轮必然回退</td></tr>
+    <tr><td>学习契约（super_learning）</td><td><code>mean_top8_accuracy</code></td>
+        <td>恒为 0.80</td><td>「证据充足」永远成立，重训建议无法被证伪</td></tr>
+    <tr><td>权重落地（evaluation_feedback → weight_arbiter）</td><td>同上</td><td>恒为 0.80</td>
+        <td>每期噪声都变成生产权重</td></tr>
+  </tbody>
+</table>
+<p>
+  关键点：<b>top8 命中率的期望不依赖预测内容</b>（每位固定给 8 个互不相同的数字），
+  所以它既不能奖励正确的分布，也不能惩罚错误的分布 —— 用它做目标，优化器没有梯度可走。
+</p>
+
+<h3>6.2 新口径：ΔNLL + 单侧显著性裁决</h3>
+<p>
+  新增 <code>src/core/evaluation/proper_scoring_gate.py</code>（纯函数、无 I/O），
+  统一「ΔNLL = NLL(模型, 真值) − NLL(均匀, 真值)」的口径与裁决：
+</p>
+<ul>
+  <li><b>ACCEPT</b>：n ≥ 30 且 ΔNLL &lt; 0 且单侧 p ≤ 0.05 —— 模型分布<b>赢得了</b>影响力，
+      允许切换策略 / 放开排序 / 晋升训练产物。</li>
+  <li><b>HOLD</b>：其余情况 —— 没有可证实的优势，<b>保留当前策略，不切换</b>。
+      「不切换」本身是有效决策，而不是再从噪声里挑一个赢家。</li>
+  <li><b>INSUFFICIENT</b>：样本不足 —— 不裁决，调用方 fail-open。</li>
+</ul>
+<p>接线（四处，同一条证据链）：</p>
+<table>
+  <thead><tr><th>位置</th><th>改动</th></tr></thead>
+  <tbody>
+    <tr><td><code>strategy_evaluator.py</code></td>
+        <td>两条回测路径都累计逐样本 ΔNLL（只存一阶/二阶和），<code>overall</code> 新增
+        <code>logloss / delta_nll / proper_scoring</code>；<code>_find_best_strategy</code>
+        改为「ACCEPT 才切换，否则 HOLD 保留在任策略」；<code>evaluation_feedback.json</code>
+        一并落 <code>delta_nll / proper_scoring / selection_verdict</code></td></tr>
+    <tr><td><code>super_learning.py</code></td>
+        <td>学习分数优先取 <code>-ΔNLL</code>（学习历史带 <code>delta_nll</code> 时）；
+        新增 <code>gates.proper</code>：恰当评分未过 ACCEPT 时不允许晋升类动作</td></tr>
+    <tr><td><code>_scheduler_task_handlers.py</code></td>
+        <td>学习契约从 <code>no_signal_gate.collect_evidence()</code> 读取生产归档的 ΔNLL 证据</td></tr>
+    <tr><td><code>tasks/feedback.py</code></td>
+        <td>每日对账后把 30 期窗口 ΔNLL 写进 <code>learning_history</code>，使证据逐日累积</td></tr>
+  </tbody>
+</table>
+
+<h3>6.3 同一批 625 个真实样本上的对照实验</h3>
+<p>
+  构造 6 个<b>零技能候选</b>：每个都只是确定性排除一对数字、其余近均匀（与门控
+  BELOW_GATE 的输出同口径）。它们在任何意义上都「没有能力」，但旧标准仍会挑出一个赢家：
+</p>
+<table>
+  <thead><tr><th>候选</th><th>8 码覆盖率（旧标准）</th><th>ΔNLL（新标准）</th><th>t</th><th>裁决</th></tr></thead>
+  <tbody>
+    <tr><td>candidate_0</td><td>0.7984</td><td>+0.000042</td><td>+0.17</td><td>HOLD</td></tr>
+    <tr><td>candidate_1</td><td>0.8064</td><td>−0.000078</td><td>−0.33</td><td>HOLD</td></tr>
+    <tr><td>candidate_2</td><td>0.7856</td><td>+0.000235</td><td>+0.95</td><td>HOLD</td></tr>
+    <tr><td>candidate_3</td><td><b>0.8080</b></td><td>−0.000102</td><td>−0.43</td><td>HOLD</td></tr>
+    <tr><td>candidate_4</td><td>0.7712</td><td>+0.000452</td><td>+1.78</td><td>HOLD</td></tr>
+    <tr><td>candidate_5</td><td>0.8032</td><td>−0.000030</td><td>−0.13</td><td>HOLD</td></tr>
+  </tbody>
+</table>
+<p>
+  旧标准会选 <code>candidate_3</code>，比最差者高 <b>3.68pp</b> —— 看起来像一次「提升」，
+  但两比例差检验 <b>p=0.110</b>，纯噪声；新标准 6 个候选全部 <b>HOLD</b>（ΔNLL≈0），
+  一个都不切换。
+</p>
+<p>
+  同一批样本上，生产融合分布 ΔNLL = <span class="bad">+0.01982</span>
+  （se 0.00995、t +1.99、n=480）：方向与「有技能」正好相反，因此同样是 <b>HOLD</b> ——
+  但它是有方向证据的 HOLD（劣于均匀），而不是「看不出差别」。
+</p>
+
+<h3>6.4 样本量决定「能不能看见改进」</h3>
+<p>逐样本 ΔNLL 的标准差 sd≈0.218，因此当前样本量能检出的最小真实改进为：</p>
+<table>
+  <thead><tr><th>样本量 n（位置-期）</th><th>可检出的 |ΔNLL| 下限（α=0.05, power=0.8）</th></tr></thead>
+  <tbody>
+    <tr><td>625（当前）</td><td>0.0244</td></tr>
+    <tr><td>1,000</td><td>0.0193</td></tr>
+    <tr><td>3,000</td><td>0.0111</td></tr>
+    <tr><td>10,000</td><td>0.0061</td></tr>
+  </tbody>
+</table>
+<p class="note">
+  这解释了为什么「继续加大训练」看不到可验证的进步：不是训练没生效，而是<b>证据量不足以
+  分辨小改进</b>。学习环正确的做法是把 ΔNLL 证据逐日累积（已接入 <code>learning_history</code>），
+  达到显著性再晋升；而不是每 30 期在命中率噪声上重选一次赢家。
+</p>
+
+<h3>6.5 学习契约上的实测对照（同一份 200 期真实学习历史）</h3>
+<table>
+  <thead><tr><th>输入</th><th>恰当评分证据</th><th>action</th><th>confidence</th></tr></thead>
+  <tbody>
+    <tr><td>200 期学习历史 + 信号门通过</td><td>不读取（改动前）</td>
+        <td class="bad">incremental_retrain</td><td>0.9609</td></tr>
+    <tr><td>同上</td><td>ΔNLL=+0.0198、t=+1.99、BELOW_GATE</td>
+        <td class="good">monitor_and_validate</td><td>0.9609</td></tr>
+  </tbody>
+</table>
+<p class="note">
+  两行的 confidence 相同：置信度由样本量与波动率构成，回答的是「证据够不够多」；
+  而合适评分回答的是「方向对不对」。改动前只要证据够多就建议重训 ——
+  即使融合分布在对数损失上劣于「一律 10%」。
+</p>
+
+<h3>6.6 回滚与 fail-open</h3>
+<ul>
+  <li><code>PL5_PROPER_SCORING=0</code> → 策略选择回到旧的 Top-8 排序（<code>selection_basis=legacy_top8_accuracy</code>）。</li>
+  <li>归档无对账样本 / 证据缺失 → 学习契约的 <code>proper</code> 门 fail-open，行为与改动前一致。</li>
+  <li>HOLD 且未评估到在任策略时，<code>evaluation_feedback.json</code> 沿用既有权重，绝不把 <code>None</code> 写回生产。</li>
+</ul>
+
+<h2>7. 改动清单与可复现性</h2>
 <table>
   <thead><tr><th>文件</th><th>类型</th><th>说明</th></tr></thead>
   <tbody>
@@ -267,23 +389,39 @@
     <tr><td><code>scripts/prediction_archive.py</code></td><td>修改</td><td>登记并透传 <code>no_signal_gate</code> 归档元数据</td></tr>
     <tr><td><code>scripts/analysis/prediction_kernel_audit.py</code></td><td>新增</td><td>本报告全部数字的只读复现脚本</td></tr>
     <tr><td><code>tests/unit/test_no_signal_gate.py</code></td><td>新增</td><td>12 条契约测试（方向/公平/契约/fail-open）</td></tr>
+    <tr><td><code>src/core/evaluation/proper_scoring_gate.py</code></td><td>新增</td><td>ΔNLL 口径 + ACCEPT/HOLD/INSUFFICIENT 裁决（纯函数）</td></tr>
+    <tr><td><code>src/core/strategy_evaluator.py</code></td><td>修改</td><td>overall 增补恰当评分；策略选择改为 ACCEPT/HOLD；反馈落 ΔNLL</td></tr>
+    <tr><td><code>src/core/adaptive/super_learning.py</code></td><td>修改</td><td>学习分数优先 -ΔNLL；新增 <code>gates.proper</code></td></tr>
+    <tr><td><code>src/app/_scheduler_task_handlers.py</code></td><td>修改</td><td>学习契约注入生产归档 ΔNLL 证据</td></tr>
+    <tr><td><code>src/app/tasks/feedback.py</code></td><td>修改</td><td>每日对账后写 30 期窗口 ΔNLL 到学习历史</td></tr>
+    <tr><td><code>src/core/models/no_signal_gate.py</code></td><td>修改</td><td>新增 <code>window_evidence()</code> 供学习环复用同一口径</td></tr>
+    <tr><td><code>scripts/analysis/dead_loop_break_audit.py</code></td><td>新增</td><td>第 6 节全部数字的只读复现脚本</td></tr>
+    <tr><td><code>tests/unit/test_proper_scoring_gate.py</code></td><td>新增</td><td>16 条（ΔNLL 口径 / ACCEPT-HOLD / 回测累计 / 学习分数 / 回滚）</td></tr>
   </tbody>
 </table>
 <p>复现：</p>
-<pre><code>python scripts/analysis/prediction_kernel_audit.py</code></pre>
-<p>回滚：配置 <code>"no_signal_gate": {"enabled": false}</code>，或环境变量 <code>PL5_NO_SIGNAL_GATE=0</code>。</p>
-
-<h2>7. 下一步（需要业务决策的一件事）</h2>
+<pre><code>python scripts/analysis/prediction_kernel_audit.py   # 第 1–4 节
+python scripts/analysis/dead_loop_break_audit.py     # 第 6 节</code></pre>
 <p>
-  技术侧已经把「无信号却假装有信号」的通道关掉，并把「技能出现即自动启用」的检测器装好。
-  剩下的问题不是算法问题，而是产品参数：<b>每位置给 8 个号 → 32.77% 的全中期望是硬上限</b>。
-  如果业务要求更高的全中率，需要选择：加大给号数（9/10 码）、或改变玩法结构。
-  继续增加训练轮次、特征组或模型数量，在已测的 9 类结构上不会改变这个上限。
+  回滚：配置 <code>"no_signal_gate": {"enabled": false}</code>、环境变量
+  <code>PL5_NO_SIGNAL_GATE=0</code>（门控）；<code>PL5_PROPER_SCORING=0</code>（策略选择口径）。
+</p>
+
+<h2>8. 下一步（需要业务决策的一件事）</h2>
+<p>
+  技术侧现在做了三件事：①把「无信号却假装有信号」的通道关掉（第 5 节门控）；
+  ②把学习目标从恒等式命中率换成可检验的 ΔNLL，并规定「无显著优势就不切换」（第 6 节）；
+  ③留下双向开关 —— 一旦 ΔNLL 显著为负，门控与晋升自动打开，不需要人工干预。
+</p>
+<p>
+  剩下的确实是产品参数：<b>每位置给 8 个号 → 32.77% 的全中期望是上限</b>。若业务要求更高的
+  全中率，需要选择加大给号数（9/10 码）或改变玩法结构；这两条与训练无关，属于产品决策。
 </p>
 
 <p class="note" style="margin-top:34px">
-  本报告所有统计量均可由 <code>scripts/analysis/prediction_kernel_audit.py</code> 重算；
-  审计过程只读生产数据，未修改任何 data/、models/、logs/ 文件。
+  本报告第 1–4 节数字由 <code>scripts/analysis/prediction_kernel_audit.py</code> 复算，
+  第 6 节数字由 <code>scripts/analysis/dead_loop_break_audit.py</code> 复算；
+  两份脚本均只读生产数据，未修改任何 data/、models/、logs/ 文件。
 </p>
 
 </main>

@@ -200,10 +200,33 @@ def run_feedback_learning(self) -> bool:
 
         # 写入自学习系统(真正消费的信号)
         sl = SelfLearningSystem()
+        extra = {"model_position_hits": model_position_hits}
+        # 【2026-12-20 打破死循环】同时把「恰当评分」ΔNLL 写进学习历史：
+        # top8 命中率的零假设期望恒为 0.80（组合恒等式），涨跌都是采样噪声，用它
+        # 当学习目标必然「这轮提升、下轮回退」；ΔNLL(模型分布−均匀分布) 在无技能时
+        # 对称波动、有技能时才系统性为负，是能被积累与检验的目标。
+        try:
+            from src.core.models.no_signal_gate import window_evidence
+
+            _ev = window_evidence(window=30, min_periods=5)
+            if _ev:
+                extra["delta_nll"] = round(float(_ev["delta_nll"]), 6)
+                extra["delta_nll_n"] = int(_ev["n"])
+                extra["delta_nll_t"] = round(float(_ev["t"]), 4)
+                extra["nll_window_periods"] = 30
+                logger.info(
+                    "[feedback_learning] 恰当评分证据: ΔNLL=%+.5f (n=%d, t=%+.2f; "
+                    "0=与均匀分布等技能, 负值=优于均匀)",
+                    extra["delta_nll"],
+                    extra["delta_nll_n"],
+                    extra["delta_nll_t"],
+                )
+        except Exception as _ps_e:  # 边界统一捕获异常并记录（含异常对象）
+            logger.warning(f"[feedback_learning] 恰当评分证据计算失败(非阻断): {_ps_e}")
         sl.record_prediction_accuracy(
             per_position_top8,
             edge,
-            extra={"model_position_hits": model_position_hits},
+            extra=extra,
         )
         weakness = sl.diagnose_weaknesses()
         logger.info(

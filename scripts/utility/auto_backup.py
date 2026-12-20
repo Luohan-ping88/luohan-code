@@ -61,9 +61,30 @@ if hasattr(sys.stderr, "buffer"):
 logging.basicConfig(
     level=logging.INFO,
     format="%(asctime)s - %(name)s - %(levelname)s - %(message)s",
-    handlers=[logging.FileHandler("logs/backup.log", encoding="utf-8"), logging.StreamHandler(_stream)],
+    handlers=[logging.StreamHandler(_stream)],
 )
 logger = logging.getLogger("PL5.scripts.utility.auto_backup")
+
+
+def _attach_file_handler() -> None:
+    """按需把日志落到 ``logs/backup.log``。
+
+    【O-8 生产零写入 2026-12-20】原实现在**模块导入期**建 FileHandler，导入即
+    创建 ``logs/backup.log``；任何「只 import 不运行备份」的调用方（含 pytest
+    采集 tests/test_fault_recovery.py）都会写生产目录。改为首次真正使用时才落盘。
+    """
+    root = logging.getLogger()
+    if any(isinstance(h, logging.FileHandler) and h.baseFilename.endswith("backup.log")
+           for h in root.handlers):
+        return
+    try:
+        Path("logs").mkdir(parents=True, exist_ok=True)
+        handler = logging.FileHandler("logs/backup.log", encoding="utf-8")
+    except OSError as exc:  # 目录不可写时退化为仅控制台，不阻断备份
+        logger.warning("备份日志文件不可用，仅输出到控制台: %s", exc)
+        return
+    handler.setFormatter(logging.Formatter("%(asctime)s - %(name)s - %(levelname)s - %(message)s"))
+    root.addHandler(handler)
 
 
 def derive_aes_key(passphrase: str, salt: bytes | None = None) -> tuple[bytes, bytes]:
@@ -182,6 +203,7 @@ class BackupManager:
         Path(self.config.daily_backup_dir).mkdir(parents=True, exist_ok=True)
         Path(self.config.manual_backup_dir).mkdir(parents=True, exist_ok=True)
         Path("logs").mkdir(parents=True, exist_ok=True)
+        _attach_file_handler()
 
     def create_backup(
         self,

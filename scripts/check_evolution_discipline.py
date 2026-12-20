@@ -17,7 +17,11 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
-ROOT = Path(r"F:\PL5")
+# 【跨平台 2026-12-20】原实现写死 Path(r"F:\PL5")：在 Linux/CI/云端副本上
+# ROOT 不存在 ⇒ check_wording() 扫不到任何文件（假绿），check_structure() 则把
+# 所有规则判成 file missing（6 条假红），纪律门在非 Windows 环境完全失效。
+# 改为按本文件位置反推仓库根（scripts/<this> → parents[1]），Windows 下等价于 F:\PL5。
+ROOT = Path(__file__).resolve().parents[1]
 
 # ---------------------------------------------------------------- A. 表述层
 # (违禁短语, 为什么禁, 正确表述)

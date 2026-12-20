@@ -15,6 +15,7 @@ import json
 import numpy as np
 
 from src.core.adaptive import SuperLearningCoordinator
+from src.core.evaluation import coverage_optimizer as _cov
 from src.core.evaluation import hypothesis_miner as _hm
 from src.core.evaluation import information_channel_audit as _audit
 from src.core.evaluation import proper_scoring_gate as psg
@@ -476,3 +477,35 @@ def test_miner_cycle_rotates_batches_and_trims(tmp_path):
     assert seen == [0, 1, 2]
     data = json.loads(p.read_text(encoding="utf-8"))
     assert len(data) == 2 and data[-1]["batch"] == 2
+
+
+# ───────────────────────────────────────────────────────────────────────────
+#  换目标：当"预测"无信息可依，优化"覆盖"
+# ───────────────────────────────────────────────────────────────────────────
+
+
+def test_hit_distribution_matches_closed_form():
+    dist = _cov.hit_distribution([8] * 5)
+    assert abs(dist.sum() - 1.0) < 1e-12
+    assert abs(_cov.coverage_at_least([8] * 5, 5) - 0.32768) < 1e-9
+    assert abs(_cov.coverage_at_least([8] * 5, 4) - 0.73728) < 1e-9
+
+
+def test_optimizer_beats_uniform_allocation_under_same_budget():
+    r = _cov.optimize(50000, primary_m=4)
+    o = r["optimal"]
+    assert o is not None and o["combos"] <= 50000
+    # 同预算下，集中覆盖 4 位 + 1 位半覆盖 可以做到"至少中 4 位"必然发生
+    assert o["p_ge4"] == 1.0
+    assert _cov.coverage_at_least([8] * 5, 4) < 0.8
+
+
+def test_optimizer_returns_none_below_minimum_budget():
+    assert _cov.optimize(100)["optimal"] is None
+
+
+def test_frontier_is_monotone_in_budget():
+    els = _cov.frontier((32768, 50000, 100000))
+    assert len(els) == 3
+    ps = [e["optimal"]["p_all5"] for e in els]
+    assert ps == sorted(ps)

@@ -100,6 +100,43 @@
   <div><b class="bad">+0.0198</b><span>ΔNLL(模型−均匀)，se 0.00995，t=+1.99</span></div>
 </div>
 
+<h3>0.2 每期自证：把「我们拿得到什么信息」变成可检验台账</h3>
+<p>
+  外部物理信号（球位/球速、换球记录、机械态）属于彩票中心机密，外部拿不到。
+  因此智能学习模块每期能做、也必须做的是：<b>盘点当前公开可得的通道，逐条做样本外
+  条件检验，并把结论记账</b>——而不是假设某特征有用或没用。
+</p>
+<p>
+  已实现 <code>src/core/evaluation/information_channel_audit.py</code>，通道清单
+  （7 条，全部公开可得）：星期、月份、与上期间隔天数、期号奇偶、同位上期、
+  同位上上期、上期和值分箱。每条通道 × 每个位置，用<b>该期之前</b>的样本估计
+  <code>P(数字|通道取值)</code>（Laplace 0.5 平滑），再对该期算 ΔNLL（对比均匀），
+  通过 BH 校正与覆盖率≥95% 双门才算「含信息」。
+</p>
+<table>
+  <thead><tr><th>通道</th><th>族</th><th>最佳位置样本外 ΔNLL</th><th>q 值</th><th>结论</th></tr></thead>
+  <tbody>
+    <tr><td>weekday</td><td>calendar</td><td>+0.00137</td><td>0.50</td><td>HOLD</td></tr>
+    <tr><td>month</td><td>calendar</td><td>+0.00136</td><td>0.50</td><td>HOLD</td></tr>
+    <tr><td>gap_days</td><td>calendar</td><td>+0.00011</td><td>0.50</td><td>HOLD</td></tr>
+    <tr><td>period_parity</td><td>metadata</td><td>−0.00088</td><td>0.50</td><td>HOLD</td></tr>
+    <tr><td>prev_digit</td><td>history</td><td>+0.00138</td><td>0.50</td><td>HOLD</td></tr>
+    <tr><td>prev_digit_lag2</td><td>history</td><td>+0.00111</td><td>0.50</td><td>HOLD</td></tr>
+    <tr><td>prev_sum_bucket</td><td>history</td><td>+0.00423</td><td>0.50</td><td>HOLD</td></tr>
+  </tbody>
+</table>
+<p>
+  真实数据 7794 期、7 通道 × 5 位 = <b>35 个样本外检验，0 条通过</b>
+  （<code>verdict = NO_USABLE_CHANNEL</code>），最好的一条也只有 +0.0014 nats/样本
+  且方向为「劣于均匀」。结论：<b>在现有公开信息集内，通道本身不含信息</b>。
+</p>
+<p class="note">
+  台账落在 <code>models/information_channel_audit.json</code>（保留最近 60 期），
+  由每日对账任务 <code>tasks/feedback.py</code> 在开奖入库后调用。任何一条通道将来
+  通过检验，会自动进入 <code>accepted_channels</code>，作为「允许拟合」的证据；
+  机制级信息一旦可得，应作为新通道登记后重新自证，而不是直接放宽阈值。
+</p>
+
 <h2>1. 证据 A：生产归档 vs 真实开奖</h2>
 <p class="note">
   数据源 <code>data/archive/prediction_archive.json</code>：只取
@@ -492,20 +529,22 @@
     <tr><td><code>tests/unit/test_no_signal_gate.py</code></td><td>新增</td><td>12 条契约测试（方向/公平/契约/fail-open）</td></tr>
     <tr><td><code>src/core/evaluation/proper_scoring_gate.py</code></td><td>新增</td><td>ΔNLL 口径 + ACCEPT/HOLD/INSUFFICIENT 裁决（纯函数）</td></tr>
     <tr><td><code>src/core/evaluation/regime_policy.py</code></td><td>新增</td><td>拟合四态（COLLECT/FIT/HOLD/SHED）+ 切换边际规则（纯函数）</td></tr>
+    <tr><td><code>src/core/evaluation/information_channel_audit.py</code></td><td>新增</td><td>每期公开通道自证（滚动样本外 ΔNLL + BH + 覆盖率门）</td></tr>
     <tr><td><code>src/core/strategy_evaluator.py</code></td><td>修改</td><td>overall 增补恰当评分；选择改为拟合四态 + 切换边际；反馈落 ΔNLL</td></tr>
     <tr><td><code>src/core/adaptive/super_learning.py</code></td><td>修改</td><td>学习分数优先 -ΔNLL；新增 <code>gates.proper</code></td></tr>
     <tr><td><code>src/app/_scheduler_task_handlers.py</code></td><td>修改</td><td>学习契约注入生产归档 ΔNLL 证据</td></tr>
-    <tr><td><code>src/app/tasks/feedback.py</code></td><td>修改</td><td>每日对账后写 30 期窗口 ΔNLL 到学习历史</td></tr>
+    <tr><td><code>src/app/tasks/feedback.py</code></td><td>修改</td><td>每日对账后写 30 期窗口 ΔNLL 到学习历史，并执行公开信息通道自证</td></tr>
     <tr><td><code>src/core/models/no_signal_gate.py</code></td><td>修改</td><td>新增 <code>window_evidence()</code> 供学习环复用同一口径</td></tr>
     <tr><td><code>scripts/analysis/dead_loop_break_audit.py</code></td><td>新增</td><td>第 6 节全部数字的只读复现脚本</td></tr>
     <tr><td><code>scripts/analysis/regime_fit_audit.py</code></td><td>新增</td><td>第 7 节全部数字的只读复现脚本</td></tr>
-    <tr><td><code>tests/unit/test_proper_scoring_gate.py</code></td><td>新增</td><td>24 条（ΔNLL 口径 / ACCEPT-HOLD / 拟合四态 / 切换边际 / 回测累计 / 回滚）</td></tr>
+    <tr><td><code>tests/unit/test_proper_scoring_gate.py</code></td><td>新增</td><td>30 条（ΔNLL 口径 / 拟合四态 / 切换边际 / 通道自证 / 回测累计 / 回滚）</td></tr>
   </tbody>
 </table>
 <p>复现：</p>
 <pre><code>python scripts/analysis/prediction_kernel_audit.py   # 第 1–4 节
 python scripts/analysis/dead_loop_break_audit.py     # 第 6 节
-python scripts/analysis/regime_fit_audit.py          # 第 7 节</code></pre>
+python scripts/analysis/regime_fit_audit.py          # 第 7 节
+python -c "from src.core.evaluation.information_channel_audit import run_and_persist as r; print(r())"  # 0.2 节</code></pre>
 <p>
   回滚：配置 <code>"no_signal_gate": {"enabled": false}</code>、环境变量
   <code>PL5_NO_SIGNAL_GATE=0</code>（门控）；<code>PL5_PROPER_SCORING=0</code>（策略选择口径）。

@@ -10,9 +10,12 @@ O-8 纪律：全部用 tmp_path，绝不写 data/ models/ logs/。
 
 from __future__ import annotations
 
+import json
+
 import numpy as np
 
 from src.core.adaptive import SuperLearningCoordinator
+from src.core.evaluation import information_channel_audit as _audit
 from src.core.evaluation import proper_scoring_gate as psg
 from src.core.evaluation import regime_policy as _regime
 
@@ -356,3 +359,67 @@ def test_backtest_position_rewards_informative_distribution():
     assert res["nll_n"] == 5
     assert res["nll_delta_sum"] < -2.0 * 5
     assert res["proper_scoring"]["delta_nll"] < -2.0
+
+
+# ───────────────────────────────────────────────────────────────────────────
+#  信息通道自证：每期盘点「拿得到的信息」，逐条检验是否含信息
+# ───────────────────────────────────────────────────────────────────────────
+
+
+def _audit_df(n=1200, informative=True):
+    import pandas as pd
+
+    rng = np.random.default_rng(20261220)
+    dates = pd.date_range("2020-01-01", periods=n, freq="D")
+    df = pd.DataFrame({"period": [f"2020{i:04d}" for i in range(n)], "date": dates})
+    for pos in ("wan", "qian", "bai", "shi", "ge"):
+        df[pos] = rng.integers(0, 10, n)
+    if informative:
+        # 构造一条真实信息通道（星期决定 wan）：用来验证检验能发现真信息
+        df["wan"] = [d.weekday() % 10 for d in dates]
+    return df
+
+
+def test_channel_audit_detects_real_information():
+    rep = _audit.audit_channels(_audit_df(informative=True), window=600, min_samples=300)
+    assert rep["verdict"] == "CHANNEL_FOUND"
+    assert "weekday" in rep["accepted_channels"]
+
+
+def test_channel_audit_null_data_reports_no_usable_channel():
+    rep = _audit.audit_channels(_audit_df(informative=False), window=600, min_samples=300)
+    assert rep["verdict"] == "NO_USABLE_CHANNEL"
+    assert rep["accepted_channels"] == []
+
+
+def test_channel_audit_insufficient_rows():
+    import pandas as pd
+
+    df = pd.DataFrame(
+        {
+            **{c: [1, 2] for c in ("wan", "qian", "bai", "shi", "ge")},
+            "period": ["1", "2"],
+        }
+    )
+    assert _audit.audit_channels(df)["verdict"] == "INSUFFICIENT"
+
+
+def test_channel_audit_persist_appends_and_trims(tmp_path):
+    p = tmp_path / "channels.json"
+    seq = {"n": 0}
+
+    def fake(_df=None):
+        seq["n"] += 1
+        return {"verdict": "NO_USABLE_CHANNEL", "seq": seq["n"]}
+
+    for _ in range(3):
+        _audit.run_and_persist(df=None, path=p, keep=2, auditor=fake)
+    data = json.loads(p.read_text(encoding="utf-8"))
+    assert len(data) == 2 and data[-1]["seq"] == 3
+
+
+def test_load_last_audit_handles_missing_and_corrupt(tmp_path):
+    p = tmp_path / "missing.json"
+    assert _audit.load_last_audit(p) == {}
+    p.write_text("{not json", encoding="utf-8")
+    assert _audit.load_last_audit(p) == {}

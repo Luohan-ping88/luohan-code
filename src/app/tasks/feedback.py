@@ -223,6 +223,21 @@ def run_feedback_learning(self) -> bool:
                 )
         except Exception as _ps_e:  # 边界统一捕获异常并记录（含异常对象）
             logger.warning(f"[feedback_learning] 恰当评分证据计算失败(非阻断): {_ps_e}")
+        # 【2026-12-20】每期通道自证：盘点公开可得的信息通道，逐条做样本外条件检验。
+        # 外部物理信号（球位/球速/换球记录/机械态）属彩票中心机密、拿不到，所以
+        # "还能不能拟合"只能由公开通道的证据回答；全部不通过 → 停止拟合，等新信息源。
+        try:
+            from src.core.evaluation.information_channel_audit import run_and_persist
+
+            _ch = run_and_persist(df=data)
+            logger.info(
+                "[feedback_learning] 信息通道自证: verdict=%s accepted=%s tests=%s",
+                _ch.get("verdict"),
+                _ch.get("accepted_channels"),
+                _ch.get("n_tests"),
+            )
+        except Exception as _ch_e:  # 边界统一捕获异常并记录（含异常对象）
+            logger.warning(f"[feedback_learning] 信息通道自证失败(非阻断): {_ch_e}")
         sl.record_prediction_accuracy(
             per_position_top8,
             edge,

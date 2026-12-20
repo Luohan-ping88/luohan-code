@@ -34,6 +34,9 @@ _STATE_PATH = _ROOT / "models" / "super_learning_state.json"
 #   - 旧口径(5位全中~0.33): 维持原 0.08(旧标定)。
 _TOP8_VOLATILITY_CEIL = 0.25
 _OLD_VOLATILITY_CEIL = 0.08
+# 【2026-12-20】适当评分（-ΔNLL）序列的波动率上限。ΔNLL 以 0 为「与均匀分布等技能」
+# 基线，滚动窗口估计的逐周期波动与 Top-8 命中率同量级，沿用 0.25 作高波动线。
+_PROPER_VOLATILITY_CEIL = 0.25
 
 
 class SuperLearningCoordinator:
@@ -104,6 +107,7 @@ class SuperLearningCoordinator:
         oc_evidence: dict[str, Any] | None = None,
         context_refs: dict[str, Any] | None = None,
         context_fresh: bool | None = None,
+        proper_report: dict[str, Any] | None = None,
         force: bool = False,
         idempotent_same_cycle: bool = False,
     ) -> dict[str, Any]:
@@ -115,6 +119,11 @@ class SuperLearningCoordinator:
         - 默认 False 保持历史语义（同周期重复调用仍走 cooldown 门），便于既有测试与回放；
         - ``context_refs`` 记录每个证据源的 period / updated_at / fresh，供审计重放；
         - ``context_fresh=False`` 时强制 action=collect_more_data，避免用陈旧证据训练。
+
+        【2026-12-20】``proper_report`` 为恰当评分证据（ΔNLL vs 均匀分布，通常来自
+        ``no_signal_gate.collect_evidence()``）：未通过 ACCEPT 时 ``gates.proper=False``，
+        晋升类动作（incremental_retrain / auto_apply）不再被放行。缺省 ``None`` =
+        无证据 → fail-open，保持历史行为。
         """
         if idempotent_same_cycle and not force:
             last = self._state.get("last") or {}
@@ -125,10 +134,21 @@ class SuperLearningCoordinator:
 
         records = [r for r in performance_records if isinstance(r, dict)]
         recent = records[-20:]
+        # 【2026-12-20 打破死循环】学习目标优先用「恰当评分」：top8_accuracy 的零假设
+        # 期望恒为 0.80（8 个不同数字覆盖 10 个数字中的 8 个），其涨跌只是采样噪声，
+        # 用它当目标必然「这轮提升、下轮回退」。学习历史一旦带 delta_nll（模型分布相对
+        # 均匀分布的配对 NLL 差），就用 -ΔNLL 当分数：越大越好，0 = 与均匀分布等技能。
+        _proper_vals = [
+            self._finite(r.get("delta_nll"), np.nan) for r in recent if "delta_nll" in r
+        ]
+        _proper_vals = [v for v in _proper_vals if np.isfinite(v)]
+        _using_proper = len(_proper_vals) >= self.min_samples
         # 【2026-08-30 修复 P3】口径感知：recent 中只要存在 top8_accuracy 记录，
         # 就只统计含该字段的记录(新口径)，剔除旧口径残留(acc≈0.15-0.27)。
         _using_top8 = any("top8_accuracy" in r for r in recent)
-        if _using_top8:
+        if _using_proper:
+            scores = [-v for v in _proper_vals]
+        elif _using_top8:
             scores = [self._finite(r.get("top8_accuracy"), np.nan) for r in recent]
         else:
             scores = [self._finite(r.get("accuracy"), np.nan) for r in recent]
@@ -136,8 +156,16 @@ class SuperLearningCoordinator:
         sample_size = len(scores)
         mean_score = float(np.mean(scores)) if scores else 0.0
         volatility = float(np.std(scores)) if len(scores) > 1 else 0.0
-        # 波动率风险门承诺口径感知的上限：Top-8 → 0.25；旧口径 → 0.08。
-        volatility_ceil = _TOP8_VOLATILITY_CEIL if _using_top8 else _OLD_VOLATILITY_CEIL
+        # 波动率风险门承诺口径感知的上限：适当评分/Top-8 → 0.25；旧口径 → 0.08。
+        if _using_proper:
+            volatility_ceil = _PROPER_VOLATILITY_CEIL
+        else:
+            volatility_ceil = _TOP8_VOLATILITY_CEIL if _using_top8 else _OLD_VOLATILITY_CEIL
+        # 命中率均值仅作诊断留痕（不再充当学习目标），避免审计时把两者混为一谈。
+        _acc_key = "top8_accuracy" if _using_top8 else "accuracy"
+        _acc_vals = [self._finite(r.get(_acc_key), np.nan) for r in recent]
+        _acc_vals = [v for v in _acc_vals if np.isfinite(v)]
+        mean_acc = float(np.mean(_acc_vals)) if _acc_vals else 0.0
         drift = drift_report or {}
         signal = signal_report or {}
         strategy = strategy_report or {}
@@ -169,6 +197,12 @@ class SuperLearningCoordinator:
                     "[SuperLearning] 影子赛道 PROMOTE 覆盖 signal 门判定异常(非阻断，已留痕)",
                     exc_info=True,
                 )
+        # 【2026-12-20 打破死循环】恰当评分门：只有当「模型分布 vs 均匀分布」的配对
+        # ΔNLL 显著为负时，才承认训练产物赢得了影响力。无证据（空报告）→ fail-open，
+        # 保持历史行为；有证据但未通过 → 只降级为观察/验证，不做晋升类动作。
+        proper = proper_report if isinstance(proper_report, dict) else {}
+        proper_verdict = str(proper.get("verdict", "") or "").upper()
+        proper_passed = (not proper) or proper_verdict in {"ACCEPT", "EDGE_DETECTED"}
         strategy_weights = strategy.get("weights", {})
         weight_values = (
             [self._finite(v) for v in strategy_weights.values()]
@@ -191,6 +225,7 @@ class SuperLearningCoordinator:
         gates = {
             "evidence": sample_size >= self.min_samples,
             "signal": signal_passed,
+            "proper": proper_passed,
             "risk": (
                 drift_level not in {"severe", "critical"}
                 and volatility <= volatility_ceil
@@ -246,7 +281,15 @@ class SuperLearningCoordinator:
             "confidence": round(float(confidence), 4),
             "evidence": {
                 "sample_size": sample_size,
-                "mean_top8_accuracy": round(mean_score, 6),
+                "mean_top8_accuracy": round(mean_acc, 6),
+                "score_metric": (
+                    "proper_delta_nll" if _using_proper
+                    else ("top8_accuracy" if _using_top8 else "accuracy")
+                ),
+                "mean_score": round(mean_score, 6),
+                "using_proper_scoring": _using_proper,
+                "proper_scoring": proper,
+                "proper_verdict": proper_verdict,
                 "volatility": round(volatility, 6),
                 "volatility_ceil": volatility_ceil,
                 "using_top8": _using_top8,

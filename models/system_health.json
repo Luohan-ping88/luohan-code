@@ -1,31 +1,32 @@
 {
   "schema": "pl5.system_health/1.0",
-  "generated_at": "2026-11-29T01:26:55.799201+08:00",
+  "generated_at": "2026-12-22T02:49:11.696721+08:00",
   "overall": "degraded",
   "slo": {
-    "availability": 100.0,
-    "data_freshness": 100.0,
+    "availability": 70.0,
+    "data_freshness": 30.0,
     "model_quality": 100.0,
     "governance": 70.0,
-    "composite": 95.5,
-    "min_dimension": 70.0,
+    "composite": 67.5,
+    "min_dimension": 30.0,
     "weights": {
       "availability": 0.35,
       "data_freshness": 0.25,
       "model_quality": 0.25,
       "governance": 0.15
     },
-    "status": "healthy"
+    "status": "critical"
   },
   "critical_reasons": [],
   "degraded_reasons": [
-    "alerts_unhealthy"
+    "alerts_unhealthy",
+    "data_quality_unhealthy"
   ],
   "components": {
     "pipeline": {
       "status": "running",
-      "last_run_success": true,
-      "last_run_at": "2026-11-28T01:32:11.713535+08:00",
+      "last_run_success": null,
+      "last_run_at": null,
       "run_age_hours": 0.0,
       "failed_tasks": [],
       "blocked_tasks": [],
@@ -33,9 +34,9 @@
       "in_progress_tasks": [],
       "unfinished_overdue": [],
       "self_task_excluded": "observability_center_sweep",
-      "tasks_total": 29,
-      "tasks_success": 29,
-      "healthy": true,
+      "tasks_total": null,
+      "tasks_success": null,
+      "healthy": false,
       "freshness_source": "workflow_state.updated_at"
     },
     "alerts": {
@@ -48,23 +49,23 @@
       "all_active": 4
     },
     "observability_center": {
-      "built_at": "2026-11-29T01:26:55.676364+08:00",
+      "built_at": "2026-12-22T02:49:11.634703+08:00",
       "age_hours": 0.0,
       "healthy": true
     },
     "data_quality": {
-      "severity": "ok",
-      "generated_at": "2026-11-28T06:25:01",
-      "age_hours": 19.03,
-      "healthy": true
+      "severity": "unknown",
+      "generated_at": null,
+      "age_hours": -1,
+      "healthy": false
     },
     "restart_cap": {
-      "restart_day": "2026-11-28",
+      "restart_day": null,
       "count": 0,
       "healthy": true
     },
     "model_quality": {
-      "top8_accuracy": 0.8066666666666666,
+      "top8_accuracy": 0.8,
       "baseline": 0.8,
       "score": 100.0,
       "healthy": true
@@ -72,11 +73,11 @@
   },
   "model_degeneracy": {
     "available": true,
-    "summary": "[退化登记] 窗口 2026230~2026318（96 期, len==8）；DEGENERATE=['copula']，NEAR_FROZEN=['hmm', 'bsts']",
+    "summary": "[退化登记] 窗口 2026230~2026319（97 期, len==8）；DEGENERATE=['copula']，NEAR_FROZEN=['hmm', 'bsts']",
     "window": {
-      "periods": 96,
+      "periods": 97,
       "first": "2026230",
-      "last": "2026318"
+      "last": "2026319"
     },
     "degenerate_models": [
       "copula"
@@ -88,45 +89,45 @@
     "models": {
       "stacking": {
         "verdict": "ACTIVE",
-        "unique_ratio": 0.9167,
+        "unique_ratio": 0.9175,
         "ramp_ratio": 0.0,
         "same_across_positions": 0.0,
-        "top8_hit_rate": 0.7708
+        "top8_hit_rate": 0.7732
       },
       "hmm": {
         "verdict": "NEAR_FROZEN",
-        "unique_ratio": 0.1771,
-        "ramp_ratio": 0.1667,
-        "same_across_positions": 0.1667,
-        "top8_hit_rate": 0.7937
+        "unique_ratio": 0.1753,
+        "ramp_ratio": 0.1649,
+        "same_across_positions": 0.1649,
+        "top8_hit_rate": 0.7938
       },
       "copula": {
         "verdict": "DEGENERATE",
-        "unique_ratio": 0.0521,
-        "ramp_ratio": 0.9833,
+        "unique_ratio": 0.0515,
+        "ramp_ratio": 0.9835,
         "same_across_positions": 0.0,
-        "top8_hit_rate": 0.8167
+        "top8_hit_rate": 0.8165
       },
       "bsts": {
         "verdict": "NEAR_FROZEN",
-        "unique_ratio": 0.0833,
-        "ramp_ratio": 0.1667,
+        "unique_ratio": 0.0825,
+        "ramp_ratio": 0.1649,
         "same_across_positions": 0.0,
-        "top8_hit_rate": 0.8063
+        "top8_hit_rate": 0.8062
       },
       "mamba": {
         "verdict": "ACTIVE",
-        "unique_ratio": 0.9167,
+        "unique_ratio": 0.9175,
         "ramp_ratio": 0.0,
         "same_across_positions": 0.0,
-        "top8_hit_rate": 0.7792
+        "top8_hit_rate": 0.7794
       },
       "itransformer": {
         "verdict": "ACTIVE",
-        "unique_ratio": 0.9167,
+        "unique_ratio": 0.9175,
         "ramp_ratio": 0.0,
         "same_across_positions": 0.0,
-        "top8_hit_rate": 0.8063
+        "top8_hit_rate": 0.8062
       }
     },
     "annotation": "DEGENERATE/NEAR_FROZEN 表示该模型输出近似恒定或退化为数字斜坡，其 top8_hit_rate 应读作**结构恒等式**而非预测信息；修复不会提高命中率，故本模块只登记不改预测。"

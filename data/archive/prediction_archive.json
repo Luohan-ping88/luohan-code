@@ -101425,5 +101425,847 @@
       "basis": "predicted_at_strictly_before_draw_2125",
       "reason": "盘前预测（提前 20.0h）"
     }
+  },
+  "2026342": {
+    "period": 2026342,
+    "predicted_at": "2026-12-22T02:48:24.194552+08:00",
+    "archived_at": "2026-12-22T02:48:49",
+    "source": "precomputed_reuse",
+    "strategy": null,
+    "predictions": {
+      "wan": {
+        "top_k": [
+          8,
+          3,
+          2,
+          4,
+          6,
+          5,
+          9,
+          1
+        ],
+        "probabilities": [
+          0.1026,
+          0.1025,
+          0.1022,
+          0.1019,
+          0.1007,
+          0.1005,
+          0.0993,
+          0.097
+        ],
+        "uncertainty": 0.9999,
+        "weights_used": {
+          "stacking": 0.218576,
+          "hmm": 0.250373,
+          "copula": 0.102155,
+          "bsts": 0.102155,
+          "mamba": 0.102155,
+          "itransformer": 0.224586
+        },
+        "fused_probs": [
+          0.09688,
+          0.09698,
+          0.10215,
+          0.10247,
+          0.10193,
+          0.10048,
+          0.1007,
+          0.09648,
+          0.10262,
+          0.09932
+        ],
+        "model_top_k": {
+          "stacking": [
+            2,
+            1,
+            8,
+            3,
+            7,
+            4,
+            5,
+            6
+          ],
+          "hmm": [
+            3,
+            2,
+            7,
+            8,
+            4,
+            6,
+            1,
+            5
+          ],
+          "copula": [
+            9,
+            8,
+            7,
+            6,
+            5,
+            4,
+            3,
+            2
+          ],
+          "bsts": [
+            8,
+            4,
+            5,
+            2,
+            9,
+            3,
+            6,
+            0
+          ],
+          "mamba": [
+            8,
+            3,
+            1,
+            4,
+            0,
+            6,
+            2,
+            9
+          ],
+          "itransformer": [
+            4,
+            0,
+            9,
+            5,
+            6,
+            8,
+            2,
+            3
+          ]
+        },
+        "conformal_set": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        "conformal_coverage": 1.0,
+        "conformal_source": "conformal",
+        "uncertainty_detail": {
+          "aleatoric": 0.999883,
+          "epistemic": 0.8,
+          "boundary_risk": 0.193352,
+          "combined": 0.596617,
+          "model_agreement": 0.333333,
+          "boundary_margin": 0.000108,
+          "top_k": 8,
+          "n_models": 6
+        },
+        "no_signal_gate": null
+      },
+      "qian": {
+        "top_k": [
+          7,
+          8,
+          4,
+          3,
+          9,
+          1,
+          6,
+          5
+        ],
+        "probabilities": [
+          0.1029,
+          0.1027,
+          0.1023,
+          0.1014,
+          0.1003,
+          0.1003,
+          0.0992,
+          0.0987
+        ],
+        "uncertainty": 0.9999,
+        "weights_used": {
+          "stacking": 0.208652,
+          "hmm": 0.268234,
+          "copula": 0.095415,
+          "bsts": 0.094266,
+          "mamba": 0.143203,
+          "itransformer": 0.19023
+        },
+        "fused_probs": [
+          0.09411,
+          0.10028,
+          0.09805,
+          0.1014,
+          0.10234,
+          0.09874,
+          0.09915,
+          0.10289,
+          0.10271,
+          0.10034
+        ],
+        "model_top_k": {
+          "stacking": [
+            8,
+            2,
+            4,
+            3,
+            9,
+            7,
+            1,
+            0
+          ],
+          "hmm": [
+            3,
+            7,
+            2,
+            8,
+            4,
+            1,
+            6,
+            5
+          ],
+          "copula": [
+            9,
+            8,
+            7,
+            6,
+            5,
+            4,
+            3,
+            2
+          ],
+          "bsts": [
+            9,
+            4,
+            3,
+            8,
+            7,
+            1,
+            6,
+            2
+          ],
+          "mamba": [
+            6,
+            3,
+            5,
+            1,
+            7,
+            9,
+            4,
+            8
+          ],
+          "itransformer": [
+            1,
+            8,
+            4,
+            7,
+            9,
+            0,
+            5,
+            3
+          ]
+        },
+        "conformal_set": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        "conformal_coverage": 1.0,
+        "conformal_source": "conformal",
+        "uncertainty_detail": {
+          "aleatoric": 0.99986,
+          "epistemic": 0.8,
+          "boundary_risk": 0.192157,
+          "combined": 0.596008,
+          "model_agreement": 0.333333,
+          "boundary_margin": 0.000692,
+          "top_k": 8,
+          "n_models": 6
+        },
+        "no_signal_gate": null
+      },
+      "bai": {
+        "top_k": [
+          2,
+          1,
+          5,
+          3,
+          4,
+          9,
+          7,
+          6
+        ],
+        "probabilities": [
+          0.1031,
+          0.1026,
+          0.1021,
+          0.1021,
+          0.1003,
+          0.0989,
+          0.0986,
+          0.0979
+        ],
+        "uncertainty": 0.9999,
+        "weights_used": {
+          "stacking": 0.202049,
+          "hmm": 0.243987,
+          "copula": 0.093066,
+          "bsts": 0.100351,
+          "mamba": 0.170011,
+          "itransformer": 0.190536
+        },
+        "fused_probs": [
+          0.09752,
+          0.10263,
+          0.10312,
+          0.10206,
+          0.10028,
+          0.10206,
+          0.09793,
+          0.09857,
+          0.09692,
+          0.09891
+        ],
+        "model_top_k": {
+          "stacking": [
+            4,
+            8,
+            0,
+            1,
+            9,
+            2,
+            5,
+            3
+          ],
+          "hmm": [
+            3,
+            7,
+            2,
+            8,
+            4,
+            6,
+            1,
+            5
+          ],
+          "copula": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "bsts": [
+            4,
+            9,
+            8,
+            3,
+            1,
+            2,
+            6,
+            5
+          ],
+          "mamba": [
+            0,
+            5,
+            2,
+            9,
+            1,
+            6,
+            3,
+            7
+          ],
+          "itransformer": [
+            9,
+            3,
+            5,
+            2,
+            7,
+            1,
+            8,
+            4
+          ]
+        },
+        "conformal_set": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        "conformal_coverage": 1.0,
+        "conformal_source": "conformal",
+        "uncertainty_detail": {
+          "aleatoric": 0.999895,
+          "epistemic": 0.8,
+          "boundary_risk": 0.19444,
+          "combined": 0.597168,
+          "model_agreement": 0.333333,
+          "boundary_margin": 0.000403,
+          "top_k": 8,
+          "n_models": 6
+        },
+        "no_signal_gate": null
+      },
+      "shi": {
+        "top_k": [
+          4,
+          2,
+          5,
+          8,
+          9,
+          7,
+          3,
+          0
+        ],
+        "probabilities": [
+          0.1042,
+          0.1022,
+          0.1016,
+          0.0999,
+          0.0997,
+          0.0996,
+          0.0991,
+          0.0989
+        ],
+        "uncertainty": 0.9999,
+        "weights_used": {
+          "stacking": 0.188633,
+          "hmm": 0.249584,
+          "copula": 0.090051,
+          "bsts": 0.129315,
+          "mamba": 0.152684,
+          "itransformer": 0.189733
+        },
+        "fused_probs": [
+          0.09888,
+          0.09603,
+          0.10217,
+          0.09913,
+          0.10425,
+          0.10162,
+          0.09875,
+          0.09956,
+          0.09995,
+          0.09966
+        ],
+        "model_top_k": {
+          "stacking": [
+            4,
+            5,
+            2,
+            0,
+            8,
+            7,
+            3,
+            9
+          ],
+          "hmm": [
+            2,
+            7,
+            3,
+            6,
+            8,
+            1,
+            4,
+            5
+          ],
+          "copula": [
+            9,
+            8,
+            7,
+            6,
+            5,
+            4,
+            3,
+            2
+          ],
+          "bsts": [
+            4,
+            2,
+            9,
+            8,
+            5,
+            0,
+            3,
+            6
+          ],
+          "mamba": [
+            2,
+            4,
+            6,
+            1,
+            9,
+            5,
+            0,
+            7
+          ],
+          "itransformer": [
+            4,
+            2,
+            8,
+            0,
+            9,
+            1,
+            3,
+            5
+          ]
+        },
+        "conformal_set": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        "conformal_coverage": 1.0,
+        "conformal_source": "conformal",
+        "uncertainty_detail": {
+          "aleatoric": 0.999902,
+          "epistemic": 0.6,
+          "boundary_risk": 0.194774,
+          "combined": 0.597338,
+          "model_agreement": 0.5,
+          "boundary_margin": 0.000127,
+          "top_k": 8,
+          "n_models": 6
+        },
+        "no_signal_gate": null
+      },
+      "ge": {
+        "top_k": [
+          3,
+          7,
+          5,
+          6,
+          9,
+          2,
+          8,
+          4
+        ],
+        "probabilities": [
+          0.1026,
+          0.1023,
+          0.1017,
+          0.1014,
+          0.1003,
+          0.1003,
+          0.1001,
+          0.0998
+        ],
+        "uncertainty": 0.9999,
+        "weights_used": {
+          "stacking": 0.191028,
+          "hmm": 0.248215,
+          "copula": 0.09564,
+          "bsts": 0.113697,
+          "mamba": 0.130482,
+          "itransformer": 0.220937
+        },
+        "fused_probs": [
+          0.09435,
+          0.09715,
+          0.10032,
+          0.10258,
+          0.09985,
+          0.10167,
+          0.1014,
+          0.10231,
+          0.10007,
+          0.10032
+        ],
+        "model_top_k": {
+          "stacking": [
+            6,
+            2,
+            7,
+            4,
+            3,
+            9,
+            8,
+            5
+          ],
+          "hmm": [
+            2,
+            7,
+            3,
+            6,
+            1,
+            8,
+            4,
+            5
+          ],
+          "copula": [
+            9,
+            8,
+            7,
+            6,
+            5,
+            4,
+            3,
+            2
+          ],
+          "bsts": [
+            2,
+            3,
+            5,
+            9,
+            4,
+            6,
+            7,
+            1
+          ],
+          "mamba": [
+            8,
+            7,
+            5,
+            3,
+            4,
+            0,
+            9,
+            6
+          ],
+          "itransformer": [
+            1,
+            9,
+            8,
+            6,
+            5,
+            7,
+            2,
+            3
+          ]
+        },
+        "conformal_set": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        "conformal_coverage": 1.0,
+        "conformal_source": "conformal",
+        "uncertainty_detail": {
+          "aleatoric": 0.999875,
+          "epistemic": 0.8,
+          "boundary_risk": 0.191494,
+          "combined": 0.595684,
+          "model_agreement": 0.333333,
+          "boundary_margin": 0.002703,
+          "top_k": 8,
+          "n_models": 6
+        },
+        "no_signal_gate": null
+      }
+    },
+    "analysis_data": {
+      "copula": {
+        "mean_tau": 0.0,
+        "strongest_pair": "N/A",
+        "max_tau": 0.0
+      },
+      "hmm_states": {
+        "wan": {
+          "state": "cold",
+          "probability": 0.25
+        },
+        "qian": {
+          "state": "state_0(n=3)",
+          "probability": 0.333333
+        },
+        "bai": {
+          "state": "state_0(n=3)",
+          "probability": 0.333333
+        },
+        "shi": {
+          "state": "state_0(n=3)",
+          "probability": 0.333333
+        },
+        "ge": {
+          "state": "state_0(n=5)",
+          "probability": 0.2
+        }
+      },
+      "form_analysis": {
+        "wan": {
+          "hot_numbers": [
+            9,
+            5,
+            8
+          ],
+          "cold_numbers": [
+            3,
+            2,
+            6
+          ],
+          "odd_ratio": "63.3%",
+          "big_ratio": "60.0%",
+          "trend": "上升"
+        },
+        "qian": {
+          "hot_numbers": [
+            5,
+            2,
+            7
+          ],
+          "cold_numbers": [
+            8,
+            6,
+            9
+          ],
+          "odd_ratio": "53.3%",
+          "big_ratio": "46.7%",
+          "trend": "上升"
+        },
+        "bai": {
+          "hot_numbers": [
+            2,
+            7,
+            5
+          ],
+          "cold_numbers": [
+            1,
+            8,
+            6
+          ],
+          "odd_ratio": "53.3%",
+          "big_ratio": "46.7%",
+          "trend": "上升"
+        },
+        "shi": {
+          "hot_numbers": [
+            4,
+            0,
+            1
+          ],
+          "cold_numbers": [
+            3,
+            8,
+            9
+          ],
+          "odd_ratio": "43.3%",
+          "big_ratio": "40.0%",
+          "trend": "上升"
+        },
+        "ge": {
+          "hot_numbers": [
+            4,
+            7,
+            8
+          ],
+          "cold_numbers": [
+            9,
+            6,
+            0
+          ],
+          "odd_ratio": "50.0%",
+          "big_ratio": "50.0%",
+          "trend": "下降"
+        }
+      }
+    },
+    "model_info": {
+      "model_version": "V10.3",
+      "ensemble_method": "weighted_average",
+      "feature_count": 50,
+      "feature_selection_method": "contract_aligned",
+      "strategy_driven": false
+    },
+    "training_info": {
+      "model_version": "V10.3",
+      "training_time": 7860.651745,
+      "feature_count": 50,
+      "data_count": 7816,
+      "latest_period": "2026341",
+      "training_status": "SUCCESS",
+      "param_snapshot": {
+        "snapshot_kind": "at_archive_time",
+        "captured_at": "2026-12-22T02:48:49",
+        "sources": {
+          "hyperparams": 1.29,
+          "lr_state": 0.2,
+          "eval_feedback": 3.01,
+          "self_evolution": 0.76
+        },
+        "hyperparams": {
+          "n_estimators": 150,
+          "max_depth": 6,
+          "learning_rate": 0.08,
+          "reg_alpha": 0.5,
+          "reg_lambda": 1.0,
+          "min_child_weight": 5,
+          "subsample": 0.8,
+          "colsample_bytree": 0.8,
+          "num_leaves": 23
+        },
+        "best_cv_score": 0.09759344598054276,
+        "hyperparams_updated_at": "2026-12-22T01:31:21.819225+08:00",
+        "hyperparams_applied": true,
+        "lr": {
+          "cycle": "2026341",
+          "base_lr": 0.1,
+          "schedule_type": "cosine",
+          "n_estimators": 150,
+          "oof_val_score": 0.102151,
+          "train_val_gap": 0.015572,
+          "overfit": false
+        },
+        "ensemble": {
+          "strategy": "default",
+          "method": "weighted_average",
+          "feature_selection": "all",
+          "model_weights": {
+            "stacking": 0.28,
+            "hmm": 0.08,
+            "copula": 0.08,
+            "bsts": 0.14,
+            "mamba": 0.16,
+            "itransformer": 0.26
+          },
+          "top8_accuracy": 0.8,
+          "top8_accuracy_kind": "strategy_backtest_30p",
+          "top5_accuracy": 0.5,
+          "timestamp": "2026-12-21T23:48:11.974115+08:00"
+        },
+        "evolution": {
+          "cycle": "2026341",
+          "strategy": "rfe_features",
+          "learning_mode": "normal",
+          "drift_level": "stable",
+          "lr_explored": false,
+          "rationale": "指标平稳，维持当前策略"
+        }
+      }
+    },
+    "reconciled": false,
+    "actual": null,
+    "hits": null,
+    "reconciled_at": null
   }
 }

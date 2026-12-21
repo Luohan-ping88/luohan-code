@@ -12,12 +12,13 @@
 from __future__ import annotations
 
 import json
-import logging
 from pathlib import Path
 
 import numpy as np
 
-logger = logging.getLogger(__name__)
+from src.core.utils.logger import get_logger
+
+logger = get_logger(__name__)
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 SHRINKAGE_DEFAULT_ALPHA = 0.1  # 保守正则：接近 OOF 最优（0–0.05），保留排名语义

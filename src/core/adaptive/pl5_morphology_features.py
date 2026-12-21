@@ -55,7 +55,7 @@ SHAPE_CODES = ["asc", "desc", "concave", "convex", "flat", "mixed"]
 def _load_history(path: str = "data/raw/pl5_history.txt") -> dict[int, dict[str, int]]:
     """解析 pl5_history.txt -> {period: {pos: digit}}。优先复用 signal_gate。"""
     try:
-        from src.core.adaptive.signal_gate import _load_history as _sg_load
+        from src.core.adaptive.gate_api import _load_history as _sg_load
 
         if path == "data/raw/pl5_history.txt":
             return _sg_load()

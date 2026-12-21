@@ -26,12 +26,13 @@ p_final，仅使用历史数据（无未来泄漏），消除静态偏置：
 from __future__ import annotations
 
 import json
-import logging
 from pathlib import Path
 
 import numpy as np
 
-logger = logging.getLogger(__name__)
+from src.core.utils.logger import get_logger
+
+logger = get_logger(__name__)
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 DEFAULT_HISTORY = REPO_ROOT / "data" / "raw" / "pl5_history.txt"

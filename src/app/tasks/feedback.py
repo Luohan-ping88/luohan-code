@@ -9,6 +9,80 @@ from src.core.utils.time_utils import now_utc8
 logger = get_logger(__name__)
 
 
+def notify_draw_process_alarm(dp: dict, send_alert=None) -> str:
+    """把开奖过程监测 verdict 落成告警动作（边沿触发），返回动作标签。
+
+    此前 ``draw_process_monitor`` 的 ALARM 只写台账，没有任何出口 ⇒ 报警形同虚设。
+    本函数补上闭环，并对「报警疲劳」做两条约束：
+
+    1. **边沿触发**：只有 verdict 从非报警态跃迁到报警态才通知一次；
+       持续报警（prev==cur=="ALARM"）只记日志，不重复发信。
+    2. **可恢复**：回到 NO_DEVIATION 时 resolve 该来源的告警，形成
+       「报警 → 人工确认 → 恢复」闭环，而不是只增不减的告警池。
+
+    Args:
+        dp: ``draw_process_monitor.run_and_persist`` 的返回字典（含 verdict /
+            prev_verdict / latest_period / positions / threshold_log_e）。
+        send_alert: 可选 ``scheduler.send_alert(task_name, msg, level=...)``；
+            缺失时退化为只登记 alert_center（无邮件，云端/离线环境安全）。
+
+    Returns:
+        动作标签：``sent`` / ``suppressed`` / ``registered`` / ``resolved`` / ``noop``。
+    """
+    verdict = str(dp.get("verdict") or "")
+    prev = str(dp.get("prev_verdict") or "UNKNOWN")
+    latest = dp.get("latest_period")
+
+    if verdict == "ALARM":
+        if prev == "ALARM":
+            logger.warning("[开奖监测] 报警持续中（已首报，抑制重复通知）: 最新期 %s", latest)
+            return "suppressed"
+        fired = [p for p, v in (dp.get("positions") or {}).items() if v.get("alarm")]
+        msg = (
+            f"开奖过程 e-process 报警：最新期 {latest}，触发位置 {fired}，"
+            f"阈值 log_e>={dp.get('threshold_log_e')}（Ville，误报率≤α）"
+        )
+        if callable(send_alert):
+            send_alert("draw_process_monitor", msg, level="WARNING")
+            return "sent"
+        from src.core.monitoring.alert_center import raise_alert
+
+        raise_alert(
+            severity="WARNING",
+            source="draw_process_monitor",
+            message=msg,
+            dedup_key="e_process_alarm",
+            owner="feedback_learning",
+        )
+        return "registered"
+
+    if verdict == "CUSUM_ALARM":
+        if prev == "CUSUM_ALARM":
+            return "noop"
+        from src.core.monitoring.alert_center import raise_alert
+
+        raise_alert(
+            severity="WARNING",
+            source="draw_process_monitor",
+            message=(
+                f"逐数字 CUSUM 位移提示：最新期 {latest}，"
+                f"CUSUM 超阈 {dp.get('cusum_h')}（不阻断，仅登记）"
+            ),
+            dedup_key="cusum_alarm",
+            owner="feedback_learning",
+        )
+        return "registered"
+
+    if prev in {"ALARM", "CUSUM_ALARM"}:
+        from src.core.monitoring.alert_center import resolve_alert
+
+        n = resolve_alert("draw_process_monitor", reason="开奖过程监测恢复 NO_DEVIATION")
+        logger.info("[开奖监测] 已恢复，关闭 %s 条告警", n)
+        return "resolved"
+
+    return "noop"
+
+
 # P0-3 拆分后本模块是自由函数（与其余 3 个 tasks 模块同用 run_* 约定）；
 # auto_scheduler_v8.py:5580 的薄壳按 run_feedback_learning 导入，勿改回 task_ 前缀。
 def run_feedback_learning(self) -> bool:
@@ -260,9 +334,13 @@ def run_feedback_learning(self) -> bool:
 
             _dp = _dpm_run(df=data)
             logger.info(
-                "[feedback_learning] 开奖过程监测: verdict=%s 新增%s期 最新=%s",
-                _dp.get("verdict"), _dp.get("advanced_periods"), _dp.get("latest_period"),
+                "[feedback_learning] 开奖过程监测: verdict=%s(上轮 %s) 新增%s期 最新=%s",
+                _dp.get("verdict"), _dp.get("prev_verdict"),
+                _dp.get("advanced_periods"), _dp.get("latest_period"),
             )
+            # 【2026-12-21 报警闭环】边沿触发通知 + 恢复 resolve，见 notify_draw_process_alarm。
+            _dp_action = notify_draw_process_alarm(_dp, getattr(self, "send_alert", None))
+            logger.info("[feedback_learning] 开奖过程报警动作: %s", _dp_action)
         except Exception as _dp_e:  # 边界统一捕获异常并记录（含异常对象）
             logger.warning(f"[feedback_learning] 开奖过程监测失败(非阻断): {_dp_e}")
         sl.record_prediction_accuracy(

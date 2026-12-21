@@ -259,3 +259,91 @@ class TestLedger:
 
         res = dpm.run_and_persist(df=pd.DataFrame(), path=tmp_path / "x.json", cfg=cfg)
         assert res["verdict"] == "NO_DATA"
+
+    def test_prev_verdict_is_exposed_for_edge_triggering(self, tmp_path, cfg):
+        """报警闭环依赖 prev_verdict：首轮 UNKNOWN，次轮应为上轮真实 verdict。"""
+        ledger = tmp_path / "monitor.json"
+        df = self._df()
+        first = dpm.run_and_persist(df=df, path=ledger, cfg=cfg)
+        assert first["prev_verdict"] == "UNKNOWN"
+        second = dpm.run_and_persist(df=df, path=ledger, cfg=cfg)
+        assert second["prev_verdict"] == first["verdict"], "无新期分支也必须带 prev_verdict"
+        raw = json.loads(ledger.read_text(encoding="utf-8"))
+        assert raw["history"][-1]["verdict"] == first["verdict"], "台账须记录 verdict"
+
+    def test_legacy_record_without_verdict_is_backfilled(self):
+        """旧台账记录没有 verdict 字段：必须由报警位回算，不能一律当 NO_DEVIATION。"""
+        assert dpm._verdict_from_record({"any_alarm": True}) == "ALARM"
+        assert dpm._verdict_from_record({"cusum_any": True}) == "CUSUM_ALARM"
+        assert dpm._verdict_from_record({}) == "NO_DEVIATION"
+        assert dpm._verdict_from_record({"verdict": "ALARM", "any_alarm": False}) == "ALARM"
+
+
+class TestAlarmNotification:
+    """ALARM → 告警闭环（2026-12-21 接线）：边沿触发 + 可恢复 + 零生产写入。"""
+
+    @pytest.fixture()
+    def captured(self, monkeypatch):
+        from src.core.monitoring import alert_center
+
+        box = {"raised": [], "resolved": []}
+        monkeypatch.setattr(
+            alert_center, "raise_alert",
+            lambda **kw: box["raised"].append(kw) or {},
+        )
+        monkeypatch.setattr(
+            alert_center, "resolve_alert",
+            lambda source, dedup_key=None, reason="": box["resolved"].append(source) or 1,
+        )
+        return box
+
+    @staticmethod
+    def _dp(verdict, prev, **kw):
+        base = {
+            "verdict": verdict,
+            "prev_verdict": prev,
+            "latest_period": "2026301",
+            "threshold_log_e": 3.0,
+            "cusum_h": 12.0,
+            "positions": {"wan": {"alarm": verdict == "ALARM"}},
+        }
+        base.update(kw)
+        return base
+
+    def test_alarm_edge_sends_once(self, captured):
+        from src.app.tasks.feedback import notify_draw_process_alarm as notify
+
+        calls = []
+        assert notify(self._dp("ALARM", "NO_DEVIATION"),
+                      lambda t, m, level="ERROR": calls.append((t, m, level))) == "sent"
+        assert len(calls) == 1 and calls[0][0] == "draw_process_monitor"
+        assert calls[0][2] == "WARNING", "过程漂移不是任务失败，级别用 WARNING"
+
+    def test_sustained_alarm_is_suppressed(self, captured):
+        from src.app.tasks.feedback import notify_draw_process_alarm as notify
+
+        calls = []
+        assert notify(self._dp("ALARM", "ALARM"),
+                      lambda *a, **k: calls.append(a)) == "suppressed"
+        assert calls == [], "持续报警不得每天重复发信（报警疲劳）"
+
+    def test_alarm_without_send_alert_registers_only(self, captured):
+        from src.app.tasks.feedback import notify_draw_process_alarm as notify
+
+        assert notify(self._dp("ALARM", "UNKNOWN")) == "registered"
+        assert len(captured["raised"]) == 1
+        assert captured["raised"][0]["source"] == "draw_process_monitor"
+
+    def test_recovery_resolves(self, captured):
+        from src.app.tasks.feedback import notify_draw_process_alarm as notify
+
+        assert notify(self._dp("NO_DEVIATION", "ALARM")) == "resolved"
+        assert captured["resolved"] == ["draw_process_monitor"]
+
+    def test_cusum_edge_registers_once(self, captured):
+        from src.app.tasks.feedback import notify_draw_process_alarm as notify
+
+        assert notify(self._dp("CUSUM_ALARM", "NO_DEVIATION")) == "registered"
+        assert notify(self._dp("CUSUM_ALARM", "CUSUM_ALARM")) == "noop"
+        assert len(captured["raised"]) == 1
+        assert notify(self._dp("NO_DEVIATION", "NO_DEVIATION")) == "noop"

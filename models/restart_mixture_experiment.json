@@ -1,0 +1,467 @@
+{
+  "schema": 1,
+  "generated_at": "2026-12-21T23:20:21",
+  "seed": 20261221,
+  "alpha": 0.05,
+  "quick": false,
+  "implementation": "src/core/evaluation/restart_mixture_detector.py",
+  "theory_ref": "docs/audit/restart_mixture_theory_20261221.md",
+  "null": {
+    "plain": {
+      "fpr": 0.036,
+      "n_alarm": 72,
+      "n_streams": 2000,
+      "wilson95": [
+        0.0287,
+        0.0451
+      ]
+    },
+    "rme": {
+      "fpr": 0.037,
+      "n_alarm": 74,
+      "n_streams": 2000,
+      "wilson95": [
+        0.0296,
+        0.0462
+      ]
+    },
+    "cusum": {
+      "fpr": 0.0005,
+      "n_alarm": 1,
+      "n_streams": 2000,
+      "wilson95": [
+        0.0001,
+        0.0028
+      ]
+    },
+    "martingale_mean_augmented": {
+      "100": 0.029,
+      "500": 0.0049,
+      "3000": 0.0009
+    }
+  },
+  "cusum_calibration": {
+    "0.02": {
+      "h": 6.3399,
+      "fpr": 0.0505
+    },
+    "0.05": {
+      "h": 8.4622,
+      "fpr": 0.05
+    },
+    "0.1": {
+      "h": 9.3916,
+      "fpr": 0.05
+    }
+  },
+  "alternatives": [
+    {
+      "change_at": 200,
+      "delta": 0.02,
+      "tail": 1200,
+      "n_streams": 500,
+      "detectors": {
+        "plain": {
+          "pre_change_false_alarm_rate": 0.028,
+          "detect_rate": 0.0,
+          "median_delay": null,
+          "p90_delay": null
+        },
+        "rme": {
+          "pre_change_false_alarm_rate": 0.028,
+          "detect_rate": 0.004,
+          "median_delay": 895.0,
+          "p90_delay": 1084.6
+        },
+        "cusum_prod_d002": {
+          "pre_change_false_alarm_rate": 0.0,
+          "detect_rate": 0.002,
+          "median_delay": 1132.0,
+          "p90_delay": 1132.0
+        },
+        "cusum_matched": {
+          "pre_change_false_alarm_rate": 0.0,
+          "detect_rate": 0.116,
+          "median_delay": 953.5,
+          "p90_delay": 1145.6
+        },
+        "oracle_e": {
+          "pre_change_false_alarm_rate": 0.002,
+          "detect_rate": 0.47,
+          "median_delay": 712.0,
+          "p90_delay": 1076.6
+        },
+        "oracle_rme": {
+          "pre_change_false_alarm_rate": 0.002,
+          "detect_rate": 0.472,
+          "median_delay": 709.5,
+          "p90_delay": 1087.0
+        }
+      }
+    },
+    {
+      "change_at": 200,
+      "delta": 0.05,
+      "tail": 1200,
+      "n_streams": 500,
+      "detectors": {
+        "plain": {
+          "pre_change_false_alarm_rate": 0.04,
+          "detect_rate": 0.046,
+          "median_delay": 989.0,
+          "p90_delay": 1119.2
+        },
+        "rme": {
+          "pre_change_false_alarm_rate": 0.032,
+          "detect_rate": 0.41,
+          "median_delay": 868.0,
+          "p90_delay": 1152.8
+        },
+        "cusum_prod_d002": {
+          "pre_change_false_alarm_rate": 0.0,
+          "detect_rate": 0.622,
+          "median_delay": 961.0,
+          "p90_delay": 1156.0
+        },
+        "cusum_matched": {
+          "pre_change_false_alarm_rate": 0.0,
+          "detect_rate": 0.96,
+          "median_delay": 526.0,
+          "p90_delay": 885.1
+        },
+        "oracle_e": {
+          "pre_change_false_alarm_rate": 0.034,
+          "detect_rate": 0.94,
+          "median_delay": 361.0,
+          "p90_delay": 798.8000000000002
+        },
+        "oracle_rme": {
+          "pre_change_false_alarm_rate": 0.032,
+          "detect_rate": 0.946,
+          "median_delay": 354.0,
+          "p90_delay": 772.4000000000001
+        }
+      }
+    },
+    {
+      "change_at": 200,
+      "delta": 0.1,
+      "tail": 1200,
+      "n_streams": 500,
+      "detectors": {
+        "plain": {
+          "pre_change_false_alarm_rate": 0.024,
+          "detect_rate": 0.964,
+          "median_delay": 649.0,
+          "p90_delay": 929.8000000000001
+        },
+        "rme": {
+          "pre_change_false_alarm_rate": 0.022,
+          "detect_rate": 0.978,
+          "median_delay": 393.0,
+          "p90_delay": 612.5999999999999
+        },
+        "cusum_prod_d002": {
+          "pre_change_false_alarm_rate": 0.0,
+          "detect_rate": 1.0,
+          "median_delay": 513.0,
+          "p90_delay": 666.1
+        },
+        "cusum_matched": {
+          "pre_change_false_alarm_rate": 0.0,
+          "detect_rate": 1.0,
+          "median_delay": 167.0,
+          "p90_delay": 321.0
+        },
+        "oracle_e": {
+          "pre_change_false_alarm_rate": 0.044,
+          "detect_rate": 0.956,
+          "median_delay": 222.0,
+          "p90_delay": 425.3
+        },
+        "oracle_rme": {
+          "pre_change_false_alarm_rate": 0.046,
+          "detect_rate": 0.954,
+          "median_delay": 172.0,
+          "p90_delay": 328.40000000000003
+        }
+      }
+    },
+    {
+      "change_at": 1000,
+      "delta": 0.02,
+      "tail": 1200,
+      "n_streams": 500,
+      "detectors": {
+        "plain": {
+          "pre_change_false_alarm_rate": 0.036,
+          "detect_rate": 0.0,
+          "median_delay": null,
+          "p90_delay": null
+        },
+        "rme": {
+          "pre_change_false_alarm_rate": 0.036,
+          "detect_rate": 0.0,
+          "median_delay": null,
+          "p90_delay": null
+        },
+        "cusum_prod_d002": {
+          "pre_change_false_alarm_rate": 0.0,
+          "detect_rate": 0.01,
+          "median_delay": 1084.0,
+          "p90_delay": 1141.0
+        },
+        "cusum_matched": {
+          "pre_change_false_alarm_rate": 0.0,
+          "detect_rate": 0.192,
+          "median_delay": 863.5,
+          "p90_delay": 1160.5
+        },
+        "oracle_e": {
+          "pre_change_false_alarm_rate": 0.036,
+          "detect_rate": 0.252,
+          "median_delay": 776.5,
+          "p90_delay": 1126.0
+        },
+        "oracle_rme": {
+          "pre_change_false_alarm_rate": 0.036,
+          "detect_rate": 0.256,
+          "median_delay": 777.0,
+          "p90_delay": 1120.9
+        }
+      }
+    },
+    {
+      "change_at": 1000,
+      "delta": 0.05,
+      "tail": 1200,
+      "n_streams": 500,
+      "detectors": {
+        "plain": {
+          "pre_change_false_alarm_rate": 0.026,
+          "detect_rate": 0.0,
+          "median_delay": null,
+          "p90_delay": null
+        },
+        "rme": {
+          "pre_change_false_alarm_rate": 0.034,
+          "detect_rate": 0.174,
+          "median_delay": 985.0,
+          "p90_delay": 1164.2
+        },
+        "cusum_prod_d002": {
+          "pre_change_false_alarm_rate": 0.0,
+          "detect_rate": 0.666,
+          "median_delay": 955.0,
+          "p90_delay": 1152.8000000000002
+        },
+        "cusum_matched": {
+          "pre_change_false_alarm_rate": 0.02,
+          "detect_rate": 0.924,
+          "median_delay": 504.5,
+          "p90_delay": 868.4000000000002
+        },
+        "oracle_e": {
+          "pre_change_false_alarm_rate": 0.036,
+          "detect_rate": 0.566,
+          "median_delay": 822.0,
+          "p90_delay": 1115.8
+        },
+        "oracle_rme": {
+          "pre_change_false_alarm_rate": 0.038,
+          "detect_rate": 0.794,
+          "median_delay": 711.0,
+          "p90_delay": 1052.2
+        }
+      }
+    },
+    {
+      "change_at": 1000,
+      "delta": 0.1,
+      "tail": 1200,
+      "n_streams": 500,
+      "detectors": {
+        "plain": {
+          "pre_change_false_alarm_rate": 0.018,
+          "detect_rate": 0.646,
+          "median_delay": 988.0,
+          "p90_delay": 1151.0
+        },
+        "rme": {
+          "pre_change_false_alarm_rate": 0.024,
+          "detect_rate": 0.964,
+          "median_delay": 641.5,
+          "p90_delay": 883.6000000000001
+        },
+        "cusum_prod_d002": {
+          "pre_change_false_alarm_rate": 0.0,
+          "detect_rate": 1.0,
+          "median_delay": 500.0,
+          "p90_delay": 645.2
+        },
+        "cusum_matched": {
+          "pre_change_false_alarm_rate": 0.018,
+          "detect_rate": 0.982,
+          "median_delay": 170.0,
+          "p90_delay": 303.0
+        },
+        "oracle_e": {
+          "pre_change_false_alarm_rate": 0.038,
+          "detect_rate": 0.798,
+          "median_delay": 846.0,
+          "p90_delay": 1084.4
+        },
+        "oracle_rme": {
+          "pre_change_false_alarm_rate": 0.036,
+          "detect_rate": 0.964,
+          "median_delay": 256.5,
+          "p90_delay": 433.80000000000007
+        }
+      }
+    },
+    {
+      "change_at": 2500,
+      "delta": 0.02,
+      "tail": 1200,
+      "n_streams": 500,
+      "detectors": {
+        "plain": {
+          "pre_change_false_alarm_rate": 0.044,
+          "detect_rate": 0.0,
+          "median_delay": null,
+          "p90_delay": null
+        },
+        "rme": {
+          "pre_change_false_alarm_rate": 0.042,
+          "detect_rate": 0.0,
+          "median_delay": null,
+          "p90_delay": null
+        },
+        "cusum_prod_d002": {
+          "pre_change_false_alarm_rate": 0.0,
+          "detect_rate": 0.008,
+          "median_delay": 1076.0,
+          "p90_delay": 1094.6
+        },
+        "cusum_matched": {
+          "pre_change_false_alarm_rate": 0.026,
+          "detect_rate": 0.174,
+          "median_delay": 918.0,
+          "p90_delay": 1129.8
+        },
+        "oracle_e": {
+          "pre_change_false_alarm_rate": 0.048,
+          "detect_rate": 0.08,
+          "median_delay": 828.0,
+          "p90_delay": 1085.6000000000001
+        },
+        "oracle_rme": {
+          "pre_change_false_alarm_rate": 0.046,
+          "detect_rate": 0.082,
+          "median_delay": 830.0,
+          "p90_delay": 1109.0
+        }
+      }
+    },
+    {
+      "change_at": 2500,
+      "delta": 0.05,
+      "tail": 1200,
+      "n_streams": 500,
+      "detectors": {
+        "plain": {
+          "pre_change_false_alarm_rate": 0.034,
+          "detect_rate": 0.0,
+          "median_delay": null,
+          "p90_delay": null
+        },
+        "rme": {
+          "pre_change_false_alarm_rate": 0.034,
+          "detect_rate": 0.024,
+          "median_delay": 1067.5,
+          "p90_delay": 1192.2
+        },
+        "cusum_prod_d002": {
+          "pre_change_false_alarm_rate": 0.0,
+          "detect_rate": 0.662,
+          "median_delay": 962.0,
+          "p90_delay": 1138.0
+        },
+        "cusum_matched": {
+          "pre_change_false_alarm_rate": 0.024,
+          "detect_rate": 0.942,
+          "median_delay": 508.0,
+          "p90_delay": 929.0
+        },
+        "oracle_e": {
+          "pre_change_false_alarm_rate": 0.056,
+          "detect_rate": 0.028,
+          "median_delay": 949.5,
+          "p90_delay": 1129.2
+        },
+        "oracle_rme": {
+          "pre_change_false_alarm_rate": 0.056,
+          "detect_rate": 0.668,
+          "median_delay": 834.5,
+          "p90_delay": 1108.0
+        }
+      }
+    },
+    {
+      "change_at": 2500,
+      "delta": 0.1,
+      "tail": 1200,
+      "n_streams": 500,
+      "detectors": {
+        "plain": {
+          "pre_change_false_alarm_rate": 0.04,
+          "detect_rate": 0.084,
+          "median_delay": 1124.0,
+          "p90_delay": 1174.3
+        },
+        "rme": {
+          "pre_change_false_alarm_rate": 0.04,
+          "detect_rate": 0.834,
+          "median_delay": 906.0,
+          "p90_delay": 1089.4
+        },
+        "cusum_prod_d002": {
+          "pre_change_false_alarm_rate": 0.0,
+          "detect_rate": 1.0,
+          "median_delay": 492.5,
+          "p90_delay": 633.1
+        },
+        "cusum_matched": {
+          "pre_change_false_alarm_rate": 0.048,
+          "detect_rate": 0.952,
+          "median_delay": 174.0,
+          "p90_delay": 324.5
+        },
+        "oracle_e": {
+          "pre_change_false_alarm_rate": 0.046,
+          "detect_rate": 0.004,
+          "median_delay": 990.5,
+          "p90_delay": 1106.1
+        },
+        "oracle_rme": {
+          "pre_change_false_alarm_rate": 0.048,
+          "detect_rate": 0.952,
+          "median_delay": 310.0,
+          "p90_delay": 490.5
+        }
+      }
+    }
+  ],
+  "recursion_check": {
+    "n": 120,
+    "recursion_log_m": 4.4776689606,
+    "direct_log_m": 4.4776689606,
+    "abs_diff": 8.881784197001252e-16,
+    "pi_sums_to": 0.9999
+  },
+  "production_equivalence": {
+    "n": 200,
+    "max_abs_diff": 4.952529421009544e-07,
+    "equivalent": true
+  }
+}

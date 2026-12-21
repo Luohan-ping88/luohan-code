@@ -34,8 +34,11 @@ print("== V1 配置启用状态 ==")
 cfg = json.loads(CFG.read_text(encoding="utf-8"))
 check("pl5_basic_patterns 存在", "pl5_basic_patterns" in cfg)
 check("pl5_basic_patterns.enabled", bool(cfg.get("pl5_basic_patterns", {}).get("enabled")))
-check("配置组数=21", len(cfg) == 21, f"实际 {len(cfg)}")
-check("无禁用组", not [k for k, v in cfg.items() if isinstance(v, dict) and not v.get("enabled", True)])
+check("配置组数=22", len(cfg) == 22, f"实际 {len(cfg)}")
+# 仅允许 pl5_morphology（候选组，须过三门）保持关闭；其余组必须启用。
+check("无禁用组(除 pl5_morphology)",
+      not [k for k, v in cfg.items()
+           if isinstance(v, dict) and not v.get("enabled", True) and k != "pl5_morphology"])
 
 print("== V2 特征生成（全量历史）==")
 from src.core.adaptive.pl5_basic_features import add_pl5_basic_pattern_features  # noqa: E402

@@ -112,5 +112,9 @@
   "pl5_basic_patterns": {
     "enabled": true,
     "description": "排列五基本模式特征组(客户要求V-basic; 已强制开启)"
+  },
+  "pl5_morphology": {
+    "enabled": false,
+    "description": "排列五形态特征组(V-morphology; 与 DEFAULT_CONFIG 登记对齐, 默认关闭, 须过 walk-forward 三门后启用)"
   }
 }

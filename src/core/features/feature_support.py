@@ -735,6 +735,10 @@ class FeatureConfig:
         "nonlinear",
         "pattern_recognition",
         "deep_learning",
+        # pl5_morphology 与上面 5 组同属「补全型」登记：DEFAULT_CONFIG 里 enabled=False，
+        # 但 use_config=False 路径不看 enabled 标记，把它算进启用集合会让特征列数分叉
+        # （2026-12-21 对齐 feature_config_v9.json 时一并显式排除）。
+        "pl5_morphology",
     })
 
     def __init__(self, config_path: Path | None = None):  # 需人工确认（隐式 Optional）

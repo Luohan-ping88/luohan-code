@@ -26,7 +26,8 @@ from src.core.evidence_guard import EvidenceGuard
 from src.core.models import online_regret_weights as rw
 from src.core.utils.time_utils import now_utc8
 
-ARCHIVE = pathlib.Path("F:/PL5/data/archive/prediction_archive.json")
+ROOT = pathlib.Path(__file__).resolve().parents[2]
+ARCHIVE = ROOT / "data/archive/prediction_archive.json"
 APPLIED_REL = "logs/applied_strategy_weights.json"
 
 

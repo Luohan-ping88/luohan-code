@@ -54,6 +54,7 @@ from typing import Iterable, Sequence
 
 import numpy as np
 
+from src.core.evaluation.restart_mixture_detector import RestartMixtureAccumulator
 from src.core.utils.atomic_io import atomic_write_json
 from src.core.utils.logger import get_logger
 from src.core.utils.time_utils import now_utc8
@@ -151,6 +152,11 @@ class PositionMonitor:
         self._log_e = 0.0                              # 混合 e 值（对数）
         self._log_kt_marg = 0.0
         self._log_kt_trans = 0.0
+        # 【2026-12-21 影子统计】重启混合 e-process：同一组 KT 似然比增量喂进
+        # O(1) 递推的重启混合（见 restart_mixture_detector）。它修的是单 e-process
+        # 在「变点发生得很晚」时检出延迟随 T 线性恶化的问题（延迟降为 2logT/D）。
+        # 当前只做可观测量：不并入 any_alarm / verdict，避免无评估地改生产判定。
+        self._rme = RestartMixtureAccumulator()
         self._counts = np.zeros(N_DIGITS, dtype=float)      # 边际计数 n_b
         self._trans = np.zeros((N_DIGITS, N_DIGITS), dtype=float)  # 转移计数 n_ab
         self._last: int | None = None
@@ -177,7 +183,10 @@ class PositionMonitor:
         # 2) KT 边际：q_b = (n_b + 1/2) / (n + 5)
         n = float(self._counts.sum())
         q_marg = (self._counts[d] + 0.5) / (n + 0.5 * N_DIGITS)
-        self._log_kt_marg += math.log(q_marg / UNIFORM)
+        _log_lr_marg = math.log(q_marg / UNIFORM)
+        self._log_kt_marg += _log_lr_marg
+        # 2b) 同一可预测似然比增量喂进重启混合 e-process（O(1) 递推）
+        self._rme.update(_log_lr_marg)
 
         # 3) KT 转移：q(b|a) = (n_ab + 1/2) / (n_a + 5)；无前值时该增量恒 0
         if self._last is not None:
@@ -238,6 +247,15 @@ class PositionMonitor:
         """逐数字 CUSUM 统计量（只读副本；实验/单测用）。"""
         return self._cusum.copy()
 
+    @property
+    def log_rme(self) -> float:
+        return float(self._rme.log_m)
+
+    @property
+    def rme_alarm(self) -> bool:
+        """重启混合 e-process 报警（影子统计：不参与生产 verdict）。"""
+        return self._rme.alarm(self.cfg.alpha)
+
     def snapshot(self) -> dict:
         # 领先分量：资本最大的 (数字, 下注比例) —— 报警时据此定位「哪一位的哪个数字」
         idx = np.unravel_index(int(np.argmax(self._log_caps)), self._log_caps.shape)
@@ -254,6 +272,9 @@ class PositionMonitor:
             "cusum_max": round(float(self._cusum.max()), 4),
             "cusum_digit": int(np.argmax(self._cusum)) if self._cusum.size else None,
             "cusum_alarm": bool(self.cusum_alarm),
+            "log_rme": round(self.log_rme, 6),
+            "log_rme_augmented": round(float(self._rme.log_m_augmented), 6),
+            "rme_alarm": bool(self.rme_alarm),
             "threshold_log_e": round(self.cfg.log_threshold, 6),
             "cusum_h": self.cfg.cusum_h,
         }
@@ -271,6 +292,7 @@ class PositionMonitor:
             "trans": self._trans.tolist(),
             "last": self._last,
             "cusum": self._cusum.tolist(),
+            "rme": self._rme.to_state(),
             "n": self._n,
         }
 
@@ -297,6 +319,7 @@ class PositionMonitor:
             mon._log_kt_trans = float(state.get("log_kt_trans", 0.0))
             last = state.get("last")
             mon._last = None if last is None else int(last)
+            mon._rme = RestartMixtureAccumulator.from_state(state.get("rme"))
             mon._n = int(state.get("n", 0))
         except (KeyError, TypeError, ValueError) as exc:  # 状态损坏 = 冷启动
             logger.warning("[开奖监测] 状态恢复失败，按冷启动处理: %s", exc)
@@ -340,6 +363,8 @@ class DrawProcessMonitor:
             "positions": {p: m.snapshot() for p, m in self.monitors.items()},
             "any_alarm": any(m.alarm for m in self.monitors.values()),
             "cusum_any": any(m.cusum_alarm for m in self.monitors.values()),
+            # 影子统计：仅供观察/实验评估，不并入 any_alarm（生产判定口径不变）
+            "rme_any": any(m.rme_alarm for m in self.monitors.values()),
         }
 
     def to_state(self) -> dict:
@@ -535,6 +560,18 @@ def _digits_from_df(df) -> tuple[list[str], list[dict]]:
     return cols, rows
 
 
+def _verdict_from_record(rec: dict) -> str:
+    """从台账历史记录反推 verdict（旧记录没有 verdict 字段，用报警位回算）。"""
+    v = rec.get("verdict")
+    if v:
+        return str(v)
+    if rec.get("any_alarm"):
+        return "ALARM"
+    if rec.get("cusum_any"):
+        return "CUSUM_ALARM"
+    return "NO_DEVIATION"
+
+
 def run_and_persist(
     df=None,
     path: Path | None = None,
@@ -576,6 +613,10 @@ def run_and_persist(
     verdict = "ALARM" if snap["any_alarm"] else (
         "CUSUM_ALARM" if snap["cusum_any"] else "NO_DEVIATION"
     )
+    history = list(ledger.get("history") or [])
+    # 【2026-12-21】上一轮 verdict：报警闭环需要「边沿触发」——持续报警不重复发信，
+    # 恢复常态要能 resolve。旧台账记录无 verdict 字段，由报警位回算。
+    prev_verdict = _verdict_from_record(history[-1]) if history else "UNKNOWN"
     if not new_rows:
         # 台账已是最新：不追加重复记录（否则历史轨迹会被同一期刷屏）
         logger.info("[开奖监测] verdict=%s 无新期（最新 %s）", verdict, latest)
@@ -584,6 +625,7 @@ def run_and_persist(
             "latest_period": latest,
             "advanced_periods": 0,
             "verdict": verdict,
+            "prev_verdict": prev_verdict,
             "positions_seen": cols,
             **snap,
         }
@@ -592,9 +634,9 @@ def run_and_persist(
         "generated_at": now_utc8().isoformat(),
         "latest_period": latest,
         "advanced_periods": len(new_rows),
+        "verdict": verdict,
         **snap,
     }
-    history = list(ledger.get("history") or [])
     history.append(record)
     out = {
         "schema": 1,
@@ -610,14 +652,22 @@ def run_and_persist(
     except Exception as exc:  # 台账写失败不阻断主链，但必须留痕
         logger.warning("[开奖监测] 台账写入失败(结果仍返回): %s", exc)
 
-    result = {**record, "verdict": verdict, "positions_seen": cols}
+    result = {
+        **record,
+        "verdict": verdict,
+        "prev_verdict": prev_verdict,
+        # 影子统计：重启混合 e-process 是否报警（不改变 verdict）
+        "rme_any": snap.get("rme_any", False),
+        "positions_seen": cols,
+    }
     logger.info(
-        "[开奖监测] verdict=%s 新增%d期 max_log_e=%.2f(阈值%.2f) cusum=%s",
+        "[开奖监测] verdict=%s 新增%d期 max_log_e=%.2f(阈值%.2f) cusum=%s rme_any=%s",
         verdict,
         len(new_rows),
         max((v["log_e"] for v in snap["positions"].values()), default=float("-inf")),
         snap["threshold_log_e"],
         {k: v["cusum_max"] for k, v in snap["positions"].items()},
+        snap.get("rme_any", False),
     )
     return result
 

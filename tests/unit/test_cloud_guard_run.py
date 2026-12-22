@@ -40,6 +40,31 @@ def _make_repo(tmp_path):
     return tmp_path
 
 
+def _run_args(root, **extra) -> list[str]:
+    """固定「已到点」的判定参数，消除测试的挂钟时间依赖。
+
+    背景（2026-12-22 实测）：``policy.DEFAULT_SCHEDULE_HOUR=1`` + grace 30 ⇒ 本地时间
+    00:00–01:30 之间 ``decide()`` 恒返回 ``before_schedule``，于是这 6 个用例在该时间窗
+    内**必然红灯**（CI 跑在 UTC，换算 +08 后正好覆盖 16:00–17:30 UTC）。
+    这里把计划小时钉在「当前小时」并把余量设 0，deadline = 今天 hh:00:00 ≤ now，
+    使「是否到点」与真实时钟无关。
+    """
+    now_local = datetime.now(TZ)
+    args = [
+        "--repo", str(root),
+        "--now", now_local.isoformat(),
+        "--schedule-hour", str(now_local.hour),
+        "--grace-minutes", "0",
+    ]
+    for k, v in extra.items():
+        flag = f"--{k.replace('_', '-')}"
+        if v is True or v == "":
+            args.append(flag)          # store_true 型开关
+        else:
+            args.extend([flag, str(v)])
+    return args
+
+
 def _history(tmp_path) -> list[dict]:
     path = tmp_path / "logs" / "cloud_daily_cycle_history.jsonl"
     if not path.exists():
@@ -57,15 +82,34 @@ def _write_history(tmp_path, records: list[dict]) -> None:
 
 def test_first_run_executes(tmp_path, capsys):
     root = _make_repo(tmp_path)
-    rc = guard_run.main(["--repo", str(root)])
+    rc = guard_run.main(_run_args(root))
     assert rc == 0
+    assert [r["event"] for r in _history(root)] == ["start", "finish"]
+
+
+def test_runs_inside_former_before_schedule_window(tmp_path):
+    """回归 2026-12-22：本地 00:10（< 默认 deadline 01:30）时也必须执行。
+
+    这是原 6 个用例在 00:00–01:30（+08）窗口内必红的根因：``DEFAULT_SCHEDULE_HOUR=1``
+    + ``DEFAULT_GRACE_MINUTES=30`` 让 ``decide()`` 恒答 ``before_schedule``。
+    固定 ``--now`` 与 ``--schedule-hour`` 后，判定与真实时钟无关。
+    """
+    root = _make_repo(tmp_path)
+    now_local = datetime.now(TZ).replace(hour=0, minute=10, second=0, microsecond=0)
+    args = [
+        "--repo", str(root),
+        "--now", now_local.isoformat(),
+        "--schedule-hour", "0",
+        "--grace-minutes", "0",
+    ]
+    assert guard_run.main(args) == 0
     assert [r["event"] for r in _history(root)] == ["start", "finish"]
 
 
 def test_second_run_same_day_skips(tmp_path, capsys):
     root = _make_repo(tmp_path)
-    assert guard_run.main(["--repo", str(root)]) == 0
-    assert guard_run.main(["--repo", str(root)]) == 0
+    assert guard_run.main(_run_args(root)) == 0
+    assert guard_run.main(_run_args(root)) == 0
     assert len(_history(root)) == 2  # 没有第二轮
 
     out = json.loads(capsys.readouterr().out.strip().splitlines()[-1])
@@ -75,20 +119,20 @@ def test_second_run_same_day_skips(tmp_path, capsys):
 
 def test_force_reruns_even_if_started(tmp_path):
     root = _make_repo(tmp_path)
-    guard_run.main(["--repo", str(root)])
-    assert guard_run.main(["--repo", str(root), "--force"]) == 0
+    guard_run.main(_run_args(root))
+    assert guard_run.main(_run_args(root, force="")) == 0
     assert len(_history(root)) == 4
 
 
 def test_cycle_failure_propagates(tmp_path, monkeypatch):
     root = _make_repo(tmp_path)
     monkeypatch.setenv("PL5_STUB_EXIT", "9")
-    assert guard_run.main(["--repo", str(root)]) == 1
+    assert guard_run.main(_run_args(root)) == 1
 
 
 def test_dry_run_does_not_execute(tmp_path, capsys):
     root = _make_repo(tmp_path)
-    assert guard_run.main(["--repo", str(root), "--dry-run"]) == 0
+    assert guard_run.main(_run_args(root, dry_run="")) == 0
     assert _history(root) == []
     out = json.loads(capsys.readouterr().out.strip())
     assert out["decision"]["run"] is True
@@ -108,7 +152,7 @@ def test_missed_today_catches_up(tmp_path):
             },
         ],
     )
-    assert guard_run.main(["--repo", str(root)]) == 0
+    assert guard_run.main(_run_args(root)) == 0
     assert len(_history(root)) == 4  # 补跑追加了一轮
 
 
@@ -126,7 +170,7 @@ def test_main_skips_when_lock_held(tmp_path, capsys):
     root = _make_repo(tmp_path)
     holder = guard_run.acquire_lock(root / "logs" / ".pl5_cycle.lock")
     try:
-        assert guard_run.main(["--repo", str(root)]) == 0
+        assert guard_run.main(_run_args(root)) == 0
     finally:
         holder.close()
     assert _history(root) == []

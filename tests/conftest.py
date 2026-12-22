@@ -483,6 +483,11 @@ ISOLATION_TARGET_MODULES: tuple[str, ...] = (
     #   DEFAULT_RUNTIME_DIR 以 _DIR 结尾且落在 data/ 下，登记后哨兵反射可重定向，
     #   保证实例化 AutoSchedulerV8 的测试仍零生产写入。
     "src.core.runtime_config",
+    # —— 2026-12-22 补录：阶段预算与心跳（P2-1）。
+    #   stage_budget.STATE_PATH → models/stage_budget_state.json，名尾 _PATH 且落在 models/
+    #   ⇒ 命中双条件会被反射重定向；登记是为了「登记并校验存在性」的可读性，
+    #   同时防止将来 STATE_PATH 改名后静默失去隔离。
+    "src.core.utils.stage_budget",
 )
 
 # ---------------------------------------------------------------------------

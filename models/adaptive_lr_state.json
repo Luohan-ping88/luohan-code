@@ -1,856 +1,6 @@
 {
   "feedback_history": [
     {
-      "cycle": "2026314",
-      "base_lr": 0.1,
-      "schedule_type": "cosine",
-      "oof_val_score": 0.10339,
-      "train_val_gap": 0.013457,
-      "overfit": false,
-      "n_estimators": 150,
-      "timestamp": "2026-11-24T23:48:18.318490"
-    },
-    {
-      "cycle": "2026314",
-      "base_lr": 0.1,
-      "schedule_type": "cosine",
-      "oof_val_score": 0.093374,
-      "train_val_gap": 0.023729,
-      "overfit": false,
-      "n_estimators": 150,
-      "timestamp": "2026-11-24T23:48:18.669224"
-    },
-    {
-      "cycle": "2026294",
-      "base_lr": 0.1,
-      "schedule_type": "cosine",
-      "oof_val_score": 0.103864,
-      "train_val_gap": 0.01663,
-      "overfit": false,
-      "n_estimators": 150,
-      "timestamp": "2026-11-25T00:01:31.688980"
-    },
-    {
-      "cycle": "2026294",
-      "base_lr": 0.1,
-      "schedule_type": "cosine",
-      "oof_val_score": 0.094436,
-      "train_val_gap": 0.021682,
-      "overfit": false,
-      "n_estimators": 150,
-      "timestamp": "2026-11-25T00:01:31.701985"
-    },
-    {
-      "cycle": "2026294",
-      "base_lr": 0.1,
-      "schedule_type": "cosine",
-      "oof_val_score": 0.104328,
-      "train_val_gap": 0.011918,
-      "overfit": false,
-      "n_estimators": 150,
-      "timestamp": "2026-11-25T00:01:31.868384"
-    },
-    {
-      "cycle": "2026294",
-      "base_lr": 0.1,
-      "schedule_type": "cosine",
-      "oof_val_score": 0.102473,
-      "train_val_gap": 0.010297,
-      "overfit": false,
-      "n_estimators": 150,
-      "timestamp": "2026-11-25T00:01:44.446759"
-    },
-    {
-      "cycle": "2026314",
-      "base_lr": 0.1,
-      "schedule_type": "cosine",
-      "oof_val_score": 0.101695,
-      "train_val_gap": 0.01,
-      "overfit": false,
-      "n_estimators": 100,
-      "timestamp": "2026-11-25T00:15:35.726643"
-    },
-    {
-      "cycle": "2026314",
-      "base_lr": 0.1,
-      "schedule_type": "cosine",
-      "oof_val_score": 0.095223,
-      "train_val_gap": 0.01,
-      "overfit": false,
-      "n_estimators": 100,
-      "timestamp": "2026-11-25T00:15:35.757897"
-    },
-    {
-      "cycle": "2026314",
-      "base_lr": 0.1,
-      "schedule_type": "cosine",
-      "oof_val_score": 0.104006,
-      "train_val_gap": 0.01,
-      "overfit": false,
-      "n_estimators": 100,
-      "timestamp": "2026-11-25T00:15:35.789146"
-    },
-    {
-      "cycle": "2026314",
-      "base_lr": 0.1,
-      "schedule_type": "cosine",
-      "oof_val_score": 0.10339,
-      "train_val_gap": 0.01,
-      "overfit": false,
-      "n_estimators": 100,
-      "timestamp": "2026-11-25T00:15:35.820326"
-    },
-    {
-      "cycle": "2026314",
-      "base_lr": 0.1,
-      "schedule_type": "cosine",
-      "oof_val_score": 0.093374,
-      "train_val_gap": 0.01,
-      "overfit": false,
-      "n_estimators": 100,
-      "timestamp": "2026-11-25T00:15:35.851674"
-    },
-    {
-      "cycle": "2026294",
-      "base_lr": 0.1,
-      "schedule_type": "cosine",
-      "oof_val_score": 0.102628,
-      "train_val_gap": 0.012589,
-      "overfit": false,
-      "n_estimators": 100,
-      "timestamp": "2026-11-25T00:17:23.654913"
-    },
-    {
-      "cycle": "2026294",
-      "base_lr": 0.1,
-      "schedule_type": "cosine",
-      "oof_val_score": 0.099382,
-      "train_val_gap": 0.012745,
-      "overfit": false,
-      "n_estimators": 100,
-      "timestamp": "2026-11-25T00:17:29.111794"
-    },
-    {
-      "cycle": "2026294",
-      "base_lr": 0.1,
-      "schedule_type": "cosine",
-      "oof_val_score": 0.107264,
-      "train_val_gap": 0.012071,
-      "overfit": false,
-      "n_estimators": 100,
-      "timestamp": "2026-11-25T00:17:34.524642"
-    },
-    {
-      "cycle": "2026294",
-      "base_lr": 0.1,
-      "schedule_type": "cosine",
-      "oof_val_score": 0.1017,
-      "train_val_gap": 0.011199,
-      "overfit": false,
-      "n_estimators": 100,
-      "timestamp": "2026-11-25T00:17:39.893771"
-    },
-    {
-      "cycle": "2026294",
-      "base_lr": 0.1,
-      "schedule_type": "cosine",
-      "oof_val_score": 0.096291,
-      "train_val_gap": 0.019312,
-      "overfit": false,
-      "n_estimators": 100,
-      "timestamp": "2026-11-25T00:17:45.212572"
-    },
-    {
-      "cycle": "2026299",
-      "base_lr": 0.1,
-      "schedule_type": "cosine",
-      "oof_val_score": 0.103475,
-      "train_val_gap": 0.009995,
-      "overfit": false,
-      "n_estimators": 100,
-      "timestamp": "2026-11-25T00:32:05.594123"
-    },
-    {
-      "cycle": "2026299",
-      "base_lr": 0.1,
-      "schedule_type": "cosine",
-      "oof_val_score": 0.095598,
-      "train_val_gap": 0.020573,
-      "overfit": false,
-      "n_estimators": 100,
-      "timestamp": "2026-11-25T00:32:11.109137"
-    },
-    {
-      "cycle": "2026299",
-      "base_lr": 0.1,
-      "schedule_type": "cosine",
-      "oof_val_score": 0.105946,
-      "train_val_gap": 0.012155,
-      "overfit": false,
-      "n_estimators": 100,
-      "timestamp": "2026-11-25T00:32:16.549869"
-    },
-    {
-      "cycle": "2026299",
-      "base_lr": 0.1,
-      "schedule_type": "cosine",
-      "oof_val_score": 0.101931,
-      "train_val_gap": 0.010896,
-      "overfit": false,
-      "n_estimators": 100,
-      "timestamp": "2026-11-25T00:32:21.954434"
-    },
-    {
-      "cycle": "2026299",
-      "base_lr": 0.1,
-      "schedule_type": "cosine",
-      "oof_val_score": 0.094363,
-      "train_val_gap": 0.023481,
-      "overfit": false,
-      "n_estimators": 100,
-      "timestamp": "2026-11-25T00:32:27.327614"
-    },
-    {
-      "cycle": "2026289",
-      "base_lr": 0.1,
-      "schedule_type": "cosine",
-      "oof_val_score": 0.103171,
-      "train_val_gap": 0.011733,
-      "overfit": false,
-      "n_estimators": 100,
-      "timestamp": "2026-11-25T00:46:44.325325"
-    },
-    {
-      "cycle": "2026289",
-      "base_lr": 0.1,
-      "schedule_type": "cosine",
-      "oof_val_score": 0.098995,
-      "train_val_gap": 0.011659,
-      "overfit": false,
-      "n_estimators": 100,
-      "timestamp": "2026-11-25T00:46:49.769984"
-    },
-    {
-      "cycle": "2026289",
-      "base_lr": 0.1,
-      "schedule_type": "cosine",
-      "oof_val_score": 0.105027,
-      "train_val_gap": 0.013226,
-      "overfit": false,
-      "n_estimators": 100,
-      "timestamp": "2026-11-25T00:46:55.136627"
-    },
-    {
-      "cycle": "2026289",
-      "base_lr": 0.1,
-      "schedule_type": "cosine",
-      "oof_val_score": 0.103016,
-      "train_val_gap": 0.007637,
-      "overfit": false,
-      "n_estimators": 100,
-      "timestamp": "2026-11-25T00:47:00.535068"
-    },
-    {
-      "cycle": "2026289",
-      "base_lr": 0.1,
-      "schedule_type": "cosine",
-      "oof_val_score": 0.09621,
-      "train_val_gap": 0.018307,
-      "overfit": false,
-      "n_estimators": 100,
-      "timestamp": "2026-11-25T00:47:05.873391"
-    },
-    {
-      "cycle": "2026279",
-      "base_lr": 0.1,
-      "schedule_type": "cosine",
-      "oof_val_score": 0.100464,
-      "train_val_gap": 0.013556,
-      "overfit": false,
-      "n_estimators": 100,
-      "timestamp": "2026-11-25T01:02:01.180304"
-    },
-    {
-      "cycle": "2026279",
-      "base_lr": 0.1,
-      "schedule_type": "cosine",
-      "oof_val_score": 0.097214,
-      "train_val_gap": 0.019257,
-      "overfit": false,
-      "n_estimators": 100,
-      "timestamp": "2026-11-25T01:02:06.616793"
-    },
-    {
-      "cycle": "2026279",
-      "base_lr": 0.1,
-      "schedule_type": "cosine",
-      "oof_val_score": 0.106656,
-      "train_val_gap": 0.010202,
-      "overfit": false,
-      "n_estimators": 100,
-      "timestamp": "2026-11-25T01:02:12.114615"
-    },
-    {
-      "cycle": "2026279",
-      "base_lr": 0.1,
-      "schedule_type": "cosine",
-      "oof_val_score": 0.100774,
-      "train_val_gap": 0.012472,
-      "overfit": false,
-      "n_estimators": 100,
-      "timestamp": "2026-11-25T01:02:17.587989"
-    },
-    {
-      "cycle": "2026279",
-      "base_lr": 0.1,
-      "schedule_type": "cosine",
-      "oof_val_score": 0.096285,
-      "train_val_gap": 0.019928,
-      "overfit": false,
-      "n_estimators": 100,
-      "timestamp": "2026-11-25T01:02:22.945282"
-    },
-    {
-      "cycle": "2026285",
-      "base_lr": 0.1,
-      "schedule_type": "cosine",
-      "oof_val_score": 0.10348,
-      "train_val_gap": 0.010452,
-      "overfit": false,
-      "n_estimators": 100,
-      "timestamp": "2026-11-25T23:18:23.182304"
-    },
-    {
-      "cycle": "2026285",
-      "base_lr": 0.1,
-      "schedule_type": "cosine",
-      "oof_val_score": 0.097912,
-      "train_val_gap": 0.020016,
-      "overfit": false,
-      "n_estimators": 100,
-      "timestamp": "2026-11-25T23:18:29.573957"
-    },
-    {
-      "cycle": "2026285",
-      "base_lr": 0.1,
-      "schedule_type": "cosine",
-      "oof_val_score": 0.108275,
-      "train_val_gap": 0.011199,
-      "overfit": false,
-      "n_estimators": 100,
-      "timestamp": "2026-11-25T23:18:35.429136"
-    },
-    {
-      "cycle": "2026285",
-      "base_lr": 0.1,
-      "schedule_type": "cosine",
-      "oof_val_score": 0.10116,
-      "train_val_gap": 0.012128,
-      "overfit": false,
-      "n_estimators": 100,
-      "timestamp": "2026-11-25T23:18:41.351788"
-    },
-    {
-      "cycle": "2026285",
-      "base_lr": 0.1,
-      "schedule_type": "cosine",
-      "oof_val_score": 0.097293,
-      "train_val_gap": 0.01883,
-      "overfit": false,
-      "n_estimators": 100,
-      "timestamp": "2026-11-25T23:18:47.272236"
-    },
-    {
-      "cycle": "2026315",
-      "base_lr": 0.1,
-      "schedule_type": "cosine",
-      "oof_val_score": 0.094299,
-      "train_val_gap": 0.020735,
-      "overfit": false,
-      "n_estimators": 150,
-      "timestamp": "2026-11-25T23:51:37.565841"
-    },
-    {
-      "cycle": "2026315",
-      "base_lr": 0.1,
-      "schedule_type": "cosine",
-      "oof_val_score": 0.102465,
-      "train_val_gap": 0.01488,
-      "overfit": false,
-      "n_estimators": 150,
-      "timestamp": "2026-11-25T23:51:37.565841"
-    },
-    {
-      "cycle": "2026315",
-      "base_lr": 0.1,
-      "schedule_type": "cosine",
-      "oof_val_score": 0.108783,
-      "train_val_gap": 0.010616,
-      "overfit": false,
-      "n_estimators": 150,
-      "timestamp": "2026-11-25T23:51:37.659605"
-    },
-    {
-      "cycle": "2026315",
-      "base_lr": 0.1,
-      "schedule_type": "cosine",
-      "oof_val_score": 0.093529,
-      "train_val_gap": 0.022019,
-      "overfit": false,
-      "n_estimators": 150,
-      "timestamp": "2026-11-25T23:51:50.888244"
-    },
-    {
-      "cycle": "2026295",
-      "base_lr": 0.1,
-      "schedule_type": "cosine",
-      "oof_val_score": 0.104019,
-      "train_val_gap": 0.010282,
-      "overfit": false,
-      "n_estimators": 150,
-      "timestamp": "2026-11-26T00:05:25.541489"
-    },
-    {
-      "cycle": "2026295",
-      "base_lr": 0.1,
-      "schedule_type": "cosine",
-      "oof_val_score": 0.097372,
-      "train_val_gap": 0.017958,
-      "overfit": false,
-      "n_estimators": 150,
-      "timestamp": "2026-11-26T00:05:25.850003"
-    },
-    {
-      "cycle": "2026295",
-      "base_lr": 0.1,
-      "schedule_type": "cosine",
-      "oof_val_score": 0.106337,
-      "train_val_gap": 0.013241,
-      "overfit": false,
-      "n_estimators": 150,
-      "timestamp": "2026-11-26T00:05:25.958182"
-    },
-    {
-      "cycle": "2026295",
-      "base_lr": 0.1,
-      "schedule_type": "cosine",
-      "oof_val_score": 0.102628,
-      "train_val_gap": 0.009485,
-      "overfit": false,
-      "n_estimators": 150,
-      "timestamp": "2026-11-26T00:05:38.402092"
-    },
-    {
-      "cycle": "2026295",
-      "base_lr": 0.1,
-      "schedule_type": "cosine",
-      "oof_val_score": 0.093972,
-      "train_val_gap": 0.024447,
-      "overfit": false,
-      "n_estimators": 150,
-      "timestamp": "2026-11-26T00:05:38.763974"
-    },
-    {
-      "cycle": "2026315",
-      "base_lr": 0.1,
-      "schedule_type": "cosine",
-      "oof_val_score": 0.102465,
-      "train_val_gap": 0.01,
-      "overfit": false,
-      "n_estimators": 100,
-      "timestamp": "2026-11-26T00:19:51.344228"
-    },
-    {
-      "cycle": "2026315",
-      "base_lr": 0.1,
-      "schedule_type": "cosine",
-      "oof_val_score": 0.094299,
-      "train_val_gap": 0.01,
-      "overfit": false,
-      "n_estimators": 100,
-      "timestamp": "2026-11-26T00:19:51.368342"
-    },
-    {
-      "cycle": "2026315",
-      "base_lr": 0.1,
-      "schedule_type": "cosine",
-      "oof_val_score": 0.108783,
-      "train_val_gap": 0.01,
-      "overfit": false,
-      "n_estimators": 100,
-      "timestamp": "2026-11-26T00:19:51.383997"
-    },
-    {
-      "cycle": "2026315",
-      "base_lr": 0.1,
-      "schedule_type": "cosine",
-      "oof_val_score": 0.100616,
-      "train_val_gap": 0.01,
-      "overfit": false,
-      "n_estimators": 100,
-      "timestamp": "2026-11-26T00:19:51.415234"
-    },
-    {
-      "cycle": "2026315",
-      "base_lr": 0.1,
-      "schedule_type": "cosine",
-      "oof_val_score": 0.093529,
-      "train_val_gap": 0.01,
-      "overfit": false,
-      "n_estimators": 100,
-      "timestamp": "2026-11-26T00:19:51.446482"
-    },
-    {
-      "cycle": "2026295",
-      "base_lr": 0.1,
-      "schedule_type": "cosine",
-      "oof_val_score": 0.102628,
-      "train_val_gap": 0.011158,
-      "overfit": false,
-      "n_estimators": 100,
-      "timestamp": "2026-11-26T00:21:43.189603"
-    },
-    {
-      "cycle": "2026295",
-      "base_lr": 0.1,
-      "schedule_type": "cosine",
-      "oof_val_score": 0.0983,
-      "train_val_gap": 0.018961,
-      "overfit": false,
-      "n_estimators": 100,
-      "timestamp": "2026-11-26T00:21:48.742407"
-    },
-    {
-      "cycle": "2026295",
-      "base_lr": 0.1,
-      "schedule_type": "cosine",
-      "oof_val_score": 0.10711,
-      "train_val_gap": 0.010537,
-      "overfit": false,
-      "n_estimators": 100,
-      "timestamp": "2026-11-26T00:21:54.316249"
-    },
-    {
-      "cycle": "2026295",
-      "base_lr": 0.1,
-      "schedule_type": "cosine",
-      "oof_val_score": 0.102318,
-      "train_val_gap": 0.010566,
-      "overfit": false,
-      "n_estimators": 100,
-      "timestamp": "2026-11-26T00:21:59.921341"
-    },
-    {
-      "cycle": "2026295",
-      "base_lr": 0.1,
-      "schedule_type": "cosine",
-      "oof_val_score": 0.093818,
-      "train_val_gap": 0.022671,
-      "overfit": false,
-      "n_estimators": 100,
-      "timestamp": "2026-11-26T00:22:05.534892"
-    },
-    {
-      "cycle": "2026300",
-      "base_lr": 0.1,
-      "schedule_type": "cosine",
-      "oof_val_score": 0.101313,
-      "train_val_gap": 0.014201,
-      "overfit": false,
-      "n_estimators": 100,
-      "timestamp": "2026-11-26T00:36:49.340816"
-    },
-    {
-      "cycle": "2026300",
-      "base_lr": 0.1,
-      "schedule_type": "cosine",
-      "oof_val_score": 0.097761,
-      "train_val_gap": 0.01608,
-      "overfit": false,
-      "n_estimators": 100,
-      "timestamp": "2026-11-26T00:36:54.937677"
-    },
-    {
-      "cycle": "2026300",
-      "base_lr": 0.1,
-      "schedule_type": "cosine",
-      "oof_val_score": 0.106255,
-      "train_val_gap": 0.011188,
-      "overfit": false,
-      "n_estimators": 100,
-      "timestamp": "2026-11-26T00:37:00.458716"
-    },
-    {
-      "cycle": "2026300",
-      "base_lr": 0.1,
-      "schedule_type": "cosine",
-      "oof_val_score": 0.103166,
-      "train_val_gap": 0.010289,
-      "overfit": false,
-      "n_estimators": 100,
-      "timestamp": "2026-11-26T00:37:06.162297"
-    },
-    {
-      "cycle": "2026300",
-      "base_lr": 0.1,
-      "schedule_type": "cosine",
-      "oof_val_score": 0.094517,
-      "train_val_gap": 0.023311,
-      "overfit": false,
-      "n_estimators": 100,
-      "timestamp": "2026-11-26T00:37:11.751916"
-    },
-    {
-      "cycle": "2026290",
-      "base_lr": 0.1,
-      "schedule_type": "cosine",
-      "oof_val_score": 0.1017,
-      "train_val_gap": 0.012159,
-      "overfit": false,
-      "n_estimators": 100,
-      "timestamp": "2026-11-26T00:51:58.209382"
-    },
-    {
-      "cycle": "2026290",
-      "base_lr": 0.1,
-      "schedule_type": "cosine",
-      "oof_val_score": 0.100155,
-      "train_val_gap": 0.01525,
-      "overfit": false,
-      "n_estimators": 100,
-      "timestamp": "2026-11-26T00:52:03.897304"
-    },
-    {
-      "cycle": "2026290",
-      "base_lr": 0.1,
-      "schedule_type": "cosine",
-      "oof_val_score": 0.10541,
-      "train_val_gap": 0.012442,
-      "overfit": false,
-      "n_estimators": 100,
-      "timestamp": "2026-11-26T00:52:09.536213"
-    },
-    {
-      "cycle": "2026290",
-      "base_lr": 0.1,
-      "schedule_type": "cosine",
-      "oof_val_score": 0.101855,
-      "train_val_gap": 0.010845,
-      "overfit": false,
-      "n_estimators": 100,
-      "timestamp": "2026-11-26T00:52:15.137445"
-    },
-    {
-      "cycle": "2026290",
-      "base_lr": 0.1,
-      "schedule_type": "cosine",
-      "oof_val_score": 0.096291,
-      "train_val_gap": 0.01847,
-      "overfit": false,
-      "n_estimators": 100,
-      "timestamp": "2026-11-26T00:52:20.765409"
-    },
-    {
-      "cycle": "2026280",
-      "base_lr": 0.1,
-      "schedule_type": "cosine",
-      "oof_val_score": 0.103406,
-      "train_val_gap": 0.010729,
-      "overfit": false,
-      "n_estimators": 100,
-      "timestamp": "2026-11-26T01:07:46.135578"
-    },
-    {
-      "cycle": "2026280",
-      "base_lr": 0.1,
-      "schedule_type": "cosine",
-      "oof_val_score": 0.1,
-      "train_val_gap": 0.014651,
-      "overfit": false,
-      "n_estimators": 100,
-      "timestamp": "2026-11-26T01:07:51.726956"
-    },
-    {
-      "cycle": "2026280",
-      "base_lr": 0.1,
-      "schedule_type": "cosine",
-      "oof_val_score": 0.10774,
-      "train_val_gap": 0.01078,
-      "overfit": false,
-      "n_estimators": 100,
-      "timestamp": "2026-11-26T01:07:57.347309"
-    },
-    {
-      "cycle": "2026280",
-      "base_lr": 0.1,
-      "schedule_type": "cosine",
-      "oof_val_score": 0.101084,
-      "train_val_gap": 0.011503,
-      "overfit": false,
-      "n_estimators": 100,
-      "timestamp": "2026-11-26T01:08:03.000781"
-    },
-    {
-      "cycle": "2026280",
-      "base_lr": 0.1,
-      "schedule_type": "cosine",
-      "oof_val_score": 0.097678,
-      "train_val_gap": 0.014651,
-      "overfit": false,
-      "n_estimators": 100,
-      "timestamp": "2026-11-26T01:08:08.549386"
-    },
-    {
-      "cycle": "2026286",
-      "base_lr": 0.1,
-      "schedule_type": "cosine",
-      "oof_val_score": 0.100077,
-      "train_val_gap": 0.012938,
-      "overfit": false,
-      "n_estimators": 100,
-      "timestamp": "2026-11-26T23:17:35.054573"
-    },
-    {
-      "cycle": "2026286",
-      "base_lr": 0.1,
-      "schedule_type": "cosine",
-      "oof_val_score": 0.097912,
-      "train_val_gap": 0.016392,
-      "overfit": false,
-      "n_estimators": 100,
-      "timestamp": "2026-11-26T23:17:40.914530"
-    },
-    {
-      "cycle": "2026286",
-      "base_lr": 0.1,
-      "schedule_type": "cosine",
-      "oof_val_score": 0.106883,
-      "train_val_gap": 0.0109,
-      "overfit": false,
-      "n_estimators": 100,
-      "timestamp": "2026-11-26T23:17:46.742442"
-    },
-    {
-      "cycle": "2026286",
-      "base_lr": 0.1,
-      "schedule_type": "cosine",
-      "oof_val_score": 0.100387,
-      "train_val_gap": 0.012886,
-      "overfit": false,
-      "n_estimators": 100,
-      "timestamp": "2026-11-26T23:17:52.508221"
-    },
-    {
-      "cycle": "2026286",
-      "base_lr": 0.1,
-      "schedule_type": "cosine",
-      "oof_val_score": 0.097293,
-      "train_val_gap": 0.018171,
-      "overfit": false,
-      "n_estimators": 100,
-      "timestamp": "2026-11-26T23:17:58.213908"
-    },
-    {
-      "cycle": "2026316",
-      "base_lr": 0.1,
-      "schedule_type": "cosine",
-      "oof_val_score": 0.101387,
-      "train_val_gap": 0.014531,
-      "overfit": false,
-      "n_estimators": 150,
-      "timestamp": "2026-11-26T23:51:39.873726"
-    },
-    {
-      "cycle": "2026316",
-      "base_lr": 0.1,
-      "schedule_type": "cosine",
-      "oof_val_score": 0.097843,
-      "train_val_gap": 0.018588,
-      "overfit": false,
-      "n_estimators": 150,
-      "timestamp": "2026-11-26T23:51:39.888724"
-    },
-    {
-      "cycle": "2026316",
-      "base_lr": 0.1,
-      "schedule_type": "cosine",
-      "oof_val_score": 0.106626,
-      "train_val_gap": 0.01186,
-      "overfit": false,
-      "n_estimators": 150,
-      "timestamp": "2026-11-26T23:51:50.448693"
-    },
-    {
-      "cycle": "2026316",
-      "base_lr": 0.1,
-      "schedule_type": "cosine",
-      "oof_val_score": 0.101849,
-      "train_val_gap": 0.01163,
-      "overfit": false,
-      "n_estimators": 150,
-      "timestamp": "2026-11-26T23:51:50.943075"
-    },
-    {
-      "cycle": "2026316",
-      "base_lr": 0.1,
-      "schedule_type": "cosine",
-      "oof_val_score": 0.095994,
-      "train_val_gap": 0.01787,
-      "overfit": false,
-      "n_estimators": 150,
-      "timestamp": "2026-11-26T23:51:59.852889"
-    },
-    {
-      "cycle": "2026316",
-      "base_lr": 0.1,
-      "schedule_type": "cosine",
-      "oof_val_score": 0.101387,
-      "train_val_gap": 0.014531,
-      "overfit": false,
-      "n_estimators": 150,
-      "timestamp": "2026-11-27T00:19:05.069168"
-    },
-    {
-      "cycle": "2026316",
-      "base_lr": 0.1,
-      "schedule_type": "cosine",
-      "oof_val_score": 0.097843,
-      "train_val_gap": 0.018588,
-      "overfit": false,
-      "n_estimators": 150,
-      "timestamp": "2026-11-27T00:19:05.150271"
-    },
-    {
-      "cycle": "2026316",
-      "base_lr": 0.1,
-      "schedule_type": "cosine",
-      "oof_val_score": 0.106626,
-      "train_val_gap": 0.01186,
-      "overfit": false,
-      "n_estimators": 150,
-      "timestamp": "2026-11-27T00:19:05.513509"
-    },
-    {
-      "cycle": "2026316",
-      "base_lr": 0.1,
-      "schedule_type": "cosine",
-      "oof_val_score": 0.095994,
-      "train_val_gap": 0.01787,
-      "overfit": false,
-      "n_estimators": 150,
-      "timestamp": "2026-11-27T00:19:16.472328"
-    },
-    {
-      "cycle": "2026316",
-      "base_lr": 0.1,
-      "schedule_type": "cosine",
-      "oof_val_score": 0.101849,
-      "train_val_gap": 0.01163,
-      "overfit": false,
-      "n_estimators": 150,
-      "timestamp": "2026-11-27T00:19:16.534736"
-    },
-    {
       "cycle": "2026316",
       "base_lr": 0.1,
       "schedule_type": "cosine",
@@ -1999,6 +1149,856 @@
       "overfit": false,
       "n_estimators": 150,
       "timestamp": "2026-11-30T00:02:19.102361"
+    },
+    {
+      "cycle": "2026312",
+      "base_lr": 0.1,
+      "schedule_type": "warmup_cosine",
+      "oof_val_score": 0.101002,
+      "train_val_gap": 0.022681,
+      "overfit": false,
+      "n_estimators": 0,
+      "timestamp": "2026-12-22T23:35:13.694654"
+    },
+    {
+      "cycle": "2026312",
+      "base_lr": 0.1,
+      "schedule_type": "warmup_cosine",
+      "oof_val_score": 0.098535,
+      "train_val_gap": 0.022066,
+      "overfit": false,
+      "n_estimators": 0,
+      "timestamp": "2026-12-22T23:35:24.694693"
+    },
+    {
+      "cycle": "2026312",
+      "base_lr": 0.1,
+      "schedule_type": "warmup_cosine",
+      "oof_val_score": 0.107016,
+      "train_val_gap": 0.015897,
+      "overfit": false,
+      "n_estimators": 0,
+      "timestamp": "2026-12-22T23:35:35.589354"
+    },
+    {
+      "cycle": "2026312",
+      "base_lr": 0.1,
+      "schedule_type": "warmup_cosine",
+      "oof_val_score": 0.102853,
+      "train_val_gap": 0.014537,
+      "overfit": false,
+      "n_estimators": 0,
+      "timestamp": "2026-12-22T23:35:45.906581"
+    },
+    {
+      "cycle": "2026312",
+      "base_lr": 0.1,
+      "schedule_type": "warmup_cosine",
+      "oof_val_score": 0.096685,
+      "train_val_gap": 0.025072,
+      "overfit": false,
+      "n_estimators": 0,
+      "timestamp": "2026-12-22T23:35:56.294648"
+    },
+    {
+      "cycle": "2026312",
+      "base_lr": 0.1,
+      "schedule_type": "warmup_cosine",
+      "oof_val_score": 0.101002,
+      "train_val_gap": 0.022681,
+      "overfit": false,
+      "n_estimators": 0,
+      "timestamp": "2026-12-22T23:49:32.417075"
+    },
+    {
+      "cycle": "2026312",
+      "base_lr": 0.1,
+      "schedule_type": "warmup_cosine",
+      "oof_val_score": 0.098535,
+      "train_val_gap": 0.022066,
+      "overfit": false,
+      "n_estimators": 0,
+      "timestamp": "2026-12-22T23:49:42.414647"
+    },
+    {
+      "cycle": "2026312",
+      "base_lr": 0.1,
+      "schedule_type": "warmup_cosine",
+      "oof_val_score": 0.107016,
+      "train_val_gap": 0.015897,
+      "overfit": false,
+      "n_estimators": 0,
+      "timestamp": "2026-12-22T23:49:53.106651"
+    },
+    {
+      "cycle": "2026312",
+      "base_lr": 0.1,
+      "schedule_type": "warmup_cosine",
+      "oof_val_score": 0.102853,
+      "train_val_gap": 0.014537,
+      "overfit": false,
+      "n_estimators": 0,
+      "timestamp": "2026-12-22T23:50:03.766699"
+    },
+    {
+      "cycle": "2026312",
+      "base_lr": 0.1,
+      "schedule_type": "warmup_cosine",
+      "oof_val_score": 0.096685,
+      "train_val_gap": 0.025072,
+      "overfit": false,
+      "n_estimators": 0,
+      "timestamp": "2026-12-22T23:50:14.466628"
+    },
+    {
+      "cycle": "2026322",
+      "base_lr": 0.1,
+      "schedule_type": "warmup_cosine",
+      "oof_val_score": 0.106851,
+      "train_val_gap": 0.015134,
+      "overfit": false,
+      "n_estimators": 0,
+      "timestamp": "2026-12-23T00:08:36.289013"
+    },
+    {
+      "cycle": "2026322",
+      "base_lr": 0.1,
+      "schedule_type": "warmup_cosine",
+      "oof_val_score": 0.098691,
+      "train_val_gap": 0.024449,
+      "overfit": false,
+      "n_estimators": 0,
+      "timestamp": "2026-12-23T00:08:38.213314"
+    },
+    {
+      "cycle": "2026322",
+      "base_lr": 0.1,
+      "schedule_type": "warmup_cosine",
+      "oof_val_score": 0.101463,
+      "train_val_gap": 0.018214,
+      "overfit": false,
+      "n_estimators": 0,
+      "timestamp": "2026-12-23T00:08:38.666634"
+    },
+    {
+      "cycle": "2026322",
+      "base_lr": 0.1,
+      "schedule_type": "warmup_cosine",
+      "oof_val_score": 0.101309,
+      "train_val_gap": 0.022601,
+      "overfit": false,
+      "n_estimators": 0,
+      "timestamp": "2026-12-23T00:08:52.088731"
+    },
+    {
+      "cycle": "2026322",
+      "base_lr": 0.1,
+      "schedule_type": "warmup_cosine",
+      "oof_val_score": 0.099615,
+      "train_val_gap": 0.023397,
+      "overfit": false,
+      "n_estimators": 0,
+      "timestamp": "2026-12-23T00:08:54.412876"
+    },
+    {
+      "cycle": "2026322",
+      "base_lr": 0.1,
+      "schedule_type": "warmup_cosine",
+      "oof_val_score": 0.110547,
+      "train_val_gap": 0.013491,
+      "overfit": false,
+      "n_estimators": 0,
+      "timestamp": "2026-12-23T00:23:07.437266"
+    },
+    {
+      "cycle": "2026322",
+      "base_lr": 0.1,
+      "schedule_type": "warmup_cosine",
+      "oof_val_score": 0.097306,
+      "train_val_gap": 0.020575,
+      "overfit": false,
+      "n_estimators": 0,
+      "timestamp": "2026-12-23T00:23:07.744016"
+    },
+    {
+      "cycle": "2026322",
+      "base_lr": 0.1,
+      "schedule_type": "warmup_cosine",
+      "oof_val_score": 0.099307,
+      "train_val_gap": 0.020754,
+      "overfit": false,
+      "n_estimators": 0,
+      "timestamp": "2026-12-23T00:23:08.346618"
+    },
+    {
+      "cycle": "2026322",
+      "base_lr": 0.1,
+      "schedule_type": "warmup_cosine",
+      "oof_val_score": 0.105466,
+      "train_val_gap": 0.013954,
+      "overfit": false,
+      "n_estimators": 0,
+      "timestamp": "2026-12-23T00:23:26.332774"
+    },
+    {
+      "cycle": "2026322",
+      "base_lr": 0.1,
+      "schedule_type": "warmup_cosine",
+      "oof_val_score": 0.095612,
+      "train_val_gap": 0.027656,
+      "overfit": false,
+      "n_estimators": 0,
+      "timestamp": "2026-12-23T00:23:27.284261"
+    },
+    {
+      "cycle": "2026322",
+      "base_lr": 0.1,
+      "schedule_type": "warmup_cosine",
+      "oof_val_score": 0.101463,
+      "train_val_gap": 0.018214,
+      "overfit": false,
+      "n_estimators": 0,
+      "timestamp": "2026-12-23T00:37:28.964118"
+    },
+    {
+      "cycle": "2026322",
+      "base_lr": 0.1,
+      "schedule_type": "warmup_cosine",
+      "oof_val_score": 0.106851,
+      "train_val_gap": 0.015134,
+      "overfit": false,
+      "n_estimators": 0,
+      "timestamp": "2026-12-23T00:37:29.001131"
+    },
+    {
+      "cycle": "2026322",
+      "base_lr": 0.1,
+      "schedule_type": "warmup_cosine",
+      "oof_val_score": 0.098691,
+      "train_val_gap": 0.024449,
+      "overfit": false,
+      "n_estimators": 0,
+      "timestamp": "2026-12-23T00:37:29.169282"
+    },
+    {
+      "cycle": "2026322",
+      "base_lr": 0.1,
+      "schedule_type": "warmup_cosine",
+      "oof_val_score": 0.101309,
+      "train_val_gap": 0.022601,
+      "overfit": false,
+      "n_estimators": 0,
+      "timestamp": "2026-12-23T00:37:46.105275"
+    },
+    {
+      "cycle": "2026322",
+      "base_lr": 0.1,
+      "schedule_type": "warmup_cosine",
+      "oof_val_score": 0.099615,
+      "train_val_gap": 0.023397,
+      "overfit": false,
+      "n_estimators": 0,
+      "timestamp": "2026-12-23T00:37:47.752850"
+    },
+    {
+      "cycle": "2026322",
+      "base_lr": 0.1,
+      "schedule_type": "warmup_cosine",
+      "oof_val_score": 0.099307,
+      "train_val_gap": 0.020754,
+      "overfit": false,
+      "n_estimators": 0,
+      "timestamp": "2026-12-23T00:51:49.326007"
+    },
+    {
+      "cycle": "2026322",
+      "base_lr": 0.1,
+      "schedule_type": "warmup_cosine",
+      "oof_val_score": 0.110547,
+      "train_val_gap": 0.013491,
+      "overfit": false,
+      "n_estimators": 0,
+      "timestamp": "2026-12-23T00:51:50.070513"
+    },
+    {
+      "cycle": "2026322",
+      "base_lr": 0.1,
+      "schedule_type": "warmup_cosine",
+      "oof_val_score": 0.097306,
+      "train_val_gap": 0.020575,
+      "overfit": false,
+      "n_estimators": 0,
+      "timestamp": "2026-12-23T00:51:50.419295"
+    },
+    {
+      "cycle": "2026322",
+      "base_lr": 0.1,
+      "schedule_type": "warmup_cosine",
+      "oof_val_score": 0.105466,
+      "train_val_gap": 0.013954,
+      "overfit": false,
+      "n_estimators": 0,
+      "timestamp": "2026-12-23T00:52:07.604819"
+    },
+    {
+      "cycle": "2026322",
+      "base_lr": 0.1,
+      "schedule_type": "warmup_cosine",
+      "oof_val_score": 0.095612,
+      "train_val_gap": 0.027656,
+      "overfit": false,
+      "n_estimators": 0,
+      "timestamp": "2026-12-23T00:52:09.496121"
+    },
+    {
+      "cycle": "2026322",
+      "base_lr": 0.1,
+      "schedule_type": "warmup_cosine",
+      "oof_val_score": 0.106851,
+      "train_val_gap": 0.015134,
+      "overfit": false,
+      "n_estimators": 0,
+      "timestamp": "2026-12-23T01:06:12.756657"
+    },
+    {
+      "cycle": "2026322",
+      "base_lr": 0.1,
+      "schedule_type": "warmup_cosine",
+      "oof_val_score": 0.101463,
+      "train_val_gap": 0.018214,
+      "overfit": false,
+      "n_estimators": 0,
+      "timestamp": "2026-12-23T01:06:13.630275"
+    },
+    {
+      "cycle": "2026322",
+      "base_lr": 0.1,
+      "schedule_type": "warmup_cosine",
+      "oof_val_score": 0.098691,
+      "train_val_gap": 0.024449,
+      "overfit": false,
+      "n_estimators": 0,
+      "timestamp": "2026-12-23T01:06:13.909667"
+    },
+    {
+      "cycle": "2026322",
+      "base_lr": 0.1,
+      "schedule_type": "warmup_cosine",
+      "oof_val_score": 0.101309,
+      "train_val_gap": 0.022601,
+      "overfit": false,
+      "n_estimators": 0,
+      "timestamp": "2026-12-23T01:06:28.037462"
+    },
+    {
+      "cycle": "2026322",
+      "base_lr": 0.1,
+      "schedule_type": "warmup_cosine",
+      "oof_val_score": 0.099615,
+      "train_val_gap": 0.023397,
+      "overfit": false,
+      "n_estimators": 0,
+      "timestamp": "2026-12-23T01:06:30.917951"
+    },
+    {
+      "cycle": "2026322",
+      "base_lr": 0.1,
+      "schedule_type": "warmup_cosine",
+      "oof_val_score": 0.099307,
+      "train_val_gap": 0.020754,
+      "overfit": false,
+      "n_estimators": 0,
+      "timestamp": "2026-12-23T01:20:36.886153"
+    },
+    {
+      "cycle": "2026322",
+      "base_lr": 0.1,
+      "schedule_type": "warmup_cosine",
+      "oof_val_score": 0.097306,
+      "train_val_gap": 0.020575,
+      "overfit": false,
+      "n_estimators": 0,
+      "timestamp": "2026-12-23T01:20:38.816849"
+    },
+    {
+      "cycle": "2026322",
+      "base_lr": 0.1,
+      "schedule_type": "warmup_cosine",
+      "oof_val_score": 0.110547,
+      "train_val_gap": 0.013491,
+      "overfit": false,
+      "n_estimators": 0,
+      "timestamp": "2026-12-23T01:20:38.902367"
+    },
+    {
+      "cycle": "2026322",
+      "base_lr": 0.1,
+      "schedule_type": "warmup_cosine",
+      "oof_val_score": 0.105466,
+      "train_val_gap": 0.013954,
+      "overfit": false,
+      "n_estimators": 0,
+      "timestamp": "2026-12-23T01:20:54.965640"
+    },
+    {
+      "cycle": "2026322",
+      "base_lr": 0.1,
+      "schedule_type": "warmup_cosine",
+      "oof_val_score": 0.095612,
+      "train_val_gap": 0.027656,
+      "overfit": false,
+      "n_estimators": 0,
+      "timestamp": "2026-12-23T01:20:57.925738"
+    },
+    {
+      "cycle": "2026322",
+      "base_lr": 0.1,
+      "schedule_type": "warmup_cosine",
+      "oof_val_score": 0.098691,
+      "train_val_gap": 0.024449,
+      "overfit": false,
+      "n_estimators": 0,
+      "timestamp": "2026-12-23T01:35:05.480073"
+    },
+    {
+      "cycle": "2026322",
+      "base_lr": 0.1,
+      "schedule_type": "warmup_cosine",
+      "oof_val_score": 0.106851,
+      "train_val_gap": 0.015134,
+      "overfit": false,
+      "n_estimators": 0,
+      "timestamp": "2026-12-23T01:35:05.819412"
+    },
+    {
+      "cycle": "2026322",
+      "base_lr": 0.1,
+      "schedule_type": "warmup_cosine",
+      "oof_val_score": 0.101463,
+      "train_val_gap": 0.018214,
+      "overfit": false,
+      "n_estimators": 0,
+      "timestamp": "2026-12-23T01:35:05.995056"
+    },
+    {
+      "cycle": "2026322",
+      "base_lr": 0.1,
+      "schedule_type": "warmup_cosine",
+      "oof_val_score": 0.101309,
+      "train_val_gap": 0.022601,
+      "overfit": false,
+      "n_estimators": 0,
+      "timestamp": "2026-12-23T01:35:22.717654"
+    },
+    {
+      "cycle": "2026322",
+      "base_lr": 0.1,
+      "schedule_type": "warmup_cosine",
+      "oof_val_score": 0.099615,
+      "train_val_gap": 0.023397,
+      "overfit": false,
+      "n_estimators": 0,
+      "timestamp": "2026-12-23T01:35:24.959607"
+    },
+    {
+      "cycle": "2026322",
+      "base_lr": 0.1,
+      "schedule_type": "warmup_cosine",
+      "oof_val_score": 0.097306,
+      "train_val_gap": 0.020575,
+      "overfit": false,
+      "n_estimators": 0,
+      "timestamp": "2026-12-23T01:49:55.673915"
+    },
+    {
+      "cycle": "2026322",
+      "base_lr": 0.1,
+      "schedule_type": "warmup_cosine",
+      "oof_val_score": 0.099307,
+      "train_val_gap": 0.020754,
+      "overfit": false,
+      "n_estimators": 0,
+      "timestamp": "2026-12-23T01:49:56.038726"
+    },
+    {
+      "cycle": "2026322",
+      "base_lr": 0.1,
+      "schedule_type": "warmup_cosine",
+      "oof_val_score": 0.110547,
+      "train_val_gap": 0.013491,
+      "overfit": false,
+      "n_estimators": 0,
+      "timestamp": "2026-12-23T01:49:56.407016"
+    },
+    {
+      "cycle": "2026322",
+      "base_lr": 0.1,
+      "schedule_type": "warmup_cosine",
+      "oof_val_score": 0.105466,
+      "train_val_gap": 0.013954,
+      "overfit": false,
+      "n_estimators": 0,
+      "timestamp": "2026-12-23T01:50:14.469041"
+    },
+    {
+      "cycle": "2026322",
+      "base_lr": 0.1,
+      "schedule_type": "warmup_cosine",
+      "oof_val_score": 0.095612,
+      "train_val_gap": 0.027656,
+      "overfit": false,
+      "n_estimators": 0,
+      "timestamp": "2026-12-23T01:50:14.970746"
+    },
+    {
+      "cycle": "2026342",
+      "base_lr": 0.08,
+      "schedule_type": "warmup_cosine",
+      "oof_val_score": 0.095853,
+      "train_val_gap": 0.018528,
+      "overfit": false,
+      "n_estimators": 150,
+      "timestamp": "2026-12-23T02:04:57.981049"
+    },
+    {
+      "cycle": "2026342",
+      "base_lr": 0.08,
+      "schedule_type": "warmup_cosine",
+      "oof_val_score": 0.105223,
+      "train_val_gap": 0.016707,
+      "overfit": false,
+      "n_estimators": 150,
+      "timestamp": "2026-12-23T02:04:58.115096"
+    },
+    {
+      "cycle": "2026342",
+      "base_lr": 0.08,
+      "schedule_type": "warmup_cosine",
+      "oof_val_score": 0.098157,
+      "train_val_gap": 0.020062,
+      "overfit": false,
+      "n_estimators": 150,
+      "timestamp": "2026-12-23T02:04:58.650151"
+    },
+    {
+      "cycle": "2026342",
+      "base_lr": 0.08,
+      "schedule_type": "warmup_cosine",
+      "oof_val_score": 0.105223,
+      "train_val_gap": 0.011461,
+      "overfit": false,
+      "n_estimators": 150,
+      "timestamp": "2026-12-23T02:05:07.865430"
+    },
+    {
+      "cycle": "2026342",
+      "base_lr": 0.08,
+      "schedule_type": "warmup_cosine",
+      "oof_val_score": 0.098618,
+      "train_val_gap": 0.020241,
+      "overfit": false,
+      "n_estimators": 150,
+      "timestamp": "2026-12-23T02:05:08.192275"
+    },
+    {
+      "cycle": "2026322",
+      "base_lr": 0.08,
+      "schedule_type": "warmup_cosine",
+      "oof_val_score": 0.098383,
+      "train_val_gap": 0.021165,
+      "overfit": false,
+      "n_estimators": 150,
+      "timestamp": "2026-12-23T02:17:08.294599"
+    },
+    {
+      "cycle": "2026322",
+      "base_lr": 0.08,
+      "schedule_type": "warmup_cosine",
+      "oof_val_score": 0.098691,
+      "train_val_gap": 0.016753,
+      "overfit": false,
+      "n_estimators": 150,
+      "timestamp": "2026-12-23T02:17:09.176516"
+    },
+    {
+      "cycle": "2026322",
+      "base_lr": 0.08,
+      "schedule_type": "warmup_cosine",
+      "oof_val_score": 0.107313,
+      "train_val_gap": 0.014416,
+      "overfit": false,
+      "n_estimators": 150,
+      "timestamp": "2026-12-23T02:17:09.251811"
+    },
+    {
+      "cycle": "2026322",
+      "base_lr": 0.08,
+      "schedule_type": "warmup_cosine",
+      "oof_val_score": 0.105466,
+      "train_val_gap": 0.012543,
+      "overfit": false,
+      "n_estimators": 150,
+      "timestamp": "2026-12-23T02:17:17.874004"
+    },
+    {
+      "cycle": "2026322",
+      "base_lr": 0.08,
+      "schedule_type": "warmup_cosine",
+      "oof_val_score": 0.096844,
+      "train_val_gap": 0.020652,
+      "overfit": false,
+      "n_estimators": 150,
+      "timestamp": "2026-12-23T02:17:19.987201"
+    },
+    {
+      "cycle": "2026342",
+      "base_lr": 0.1,
+      "schedule_type": "warmup_cosine",
+      "oof_val_score": 0.095853,
+      "train_val_gap": 0.01,
+      "overfit": false,
+      "n_estimators": 0,
+      "timestamp": "2026-12-23T02:30:14.221432"
+    },
+    {
+      "cycle": "2026342",
+      "base_lr": 0.1,
+      "schedule_type": "warmup_cosine",
+      "oof_val_score": 0.098157,
+      "train_val_gap": 0.01,
+      "overfit": false,
+      "n_estimators": 0,
+      "timestamp": "2026-12-23T02:30:14.224216"
+    },
+    {
+      "cycle": "2026342",
+      "base_lr": 0.1,
+      "schedule_type": "warmup_cosine",
+      "oof_val_score": 0.105223,
+      "train_val_gap": 0.01,
+      "overfit": false,
+      "n_estimators": 0,
+      "timestamp": "2026-12-23T02:30:14.226486"
+    },
+    {
+      "cycle": "2026342",
+      "base_lr": 0.1,
+      "schedule_type": "warmup_cosine",
+      "oof_val_score": 0.105223,
+      "train_val_gap": 0.01,
+      "overfit": false,
+      "n_estimators": 0,
+      "timestamp": "2026-12-23T02:30:14.228678"
+    },
+    {
+      "cycle": "2026342",
+      "base_lr": 0.1,
+      "schedule_type": "warmup_cosine",
+      "oof_val_score": 0.098618,
+      "train_val_gap": 0.01,
+      "overfit": false,
+      "n_estimators": 0,
+      "timestamp": "2026-12-23T02:30:14.230692"
+    },
+    {
+      "cycle": "2026322",
+      "base_lr": 0.1,
+      "schedule_type": "warmup_cosine",
+      "oof_val_score": 0.099153,
+      "train_val_gap": 0.019497,
+      "overfit": false,
+      "n_estimators": 0,
+      "timestamp": "2026-12-23T02:30:50.194577"
+    },
+    {
+      "cycle": "2026322",
+      "base_lr": 0.1,
+      "schedule_type": "warmup_cosine",
+      "oof_val_score": 0.100385,
+      "train_val_gap": 0.019035,
+      "overfit": false,
+      "n_estimators": 0,
+      "timestamp": "2026-12-23T02:30:55.043330"
+    },
+    {
+      "cycle": "2026322",
+      "base_lr": 0.1,
+      "schedule_type": "warmup_cosine",
+      "oof_val_score": 0.10485,
+      "train_val_gap": 0.018547,
+      "overfit": false,
+      "n_estimators": 0,
+      "timestamp": "2026-12-23T02:30:59.862314"
+    },
+    {
+      "cycle": "2026322",
+      "base_lr": 0.1,
+      "schedule_type": "warmup_cosine",
+      "oof_val_score": 0.103156,
+      "train_val_gap": 0.014468,
+      "overfit": false,
+      "n_estimators": 0,
+      "timestamp": "2026-12-23T02:31:03.950671"
+    },
+    {
+      "cycle": "2026322",
+      "base_lr": 0.1,
+      "schedule_type": "warmup_cosine",
+      "oof_val_score": 0.105466,
+      "train_val_gap": 0.017931,
+      "overfit": false,
+      "n_estimators": 0,
+      "timestamp": "2026-12-23T02:31:08.621371"
+    },
+    {
+      "cycle": "2026327",
+      "base_lr": 0.1,
+      "schedule_type": "warmup_cosine",
+      "oof_val_score": 0.100923,
+      "train_val_gap": 0.021754,
+      "overfit": false,
+      "n_estimators": 0,
+      "timestamp": "2026-12-23T02:44:36.365301"
+    },
+    {
+      "cycle": "2026327",
+      "base_lr": 0.1,
+      "schedule_type": "warmup_cosine",
+      "oof_val_score": 0.097538,
+      "train_val_gap": 0.024882,
+      "overfit": false,
+      "n_estimators": 0,
+      "timestamp": "2026-12-23T02:44:40.506105"
+    },
+    {
+      "cycle": "2026327",
+      "base_lr": 0.1,
+      "schedule_type": "warmup_cosine",
+      "oof_val_score": 0.105692,
+      "train_val_gap": 0.013523,
+      "overfit": false,
+      "n_estimators": 0,
+      "timestamp": "2026-12-23T02:44:44.901915"
+    },
+    {
+      "cycle": "2026327",
+      "base_lr": 0.1,
+      "schedule_type": "warmup_cosine",
+      "oof_val_score": 0.099846,
+      "train_val_gap": 0.018857,
+      "overfit": false,
+      "n_estimators": 0,
+      "timestamp": "2026-12-23T02:44:50.010509"
+    },
+    {
+      "cycle": "2026327",
+      "base_lr": 0.1,
+      "schedule_type": "warmup_cosine",
+      "oof_val_score": 0.100769,
+      "train_val_gap": 0.023574,
+      "overfit": false,
+      "n_estimators": 0,
+      "timestamp": "2026-12-23T02:44:55.032067"
+    },
+    {
+      "cycle": "2026317",
+      "base_lr": 0.1,
+      "schedule_type": "warmup_cosine",
+      "oof_val_score": 0.099076,
+      "train_val_gap": 0.02209,
+      "overfit": false,
+      "n_estimators": 0,
+      "timestamp": "2026-12-23T02:57:26.541765"
+    },
+    {
+      "cycle": "2026317",
+      "base_lr": 0.1,
+      "schedule_type": "warmup_cosine",
+      "oof_val_score": 0.097535,
+      "train_val_gap": 0.022476,
+      "overfit": false,
+      "n_estimators": 0,
+      "timestamp": "2026-12-23T02:57:31.505163"
+    },
+    {
+      "cycle": "2026317",
+      "base_lr": 0.1,
+      "schedule_type": "warmup_cosine",
+      "oof_val_score": 0.104931,
+      "train_val_gap": 0.017518,
+      "overfit": false,
+      "n_estimators": 0,
+      "timestamp": "2026-12-23T02:57:36.520788"
+    },
+    {
+      "cycle": "2026317",
+      "base_lr": 0.1,
+      "schedule_type": "warmup_cosine",
+      "oof_val_score": 0.100154,
+      "train_val_gap": 0.018059,
+      "overfit": false,
+      "n_estimators": 0,
+      "timestamp": "2026-12-23T02:57:41.387827"
+    },
+    {
+      "cycle": "2026317",
+      "base_lr": 0.1,
+      "schedule_type": "warmup_cosine",
+      "oof_val_score": 0.101387,
+      "train_val_gap": 0.024399,
+      "overfit": false,
+      "n_estimators": 0,
+      "timestamp": "2026-12-23T02:57:46.411232"
+    },
+    {
+      "cycle": "2026307",
+      "base_lr": 0.1,
+      "schedule_type": "warmup_cosine",
+      "oof_val_score": 0.101235,
+      "train_val_gap": 0.0224,
+      "overfit": false,
+      "n_estimators": 0,
+      "timestamp": "2026-12-23T03:12:00.182914"
+    },
+    {
+      "cycle": "2026307",
+      "base_lr": 0.1,
+      "schedule_type": "warmup_cosine",
+      "oof_val_score": 0.099074,
+      "train_val_gap": 0.023918,
+      "overfit": false,
+      "n_estimators": 0,
+      "timestamp": "2026-12-23T03:12:05.292155"
+    },
+    {
+      "cycle": "2026307",
+      "base_lr": 0.1,
+      "schedule_type": "warmup_cosine",
+      "oof_val_score": 0.101698,
+      "train_val_gap": 0.023222,
+      "overfit": false,
+      "n_estimators": 0,
+      "timestamp": "2026-12-23T03:12:10.402288"
+    },
+    {
+      "cycle": "2026307",
+      "base_lr": 0.1,
+      "schedule_type": "warmup_cosine",
+      "oof_val_score": 0.097531,
+      "train_val_gap": 0.019164,
+      "overfit": false,
+      "n_estimators": 0,
+      "timestamp": "2026-12-23T03:12:15.387770"
+    },
+    {
+      "cycle": "2026307",
+      "base_lr": 0.1,
+      "schedule_type": "warmup_cosine",
+      "oof_val_score": 0.101389,
+      "train_val_gap": 0.019547,
+      "overfit": false,
+      "n_estimators": 0,
+      "timestamp": "2026-12-23T03:12:20.429342"
     }
   ],
   "best": {

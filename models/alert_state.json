@@ -1,6 +1,6 @@
 {
   "schema": "pl5.alert_state/1.0",
-  "updated_at": "2026-11-30T00:04:03.902183+08:00",
+  "updated_at": "2026-12-23T03:28:02.617665+08:00",
   "alerts": {
     "674208912ef9ad94": {
       "alert_id": "674208912ef9ad94",
@@ -583,6 +583,26 @@
       "resolve_reason": null,
       "provenance": {
         "pid": 8232,
+        "argv0": "main.py",
+        "caller": "alert_center.py:329"
+      }
+    },
+    "70dc5887a4b88f02": {
+      "alert_id": "70dc5887a4b88f02",
+      "severity": "warning",
+      "source": "auto_scheduler_v8",
+      "message": "周期总耗时 14230s 超预算 7200s；最慢任务: [('training', 8609.0), ('evaluation', 1866.4), ('deep_strategy_optimization', 892.3)]",
+      "dedup_key": "cycle_budget:2026-12-23",
+      "status": "open",
+      "owner": "",
+      "first_seen": "2026-12-23T03:28:02.616599+08:00",
+      "last_seen": "2026-12-23T03:28:02.616599+08:00",
+      "count": 1,
+      "acknowledged_at": null,
+      "resolved_at": null,
+      "resolve_reason": null,
+      "provenance": {
+        "pid": 14224,
         "argv0": "main.py",
         "caller": "alert_center.py:329"
       }
@@ -2202,11 +2222,32 @@
         "argv0": "main.py",
         "caller": "alert_center.py:329"
       }
+    },
+    {
+      "event": "raised",
+      "alert_id": "70dc5887a4b88f02",
+      "severity": "warning",
+      "source": "auto_scheduler_v8",
+      "message": "周期总耗时 14230s 超预算 7200s；最慢任务: [('training', 8609.0), ('evaluation', 1866.4), ('deep_strategy_optimization', 892.3)]",
+      "dedup_key": "cycle_budget:2026-12-23",
+      "status": "open",
+      "owner": "",
+      "first_seen": "2026-12-23T03:28:02.616599+08:00",
+      "last_seen": "2026-12-23T03:28:02.616599+08:00",
+      "count": 1,
+      "acknowledged_at": null,
+      "resolved_at": null,
+      "resolve_reason": null,
+      "provenance": {
+        "pid": 14224,
+        "argv0": "main.py",
+        "caller": "alert_center.py:329"
+      }
     }
   ],
   "_last_writer": {
-    "pid": 7064,
-    "argv0": "cycle_sentinel.py",
+    "pid": 14224,
+    "argv0": "main.py",
     "caller": "alert_center.py:198"
   }
 }

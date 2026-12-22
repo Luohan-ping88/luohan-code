@@ -1,0 +1,36 @@
+{
+  "evaluation": {
+    "stage": "evaluation",
+    "status": "done",
+    "elapsed_minutes": 31.09,
+    "target_minutes": 45.0,
+    "max_minutes": 90.0,
+    "over_budget": false,
+    "beats": 0,
+    "finished_at": "2026-12-23T00:02:31.765767+08:00",
+    "elapsed_hours": 0.518
+  },
+  "strategy_optimization": {
+    "stage": "strategy_optimization",
+    "status": "done",
+    "elapsed_minutes": 2.68,
+    "target_minutes": 30.0,
+    "max_minutes": 60.0,
+    "over_budget": false,
+    "beats": 0,
+    "finished_at": "2026-12-23T00:06:32.554317+08:00",
+    "elapsed_hours": 0.045
+  },
+  "feature_experiments": {
+    "stage": "feature_experiments",
+    "status": "done",
+    "elapsed_minutes": 115.41,
+    "target_minutes": 120.0,
+    "max_minutes": 180.0,
+    "over_budget": false,
+    "beats": 8,
+    "finished_at": "2026-12-23T02:01:58.060244+08:00",
+    "completed": 8,
+    "total": 8
+  }
+}

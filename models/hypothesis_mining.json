@@ -1,0 +1,24 @@
+[
+  {
+    "generated_at": "2026-12-23T03:35:26.899335+08:00",
+    "verdict": "NO_SURVIVOR",
+    "batch": 0,
+    "batches": 4,
+    "n_rows": 7817,
+    "n_tests": 30,
+    "survivors": [],
+    "ebh_shadow": {
+      "status": "OK",
+      "alpha": 0.05,
+      "clip": 8.0,
+      "m": 30,
+      "k": 0,
+      "threshold": null,
+      "rejected": [],
+      "stream_t": 1,
+      "stream_threshold": 986.9604401089358,
+      "stream_rejected": 0,
+      "note": "影子统计：不参与 survivor 判定（口径切换需单独评审）"
+    }
+  }
+]

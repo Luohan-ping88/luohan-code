@@ -1,7 +1,11 @@
 {
   "best_config": {
-    "select_top": 171,
-    "feature_selection_method": "rfe"
+    "select_top": 50,
+    "feature_selection_method": "rfe",
+    "feature_groups": {
+      "cross_correlation": true,
+      "cross_period_state": true
+    }
   },
-  "last_updated": "2026-11-29T23:58:39.868695+08:00"
+  "last_updated": "2026-12-23T02:30:32.345456+08:00"
 }

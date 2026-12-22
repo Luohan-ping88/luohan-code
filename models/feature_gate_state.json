@@ -1,52 +1,52 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-11-29T00:19:27+08:00",
+  "generated_at": "2026-12-23T02:30:01+08:00",
   "alpha": 0.05,
-  "n_rows": 7792,
-  "n_groups": 4,
-  "n_tests": 20,
+  "n_rows": 7816,
+  "n_groups": 3,
+  "n_tests": 15,
   "tests": [
     {
       "group": "volatility_range",
       "position": "wan",
-      "n_features": 119,
-      "min_p": 0.005888,
-      "group_p": 0.700718,
+      "n_features": 11,
+      "min_p": 0.054897,
+      "group_p": 0.603872,
       "verdict": "BELOW_GATE",
-      "q_value": 1.0
+      "q_value": 0.741059
     },
     {
       "group": "volatility_range",
       "position": "qian",
-      "n_features": 119,
-      "min_p": 0.044575,
-      "group_p": 1.0,
+      "n_features": 11,
+      "min_p": 0.050183,
+      "group_p": 0.552017,
       "verdict": "BELOW_GATE",
-      "q_value": 1.0
+      "q_value": 0.741059
     },
     {
       "group": "volatility_range",
       "position": "bai",
-      "n_features": 119,
-      "min_p": 0.020562,
-      "group_p": 1.0,
+      "n_features": 11,
+      "min_p": 0.034737,
+      "group_p": 0.382107,
       "verdict": "BELOW_GATE",
-      "q_value": 1.0
+      "q_value": 0.57316
     },
     {
       "group": "volatility_range",
       "position": "shi",
-      "n_features": 119,
-      "min_p": 0.024869,
-      "group_p": 1.0,
+      "n_features": 11,
+      "min_p": 0.033246,
+      "group_p": 0.36571,
       "verdict": "BELOW_GATE",
-      "q_value": 1.0
+      "q_value": 0.57316
     },
     {
       "group": "volatility_range",
       "position": "ge",
-      "n_features": 119,
-      "min_p": 0.015311,
+      "n_features": 11,
+      "min_p": 0.103489,
       "group_p": 1.0,
       "verdict": "BELOW_GATE",
       "q_value": 1.0
@@ -54,132 +54,92 @@
     {
       "group": "ungrouped",
       "position": "wan",
-      "n_features": 1,
-      "min_p": 1.0,
-      "group_p": 1.0,
-      "verdict": "STRUCTURALLY_UNREACHABLE"
+      "n_features": 38,
+      "min_p": 0.005745,
+      "group_p": 0.218313,
+      "verdict": "BELOW_GATE",
+      "q_value": 0.543804
     },
     {
       "group": "ungrouped",
       "position": "qian",
-      "n_features": 1,
-      "min_p": 1.0,
-      "group_p": 1.0,
-      "verdict": "STRUCTURALLY_UNREACHABLE"
+      "n_features": 38,
+      "min_p": 0.003599,
+      "group_p": 0.136751,
+      "verdict": "BELOW_GATE",
+      "q_value": 0.543804
     },
     {
       "group": "ungrouped",
       "position": "bai",
-      "n_features": 1,
-      "min_p": 1.0,
-      "group_p": 1.0,
-      "verdict": "STRUCTURALLY_UNREACHABLE"
+      "n_features": 38,
+      "min_p": 0.008818,
+      "group_p": 0.335095,
+      "verdict": "BELOW_GATE",
+      "q_value": 0.57316
     },
     {
       "group": "ungrouped",
       "position": "shi",
-      "n_features": 1,
-      "min_p": 1.0,
-      "group_p": 1.0,
-      "verdict": "STRUCTURALLY_UNREACHABLE"
+      "n_features": 38,
+      "min_p": 0.005667,
+      "group_p": 0.215345,
+      "verdict": "BELOW_GATE",
+      "q_value": 0.543804
     },
     {
       "group": "ungrouped",
       "position": "ge",
-      "n_features": 1,
-      "min_p": 1.0,
-      "group_p": 1.0,
-      "verdict": "STRUCTURALLY_UNREACHABLE"
-    },
-    {
-      "group": "centroid",
-      "position": "wan",
-      "n_features": 26,
-      "min_p": 0.017999,
-      "group_p": 0.467976,
-      "verdict": "BELOW_GATE",
-      "q_value": 0.945056
-    },
-    {
-      "group": "centroid",
-      "position": "qian",
-      "n_features": 26,
-      "min_p": 0.103337,
+      "n_features": 38,
+      "min_p": 0.031057,
       "group_p": 1.0,
       "verdict": "BELOW_GATE",
       "q_value": 1.0
     },
     {
       "group": "centroid",
-      "position": "bai",
-      "n_features": 26,
-      "min_p": 0.013451,
-      "group_p": 0.349735,
-      "verdict": "BELOW_GATE",
-      "q_value": 0.945056
-    },
-    {
-      "group": "centroid",
-      "position": "shi",
-      "n_features": 26,
-      "min_p": 0.019386,
-      "group_p": 0.50403,
-      "verdict": "BELOW_GATE",
-      "q_value": 0.945056
-    },
-    {
-      "group": "centroid",
-      "position": "ge",
-      "n_features": 26,
-      "min_p": 0.008371,
-      "group_p": 0.217658,
-      "verdict": "BELOW_GATE",
-      "q_value": 0.945056
-    },
-    {
-      "group": "swb_short_window",
       "position": "wan",
-      "n_features": 25,
-      "min_p": 0.011016,
-      "group_p": 0.275408,
+      "n_features": 1,
+      "min_p": 0.253775,
+      "group_p": 0.253775,
       "verdict": "BELOW_GATE",
-      "q_value": 0.945056
+      "q_value": 0.543804
     },
     {
-      "group": "swb_short_window",
+      "group": "centroid",
       "position": "qian",
-      "n_features": 25,
-      "min_p": 0.005217,
-      "group_p": 0.130421,
+      "n_features": 1,
+      "min_p": 0.212059,
+      "group_p": 0.212059,
       "verdict": "BELOW_GATE",
-      "q_value": 0.945056
+      "q_value": 0.543804
     },
     {
-      "group": "swb_short_window",
+      "group": "centroid",
       "position": "bai",
-      "n_features": 25,
-      "min_p": 0.018642,
-      "group_p": 0.466059,
+      "n_features": 1,
+      "min_p": 0.010692,
+      "group_p": 0.010692,
       "verdict": "BELOW_GATE",
-      "q_value": 0.945056
+      "q_value": 0.16038
     },
     {
-      "group": "swb_short_window",
+      "group": "centroid",
       "position": "shi",
-      "n_features": 25,
-      "min_p": 0.082233,
-      "group_p": 1.0,
+      "n_features": 1,
+      "min_p": 0.642251,
+      "group_p": 0.642251,
       "verdict": "BELOW_GATE",
-      "q_value": 1.0
+      "q_value": 0.741059
     },
     {
-      "group": "swb_short_window",
+      "group": "centroid",
       "position": "ge",
-      "n_features": 25,
-      "min_p": 0.019716,
-      "group_p": 0.4929,
+      "n_features": 1,
+      "min_p": 0.090803,
+      "group_p": 0.090803,
       "verdict": "BELOW_GATE",
-      "q_value": 0.945056
+      "q_value": 0.543804
     }
   ],
   "group_summary": {
@@ -192,19 +152,12 @@
     },
     "ungrouped": {
       "PASSED_GATE": 0,
-      "BELOW_GATE": 0,
-      "STRUCTURALLY_UNREACHABLE": 5,
-      "SKIPPED": 0,
-      "group_verdict": "STRUCTURALLY_UNREACHABLE"
-    },
-    "centroid": {
-      "PASSED_GATE": 0,
       "BELOW_GATE": 5,
       "STRUCTURALLY_UNREACHABLE": 0,
       "SKIPPED": 0,
       "group_verdict": "BELOW_GATE"
     },
-    "swb_short_window": {
+    "centroid": {
       "PASSED_GATE": 0,
       "BELOW_GATE": 5,
       "STRUCTURALLY_UNREACHABLE": 0,

@@ -1,40 +1,68 @@
 {
   "schema_version": "oc.decision/1.0",
-  "built_at": "2026-11-29T01:26:32.490646+08:00",
-  "date": "20261129",
-  "count": 1,
+  "built_at": "2026-12-23T03:27:36.434495+08:00",
+  "date": "20261223",
+  "count": 4,
   "decisions": [
     {
       "schema_version": "oc.decision/1.0",
-      "decision_id": "ocd-20261129-nodata",
-      "created_at": "2026-11-29T01:26:32.475018+08:00",
-      "knob": null,
-      "direction": null,
-      "card_candidate": null,
+      "decision_id": "ocd-20261223-00",
+      "created_at": "2026-12-23T03:27:36.433762+08:00",
+      "knob": "K1",
+      "direction": {
+        "category": "short_window_break",
+        "summary": "短窗突变 [qian]: over 偏离, 加权 [0, 4, 7]",
+        "readings": {
+          "position": "qian",
+          "direction": "over",
+          "deviation_strength": 0.23570226039551587,
+          "action": "set_short_window_bias"
+        }
+      },
+      "card_candidate": {
+        "ts": "2026-12-23T00:03:51.668745+08:00",
+        "status": "accepted",
+        "card_id": "DC-20261223-K1-2b4bf494",
+        "knob": "K1",
+        "strength": "L0_OBSERVE",
+        "gate_verdict": "BELOW_GATE",
+        "applied": false,
+        "direction": {
+          "category": "short_window_break",
+          "summary": "短窗突变 [qian]: over 偏离, 加权 [0, 4, 7]",
+          "readings": {
+            "position": "qian",
+            "direction": "over",
+            "deviation_strength": 0.23570226039551587,
+            "action": "set_short_window_bias"
+          }
+        }
+      },
       "oc_evidence": {
-        "n_sources": 4,
+        "n_sources": 3,
         "sources_supporting": [
           "regret",
           "experience_replay",
-          "orientation_head",
           "signal_gate"
         ],
-        "sources_contradicting": [],
+        "sources_contradicting": [
+          "orientation_head"
+        ],
         "channel_summary": {
           "regret": {
             "present": true,
             "note": "REAL 生效中：predictor :2263 self.weights = rw",
             "verdict": null,
-            "updated_at": "2026-11-28T23:17:39+08:00"
+            "updated_at": "2026-12-22T23:29:48+08:00"
           },
           "experience_replay": {
             "present": true,
             "note": "REAL 无条件：enhanced_predictor.py:2330+ 第 4 步",
             "verdict": null,
-            "updated_at": "2026-11-28T23:47:02+08:00"
+            "updated_at": "2026-12-23T00:02:31+08:00"
           },
           "orientation_head": {
-            "present": true,
+            "present": false,
             "note": "SHADOW：apply_weight=0.0 双熔断，不改预测",
             "verdict": null,
             "updated_at": null
@@ -43,17 +71,230 @@
             "present": true,
             "note": "sweep 在跑；predictor :3284-3315 双条件锐化（当前不触发）",
             "verdict": "BELOW_GATE",
-            "updated_at": "2026-11-29T01:26:22"
+            "updated_at": "2026-12-23T03:27:27"
           }
         }
       },
       "suggested_strength": "L0_OBSERVE",
       "suggested_verdict": "BELOW_GATE",
       "admission": null,
-      "confidence": 0.8,
+      "confidence": 0.65,
       "self_supervision_hint": null,
       "rollback_token": null,
-      "rationale": "主链 oc_decision_sweep: 当日无方向卡候选, 仅登记通道证据"
+      "rationale": "主链 oc_decision_sweep: 卡为 L0/BELOW_GATE(诚实 fail-closed), OC 仅记录"
+    },
+    {
+      "schema_version": "oc.decision/1.0",
+      "decision_id": "ocd-20261223-01",
+      "created_at": "2026-12-23T03:27:36.433784+08:00",
+      "knob": "K3",
+      "direction": {
+        "category": "polarization_state",
+        "summary": "偏振状态: 短期可观测 / 无记忆 / 无回复力（零假设参照常态）",
+        "readings": {}
+      },
+      "card_candidate": {
+        "ts": "2026-12-23T00:03:51.674395+08:00",
+        "status": "accepted",
+        "card_id": "DC-20261223-K3-3ff42cf8",
+        "knob": "K3",
+        "strength": "L0_OBSERVE",
+        "gate_verdict": "BELOW_GATE",
+        "applied": false,
+        "direction": {
+          "category": "polarization_state",
+          "summary": "偏振状态: 短期可观测 / 无记忆 / 无回复力（零假设参照常态）",
+          "readings": {}
+        }
+      },
+      "oc_evidence": {
+        "n_sources": 3,
+        "sources_supporting": [
+          "regret",
+          "experience_replay",
+          "signal_gate"
+        ],
+        "sources_contradicting": [
+          "orientation_head"
+        ],
+        "channel_summary": {
+          "regret": {
+            "present": true,
+            "note": "REAL 生效中：predictor :2263 self.weights = rw",
+            "verdict": null,
+            "updated_at": "2026-12-22T23:29:48+08:00"
+          },
+          "experience_replay": {
+            "present": true,
+            "note": "REAL 无条件：enhanced_predictor.py:2330+ 第 4 步",
+            "verdict": null,
+            "updated_at": "2026-12-23T00:02:31+08:00"
+          },
+          "orientation_head": {
+            "present": false,
+            "note": "SHADOW：apply_weight=0.0 双熔断，不改预测",
+            "verdict": null,
+            "updated_at": null
+          },
+          "signal_gate": {
+            "present": true,
+            "note": "sweep 在跑；predictor :3284-3315 双条件锐化（当前不触发）",
+            "verdict": "BELOW_GATE",
+            "updated_at": "2026-12-23T03:27:27"
+          }
+        }
+      },
+      "suggested_strength": "L0_OBSERVE",
+      "suggested_verdict": "BELOW_GATE",
+      "admission": null,
+      "confidence": 0.65,
+      "self_supervision_hint": null,
+      "rollback_token": null,
+      "rationale": "主链 oc_decision_sweep: 卡为 L0/BELOW_GATE(诚实 fail-closed), OC 仅记录"
+    },
+    {
+      "schema_version": "oc.decision/1.0",
+      "decision_id": "ocd-20261223-02",
+      "created_at": "2026-12-23T03:27:36.433797+08:00",
+      "knob": "K2",
+      "direction": {
+        "category": "direction_arbiter",
+        "summary": "方向裁决: revert/momentum/drift 三方向均未达准入门（无方向边缘·未达准入门即不提权）",
+        "readings": {}
+      },
+      "card_candidate": {
+        "ts": "2026-12-23T00:03:51.682836+08:00",
+        "status": "accepted",
+        "card_id": "DC-20261223-K2-25e69893",
+        "knob": "K2",
+        "strength": "L0_OBSERVE",
+        "gate_verdict": "BELOW_GATE",
+        "applied": false,
+        "direction": {
+          "category": "direction_arbiter",
+          "summary": "方向裁决: revert/momentum/drift 三方向均未达准入门（无方向边缘·未达准入门即不提权）",
+          "readings": {}
+        }
+      },
+      "oc_evidence": {
+        "n_sources": 3,
+        "sources_supporting": [
+          "regret",
+          "experience_replay",
+          "signal_gate"
+        ],
+        "sources_contradicting": [
+          "orientation_head"
+        ],
+        "channel_summary": {
+          "regret": {
+            "present": true,
+            "note": "REAL 生效中：predictor :2263 self.weights = rw",
+            "verdict": null,
+            "updated_at": "2026-12-22T23:29:48+08:00"
+          },
+          "experience_replay": {
+            "present": true,
+            "note": "REAL 无条件：enhanced_predictor.py:2330+ 第 4 步",
+            "verdict": null,
+            "updated_at": "2026-12-23T00:02:31+08:00"
+          },
+          "orientation_head": {
+            "present": false,
+            "note": "SHADOW：apply_weight=0.0 双熔断，不改预测",
+            "verdict": null,
+            "updated_at": null
+          },
+          "signal_gate": {
+            "present": true,
+            "note": "sweep 在跑；predictor :3284-3315 双条件锐化（当前不触发）",
+            "verdict": "BELOW_GATE",
+            "updated_at": "2026-12-23T03:27:27"
+          }
+        }
+      },
+      "suggested_strength": "L0_OBSERVE",
+      "suggested_verdict": "BELOW_GATE",
+      "admission": null,
+      "confidence": 0.65,
+      "self_supervision_hint": null,
+      "rollback_token": null,
+      "rationale": "主链 oc_decision_sweep: 卡为 L0/BELOW_GATE(诚实 fail-closed), OC 仅记录"
+    },
+    {
+      "schema_version": "oc.decision/1.0",
+      "decision_id": "ocd-20261223-03",
+      "created_at": "2026-12-23T03:27:36.433807+08:00",
+      "knob": "K5",
+      "direction": {
+        "category": "local_state_kinetics",
+        "summary": "LSK 读数: ge/size 状态=0 连长=7 → 动能分位 51% [MID], 延续条件不满足(动能已回落至同类状态中低位)",
+        "readings": {
+          "position": "ge",
+          "feature": "size"
+        }
+      },
+      "card_candidate": {
+        "ts": "2026-12-23T00:03:51.762352+08:00",
+        "status": "accepted",
+        "card_id": "DC-20261223-K5-ef5ad833",
+        "knob": "K5",
+        "strength": "L0_OBSERVE",
+        "gate_verdict": "BELOW_GATE",
+        "applied": false,
+        "direction": {
+          "category": "local_state_kinetics",
+          "summary": "LSK 读数: ge/size 状态=0 连长=7 → 动能分位 51% [MID], 延续条件不满足(动能已回落至同类状态中低位)",
+          "readings": {
+            "position": "ge",
+            "feature": "size"
+          }
+        }
+      },
+      "oc_evidence": {
+        "n_sources": 3,
+        "sources_supporting": [
+          "regret",
+          "experience_replay",
+          "signal_gate"
+        ],
+        "sources_contradicting": [
+          "orientation_head"
+        ],
+        "channel_summary": {
+          "regret": {
+            "present": true,
+            "note": "REAL 生效中：predictor :2263 self.weights = rw",
+            "verdict": null,
+            "updated_at": "2026-12-22T23:29:48+08:00"
+          },
+          "experience_replay": {
+            "present": true,
+            "note": "REAL 无条件：enhanced_predictor.py:2330+ 第 4 步",
+            "verdict": null,
+            "updated_at": "2026-12-23T00:02:31+08:00"
+          },
+          "orientation_head": {
+            "present": false,
+            "note": "SHADOW：apply_weight=0.0 双熔断，不改预测",
+            "verdict": null,
+            "updated_at": null
+          },
+          "signal_gate": {
+            "present": true,
+            "note": "sweep 在跑；predictor :3284-3315 双条件锐化（当前不触发）",
+            "verdict": "BELOW_GATE",
+            "updated_at": "2026-12-23T03:27:27"
+          }
+        }
+      },
+      "suggested_strength": "L0_OBSERVE",
+      "suggested_verdict": "BELOW_GATE",
+      "admission": null,
+      "confidence": 0.65,
+      "self_supervision_hint": null,
+      "rollback_token": null,
+      "rationale": "主链 oc_decision_sweep: 卡为 L0/BELOW_GATE(诚实 fail-closed), OC 仅记录"
     }
   ]
 }

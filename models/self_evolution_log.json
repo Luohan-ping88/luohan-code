@@ -1,26 +1,6 @@
 [
   {
     "cycle": "2026199",
-    "timestamp": "2026-07-29T00:42:43.200016",
-    "drift_level": "stable",
-    "learning_mode": "normal",
-    "strategy": "conservative",
-    "lr_recommendation": {
-      "base_lr": 0.1,
-      "schedule_type": "warmup_cosine",
-      "rationale": "指标平稳，维持当前策略",
-      "explored": false,
-      "recent_oof": 0.1024
-    },
-    "module_status": {
-      "drift": "ok",
-      "adaptive_lr": "ok",
-      "strategy": "ok",
-      "interpreter": "ok"
-    }
-  },
-  {
-    "cycle": "2026199",
     "timestamp": "2026-07-29T02:05:21.752602",
     "drift_level": "stable",
     "learning_mode": "normal",
@@ -15229,6 +15209,31 @@
       "adaptive_lr": "ok",
       "strategy": "ok",
       "super_learning": "ok",
+      "interpreter": "ok"
+    }
+  },
+  {
+    "cycle": "2026342",
+    "timestamp": "2026-12-23T02:30:14.207720+08:00",
+    "drift_level": "stable",
+    "learning_mode": "normal",
+    "strategy": "rfe_features",
+    "lr_recommendation": {
+      "base_lr": 0.1,
+      "schedule_type": "cosine",
+      "rationale": "oof验证分下降(-0.0066)→切换调度策略",
+      "explored": false,
+      "recent_oof": 0.0986
+    },
+    "super_learning": {
+      "action": "observe",
+      "source": "no_previous_contract"
+    },
+    "module_status": {
+      "drift": "ok",
+      "adaptive_lr": "ok",
+      "strategy": "ok",
+      "super_learning": "skipped",
       "interpreter": "ok"
     }
   }

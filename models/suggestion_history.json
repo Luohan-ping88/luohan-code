@@ -1438,5 +1438,39 @@
       "recent_deviation": -0.05,
       "recommended_action": "evaluate_strategy_correction_for_bai_toward_neg_digit5"
     }
+  },
+  {
+    "id": "SUG-97E0B65E",
+    "timestamp": "2026-12-23T00:03:51.562297+08:00",
+    "category": "correction_advisory",
+    "priority": 1,
+    "priority_label": "常规",
+    "status": "pending",
+    "title": "偏振校正建议 [wan位 digit6 neg]",
+    "description": "跨 2 尺度确认同向偏差，有效持续≈230 期（重叠窗位移 31）；建议评估策略校正（影子，不自动落地）。",
+    "confidence_level": 0.318,
+    "reasoning": "跨 2 尺度确认同向持续（重叠窗位移）31 期(>=2)，有效持续≈230 期；建议评估策略校正（影子，不自动改权重）",
+    "effect_estimation": {
+      "improvement_range": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "expected_gain_pct": 0.0
+    },
+    "source_metrics": {
+      "position": "wan",
+      "digit": 6,
+      "direction": "neg",
+      "confirmed_scales": [
+        50,
+        200
+      ],
+      "sustained_periods": 31,
+      "approx_persistence_draws": 230,
+      "sigma": -1.65,
+      "recent_deviation": -0.035,
+      "recommended_action": "evaluate_strategy_correction_for_wan_toward_neg_digit6"
+    }
   }
 ]

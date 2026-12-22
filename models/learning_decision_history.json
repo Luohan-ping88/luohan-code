@@ -1,80 +1,5 @@
 [
   {
-    "id": "DEC-417CF3CE4B",
-    "timestamp": "2026-08-28T16:55:15.225354",
-    "action": "logic_diagnosis_and_full_retrain",
-    "confidence": 0.5,
-    "rationale": "检测到严重的模型×位置失败，先诊断融合逻辑，再执行全量重训",
-    "evidence": {
-      "sample_size": 10,
-      "min_history": 3,
-      "accuracy": 0.758,
-      "trend": "declining",
-      "alert_level": "warning",
-      "should_retrain": false,
-      "retrain_reason": "Performance good (recent avg 0.7580, trend=declining, comprehensive score=1.0000, dynamic threshold=0.0603)",
-      "weakness_status": "actionable",
-      "weak_positions": [
-        {
-          "position": "qian",
-          "top8_rate": 0.638,
-          "samples": 43,
-          "gap_vs_baseline": -0.162
-        },
-        {
-          "position": "ge",
-          "top8_rate": 0.7698,
-          "samples": 43,
-          "gap_vs_baseline": -0.0302
-        }
-      ],
-      "weak_models": [
-        {
-          "model": "hmm",
-          "mean_top3_rate": 0.0978,
-          "weak_positions": 4,
-          "samples": 92
-        },
-        {
-          "model": "copula",
-          "mean_top3_rate": 0.1594,
-          "weak_positions": 3,
-          "samples": 69
-        },
-        {
-          "model": "mamba",
-          "mean_top3_rate": 0.0957,
-          "weak_positions": 5,
-          "samples": 115
-        },
-        {
-          "model": "itransformer",
-          "mean_top3_rate": 0.087,
-          "weak_positions": 2,
-          "samples": 46
-        },
-        {
-          "model": "stacking",
-          "mean_top3_rate": 0.0435,
-          "weak_positions": 3,
-          "samples": 69
-        },
-        {
-          "model": "bsts",
-          "mean_top3_rate": 0.1159,
-          "weak_positions": 3,
-          "samples": 69
-        }
-      ],
-      "logic_signals": [
-        "position_specific_degradation",
-        "model_specific_degradation",
-        "severe_model_position_failure"
-      ]
-    },
-    "next_check": "下一期真实开奖对账后重新评估"
-  },
-  {
     "id": "DEC-291361D897",
     "timestamp": "2026-08-29T01:16:39.818848",
     "action": "logic_diagnosis_and_full_retrain",
@@ -5425,6 +5350,62 @@
   {
     "id": "DEC-8112560930",
     "timestamp": "2026-11-30T00:01:45.478410+08:00",
+    "action": "logic_adjustment_and_validation",
+    "confidence": 0.5,
+    "rationale": "检测到位置或模型特异性薄弱，调整融合权重并进行样本外验证",
+    "evidence": {
+      "sample_size": 10,
+      "min_history": 3,
+      "accuracy": 0.7859999999999999,
+      "trend": "stable",
+      "alert_level": "normal",
+      "should_retrain": false,
+      "retrain_reason": "Performance good (recent avg 0.7860, trend=stable, comprehensive score=0.8307, dynamic threshold=0.0209)",
+      "weakness_status": "actionable",
+      "weak_positions": [
+        {
+          "position": "qian",
+          "top8_rate": 0.7348,
+          "samples": 140,
+          "gap_vs_baseline": -0.0652
+        },
+        {
+          "position": "bai",
+          "top8_rate": 0.7186,
+          "samples": 140,
+          "gap_vs_baseline": -0.0814
+        }
+      ],
+      "weak_models": [],
+      "logic_signals": [
+        "position_specific_degradation"
+      ]
+    },
+    "next_check": "下一期真实开奖对账后重新评估",
+    "state_bucket_id": "SWB_BREAKOUT_MULTI",
+    "state_bucket_detail": {
+      "matched": true,
+      "source": "short_window_break",
+      "n_sources_present": 8
+    },
+    "input_feature_hash": "NO_DF_PREFIX",
+    "reason_codes": [
+      "logic_adjustment_and_validation",
+      "position_specific_degradation"
+    ],
+    "gate_verdicts": {
+      "alert_level": "normal",
+      "should_retrain": false,
+      "weakness_status": "actionable"
+    },
+    "schema_version": "1.1-bucket",
+    "confidence_kind": "prior_fixed",
+    "confidence_note": "confidence 为构造处先验常量(0.50/0.55)，非实测置信度，不参与门控判定",
+    "confidence_evidence_strength": 0.3333
+  },
+  {
+    "id": "DEC-C866DEEB27",
+    "timestamp": "2026-12-23T02:04:44.622116+08:00",
     "action": "logic_adjustment_and_validation",
     "confidence": 0.5,
     "rationale": "检测到位置或模型特异性薄弱，调整融合权重并进行样本外验证",

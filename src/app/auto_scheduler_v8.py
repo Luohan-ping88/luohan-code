@@ -80,6 +80,7 @@ from src.core.utils.errors import (
     structured_logger,
 )
 from src.core.utils.logger import get_logger
+from src.core.utils.stage_budget import run_evaluation_with_budget
 from src.core.workflow import IntelligentWorkflowOrchestrator
 from src.core.workflow.intelligent_time_scheduler import IntelligentTimeScheduler
 
@@ -1796,11 +1797,9 @@ class AutoSchedulerV8(TaskHandlersMixin):
             logger.info("  开始评估所有策略的效果...")
             self.log_status("评估分析", "评估所有策略", 20)
 
-            # 使用智能动态调整的策略评估
-            logger.info("  使用智能动态调整的策略评估")
-            logger.info("  目标：先快速完成，然后根据时间深入评估")
-            evaluation_result = evaluator.evaluate_all_strategies(
-                test_window=30, target_duration_minutes=45
+            # 【2026-12-22 P2-1】预算/窗口由 config::stage_budgets 控制（默认=原硬编码 45min/30期）
+            _budget, evaluation_result = run_evaluation_with_budget(
+                "evaluation", self.config, evaluator.evaluate_all_strategies
             )
 
             # 生成并打印策略对比报告
@@ -1961,11 +1960,9 @@ class AutoSchedulerV8(TaskHandlersMixin):
             logger.info("  使用策略评估器评估不同策略组合...")
             self.log_status("策略优化", "策略评估器评估", 40)
 
-            # 评估策略（智能动态调整）
-            target_duration_minutes = 30  # 优化任务目标时间30分钟
-            logger.info(f"  目标运行时间: {target_duration_minutes} 分钟")
-            evaluation_result = evaluator.evaluate_all_strategies(
-                test_window=30, target_duration_minutes=target_duration_minutes
+            # 评估策略（智能动态调整；预算/窗口来自 config::stage_budgets）
+            _sl_budget, evaluation_result = run_evaluation_with_budget(
+                "strategy_optimization", self.config, evaluator.evaluate_all_strategies
             )
 
             # 打印策略对比报告

@@ -410,5 +410,25 @@
     "max_cards": 1,
     "time_budget_s": 2100,
     "edge_promote": false
+  },
+  "stage_budgets": {
+    "_comment": "【2026-12-22 P2-1】阶段预算与心跳：把此前硬编码的 evaluation 45min/test_window 30 与无上限的动态特征验证收口到单一配置。默认值 = 接入前行为（不改变跑法）；max_minutes 是硬上限，只有在实测之上收紧时才会截断剩余工作。心跳每 heartbeat_every_s 秒写一条 INFO 并落 models/stage_budget_state.json，供守护/报告读取，解决『静默长跑』无法区分在跑与卡死的问题。",
+    "evaluation": {
+      "target_minutes": 45,
+      "max_minutes": 90,
+      "test_window": 30,
+      "heartbeat_every_s": 300
+    },
+    "strategy_optimization": {
+      "target_minutes": 30,
+      "max_minutes": 60,
+      "test_window": 30,
+      "heartbeat_every_s": 300
+    },
+    "feature_experiments": {
+      "target_minutes": 120,
+      "max_minutes": 180,
+      "heartbeat_every_s": 300
+    }
   }
 }

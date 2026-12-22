@@ -255,11 +255,26 @@ class DynamicFeatureValidator:
         feature_combinations = self.generate_feature_combinations()
 
         # 验证每个特征组合
+        # 【2026-12-22 P2-1】阶段预算 + 心跳：每个候选约 12 min，此前全程无中间进度，
+        # 外部无法区分「在跑」与「卡死」。心跳写 models/stage_budget_state.json；
+        # 硬上限（默认 180 min > 实测 ~96 min）只在配置显式收紧时才截断剩余候选。
+        from src.core.utils.stage_budget import StageBudget
+
+        budget = StageBudget("feature_experiments")
         validation_results = []
-        for config in feature_combinations:
+        total = len(feature_combinations)
+        for idx, config in enumerate(feature_combinations, start=1):
+            if budget.should_stop():
+                logger.warning(
+                    f"[动态验证] 阶段硬上限 {budget.max_minutes:.0f} min 已到"
+                    f"（已完成 {idx - 1}/{total}），截断剩余候选（择优基于已完成结果）"
+                )
+                break
+            budget.heartbeat(f"候选{idx}/{total}:{config.get('name')}")
             result = self.validate_feature_combination(df, config)
             if "error" not in result:
                 validation_results.append(result)
+        budget.finish("done", completed=len(validation_results), total=total)
 
         # 选择最佳特征组合
         if validation_results:

@@ -29,6 +29,9 @@ ROOT = Path(__file__).resolve().parents[2]
 BASELINE = ROOT / "scripts" / "lint" / "path_literal_baseline.json"
 SCAN_DIRS = ("src", "tests", "monitor", "scripts")
 SKIP_PARTS = {"__pycache__", "_archive", ".venv", "venv"}
+# 本门自己的用例必须以真实盘符字面量作为「夹具输入」（它测的是"能不能抓到"），
+# 否则用例无法构造违规样本。除此之外没有第二个豁免——新增豁免必须有同等理由。
+SKIP_FILES = {"tests/unit/test_path_literal_gate.py"}
 PATTERN = re.compile(r"[A-Za-z]:[\\/]+PL5", re.IGNORECASE)
 
 
@@ -37,7 +40,12 @@ def _files() -> list[Path]:
     for d in SCAN_DIRS:
         base = ROOT / d
         if base.is_dir():
-            out.extend(p for p in base.rglob("*.py") if not (set(p.parts) & SKIP_PARTS))
+            out.extend(
+                p
+                for p in base.rglob("*.py")
+                if not (set(p.parts) & SKIP_PARTS)
+                and str(p.relative_to(ROOT)).replace("\\", "/") not in SKIP_FILES
+            )
     return sorted(out)
 
 

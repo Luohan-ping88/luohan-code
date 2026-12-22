@@ -37,6 +37,16 @@ jobs:
       - name: AM half-commit gate (SDD IN-03)
         run: python scripts/lint/am_gate.py --check
 
+      # 【2026-12-22 P1-3】config/*.json 结构棘轮：缺键/类型漂移/去掉的业务不变量
+      # 一律阻断（此前 23 个配置无任何结构约束，P0-2 双源漂移即此模式）。
+      - name: Config schema gate (P1-3)
+        run: python scripts/lint/config_schema_gate.py --check
+
+      # 【2026-12-22 P2-3】盘符字面量棘轮：src/tests/monitor/scripts 不允许新增
+      # F:/PL5 之类跨平台硬编码（历史存量已入基线，只挡新增）。
+      - name: Path literal gate (P2-3)
+        run: python scripts/lint/path_literal_gate.py --check
+
   test:
     name: Pytest + coverage
     runs-on: ubuntu-latest

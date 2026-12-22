@@ -1,0 +1,2408 @@
+{
+  "alert_rules.json": {
+    "kind": "object",
+    "required": [
+      "description",
+      "escalation",
+      "last_updated",
+      "notification_channels",
+      "rules",
+      "silence_periods",
+      "version"
+    ],
+    "types": {
+      "version": "str",
+      "description": "str",
+      "last_updated": "str",
+      "rules": "array",
+      "notification_channels": "object",
+      "escalation": "object",
+      "silence_periods": "array"
+    },
+    "children": {
+      "rules": {
+        "kind": "array",
+        "required": [],
+        "types": {}
+      },
+      "notification_channels": {
+        "kind": "object",
+        "required": [
+          "email",
+          "sms",
+          "webhook"
+        ],
+        "types": {
+          "email": "object",
+          "webhook": "object",
+          "sms": "object"
+        },
+        "children": {
+          "email": {
+            "kind": "object",
+            "required": [
+              "enabled",
+              "recipients",
+              "smtp_port",
+              "smtp_server",
+              "use_tls"
+            ],
+            "types": {
+              "enabled": "bool",
+              "recipients": "array",
+              "smtp_server": "str",
+              "smtp_port": "int",
+              "use_tls": "bool"
+            },
+            "children": {
+              "recipients": {
+                "kind": "array",
+                "required": [],
+                "types": {}
+              }
+            }
+          },
+          "webhook": {
+            "kind": "object",
+            "required": [
+              "enabled",
+              "headers",
+              "url"
+            ],
+            "types": {
+              "enabled": "bool",
+              "url": "str",
+              "headers": "object"
+            },
+            "children": {
+              "headers": {
+                "kind": "object",
+                "required": [
+                  "Content-Type"
+                ],
+                "types": {
+                  "Content-Type": "str"
+                }
+              }
+            }
+          },
+          "sms": {
+            "kind": "object",
+            "required": [
+              "enabled",
+              "provider",
+              "recipients"
+            ],
+            "types": {
+              "enabled": "bool",
+              "provider": "str",
+              "recipients": "array"
+            },
+            "children": {
+              "recipients": {
+                "kind": "array",
+                "required": [],
+                "types": {}
+              }
+            }
+          }
+        }
+      },
+      "escalation": {
+        "kind": "object",
+        "required": [
+          "enabled",
+          "levels"
+        ],
+        "types": {
+          "enabled": "bool",
+          "levels": "array"
+        },
+        "children": {
+          "levels": {
+            "kind": "array",
+            "required": [],
+            "types": {}
+          }
+        }
+      },
+      "silence_periods": {
+        "kind": "array",
+        "required": [],
+        "types": {}
+      }
+    }
+  },
+  "client_instruction_ledger.json": {
+    "kind": "object",
+    "required": [
+      "created_at",
+      "discipline",
+      "instructions",
+      "kind_legend",
+      "kind_values",
+      "purpose",
+      "schema_version",
+      "status_values",
+      "updated_at"
+    ],
+    "types": {
+      "schema_version": "str",
+      "created_at": "str",
+      "updated_at": "str",
+      "purpose": "str",
+      "discipline": "array",
+      "kind_values": "array",
+      "status_values": "array",
+      "kind_legend": "object",
+      "instructions": "array"
+    },
+    "children": {
+      "discipline": {
+        "kind": "array",
+        "required": [],
+        "types": {}
+      },
+      "kind_values": {
+        "kind": "array",
+        "required": [],
+        "types": {}
+      },
+      "status_values": {
+        "kind": "array",
+        "required": [],
+        "types": {}
+      },
+      "kind_legend": {
+        "kind": "object",
+        "required": [
+          "APPROVAL",
+          "CORRECTION",
+          "DEFERRAL",
+          "DIRECTIVE",
+          "FACT",
+          "SCOPE"
+        ],
+        "types": {
+          "DIRECTIVE": "str",
+          "CORRECTION": "str",
+          "SCOPE": "str",
+          "FACT": "str",
+          "APPROVAL": "str",
+          "DEFERRAL": "str"
+        }
+      },
+      "instructions": {
+        "kind": "array",
+        "required": [],
+        "types": {}
+      }
+    }
+  },
+  "config.json": {
+    "kind": "object",
+    "required": [
+      "cpp_core",
+      "data",
+      "model",
+      "prediction",
+      "scheduler",
+      "system"
+    ],
+    "types": {
+      "system": "object",
+      "scheduler": "object",
+      "prediction": "object",
+      "model": "object",
+      "data": "object",
+      "cpp_core": "object"
+    },
+    "children": {
+      "system": {
+        "kind": "object",
+        "required": [
+          "debug",
+          "name",
+          "version"
+        ],
+        "types": {
+          "name": "str",
+          "version": "str",
+          "debug": "bool"
+        }
+      },
+      "scheduler": {
+        "kind": "object",
+        "required": [
+          "data_fetch_time",
+          "email_send_time",
+          "enabled",
+          "evaluation_time",
+          "optimization_start",
+          "training_deadline",
+          "training_start"
+        ],
+        "types": {
+          "data_fetch_time": "str",
+          "evaluation_time": "str",
+          "optimization_start": "str",
+          "training_start": "str",
+          "training_deadline": "str",
+          "email_send_time": "str",
+          "enabled": "bool"
+        }
+      },
+      "prediction": {
+        "kind": "object",
+        "required": [
+          "confidence_threshold",
+          "generate_report",
+          "top_k"
+        ],
+        "types": {
+          "top_k": "int",
+          "confidence_threshold": "number",
+          "generate_report": "bool"
+        }
+      },
+      "model": {
+        "kind": "object",
+        "required": [
+          "ensemble",
+          "hmm"
+        ],
+        "types": {
+          "hmm": "object",
+          "ensemble": "object"
+        },
+        "children": {
+          "hmm": {
+            "kind": "object",
+            "required": [
+              "covariance_type",
+              "n_components",
+              "n_iter"
+            ],
+            "types": {
+              "n_components": "int",
+              "covariance_type": "str",
+              "n_iter": "int"
+            }
+          },
+          "ensemble": {
+            "kind": "object",
+            "required": [
+              "min_weight",
+              "n_models"
+            ],
+            "types": {
+              "n_models": "int",
+              "min_weight": "number"
+            }
+          }
+        }
+      },
+      "data": {
+        "kind": "object",
+        "required": [
+          "max_records",
+          "source_url",
+          "update_on_start"
+        ],
+        "types": {
+          "source_url": "str",
+          "max_records": "int",
+          "update_on_start": "bool"
+        }
+      },
+      "cpp_core": {
+        "kind": "object",
+        "required": [
+          "enabled",
+          "fallback_to_python"
+        ],
+        "types": {
+          "enabled": "bool",
+          "fallback_to_python": "bool"
+        }
+      }
+    }
+  },
+  "draw_calendar.json": {
+    "kind": "object",
+    "required": [
+      "generated_at",
+      "rule",
+      "source",
+      "suspensions"
+    ],
+    "types": {
+      "source": "str",
+      "generated_at": "str",
+      "rule": "str",
+      "suspensions": "array"
+    },
+    "children": {
+      "suspensions": {
+        "kind": "array",
+        "required": [],
+        "types": {}
+      }
+    }
+  },
+  "experiment_registry.json": {
+    "kind": "object",
+    "required": [
+      "experiments",
+      "schema",
+      "templates",
+      "updated_at"
+    ],
+    "types": {
+      "schema": "str",
+      "updated_at": "str",
+      "experiments": "array",
+      "templates": "object"
+    },
+    "children": {
+      "experiments": {
+        "kind": "array",
+        "required": [],
+        "types": {}
+      },
+      "templates": {
+        "kind": "object",
+        "required": [
+          "fields",
+          "note",
+          "status_values"
+        ],
+        "types": {
+          "fields": "array",
+          "status_values": "array",
+          "note": "str"
+        },
+        "children": {
+          "fields": {
+            "kind": "array",
+            "required": [],
+            "types": {}
+          },
+          "status_values": {
+            "kind": "array",
+            "required": [],
+            "types": {}
+          }
+        }
+      }
+    }
+  },
+  "fusion_arbitration.json": {
+    "kind": "object",
+    "required": [
+      "arbitrated_scoring",
+      "bounds",
+      "candidate_sources",
+      "collect_dynamic_shadow",
+      "enabled",
+      "ledger",
+      "mode",
+      "note",
+      "schema",
+      "weight_set"
+    ],
+    "types": {
+      "schema": "str",
+      "enabled": "bool",
+      "mode": "str",
+      "note": "str",
+      "collect_dynamic_shadow": "bool",
+      "candidate_sources": "object",
+      "weight_set": "object",
+      "bounds": "object",
+      "arbitrated_scoring": "object",
+      "ledger": "object"
+    },
+    "children": {
+      "candidate_sources": {
+        "kind": "object",
+        "required": [
+          "applied_strategy_weights",
+          "dynamic_weights",
+          "evaluation_feedback_weights",
+          "explicit_model_weights",
+          "rl_weights",
+          "strategy_weights",
+          "weight_set_recommendation"
+        ],
+        "types": {
+          "explicit_model_weights": "bool",
+          "strategy_weights": "bool",
+          "rl_weights": "bool",
+          "dynamic_weights": "bool",
+          "weight_set_recommendation": "bool",
+          "applied_strategy_weights": "bool",
+          "evaluation_feedback_weights": "bool"
+        }
+      },
+      "weight_set": {
+        "kind": "object",
+        "required": [
+          "apply",
+          "freshness_limit_hours",
+          "path",
+          "perm_is_hard_gate",
+          "perm_threshold",
+          "preferred_scheme",
+          "q_threshold",
+          "refresh_each_cycle",
+          "stable_windows_required"
+        ],
+        "types": {
+          "apply": "bool",
+          "path": "str",
+          "q_threshold": "number",
+          "perm_threshold": "number",
+          "perm_is_hard_gate": "bool",
+          "stable_windows_required": "int",
+          "freshness_limit_hours": "int",
+          "refresh_each_cycle": "bool",
+          "preferred_scheme": "str"
+        }
+      },
+      "bounds": {
+        "kind": "object",
+        "required": [
+          "max_abs_delta",
+          "max_linf_delta",
+          "w_min_floor"
+        ],
+        "types": {
+          "w_min_floor": "number",
+          "max_abs_delta": "number",
+          "max_linf_delta": "number"
+        }
+      },
+      "arbitrated_scoring": {
+        "kind": "object",
+        "required": [
+          "min_score_margin",
+          "w_fresh",
+          "w_q",
+          "w_stab"
+        ],
+        "types": {
+          "w_q": "number",
+          "w_stab": "number",
+          "w_fresh": "number",
+          "min_score_margin": "number"
+        }
+      },
+      "ledger": {
+        "kind": "object",
+        "required": [
+          "dir",
+          "enabled",
+          "filename_template",
+          "fsync"
+        ],
+        "types": {
+          "enabled": "bool",
+          "dir": "str",
+          "filename_template": "str",
+          "fsync": "bool"
+        }
+      }
+    }
+  },
+  "guardian_config.json": {
+    "kind": "object",
+    "required": [
+      "auto_start",
+      "check_interval",
+      "enabled",
+      "health_check",
+      "main_script",
+      "max_restarts",
+      "restart_window",
+      "scheduled_tasks",
+      "service_script"
+    ],
+    "types": {
+      "enabled": "bool",
+      "check_interval": "int",
+      "max_restarts": "int",
+      "restart_window": "int",
+      "main_script": "str",
+      "service_script": "str",
+      "auto_start": "bool",
+      "health_check": "object",
+      "scheduled_tasks": "object"
+    },
+    "children": {
+      "health_check": {
+        "kind": "object",
+        "required": [
+          "cpu_threshold",
+          "disk_threshold",
+          "enabled",
+          "memory_threshold"
+        ],
+        "types": {
+          "enabled": "bool",
+          "cpu_threshold": "int",
+          "memory_threshold": "int",
+          "disk_threshold": "int"
+        }
+      },
+      "scheduled_tasks": {
+        "kind": "object",
+        "required": [
+          "enabled",
+          "tasks"
+        ],
+        "types": {
+          "enabled": "bool",
+          "tasks": "array"
+        },
+        "children": {
+          "tasks": {
+            "kind": "array",
+            "required": [],
+            "types": {}
+          }
+        }
+      }
+    }
+  },
+  "holiday_program_20261001.json": {
+    "kind": "object",
+    "required": [
+      "authority",
+      "created_at",
+      "created_by",
+      "guardrails",
+      "items",
+      "non_goals",
+      "program",
+      "resume_fact",
+      "version",
+      "window"
+    ],
+    "types": {
+      "program": "str",
+      "version": "str",
+      "created_at": "str",
+      "created_by": "str",
+      "authority": "str",
+      "window": "object",
+      "resume_fact": "object",
+      "non_goals": "array",
+      "guardrails": "array",
+      "items": "array"
+    },
+    "children": {
+      "window": {
+        "kind": "object",
+        "required": [
+          "end_resume_cycle",
+          "freeze_after",
+          "note",
+          "start"
+        ],
+        "types": {
+          "start": "str",
+          "end_resume_cycle": "str",
+          "freeze_after": "str",
+          "note": "str"
+        }
+      },
+      "resume_fact": {
+        "kind": "object",
+        "required": [
+          "10-04_周期目标期号",
+          "依据",
+          "数据末尾期号"
+        ],
+        "types": {
+          "数据末尾期号": "str",
+          "10-04_周期目标期号": "str",
+          "依据": "str"
+        }
+      },
+      "non_goals": {
+        "kind": "array",
+        "required": [],
+        "types": {}
+      },
+      "guardrails": {
+        "kind": "array",
+        "required": [],
+        "types": {}
+      },
+      "items": {
+        "kind": "array",
+        "required": [],
+        "types": {}
+      }
+    }
+  },
+  "mechanism_events.json": {
+    "kind": "object",
+    "required": [
+      "confidence_values",
+      "created_at",
+      "discipline",
+      "event_types",
+      "events",
+      "purpose",
+      "schema_version",
+      "scope_values",
+      "source_values",
+      "updated_at"
+    ],
+    "types": {
+      "schema_version": "str",
+      "created_at": "str",
+      "updated_at": "str",
+      "purpose": "str",
+      "discipline": "array",
+      "event_types": "object",
+      "scope_values": "array",
+      "confidence_values": "array",
+      "source_values": "array",
+      "events": "array"
+    },
+    "children": {
+      "discipline": {
+        "kind": "array",
+        "required": [],
+        "types": {}
+      },
+      "event_types": {
+        "kind": "object",
+        "required": [
+          "ball_change",
+          "machine_maintenance",
+          "operator_change",
+          "other",
+          "rule_change",
+          "venue_change"
+        ],
+        "types": {
+          "ball_change": "str",
+          "machine_maintenance": "str",
+          "rule_change": "str",
+          "venue_change": "str",
+          "operator_change": "str",
+          "other": "str"
+        }
+      },
+      "scope_values": {
+        "kind": "array",
+        "required": [],
+        "types": {}
+      },
+      "confidence_values": {
+        "kind": "array",
+        "required": [],
+        "types": {}
+      },
+      "source_values": {
+        "kind": "array",
+        "required": [],
+        "types": {}
+      },
+      "events": {
+        "kind": "array",
+        "required": [],
+        "types": {}
+      }
+    }
+  },
+  "model_inference_strategy.json": {
+    "kind": "object",
+    "required": [
+      "enabled",
+      "evidence",
+      "generated_at",
+      "models",
+      "note",
+      "schema",
+      "source"
+    ],
+    "types": {
+      "schema": "str",
+      "enabled": "bool",
+      "generated_at": "str",
+      "source": "str",
+      "evidence": "object",
+      "note": "str",
+      "models": "object"
+    },
+    "children": {
+      "evidence": {
+        "kind": "object",
+        "required": [
+          "gates",
+          "key_findings",
+          "n_periods",
+          "n_records",
+          "period_range",
+          "uniform_redline",
+          "walk_forward"
+        ],
+        "types": {
+          "n_records": "int",
+          "n_periods": "int",
+          "period_range": "array",
+          "walk_forward": "str",
+          "gates": "str",
+          "uniform_redline": "object",
+          "key_findings": "array"
+        },
+        "children": {
+          "period_range": {
+            "kind": "array",
+            "required": [],
+            "types": {}
+          },
+          "uniform_redline": {
+            "kind": "object",
+            "required": [
+              "brier",
+              "nll"
+            ],
+            "types": {
+              "nll": "number",
+              "brier": "number"
+            }
+          },
+          "key_findings": {
+            "kind": "array",
+            "required": [],
+            "types": {}
+          }
+        }
+      },
+      "models": {
+        "kind": "object",
+        "required": [
+          "bsts",
+          "copula",
+          "hmm",
+          "itransformer",
+          "mamba",
+          "stacking"
+        ],
+        "types": {
+          "itransformer": "object",
+          "bsts": "object",
+          "copula": "object",
+          "stacking": "object",
+          "hmm": "object",
+          "mamba": "object"
+        },
+        "children": {
+          "itransformer": {
+            "kind": "object",
+            "required": [
+              "enabled",
+              "param",
+              "reason",
+              "strategy"
+            ],
+            "types": {
+              "enabled": "bool",
+              "strategy": "str",
+              "param": "number",
+              "reason": "str"
+            }
+          },
+          "bsts": {
+            "kind": "object",
+            "required": [
+              "enabled",
+              "param",
+              "reason",
+              "strategy"
+            ],
+            "types": {
+              "enabled": "bool",
+              "strategy": "str",
+              "param": "null",
+              "reason": "str"
+            }
+          },
+          "copula": {
+            "kind": "object",
+            "required": [
+              "enabled",
+              "param",
+              "reason",
+              "strategy"
+            ],
+            "types": {
+              "enabled": "bool",
+              "strategy": "str",
+              "param": "null",
+              "reason": "str"
+            }
+          },
+          "stacking": {
+            "kind": "object",
+            "required": [
+              "enabled",
+              "param",
+              "reason",
+              "strategy"
+            ],
+            "types": {
+              "enabled": "bool",
+              "strategy": "str",
+              "param": "null",
+              "reason": "str"
+            }
+          },
+          "hmm": {
+            "kind": "object",
+            "required": [
+              "enabled",
+              "param",
+              "reason",
+              "strategy"
+            ],
+            "types": {
+              "enabled": "bool",
+              "strategy": "str",
+              "param": "null",
+              "reason": "str"
+            }
+          },
+          "mamba": {
+            "kind": "object",
+            "required": [
+              "enabled",
+              "param",
+              "reason",
+              "strategy"
+            ],
+            "types": {
+              "enabled": "bool",
+              "strategy": "str",
+              "param": "null",
+              "reason": "str"
+            }
+          }
+        }
+      }
+    }
+  },
+  "scheduler_config_v8.json": {
+    "kind": "object",
+    "required": [
+      "artifact_freshness",
+      "closed_loop_auto_action",
+      "continuous_review",
+      "data_fetch_time",
+      "deep_strategy_optimization",
+      "deep_strategy_test_windows",
+      "direction_admission_shadow",
+      "direction_guidance",
+      "email_send_time",
+      "enabled",
+      "evaluation_time",
+      "feature_auto_learning",
+      "feature_experiments",
+      "final_prediction_time",
+      "final_prediction_verification_time",
+      "first_prediction_verification",
+      "fusion_meta",
+      "horizon_drift",
+      "incremental_training_afternoon",
+      "incremental_training_morning",
+      "incremental_training_noon",
+      "incremental_training_time",
+      "last_completed_period",
+      "lateral_supply",
+      "learning_contract",
+      "mc_uncertainty",
+      "monitoring_enabled",
+      "observability_center",
+      "oc_decision",
+      "optimization_start",
+      "orientation_head",
+      "platform_bus",
+      "pre_sale_prediction_time",
+      "prediction_enhancements",
+      "prediction_preview",
+      "process_governance",
+      "process_monitor",
+      "prospective_lockbox",
+      "research_sweep",
+      "second_prediction_verification",
+      "self_learn_health",
+      "shadow_feature_validation",
+      "signal_gate",
+      "skip_recovery",
+      "stage_budgets",
+      "supervisory_subsystem",
+      "third_prediction_verification",
+      "training_deadline",
+      "training_start",
+      "verification"
+    ],
+    "types": {
+      "data_fetch_time": "str",
+      "evaluation_time": "str",
+      "optimization_start": "str",
+      "training_start": "str",
+      "training_deadline": "str",
+      "email_send_time": "str",
+      "incremental_training_time": "str",
+      "incremental_training_morning": "str",
+      "first_prediction_verification": "str",
+      "incremental_training_noon": "str",
+      "second_prediction_verification": "str",
+      "incremental_training_afternoon": "str",
+      "third_prediction_verification": "str",
+      "deep_strategy_optimization": "str",
+      "deep_strategy_test_windows": "array",
+      "prediction_preview": "str",
+      "final_prediction_time": "str",
+      "final_prediction_verification_time": "str",
+      "pre_sale_prediction_time": "str",
+      "enabled": "bool",
+      "monitoring_enabled": "bool",
+      "skip_recovery": "bool",
+      "last_completed_period": "str",
+      "feature_experiments": "object",
+      "shadow_feature_validation": "object",
+      "artifact_freshness": "object",
+      "prediction_enhancements": "object",
+      "feature_auto_learning": "object",
+      "fusion_meta": "object",
+      "research_sweep": "object",
+      "continuous_review": "object",
+      "platform_bus": "object",
+      "signal_gate": "object",
+      "horizon_drift": "object",
+      "direction_guidance": "object",
+      "mc_uncertainty": "object",
+      "process_governance": "object",
+      "self_learn_health": "object",
+      "orientation_head": "object",
+      "lateral_supply": "object",
+      "process_monitor": "object",
+      "verification": "object",
+      "oc_decision": "object",
+      "learning_contract": "object",
+      "observability_center": "object",
+      "prospective_lockbox": "object",
+      "supervisory_subsystem": "object",
+      "closed_loop_auto_action": "object",
+      "direction_admission_shadow": "object",
+      "stage_budgets": "object"
+    },
+    "children": {
+      "deep_strategy_test_windows": {
+        "kind": "array",
+        "required": [],
+        "types": {}
+      },
+      "feature_experiments": {
+        "kind": "object",
+        "required": [
+          "auto_apply",
+          "corr_thresh",
+          "cyclic_enabled",
+          "decorrelate_enabled",
+          "last_verdict_file",
+          "note"
+        ],
+        "types": {
+          "auto_apply": "bool",
+          "cyclic_enabled": "bool",
+          "decorrelate_enabled": "bool",
+          "corr_thresh": "number",
+          "note": "str",
+          "last_verdict_file": "str"
+        }
+      },
+      "shadow_feature_validation": {
+        "kind": "object",
+        "required": [
+          "enable_shadow_feature_validation",
+          "note"
+        ],
+        "types": {
+          "enable_shadow_feature_validation": "bool",
+          "note": "str"
+        }
+      },
+      "artifact_freshness": {
+        "kind": "object",
+        "required": [
+          "applied_strategy_weights_max_age_days",
+          "calibration_matrix_max_age_days",
+          "enabled",
+          "note",
+          "warn_ratio"
+        ],
+        "types": {
+          "enabled": "bool",
+          "calibration_matrix_max_age_days": "int",
+          "applied_strategy_weights_max_age_days": "int",
+          "warn_ratio": "number",
+          "note": "str"
+        }
+      },
+      "prediction_enhancements": {
+        "kind": "object",
+        "required": [
+          "auto_apply",
+          "conformal_cal_window",
+          "conformal_enabled",
+          "conformal_target_coverage",
+          "degenerate_model_guard",
+          "digit_bias_recalibration",
+          "draw_process_monitor",
+          "drift_coverage_tolerance",
+          "drift_ece_threshold",
+          "drift_enabled",
+          "drift_expected_coverage",
+          "drift_min_periods",
+          "drift_warn_coverage_floor",
+          "drift_warn_ece",
+          "drift_window",
+          "feature_discovery_enabled",
+          "feature_discovery_max_candidates",
+          "feature_discovery_min_history",
+          "feature_discovery_week_interval_days",
+          "model_probs_ledger_enabled",
+          "model_probs_ledger_note",
+          "no_signal_gate",
+          "note",
+          "probability_shrinkage",
+          "regime_apply",
+          "regret_apply",
+          "regret_enabled",
+          "regret_eta",
+          "regret_floor",
+          "regret_forgetting",
+          "regret_min_periods",
+          "regret_window",
+          "uncertainty_decomposition"
+        ],
+        "types": {
+          "auto_apply": "bool",
+          "model_probs_ledger_enabled": "bool",
+          "model_probs_ledger_note": "str",
+          "uncertainty_decomposition": "object",
+          "probability_shrinkage": "object",
+          "no_signal_gate": "object",
+          "draw_process_monitor": "object",
+          "digit_bias_recalibration": "object",
+          "degenerate_model_guard": "object",
+          "note": "str",
+          "conformal_enabled": "bool",
+          "conformal_target_coverage": "number",
+          "conformal_cal_window": "int",
+          "regret_enabled": "bool",
+          "regret_window": "int",
+          "regret_eta": "number",
+          "regret_floor": "number",
+          "regret_forgetting": "number",
+          "regret_min_periods": "int",
+          "regret_apply": "bool",
+          "regime_apply": "bool",
+          "drift_enabled": "bool",
+          "drift_window": "int",
+          "drift_expected_coverage": "number",
+          "drift_coverage_tolerance": "number",
+          "drift_ece_threshold": "number",
+          "drift_min_periods": "int",
+          "drift_warn_ece": "number",
+          "drift_warn_coverage_floor": "number",
+          "feature_discovery_enabled": "bool",
+          "feature_discovery_week_interval_days": "int",
+          "feature_discovery_max_candidates": "int",
+          "feature_discovery_min_history": "int"
+        },
+        "children": {
+          "uncertainty_decomposition": {
+            "kind": "object",
+            "required": [
+              "enabled",
+              "note",
+              "top_k"
+            ],
+            "types": {
+              "enabled": "bool",
+              "top_k": "int",
+              "note": "str"
+            }
+          },
+          "probability_shrinkage": {
+            "kind": "object",
+            "required": [
+              "alpha",
+              "enabled",
+              "note"
+            ],
+            "types": {
+              "enabled": "bool",
+              "alpha": "number",
+              "note": "str"
+            }
+          },
+          "no_signal_gate": {
+            "kind": "object",
+            "required": [
+              "edge_t",
+              "enabled",
+              "flat_epsilon",
+              "lambda_grid",
+              "min_periods",
+              "note",
+              "window"
+            ],
+            "types": {
+              "enabled": "bool",
+              "window": "int",
+              "min_periods": "int",
+              "lambda_grid": "int",
+              "edge_t": "number",
+              "flat_epsilon": "number",
+              "note": "str"
+            }
+          },
+          "draw_process_monitor": {
+            "kind": "object",
+            "required": [
+              "alpha",
+              "bets",
+              "cusum_h",
+              "cusum_shift",
+              "enabled",
+              "note",
+              "warmup"
+            ],
+            "types": {
+              "enabled": "bool",
+              "alpha": "number",
+              "bets": "array",
+              "cusum_shift": "number",
+              "cusum_h": "number",
+              "warmup": "int",
+              "note": "str"
+            },
+            "children": {
+              "bets": {
+                "kind": "array",
+                "required": [],
+                "types": {}
+              }
+            }
+          },
+          "digit_bias_recalibration": {
+            "kind": "object",
+            "required": [
+              "enabled",
+              "floor",
+              "min_samples",
+              "note",
+              "strength",
+              "uniform_skip_maxp",
+              "window"
+            ],
+            "types": {
+              "enabled": "bool",
+              "window": "int",
+              "min_samples": "int",
+              "floor": "number",
+              "uniform_skip_maxp": "number",
+              "strength": "number",
+              "note": "str"
+            }
+          },
+          "degenerate_model_guard": {
+            "kind": "object",
+            "required": [
+              "enabled",
+              "kl_threshold",
+              "min_active",
+              "mode",
+              "note",
+              "report_every",
+              "window"
+            ],
+            "types": {
+              "enabled": "bool",
+              "mode": "str",
+              "kl_threshold": "number",
+              "window": "int",
+              "min_active": "int",
+              "report_every": "int",
+              "note": "str"
+            }
+          }
+        }
+      },
+      "feature_auto_learning": {
+        "kind": "object",
+        "required": [
+          "auto_feature_discovery",
+          "fdr_q_threshold",
+          "invalid_feature_detection",
+          "note",
+          "oos_lift_pp",
+          "permutation_p"
+        ],
+        "types": {
+          "invalid_feature_detection": "bool",
+          "auto_feature_discovery": "bool",
+          "fdr_q_threshold": "number",
+          "permutation_p": "number",
+          "oos_lift_pp": "number",
+          "note": "str"
+        }
+      },
+      "fusion_meta": {
+        "kind": "object",
+        "required": [
+          "enabled",
+          "note"
+        ],
+        "types": {
+          "enabled": "bool",
+          "note": "str"
+        }
+      },
+      "research_sweep": {
+        "kind": "object",
+        "required": [
+          "enabled",
+          "k",
+          "note",
+          "permutation",
+          "step",
+          "train_window"
+        ],
+        "types": {
+          "enabled": "bool",
+          "note": "str",
+          "k": "int",
+          "train_window": "int",
+          "step": "int",
+          "permutation": "object"
+        },
+        "children": {
+          "permutation": {
+            "kind": "object",
+            "required": [
+              "alpha",
+              "enabled",
+              "n_perm",
+              "seed"
+            ],
+            "types": {
+              "enabled": "bool",
+              "n_perm": "int",
+              "seed": "int",
+              "alpha": "number"
+            }
+          }
+        }
+      },
+      "continuous_review": {
+        "kind": "object",
+        "required": [
+          "enabled",
+          "fdr_alpha",
+          "hyperparam_proposal",
+          "min_matched",
+          "min_total_periods",
+          "note",
+          "rolling_window",
+          "strategy_mining"
+        ],
+        "types": {
+          "enabled": "bool",
+          "note": "str",
+          "fdr_alpha": "number",
+          "min_total_periods": "int",
+          "min_matched": "int",
+          "strategy_mining": "object",
+          "hyperparam_proposal": "object",
+          "rolling_window": "object"
+        },
+        "children": {
+          "strategy_mining": {
+            "kind": "object",
+            "required": [
+              "enabled",
+              "permutation"
+            ],
+            "types": {
+              "enabled": "bool",
+              "permutation": "object"
+            },
+            "children": {
+              "permutation": {
+                "kind": "object",
+                "required": [
+                  "alpha",
+                  "enabled",
+                  "n_perm",
+                  "seed"
+                ],
+                "types": {
+                  "enabled": "bool",
+                  "n_perm": "int",
+                  "seed": "int",
+                  "alpha": "number"
+                }
+              }
+            }
+          },
+          "hyperparam_proposal": {
+            "kind": "object",
+            "required": [
+              "enabled",
+              "note"
+            ],
+            "types": {
+              "enabled": "bool",
+              "note": "str"
+            }
+          },
+          "rolling_window": {
+            "kind": "object",
+            "required": [
+              "alpha",
+              "enabled",
+              "max_history",
+              "min_periods",
+              "note",
+              "step",
+              "trend_threshold",
+              "window_len",
+              "z_threshold"
+            ],
+            "types": {
+              "enabled": "bool",
+              "note": "str",
+              "window_len": "int",
+              "step": "int",
+              "alpha": "number",
+              "min_periods": "int",
+              "z_threshold": "number",
+              "trend_threshold": "number",
+              "max_history": "int"
+            }
+          }
+        }
+      },
+      "platform_bus": {
+        "kind": "object",
+        "required": [
+          "hyperparam_validation",
+          "kg_loop_enabled",
+          "note",
+          "research_inputs_dir",
+          "research_lock_enabled",
+          "research_outputs_dir"
+        ],
+        "types": {
+          "note": "str",
+          "research_lock_enabled": "bool",
+          "kg_loop_enabled": "bool",
+          "research_inputs_dir": "str",
+          "research_outputs_dir": "str",
+          "hyperparam_validation": "object"
+        },
+        "children": {
+          "hyperparam_validation": {
+            "kind": "object",
+            "required": [
+              "alpha",
+              "enabled",
+              "max_folds",
+              "n_perm",
+              "note",
+              "seed",
+              "step",
+              "train_window"
+            ],
+            "types": {
+              "enabled": "bool",
+              "note": "str",
+              "train_window": "int",
+              "step": "int",
+              "max_folds": "int",
+              "n_perm": "int",
+              "seed": "int",
+              "alpha": "number"
+            }
+          }
+        }
+      },
+      "signal_gate": {
+        "kind": "object",
+        "required": [
+          "baseline",
+          "enabled",
+          "gate_mode",
+          "max_stat_gate",
+          "min_n",
+          "note",
+          "permutation",
+          "threshold_grid"
+        ],
+        "types": {
+          "enabled": "bool",
+          "note": "str",
+          "baseline": "number",
+          "threshold_grid": "array",
+          "min_n": "int",
+          "gate_mode": "str",
+          "max_stat_gate": "object",
+          "permutation": "object"
+        },
+        "children": {
+          "threshold_grid": {
+            "kind": "array",
+            "required": [],
+            "types": {}
+          },
+          "max_stat_gate": {
+            "kind": "object",
+            "required": [
+              "n_sim"
+            ],
+            "types": {
+              "n_sim": "int"
+            }
+          },
+          "permutation": {
+            "kind": "object",
+            "required": [
+              "alpha",
+              "n_perm",
+              "seed"
+            ],
+            "types": {
+              "n_perm": "int",
+              "alpha": "number",
+              "seed": "int"
+            }
+          }
+        }
+      },
+      "horizon_drift": {
+        "kind": "object",
+        "required": [
+          "drift_long",
+          "drift_quantile",
+          "drift_short",
+          "enabled",
+          "horizons",
+          "k",
+          "min_hist",
+          "note",
+          "permutation"
+        ],
+        "types": {
+          "enabled": "bool",
+          "note": "str",
+          "horizons": "object",
+          "k": "int",
+          "min_hist": "int",
+          "drift_short": "int",
+          "drift_long": "int",
+          "drift_quantile": "number",
+          "permutation": "object"
+        },
+        "children": {
+          "horizons": {
+            "kind": "object",
+            "required": [
+              "long",
+              "medium",
+              "short",
+              "ultra"
+            ],
+            "types": {
+              "short": "int",
+              "medium": "int",
+              "long": "int",
+              "ultra": "int"
+            }
+          },
+          "permutation": {
+            "kind": "object",
+            "required": [
+              "alpha",
+              "n_perm",
+              "seed"
+            ],
+            "types": {
+              "n_perm": "int",
+              "alpha": "number",
+              "seed": "int"
+            }
+          }
+        }
+      },
+      "direction_guidance": {
+        "kind": "object",
+        "required": [
+          "hard_set_enabled",
+          "k5_training_enabled",
+          "note",
+          "observe_enabled",
+          "soft_bias_enabled"
+        ],
+        "types": {
+          "observe_enabled": "bool",
+          "soft_bias_enabled": "bool",
+          "hard_set_enabled": "bool",
+          "k5_training_enabled": "bool",
+          "note": "str"
+        }
+      },
+      "mc_uncertainty": {
+        "kind": "object",
+        "required": [
+          "enabled",
+          "n_samples",
+          "n_samples_fallback",
+          "note",
+          "perf_budget_s",
+          "shadow"
+        ],
+        "types": {
+          "enabled": "bool",
+          "shadow": "bool",
+          "n_samples": "int",
+          "n_samples_fallback": "int",
+          "perf_budget_s": "number",
+          "note": "str"
+        }
+      },
+      "process_governance": {
+        "kind": "object",
+        "required": [
+          "enabled",
+          "ledger",
+          "mode",
+          "note",
+          "shadow_periods_required",
+          "source"
+        ],
+        "types": {
+          "enabled": "bool",
+          "mode": "str",
+          "note": "str",
+          "source": "str",
+          "ledger": "str",
+          "shadow_periods_required": "int"
+        }
+      },
+      "self_learn_health": {
+        "kind": "object",
+        "required": [
+          "bucket_registry_enabled",
+          "calibration_enabled",
+          "correction_advisory_enabled",
+          "correction_advisory_min_periods",
+          "correction_advisory_min_scales",
+          "deviation_trajectory_enabled",
+          "enabled",
+          "entropy_enabled",
+          "entropy_window",
+          "human_correction_enabled",
+          "human_correction_expiry_periods",
+          "human_correction_magnitude_cap",
+          "merit_quality_enabled",
+          "min_periods",
+          "note",
+          "overfit_ratio_enabled",
+          "pattern_shadow_enabled",
+          "stationarity_enabled"
+        ],
+        "types": {
+          "enabled": "bool",
+          "bucket_registry_enabled": "bool",
+          "entropy_enabled": "bool",
+          "calibration_enabled": "bool",
+          "stationarity_enabled": "bool",
+          "overfit_ratio_enabled": "bool",
+          "merit_quality_enabled": "bool",
+          "pattern_shadow_enabled": "bool",
+          "deviation_trajectory_enabled": "bool",
+          "correction_advisory_enabled": "bool",
+          "correction_advisory_min_scales": "int",
+          "correction_advisory_min_periods": "int",
+          "human_correction_enabled": "bool",
+          "human_correction_magnitude_cap": "number",
+          "human_correction_expiry_periods": "int",
+          "min_periods": "int",
+          "entropy_window": "int",
+          "note": "str"
+        }
+      },
+      "orientation_head": {
+        "kind": "object",
+        "required": [
+          "apply_weight",
+          "baseline_mode",
+          "enabled",
+          "eta",
+          "ledger_dir",
+          "min_hist",
+          "mode",
+          "note",
+          "observation_family",
+          "scales",
+          "shrink",
+          "stats",
+          "temp"
+        ],
+        "types": {
+          "enabled": "bool",
+          "mode": "str",
+          "scales": "array",
+          "stats": "array",
+          "eta": "number",
+          "shrink": "number",
+          "baseline_mode": "str",
+          "min_hist": "int",
+          "apply_weight": "number",
+          "temp": "number",
+          "ledger_dir": "str",
+          "observation_family": "str",
+          "note": "str"
+        },
+        "children": {
+          "scales": {
+            "kind": "array",
+            "required": [],
+            "types": {}
+          },
+          "stats": {
+            "kind": "array",
+            "required": [],
+            "types": {}
+          }
+        }
+      },
+      "lateral_supply": {
+        "kind": "object",
+        "required": [
+          "drift_supply_enabled",
+          "edge_supply_enabled",
+          "enabled",
+          "mode",
+          "quota"
+        ],
+        "types": {
+          "enabled": "bool",
+          "mode": "str",
+          "edge_supply_enabled": "bool",
+          "drift_supply_enabled": "bool",
+          "quota": "object"
+        },
+        "children": {
+          "quota": {
+            "kind": "object",
+            "required": [
+              "perception",
+              "supply",
+              "verify"
+            ],
+            "types": {
+              "perception": "object",
+              "supply": "object",
+              "verify": "object"
+            },
+            "children": {
+              "perception": {
+                "kind": "object",
+                "required": [
+                  "duration_s",
+                  "mem_mb"
+                ],
+                "types": {
+                  "mem_mb": "int",
+                  "duration_s": "int"
+                }
+              },
+              "supply": {
+                "kind": "object",
+                "required": [
+                  "duration_s",
+                  "mem_mb"
+                ],
+                "types": {
+                  "mem_mb": "int",
+                  "duration_s": "int"
+                }
+              },
+              "verify": {
+                "kind": "object",
+                "required": [
+                  "duration_s",
+                  "mem_mb"
+                ],
+                "types": {
+                  "mem_mb": "int",
+                  "duration_s": "int"
+                }
+              }
+            }
+          }
+        }
+      },
+      "process_monitor": {
+        "kind": "object",
+        "required": [
+          "enabled",
+          "n_mc",
+          "note"
+        ],
+        "types": {
+          "enabled": "bool",
+          "note": "str",
+          "n_mc": "object"
+        },
+        "children": {
+          "n_mc": {
+            "kind": "object",
+            "required": [
+              "kl",
+              "scan",
+              "spc"
+            ],
+            "types": {
+              "spc": "int",
+              "kl": "int",
+              "scan": "int"
+            }
+          }
+        }
+      },
+      "verification": {
+        "kind": "object",
+        "required": [
+          "note",
+          "pytest_split_enabled"
+        ],
+        "types": {
+          "pytest_split_enabled": "bool",
+          "note": "str"
+        }
+      },
+      "oc_decision": {
+        "kind": "object",
+        "required": [
+          "enabled",
+          "explore_default_n",
+          "mode",
+          "note"
+        ],
+        "types": {
+          "enabled": "bool",
+          "mode": "str",
+          "note": "str",
+          "explore_default_n": "int"
+        }
+      },
+      "learning_contract": {
+        "kind": "object",
+        "required": [
+          "enabled",
+          "note"
+        ],
+        "types": {
+          "enabled": "bool",
+          "note": "str"
+        }
+      },
+      "observability_center": {
+        "kind": "object",
+        "required": [
+          "enabled",
+          "note"
+        ],
+        "types": {
+          "enabled": "bool",
+          "note": "str"
+        }
+      },
+      "prospective_lockbox": {
+        "kind": "object",
+        "required": [
+          "enabled",
+          "lockbox_path",
+          "min_periods",
+          "note"
+        ],
+        "types": {
+          "enabled": "bool",
+          "min_periods": "int",
+          "lockbox_path": "str",
+          "note": "str"
+        }
+      },
+      "supervisory_subsystem": {
+        "kind": "object",
+        "required": [
+          "enabled",
+          "note",
+          "report_dir",
+          "snapshot_path"
+        ],
+        "types": {
+          "enabled": "bool",
+          "report_dir": "str",
+          "snapshot_path": "str",
+          "note": "str"
+        }
+      },
+      "closed_loop_auto_action": {
+        "kind": "object",
+        "required": [
+          "breaker",
+          "cooldown_cycles",
+          "directive_path",
+          "enabled",
+          "execute_actions",
+          "health_block",
+          "ledger_path",
+          "mode",
+          "note",
+          "phase_coupling",
+          "state_path",
+          "verify",
+          "verify_ledger_path",
+          "verify_state_path"
+        ],
+        "types": {
+          "enabled": "bool",
+          "mode": "str",
+          "state_path": "str",
+          "ledger_path": "str",
+          "directive_path": "str",
+          "verify_state_path": "str",
+          "verify_ledger_path": "str",
+          "cooldown_cycles": "int",
+          "execute_actions": "object",
+          "verify": "object",
+          "breaker": "object",
+          "health_block": "object",
+          "phase_coupling": "object",
+          "note": "str"
+        },
+        "children": {
+          "execute_actions": {
+            "kind": "object",
+            "required": [
+              "collect_more_data",
+              "incremental_retrain",
+              "validate_signal"
+            ],
+            "types": {
+              "validate_signal": "bool",
+              "collect_more_data": "bool",
+              "incremental_retrain": "bool"
+            }
+          },
+          "verify": {
+            "kind": "object",
+            "required": [
+              "no_edge_threshold",
+              "pending_max_cycles"
+            ],
+            "types": {
+              "pending_max_cycles": "int",
+              "no_edge_threshold": "int"
+            }
+          },
+          "breaker": {
+            "kind": "object",
+            "required": [
+              "failure_threshold",
+              "reset_after_cycles"
+            ],
+            "types": {
+              "failure_threshold": "int",
+              "reset_after_cycles": "int"
+            }
+          },
+          "health_block": {
+            "kind": "object",
+            "required": [
+              "exempt_readonly",
+              "note"
+            ],
+            "types": {
+              "exempt_readonly": "bool",
+              "note": "str"
+            }
+          },
+          "phase_coupling": {
+            "kind": "object",
+            "required": [
+              "coherent_r",
+              "enabled",
+              "history_path",
+              "incoherent_r",
+              "min_history",
+              "note"
+            ],
+            "types": {
+              "enabled": "bool",
+              "history_path": "str",
+              "min_history": "int",
+              "coherent_r": "number",
+              "incoherent_r": "number",
+              "note": "str"
+            }
+          }
+        }
+      },
+      "direction_admission_shadow": {
+        "kind": "object",
+        "required": [
+          "_comment",
+          "baseline",
+          "edge_promote",
+          "enabled",
+          "max_cards",
+          "seed",
+          "test_window",
+          "time_budget_s"
+        ],
+        "types": {
+          "enabled": "bool",
+          "test_window": "int",
+          "seed": "int",
+          "baseline": "str",
+          "_comment": "str",
+          "max_cards": "int",
+          "time_budget_s": "int",
+          "edge_promote": "bool"
+        }
+      },
+      "stage_budgets": {
+        "kind": "object",
+        "required": [
+          "_comment",
+          "evaluation",
+          "feature_experiments",
+          "strategy_optimization"
+        ],
+        "types": {
+          "_comment": "str",
+          "evaluation": "object",
+          "strategy_optimization": "object",
+          "feature_experiments": "object"
+        },
+        "children": {
+          "evaluation": {
+            "kind": "object",
+            "required": [
+              "heartbeat_every_s",
+              "max_minutes",
+              "target_minutes",
+              "test_window"
+            ],
+            "types": {
+              "target_minutes": "int",
+              "max_minutes": "int",
+              "test_window": "int",
+              "heartbeat_every_s": "int"
+            }
+          },
+          "strategy_optimization": {
+            "kind": "object",
+            "required": [
+              "heartbeat_every_s",
+              "max_minutes",
+              "target_minutes",
+              "test_window"
+            ],
+            "types": {
+              "target_minutes": "int",
+              "max_minutes": "int",
+              "test_window": "int",
+              "heartbeat_every_s": "int"
+            }
+          },
+          "feature_experiments": {
+            "kind": "object",
+            "required": [
+              "heartbeat_every_s",
+              "max_minutes",
+              "target_minutes"
+            ],
+            "types": {
+              "target_minutes": "int",
+              "max_minutes": "int",
+              "heartbeat_every_s": "int"
+            }
+          }
+        }
+      }
+    }
+  },
+  "self_learn_state_buckets.json": {
+    "kind": "object",
+    "required": [
+      "buckets",
+      "default_bucket",
+      "min_sources_for_ok",
+      "note",
+      "predicate_op_vocabulary",
+      "registry_version",
+      "schema_version"
+    ],
+    "types": {
+      "schema_version": "str",
+      "registry_version": "str",
+      "default_bucket": "str",
+      "min_sources_for_ok": "int",
+      "predicate_op_vocabulary": "array",
+      "note": "str",
+      "buckets": "array"
+    },
+    "children": {
+      "predicate_op_vocabulary": {
+        "kind": "array",
+        "required": [],
+        "types": {}
+      },
+      "buckets": {
+        "kind": "array",
+        "required": [],
+        "types": {}
+      }
+    }
+  },
+  "shadow_gate_config.json": {
+    "kind": "object",
+    "required": [
+      "_boundary",
+      "_comment",
+      "_created",
+      "direction_arbiter_d2",
+      "experiment_runner",
+      "regime_exploiter_d5",
+      "signal_gate"
+    ],
+    "types": {
+      "_comment": "str",
+      "_created": "str",
+      "_boundary": "str",
+      "direction_arbiter_d2": "bool",
+      "regime_exploiter_d5": "bool",
+      "signal_gate": "bool",
+      "experiment_runner": "bool"
+    }
+  },
+  "ssl_bridge.json": {
+    "kind": "object",
+    "required": [
+      "_boundary",
+      "_comment",
+      "_created",
+      "_switch_semantics",
+      "apply_to_prediction",
+      "artifact_path",
+      "artifact_sha256",
+      "enabled",
+      "expected_report_version",
+      "feature_contract_source",
+      "on_error",
+      "require_contract_cols",
+      "schema_version",
+      "verdict_allowlist"
+    ],
+    "types": {
+      "_comment": "str",
+      "_created": "str",
+      "_boundary": "str",
+      "_switch_semantics": "str",
+      "enabled": "bool",
+      "schema_version": "str",
+      "artifact_path": "str",
+      "artifact_sha256": "str",
+      "expected_report_version": "str",
+      "verdict_allowlist": "array",
+      "require_contract_cols": "int",
+      "feature_contract_source": "str",
+      "apply_to_prediction": "bool",
+      "on_error": "str"
+    },
+    "children": {
+      "verdict_allowlist": {
+        "kind": "array",
+        "required": [],
+        "types": {}
+      }
+    }
+  },
+  "system_config.json": {
+    "kind": "object",
+    "required": [
+      "events",
+      "features",
+      "logging",
+      "prediction",
+      "scheduling",
+      "training",
+      "workflow"
+    ],
+    "types": {
+      "workflow": "object",
+      "events": "object",
+      "features": "object",
+      "training": "object",
+      "prediction": "object",
+      "scheduling": "object",
+      "logging": "object"
+    },
+    "children": {
+      "workflow": {
+        "kind": "object",
+        "required": [
+          "default_timeout",
+          "max_retry_attempts",
+          "persistence_dir",
+          "retry_delay_seconds",
+          "state_file",
+          "template_dir"
+        ],
+        "types": {
+          "persistence_dir": "str",
+          "template_dir": "str",
+          "state_file": "str",
+          "default_timeout": "int",
+          "max_retry_attempts": "int",
+          "retry_delay_seconds": "int"
+        }
+      },
+      "events": {
+        "kind": "object",
+        "required": [
+          "async_processing",
+          "error_handling",
+          "max_history_size"
+        ],
+        "types": {
+          "max_history_size": "int",
+          "async_processing": "bool",
+          "error_handling": "str"
+        }
+      },
+      "features": {
+        "kind": "object",
+        "required": [
+          "cache_enabled",
+          "config_dirs",
+          "validation_enabled"
+        ],
+        "types": {
+          "config_dirs": "array",
+          "cache_enabled": "bool",
+          "validation_enabled": "bool"
+        },
+        "children": {
+          "config_dirs": {
+            "kind": "array",
+            "required": [],
+            "types": {}
+          }
+        }
+      },
+      "training": {
+        "kind": "object",
+        "required": [
+          "stages",
+          "timeout_per_stage"
+        ],
+        "types": {
+          "stages": "array",
+          "timeout_per_stage": "object"
+        },
+        "children": {
+          "stages": {
+            "kind": "array",
+            "required": [],
+            "types": {}
+          },
+          "timeout_per_stage": {
+            "kind": "object",
+            "required": [
+              "data_processing",
+              "feature_engineering",
+              "model_evaluation",
+              "model_training",
+              "report_generation"
+            ],
+            "types": {
+              "data_processing": "int",
+              "feature_engineering": "int",
+              "model_training": "int",
+              "model_evaluation": "int",
+              "report_generation": "int"
+            }
+          }
+        }
+      },
+      "prediction": {
+        "kind": "object",
+        "required": [
+          "cache_enabled",
+          "cache_ttl_seconds",
+          "timeout"
+        ],
+        "types": {
+          "timeout": "int",
+          "cache_enabled": "bool",
+          "cache_ttl_seconds": "int"
+        }
+      },
+      "scheduling": {
+        "kind": "object",
+        "required": [
+          "max_concurrent_tasks",
+          "retry_on_failure",
+          "timezone"
+        ],
+        "types": {
+          "timezone": "str",
+          "retry_on_failure": "bool",
+          "max_concurrent_tasks": "int"
+        }
+      },
+      "logging": {
+        "kind": "object",
+        "required": [
+          "backup_count",
+          "file_rotation",
+          "format",
+          "level",
+          "max_bytes"
+        ],
+        "types": {
+          "level": "str",
+          "format": "str",
+          "file_rotation": "bool",
+          "max_bytes": "int",
+          "backup_count": "int"
+        }
+      }
+    }
+  },
+  "training_status.json": {
+    "kind": "object",
+    "required": [
+      "last_completed_period",
+      "last_training_date",
+      "last_training_time",
+      "note",
+      "skip_recovery",
+      "status"
+    ],
+    "types": {
+      "note": "str",
+      "skip_recovery": "bool",
+      "last_completed_period": "str",
+      "last_training_time": "str",
+      "last_training_date": "str",
+      "status": "str"
+    }
+  },
+  "watchdog_config.json": {
+    "kind": "object",
+    "required": [
+      "check_interval",
+      "main_process",
+      "max_restarts",
+      "prevent_sleep",
+      "restart_cooldown"
+    ],
+    "types": {
+      "main_process": "str",
+      "check_interval": "int",
+      "max_restarts": "int",
+      "restart_cooldown": "int",
+      "prevent_sleep": "bool"
+    }
+  },
+  "workflow_config.json": {
+    "kind": "object",
+    "required": [
+      "enabled",
+      "intelligent_scheduling",
+      "retry",
+      "state"
+    ],
+    "types": {
+      "enabled": "bool",
+      "retry": "object",
+      "intelligent_scheduling": "object",
+      "state": "object"
+    },
+    "children": {
+      "retry": {
+        "kind": "object",
+        "required": [
+          "backoff_factor",
+          "base_delay",
+          "max_delay",
+          "max_retries"
+        ],
+        "types": {
+          "max_retries": "int",
+          "base_delay": "int",
+          "max_delay": "int",
+          "backoff_factor": "int"
+        }
+      },
+      "intelligent_scheduling": {
+        "kind": "object",
+        "required": [
+          "callback_chain_enabled",
+          "callback_chain_note",
+          "check_interval",
+          "early_execution_enabled",
+          "enabled",
+          "missed_task_catchup_enabled"
+        ],
+        "types": {
+          "enabled": "bool",
+          "check_interval": "int",
+          "early_execution_enabled": "bool",
+          "missed_task_catchup_enabled": "bool",
+          "callback_chain_enabled": "bool",
+          "callback_chain_note": "str"
+        }
+      },
+      "state": {
+        "kind": "object",
+        "required": [
+          "persistence_enabled",
+          "state_file_path"
+        ],
+        "types": {
+          "persistence_enabled": "bool",
+          "state_file_path": "str"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,187 @@
+{
+  "generated_at": "2026-12-22",
+  "seed": 20261222,
+  "alpha": 0.05,
+  "clip": 8.0,
+  "kappa_grid": [
+    0.05,
+    0.1,
+    0.2,
+    0.4,
+    0.8,
+    1.6
+  ],
+  "E1_real_data": {
+    "status": "OK",
+    "rows": 7794,
+    "discovery_span": [
+      2727,
+      5455
+    ],
+    "channels_tested": 120,
+    "abs_delta_nll_percentiles": {
+      "p50": 0.078588,
+      "p90": 0.210809,
+      "p99": 0.372365,
+      "p999": 0.531613,
+      "max": 0.94405
+    },
+    "clip": 8.0,
+    "clip_fraction": 0.0,
+    "per_position": [
+      {
+        "position": "wan",
+        "channels": 24,
+        "bh": 0,
+        "by": 0,
+        "ebh": 0,
+        "min_mean_delta": 0.002741,
+        "max_log_e": -0.6461
+      },
+      {
+        "position": "qian",
+        "channels": 24,
+        "bh": 0,
+        "by": 0,
+        "ebh": 0,
+        "min_mean_delta": 0.001853,
+        "max_log_e": -0.6402
+      },
+      {
+        "position": "bai",
+        "channels": 24,
+        "bh": 0,
+        "by": 0,
+        "ebh": 0,
+        "min_mean_delta": 0.000698,
+        "max_log_e": -0.6325
+      },
+      {
+        "position": "shi",
+        "channels": 24,
+        "bh": 0,
+        "by": 0,
+        "ebh": 0,
+        "min_mean_delta": 0.003168,
+        "max_log_e": -0.6489
+      },
+      {
+        "position": "ge",
+        "channels": 24,
+        "bh": 0,
+        "by": 0,
+        "ebh": 0,
+        "min_mean_delta": 0.003616,
+        "max_log_e": -0.6519
+      }
+    ]
+  },
+  "E2_ville": {
+    "reps": 1200,
+    "n": 120,
+    "sd": 0.6,
+    "threshold": 20.0,
+    "empirical_type1": 0.0,
+    "bound": 0.05
+  },
+  "E3_fdr_power": {
+    "delta=0.0": {
+      "fdr": {
+        "bh": 0.05,
+        "by": 0.0,
+        "ebh": 0.0
+      },
+      "power": {
+        "bh": 0.0,
+        "by": 0.0,
+        "ebh": 0.0
+      }
+    },
+    "delta=0.1": {
+      "fdr": {
+        "bh": 0.0343,
+        "by": 0.0049,
+        "ebh": 0.0
+      },
+      "power": {
+        "bh": 0.9861,
+        "by": 0.9597,
+        "ebh": 0.0
+      }
+    },
+    "delta=0.2": {
+      "fdr": {
+        "bh": 0.0387,
+        "by": 0.0073,
+        "ebh": 0.0
+      },
+      "power": {
+        "bh": 1.0,
+        "by": 1.0,
+        "ebh": 0.0
+      }
+    },
+    "settings": {
+      "m": 120,
+      "n": 300,
+      "rho": 0.7,
+      "alpha": 0.05,
+      "reps": 60
+    }
+  },
+  "E4_stream_fwer": {
+    "reps": 30,
+    "rounds": 60,
+    "m": 120,
+    "empirical_stream_fwer": {
+      "bh": 0.9,
+      "by": 0.5667,
+      "ebh": 0.0,
+      "stream": 0.0
+    },
+    "bound": 0.05,
+    "note": "全零假设：任何拒绝都是假发现，故流级 FWER = P(至少一次拒绝)"
+  },
+  "E5_power_frontier": {
+    "m": 120,
+    "threshold_log_e": 7.7832,
+    "clip": 8.0,
+    "rows": [
+      {
+        "delta": 0.1,
+        "n_star_grid": 30400,
+        "n_star_analytic": 30640,
+        "log_e_at_n_300": -0.05,
+        "log_e_at_n_3000": 0.3277
+      },
+      {
+        "delta": 0.2,
+        "n_star_grid": 7600,
+        "n_star_analytic": 7660,
+        "log_e_at_n_300": 0.1678,
+        "log_e_at_n_3000": 2.4469
+      },
+      {
+        "delta": 0.3,
+        "n_star_grid": 3600,
+        "n_star_analytic": 3404,
+        "log_e_at_n_300": 0.4427,
+        "log_e_at_n_3000": 6.4361
+      },
+      {
+        "delta": 0.5,
+        "n_star_grid": 1300,
+        "n_star_analytic": 1226,
+        "log_e_at_n_300": 1.2156,
+        "log_e_at_n_3000": 20.7088
+      },
+      {
+        "delta": 0.8,
+        "n_star_grid": 700,
+        "n_star_analytic": 479,
+        "log_e_at_n_300": 2.9323,
+        "log_e_at_n_3000": 43.2082
+      }
+    ]
+  }
+}

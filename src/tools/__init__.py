@@ -50,4 +50,4 @@ __all__ = [
     "reset_registry",
 ]
 
-__version__ = "V10.3"
+__version__ = "V10.4"

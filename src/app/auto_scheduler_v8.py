@@ -1,6 +1,6 @@
 """
 智能自动化分析系统 - 后台持续学习进化
-调度流程优化模块 V10.3
+调度流程优化模块 V10.4
 增强: 统一错误分类、结构化日志、错误恢复机制、任务调度监控
 包含任务失败重试机制、异常报警系统、任务状态持久化、任务依赖管理等功能
 新增: 特征版本管理、系统健康监控
@@ -6633,7 +6633,7 @@ class AutoSchedulerV8(TaskHandlersMixin):
         ).hexdigest()[:8]
 
         logger.info("\n" + "=" * 80)
-        logger.info("排列五智能自动化学习分析系统 V10.3 启动")
+        logger.info("排列五智能自动化学习分析系统 V10.4 启动")
         logger.info(f"[系统标识] PID={current_pid} SID={unique_id}")
         logger.info("后台持续学习进化模式")
         logger.info("=" * 80)

@@ -764,7 +764,7 @@ def generate_html_report(
         <!-- 底部 -->
         <div class="footer">
             <div class="footer-text">
-                PL5智能预测系统 V10.3 | 基于深度学习与数理统计<br>
+                PL5智能预测系统 V10.4 | 基于深度学习与数理统计<br>
                 本报告由系统自动生成
             </div>
         </div>

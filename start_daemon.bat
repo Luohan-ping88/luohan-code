@@ -1,6 +1,6 @@
 @echo off
 chcp 65001 >nul
-title PL5后台启动器 V10.3
+title PL5后台启动器 V10.4
 color 0A
 
 echo.

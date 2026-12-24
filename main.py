@@ -1,6 +1,6 @@
 #!/usr/bin/env python
 """
-PL5 V10.3 主程序 - 统一入口
+PL5 V10.4 主程序 - 统一入口
 整合传统编排器和Agent编排器，支持6模型融合预测
 
 用法:
@@ -149,7 +149,7 @@ def _save_models_guarded(predictor, feature_cols: list[str], *, force: bool) -> 
 def cmd_train(args):
     """执行训练流程"""
     logger.info("=" * 60)
-    logger.info("PL5 V10.3 训练流程")
+    logger.info("PL5 V10.4 训练流程")
     logger.info("=" * 60)
 
     from src.core.data.collector import PL5DataCollector
@@ -184,7 +184,7 @@ def cmd_train(args):
     import json
 
     training_info = {
-        "model_version": "V10.3",
+        "model_version": "V10.4",
         "training_time": elapsed,
         "feature_count": len(feature_cols),
         "data_count": len(df),
@@ -213,7 +213,7 @@ def cmd_train(args):
 def cmd_predict(args):
     """执行预测流程"""
     logger.info("=" * 60)
-    logger.info("PL5 V10.3 预测流程")
+    logger.info("PL5 V10.4 预测流程")
     logger.info("=" * 60)
 
     from src.core.data.collector import PL5DataCollector
@@ -302,7 +302,7 @@ def cmd_predict(args):
 def cmd_analyze(args):
     """执行分析并发送邮件"""
     logger.info("=" * 60)
-    logger.info("PL5 V10.3 分析与邮件发送")
+    logger.info("PL5 V10.4 分析与邮件发送")
     logger.info("=" * 60)
 
     from src.app.analyze_and_send import analyze_and_send
@@ -320,7 +320,7 @@ def cmd_analyze(args):
 def cmd_schedule(args):
     """启动自动调度器"""
     logger.info("=" * 60)
-    logger.info("PL5 V10.3 自动调度器")
+    logger.info("PL5 V10.4 自动调度器")
     logger.info("=" * 60)
 
     from src.app.auto_scheduler_v8 import AutoSchedulerV8
@@ -373,7 +373,7 @@ def cmd_schedule(args):
 def cmd_status(args):
     """查看系统状态"""
     logger.info("=" * 60)
-    logger.info("PL5 V10.3 系统状态")
+    logger.info("PL5 V10.4 系统状态")
     logger.info("=" * 60)
 
     import json
@@ -420,7 +420,7 @@ def cmd_status(args):
 def main():
     """主函数"""
     parser = argparse.ArgumentParser(
-        description="PL5 V10.3 排列五智能预测系统",
+        description="PL5 V10.4 排列五智能预测系统",
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog="""
 示例:

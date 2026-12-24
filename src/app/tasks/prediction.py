@@ -370,7 +370,7 @@ def run_final_prediction(self):
                 period=_o25_period,
                 predictions=prediction,
                 model_info={
-                    "model_version": "V10.3",
+                    "model_version": "V10.4",
                     "feature_selection_method": feat_setup.get(
                         "feature_selection_method"
                     ),

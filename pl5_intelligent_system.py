@@ -1,5 +1,5 @@
 """
-[已废弃 / DEPRECATED] PL5 智能化排列五推理研究分析系统 V10.3
+[已废弃 / DEPRECATED] PL5 智能化排列五推理研究分析系统 V10.4
 主入口文件 - 整合所有组件，启动智能系统
 使用 EnhancedPL5Predictor (V10) 预测器
 
@@ -27,7 +27,7 @@ logger = logging.getLogger(__name__)
 
 class PL5IntelligentSystem:
     """
-    PL5 智能化排列五推理研究分析系统 V10.3
+    PL5 智能化排列五推理研究分析系统 V10.4
 
     系统架构：
     1. 数据层：向量数据库（FAISS）、RAG检索系统
@@ -46,7 +46,7 @@ class PL5IntelligentSystem:
     async def start(self):
         """启动系统"""
         logger.info("=" * 80)
-        logger.info("🤖 PL5 智能化排列五推理研究分析系统 V10.3")
+        logger.info("🤖 PL5 智能化排列五推理研究分析系统 V10.4")
         logger.info("📊 使用 EnhancedPL5Predictor (V10) 预测器")
         logger.info("=" * 80)
 

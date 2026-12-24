@@ -9,7 +9,7 @@ rem 控制流（if / set / echo / chcp）全为 ASCII，不受影响；重跑即
 rem 注: 本节 rem 文字刻意避免尖括号与竖线，防止被当成重定向/管道解析。
 rem ------------------------------------------------------------------
 
-REM PL5 自动化部署脚本 V10.3
+REM PL5 自动化部署脚本 V10.4
 REM 用于部署PL5排列五预测系统
 
 REM 脚本目录
@@ -22,7 +22,7 @@ set "LOG_FILE=%PROJECT_ROOT%\logs\deploy.log"
 REM 确保日志目录存在
 mkdir "%PROJECT_ROOT%\logs" 2>nul
 
-echo === PL5 自动化部署脚本 V10.3 ===
+echo === PL5 自动化部署脚本 V10.4 ===
 echo %date% %time% - 开始部署 >> "%LOG_FILE%"
 
 REM 检查Python环境

@@ -1,6 +1,6 @@
 @echo off
 chcp 65001 >nul
-title PL5 服务停止器 V10.3
+title PL5 服务停止器 V10.4
 color 0C
 cd /d "%~dp0"
 rem [A10 2026-10-25] 强制项目 venv 解释器，禁止落到 PATH 上的任意 python

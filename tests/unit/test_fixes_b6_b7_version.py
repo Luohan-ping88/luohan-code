@@ -199,15 +199,15 @@ class TestB8MemorySafeFeatureSelection:
 class TestVersionConsistency:
     @pytest.mark.unit
     def test_package_versions_unified(self):
-        assert src.__version__ == "10.3.0", f"src.__version__ 应为 10.3.0，实际 {src.__version__}"
+        assert src.__version__ == "10.4.0", f"src.__version__ 应为 10.4.0，实际 {src.__version__}"
         assert (
-            src.tools.__version__ == "V10.3"
-        ), f"src.tools.__version__ 应为 V10.3，实际 {src.tools.__version__}"
+            src.tools.__version__ == "V10.4"
+        ), f"src.tools.__version__ 应为 V10.4，实际 {src.tools.__version__}"
 
     @pytest.mark.unit
-    def test_main_py_declares_v10_3(self):
+    def test_main_py_declares_v10_4(self):
         main_src = (PROJECT_ROOT / "main.py").read_text(encoding="utf-8")
-        assert "PL5 V10.3" in main_src, "main.py 未声明 V10.3（版本基准漂移）"
+        assert "PL5 V10.4" in main_src, "main.py 未声明 V10.4（版本基准漂移）"
 
 
 # ═══════════════════════════════════════════════════════════════════════

@@ -557,7 +557,7 @@ def analyze_and_send(verification_results=None, precomputed_predictions=None, se
     start_time = time.time()
 
     logger.info("=" * 80)
-    logger.info("排列五高阶数理分析预测系统 V10.3")
+    logger.info("排列五高阶数理分析预测系统 V10.4")
     logger.info("推理研究分析 & 邮件发送")
     logger.info("=" * 80)
     logger.info(f"开始时间: {time.strftime('%H:%M:%S')}")
@@ -1118,7 +1118,7 @@ def analyze_and_send(verification_results=None, precomputed_predictions=None, se
 
     # 加载训练信息
     training_info = {
-        'model_version': 'V10.3',
+        'model_version': 'V10.4',
         'training_time': 0,
         'feature_count': len(feature_cols),
         'data_count': len(df),
@@ -1189,7 +1189,7 @@ def analyze_and_send(verification_results=None, precomputed_predictions=None, se
 
     text_report = f"""
 ================================================================================
-排列五高阶数理分析预测系统 V10.3
+排列五高阶数理分析预测系统 V10.4
 第{period}期推理研究分析报告
 ================================================================================
 
@@ -1199,7 +1199,7 @@ def analyze_and_send(verification_results=None, precomputed_predictions=None, se
 分析窗口: 最近30期
 
 【二、模型信息】
-模型版本: {training_info.get('model_version', 'V10.3')}
+模型版本: {training_info.get('model_version', 'V10.4')}
 训练状态: {training_info.get('training_status', 'SUCCESS')}
 训练时间: {training_info.get('training_time', 0):.2f} 秒
 特征数量: {training_info.get('feature_count', len(feature_cols))}
@@ -1298,7 +1298,7 @@ Kendall's tau: {analysis_data['copula']['max_tau']:.4f}
 
 ================================================================================
 报告生成时间: {now_utc8().strftime('%Y-%m-%d %H:%M:%S')}
-排列五高阶数理分析预测系统 V10.3 | 增强版
+排列五高阶数理分析预测系统 V10.4 | 增强版
 ================================================================================
 """
 
@@ -1589,7 +1589,7 @@ Kendall's tau: {analysis_data['copula']['max_tau']:.4f}
             sender = EmailSender(sender_email, auth_code)
             sender.send_report(
                 recipient_email=recipient_email,
-                subject=f"排列五第{period}期预测分析报告 V10.3 - {now_utc8().strftime('%Y-%m-%d')}",
+                subject=f"排列五第{period}期预测分析报告 V10.4 - {now_utc8().strftime('%Y-%m-%d')}",
                 html_content=html_report,
                 text_content=text_report
             )
@@ -1717,7 +1717,7 @@ Kendall's tau: {analysis_data['copula']['max_tau']:.4f}
             logger.warning(f"⚠ 超过{_dl_text}，本轮未请求发送邮件")
 
     logger.info("\n" + "=" * 80)
-    logger.info("V10.3 模型推理分析完成!")
+    logger.info("V10.4 模型推理分析完成!")
     logger.info("=" * 80)
 
     # ─────────────────────────────────────────
@@ -1743,7 +1743,7 @@ Kendall's tau: {analysis_data['copula']['max_tau']:.4f}
         # 【修复 2026-08-19】model_info 此前未传 → 归档 model_info 恒空(0/148)。
         # 落盘模型运行时配置(集成方法/特征数/特征选择方式/是否策略驱动)
         model_info = {
-            'model_version': training_info.get('model_version', 'V10.3'),
+            'model_version': training_info.get('model_version', 'V10.4'),
             'ensemble_method': getattr(predictor, 'ensemble_method', 'weighted_average'),
             'feature_count': len(feature_cols) if feature_cols else 0,
             'feature_selection_method': feature_selection_method,

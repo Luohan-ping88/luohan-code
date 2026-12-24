@@ -178,7 +178,7 @@ def run_send_report(self):
         from src.core.data.collector import PL5DataCollector
 
         training_info = {
-            "model_version": "V10.3",
+            "model_version": "V10.4",
             "training_time": 0,
             "feature_count": 0,
             "data_count": 0,
@@ -364,7 +364,7 @@ def run_send_report(self):
         report_info = {
             "report_time": now_utc8().isoformat(),
             "prediction_period": next_period,
-            "model_version": training_info.get("model_version", "V10.3"),
+            "model_version": training_info.get("model_version", "V10.4"),
             "training_status": training_info.get("training_status", "SUCCESS"),
             "training_time": training_info.get("training_time", 0),
             "latest_data_period": training_info.get("latest_period", ""),

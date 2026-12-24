@@ -454,7 +454,7 @@ def run_train(self):
 
         # 保存训练信息（【修复BUG-04】latest_period 强制转 str，防止 numpy.int64 序列化失败）
         training_info = {
-            "model_version": "V10.3",
+            "model_version": "V10.4",
             "training_time": (now_utc8() - start_time).total_seconds(),
             "feature_count": len(feature_cols),
             "data_count": len(df),

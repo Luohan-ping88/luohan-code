@@ -1,0 +1,81 @@
+=== PL5 日循环关键日志摘录（2026-12-24 · 云端副本 pl5-run @917f423）===
+生成: 2026-12-24T16:25+08:00   进程: PID 11877（elapsed 约 4h，仍在 16 阶段主链推进）
+全文: /workspace/luohan-code-uee2ov3w/pl5-run/logs/cycle_20261224.log（23 万行）
+
+--- 1) 启动与 16 阶段主链 ---
+[12:25:54] PL5 V10.3 自动调度器
+[12:25:56] 配置加载成功: config/scheduler_config_v8.json
+[12:25:56] [effective_config] hash=26f472df88b7de51 conflicts=3 warnings=4
+[12:25:56] [任务链] 主链任务顺序: ['data_fetch', 'reconcile_archive', 'evaluation', 'optimization',
+            'training', 'self_evolve', 'incremental_training', 'first_prediction_verification',
+            'second_prediction_verification', 'third_prediction_verification',
+            'deep_strategy_optimization', 'prediction_preview', 'final_prediction',
+            'final_prediction_verification', 'pre_sale_prediction', 'send_report']
+
+--- 2) 数据采集（成功，无降级）---
+[13:05:21]   最新期号: 2026343
+[13:05:22] [OPERATION_SUCCESS] DATA_FETCH | duration=654.49ms |
+           result={'source': 'lecai', 'record_count': 7818, 'errors_count': 0, 'fallback_used': False}
+（上游一次 curl 取到 429，但采集器按自身 UA 取回 366,891 字符，解析 7,818 条、失败 0）
+
+--- 3) 契约锁缺失 DEBT（此前是静默 return None）---
+{"action": "LOCK_MISSING", "debt": "DEBT: CONTRACT_LOCK_MISSING",
+ "lock_path": ".../pl5-run/models/feature_versions/CONTRACT_LOCK.json",
+ "lock_present": false, "lock_locked": false, "timestamp": "2026-12-24T12:26:39.742000+08:00"}
+
+--- 4) 动态验证 8 候选（feature_experiments 阶段）---
+[13:21:19] 特征组合 baseline_rfe_50 验证完成，准确率: 0.8000
+[13:38:15] 特征组合 baseline_rfe_100 验证完成，准确率: 0.7600
+[13:54:32] 特征组合 info_chaos_rfe_50 验证完成，准确率: 0.8200
+[14:09:36] 特征组合 info_chaos_rfe_100 验证完成，准确率: 0.7800
+[14:24:27] 特征组合 vol_causality_rfe_50 验证完成，准确率: 0.8500
+[14:39:04] 特征组合 vol_causality_rfe_100 验证完成，准确率: 0.8000
+[14:53:31] 特征组合 cross_rfe_50 验证完成，准确率: 0.8300
+[15:07:40] 特征组合 cross_rfe_100 验证完成，准确率: 0.8600
+[15:07:40] [阶段预算] stage=feature_experiments status=done elapsed=122.30min target=120.0 min over_budget=True
+
+--- 5) 守卫拦截（15:07:40，核心证据）---
+[15:07:40] [INFO] 最佳特征组合: cross_rfe_100，准确率: 0.8600，特征数: 131
+           （确定性择优：准确率降序+特征数升序）
+[15:07:40] [ERROR] [契约守卫] DEBT: CONTRACT_SELECT_TOP_DOWNGRADE_BLOCKED：
+           拒绝把契约列数从 171 降级为 100（source=dynamic_validation，
+           现有 .../pl5-run/models/best_feature_config.json）。无契约锁时动态验证候选只有
+           50/100，落盘会造成生产 171 列契约每天被改写。如确需降维，请先补
+           CONTRACT_LOCK.json 或置 PL5_ALLOW_CONTRACT_DOWNGRADE=1 并留评审记录。
+[15:07:40] [ERROR] [动态验证] DEBT: CONTRACT_SELECT_TOP_DOWNGRADE_BLOCKED：
+           候选 select_top=100 低于已落盘契约 171，已拒绝覆盖；
+           本次返回既有契约 {'select_top': 171, 'feature_selection_method': 'rfe'}
+[15:07:40] [INFO] 【动态特征验证】完成！最佳配置: {'select_top': 171, 'feature_selection_method': 'rfe'}
+[15:07:40] [INFO] [契约守卫] 特征配置已保存到: .../logs/best_feature_config.json (source=_save_feature_config)
+[15:07:40] [INFO] [契约守卫] 特征配置已保存到: .../models/best_feature_config.json (source=_save_feature_config)
+
+--- 6) 拦截后当轮训练真的用 171 列（不是只在盘上 171）---
+[15:07:42] engineer - INFO - extract_all_features: select_top=171, type=<class 'int'>
+[15:07:42] engineer - INFO -   [契约锁] latest.json 无契约列, 保留 RFE 重建结果
+[15:07:42] engineer - INFO - 调用 _select_features: n_features=171
+
+--- 7) 随后进入正常「特征版本模式」（设计路径，非契约失败）---
+[15:50:26] [特征版本] 已保存版本: v20261224_155026_743984fa (特征数: 151)
+[15:50:26]   特征版本已保存: v20261224_155026_743984fa
+[16:05:12] [StrategyEvaluator] 特征契约已建立：使用训练时的 151 个特征列
+[16:05:14] extract_all_features: select_top=None  → 版本模式：按 151 列契约筛选，不做 RFE
+
+--- 8) 守卫台账（完整两行）---
+{"action": "LOCK_MISSING", "debt": "DEBT: CONTRACT_LOCK_MISSING", "lock_present": false,
+ "lock_locked": false, "timestamp": "2026-12-24T12:26:39.742000+08:00"}
+{"action": "DOWNGRADE_BLOCKED", "debt": "DEBT: CONTRACT_SELECT_TOP_DOWNGRADE_BLOCKED",
+ "source": "dynamic_validation", "existing_select_top": 171, "candidate_select_top": 100,
+ "existing_path": ".../pl5-run/models/best_feature_config.json",
+ "timestamp": "2026-12-24T15:07:40.380363+08:00"}
+
+--- 9) 落盘契约（保持 171，last_updated 更新）---
+{
+  "best_config": {"select_top": 171, "feature_selection_method": "rfe"},
+  "last_updated": "2026-12-24T15:51:50+08:00"
+}
+
+--- 10) 摘录时的进度 ---
+[16:18:58] [EnhancedPredictor] Copula 模型训练完成
+[16:18:58] [N-09] Copula 跨位置 Kendall τ（n=7793）平均|τ|=0.0062，最大|τ|=0.0168(p=0.026)，
+           FDR-BH(q=0.05) 显著位置对 = 0/20
+（主链仍在 training/self_evolve 区段反复训练：每轮 13 min 左右，171 列契约比上一轮 50 列更慢）

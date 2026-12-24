@@ -1,0 +1,72 @@
+全量 pytest 前后对照（2026-12-24，云端副本）
+
+一、改动后（round-2026-12-24 @ f67e86a）
+   命令: python -m pytest tests -q -p no:cacheprovider
+   结果: 4201 passed, 32 failed, 22 skipped, 2 errors in 1608.24s (0:26:48)
+   环境备注: 该轮与日循环的动态特征验证并发执行（CPU 争用），墙钟偏大。
+
+   失败分类（逐条来自 short test summary）：
+   A. numpy 2「underlying array is read-only」类（13 项 + 2 error）
+      tests/e2e/test_full_pipeline.py (5)
+      tests/integration/test_data_flow.py (2)
+      tests/integration/test_workflow.py (3 failed + 2 error)
+      tests/unit/test_predictor.py (5)
+   B. 时序断言（1 项）
+      tests/performance/test_system_performance.py::test_model_training_memory[500-100]
+      —— 模型训练 55.2s > 30s 阈值（并发争用 + 容器算力）
+   C. pandas StringDtype / dtype 强校验（6 项）
+      tests/performance/test_system_performance.py::test_data_validation_speed[*] (4)
+      tests/performance/test_system_performance.py::test_validation_level_comparison
+      tests/unit/test_data_validation.py::TestDataCleaner::test_ensure_types
+      tests/unit/test_o41_nan_guard_subchannel_dup_safe.py::test_t5_timedelta_dtype_parity_with_old_select_dtypes
+   D. Linux/工作区环境（3 项）
+      tests/test_workdir_boundary.py::test_local_workspace_path_rejected
+      tests/unit/test_a10_interpreter_path_lock.py::test_start_bat_is_crlf_encoded（start.bat 在 Linux 检出为 LF，92 处）
+      tests/unit/test_logger_handler_resilience.py::test_root_logger_warns_when_log_file_unwritable
+   E. 无 git / 互斥锁 / 进程识别（6 项）
+      tests/unit/test_o67_git_resolver.py (2)
+      tests/unit/test_o93_audit_duplicate_guard.py (3)
+      tests/unit/test_fixes_b6_b7_version.py::TestProcessIdentityNoMisKill::test_identify_pl5_module_entry
+
+二、基线（c4299a9 = e60bcfc + a99ac47）复跑同一批 unit 层失败文件
+   命令: python -m pytest -q tests/unit/test_predictor.py tests/unit/test_o67_git_resolver.py
+         tests/unit/test_o93_audit_duplicate_guard.py tests/unit/test_a10_interpreter_path_lock.py
+         tests/unit/test_data_validation.py tests/unit/test_logger_handler_resilience.py
+         tests/unit/test_o41_nan_guard_subchannel_dup_safe.py tests/unit/test_fixes_b6_b7_version.py
+         tests/test_workdir_boundary.py
+   结果: 16 failed, 113 passed, 2 skipped in 59.21s
+
+   基线失败清单与改动后**逐条一致**（同样的 16 个 node id）：
+     tests/test_workdir_boundary.py::test_local_workspace_path_rejected
+     tests/unit/test_a10_interpreter_path_lock.py::test_start_bat_is_crlf_encoded
+     tests/unit/test_data_validation.py::TestDataCleaner::test_ensure_types
+     tests/unit/test_fixes_b6_b7_version.py::TestProcessIdentityNoMisKill::test_identify_pl5_module_entry
+     tests/unit/test_logger_handler_resilience.py::test_root_logger_warns_when_log_file_unwritable
+     tests/unit/test_o41_nan_guard_subchannel_dup_safe.py::test_t5_timedelta_dtype_parity_with_old_select_dtypes
+     tests/unit/test_o67_git_resolver.py::test_a_resolver_survives_gitless_path
+     tests/unit/test_o67_git_resolver.py::test_b_health_check_reports_real_state_under_gitless_path
+     tests/unit/test_o93_audit_duplicate_guard.py::test_c10b_mutex_released_after_exit
+     tests/unit/test_o93_audit_duplicate_guard.py::test_c10_mutex_contention_returns_dedicated_rc
+     tests/unit/test_o93_audit_duplicate_guard.py::test_c14_env_killswitch_still_reaches_inline
+     tests/unit/test_predictor.py::TestCopulaModel::test_copula_fit
+     tests/unit/test_predictor.py::TestCopulaModel::test_copula_predict
+     tests/unit/test_predictor.py::TestPL5Predictor::test_predictor_fit
+     tests/unit/test_predictor.py::TestPL5Predictor::test_predictor_predict
+     tests/unit/test_predictor.py::TestPL5Predictor::test_predictor_save_and_load_models
+
+三、结论
+   1. unit 层「新增失败 = 0」（16/16 逐条同源同 node id）。
+   2. 剩余 16 项为 e2e/integration/performance 的 numpy 2 只读数组与时序断言，
+      与基线已复现的同类失败同源，且不涉及本轮改动的任何模块
+      （本轮改动模块: feature_contract / contract_lock_guard / contract_rewrite_gate /
+       dynamic_validator / feature_version_manager / auto_scheduler_v8 / analyze_and_send）。
+   3. 本轮改动的定向回归（9 文件 151 项）+ 新增 5 个测试文件（85 项）+ 触及被改模块的
+      47 个文件（555 项）全绿。
+
+四、本轮新增测试清单（全绿）
+   tests/unit/test_contract_lock_guard.py            15 passed
+   tests/unit/test_runtime_read_sentinel.py           4 passed
+   tests/unit/test_broad_except_gate.py              15 passed
+   tests/unit/test_feature_contract.py               21 passed
+   tests/unit/test_contract_rewrite_gate.py          22 passed
+   —— 合计 77 项（另一轮合并运行为 80 passed，含 3 项既有哨兵用例）

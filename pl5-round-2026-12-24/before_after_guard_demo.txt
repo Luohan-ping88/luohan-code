@@ -1,0 +1,15 @@
+[13:22:08] [WARNING] [契约锁] DEBT: CONTRACT_LOCK_MISSING：/tmp/pl5_guard_demo_0qeq72cz/models/feature_versions/CONTRACT_LOCK.json 不存在或未锁定 ⇒ 锁短路失效，动态特征验证将参与契约择优，best_feature_config.select_top 有被改写成动态候选（50/100）的风险；降级写入已由 contract_lock_guard 拦截并记账。
+[13:22:08] [ERROR] [契约守卫] DEBT: CONTRACT_SELECT_TOP_DOWNGRADE_BLOCKED：拒绝把契约列数从 171 降级为 50（source=dynamic_validation，现有 /tmp/pl5_guard_demo_0qeq72cz/logs/best_feature_config.json）。无契约锁时动态验证候选只有 50/100，落盘会造成生产 171 列契约每天被改写。如确需降维，请先补 CONTRACT_LOCK.json 或置 PL5_ALLOW_CONTRACT_DOWNGRADE=1 并留评审记录。
+==============================================================================
+输入：生产落盘契约 select_top = 171 （RFE 锁定 171 列）
+输入：动态验证候选胜者 select_top = 50
+输入：models/feature_versions/CONTRACT_LOCK.json 是否存在 = False
+------------------------------------------------------------------------------
+[上线前] 旧路径（json.dump 覆写）→ models/best_feature_config.json = 50  （171 被改写）
+[上线后] 守卫路径（write_best_feature_config）→ = 171  written=False reason=DEBT: CONTRACT_SELECT_TOP_DOWNGRADE_BLOCKED
+         现有契约 171 / 候选 50
+         台账: {"action": "LOCK_MISSING", "debt": "DEBT: CONTRACT_LOCK_MISSING", "lock_path": "/tmp/pl5_guard_demo_0qeq72cz/models/feature_versions/CONTRACT_LOCK.json", "lock_present": false, "lock_locked": false, "timestamp": "2026-12-24T13:22:08.714107+08:00"}
+         台账: {"action": "DOWNGRADE_BLOCKED", "debt": "DEBT: CONTRACT_SELECT_TOP_DOWNGRADE_BLOCKED", "source": "dynamic_validation", "existing_select_top": 171, "candidate_select_top": 50, "existing_path": "/tmp/pl5_guard_demo_0qeq72cz/logs/best_feature_config.json", "timestamp": "2026-12-24T13:22:08.715233+08:00"}
+------------------------------------------------------------------------------
+结论：上线前 171→50（事故形态复现）；上线后保持 171（写入被拒并留痕）。 PASS
+==============================================================================

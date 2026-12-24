@@ -1174,11 +1174,18 @@ def _load_restart_cap_state(key: str, now=None):
             "本轮不再自动重启 pipeline",
             events, CORRUPT_EVENTS_FAIL_CLOSED,
         )
-    return {
+    out = {
         "restart_day": key,
         "restart_count": int(st.get("restart_count", 0) or 0),
         "corrupt_events": events,
-    }, blocked
+    }
+    # 【2026-12-24 闭环修复】同窗口内必须把 override 审计透传出去：本函数此前只回
+    # 3 个字段，bump 写回时 overrides 被静默丢弃 → 「每启动轮仅一次 override」失守。
+    if isinstance(st.get("overrides"), list) and st["overrides"]:
+        out["overrides"] = st["overrides"]
+    if isinstance(st.get("override_note"), str) and st["override_note"]:
+        out["override_note"] = st["override_note"]
+    return out, blocked
 
 
 def read_restart_cap(now=None):
@@ -1244,6 +1251,13 @@ def bump_and_check_restart_cap(max_per_day=MAX_PIPELINE_RESTARTS_PER_DAY, *, now
         "corrupt_events": int(st.get("corrupt_events", 0) or 0),
         "last_restart_at": _now.isoformat(timespec="seconds"),
     }
+    # 【2026-12-24 闭环修复】override 审计必须随配额一起写回：否则 override 之后的
+    # 首次自增就会抹掉 overrides，cycle_recovery.reset_restart_cap_once 便再也看不到
+    # 「本轮已 override」，变成可无限 override —— 直接击穿「每启动轮仅一次」的底线。
+    if isinstance(st.get("overrides"), list) and st["overrides"]:
+        payload["overrides"] = st["overrides"]
+    if isinstance(st.get("override_note"), str) and st["override_note"]:
+        payload["override_note"] = st["override_note"]
     atomic_write_json(_restart_cap_path(), payload)
     return True, count
 

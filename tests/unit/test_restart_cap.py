@@ -32,6 +32,8 @@ import cycle_sentinel as cs  # noqa: E402
 import pl5_guard as guard  # noqa: E402
 import pl5_proc_utils as pu  # noqa: E402
 
+import monitor.cycle_recovery as cr  # noqa: E402
+
 DAY = datetime(2026, 9, 22, 23, 5, 0)
 # 【D1 修复·2026-10-28 / 启动锚点平移·2026-10-28】配额键从「自然日」改为「启动轮
 # 锚定的窗口」；客户 2026-10-28 把系统启动锚点由 22:00 平移到 23:01，与周期锚点同值。
@@ -149,24 +151,86 @@ def test_guard_restart_consumes_shared_quota(cap_path, monkeypatch):
     assert pu.read_restart_cap()[0] == 1
 
 
-def test_guard_respects_cap_consumed_by_sentinel(cap_path, monkeypatch):
-    """sentinel 先用满 6 次后，guard 必须拒绝启动（旧内存计数会各算一套 -> 12 次）。"""
-    now = datetime.now()
-    for _ in range(6):
-        assert pu.bump_and_check_restart_cap(6, now=now)[0] is True
-
+def _pin_restart_gates(monkeypatch, launched):
+    """钉住 _maybe_restart 的全部前置门，只留配额/override 语义可观测。"""
     monkeypatch.setattr(guard, "pre_audit_lock_active", lambda: False)
     monkeypatch.setattr(guard, "today_cycle_done", lambda *_a, **_k: False)
     monkeypatch.setattr(guard, "find_pipeline_pid", lambda: None)
     monkeypatch.setattr(guard, "_free_mem_mb", lambda: 99999.0)
-    monkeypatch.setattr(guard, "_interpreter_ok", lambda: True)  # D3 门钉死为可通过
+    monkeypatch.setattr(guard, "_interpreter_ok", lambda: True)
     monkeypatch.setattr(guard, "cycle_launch_lock", _null_lock)
-    launched = []
     monkeypatch.setattr(guard, "_launch", lambda *a, **k: launched.append(a) or 4242)
+    # 升警会写 models/alert_state.json（生产目录）：测试只验证终态，必须打桩
+    monkeypatch.setattr("src.core.monitoring.alert_center.raise_alert", lambda *a, **k: None)
 
-    guard._maybe_restart("cap-shared-test")
+
+def test_guard_overrides_exhausted_cap_and_restarts(cap_path, monkeypatch):
+    """【2026-12-24 客户硬约束】配额耗尽不得只记录：一次可审计 override 后必须拉起。
+
+    旧用例断言「耗尽 -> 不启动」，与 babe859「起不来必须闭环修复」的新语义冲突；
+    此处改为锁定新契约：override 留痕 + 重置计数 + 本次确实启动。
+    """
+    now = datetime.now()
+    for _ in range(6):
+        assert pu.bump_and_check_restart_cap(6, now=now)[0] is True
+
+    records = []
+    monkeypatch.setattr(cr, "record", lambda *a, **k: records.append(k) or {})
+    launched = []
+    _pin_restart_gates(monkeypatch, launched)
+
+    guard._maybe_restart("cap-exhausted-override")
+
+    assert len(launched) == 1
+    assert launched[0][0] == guard.ROOT / "pl5_daily.py"
+
+    st = json.loads(cap_path.read_text(encoding="utf-8"))
+    assert st["restart_count"] == 1  # override 清零后重新计入
+    assert st["overrides"][-1]["window_key"] == st["restart_day"]
+    assert any(r.get("code") == "cap_override" for r in records)
+
+
+def test_guard_second_exhaustion_escalates_without_launch(cap_path, monkeypatch):
+    """override 每启动轮仅一次：再次耗尽必须 ESCALATED，禁止二次拉起。"""
+    now = datetime.now()
+    for _ in range(6):
+        assert pu.bump_and_check_restart_cap(6, now=now)[0] is True
+
+    records = []
+    monkeypatch.setattr(cr, "record", lambda *a, **k: records.append(k) or {})
+    launched = []
+    _pin_restart_gates(monkeypatch, launched)
+
+    guard._maybe_restart("first-exhaustion")
+    assert len(launched) == 1
+
+    # 同一启动轮内把配额重新用满（1 -> 6）
+    for _ in range(5):
+        assert pu.bump_and_check_restart_cap(6, now=now)[0] is True
+    launched.clear()
+
+    guard._maybe_restart("second-exhaustion")
+
     assert launched == []
-    assert pu.read_restart_cap()[0] == 6
+    assert any(r.get("code") == "restart_cap_escalated" for r in records)
+
+
+def test_bump_preserves_override_audit(cap_path):
+    """override 审计不得被后续自增抹掉，否则「每轮一次」失守（2026-12-24 回归）。"""
+    now = datetime.now()
+    key = pu.read_restart_cap(now=now)[1]
+    _write(cap_path, key, 0)
+    assert cr.reset_restart_cap_once(cap_path.parent, reason="unit", cap_max=0)["reset"] is True
+
+    assert pu.bump_and_check_restart_cap(6, now=now) == (True, 1)
+
+    st = json.loads(cap_path.read_text(encoding="utf-8"))
+    assert [o["window_key"] for o in st["overrides"]] == [st["restart_day"]]
+    assert "override_note" in st
+    # 再次耗尽时 override 已用，必须拒绝
+    for _ in range(5):
+        pu.bump_and_check_restart_cap(6, now=now)
+    assert cr.reset_restart_cap_once(cap_path.parent, cap_max=6)["reason"] == "override_already_used"
 
 
 def test_sentinel_locks_keepalive_launch(cap_path, monkeypatch):

@@ -21,7 +21,6 @@ All detection is scoped to F:\\PL5 only and never touches E:\\pailiewu-01.
 
 import logging
 import os
-import subprocess
 import sys
 import time
 from datetime import datetime
@@ -39,10 +38,10 @@ if str(ROOT) not in sys.path:
 from src.core.utils.logger import get_logger  # noqa: E402  # O-32 补全：统一 PL5 命名空间（须在 ROOT 引导后导入）
 
 from pl5_proc_utils import (  # noqa: E402
-    build_safe_env,
     find_keepalive_pid,
     find_pipeline_pid,
     find_watchdog_pid,
+    launch_detached,
     today_cycle_done,
     cycle_launch_lock,
     CycleLaunchLockBusy,
@@ -185,43 +184,73 @@ try:
 except Exception as _e:  # 留痕失败绝不能拖垮 guard
     log.warning("[pl5_guard.py:L92] 启动留痕失败(不影响 guard 运行): %r", _e)
 
-_POSIX = os.name != "nt"
-_DETACH_FLAGS = (
-    0
-    if _POSIX
-    else (
-        subprocess.CREATE_NEW_PROCESS_GROUP
-        | subprocess.CREATE_NO_WINDOW
-        | subprocess.DETACHED_PROCESS
-    )
-)
-# POSIX 无 creationflags：用新会话脱离父进程，避免随终端/父进程退出被回收。
-_DETACH_KWARGS = {"start_new_session": True} if _POSIX else {}
-
 
 def _launch(script_path: Path, log_name: str, extra_args=None) -> int:
     """Launch a stealth PL5 script as a detached background process that
-    survives its parent, writing to its own log file."""
-    log_path = LOGS / log_name
-    # env 每次启动时现算（而非 import 时），使内存感知降级基于当时的实时内存。
-    env = build_safe_env()
-    with open(str(log_path), "a", encoding="utf-8") as f:
-        proc = subprocess.Popen(
-            [VENV_PY, str(script_path)] + (extra_args or []),
-            cwd=str(ROOT),
-            env=env,
-            stdin=subprocess.DEVNULL,
-            stdout=f,
-            stderr=subprocess.STDOUT,
-            creationflags=_DETACH_FLAGS,
-            close_fds=True,
-            **_DETACH_KWARGS,
-        )
-    log.info(
-        f"launched {script_path.name} pid={proc.pid} -> {log_name} "
-        f"(threads={env['OMP_NUM_THREADS']})"
+    survives its parent, writing to its own log file.
+
+    实现已统一到 ``pl5_proc_utils.launch_detached``（2026-12-24 去重）：
+    guard 与 sentinel 曾各持一份 Popen 参数副本，detach 语义一旦单侧漂移
+    另一侧毫无感知（同 build_safe_env 的 2026-09-01 漂移教训）。
+    """
+    return launch_detached(
+        VENV_PY,
+        script_path,
+        log_name,
+        args=extra_args,
+        root=ROOT,
+        logs_dir=LOGS,
+        logger=log,
     )
-    return proc.pid
+
+
+# --- 启动闭环参数（2026-12-24）--------------------------------------------
+# babe859 引入了 monitor/cycle_recovery.py 的「诊断→修复→重启→判活」终态机，
+# 但生产路径从未调用它 —— 拉起后没有任何判活，进程启动即崩（缺依赖/契约坏掉）
+# 会被当成「已重启」，直到下一个 tick 再判 missing，反复烧配额。
+# 现在 _maybe_restart 的拉起一律走该终态机，并对其时序参数留出可注入点
+# （测试用 _recovery_sleep 归零，不产生真实退避等待）。
+RECOVERY_ATTEMPTS = 2
+RECOVERY_GRACE_SEC = 20.0
+RECOVERY_POLL_SEC = 1.0
+_recovery_sleep = time.sleep
+
+
+def _pipeline_alive() -> bool:
+    """判活唯一口径：能找到本工作区的 pipeline 进程（find_pipeline_pid 内部已限域）。"""
+    return find_pipeline_pid() is not None
+
+
+def _closed_loop_restart(reason: str) -> dict:
+    """诊断→修复→重启→判活，**保证返回终态**（RESTARTED / SKIPPED / ESCALATED）。
+
+    每次拉起都先原子占用共享配额；配额耗尽时由终态机做一次可审计 override
+    （每启动轮一次，写 ``logs/restart_cap.json`` 的 overrides）。
+    """
+    from monitor.cycle_recovery import run as recovery_run
+
+    def _launch_once():
+        allowed, count = bump_and_check_restart_cap(MAX_RESTARTS)
+        if not allowed:
+            # 交给终态机判定：下一轮尝试前它会尝试一次 override，仍不行则 ESCALATED
+            raise RuntimeError(f"restart_cap_denied {count}/{MAX_RESTARTS}")
+        _launch(
+            ROOT / "pl5_daily.py",
+            f"daily_cycle_run_PROD_{datetime.now():%Y%m%d}.log",
+            extra_args=["schedule", "--once"],
+        )
+
+    return recovery_run(
+        _launch_once,
+        _pipeline_alive,
+        root=ROOT,
+        attempts=RECOVERY_ATTEMPTS,
+        grace_sec=RECOVERY_GRACE_SEC,
+        poll_sec=RECOVERY_POLL_SEC,
+        sleep=_recovery_sleep,
+        allow_cap_override=True,
+        cap_max=MAX_RESTARTS,
+    )
 
 
 # --- Progress / hang detection & safe-restart policy (re-audited 2026-07-16)
@@ -446,14 +475,17 @@ def _log_audit_defer():
 
 
 def _maybe_restart(reason: str):
-    """按安全策略重启 pipeline，含六道护栏。
+    """按安全策略重启 pipeline，含六道护栏 + 启动闭环。
 
         依次检查：启动前排查锁推迟 -> 今日周期已成功跳过 -> 本周期重启配额
         (logs/restart_cap.json，guard/sentinel 共享单源，按 23:01 周期窗口归集)
         -> 可用内存下限。全部通过后在 F-8 cycle_launch_lock 互斥锁内二次确认
-        pipeline 仍缺失 -> **解释器预检**(D3：VENV_PY 真能跑起来) -> 再原子占用
-        一个配额名额并拉起 —— 杜绝双拉 + 杜绝配额分裂 + 杜绝「解释器坏掉时把
-        配额扣光却不启动」。
+        pipeline 仍缺失 -> **解释器预检**(D3：VENV_PY 真能跑起来) -> 交
+        ``cycle_recovery.run`` 做「诊断→修复→重启→判活」。
+
+        2026-12-24 起**不存在「拉起即成功」**：终态只有 RESTARTED / SKIPPED /
+        ESCALATED，三者都写入 logs/cycle_recovery.jsonl；ESCALATED 额外发
+        critical 告警（客户硬约束：任何起不来的情形都不允许只写日志就 return）。
         """
     # 【2026-09-05 新增】启动前排查门：pre_cycle_deep_audit.py 持锁期间推迟
     # pipeline 拉起——客户要求主链必须等排查修复彻底完成后再启动（先修复后启动）。
@@ -543,33 +575,48 @@ def _maybe_restart(reason: str):
                 except Exception as _re:
                     log.warning(f"recovery ledger write failed (non-blocking): {_re!r}")
                 return
-            allowed, count = bump_and_check_restart_cap(MAX_RESTARTS)
-            if not allowed:
-                log.error(
-                    f"restart cap ({MAX_RESTARTS}) reached today (another launcher "
-                    f"consumed the quota) -> wait for next 23:01 launch"
+            # 【2026-12-24 闭环修复】原实现「bump 配额 -> _launch -> 打一行 restarted」
+            # 不判活：子进程启动即崩（缺依赖 / 契约列缺失 / 解释器加载失败）也会被记成
+            # 「已重启」，随后每个 tick 再判 missing，静默烧配额直到日内上限。
+            # 现改为：每次拉起都进 cycle_recovery 终态机（诊断→修复→重启→判活），
+            # 以进程真实存在为唯一成功判据；终态非 RESTARTED 一律 ESCALATED + 告警。
+            outcome = _closed_loop_restart(reason)
+            status = outcome.get("status")
+            if status == "RESTARTED":
+                log.info(
+                    f"pipeline restarted ({reason}); 终态=RESTARTED "
+                    f"attempt={outcome.get('attempt')}, free mem {free:.0f}MB, "
+                    f"actions={[a.get('action') for a in outcome.get('actions') or []]}"
                 )
-                # 锁内二次判定仍被拒 → 终态升级，而不是只记录后退出
                 try:
-                    from monitor.cycle_recovery import record_escalation
+                    from src.core.monitoring.alert_center import resolve_alert
 
-                    record_escalation(ROOT, "restart_cap_inlock", "锁内配额二次判定被拒")
-                except Exception as _re:
-                    log.warning(f"recovery ledger write failed (non-blocking): {_re!r}")
+                    resolve_alert(
+                        "pl5_guard", dedup_key="restart_cap", reason="pipeline restarted"
+                    )
+                    resolve_alert("pl5_guard", dedup_key="free_mem", reason="pipeline restarted")
+                except Exception as _ac_e:
+                    log.warning(f"alert_center resolve failed (non-blocking): {_ac_e!r}")
                 return
-            _launch(
-                ROOT / "pl5_daily.py",
-                f"daily_cycle_run_PROD_{datetime.now():%Y%m%d}.log",
-                extra_args=["schedule", "--once"],
-            )
-            log.info(f"pipeline restarted ({reason}); restart #{count}, free mem {free:.0f}MB")
+            if status == "SKIPPED":
+                log.info("pipeline 已在跑（终态机判定 already_running）-> 无需动作")
+                return
+            # ESCALATED：终态机已写 logs/cycle_recovery.jsonl，这里补责任人级告警
+            log.error(f"pipeline 拉起失败，终态=ESCALATED ({outcome.get('code')}): {outcome}")
             try:
-                from src.core.monitoring.alert_center import resolve_alert
+                from src.core.monitoring.alert_center import raise_alert
 
-                resolve_alert("pl5_guard", dedup_key="restart_cap", reason="pipeline restarted")
-                resolve_alert("pl5_guard", dedup_key="free_mem", reason="pipeline restarted")
+                raise_alert(
+                    "critical",
+                    "pl5_guard",
+                    f"日循环多次拉起仍不可用 (code={outcome.get('code')}, "
+                    f"attempts={outcome.get('attempts')})，需人工介入；"
+                    f"证据见 logs/cycle_recovery.jsonl",
+                    dedup_key="cycle_unrecoverable",
+                    owner="guard",
+                )
             except Exception as _ac_e:
-                log.warning(f"alert_center resolve failed (non-blocking): {_ac_e!r}")
+                log.warning(f"alert_center raise failed (non-blocking): {_ac_e!r}")
     except CycleLaunchLockBusy:
         log.info("cycle_launch 锁被另一启动器持有 -> 跳过本次启动决策，由持有方负责拉起")
         return

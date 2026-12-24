@@ -32,9 +32,8 @@ USAGE
 """
 
 import logging
-import os
-import subprocess
 import sys
+import time
 from datetime import datetime
 from pathlib import Path
 
@@ -48,10 +47,10 @@ if str(ROOT) not in sys.path:
 from src.core.utils.logger import get_logger  # noqa: E402  # O-32 补全：统一 PL5 命名空间（须在 ROOT 引导后导入）
 
 from pl5_proc_utils import (  # noqa: E402
-    build_safe_env,
     find_keepalive_pid,
     find_pipeline_pid,
     find_watchdog_pid,
+    launch_detached,
     today_cycle_done,
     cycle_launch_lock,
     CycleLaunchLockBusy,
@@ -80,19 +79,85 @@ MAX_RESTARTS_PER_DAY = MAX_PIPELINE_RESTARTS_PER_DAY
 # 历史教训（2026-09-01 事故）：本文件曾内联一份硬编码 threads=1，与
 # pl5_launcher.py / pl5_guard.py 三处副本漂移，自愈路径因此显著更慢。
 # 现统一从 build_safe_env() 现算（含内存感知降级），禁止再内联副本。
+# detach/Popen 参数同样单源化到 pl5_proc_utils.launch_detached（2026-12-24）。
 
-_POSIX = os.name != "nt"
-_DETACH_FLAGS = (
-    0
-    if _POSIX
-    else (
-        subprocess.CREATE_NEW_PROCESS_GROUP
-        | subprocess.CREATE_NO_WINDOW
-        | subprocess.DETACHED_PROCESS
+
+# 启动闭环参数（2026-12-24）：sentinel 每 5min 一跑，拉起同样必须判活后才有终态。
+RECOVERY_ATTEMPTS = 2
+RECOVERY_GRACE_SEC = 20.0
+RECOVERY_POLL_SEC = 1.0
+_recovery_sleep = time.sleep
+
+
+def _pipeline_alive() -> bool:
+    return find_pipeline_pid() is not None
+
+
+def _closed_loop_restart() -> dict:
+    """诊断→修复→重启→判活；返回含 status 的终态记录（RESTARTED/SKIPPED/ESCALATED）。"""
+    from monitor.cycle_recovery import run as recovery_run
+
+    def _launch_once():
+        allowed, new_count = bump_and_check_restart_cap(MAX_RESTARTS_PER_DAY)
+        if not allowed:
+            raise RuntimeError(f"restart_cap_denied {new_count}/{MAX_RESTARTS_PER_DAY}")
+        _launch(
+            ROOT / "pl5_daily.py",
+            f"daily_cycle_run_PROD_{datetime.now():%Y%m%d}.log",
+            args=["schedule", "--once"],
+        )
+
+    return recovery_run(
+        _launch_once,
+        _pipeline_alive,
+        root=ROOT,
+        attempts=RECOVERY_ATTEMPTS,
+        grace_sec=RECOVERY_GRACE_SEC,
+        poll_sec=RECOVERY_POLL_SEC,
+        sleep=_recovery_sleep,
+        allow_cap_override=True,
+        cap_max=MAX_RESTARTS_PER_DAY,
     )
-)
-# POSIX 无 creationflags：用新会话脱离父进程，避免随终端/父进程退出被回收。
-_DETACH_KWARGS = {"start_new_session": True} if _POSIX else {}
+
+
+def _record_escalation(code: str, detail: str = "") -> dict:
+    """把「只记录/只告警」的分支写成 ESCALATED 终态（客户硬约束：不得只留日志）。"""
+    try:
+        from monitor.cycle_recovery import record_escalation
+
+        return record_escalation(ROOT, code, detail)
+    except (ImportError, OSError, ValueError, TypeError) as e:
+        # 台账写失败不得改变退出码语义（可能的失败面：导入失败 / 目录不可写 / 序列化失败）
+        log.warning(f"recovery ledger write failed (non-blocking): {e!r}")
+        return {}
+
+
+def _cap_override_once(count: int) -> dict:
+    """配额耗尽时做一次可审计 override（每启动轮一次）；失败返回 reset=False。"""
+    try:
+        from monitor.cycle_recovery import reset_restart_cap_once
+
+        return reset_restart_cap_once(
+            ROOT,
+            reason=f"cycle_sentinel: cap {count}/{MAX_RESTARTS_PER_DAY} exhausted, 闭环修复",
+            cap_max=MAX_RESTARTS_PER_DAY,
+        )
+    except (ImportError, OSError, ValueError, TypeError) as e:
+        return {"reset": False, "reason": f"exception:{e!r}"}
+
+
+def _launch(script: Path, log_name: str, args=None) -> int:
+    """启动子进程（实现统一到 pl5_proc_utils.launch_detached，2026-12-24 去重）。"""
+    return launch_detached(
+        VENV_PY,
+        script,
+        log_name,
+        args=args,
+        root=ROOT,
+        logs_dir=LOGS,
+        logger=log,
+        dry_run=DRY_RUN,
+    )
 
 LOGS.mkdir(parents=True, exist_ok=True)
 logging.basicConfig(
@@ -177,32 +242,6 @@ def _interpreter_ok() -> bool:
 #   * 现统一走 pl5_proc_utils 的 read_restart_cap / bump_and_check_restart_cap，
 #     共享 logs/restart_cap.json（内部 atomic_write_json，R2 面一并收口）。
 # 历史 logs/sentinel_state.json 仅剩 3 个计数字段，无任何读取方，保留为只读遗迹。
-
-
-def _launch(script: Path, log_name: str, args=None) -> int:
-    if DRY_RUN:
-        log.info(f"[dry-run] would launch {script.name} {' '.join(args or [])}")
-        return -1
-    log_path = LOGS / log_name
-    # env 每次启动时现算（而非 import 时），使内存感知降级基于当时的实时内存。
-    env = build_safe_env()
-    with open(str(log_path), "a", encoding="utf-8") as f:
-        proc = subprocess.Popen(
-            [VENV_PY, str(script)] + (args or []),
-            cwd=str(ROOT),
-            env=env,
-            stdin=subprocess.DEVNULL,
-            stdout=f,
-            stderr=subprocess.STDOUT,
-            creationflags=_DETACH_FLAGS,
-            close_fds=True,
-            **_DETACH_KWARGS,
-        )
-    log.info(
-        f"launched {script.name} pid={proc.pid} -> {log_name} "
-        f"(threads={env['OMP_NUM_THREADS']})"
-    )
-    return proc.pid
 
 
 def main() -> int:
@@ -308,18 +347,26 @@ def main() -> int:
     # 【R1 修复·2026-09-22】只读预检（权威裁决在锁内 bump_and_check_restart_cap）
     count, _ = read_restart_cap()
     if count >= MAX_RESTARTS_PER_DAY:
-        log.error(
-            f"pipeline down but daily restart cap reached "
-            f"({count}/{MAX_RESTARTS_PER_DAY}) -> manual attention needed"
-        )
-        raise_alert(
-            "critical",
-            "cycle_sentinel",
-            f"pipeline down but daily restart cap reached ({count}/{MAX_RESTARTS_PER_DAY})",
-            dedup_key="pipeline_down",
-            owner="sentinel",
-        )
-        return 2
+        # 【2026-12-24 客户硬约束】配额耗尽不得"只记录不动作"：先做一次可审计
+        # override 放行本轮；已用过/写失败 -> ESCALATED 终态 + critical 告警。
+        _ov = _cap_override_once(count)
+        if not _ov.get("reset"):
+            _record_escalation("restart_cap_escalated", str(_ov.get("reason")))
+            log.error(
+                f"pipeline down but daily restart cap reached "
+                f"({count}/{MAX_RESTARTS_PER_DAY}) -> override 不可用({_ov.get('reason')})，"
+                f"需人工介入"
+            )
+            raise_alert(
+                "critical",
+                "cycle_sentinel",
+                f"pipeline down but daily restart cap reached ({count}/{MAX_RESTARTS_PER_DAY}); "
+                f"override unavailable({_ov.get('reason')})",
+                dedup_key="pipeline_down",
+                owner="sentinel",
+            )
+            return 2
+        log.warning(f"restart cap override 生效(已审计): {_ov}，本轮继续尝试拉起")
 
     free = _free_mem_mb()
     if free < MIN_FREE_MEM_MB:
@@ -327,6 +374,7 @@ def main() -> int:
             f"pipeline down but free mem {free:.0f}MB < "
             f"{MIN_FREE_MEM_MB}MB -> defer restart (avoid OOM loop)"
         )
+        _record_escalation("free_mem_defer", f"{free:.0f}MB < {MIN_FREE_MEM_MB}MB")
         raise_alert(
             "warning",
             "cycle_sentinel",
@@ -350,27 +398,33 @@ def main() -> int:
             # 不扣配额、不启动（否则 Popen 抛 OSError，配额白扣且异常逃出 main()
             # -> sys.exit(1)，5min 后重跑继续空转）。
             if not _interpreter_ok():
+                _record_escalation("interpreter_broken", f"venv 解释器不可执行: {VENV_PY}")
                 return 4
-            # 权威裁决：锁内原子占用一个配额名额（超限则不自增、直接拒绝）
-            allowed, new_count = bump_and_check_restart_cap(MAX_RESTARTS_PER_DAY)
-            if not allowed:
-                log.error(
-                    f"pipeline DOWN but restart cap ({MAX_RESTARTS_PER_DAY}) already "
-                    f"consumed by another launcher "
-                    f"({new_count}/{MAX_RESTARTS_PER_DAY}) -> manual attention needed"
-                )
-                return 2
-            today = datetime.now()
+            # 【2026-12-24 闭环】不再「bump -> 拉起 -> 立即 return 0」：
+            # 拉起后必须在 grace 窗口内被判活，否则诊断/修复/退避重试，最终
+            # 落 RESTARTED / SKIPPED / ESCALATED 终态（logs/cycle_recovery.jsonl）。
             log.error(
-                f"pipeline DOWN -> restarting (restart #{new_count} today, "
+                f"pipeline DOWN -> 进入启动闭环 (restart quota {count}/{MAX_RESTARTS_PER_DAY}, "
                 f"free mem {free:.0f}MB)"
             )
-            _launch(
-                ROOT / "pl5_daily.py",
-                f"daily_cycle_run_PROD_{today:%Y%m%d}.log",
-                args=["schedule", "--once"],
+            outcome = _closed_loop_restart()
+            status = outcome.get("status")
+            if status in ("RESTARTED", "SKIPPED"):
+                log.info(
+                    f"启动闭环终态={status} attempt={outcome.get('attempt')} "
+                    f"actions={[a.get('action') for a in outcome.get('actions') or []]}"
+                )
+                return 0
+            log.error(f"启动闭环终态=ESCALATED ({outcome.get('code')}): {outcome}")
+            raise_alert(
+                "critical",
+                "cycle_sentinel",
+                f"日循环多次拉起仍不可用 (code={outcome.get('code')})，需人工介入；"
+                f"证据见 logs/cycle_recovery.jsonl",
+                dedup_key="pipeline_down",
+                owner="sentinel",
             )
-            return 0
+            return 5
     except CycleLaunchLockBusy:
         log.info("cycle_launch 锁被另一启动器持有 -> 跳过本次启动决策，由持有方负责拉起")
         return 0

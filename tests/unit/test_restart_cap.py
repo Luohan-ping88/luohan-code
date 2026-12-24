@@ -105,6 +105,33 @@ def test_default_cap_is_single_source_constant():
     assert pu.MAX_PIPELINE_RESTARTS_PER_DAY == 6
 
 
+def test_cap_override_audit_survives_later_bumps(cap_path):
+    """override 审计字段必须跨 bump 存活（2026-12-24 实测缺陷）。
+
+    babe859 的 override 只在「配额耗尽」时写 overrides 并把计数清零，紧接着
+    bump 会按白名单重建 payload —— 原实现会抹掉 overrides，使同一窗口可被
+    **无限** override，防 OOM 死循环的底线归零。
+    """
+    from monitor.cycle_recovery import reset_restart_cap_once
+
+    for _ in range(6):
+        pu.bump_and_check_restart_cap(6, now=DAY)
+    first = reset_restart_cap_once(None, reason="first", cap_max=6)
+    assert first["reset"] is True
+
+    # override 之后的正常 bump 不得丢掉审计证据
+    assert pu.bump_and_check_restart_cap(6, now=DAY) == (True, 1)
+    payload = json.loads(cap_path.read_text(encoding="utf-8"))
+    assert len(payload.get("overrides") or []) == 1
+
+    # 再次耗尽：override 已用过 -> 必须拒绝
+    for _ in range(5):
+        pu.bump_and_check_restart_cap(6, now=DAY)
+    second = reset_restart_cap_once(None, reason="second", cap_max=6)
+    assert second["reset"] is False
+    assert second["reason"] == "override_already_used"
+
+
 def test_guard_and_sentinel_wired_to_shared_cap():
     """静态接线回归：guard 不再有内存计数；sentinel 不再有私有持久化计数。
 
@@ -133,17 +160,44 @@ def _null_lock(*_a, **_k):
     return contextlib.nullcontext()
 
 
+def _fast_recovery(mod, monkeypatch):
+    """把启动闭环的时序参数归零，并让 sleep 不真实等待（测试不得阻塞 60s+）。"""
+    monkeypatch.setattr(mod, "RECOVERY_ATTEMPTS", 1)
+    monkeypatch.setattr(mod, "RECOVERY_GRACE_SEC", 0.05)
+    monkeypatch.setattr(mod, "RECOVERY_POLL_SEC", 0.01)
+    monkeypatch.setattr(mod, "_recovery_sleep", lambda _s: None)
+
+
+class _AppearingPipeline:
+    """首次查询为缺失，`_launch` 之后变为存活——模拟真实子进程拉起成功。"""
+
+    def __init__(self):
+        self.pid = None
+
+    def __call__(self):
+        return self.pid
+
+
 def test_guard_restart_consumes_shared_quota(cap_path, monkeypatch):
+    """拉起成功且被判活：恰好消耗 1 个配额名额，终态 RESTARTED。"""
+    _fast_recovery(guard, monkeypatch)
     monkeypatch.setattr(guard, "pre_audit_lock_active", lambda: False)
     monkeypatch.setattr(guard, "today_cycle_done", lambda *_a, **_k: False)
-    monkeypatch.setattr(guard, "find_pipeline_pid", lambda: None)
     monkeypatch.setattr(guard, "_free_mem_mb", lambda: 99999.0)
     # 【D3 修复·2026-10-28】解释器预检是新增的第 0 道门（bump 之前）。用例只验证
     # 配额语义，故把它钉成 True —— 否则会真实 spawn 一次 venv python。
     monkeypatch.setattr(guard, "_interpreter_ok", lambda: True)
     monkeypatch.setattr(guard, "cycle_launch_lock", _null_lock)
+    sim = _AppearingPipeline()
+    monkeypatch.setattr(guard, "find_pipeline_pid", sim)
     launched = []
-    monkeypatch.setattr(guard, "_launch", lambda *a, **k: launched.append(a) or 4242)
+
+    def _fake_launch(*a, **k):
+        launched.append(a)
+        sim.pid = 4242  # 拉起后进程真实存在
+        return 4242
+
+    monkeypatch.setattr(guard, "_launch", _fake_launch)
 
     guard._maybe_restart("unit-test")
     assert len(launched) == 1
@@ -151,17 +205,42 @@ def test_guard_restart_consumes_shared_quota(cap_path, monkeypatch):
     assert pu.read_restart_cap()[0] == 1
 
 
-def _pin_restart_gates(monkeypatch, launched):
-    """钉住 _maybe_restart 的全部前置门，只留配额/override 语义可观测。"""
+def _pin_restart_gates(monkeypatch, launched, alive=None):
+    """钉住 _maybe_restart 的全部前置门，只留配额/override/判活语义可观测。
+
+    【2026-12-24 变基合并】远端版本尚未接启动闭环（拉起不判活），本侧接入
+    cycle_recovery 终态机后必须同时归零闭环时序参数；否则每个用例都会真实等待
+    grace + 退避（最坏 55s/次），测试不可用。
+    """
+    _fast_recovery(guard, monkeypatch)
     monkeypatch.setattr(guard, "pre_audit_lock_active", lambda: False)
     monkeypatch.setattr(guard, "today_cycle_done", lambda *_a, **_k: False)
-    monkeypatch.setattr(guard, "find_pipeline_pid", lambda: None)
+    monkeypatch.setattr(guard, "find_pipeline_pid", alive or (lambda: None))
     monkeypatch.setattr(guard, "_free_mem_mb", lambda: 99999.0)
     monkeypatch.setattr(guard, "_interpreter_ok", lambda: True)
     monkeypatch.setattr(guard, "cycle_launch_lock", _null_lock)
     monkeypatch.setattr(guard, "_launch", lambda *a, **k: launched.append(a) or 4242)
     # 升警会写 models/alert_state.json（生产目录）：测试只验证终态，必须打桩
     monkeypatch.setattr("src.core.monitoring.alert_center.raise_alert", lambda *a, **k: None)
+
+
+def test_guard_escalates_when_launched_process_never_appears(cap_path, monkeypatch):
+    """【2026-12-24 闭环】拉起后进程始终不存在 -> 不得记成重启成功，必须 ESCALATED。
+
+    历史缺陷：原实现「bump -> _launch -> 打一行 restarted」不判活，进程启动即崩
+    （缺依赖 / 契约列缺失）也会被当成已重启，随后每个 tick 继续判 missing 烧配额。
+    """
+    launched = []
+    _pin_restart_gates(monkeypatch, launched)  # find_pipeline_pid 恒 None
+
+    guard._maybe_restart("never-appears")
+
+    assert len(launched) == 1
+    ledger = guard.ROOT / "logs" / "cycle_recovery.jsonl"
+    lines = [json.loads(x) for x in ledger.read_text(encoding="utf-8").splitlines() if x.strip()]
+    assert any(
+        x.get("status") == "ESCALATED" and x.get("code") == "attempts_exhausted" for x in lines
+    )
 
 
 def test_guard_overrides_exhausted_cap_and_restarts(cap_path, monkeypatch):
@@ -249,16 +328,24 @@ def test_sentinel_locks_keepalive_launch(cap_path, monkeypatch):
 
 
 def test_sentinel_consumes_shared_quota(cap_path, monkeypatch):
+    _fast_recovery(cs, monkeypatch)
     monkeypatch.setattr(cs, "find_keepalive_pid", lambda: 1)
     monkeypatch.setattr(cs, "find_watchdog_pid", lambda: 1)
-    monkeypatch.setattr(cs, "find_pipeline_pid", lambda: None)
     monkeypatch.setattr(cs, "today_cycle_done", lambda *_a, **_k: False)
     monkeypatch.setattr(cs, "pre_audit_lock_active", lambda: False)
     monkeypatch.setattr(cs, "_free_mem_mb", lambda: 99999.0)
     monkeypatch.setattr(cs, "_interpreter_ok", lambda: True)  # D3 门钉死为可通过
     monkeypatch.setattr(cs, "cycle_launch_lock", _null_lock)
+    sim = _AppearingPipeline()
+    monkeypatch.setattr(cs, "find_pipeline_pid", sim)
     launched = []
-    monkeypatch.setattr(cs, "_launch", lambda *a, **k: launched.append(a) or -1)
+
+    def _fake_launch(*a, **k):
+        launched.append(a)
+        sim.pid = 4242
+        return 4242
+
+    monkeypatch.setattr(cs, "_launch", _fake_launch)
 
     assert cs.main() == 0
     assert len(launched) == 1

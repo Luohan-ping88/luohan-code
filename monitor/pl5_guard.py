@@ -469,25 +469,46 @@ def _maybe_restart(reason: str):
     # bump_and_check_restart_cap —— 因为另一启动器可能在本 tick 内已抢先用掉名额。
     used, _ = read_restart_cap()
     if used >= MAX_RESTARTS:
-        log.error(f"restart cap ({MAX_RESTARTS}) reached today -> wait for next 23:01 launch")
+        log.error(f"restart cap ({MAX_RESTARTS}) reached today -> 尝试闭环修复(配额 override)")
+        # 【2026-12-24 客户硬约束】配额耗尽不允许"只记录不动作"：先做一次
+        # 可审计的 override（每启动轮仅一次，写进 restart_cap.json），放行本轮重启；
+        # 若本轮已 override 过或写入失败 → 升级为 ESCALATED 并告警责任人。
         try:
-            from src.core.monitoring.alert_center import raise_alert
+            from monitor.cycle_recovery import record_escalation, reset_restart_cap_once
 
-            raise_alert(
-                "critical",
-                "pl5_guard",
-                f"restart cap ({MAX_RESTARTS}) reached today; pipeline not restarted",
-                dedup_key="restart_cap",
-                owner="guard",
+            _ov = reset_restart_cap_once(
+                ROOT, reason=f"pl5_guard: cap {used}/{MAX_RESTARTS} exhausted, 闭环修复", cap_max=MAX_RESTARTS
             )
-        except Exception as _ac_e:
-            log.warning(f"alert_center raise failed (non-blocking): {_ac_e!r}")
-        return
+        except Exception as _ov_e:  # 边界统一捕获：自愈层异常不得静默
+            _ov = {"reset": False, "reason": f"exception:{_ov_e!r}"}
+        if not _ov.get("reset"):
+            record_escalation(ROOT, "restart_cap_escalated", str(_ov.get("reason")))
+            try:
+                from src.core.monitoring.alert_center import raise_alert
+
+                raise_alert(
+                    "critical",
+                    "pl5_guard",
+                    f"restart cap ({MAX_RESTARTS}) 无法 override({_ov.get('reason')})，"
+                    "需人工确认后重启日循环",
+                    dedup_key="restart_cap",
+                    owner="guard",
+                )
+            except Exception as _ac_e:
+                log.warning(f"alert_center raise failed (non-blocking): {_ac_e!r}")
+            return
+        log.warning(f"restart cap override 生效(已审计): {_ov}，本轮继续尝试拉起")
     free = _free_mem_mb()
     if free < MIN_FREE_MEM_MB:
         log.warning(
             f"free mem {free:.0f}MB < {MIN_FREE_MEM_MB}MB -> defer restart (avoid OOM loop)"
         )
+        try:
+            from monitor.cycle_recovery import record_escalation
+
+            record_escalation(ROOT, "free_mem_defer", f"{free:.0f}MB < {MIN_FREE_MEM_MB}MB")
+        except Exception as _re:  # 边界统一捕获：记账失败不影响告警
+            log.warning(f"recovery ledger write failed (non-blocking): {_re!r}")
         try:
             from src.core.monitoring.alert_center import raise_alert
 
@@ -514,6 +535,13 @@ def _maybe_restart(reason: str):
             # 配额已被扣掉，OOM 死循环保护被空转消耗。放在锁内、find_pipeline_pid()
             # 判定之后，避免为一次「pipeline 已存在 -> 立即 return」白白付探测成本。
             if not _interpreter_ok():
+                # 解释器坏掉属不可自动修复：必须留下 ESCALATED 终态（不能只有日志）
+                try:
+                    from monitor.cycle_recovery import record_escalation
+
+                    record_escalation(ROOT, "interpreter_broken", "venv 解释器不可执行")
+                except Exception as _re:
+                    log.warning(f"recovery ledger write failed (non-blocking): {_re!r}")
                 return
             allowed, count = bump_and_check_restart_cap(MAX_RESTARTS)
             if not allowed:
@@ -521,6 +549,13 @@ def _maybe_restart(reason: str):
                     f"restart cap ({MAX_RESTARTS}) reached today (another launcher "
                     f"consumed the quota) -> wait for next 23:01 launch"
                 )
+                # 锁内二次判定仍被拒 → 终态升级，而不是只记录后退出
+                try:
+                    from monitor.cycle_recovery import record_escalation
+
+                    record_escalation(ROOT, "restart_cap_inlock", "锁内配额二次判定被拒")
+                except Exception as _re:
+                    log.warning(f"recovery ledger write failed (non-blocking): {_re!r}")
                 return
             _launch(
                 ROOT / "pl5_daily.py",

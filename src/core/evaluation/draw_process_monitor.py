@@ -74,6 +74,7 @@ DEFAULT_CUSUM_H = 10.0       # ARL0 下界 ≥ e^10 ≈ 22026 期（单数字口
 DEFAULT_ALPHA = 0.01
 DEFAULT_WARMUP = 200         # 冷启动时先「静默」处理的期数（只累积资本，不报警）
 DEFAULT_KEEP = 120           # 台账保留最近多少期轨迹
+DISTINCT_WINDOW = 60         # 覆盖塌缩窗口：最近 N 期里"出过几个不同数字"
 
 
 # ──────────────────────────────────────────────────────────────
@@ -535,6 +536,56 @@ def _digits_from_df(df) -> tuple[list[str], list[dict]]:
     return cols, rows
 
 
+def _p_distinct_le(d: int, n: int) -> float:
+    """P(不同数字数 ≤ d)：均匀独立假设下，n 期某位出现过的不同数字数的下尾概率。
+
+    含容斥的精确式：P(exactly j) = C(10,j)·Σ_i (-1)^i C(j,i)·((j-i)/10)^n。
+    用途：把「最近 n 期只出了 d 个数字」变成一个可比较的 p 值，避免用经验阈值。
+    """
+    from math import comb
+
+    if n <= 0:
+        return 1.0
+    d = max(0, min(int(d), N_DIGITS))
+    total = 0.0
+    for j in range(d + 1):
+        inner = 0.0
+        for i in range(j + 1):
+            inner += ((-1) ** i) * comb(j, i) * ((j - i) / N_DIGITS) ** n
+        total += comb(N_DIGITS, j) * inner
+    return float(min(max(total, 0.0), 1.0))
+
+
+def distinct_coverage(
+    rows: Sequence[dict],
+    positions: Sequence[str] = POSITIONS,
+    window: int = DISTINCT_WINDOW,
+) -> dict:
+    """覆盖塌缩监测：最近 window 期各位置出现过的不同数字数。
+
+    为什么单列一档：球组磨损/换球/机器异常的第一征兆往往不是频率偏移，而是
+    **某些数字长期不出现**（覆盖被"咬掉"一块）。这类偏离用边际频率检验不敏感，
+    但用「不同数字数」的下尾概率很敏感，且与 e-process/CUSUM 通道互补。
+
+    纯函数，不写盘；status = CRIT(p≤0.001) / WARN(p≤0.01) / OK。
+    """
+    tail = list(rows)[-int(window):]
+    n = len(tail)
+    out: dict[str, dict] = {}
+    for p in positions:
+        seen = {int(r[p]) for r in tail if p in r}
+        d = len(seen)
+        p_low = _p_distinct_le(d, n)
+        status = "CRIT" if p_low <= 0.001 else ("WARN" if p_low <= 0.01 else "OK")
+        out[p] = {"distinct": d, "n": n, "p_low": round(p_low, 6), "status": status}
+    return {
+        "window": n,
+        "positions": out,
+        "any_alarm": any(v["status"] != "OK" for v in out.values()),
+        "missing_digits": {p: sorted(set(range(N_DIGITS)) - {int(r[p]) for r in tail if p in r}) for p in positions},
+    }
+
+
 def run_and_persist(
     df=None,
     path: Path | None = None,
@@ -572,6 +623,12 @@ def run_and_persist(
         mon.update({k: v for k, v in r.items() if k != "period"})
 
     snap = mon.snapshot()
+    cov = distinct_coverage(new_rows or rows, cols)
+    if cov["any_alarm"]:
+        logger.warning(
+            "[开奖监测] 覆盖塌缩告警: %s",
+            {p: v for p, v in cov["positions"].items() if v["status"] != "OK"},
+        )
     latest = new_rows[-1]["period"] if new_rows else last_period or rows[-1].get("period")
     verdict = "ALARM" if snap["any_alarm"] else (
         "CUSUM_ALARM" if snap["cusum_any"] else "NO_DEVIATION"
@@ -585,6 +642,7 @@ def run_and_persist(
             "advanced_periods": 0,
             "verdict": verdict,
             "positions_seen": cols,
+            "distinct_coverage": cov,
             **snap,
         }
 
@@ -592,6 +650,7 @@ def run_and_persist(
         "generated_at": now_utc8().isoformat(),
         "latest_period": latest,
         "advanced_periods": len(new_rows),
+        "distinct_coverage": cov,
         **snap,
     }
     history = list(ledger.get("history") or [])
@@ -623,6 +682,8 @@ def run_and_persist(
 
 
 __all__ = [
+    "DISTINCT_WINDOW",
+    "distinct_coverage",
     "DEFAULT_BETS",
     "DEFAULT_CUSUM_H",
     "DEFAULT_CUSUM_SHIFT",

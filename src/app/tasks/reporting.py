@@ -73,6 +73,36 @@ def build_closed_loop_summary(models_dir: Path) -> str:
     return "【" + " | ".join(parts) + "】" if parts else ""
 
 
+def build_coverage_advice(budgets: tuple[int, ...] = (32768, 50000, 100000)) -> str:
+    """覆盖决策摘要：给定预算（注数），枚举出覆盖最优的给号分配。
+
+    放在邮件里是为了让"不可预测"这件事变成可运营的决策：模型不提供方向，
+    但预算-覆盖前沿是纯组合数学，可直接执行。不参与任何判定，失败返回空串。
+    """
+    try:
+        from src.core.evaluation.coverage_optimizer import describe, optimize
+
+        parts: list[str] = []
+        for b in budgets:
+            best = (optimize(int(b)).get("optimal") or {})
+            if not best:
+                continue
+            d = describe(best["k"])
+            k = "/".join(str(x) for x in best["k"])
+            parts.append(
+                f"{int(b)} 注→{k}（全中 {d['p_all5']:.1%}，≥4 位 {d['p_ge4']:.1%}）"
+            )
+        if not parts:
+            return ""
+        return (
+            "【覆盖决策】" + "；".join(parts)
+            + "。给号分配由 6^5 组合枚举精确求解，不依赖预测方向。"
+        )
+    except Exception as exc:  # 边界统一捕获异常并记录（含异常对象）
+        logger.warning(f"[覆盖决策] 生成失败(非致命): {exc}")
+        return ""
+
+
 def _evaluate_drift_and_notify(next_period: str) -> tuple[bool, dict]:
     """发信前校准漂移评估：返回 (是否发送主预测邮件, drift_state)。
 
@@ -303,6 +333,16 @@ def run_send_report(self):
                 ) + _cl_line
         except Exception as _cle:  # 边界统一捕获异常并记录（含异常对象）
             logger.warning(f"[闭环监督] 邮件摘要读取失败(非致命): {_cle}")
+
+        # 【展示层·2026-12-24】覆盖决策：预算→最优给号分配（纯计算，不参与判定）。
+        try:
+            _cov_line = build_coverage_advice()
+            if _cov_line:
+                _research_summary = (
+                    (_research_summary + " ") if _research_summary else ""
+                ) + _cov_line
+        except Exception as _cve:  # 边界统一捕获异常并记录（含异常对象）
+            logger.warning(f"[覆盖决策] 邮件摘要拼接失败(非致命): {_cve}")
 
         result = analyze_and_send(
             verification_results=all_verification_results,

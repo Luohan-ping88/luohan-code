@@ -259,3 +259,36 @@ class TestLedger:
 
         res = dpm.run_and_persist(df=pd.DataFrame(), path=tmp_path / "x.json", cfg=cfg)
         assert res["verdict"] == "NO_DATA"
+
+
+# ───────────────────────────────────────────────────────────────────────────
+#  覆盖塌缩通道：最近 N 期"出过几个不同数字"（球组/设备异常的第一征兆）
+# ───────────────────────────────────────────────────────────────────────────
+
+
+class TestDistinctCoverage:
+    def test_tail_probability_bounds(self):
+        # 60 期里 10 个数字全出现是常态；≤8 个的概率极小
+        assert dpm._p_distinct_le(10, 60) == pytest.approx(1.0, abs=1e-9)
+        assert dpm._p_distinct_le(8, 60) < 1e-4  # 实测 6.9e-5
+        assert dpm._p_distinct_le(10, 0) == 1.0
+
+    def test_collapse_is_flagged_and_missing_digits_reported(self):
+        rows = [{"wan": 0, "qian": i % 10, "bai": i % 10, "shi": i % 10, "ge": i % 10}
+                for i in range(60)]
+        cov = dpm.distinct_coverage(rows)
+        assert cov["any_alarm"] is True
+        assert cov["positions"]["wan"]["distinct"] == 1
+        assert cov["positions"]["wan"]["status"] == "CRIT"
+        assert cov["missing_digits"]["wan"] == list(range(1, 10))
+        assert cov["positions"]["qian"]["status"] == "OK"
+
+    def test_uniform_data_is_clean(self):
+        rng = np.random.default_rng(20261224)
+        draws = rng.integers(0, 10, size=(300, 5))
+        rows = [
+            dict(zip(("wan", "qian", "bai", "shi", "ge"), (int(x) for x in row)))
+            for row in draws
+        ]
+        cov = dpm.distinct_coverage(rows)
+        assert cov["any_alarm"] is False

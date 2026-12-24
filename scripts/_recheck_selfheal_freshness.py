@@ -72,6 +72,9 @@ PROC_DEPS = {
         # 【2026-10-25 补登记】guard 引入 alert_center 告警通道（restart_cap 满等
         # 场景 raise/resolve_alert，:386/:404/:438）——漏登记会静默漏报新鲜度。
         "src/core/monitoring/alert_center.py",
+        # 【2026-12-24 补登记】guard 的拉起改走 cycle_recovery 终态机（诊断/修复/
+        # 判活）；它是**运行期行为**的一部分，改它同样需要 guard 重载才生效。
+        "monitor/cycle_recovery.py",
     ),
     "pl5_keepalive.py": (
         "monitor/pl5_keepalive.py",
@@ -87,6 +90,8 @@ PROC_DEPS = {
         # health_aggregator（:183 读统一健康快照）。
         "src/core/monitoring/alert_center.py",
         "src/core/monitoring/health_aggregator.py",
+        # 【2026-12-24 补登记】sentinel 的拉起同样改走 cycle_recovery 终态机。
+        "monitor/cycle_recovery.py",
     ),
 }
 # [O-62 2026-10-12] 旧注释写 `monitor/pl5_guard.py:285` 是漂移值（该文件无此常量）。

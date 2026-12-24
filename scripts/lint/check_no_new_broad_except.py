@@ -1,24 +1,34 @@
 #!/usr/bin/env python3
-"""CI gate (Step 2 of code-style hardening): block NEW blind/broad `except`.
+"""CI gate: block NEW blind/broad `except` handlers.
 
-Scans only the files passed as argv (typically the files changed in a PR/push).
-It does NOT scan the whole tree, so the ~963 pre-existing broad `except`
-handlers documented in results/code_style_audit_20260823.md are intentionally
-deferred and do not block CI. This gates *future* regressions only.
+两种模式：
+
+1. **文件清单模式**（历史行为）：只扫 argv 传入的文件（通常是本次改动的文件），
+   命中任何宽泛 handler 即失败。适合 pre-commit / PR 增量。
+2. **全树棘轮模式**（``--check``，2026-12-24 接入 CI）：扫全树（src + monitor +
+   scripts），与 ``broad_except_baseline.json`` 的总数比较，**只减不增**。
+   为什么必须有这一档：文件清单模式在 CI 的 push 事件里拿不到可靠的 diff 基准，
+   历史上从未真正接进流水线 —— 于是「宽泛 except 棘轮门」事实上不存在，基线
+   从 1,343 一路涨到 1,845。棘轮模式与 ``big_file_gate`` 同构：新增一条就红。
 
 A "broad/blind" handler is one that catches:
   - bare `except:`                       (also caught by flake8 E722)
   - `except Exception:` / `except BaseException:`
   - `except (A, Exception):`             (tuple containing a blind base)
 
-Exit code 1 (fail) if any such handler is found in the scanned files.
-
-Usage (CI):
+Usage:
+    # 增量（历史用法）
     python scripts/lint/check_no_new_broad_except.py $(git diff --name-only origin/main...HEAD)
+    # CI 棘轮（只减不增）
+    python scripts/lint/check_no_new_broad_except.py --check
+    # 收敛后重算基线（必须与减少量一致，不得手工下调）
+    python scripts/lint/check_no_new_broad_except.py --update-baseline
 """
 from __future__ import annotations
 
+import argparse
 import ast
+import json
 import sys
 from pathlib import Path
 
@@ -71,8 +81,104 @@ def _handler_signature(node: ast.ExceptHandler, src: str) -> str:
     return head[:80]
 
 
+def _repo_root() -> Path:
+    return Path(__file__).resolve().parent.parent.parent
+
+
+BASELINE = "scripts/lint/broad_except_baseline.json"
+SCAN_ROOTS = ("src", "monitor", "scripts")
+
+
+def _iter_py_files(root: Path, scan_roots=SCAN_ROOTS):
+    for top in scan_roots:
+        base = root / top
+        if not base.is_dir():
+            continue
+        for p in base.rglob("*.py"):
+            if set(p.parts) & _SKIP_DIRS:
+                continue
+            if p.name in _SKIP_FILES:
+                continue
+            yield p
+
+
+def count_tree(root: Path | None = None) -> dict:
+    """统计全树宽泛 handler 数量（按顶层目录分组），供棘轮比对。"""
+    root = root or _repo_root()
+    by_dir: dict[str, int] = {}
+    total = 0
+    for p in _iter_py_files(root):
+        n = len(scan_file(p))
+        if not n:
+            continue
+        top = p.relative_to(root).parts[0]
+        by_dir[top] = by_dir.get(top, 0) + n
+        total += n
+    return {"total": total, "by_dir": by_dir}
+
+
+def _load_baseline(root: Path) -> dict:
+    p = root / BASELINE
+    if not p.exists():
+        return {}
+    try:
+        return json.loads(p.read_text(encoding="utf-8"))
+    except json.JSONDecodeError:
+        return {}
+
+
+def run_ratchet(root: Path | None = None, update: bool = False) -> int:
+    """全树棘轮：total 不得超过基线；``--update-baseline`` 重写基线。"""
+    root = root or _repo_root()
+    cur = count_tree(root)
+    if update:
+        payload = {
+            **cur,
+            "note": "宽泛 except 全树基线（只减不增）。减少后由 --update-baseline 重算。",
+        }
+        (root / BASELINE).write_text(
+            json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+        )
+        print(f"OK: baseline updated -> total={cur['total']} {cur['by_dir']}")
+        return 0
+
+    base = _load_baseline(root)
+    if not base:
+        print(f"ERROR: 缺少基线 {BASELINE}（先跑 --update-baseline 固化当前值）")
+        return 1
+    limit = int(base.get("total", 0))
+    if cur["total"] > limit:
+        print(
+            f"ERROR: 宽泛 except 总数回退：{cur['total']} > 基线 {limit}"
+            f"（+{cur['total'] - limit}）"
+        )
+        for d, n in sorted(cur["by_dir"].items()):
+            b = int((base.get("by_dir") or {}).get(d, 0))
+            flag = "  <-- 增长" if n > b else ""
+            print(f"  {d}: {n} (baseline {b}){flag}")
+        print("修复：把新增的 `except Exception` 收窄到具体类型，或记日志后显式重新抛出。")
+        return 1
+    if cur["total"] < limit:
+        print(
+            f"OK: 宽泛 except {cur['total']} < 基线 {limit}"
+            f"（已收敛 {limit - cur['total']}；跑 --update-baseline 固化）"
+        )
+        return 0
+    print(f"OK: 宽泛 except 总数 {cur['total']} == 基线（无回退）")
+    return 0
+
+
 def main(argv: list[str]) -> int:
-    files = [a for a in argv[1:] if a.strip()]
+    ap = argparse.ArgumentParser(add_help=True)
+    ap.add_argument("files", nargs="*")
+    ap.add_argument("--check", action="store_true", help="全树棘轮模式（CI）")
+    ap.add_argument("--update-baseline", action="store_true", help="重算全树基线")
+    args = ap.parse_args(argv[1:])
+
+    if args.check or args.update_baseline:
+        return run_ratchet(update=args.update_baseline)
+
+    files = [a for a in args.files if a.strip()]
     if not files:
         print("OK: no files provided to scan (nothing to gate).")
         return 0

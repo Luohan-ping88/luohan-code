@@ -1,0 +1,9 @@
+{
+  "total": 1845,
+  "by_dir": {
+    "src": 1284,
+    "monitor": 89,
+    "scripts": 472
+  },
+  "note": "宽泛 except 全树基线（只减不增）。减少后由 --update-baseline 重算。"
+}

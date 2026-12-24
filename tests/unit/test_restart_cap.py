@@ -103,6 +103,33 @@ def test_default_cap_is_single_source_constant():
     assert pu.MAX_PIPELINE_RESTARTS_PER_DAY == 6
 
 
+def test_cap_override_audit_survives_later_bumps(cap_path):
+    """override 审计字段必须跨 bump 存活（2026-12-24 实测缺陷）。
+
+    babe859 的 override 只在「配额耗尽」时写 overrides 并把计数清零，紧接着
+    bump 会按白名单重建 payload —— 原实现会抹掉 overrides，使同一窗口可被
+    **无限** override，防 OOM 死循环的底线归零。
+    """
+    from monitor.cycle_recovery import reset_restart_cap_once
+
+    for _ in range(6):
+        pu.bump_and_check_restart_cap(6, now=DAY)
+    first = reset_restart_cap_once(None, reason="first", cap_max=6)
+    assert first["reset"] is True
+
+    # override 之后的正常 bump 不得丢掉审计证据
+    assert pu.bump_and_check_restart_cap(6, now=DAY) == (True, 1)
+    payload = json.loads(cap_path.read_text(encoding="utf-8"))
+    assert len(payload.get("overrides") or []) == 1
+
+    # 再次耗尽：override 已用过 -> 必须拒绝
+    for _ in range(5):
+        pu.bump_and_check_restart_cap(6, now=DAY)
+    second = reset_restart_cap_once(None, reason="second", cap_max=6)
+    assert second["reset"] is False
+    assert second["reason"] == "override_already_used"
+
+
 def test_guard_and_sentinel_wired_to_shared_cap():
     """静态接线回归：guard 不再有内存计数；sentinel 不再有私有持久化计数。
 
@@ -131,17 +158,44 @@ def _null_lock(*_a, **_k):
     return contextlib.nullcontext()
 
 
+def _fast_recovery(mod, monkeypatch):
+    """把启动闭环的时序参数归零，并让 sleep 不真实等待（测试不得阻塞 60s+）。"""
+    monkeypatch.setattr(mod, "RECOVERY_ATTEMPTS", 1)
+    monkeypatch.setattr(mod, "RECOVERY_GRACE_SEC", 0.05)
+    monkeypatch.setattr(mod, "RECOVERY_POLL_SEC", 0.01)
+    monkeypatch.setattr(mod, "_recovery_sleep", lambda _s: None)
+
+
+class _AppearingPipeline:
+    """首次查询为缺失，`_launch` 之后变为存活——模拟真实子进程拉起成功。"""
+
+    def __init__(self):
+        self.pid = None
+
+    def __call__(self):
+        return self.pid
+
+
 def test_guard_restart_consumes_shared_quota(cap_path, monkeypatch):
+    """拉起成功且被判活：恰好消耗 1 个配额名额，终态 RESTARTED。"""
+    _fast_recovery(guard, monkeypatch)
     monkeypatch.setattr(guard, "pre_audit_lock_active", lambda: False)
     monkeypatch.setattr(guard, "today_cycle_done", lambda *_a, **_k: False)
-    monkeypatch.setattr(guard, "find_pipeline_pid", lambda: None)
     monkeypatch.setattr(guard, "_free_mem_mb", lambda: 99999.0)
     # 【D3 修复·2026-10-28】解释器预检是新增的第 0 道门（bump 之前）。用例只验证
     # 配额语义，故把它钉成 True —— 否则会真实 spawn 一次 venv python。
     monkeypatch.setattr(guard, "_interpreter_ok", lambda: True)
     monkeypatch.setattr(guard, "cycle_launch_lock", _null_lock)
+    sim = _AppearingPipeline()
+    monkeypatch.setattr(guard, "find_pipeline_pid", sim)
     launched = []
-    monkeypatch.setattr(guard, "_launch", lambda *a, **k: launched.append(a) or 4242)
+
+    def _fake_launch(*a, **k):
+        launched.append(a)
+        sim.pid = 4242  # 拉起后进程真实存在
+        return 4242
+
+    monkeypatch.setattr(guard, "_launch", _fake_launch)
 
     guard._maybe_restart("unit-test")
     assert len(launched) == 1
@@ -149,23 +203,72 @@ def test_guard_restart_consumes_shared_quota(cap_path, monkeypatch):
     assert pu.read_restart_cap()[0] == 1
 
 
-def test_guard_respects_cap_consumed_by_sentinel(cap_path, monkeypatch):
-    """sentinel 先用满 6 次后，guard 必须拒绝启动（旧内存计数会各算一套 -> 12 次）。"""
+def test_guard_escalates_when_launched_process_never_appears(cap_path, monkeypatch):
+    """【2026-12-24 闭环】拉起后进程始终不存在 -> 不得记成重启成功，必须 ESCALATED。
+
+    历史缺陷：原实现「bump -> _launch -> 打一行 restarted」不判活，进程启动即崩
+    （缺依赖 / 契约列缺失）也会被当成已重启，随后每个 tick 继续判 missing 烧配额。
+    """
+    import json
+
+    _fast_recovery(guard, monkeypatch)
+    monkeypatch.setattr(guard, "pre_audit_lock_active", lambda: False)
+    monkeypatch.setattr(guard, "today_cycle_done", lambda *_a, **_k: False)
+    monkeypatch.setattr(guard, "find_pipeline_pid", lambda: None)
+    monkeypatch.setattr(guard, "_free_mem_mb", lambda: 99999.0)
+    monkeypatch.setattr(guard, "_interpreter_ok", lambda: True)
+    monkeypatch.setattr(guard, "cycle_launch_lock", _null_lock)
+    launched = []
+    monkeypatch.setattr(guard, "_launch", lambda *a, **k: launched.append(a) or 4242)
+
+    guard._maybe_restart("never-appears")
+
+    ledger = guard.ROOT / "logs" / "cycle_recovery.jsonl"
+    lines = [json.loads(x) for x in ledger.read_text(encoding="utf-8").splitlines() if x.strip()]
+    assert any(
+        x.get("status") == "ESCALATED" and x.get("code") == "attempts_exhausted" for x in lines
+    )
+
+
+def test_guard_cap_exhausted_grants_single_audited_override(cap_path, monkeypatch):
+    """配额耗尽时的**新契约**（2026-12-24 客户硬约束）。
+
+    旧契约是「配额耗尽 -> 只记日志后 return，绝不再拉起」（原断言 launched == []）。
+    客户硬约束改为：不允许只记录不动作 ⇒ 每启动轮可做**一次**可审计 override 放行
+    一次重启；同一窗口内第二次耗尽必须拒绝（不得无限 override 废掉 OOM 保护）。
+    """
+    _fast_recovery(guard, monkeypatch)
     now = datetime.now()
     for _ in range(6):
         assert pu.bump_and_check_restart_cap(6, now=now)[0] is True
 
     monkeypatch.setattr(guard, "pre_audit_lock_active", lambda: False)
     monkeypatch.setattr(guard, "today_cycle_done", lambda *_a, **_k: False)
-    monkeypatch.setattr(guard, "find_pipeline_pid", lambda: None)
     monkeypatch.setattr(guard, "_free_mem_mb", lambda: 99999.0)
     monkeypatch.setattr(guard, "_interpreter_ok", lambda: True)  # D3 门钉死为可通过
     monkeypatch.setattr(guard, "cycle_launch_lock", _null_lock)
+    sim = _AppearingPipeline()
+    monkeypatch.setattr(guard, "find_pipeline_pid", sim)
     launched = []
-    monkeypatch.setattr(guard, "_launch", lambda *a, **k: launched.append(a) or 4242)
 
-    guard._maybe_restart("cap-shared-test")
-    assert launched == []
+    def _fake_launch(*a, **k):
+        launched.append(a)
+        sim.pid = 4242
+        return 4242
+
+    monkeypatch.setattr(guard, "_launch", _fake_launch)
+
+    # 第 1 次：override 生效 -> 放行 1 次拉起
+    guard._maybe_restart("cap-exhausted-round-1")
+    assert len(launched) == 1
+    assert pu.read_restart_cap()[0] == 1
+
+    # 再灌满配额，模拟同窗口内第二次耗尽：override 已用过 -> 拒绝拉起
+    for _ in range(5):
+        pu.bump_and_check_restart_cap(6, now=now)
+    sim.pid = None
+    guard._maybe_restart("cap-exhausted-round-2")
+    assert len(launched) == 1  # 没有第二次拉起
     assert pu.read_restart_cap()[0] == 6
 
 
@@ -185,16 +288,24 @@ def test_sentinel_locks_keepalive_launch(cap_path, monkeypatch):
 
 
 def test_sentinel_consumes_shared_quota(cap_path, monkeypatch):
+    _fast_recovery(cs, monkeypatch)
     monkeypatch.setattr(cs, "find_keepalive_pid", lambda: 1)
     monkeypatch.setattr(cs, "find_watchdog_pid", lambda: 1)
-    monkeypatch.setattr(cs, "find_pipeline_pid", lambda: None)
     monkeypatch.setattr(cs, "today_cycle_done", lambda *_a, **_k: False)
     monkeypatch.setattr(cs, "pre_audit_lock_active", lambda: False)
     monkeypatch.setattr(cs, "_free_mem_mb", lambda: 99999.0)
     monkeypatch.setattr(cs, "_interpreter_ok", lambda: True)  # D3 门钉死为可通过
     monkeypatch.setattr(cs, "cycle_launch_lock", _null_lock)
+    sim = _AppearingPipeline()
+    monkeypatch.setattr(cs, "find_pipeline_pid", sim)
     launched = []
-    monkeypatch.setattr(cs, "_launch", lambda *a, **k: launched.append(a) or -1)
+
+    def _fake_launch(*a, **k):
+        launched.append(a)
+        sim.pid = 4242
+        return 4242
+
+    monkeypatch.setattr(cs, "_launch", _fake_launch)
 
     assert cs.main() == 0
     assert len(launched) == 1

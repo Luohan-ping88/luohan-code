@@ -768,6 +768,70 @@ def build_safe_env(base=None):
 
 
 # ---------------------------------------------------------------------------
+# Detached child launch -- SINGLE SOURCE OF TRUTH（2026-12-24）
+# ---------------------------------------------------------------------------
+# 历史形态：pl5_guard._launch 与 cycle_sentinel._launch 各写一份 Popen 参数
+# （creationflags / start_new_session / close_fds / build_safe_env / 日志追加）。
+# 两份副本的分离代价已在 build_safe_env 上有过先例（2026-09-01 线程数漂移）：
+# 任一侧改了 detach 语义（例如 POSIX 下漏 start_new_session），另一侧毫无感知。
+# 现统一到本函数，两侧只保留带自己日志标签的薄封装（签名与返回值不变）。
+_POSIX_LAUNCH = os.name != "nt"
+_DETACH_FLAGS = (
+    0
+    if _POSIX_LAUNCH
+    else (
+        subprocess.CREATE_NEW_PROCESS_GROUP
+        | subprocess.CREATE_NO_WINDOW
+        | subprocess.DETACHED_PROCESS
+    )
+)
+_DETACH_KWARGS = {"start_new_session": True} if _POSIX_LAUNCH else {}
+
+
+def launch_detached(
+    python_exe,
+    script,
+    log_name,
+    *,
+    args=None,
+    root=None,
+    logs_dir=None,
+    logger=None,
+    dry_run=False,
+) -> int:
+    """以脱离父进程的方式启动 PL5 脚本，stdout/stderr 追加到 ``logs/<log_name>``。
+
+    返回子进程 pid；``dry_run=True`` 时不启动、返回 -1（仅留日志）。
+    Popen 的异常**不吞**：调用方（cycle_recovery.run）需要据此记录 launch_failed
+    并进入下一轮尝试，而不是把「没起来」当成「已起来」。
+    """
+    _log = logger or _LOGGER
+    base = Path(root) if root else _ROOT
+    logs = Path(logs_dir) if logs_dir else base / "logs"
+    if dry_run:
+        _log.info(f"[dry-run] would launch {Path(script).name} {' '.join(args or [])}")
+        return -1
+    env = build_safe_env()
+    with open(str(logs / log_name), "a", encoding="utf-8") as f:
+        proc = subprocess.Popen(
+            [str(python_exe), str(script)] + list(args or []),
+            cwd=str(base),
+            env=env,
+            stdin=subprocess.DEVNULL,
+            stdout=f,
+            stderr=subprocess.STDOUT,
+            creationflags=_DETACH_FLAGS,
+            close_fds=True,
+            **_DETACH_KWARGS,
+        )
+    _log.info(
+        f"launched {Path(script).name} pid={proc.pid} -> {log_name} "
+        f"(threads={env['OMP_NUM_THREADS']})"
+    )
+    return proc.pid
+
+
+# ---------------------------------------------------------------------------
 # Pre-cycle audit gate (2026-09-05) -- SINGLE SOURCE OF TRUTH
 # ---------------------------------------------------------------------------
 # 客户要求（2026-09-05 23:11）：22:00 锚点体系不变，但主链必须等「启动前全自动
@@ -1181,6 +1245,26 @@ def _load_restart_cap_state(key: str, now=None):
     }, blocked
 
 
+_AUDIT_CAP_KEYS = ("overrides", "override_note")
+
+
+def _audit_fields():
+    """从配额文件**原样**取回审计字段（overrides / override_note）。
+
+    这些字段由 ``monitor/cycle_recovery.reset_restart_cap_once`` 写入，是
+    「每启动轮仅一次 quota override」的唯一持久证据。bump 走的是白名单重建
+    payload，若不显式取回就会把它们抹掉 —— 见 bump 内注释的实测缺陷。
+    读取失败一律返回 {}（bump 的主语义是计数，不能被审计字段阻断）。
+    """
+    try:
+        raw = _json.loads(_restart_cap_path().read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    if not isinstance(raw, dict):
+        return {}
+    return {k: raw[k] for k in _AUDIT_CAP_KEYS if k in raw}
+
+
 def read_restart_cap(now=None):
     """只读预检：返回 (本轮已用次数, 启动轮键 ``YYYY-MM-DD``)。
 
@@ -1244,6 +1328,11 @@ def bump_and_check_restart_cap(max_per_day=MAX_PIPELINE_RESTARTS_PER_DAY, *, now
         "corrupt_events": int(st.get("corrupt_events", 0) or 0),
         "last_restart_at": _now.isoformat(timespec="seconds"),
     }
+    # 【2026-12-24 修复】保留配额文件的**审计字段**。
+    # 原实现按白名单重建 payload ⇒ reset_restart_cap_once() 写入的 overrides /
+    # override_note 会被下一次 bump 静默抹掉，使「每启动轮仅一次 override」在
+    # 首次 bump 之后立即失效（实测：同一窗口可无限 override，OOM 死循环保护归零）。
+    payload.update(_audit_fields())
     atomic_write_json(_restart_cap_path(), payload)
     return True, count
 

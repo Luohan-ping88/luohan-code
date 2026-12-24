@@ -37,6 +37,13 @@ jobs:
       - name: AM half-commit gate (SDD IN-03)
         run: python scripts/lint/am_gate.py --check
 
+      # 2026-12-24：宽泛 except 全树棘轮（只减不增）。
+      # 历史状态：check_no_new_broad_except.py 只接受「改动文件清单」，在 push 事件里
+      # 拿不到可靠 diff 基准，因此**从未真正接入 CI**；基线由 1,343 涨到 1,845。
+      # 现以全树总数棘轮替代（与 big_file_gate 同构），新增一条即红。
+      - name: Broad-except ratchet gate
+        run: python scripts/lint/check_no_new_broad_except.py --check
+
   test:
     name: Pytest + coverage
     runs-on: ubuntu-latest

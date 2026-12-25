@@ -56,7 +56,20 @@ except Exception as e:  # 边界统一捕获异常并记录（含异常对象）
 
 # 然后导入配置，确保 MODELS_DIR 等在使用前已定义
 from src.app._scheduler_task_handlers import TaskHandlersMixin
+from src.app._task_graph import (
+    MAIN_CHAIN_KEYS,
+    TASK_REGISTRY,
+    build_dependencies,
+    build_expected_order,
+    orchestrator_state_tasks,
+    validate_task_graph,
+)
 from src.core.config import LOGS_DIR, MODELS_DIR, RESULTS_DIR
+from src.core.features.contract import (
+    FeatureContractError,
+    align_features_to_contract,
+    resolve_contract_feature_cols,
+)
 from src.core.features.feature_version_manager import (
     get_feature_version_manager,
     load_contract_lock,
@@ -84,15 +97,6 @@ from src.core.workflow import IntelligentWorkflowOrchestrator
 from src.core.workflow.intelligent_time_scheduler import IntelligentTimeScheduler
 
 logger = get_logger("scheduler")
-
-# 任务依赖关系定义
-TASK_DEPENDENCIES = {
-    "data_fetch": [],
-    "evaluation": ["data_fetch"],
-    "optimization": ["evaluation"],
-    "training": ["optimization"],
-    "send_report": ["training"],
-}
 
 
 
@@ -421,19 +425,7 @@ class AutoSchedulerV8(TaskHandlersMixin):
             return
         from src.core.workflow.orchestrator import TaskStatus
 
-        main_chain_tasks = [
-            "reconcile_archive",
-            "self_evolve",
-            "incremental_training",
-            "first_prediction_verification",
-            "second_prediction_verification",
-            "third_prediction_verification",
-            "deep_strategy_optimization",
-            "prediction_preview",
-            "final_prediction",
-            "final_prediction_verification",
-            "pre_sale_prediction",
-        ]
+        main_chain_tasks = orchestrator_state_tasks()
 
         # 【2026-08-31 删除额外任务】原 8 个额外任务不再注册（主链不触发、无执行时间，
         # 客户确认删除）。extra_tasks 置空后 all_custom_tasks == main_chain_tasks。
@@ -463,38 +455,9 @@ class AutoSchedulerV8(TaskHandlersMixin):
             if task_name in self.orchestrator.task_order:
                 self.orchestrator.task_order.remove(task_name)
 
-        expected_order = [
-            "data_fetch",
-            "reconcile_archive",
-            "evaluation",
-            "optimization",
-            "training",
-            "self_evolve",
-            "incremental_training",
-            "first_prediction_verification",
-            "second_prediction_verification",
-            "third_prediction_verification",
-            "deep_strategy_optimization",
-            "prediction_preview",
-            "final_prediction",
-            "final_prediction_verification",
-            "pre_sale_prediction",
-            "send_report",
-        ]
-        # 【2026-08-29 复盘前置】本表决定 orchestrator.task_order 的排序，必须与
-        # custom_tasks 的插入位置一致（同一开关），否则 sort_key 取不到该键时会
-        # 返回 len(expected_order) 而把复盘重新甩到末尾，前移失效。
-        if "continuous_review" not in expected_order:
-            _after_data = os.environ.get("PL5_REVIEW_AFTER_DATA", "1").strip().lower() in (
-                "1",
-                "true",
-                "yes",
-                "on",
-            )
-            if _after_data:
-                expected_order.insert(1, "continuous_review")  # data_fetch 之后
-            else:
-                expected_order.insert(len(expected_order) - 1, "continuous_review")  # send_report 之前
+        # 【2026-12-25 单点化】排序键由 _task_graph.build_expected_order() 派生，
+        # 与 custom_tasks 的插入位置共享同一开关（PL5_REVIEW_AFTER_DATA），不再手抄副本。
+        expected_order = build_expected_order()
 
         def sort_key(task):
             """嵌套排序键：按 expected_order 位置排序，未知任务排最后。"""
@@ -534,124 +497,17 @@ class AutoSchedulerV8(TaskHandlersMixin):
         所有任务的注册都在此处完成，setup_schedule / run_full_pipeline / run_task_manually
         均从这里读取，保证一致性。
         """
-        # ── 完整佐证链任务列表（与 setup_schedule 中的定时任务完全一致）──
-        self.custom_tasks = [
-            "data_fetch",
-            "reconcile_archive",
-            "evaluation",
-            "optimization",
-            "training",
-            "self_evolve",
-            "incremental_training",
-            "first_prediction_verification",
-            "second_prediction_verification",
-            "third_prediction_verification",
-            "deep_strategy_optimization",
-            "prediction_preview",
-            "final_prediction",
-            "final_prediction_verification",
-            "pre_sale_prediction",
-            "send_report",
-        ]
+        # ── 完整佐证链任务列表（单一真源：_task_graph.MAIN_CHAIN_KEYS）──
+        self.custom_tasks = list(MAIN_CHAIN_KEYS)
 
-        # ── 任务名 → (显示名称, 处理函数) ──
+        # ── 任务名 → (显示名称, 处理器方法名) ──
         # 【自愈加固·2026-08-15】改用「名称字符串 + 运行时解析」构造，而非直接引用
-        # self.task_* 方法对象。原因：2026-08-14 曾因误删某 def 行，导致本字面量在
-        # 构造期即抛 AttributeError，整条主链 11h 流水线崩溃并被 L1 反复重启（crash-loop）。
-        # 现改为「单点缺失不再连坐」，并配合下方启动自检「主链缺失则早起失败、清晰报错」。
-        _registry = [
-            ("data_fetch", "任务1:  数据获取", "task_fetch_data"),
-            ("reconcile_archive", "任务1b: 预测对账归档", "task_reconcile_archive"),
-            ("learning_digest", "任务1c: 学习经验纪要(四步对账)", "task_learning_digest"),
-            ("evaluation", "任务2:  评估分析", "task_evaluate"),
-            ("optimization", "任务3:  策略优化", "task_optimize"),
-            ("training", "任务4:  深度训练", "task_train"),
-            ("self_evolve", "任务4b: 自进化分析", "task_self_evolve"),
-            ("incremental_training", "任务5/7/8: 增量训练", "task_incremental_train"),
-            (
-                "first_prediction_verification",
-                "任务6:  首次预测验证",
-                "task_first_prediction_verification",
-            ),
-            (
-                "second_prediction_verification",
-                "任务6b: 二次预测验证",
-                "task_second_prediction_verification",
-            ),
-            (
-                "third_prediction_verification",
-                "任务6c: 三次预测验证",
-                "task_third_prediction_verification",
-            ),
-            (
-                "deep_strategy_optimization",
-                "任务9:  深度策略优化",
-                "task_deep_strategy_optimization",
-            ),
-            ("prediction_preview", "任务10: 预测预生成", "task_prediction_preview"),
-            ("final_prediction", "任务11: 最终预测", "task_final_prediction"),
-            (
-                "final_prediction_verification",
-                "任务12: 最终预测验证",
-                "task_final_prediction_verification",
-            ),
-            ("pre_sale_prediction", "任务13: 售前最终预测", "task_pre_sale_prediction"),
-            ("send_report", "任务14: 发送报告", "task_send_report"),
-            # 【科研平台·完整接骨】可选任务: 默认不挂主链(由 research_sweep.enabled 控制)
-            ("research_sweep", "任务15: 科研主轴扫描", "task_research_sweep"),
-            # 【自动化复盘迭代·2026-08-17】闭环优化模块：记录推理+数据变化、构建知识库、
-            # 追踪因果轨迹、FDR+置换门挖掘可复用策略。默认开启(纯观测安全)，插 send_report 前。
-            ("continuous_review", "任务15b: 自动化复盘迭代", "task_continuous_review"),
-            # 【逐期信号门控·选择性预测】可选任务: 默认不挂主链(由 signal_gate.enabled 控制)
-            ("signal_gate_sweep", "任务16: 逐期信号门控扫描", "task_signal_gate_sweep"),
-            ("horizon_drift_sweep", "任务17: 多视界分布漂移扫描", "task_horizon_drift_sweep"),
-            # 【LBSC M0-A·2026-10-17】过程监控证据产出: config-gated(process_monitor.enabled,
-            # 代码默认 False, 真值由 config 供), 启用时插主链 data_fetch 之后(治理门同周期证据)。
-            ("process_monitor", "任务18: 过程监控证据产出", "task_process_monitor"),
-            # 【LBSC M2 前置·2026-10-17】侧边界供给裁决(影子): config-gated(lateral_supply.enabled,
-            # 代码默认 False, 真值由 config 供), 启用时插主链 send_report 之前(影子裁决, 零落地)。
-            ("lateral_supply", "任务19: 侧边界供给裁决(影子)", "task_lateral_supply_sweep"),
-            # 【OC 可决策面·2026-10-19 客户授权全线接线】OC 决策 artifact + 假设池 + genome 回放:
-            # config-gated(oc_decision.enabled, 代码默认 False), 启用时插 send_report 之前;
-            # 产出全部落 OC 自留地(logs/oc_decisions/ + models/observability_center_decisions.json),
-            # 绝不写 direction_cards/guidance 生产台账, 绝不改 gate_verdict / 权重 / pkl。
-            ("oc_decision_sweep", "任务20: OC可决策面扫描(影子)", "task_oc_decision_sweep"),
-            # 【M2 影子准入对照·2026-10-19 客户授权】方向卡 L0 影子裁决(空转根因纠正):
-            # config-gated(direction_admission_shadow.enabled, 代码默认 False), 启用时插
-            # send_report 之前; 对当日 L0 卡在内存副本上跑 walk-forward+置换影子裁决,
-            # 结果只写 logs/oc_decisions/admission_shadow/, 绝不改卡/台账/gate_verdict。
-            ("direction_admission_shadow", "任务21: 方向卡准入影子对照(M2)", "task_direction_admission_shadow"),
-            # 【学习产物观测·2026-10-20 客户拍板 Q1/Q2/Q3/Q4】把 A 类学习产物 + B 类会话状态 +
-            # 模型层演进接入 OC：产出 logs/oc_learning_artifacts.json（供 collect_learning_artifacts
-            # 消费）+ 逐期 history（漂移/效果配对基线）。收敛判定只回答「稳定 / 漂移 / 结构性变化」，
-            # 绝不判「变好/变坏」（命中率恒等 0.80，校准方向 <100 期不可判）。
-            # 锚 send_report 之后：纯只读观测，不需要前置数据；非阻断，异常不影响交付。
-            ("learning_artifact_sweep", "任务22: 学习产物观测(OC)", "task_learning_artifact_sweep"),
-            # 【审计 H3/H6 2026-10-25】统一学习契约唯一评估点：所有证据产出后执行一次，
-            # 训练侧只消费上一周期契约。默认启用；config.learning_contract.enabled=false 可回退。
-            ("learning_contract", "任务23: 统一学习契约", "task_learning_contract"),
-            # 【审计 H8 2026-10-25】OC 统一快照 + system_health：主链最后一个观测任务。
-            ("observability_center_sweep", "任务24: 可观测中心统一快照", "task_observability_center_sweep"),
-            # 【M1-06 2026-11-18】prospective 锁箱逐期同步 + 达标后自动评估：
-            # 每周期 sync 必跑；评估仅在期数达标时跑（避免 results/ 每日堆积 NOT_READY）。
-            ("lockbox_sweep", "任务27: 锁箱同步与评估", "task_lockbox_sweep"),
-            ("signal_pool", "任务25: 信号经验池(不判噪声)", "task_signal_pool"),
-            ("param_bank", "任务26: 模型参数库(MoE稀疏启用)", "task_param_bank"),
-            # 【监督子系统 2026-11-22】六维只读监督：训练推理/逻辑策略/学习回灌/函数应用/
-            # 超参激活/闭环态。每周期产出 md 报告 + json 快照，纯观测非阻断。
-            ("supervisor_sweep", "任务28: 六维监督子系统", "task_supervisor_sweep"),
-            # 【闭环监督 2026-11-22】动作仲裁与执行：六维 verdict × super_learning → 下一训练动作，
-            # shadow 仅记录；apply 按白名单真实执行，全程非阻断。
-            ("auto_action_sweep", "任务29: 闭环监督动作仲裁与执行", "task_auto_action_sweep"),
-            # 【2026-08-31 删除额外任务】原 8 个额外优化任务(extra_training/hyperparameter_tune/
-            # ensemble_refine/auto_learn_task/strategy_selection/ga_optimizer/sa_optimizer/full_training)
-            # 仅在已废弃的 run() 旧循环(_execute_extra_optimization_tasks)中"计划"触发，生产主链
-            # run_full_pipeline 从不触发；且主链 16 步约 9.5~11.5h，完成时已临近下一周期开奖，
-            # 无剩余时间执行，客户确认予以删除（详见审计报告）。注册任务由 28 降为 20。
-            # 【2026-10-17 LBSC M0-A/M2 前置】增补 process_monitor(任务18, 锚 data_fetch+1) 与
-            # lateral_supply(任务19, 锚 send_report 之前) 两个 config-gated 任务: 注册任务 20→22;
-            # 二者默认 enabled=false 不挂链, custom_tasks 主链 16 步不变, 启用时动态插入。
-        ]
+        # self.task_* 方法对象：2026-08-14 曾因误删某 def 行导致构造期 AttributeError，
+        # 整条主链崩溃并被 L1 反复重启（crash-loop）。现「单点缺失不再连坐」，
+        # 并由下方启动自检「主链缺失则早起失败」兜底。
+        # 【2026-12-25 单点化】完整注册表移至 src/app/_task_graph.py:TASK_REGISTRY，
+        # 本处只做一次投影；custom_tasks / expected_order / deps 均由同一真源派生。
+        _registry = [(spec.key, spec.display, spec.handler) for spec in TASK_REGISTRY]
         self.task_map = {}
         _unresolved = []
         for _key, _disp, _hname in _registry:
@@ -901,6 +757,8 @@ class AutoSchedulerV8(TaskHandlersMixin):
                 self.custom_tasks.remove("process_monitor")
 
         # 主链成员至此最终定型（含 enabled 开关动态插入的扫描任务），同步进编排器状态表
+        # ── 【2026-12-25 漏登记自检】主链/依赖任一任务不在 TASK_REGISTRY → 启动期硬失败 ──
+        validate_task_graph(self.custom_tasks)
         self.task_dependencies = self._build_task_dependencies()
         self._sync_chain_tasks_into_orchestrator_state()
         if self.orchestrator is not None:
@@ -920,53 +778,9 @@ class AutoSchedulerV8(TaskHandlersMixin):
           - learning_contract 依赖本周期全部关键证据（self_evolve/signal/horizon/evaluation）。
         运行时只保留当前 custom_tasks 中实际存在的依赖，避免“配置关闭的任务”造成永久阻断。
         """
-        deps = {
-            "data_fetch": [],
-            "process_monitor": ["data_fetch"],
-            "continuous_review": ["data_fetch"],
-            "reconcile_archive": ["data_fetch"],
-            "learning_digest": ["reconcile_archive"],
-            "evaluation": ["data_fetch", "reconcile_archive"],
-            "optimization": ["evaluation"],
-            "training": ["optimization"],
-            "self_evolve": ["training"],
-            "incremental_training": ["self_evolve"],
-            "first_prediction_verification": ["incremental_training"],
-            "second_prediction_verification": ["first_prediction_verification"],
-            "third_prediction_verification": ["second_prediction_verification"],
-            "deep_strategy_optimization": ["third_prediction_verification"],
-            "prediction_preview": ["deep_strategy_optimization"],
-            "final_prediction": ["prediction_preview"],
-            "final_prediction_verification": ["final_prediction"],
-            "pre_sale_prediction": ["final_prediction_verification"],
-            # 交付优先：扫描任务即使失败也不阻断邮件。
-            "send_report": ["pre_sale_prediction"],
-            "research_sweep": ["pre_sale_prediction"],
-            "signal_gate_sweep": ["send_report"],
-            "horizon_drift_sweep": ["signal_gate_sweep"],
-            "lateral_supply": ["signal_gate_sweep"],
-            "oc_decision_sweep": ["horizon_drift_sweep"],
-            "direction_admission_shadow": ["oc_decision_sweep"],
-            "learning_artifact_sweep": ["send_report"],
-            # 【M1-06 2026-11-18】锁箱同步/评估只读 processed + 归档 + 台账，挂交付之后（非阻断）
-            "lockbox_sweep": ["send_report"],
-            # 【监督子系统 2026-11-22】六维只读监督，读上一周期终态文件，挂交付之后（非阻断）
-            "supervisor_sweep": ["send_report"],
-            # 【闭环监督 2026-11-22】影子动作仲裁依赖本周期六维快照（非阻断）
-            "auto_action_sweep": ["supervisor_sweep"],
-            "learning_contract": [
-                "self_evolve",
-                "evaluation",
-            ],
-            # 【P1-A 2026-11-22】OC 须晚于两份监督任务（否则 O-111② 结构性恒 False；关闭任务由 active 过滤剔除）
-            "observability_center_sweep": ["send_report", "supervisor_sweep", "auto_action_sweep"],
-            # 【2026-11-03】信号经验池读的是各 sweep 落盘的状态 ⇒ 挂在可观测中心之后（链尾）
-            "signal_pool": ["observability_center_sweep"],
-            # 【2026-11-03】参数库挂在信号池之后（两者都只读状态、链尾）
-            "param_bank": ["signal_pool"],
-        }
-        active = set(self.custom_tasks)
-        return {task: [d for d in deps.get(task, []) if d in active] for task in active}
+        # 【2026-12-25 单点化】依赖图唯一真源 = _task_graph.TASK_DEPS；
+        # 运行时只保留当前 custom_tasks 中实际存在的依赖，避免关闭任务造成永久阻断。
+        return build_dependencies(self.custom_tasks)
 
     def _sync_chain_tasks_into_orchestrator_state(self):
         """【2026-09-18 sweep 注册时序修复】把主链(custom_tasks)实际包含、但编排器状态表
@@ -2211,204 +2025,46 @@ class AutoSchedulerV8(TaskHandlersMixin):
             logger.warning(f"[_save_feature_config] 保存特征配置失败: {e}")
 
     def _get_prediction_feature_setup(self) -> dict:
-        """【V10.6重构】获取预测时的特征配置（统一入口，保证特征契约一致性）
+        """【V10.6重构 / 2026-12-25 单点化】获取预测时的特征配置（薄封装）。
 
-        特征契约原则：
-        - 训练时：做特征选择（RFE等），选出最佳特征，保存特征列列表
-        - 预测时：不做特征选择（select_top=None），直接生成全部特征，再按训练时的特征列筛选
-
-        这样做的好处：
-        1. 特征100%一致（数量、名称、顺序都一致）
-        2. 预测时跳过RFE计算，速度更快
-        3. 避免不同数据窗口下RFE选出不同特征的问题
+        特征契约原则（实现见 ``src/core/features/contract.py``）：
+        - 训练时：做特征选择（RFE 等），选出最佳特征并列登记为特征版本；
+        - 预测时：不做特征选择（select_top=None），按版本登记的契约列筛选。
 
         Returns:
-            dict: {
-                'select_top': None,  # 预测时不做特征选择
-                'feature_selection_method': str,
-                'feature_cols': list,  # 训练时保存的特征列列表
-                'use_version': bool,  # 是否使用了特征版本（有feature_cols）
-            }
+            dict: select_top / feature_selection_method / feature_cols / use_version
         """
-        result = {
-            "select_top": None,
-            "feature_selection_method": "rfe",
-            "feature_cols": [],
-            "use_version": False,
-        }
-
-        try:
-            feature_manager = get_feature_version_manager()
-            latest_version = feature_manager.load_feature_version()
-            if latest_version and latest_version.get("feature_cols"):
-                # 【2026-10-06·缺口④】特征版本登记可能由污染进程写入（v20261006_002113
-                # 实证 186 列含 R8 ride-along），预测配置直喂模型前强制净化，单一真源。
-                from src.core.features.engineer import (
-                    purge_ridealong_from_contract,
-                )
-
-                _purged, _removed = purge_ridealong_from_contract(
-                    list(latest_version["feature_cols"])
-                )
-                if _removed:
-                    logger.warning(
-                        "[_get_prediction_feature_setup] 特征版本 %s 含 %d 个契约外 "
-                        "ride-along 列，预测配置已净化: %d -> %d 列",
-                        latest_version.get("version_id", "unknown"),
-                        len(_removed),
-                        len(latest_version["feature_cols"]),
-                        len(_purged),
-                    )
-                result["feature_cols"] = _purged
-                result["feature_selection_method"] = latest_version.get("feature_config", {}).get(
-                    "feature_selection_method", "rfe"
-                )
-                result["use_version"] = True
-                version_id = latest_version.get("version_id", "unknown")
-                logger.info(
-                    f"[_get_prediction_feature_setup] 使用特征版本 {version_id}: {len(result['feature_cols'])} 个特征"
-                )
-                return result
-        except Exception as e:  # 边界统一捕获异常并记录（含异常对象）
-            logger.warning(f"[_get_prediction_feature_setup] 加载特征版本失败: {e}")
-
-        # 兜底：从缓存配置加载
-        try:
-            best_config = self._get_best_feature_config()
-            if best_config and best_config.get("select_top"):
-                result["select_top"] = best_config["select_top"]
-                result["feature_selection_method"] = best_config.get(
-                    "feature_selection_method", "rfe"
-                )
-                logger.info(
-                    f"[_get_prediction_feature_setup] 兜底模式: select_top={result['select_top']}"
-                )
-        except Exception as e:  # 边界统一捕获异常并记录（含异常对象）
-            logger.warning(f"[_get_prediction_feature_setup] 加载兜底配置失败: {e}")
-            result["select_top"] = 50
-
-        return result
+        contract = resolve_contract_feature_cols(
+            fallback_config_loader=self._get_best_feature_config,
+            fallback_error_select_top=50,
+            log_prefix="[_get_prediction_feature_setup] ",
+        )
+        return contract.as_setup_dict()
 
     def _ensure_feature_consistency(self, df_features, expected_feature_cols=None):
-        """【V10.6重构】确保特征列与训练时保存的特征版本完全一致
-        保证：1) 特征数量完全相同 2) 特征顺序完全相同 3) 缺失特征用0填充（兜底）
+        """【V10.6重构 / 2026-12-25 单点化】按训练契约对齐特征列（薄封装）。
 
-        正常情况下，当预测使用 select_top=None 返回全部特征时，
-        训练时选出的特征列应该都存在，不需要填充。
+        保证：1) 特征数量完全相同 2) 特征顺序完全相同 3) 缺失特征补 0（>20% 拒绝）。
+        判定与实现统一在 ``src/core/features/contract.py``，本方法只负责把契约断裂
+        转成主链既有的 ``ModelError`` 语义。
 
         Args:
-            df_features: 特征工程后的DataFrame
-            expected_feature_cols: 期望的特征列列表（可选，为None时从最新特征版本加载）
-
-        Returns:
-            过滤/填充后的DataFrame，特征列与训练时完全一致
+            df_features: 特征工程后的 DataFrame。
+            expected_feature_cols: 期望契列；None 时从最新特征版本解析。
         """
-
-        base_cols = [
-            "date",
-            "period",
-            "full_number",
-            "parse_line",
-            "wan",
-            "qian",
-            "bai",
-            "shi",
-            "ge",
-        ]
-
         if expected_feature_cols is None:
-            try:
-                feature_manager = get_feature_version_manager()
-                latest_version = feature_manager.load_feature_version()
-                if latest_version:
-                    expected_feature_cols = latest_version.get("feature_cols", [])
-                    version_id = latest_version.get("version_id", "unknown")
-                    if expected_feature_cols:
-                        # 【2026-10-06·缺口②】版本文件可能由污染进程登记（10-06 00:21
-                        # 实证 v20261006_002113 为 186 列含 R8 ride-along——旧代码进程
-                        # 12908 内存无净化逻辑），对齐前强制净化。契约外列一律不入
-                        # 模型；若 pkl 维度与净化后契约不一致，由模型加载/推理维度
-                        # 校验 fail-fast，倒逼重训，绝不静默跟随旧 pkl 对齐到 186。
-                        from src.core.features.engineer import (
-                            purge_ridealong_from_contract,
-                        )
-
-                        _purged, _removed = purge_ridealong_from_contract(
-                            list(expected_feature_cols)
-                        )
-                        if _removed:
-                            logger.warning(
-                                "[_ensure_feature_consistency] 特征版本 %s 含 %s 个契约外 "
-                                "ride-along 列，对齐前已净化: %s → %s 列（剔除: %s）",
-                                version_id,
-                                len(_removed),
-                                len(expected_feature_cols),
-                                len(_purged),
-                                _removed[:5],
-                            )
-                        expected_feature_cols = _purged
-                        logger.info(
-                            f"[_ensure_feature_consistency] 从特征版本 {version_id} 加载期望特征列: {len(expected_feature_cols)} 个"
-                        )
-            except Exception as e:  # 边界统一捕获异常并记录（含异常对象）
-                logger.warning(f"[_ensure_feature_consistency] 加载特征版本失败: {e}")
-
-        if not expected_feature_cols:
-            logger.info("[_ensure_feature_consistency] 无期望特征列，返回所有特征")
-            return df_features
-
-        # 【2026-10-06·缺口④】显式传入的期望列同样可能源自被污染进程登记的特征
-        # 版本（v20261006_002113 实证 186 列），对齐前统一净化，与 None 分支同真源。
-        from src.core.features.engineer import purge_ridealong_from_contract
-
-        _in_purged, _in_removed = purge_ridealong_from_contract(
-            list(expected_feature_cols)
-        )
-        if _in_removed:
-            logger.warning(
-                "[_ensure_feature_consistency] 传入期望列含 %d 个契约外 ride-along "
-                "列，对齐前已净化: %d -> %d 列",
-                len(_in_removed),
-                len(expected_feature_cols),
-                len(_in_purged),
+            expected_feature_cols = resolve_contract_feature_cols(
+                fallback_config_loader=None,
+                log_prefix="[_ensure_feature_consistency] ",
+            ).feature_cols
+        try:
+            return align_features_to_contract(
+                df_features,
+                expected_feature_cols,
+                log_prefix="[_ensure_feature_consistency] ",
             )
-        expected_feature_cols = _in_purged
-
-        existing_base_cols = [c for c in base_cols if c in df_features.columns]
-
-        result_df = df_features[existing_base_cols].copy()
-
-        available_count = 0
-        missing_count = 0
-        for feat_col in expected_feature_cols:
-            if feat_col in df_features.columns:
-                result_df[feat_col] = df_features[feat_col]
-                available_count += 1
-            else:
-                result_df[feat_col] = 0.0
-                missing_count += 1
-
-        if missing_count > 0:
-            missing_ratio = missing_count / len(expected_feature_cols)
-            # 【2026-08-22 修复】缺失比例护栏：>20% 拒绝静默填 0 并抛错告警。
-            # 原实现无条件 0 填充(仅 WARNING)，一旦特征版本与特征工程分叉(如
-            # 特征版本坍缩为 wan-only)，模型会拿到大量全 0 废特征而毫无报错。
-            # >20% 视为契约断裂：宁可任务失败重训，绝不静默喂废特征。
-            if missing_ratio > 0.2:
-                raise ModelError(
-                    f"特征契约严重不一致: 期望 {len(expected_feature_cols)} 列, "
-                    f"缺失 {missing_count} 列 (占比 {missing_ratio:.0%} > 20%)。"
-                    f"特征版本与当前特征工程已分叉, 拒绝 0 填充, 需重新训练生成特征版本。"
-                )
-            logger.warning(
-                f"[_ensure_feature_consistency] 缺失 {missing_count} 个特征"
-                f"(占比 {missing_ratio:.0%} ≤ 20%)，已用0填充 (可用: {available_count})"
-            )
-
-        logger.info(
-            f"[_ensure_feature_consistency] 特征列对齐完成: 输出特征={len(expected_feature_cols)}个 (可用:{available_count}, 填充:{missing_count})"
-        )
-        return result_df
+        except FeatureContractError as exc:
+            raise ModelError(str(exc)) from exc
 
     def _load_all_verification_results(self) -> dict:
         """【V10.4新增】加载所有佐证结果

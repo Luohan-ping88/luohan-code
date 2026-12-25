@@ -9,6 +9,12 @@ import ssl
 
 import numpy as np
 
+from src.core.features.contract import (
+    align_features_to_contract,
+    load_cached_feature_config,
+    resolve_contract_feature_cols,
+    split_feature_columns,
+)
 from src.core.utils.atomic_io import atomic_write_json
 from src.core.utils.logger import logger
 from src.core.utils.time_utils import now_utc8
@@ -542,6 +548,37 @@ def _read_predicted_at_from_logs(logs_dir, period, prediction_source):
         return None
 
 
+def _build_inference_features(df, engineer, *, log_prefix: str = "  "):
+    """即时推理的唯一特征装配入口：解析契约 → 特征工程 → 契约对齐。
+
+    与日循环共用 ``src/core/features/contract.py``，保证「训练列 = 推理列」。
+    缺失列只告警不拒绝（analyze 历史语义），契约断裂的硬拒绝由主链训练/预测侧负责。
+    """
+    from src.core.config import LOGS_DIR, MODELS_DIR
+
+    contract = resolve_contract_feature_cols(
+        fallback_config_loader=lambda: load_cached_feature_config([LOGS_DIR, MODELS_DIR]),
+        fallback_method_default=None,
+        log_prefix=log_prefix,
+    )
+    df_features = engineer.extract_all_features(
+        df,
+        select_top=contract.select_top,
+        feature_selection_method=contract.feature_selection_method,
+        honor_contract=True,
+    )
+    if contract.use_version and contract.feature_cols:
+        df_features = align_features_to_contract(
+            df_features,
+            contract.feature_cols,
+            missing_ratio_limit=None,
+            log_prefix=log_prefix,
+        )
+    feature_cols = split_feature_columns(df_features.columns)
+    logger.info("%s特征工程完成: %d 个特征", log_prefix, len(feature_cols))
+    return df_features, feature_cols, contract
+
+
 def analyze_and_send(verification_results=None, precomputed_predictions=None, send_email: bool = True, research_summary: str | None = None):  # 需人工确认（隐式 Optional）
     """完成推理研究分析并发送邮件 — 使用已训练的 EnhancedPL5Predictor 模型
 
@@ -588,95 +625,16 @@ def analyze_and_send(verification_results=None, precomputed_predictions=None, se
 
     # 【修复】读取与训练一致的特征配置，优先从 logs 目录读取
     import json
-    from pathlib import Path
 
-    from src.core.config import LOGS_DIR, MODELS_DIR
+    from src.core.config import LOGS_DIR
 
-    select_top = None
-    # 【V10.6重构】特征契约模式：
-    # - 有特征版本时：select_top=None（不做RFE），直接生成全部特征，再按保存的feature_cols筛选
-    # - 无特征版本时：使用缓存配置的select_top走兜底
-    feature_selection_method = 'rfe'
-    use_feature_version = False
-    expected_feature_cols = []
-
-    try:
-        from src.core.features.feature_version_manager import (
-            get_feature_version_manager,
-        )
-        fm = get_feature_version_manager()
-        latest = fm.load_feature_version()
-        if latest and latest.get('feature_cols'):
-            use_feature_version = True
-            # 【2026-10-06·缺口⑤】特征版本登记可能由污染进程写入（v20261006_002113
-            # 实证 186 列含 R8 ride-along），即时推理喂模型前强制净化，单一真源。
-            from src.core.features.engineer import purge_ridealong_from_contract
-            _purged, _removed = purge_ridealong_from_contract(list(latest['feature_cols']))
-            if _removed:
-                logger.warning(
-                    "  特征版本 %s 含 %d 个契约外 ride-along 列，即时推理配置已净化: %d -> %d 列",
-                    latest.get('version_id', 'unknown'), len(_removed),
-                    len(latest['feature_cols']), len(_purged),
-                )
-            expected_feature_cols = _purged
-            feature_selection_method = latest.get('feature_config', {}).get('feature_selection_method', 'rfe')
-            version_id = latest.get('version_id', 'unknown')
-            select_top = None  # 预测时不做特征选择
-            logger.info(f"  使用特征版本 {version_id}: {len(expected_feature_cols)} 个特征 (跳过RFE)")
-    except Exception as e:  # 边界统一捕获异常并记录（含异常对象）
-        logger.warning(f"  加载特征版本失败: {e}")
-
-    if not use_feature_version:
-        # 兜底：从缓存配置加载
-        for config_dir in [LOGS_DIR, MODELS_DIR]:
-            config_path = Path(config_dir) / "best_feature_config.json"
-            if config_path.exists():
-                try:
-                    with open(config_path, 'r', encoding='utf-8') as f:
-                        cfg_data = json.load(f)
-                    if 'best_config' in cfg_data:
-                        select_top = cfg_data['best_config'].get('select_top')
-                        feature_selection_method = cfg_data['best_config'].get('feature_selection_method')
-                    else:
-                        select_top = cfg_data.get('select_top')
-                        feature_selection_method = cfg_data.get('feature_selection_method')
-                    logger.info(f"  兜底模式: 从 {config_dir.name}/best_feature_config.json 加载, select_top={select_top}")
-                    break
-                except Exception as cfg_err:  # 边界统一捕获异常并记录（含异常对象）
-                    logger.warning(f"  读取 {config_dir.name}/best_feature_config.json 失败: {cfg_err}")
-
-    df_features = engineer.extract_all_features(
-        df,
-        select_top=select_top,
-        feature_selection_method=feature_selection_method,
-        honor_contract=True,
-    )
-
-    # 特征版本模式下，按保存的特征列筛选（保证特征契约一致）
-    if use_feature_version and expected_feature_cols:
-        existing_base_cols_ret = [c for c in ['period', 'date', 'full_number', 'parse_line'] + positions if c in df_features.columns]
-        result_df = df_features[existing_base_cols_ret].copy()
-
-        available_count = 0
-        missing_count = 0
-        for feat_col in expected_feature_cols:
-            if feat_col in df_features.columns:
-                result_df[feat_col] = df_features[feat_col]
-                available_count += 1
-            else:
-                result_df[feat_col] = 0.0
-                missing_count += 1
-
-        df_features = result_df
-        if missing_count > 0:
-            logger.warning(f"  缺失 {missing_count} 个特征，已用0填充 (可用: {available_count})")
-        logger.info(f"  特征列对齐完成: {len(expected_feature_cols)} 个特征 (可用:{available_count}, 填充:{missing_count})")
-
-    feature_cols = [
-        c for c in df_features.columns
-        if c not in ['period', 'date', 'full_number', 'parse_line'] + positions
-    ]
-    logger.info(f"  特征工程完成: {len(feature_cols)} 个特征")
+    # 【2026-12-25 单点化】特征契约解析/净化/对齐统一走 core.features.contract。
+    # 历史 2026-10-06 缺口⑤ 的 186 列污染正是本内联副本与训练侧漂移所致；
+    # 现本函数只做调用，不再复制判定规则。
+    df_features, feature_cols, _contract = _build_inference_features(df, engineer)
+    # 下游归档/台账字段沿用原变量名（语义来自同一份 FeatureContract）。
+    feature_selection_method = _contract.feature_selection_method
+    use_feature_version = _contract.use_version
 
     # 【策略驱动·防重复】独立 analyze 调用（无预计算）时，若日循环已产出预计算预测，
     # 优先复用，避免重新推理出与日常循环 send_report 不一致的另一套号码

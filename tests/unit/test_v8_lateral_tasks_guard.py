@@ -23,6 +23,7 @@ import pytest
 from src.app.auto_scheduler_v8 import AutoSchedulerV8
 
 SRC_PATH = Path(__file__).resolve().parents[2] / "src" / "app" / "auto_scheduler_v8.py"
+TASK_GRAPH_PATH = Path(__file__).resolve().parents[2] / "src" / "app" / "_task_graph.py"
 
 
 # ---------------------------------------------------------------------------
@@ -121,20 +122,27 @@ def _find_function(tree: ast.Module, name: str):
 
 
 def _registry_entries(tree: ast.Module) -> list[tuple]:
-    """提取 _build_task_map 内 _registry 字面量的全部三元组。"""
-    for node in ast.walk(tree):
-        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and node.name == "_build_task_map":
-            for stmt in ast.walk(node):
-                if isinstance(stmt, ast.Assign) and any(
-                    isinstance(t, ast.Name) and t.id == "_registry" for t in stmt.targets
+    """提取任务注册表三元组。
+
+    【2026-12-25 单点化】唯一真源已移至 ``src/app/_task_graph.py:TASK_REGISTRY``
+    （``_build_task_map`` 内只剩一次投影，不再有字面量可锁）。
+    """
+    tg_tree = ast.parse(TASK_GRAPH_PATH.read_text(encoding="utf-8"))
+    for node in ast.walk(tg_tree):
+        if (
+            isinstance(node, ast.AnnAssign)
+            and isinstance(node.target, ast.Name)
+            and node.target.id == "TASK_REGISTRY"
+        ):
+            entries = []
+            for elt in node.value.elts:
+                if (
+                    isinstance(elt, ast.Call)
+                    and len(elt.args) == 3
+                    and all(isinstance(a, ast.Constant) for a in elt.args)
                 ):
-                    entries = []
-                    for elt in stmt.value.elts:
-                        if isinstance(elt, ast.Tuple) and len(elt.elts) == 3 and all(
-                            isinstance(e, ast.Constant) for e in elt.elts
-                        ):
-                            entries.append(tuple(e.value for e in elt.elts))
-                    return entries
+                    entries.append(tuple(a.value for a in elt.args))
+            return entries
     return []
 
 

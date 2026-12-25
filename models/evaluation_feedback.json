@@ -10,9 +10,24 @@
     "mamba": 0.16,
     "itransformer": 0.26
   },
-  "top1_accuracy": 0.13333333333333333,
-  "top3_accuracy": 0.34,
-  "top5_accuracy": 0.5333333333333333,
-  "top8_accuracy": 0.8466666666666667,
-  "timestamp": "2026-11-29T23:56:58.587959+08:00"
+  "top1_accuracy": 0.06666666666666667,
+  "top3_accuracy": 0.26666666666666666,
+  "top5_accuracy": 0.43333333333333335,
+  "top8_accuracy": 0.8,
+  "delta_nll": 0.001495,
+  "logloss": 2.30408,
+  "proper_scoring": {
+    "verdict": "HOLD",
+    "n": 150,
+    "delta_nll": 0.001495,
+    "logloss": 2.30408,
+    "se": 0.001739,
+    "t": 0.8593,
+    "p_value": 0.5,
+    "p_worse": 0.195766,
+    "alpha": 0.05,
+    "min_samples": 30
+  },
+  "selection_verdict": "HOLD",
+  "timestamp": "2026-12-25T23:47:09.797279+08:00"
 }

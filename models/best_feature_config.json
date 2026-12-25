@@ -1,7 +1,11 @@
 {
   "best_config": {
-    "select_top": 171,
-    "feature_selection_method": "rfe"
+    "select_top": 50,
+    "feature_selection_method": "rfe",
+    "feature_groups": {
+      "entropy": true,
+      "chaos": true
+    }
   },
-  "last_updated": "2026-11-29T23:58:39.868695+08:00"
+  "last_updated": "2026-12-26T03:35:57.387230+08:00"
 }

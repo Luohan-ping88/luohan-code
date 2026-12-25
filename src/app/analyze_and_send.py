@@ -1142,6 +1142,15 @@ def analyze_and_send(verification_results=None, precomputed_predictions=None, se
             # [Tier-1] 训练信息读取失败会让报告"训练信息"章静默为空且无人知晓，须留痕
             logger.warning(f"读取 {training_info_path} 失败(训练信息章将用默认值): {_e}")
 
+    # 【V10.4】版本展示口径：文件里的 model_version 是"上次训练时"写的旧值，
+    # 升级代码后不重训就会让邮件继续显示旧版本。展示一律取当前代码版本，旧值备查。
+    from src.core.utils.version_display import normalize_version_fields as _norm_ver
+
+    _rec = str((training_info or {}).get('model_version') or '').strip()
+    training_info = _norm_ver(training_info)
+    if _rec and _rec != training_info.get('model_version'):
+        logger.info(f"[版本] training_info 记录 {_rec} → 邮件展示统一为 {training_info['model_version']}")
+
     # 【V2修复】读取日循环佐证链结果，包含首次/二次/三次预测验证
     # 优先使用外部传入的 verification_results（如 auto_scheduler_v8 调用时）
     if verification_results is None:

@@ -103,6 +103,17 @@ def build_coverage_advice(budgets: tuple[int, ...] = (32768, 50000, 100000)) -> 
         return ""
 
 
+def normalize_version_fields(training_info: dict | None) -> dict:
+    """把邮件展示版本统一为**当前运行代码**的版本（实现见 core.utils.version_display）。"""
+    from src.core.utils.version_display import normalize_version_fields as _norm
+
+    out = _norm(training_info)
+    rec = out.get("model_version_recorded")
+    if rec and rec != out.get("model_version"):
+        logger.info(f"[版本] training_info 记录 {rec} → 邮件展示统一为 {out.get('model_version')}")
+    return out
+
+
 def _evaluate_drift_and_notify(next_period: str) -> tuple[bool, dict]:
     """发信前校准漂移评估：返回 (是否发送主预测邮件, drift_state)。
 
@@ -198,6 +209,9 @@ def run_send_report(self):
                     "Training info load failed",
                     {"error": str(e)},
                 )
+        # 版本口径统一：该文件是"上次训练时"写的，升级代码后不重训仍是旧版本，
+        # 直接回显会让邮件显示 V10.3。展示一律用当前运行代码的版本，旧值另存备查。
+        training_info = normalize_version_fields(training_info)
 
         collector = PL5DataCollector()
         df = collector.load_processed_data()

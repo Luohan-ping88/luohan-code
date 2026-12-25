@@ -8,6 +8,11 @@
 - 覆盖率 **高于基线** → PASS 并提示 ``--snapshot``，把基线棘轮到新值（只升不降）；
 - 80% 目标保留在基线文件 ``target_percent`` 字段中，供后续迭代对照。
 
+【2026-12-25 per-file 档】除全局总量外，``coverage_per_file_baseline.json`` 登记
+``src/app/*`` 的单文件基线（scope 字段可扩展）。任一登记文件低于其基线即 FAIL，
+从而把「拆大文件/删代码」造成的局部回退拦在 CI，而不是被全局总量掩盖。
+per-file 基线由 ``--snapshot`` 与全局基线一起刷新（同一份报告、同一次测量）。
+
 用法（CI）：
     python -m pytest tests -q --cov=src --cov-report=term-missing --cov-report=json
     python scripts/lint/coverage_gate.py --check
@@ -18,10 +23,12 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+from datetime import date
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 BASELINE_PATH = Path(__file__).with_name("coverage_baseline.json")
+PER_FILE_BASELINE_PATH = Path(__file__).with_name("coverage_per_file_baseline.json")
 DEFAULT_REPORT = ROOT / "coverage.json"
 
 # 浮点比较容差：覆盖率 JSON 为双精度，基线保留 2 位小数。
@@ -32,44 +39,120 @@ def load_baseline() -> dict:
     return json.loads(BASELINE_PATH.read_text(encoding="utf-8"))
 
 
+def load_per_file_baseline() -> dict | None:
+    """per-file 基线（可选）。缺失时只做全局棘轮，保持向后兼容。"""
+    if not PER_FILE_BASELINE_PATH.exists():
+        return None
+    return json.loads(PER_FILE_BASELINE_PATH.read_text(encoding="utf-8"))
+
+
 def read_total_percent(report_path: Path) -> float:
     """读取 pytest-cov JSON 报告的总覆盖率百分比。"""
     data = json.loads(report_path.read_text(encoding="utf-8"))
     return float(data["totals"]["percent_covered"])
 
 
+def _file_percent(data: dict, path: str) -> float | None:
+    """读取单文件覆盖率；报告未包含该文件（被删/未采集）时返回 None。"""
+    entry = (data.get("files") or {}).get(path)
+    if not entry:
+        return None
+    summary = entry.get("summary") or {}
+    if "percent_covered" in summary:
+        return float(summary["percent_covered"])
+    return None
+
+
+def check_per_file(report_path: Path, baseline: dict | None, data: dict) -> int:
+    """per-file 只降不升档：任一登记文件覆盖率低于其基线即失败。"""
+    if baseline is None:
+        print("[coverage_gate] per-file 基线缺失，跳过 per-file 棘轮（仅全局）")
+        return 0
+    files: dict[str, float] = baseline.get("files") or {}
+    if not files:
+        print("[coverage_gate] per-file 基线为空，跳过 per-file 棘轮")
+        return 0
+    regressions: list[str] = []
+    missing: list[str] = []
+    measured = 0
+    for path, floor in sorted(files.items()):
+        current = _file_percent(data, path)
+        if current is None:
+            missing.append(path)
+            continue
+        measured += 1
+        if current < float(floor) - _EPSILON:
+            regressions.append(f"{path}: {float(floor):.2f}% -> {current:.2f}%")
+    print(
+        f"[coverage_gate] per-file 基线 {len(files)} 个文件（scope={baseline.get('scope', 'n/a')}），"
+        f"实测 {measured} 个（报告未含 {len(missing)} 个）"
+    )
+    for path in missing:
+        print(f"[coverage_gate] WARN 报告未包含基线文件: {path}")
+    if regressions:
+        print("[coverage_gate] FAIL: 以下文件覆盖率回退（只降不升）:")
+        for line in regressions:
+            print(f"  - {line}")
+        return 1
+    print("[coverage_gate] PASS（per-file 未回退）")
+    return 0
+
+
 def check(report_path: Path) -> int:
     baseline = load_baseline()
+    data = json.loads(report_path.read_text(encoding="utf-8"))
     floor = float(baseline["total_percent"])
-    current = read_total_percent(report_path)
+    current = float(data["totals"]["percent_covered"])
     target = baseline.get("target_percent", 80.0)
     print(
         f"[coverage_gate] current={current:.2f}% baseline={floor:.2f}% target={target:.2f}% "
         f"(report={report_path})"
     )
+    rc = 0
     if current < floor - _EPSILON:
         print(
             f"[coverage_gate] FAIL: 覆盖率回退 {floor:.2f}% -> {current:.2f}%。"
             "请为新代码补测试；若为删除冗余代码等正当下降，请 --snapshot 更新基线并在提交说明中给出理由。"
         )
-        return 1
-    if current > floor + _EPSILON:
+        rc = 1
+    elif current > floor + _EPSILON:
         print(
             f"[coverage_gate] PASS（有提升）：请执行 --snapshot 将基线棘轮到 {current:.2f}%，防止回退。"
         )
     else:
         print("[coverage_gate] PASS（未回退）")
-    return 0
+    if check_per_file(report_path, load_per_file_baseline(), data) != 0:
+        rc = 1
+    return rc
 
 
 def snapshot(report_path: Path) -> int:
     baseline = load_baseline()
-    current = read_total_percent(report_path)
+    data = json.loads(report_path.read_text(encoding="utf-8"))
+    current = float(data["totals"]["percent_covered"])
     baseline["total_percent"] = round(current, 2)
     BASELINE_PATH.write_text(
         json.dumps(baseline, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
     )
     print(f"[coverage_gate] snapshot written: total_percent={baseline['total_percent']}")
+
+    per_file = load_per_file_baseline() or {
+        "scope": "src/app/",
+        "measured_by": "python -m pytest tests/unit --cov=src/app --cov-report=json",
+        "note": "per-file 棘轮：首批 src/app/*；只降不升。",
+    }
+    scope = str(per_file.get("scope", "src/app/"))
+    files = {
+        path: round(_file_percent(data, path) or 0.0, 2)
+        for path in (data.get("files") or {})
+        if path.startswith(scope)
+    }
+    per_file["files"] = dict(sorted(files.items()))
+    per_file["measured_at"] = date.today().isoformat()
+    PER_FILE_BASELINE_PATH.write_text(
+        json.dumps(per_file, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
+    )
+    print(f"[coverage_gate] per-file snapshot written: {len(files)} files (scope={scope})")
     return 0
 
 

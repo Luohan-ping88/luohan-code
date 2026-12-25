@@ -1,0 +1,24 @@
+{
+  "scope": "src/app/",
+  "measured_at": "2026-12-25",
+  "measured_commit": "3d9dbc2",
+  "measured_by": "python -m pytest tests/unit --cov=src/app --cov-report=json (3835 passed / 20 skipped；32 failed 均为 7a78f72 既有环境失败)",
+  "note": "per-file 棘轮首批 src/app/*：只降不升。任一登记文件低于基线即 CI 阻断；新增文件在下一次 --snapshot 时纳入。",
+  "files": {
+    "src/app/__init__.py": 100.0,
+    "src/app/_scheduler_task_handlers.py": 25.16,
+    "src/app/_task_graph.py": 98.08,
+    "src/app/analyze_and_send.py": 17.38,
+    "src/app/auto_scheduler_v8.py": 18.78,
+    "src/app/email_sender.py": 33.04,
+    "src/app/scheduler/__init__.py": 100.0,
+    "src/app/scheduler/helpers.py": 89.66,
+    "src/app/scheduler/task_retry_mgr.py": 88.41,
+    "src/app/scheduler/win_task.py": 27.91,
+    "src/app/tasks/__init__.py": 100.0,
+    "src/app/tasks/feedback.py": 0.0,
+    "src/app/tasks/prediction.py": 6.03,
+    "src/app/tasks/reporting.py": 31.52,
+    "src/app/tasks/training.py": 0.0
+  }
+}

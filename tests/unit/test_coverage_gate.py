@@ -23,14 +23,21 @@ def env(tmp_path, monkeypatch):
         json.dumps({"total_percent": 45.15, "target_percent": 80.0}), encoding="utf-8"
     )
     monkeypatch.setattr(coverage_gate, "BASELINE_PATH", baseline)
+    # per-file 基线默认不存在 → 只走全局棘轮，保证本文件用例彼此独立。
+    monkeypatch.setattr(
+        coverage_gate, "PER_FILE_BASELINE_PATH", tmp_path / "coverage_per_file_baseline.json"
+    )
     return tmp_path, baseline
 
 
-def _report(tmp_path: Path, percent: float) -> Path:
+def _report(tmp_path: Path, percent: float, files: dict | None = None) -> Path:
+    payload = {"totals": {"percent_covered": percent}}
+    if files is not None:
+        payload["files"] = {
+            path: {"summary": {"percent_covered": pct}} for path, pct in files.items()
+        }
     report = tmp_path / "coverage.json"
-    report.write_text(
-        json.dumps({"totals": {"percent_covered": percent}}), encoding="utf-8"
-    )
+    report.write_text(json.dumps(payload), encoding="utf-8")
     return report
 
 
@@ -66,3 +73,47 @@ def test_missing_report_is_error(env, tmp_path):
         assert coverage_gate.main(["--check"]) == 2
     finally:
         monkeypatch.undo()
+
+
+# ── per-file 棘轮（2026-12-25）──────────────────────────────────────────
+def _per_file_env(tmp_path, monkeypatch, files: dict) -> Path:
+    baseline = tmp_path / "coverage_per_file_baseline.json"
+    baseline.write_text(
+        json.dumps({"scope": "src/app/", "files": files}), encoding="utf-8"
+    )
+    monkeypatch.setattr(coverage_gate, "PER_FILE_BASELINE_PATH", baseline)
+    return baseline
+
+
+def test_per_file_regression_is_blocked(env, tmp_path, monkeypatch, capsys):
+    tmp_path, _ = env
+    _per_file_env(tmp_path, monkeypatch, {"src/app/big.py": 60.0})
+    report = _report(tmp_path, 45.15, files={"src/app/big.py": 58.0})
+    assert coverage_gate.check(report) == 1
+    assert "per-file" in capsys.readouterr().out
+
+
+def test_per_file_without_regression_passes(env, tmp_path, monkeypatch):
+    tmp_path, _ = env
+    _per_file_env(tmp_path, monkeypatch, {"src/app/big.py": 60.0})
+    assert coverage_gate.check(_report(tmp_path, 45.15, files={"src/app/big.py": 60.4})) == 0
+
+
+def test_per_file_missing_from_report_only_warns(env, tmp_path, monkeypatch, capsys):
+    tmp_path, _ = env
+    _per_file_env(tmp_path, monkeypatch, {"src/app/removed.py": 60.0})
+    assert coverage_gate.check(_report(tmp_path, 45.15, files={"src/app/other.py": 10.0})) == 0
+    assert "WARN" in capsys.readouterr().out
+
+
+def test_snapshot_writes_per_file_scope(env, tmp_path, monkeypatch):
+    tmp_path, _ = env
+    baseline = _per_file_env(tmp_path, monkeypatch, {})
+    report = _report(
+        tmp_path,
+        45.15,
+        files={"src/app/a.py": 12.345, "src/core/b.py": 99.0},
+    )
+    assert coverage_gate.snapshot(report) == 0
+    payload = json.loads(baseline.read_text(encoding="utf-8"))
+    assert payload["files"] == {"src/app/a.py": 12.35}  # 只登记 scope 内文件

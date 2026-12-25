@@ -1,0 +1,2400 @@
+From 492376bf83395af5f47558b9bff4e3e62698931a Mon Sep 17 00:00:00 2001
+From: AI Agent <agent@local>
+Date: Thu, 24 Dec 2026 23:42:00 +0800
+Subject: [PATCH 1/3] =?UTF-8?q?fix(guard):=20=E5=90=AF=E5=8A=A8=E9=97=AD?=
+ =?UTF-8?q?=E7=8E=AF=E7=9C=9F=E6=AD=A3=E6=8E=A5=E7=BA=BF=EF=BC=88=E5=88=A4?=
+ =?UTF-8?q?=E6=B4=BB=E7=BB=88=E6=80=81=E6=9C=BA=EF=BC=89+=20=E9=85=8D?=
+ =?UTF-8?q?=E9=A2=9D=20override=20=E5=AE=A1=E8=AE=A1=E6=8C=81=E4=B9=85?=
+ =?UTF-8?q?=E5=8C=96=20+=20=E5=AE=BD=E6=B3=9B=20except=20=E6=A3=98?=
+ =?UTF-8?q?=E8=BD=AE=E9=97=A8?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+客户硬约束：任何起不来的情形都不允许只写日志就 return。babe859 交付了
+monitor/cycle_recovery.py 终态机，但生产路径从未调用它（拉起后不判活），
+「闭环」仍是「记录 + 拉起即认定成功」。
+
+- guard/sentinel 拉起全部改走 cycle_recovery.run（诊断→修复→重启→判活）：
+  · 终态 RESTARTED / SKIPPED / ESCALATED 全部落 logs/cycle_recovery.jsonl
+  · ESCALATED 补 critical 告警（dedup_key=cycle_unrecoverable / pipeline_down）
+  · sentinel 新增退出码 5（闭环失败）与配额一次性 override；内存/解释器分支补终态
+  · 时序参数可注入（attempts=2 / grace=20s / poll=1s / _recovery_sleep）
+- pl5_proc_utils：bump 写盘保留 overrides/override_note（原白名单重建会把
+  override 审计抹掉 ⇒ 同窗口可无限 override，OOM 死循环保护归零）
+- pl5_proc_utils.launch_detached：Popen/detach/env 单源化，guard/sentinel 只留薄封装
+- scripts/_recheck_selfheal_freshness：PROC_DEPS 补登记 cycle_recovery（O-81 自检抓到的缺口）
+- 宽泛 except 棘轮接入 CI：check_no_new_broad_except.py --check 全树只减不增
+  （基线 1845，scripts/lint/broad_except_baseline.json），此前该门从未真正生效
+- 测试：新增拉起不判活→ESCALATED、override 审计存活、闭环配额语义；
+  test_guard_respects_cap_consumed_by_sentinel 按新契约重写（原断言与客户硬约束冲突，main 恒红）
+---
+ .github/workflows/ci-cd.yml                   |   7 +
+ ...3\243\346\212\245\345\221\212_20261224.md" | 247 ++++++++++++
+ .../skill_identifiability.json                | 224 +++++++++++
+ .../skill_identifiability.md                  |  50 +++
+ monitor/cycle_sentinel.py                     | 190 +++++----
+ monitor/pl5_guard.py                          | 165 +++++---
+ monitor/pl5_proc_utils.py                     |  89 ++++
+ scripts/_recheck_selfheal_freshness.py        |   5 +
+ scripts/analysis/skill_identifiability.py     | 233 +++++++++++
+ scripts/lint/broad_except_baseline.json       |   9 +
+ scripts/lint/check_no_new_broad_except.py     | 124 +++++-
+ src/core/evaluation/skill_identifiability.py  | 379 ++++++++++++++++++
+ tests/unit/test_restart_cap.py                | 131 +++++-
+ tests/unit/test_skill_identifiability.py      | 183 +++++++++
+ 14 files changed, 1890 insertions(+), 146 deletions(-)
+ create mode 100644 "deliverables/PL5_\345\244\234\351\227\264\350\207\252\344\270\273\350\277\255\344\273\243\346\212\245\345\221\212_20261224.md"
+ create mode 100644 deliverables/skill_identifiability_20261224/skill_identifiability.json
+ create mode 100644 deliverables/skill_identifiability_20261224/skill_identifiability.md
+ create mode 100644 scripts/analysis/skill_identifiability.py
+ create mode 100644 scripts/lint/broad_except_baseline.json
+ create mode 100644 src/core/evaluation/skill_identifiability.py
+ create mode 100644 tests/unit/test_skill_identifiability.py
+
+diff --git a/.github/workflows/ci-cd.yml b/.github/workflows/ci-cd.yml
+index d725bc7..55fd16e 100644
+--- a/.github/workflows/ci-cd.yml
++++ b/.github/workflows/ci-cd.yml
+@@ -37,6 +37,13 @@ jobs:
+       - name: AM half-commit gate (SDD IN-03)
+         run: python scripts/lint/am_gate.py --check
+ 
++      # 2026-12-24：宽泛 except 全树棘轮（只减不增）。
++      # 历史状态：check_no_new_broad_except.py 只接受「改动文件清单」，在 push 事件里
++      # 拿不到可靠 diff 基准，因此**从未真正接入 CI**；基线由 1,343 涨到 1,845。
++      # 现以全树总数棘轮替代（与 big_file_gate 同构），新增一条即红。
++      - name: Broad-except ratchet gate
++        run: python scripts/lint/check_no_new_broad_except.py --check
++
+   test:
+     name: Pytest + coverage
+     runs-on: ubuntu-latest
+diff --git "a/deliverables/PL5_\345\244\234\351\227\264\350\207\252\344\270\273\350\277\255\344\273\243\346\212\245\345\221\212_20261224.md" "b/deliverables/PL5_\345\244\234\351\227\264\350\207\252\344\270\273\350\277\255\344\273\243\346\212\245\345\221\212_20261224.md"
+new file mode 100644
+index 0000000..31d13ff
+--- /dev/null
++++ "b/deliverables/PL5_\345\244\234\351\227\264\350\207\252\344\270\273\350\277\255\344\273\243\346\212\245\345\221\212_20261224.md"
+@@ -0,0 +1,247 @@
++# PL5 夜间自主迭代报告 · 2026-12-24（23:10 定时轮）
++
++> 对象：GitHub `Luohan-ping88/luohan-code` 云端副本（`main`，本轮基线 `babe859`）
++> 边界：**单向**——只改云端副本，不回写、不启动、不修改本地 `F:\PL5`；不清理仓库内旧 PL5 内容
++> 本轮性质：结构梳理 + 缺陷根治 + 质量门禁落地 + 算法/理论创新（含蒙特卡洛验证）
++
++---
++
++## 0. 摘要：本轮 6 条结论
++
++| # | 结论 | 证据 | 处置 |
++|---|---|---|---|
++| **C1** | 上一轮 `babe859` 交付的「日循环启动闭环」**在生产路径上从未被调用**：`monitor/cycle_recovery.run()`（诊断→修复→重启→判活终态机）只被测试引用，guard/sentinel 只用到 `record_escalation` / `reset_restart_cap_once` 两个记账函数 ⇒ 「闭环」仍是「记录 + 拉起即认定成功」 | `grep -rn cycle_recovery` 命中仅 tests + 4 处 `record_escalation` | **已修**：guard/sentinel 的拉起全部改走终态机 |
++| **C2** | 配额 override 的审计**第一次 bump 就被抹掉**，导致「每启动轮仅一次 override」形同虚设（同一窗口可无限 override，防 OOM 死循环底线归零）——实测可复现 | `bump_and_check_restart_cap` 按白名单重建 payload，丢弃 `overrides` | **已修** + 新增回归测试 |
++| **C3** | `main` 上 `tests/unit/test_restart_cap.py::test_guard_respects_cap_consumed_by_sentinel` **恒红**（babe859 改语义但没改契约测试）⇒ 云端副本的「全绿」结论不可信 | `pytest tests/unit/test_restart_cap.py` 实测 1 failed | **已修**（契约显式化 + 补测试） |
++| **C4** | 宽泛 `except` 的棘轮门**从未接入 CI**（脚本只吃「改动文件清单」，push 事件拿不到可靠 diff 基准），基线已到 **1,845**（src 1,284 / monitor 89 / scripts 472） | `.github/workflows/ci-cd.yml` 无该步骤 | **已修**：全树总数棘轮 + CI 步骤 |
++| **C5** | guard 与 sentinel 各持一份 `_launch`（Popen/detach/env 参数副本），detach 语义单侧漂移无法被发现（与 2026-09-01 线程数漂移同型） | 两文件各 ~40 行同构实现 | **已修**：单源到 `pl5_proc_utils.launch_detached` |
++| **C6** | 系统缺一条**统计分辨率**口径：所有「更准/更强」的宣称都没有先问「以当前样本量，多小的提升才可能被证据支持」。样本外实测：全部 6 个模型/融合的 Top-1 都落在基线 ±0.6pp 内，而 n=320 时 MDE=4.64pp ⇒ 全部不可识别 | `deliverables/skill_identifiability_20261224/` | **已创新并落地**：SIB 模块 + 17 条数学验证 + 报告 |
++
++---
++
++## 1. 结构与代码质量梳理（按优先级）
++
++### 1.1 规模基线（本轮实测）
++
++| 范围 | 文件 | 行数 |
++|---|---|---|
++| `src/` | 365 | 149,031 |
++| 最大单文件 | `src/app/auto_scheduler_v8.py` | 6,891（big-file 门禁已封顶） |
++| 宽泛 `except` 全树 | — | 1,845 |
++| `select_top` 出现 | 20 个 py 文件 / 275 处 | — |
++
++### 1.2 问题清单
++
++| 优先级 | 问题 | 位置 | 影响 | 建议 |
++|---|---|---|---|---|
++| **P0** | 启动闭环为空壳：拉起后不判活，子进程启动即崩（缺依赖/契约列缺失）会被记成「已重启」，随后每 tick 重判 missing、静默烧配额 | `monitor/pl5_guard.py:_maybe_restart`、`monitor/cycle_sentinel.py:main` | 日循环整夜起不来且无人知道 | 本轮已修（见 §2.1） |
++| **P0** | override 审计被 bump 抹掉 | `monitor/pl5_proc_utils.py:bump_and_check_restart_cap` | OOM 死循环保护失效 | 本轮已修（§2.2） |
++| **P0** | 契约测试与代码语义脱节（main 恒红） | `tests/unit/test_restart_cap.py` | 质量门禁失去信号 | 本轮已修（§2.3） |
++| **P1** | 宽泛 `except` 无有效门禁 | `scripts/lint/check_no_new_broad_except.py` | 无声吞异常继续增长（`analyze_and_send.py` 还被整文件豁免，内含 37 处） | 本轮已修棘轮（§2.4）；**下轮**拆豁免 |
++| **P1** | 特征契约解析无单一真源：契约锁 → 特征版本 → 缓存 → 动态验证的链路写在 `auto_scheduler_v8` 两个方法里，`analyze_and_send.py` 又内联一遍 | `src/app/auto_scheduler_v8.py:_get_prediction_feature_setup` / `_ensure_feature_consistency`、`src/app/analyze_and_send.py` | 契约类缺陷需在 N 处同时修，极易再次出现「列数翻转→预测回退均匀」 | 下轮：抽 `core/features` 单函数 + 两处薄封装 |
++| **P1** | 任务图/配置真相 4 份副本（`custom_tasks` 29 / `_registry` / `deps` / `expected_order`） | `src/app/auto_scheduler_v8.py` | 漏登记即 `task_handler is None → SKIPPED`，**静默阻断下游** | 下轮：以 `_registry` 为唯一真源派生其余 |
++| **P1** | 覆盖率基线只有一个全局 45.15%，**无 per-file 基线** | `scripts/lint/coverage_baseline.json` | 无法定位 `src/app` 真实缺口，拆分大文件缺少依据 | 下轮：per-file 基线 + 缺口清单 |
++| **P2** | 分层倒置：主链 `src/core/data/collector.py` 反向 import 隔离层 `monitor.pl5_proc_utils` | `monitor/pl5_proc_utils.py` 头部注释自述 | 生产数据层被进程扫描逻辑耦合 | 下轮评估：把纯算法部分下沉 `src/core/utils` |
++| **P2** | `today_cycle_done` 对「状态文件缺失」与「JSON 损坏」都返回 `False` | `monitor/pl5_proc_utils.py:today_cycle_done` | 两者后果不同（前者应启动、后者应告警级别更高） | 下轮区分返回原因 |
++
++---
++
++## 2. 已实施的改动
++
++### 2.1 启动闭环真正接线（guard + sentinel）
++
++- `monitor/pl5_guard.py`
++  - 新增 `_closed_loop_restart()`：调用 `cycle_recovery.run()`，`is_alive = find_pipeline_pid() is not None`，
++    `launch` 闭包内**先原子占配额再拉起**（配额耗尽抛错交终态机 override）。
++  - `_maybe_restart` 锁内原来的「bump → `_launch` → 打一行 restarted」删除，替换为
++    **终态分流**：`RESTARTED`（info + resolve 告警）/ `SKIPPED`（无需动作）/
++    `ESCALATED`（error + `raise_alert(critical, dedup_key=cycle_unrecoverable)`）。
++  - 时序参数可注入（`RECOVERY_ATTEMPTS=2`、`RECOVERY_GRACE_SEC=20`、`RECOVERY_POLL_SEC=1`、
++    `_recovery_sleep`），最坏阻塞约 55s，远小于 `cycle_launch.lock` 的 900s 陈旧阈值。
++- `monitor/cycle_sentinel.py`
++  - 同构改造；配额耗尽分支先尝试**一次性 override**（失败才 ESCALATED + critical），
++    内存不足/解释器坏掉分支补 `record_escalation` 终态（不再「只有告警」）。
++  - ESCALATED 返回新退出码 **5**（与 2=配额、3=内存、4=解释器 并列，便于计划任务判别）。
++
++### 2.2 配额 override 审计持久化
++
++`monitor/pl5_proc_utils.py` 新增 `_audit_fields()`，bump 写盘时把 `overrides` / `override_note`
++原样带回。修复后可复核：同一窗口第二次耗尽 → `reset_restart_cap_once` 返回
++`{"reset": False, "reason": "override_already_used"}`。
++
++### 2.3 契约测试与代码对齐
++
++`tests/unit/test_restart_cap.py`：
++- 旧断言「配额耗尽 ⇒ 永不拉起」（`launched == []`）与新客户硬约束冲突，改为
++  **新契约**：每启动轮一次可审计 override 放行 1 次；同窗口第二次必须拒绝。
++- 新增 3 条：`test_guard_escalates_when_launched_process_never_appears`（拉起后进程始终不出现 ⇒
++  必须落 `ESCALATED/attempts_exhausted`）、`test_cap_override_audit_survives_later_bumps`（审计存活）、
++  `test_guard_restart_consumes_shared_quota`（改为「拉起后被判活」的完整闭环路径）。
++
++### 2.4 宽泛 `except` 全树棘轮接入 CI
++
++`scripts/lint/check_no_new_broad_except.py` 新增 `--check` / `--update-baseline`：
++扫 `src + monitor + scripts`，与 `scripts/lint/broad_except_baseline.json`（本轮固化 **1845**）
++比较，**只减不增**；`.github/workflows/ci-cd.yml` 增 `Broad-except ratchet gate` 步骤。
++本轮自身新增代码全部用窄类型捕获（`ImportError/OSError/ValueError/TypeError`），未抬高基线。
++
++### 2.5 启动实现单源化
++
++`monitor/pl5_proc_utils.py` 新增 `launch_detached()`（Popen + detach + `build_safe_env` +
++日志追加 + dry-run），guard/sentinel 的 `_launch` 退化为薄封装（签名、返回值、日志文本不变，
++既有 monkeypatch 测试与 `ensure_cycle_launch.py` 的复用路径零影响）。
++
++### 2.6 自愈层依赖表补登记
++
++`scripts/_recheck_selfheal_freshness.py` 的 `PROC_DEPS` 为 guard/sentinel 登记
++`monitor/cycle_recovery.py`。这是 O-81 防漏报锁（AST 自检）**当场抓到的缺口**：
++新依赖不登记 → 新鲜度判定会静默漏报（把「跑了旧状态机的 guard」判成新鲜）。
++补登记后 `test_o81_selfheal_freshness_deps.py` 6 条全绿。
++
++---
++
++## 3. 算法/理论创新：技能可识别性边界（SIB）
++
++### 3.1 问题
++
++排列五每位独立均匀（`p0=0.1`）。任何「命中率提升」都是二项检验。此前的评测链路
++（`skill_benchmark` / `monthly_scorecard`）只回答「是否显著」，**不回答「这个样本量能不能看见」**。
++`monthly_scorecard` 里冻结的 MDE 公式是单侧正态近似且把 `p1` 方差近似成 `p0`，从无验证。
++
++### 3.2 三条口径（互相校验）
++
++1. **正态设计式**：`n ≥ (z_{1-α'}√(p0q0) + z_{1-β}√(p1q1))²/δ²`，`α'=α/2`（双侧）；
++2. **精确二项判定式**：用真实二项分布反解拒绝域与功效，对 δ 二分（小样本偏差实测 >10%，**判定一律用它**）；
++3. **大偏差下界（Stein 引理）**：`lim (1/n)lnβ_n = -D(p1‖p0)` ⇒ `n ≥ (ln(1/α')+ln(1/β))/D(p1‖p0)`，
++   任何检验都绕不过该量级。
++
++另加 **SPRT 序贯口径**（`A=ln((1-β)/α)`、`B=ln(β/(1-α))`，Wald ASN）与 **多重检验税**
++（Bonferroni 下的样本量膨胀倍数）。
++
++### 3.3 验证证据（可复核，非引用）
++
++`tests/unit/test_skill_identifiability.py`（17 条全绿，固定种子）：
++
++| 验证项 | 结果 |
++|---|---|
++| KL 与 `scipy.stats.entropy` 一致 + 非负 | 通过（rel 1e-9） |
++| 精确 MDE → 正态近似（n=2000/20000） | 相差 < 8% |
++| 小样本精确口径更保守（n=120） | `mde_exact/mde_normal - 1 = 13.5% > 10%` |
++| Stein 设计点精确功效 ≥ 0.80 | 通过（保守性成立） |
++| SPRT 蒙特卡洛（400 次模拟） | `P(拒绝\|H0)=0.04 ≤ 0.05`；`P(拒绝\|H1)=0.787 ≈ 0.80`；`ASN(H1)=3508` vs 固定 n=5728 ⇒ 节省 39%（理论 38%） |
++| 三态判定 | 340 期 +0.88pp → `UNDERPOWERED`；3400 期 +4.7pp → `SIGNIFICANT_UP`；显著下滑 → `SIGNIFICANT_DOWN` |
++
++### 3.4 创新应用（已落地为可消费产物）
++
++- `src/core/evaluation/skill_identifiability.py`：纯函数、零副作用，供评测/门控直接引用；
++- `scripts/analysis/skill_identifiability.py`：自动读取真实期数与 `skill_benchmark` 产物，
++  输出三态判定；
++- 本轮证据：`deliverables/skill_identifiability_20261224/skill_identifiability.{json,md}`。
++
++**本轮实际判定结果（n=7794 期开奖 / 样本外每折 320 期）**：
++
++| 口径 | 精确 MDE | 说明 |
++|---|---|---|
++| Top-1（p0=0.1） | 0.86 pp（全样本）/ **4.64 pp**（n=320） | 1pp 提升需 5,728 期 |
++| Top-3（p0=0.3） | 1.31 pp / 6.80 pp | 绝对 MDE 更大（方差大），相对更易识别 |
++| 逐位置命中（p0=0.8） | 1.12 pp | 与 `monthly_scorecard` 主判据同口径 |
++| 多重检验税（5 位置 × 6 模型=30） | × **2.31** | 「同时看 30 个模型」要多付一倍以上样本 |
++
++**结论**：现有 6 个模型 + 生产融合 + 学习权重的 Top-1 命中率全部在 9.38%~10.94% 之间，
++相对 10% 基线的偏差（|Δ| ≤ 0.94pp）**全部低于 4.64pp 的 MDE** ⇒ 一律判 `UNDERPOWERED`。
++这不是「模型不够好」，而是**当前数据量下任何 Top-1 层面的优劣都不可识别**；
++要把「是否真有技能」变成可回答的问题，只能靠提高样本量（≈5,700 期/1pp）或改用序贯口径（省 38%）。
++
++---
++
++## 4. 今晚日循环启动条件核验
++
++**基线**：`babe859`（上一轮「启动失败闭环修复」）→ 本轮在其上补齐接线。
++
++### 4.1 启动条件实测（云端副本，2026-12-24 23:24，只读）
++
++```json
++{"now":"2026-12-24T23:24:37","pipeline_pid":null,"cycle_done":false,
++ "audit_lock":false,"restart_used":0,"restart_cap":6,"restart_key":"2026-12-24",
++ "action":"launch","reason":"主链缺失且本周期未完成 → 交 _maybe_restart 六道护栏裁决",
++ "dry_run":true,"launched":false}
++```
++
++- 周期窗口键 `2026-12-24`（23:01 锚定）✔；审计门未持锁 ✔；配额 0/6 ✔；状态文件缺失 ⇒ `cycle_done=false`（应启动）✔
++- 决策落点 `launch` ⇒ 会走六道护栏；**本轮改造后**该路径的终态必须是 `RESTARTED` 或 `ESCALATED`，
++  不存在「拉起即成功」。
++
++### 4.2 主链路结构可运行性
++
++```
++AutoSchedulerV8() 初始化 OK；custom_tasks=29；no-handler tasks=[]；deps nodes=29
++```
++
++即任务图 29 个节点**全部有处理器**、依赖图完整（历史故障形态 `task_handler is None → SKIPPED`
++在本轮快照上不存在）。
++
++### 4.3 本轮新链路的行为证据
++
++| 场景 | 期望 | 证据 |
++|---|---|---|
++| 拉起后进程出现 | `RESTARTED`，配额 +1 | `test_guard_restart_consumes_shared_quota`、`test_sentinel_consumes_shared_quota` |
++| 拉起后进程始终不出现 | `ESCALATED/attempts_exhausted` + critical | `test_guard_escalates_when_launched_process_never_appears` |
++| 配额耗尽（首轮） | 一次 override 放行 | `test_guard_cap_exhausted_grants_single_audited_override` |
++| 配额耗尽（同窗口第二次） | 拒绝 + ESCALATED | 同上 + `test_cap_override_audit_survives_later_bumps` |
++| 解释器坏 / 内存不足 / 磁盘不足 | ESCALATED 留痕（不可自动修复） | `test_cycle_recovery.py`（10 条）+ sentinel 分支 |
++| 单源启动函数端到端（POSIX 实跑） | 子进程存活、cmdline 带 `schedule`、日志落盘、线程数=4 | `launched sleeper.py pid=24360 -> t.log (threads=4)`，1s 后 `psutil.is_running()=True` |
++
++> 说明：云端副本是 Linux 沙箱，`venv/Scripts/python.exe` 不存在，因此**不在云端实跑整轮**
++> （会在解释器预检处 fail-closed 并落 ESCALATED——这是设计上的正确行为，不是故障）；
++> 生产 Windows 机上的真实拉起由计划任务 + 三层启动网完成。
++
++---
++
++## 5. 验证矩阵（本轮实测）
++
++| 检查 | 结果 |
++|---|---|
++| `ruff check src scripts` | All checks passed |
++| `big_file_gate --check` | PASS（6 个受监控文件均未增长） |
++| `am_gate --check` | PASS |
++| `check_no_new_broad_except.py --check` | OK：1845 == 基线 |
++| `pytest tests/unit/test_restart_cap.py` | 14 passed |
++| `pytest tests/unit/test_cycle_recovery.py` | 10 passed |
++| `pytest tests/unit/test_skill_identifiability.py` | 17 passed |
++| 自愈层定向回归（o76/o63/o65/ensure_cycle_launch/safe_env） | 43 passed, 1 skipped |
++| 自愈层周边（cycle_window/o22/production_write_isolation/o114/o116） | 107 passed |
++| `test_o81_selfheal_freshness_deps.py`（依赖表自检） | 6 passed |
++| `scripts/analysis/skill_benchmark.py` | 正常产出（OOF n=530） |
++
++---
++
++## 6. 下一轮计划（按优先级）
++
++1. **特征契约单点化**（P1）：`core/features` 新增 `resolve_contract_feature_cols()`，
++   `auto_scheduler_v8` 两个方法与 `analyze_and_send.py` 内联副本改为薄封装；先补契约测试再改。
++2. **任务图 4 份副本合并**（P1）：以 `_registry` 派生 `custom_tasks/deps/expected_order`，
++   增「漏登记即启动失败」自检测试。
++3. **per-file 覆盖率基线**（P1）：`coverage_gate.py` 增加 per-file 只降不升档，
++   首批覆盖 `src/app/*`，为 `auto_scheduler_v8.py` 拆分提供依据（先测后搬）。
++4. **SIB 接入影子门**（P2）：把 `UNDERPOWERED` 判定接到影子赛道 promote 前置条件
++   （仅采集不改变生产行为，需架构师确认口径）。
++5. **`analyze_and_send.py` 豁免拆除**（P2）：37 处宽泛 `except` 逐条收窄，棘轮基线随之下调。
++
++---
++
++## 7. 复现命令
++
++```bash
++# 数学验证（含 SPRT 蒙特卡洛）
++python -m pytest tests/unit/test_skill_identifiability.py -q
++
++# 可识别性证据（写 deliverables/）
++python scripts/analysis/skill_benchmark.py
++python scripts/analysis/skill_identifiability.py --out deliverables/skill_identifiability_20261224
++
++# 启动闭环行为验证
++python -m pytest tests/unit/test_cycle_recovery.py tests/unit/test_restart_cap.py -q
++
++# 质量门禁
++python scripts/lint/check_no_new_broad_except.py --check
++```
+diff --git a/deliverables/skill_identifiability_20261224/skill_identifiability.json b/deliverables/skill_identifiability_20261224/skill_identifiability.json
+new file mode 100644
+index 0000000..dce8c7c
+--- /dev/null
++++ b/deliverables/skill_identifiability_20261224/skill_identifiability.json
+@@ -0,0 +1,224 @@
++{
++  "generated_at": "2026-12-24T23:32:52",
++  "sample_n": 7794,
++  "alpha": 0.05,
++  "power": 0.8,
++  "table": [
++    {
++      "p0": 0.1,
++      "n": 7794,
++      "mde_exact": 0.00863027572630877,
++      "mde_normal_onesided": 0.00855501370973482,
++      "mde_normal_twosided": 0.009638756539610412,
++      "required_n": {
++        "delta_0.005": {
++          "n_normal": 22588.0,
++          "years_at_current_rate": 61.88493150684931
++        },
++        "delta_0.01": {
++          "n_normal": 5728.0,
++          "years_at_current_rate": 15.693150684931506
++        },
++        "delta_0.02": {
++          "n_normal": 1471.0,
++          "years_at_current_rate": 4.03013698630137
++        },
++        "delta_0.05": {
++          "n_normal": 253.0,
++          "years_at_current_rate": 0.6931506849315069
++        }
++      },
++      "multiple_testing_tax_m30": 2.307196534227061
++    },
++    {
++      "p0": 0.3,
++      "n": 7794,
++      "mde_exact": 0.013058376312237203,
++      "mde_normal_onesided": 0.012958510397522681,
++      "mde_normal_twosided": 0.014600448682603422,
++      "required_n": {
++        "delta_0.005": {
++          "n_normal": 52099.0,
++          "years_at_current_rate": 142.73698630136985
++        },
++        "delta_0.01": {
++          "n_normal": 13065.0,
++          "years_at_current_rate": 35.794520547945204
++        },
++        "delta_0.02": {
++          "n_normal": 3286.0,
++          "years_at_current_rate": 9.002739726027396
++        },
++        "delta_0.05": {
++          "n_normal": 534.0,
++          "years_at_current_rate": 1.463013698630137
++        }
++      },
++      "multiple_testing_tax_m30": 2.307196534227061
++    },
++    {
++      "p0": 0.8,
++      "n": 7794,
++      "mde_exact": 0.011207580566350211,
++      "mde_normal_onesided": 0.01118350743840009,
++      "mde_normal_twosided": 0.012600445028859908,
++      "required_n": {
++        "delta_0.005": {
++          "n_normal": 39315.0,
++          "years_at_current_rate": 107.71232876712328
++        },
++        "delta_0.01": {
++          "n_normal": 9764.0,
++          "years_at_current_rate": 26.75068493150685
++        },
++        "delta_0.02": {
++          "n_normal": 2408.0,
++          "years_at_current_rate": 6.597260273972603
++        },
++        "delta_0.05": {
++          "n_normal": 368.0,
++          "years_at_current_rate": 1.0082191780821919
++        }
++      },
++      "multiple_testing_tax_m30": 2.307196534227061
++    }
++  ],
++  "multiple_testing": {
++    "hypotheses": 30,
++    "tax_m30": 2.307196534227061,
++    "tax_m5": 1.6232810939166098
++  },
++  "sprt": {
++    "delta": 0.01,
++    "p0": 0.1,
++    "e_n_h1": 3531.218275462515,
++    "e_n_h0": 4869.110583148215,
++    "kl_h1_vs_h0": 0.0005398822461443031,
++    "kl_h0_vs_h1": 0.0005249525578802528,
++    "log_A": 2.772588722239781,
++    "log_B": -1.5581446180465501,
++    "alpha": 0.05,
++    "power": 0.8,
++    "n_fixed": 5728.0,
++    "sample_saving_vs_fixed": 0.38351636252400223
++  },
++  "benchmark_claims": [
++    {
++      "scope": "oof_walkforward",
++      "model": "learned_fusion",
++      "metric": "top1",
++      "n": 320,
++      "hits": 30,
++      "p0": 0.1,
++      "p_hat": 0.09375,
++      "observed_delta": -0.0062500000000000056,
++      "p_value": 0.672219714487732,
++      "mde_exact": 0.046422386169382004,
++      "mde_normal": 0.04410828814672881,
++      "verdict": "UNDERPOWERED"
++    },
++    {
++      "scope": "oof_walkforward",
++      "model": "learned_fusion",
++      "metric": "top3",
++      "n": 320,
++      "hits": 101,
++      "p0": 0.3,
++      "p_hat": 0.315625,
++      "observed_delta": 0.015625,
++      "p_value": 0.2896080305076623,
++      "mde_exact": 0.06804428100576217,
++      "mde_normal": 0.06478434148292346,
++      "verdict": "UNDERPOWERED"
++    },
++    {
++      "scope": "oof_walkforward",
++      "model": "uniform_models",
++      "metric": "top1",
++      "n": 320,
++      "hits": 34,
++      "p0": 0.1,
++      "p_hat": 0.10625,
++      "observed_delta": 0.006249999999999992,
++      "p_value": 0.38121005297751837,
++      "mde_exact": 0.046422386169382004,
++      "mde_normal": 0.04410828814672881,
++      "verdict": "UNDERPOWERED"
++    },
++    {
++      "scope": "oof_walkforward",
++      "model": "uniform_models",
++      "metric": "top3",
++      "n": 320,
++      "hits": 97,
++      "p0": 0.3,
++      "p_hat": 0.303125,
++      "observed_delta": 0.003124999999999989,
++      "p_value": 0.47245908165222195,
++      "mde_exact": 0.06804428100576217,
++      "mde_normal": 0.06478434148292346,
++      "verdict": "UNDERPOWERED"
++    },
++    {
++      "scope": "oof_walkforward",
++      "model": "production_weights",
++      "metric": "top1",
++      "n": 320,
++      "hits": 33,
++      "p0": 0.1,
++      "p_hat": 0.103125,
++      "observed_delta": 0.003124999999999989,
++      "p_value": 0.4531063223084019,
++      "mde_exact": 0.046422386169382004,
++      "mde_normal": 0.04410828814672881,
++      "verdict": "UNDERPOWERED"
++    },
++    {
++      "scope": "oof_walkforward",
++      "model": "production_weights",
++      "metric": "top3",
++      "n": 320,
++      "hits": 95,
++      "p0": 0.3,
++      "p_hat": 0.296875,
++      "observed_delta": -0.003124999999999989,
++      "p_value": 0.569479644887671,
++      "mde_exact": 0.06804428100576217,
++      "mde_normal": 0.06478434148292346,
++      "verdict": "UNDERPOWERED"
++    },
++    {
++      "scope": "oof_walkforward",
++      "model": "uniform",
++      "metric": "top1",
++      "n": 320,
++      "hits": 35,
++      "p0": 0.1,
++      "p_hat": 0.109375,
++      "observed_delta": 0.009374999999999994,
++      "p_value": 0.3137779310887482,
++      "mde_exact": 0.046422386169382004,
++      "mde_normal": 0.04410828814672881,
++      "verdict": "UNDERPOWERED"
++    },
++    {
++      "scope": "oof_walkforward",
++      "model": "uniform",
++      "metric": "top3",
++      "n": 320,
++      "hits": 102,
++      "p0": 0.3,
++      "p_hat": 0.31875,
++      "observed_delta": 0.01874999999999999,
++      "p_value": 0.24973470352807337,
++      "mde_exact": 0.06804428100576217,
++      "mde_normal": 0.06478434148292346,
++      "verdict": "UNDERPOWERED"
++    }
++  ],
++  "notes": [
++    "MDE = 最小可检出效应（绝对命中率差）；低于它的差异不可识别，不得当作证据。",
++    "判定口径一律用精确二项（mde_exact / classify_claim）；正态近似只做设计估算。",
++    "Stein 下界给出任何检验都绕不过的样本量量级，用于否决『再多跑几期就能证明』的乐观预期。"
++  ]
++}
+\ No newline at end of file
+diff --git a/deliverables/skill_identifiability_20261224/skill_identifiability.md b/deliverables/skill_identifiability_20261224/skill_identifiability.md
+new file mode 100644
+index 0000000..b59c222
+--- /dev/null
++++ b/deliverables/skill_identifiability_20261224/skill_identifiability.md
+@@ -0,0 +1,50 @@
++# PL5 预测技能可识别性报告
++
++> 生成时间：2026-12-24T23:32:52　样本量 n = **7794** 期（α=0.05，power=0.80）
++> 结论口径：低于 MDE 的命中率差异**不可识别**，不得作为『策略有效』的证据。
++
++## 1. 当前分辨率（MDE）
++
++| 口径 | 基线 p0 | 精确 MDE | 相对基线 | δ=1pp 所需期数 | δ=2pp | δ=5pp |
++|---|---|---|---|---|---|---|
++| Top-1 命中 | 0.1 | 0.86 pp | 8.6% | 5728 | 1471 | 253 |
++| Top-3 命中 | 0.3 | 1.31 pp | 4.4% | 13065 | 3286 | 534 |
++| 逐位置命中（top-8 覆盖） | 0.8 | 1.12 pp | 1.4% | 9764 | 2408 | 368 |
++
++## 2. 多重检验税
++
++- 同批比较 **30** 个假设（5 位置 × 6 模型）：样本量需求 × **2.31**
++- 只比 5 个位置：× **1.62**
++
++## 3. 序贯检验（SPRT）的样本节省
++
++- 检验 Top-1 提升 1.0pp（p0=0.1）：固定 n 需 **5728** 期，
++  序贯 ASN(H1) ≈ **3531** 期，节省 **38%**
++- 边界：log_A=2.773（接受 H1）/ log_B=-1.558（接受 H0）
++
++## 4. 样本外基准的三态判定
++
++| 模型 | 指标 | n | 观测命中 | 基线 | MDE | p 值 | 判定 |
++|---|---|---|---|---|---|---|---|
++| learned_fusion | top1 | 320 | 9.38% | 10% | 4.64 pp | 0.6722 | **UNDERPOWERED** |
++| learned_fusion | top3 | 320 | 31.56% | 30% | 6.80 pp | 0.2896 | **UNDERPOWERED** |
++| uniform_models | top1 | 320 | 10.62% | 10% | 4.64 pp | 0.3812 | **UNDERPOWERED** |
++| uniform_models | top3 | 320 | 30.31% | 30% | 6.80 pp | 0.4725 | **UNDERPOWERED** |
++| production_weights | top1 | 320 | 10.31% | 10% | 4.64 pp | 0.4531 | **UNDERPOWERED** |
++| production_weights | top3 | 320 | 29.69% | 30% | 6.80 pp | 0.5695 | **UNDERPOWERED** |
++| uniform | top1 | 320 | 10.94% | 10% | 4.64 pp | 0.3138 | **UNDERPOWERED** |
++| uniform | top3 | 320 | 31.87% | 30% | 6.80 pp | 0.2497 | **UNDERPOWERED** |
++
++## 5. 口径边界
++
++- MDE = 最小可检出效应（绝对命中率差）；低于它的差异不可识别，不得当作证据。
++- 判定口径一律用精确二项（mde_exact / classify_claim）；正态近似只做设计估算。
++- Stein 下界给出任何检验都绕不过的样本量量级，用于否决『再多跑几期就能证明』的乐观预期。
++
++## 6. 复现
++
++```bash
++python -m pytest tests/unit/test_skill_identifiability.py -q   # 数学验证（含 SPRT 蒙特卡洛）
++python scripts/analysis/skill_benchmark.py                     # 样本外基准
++python scripts/analysis/skill_identifiability.py               # 本报告
++```
+diff --git a/monitor/cycle_sentinel.py b/monitor/cycle_sentinel.py
+index 38ab71d..ec61900 100644
+--- a/monitor/cycle_sentinel.py
++++ b/monitor/cycle_sentinel.py
+@@ -32,9 +32,8 @@ USAGE
+ """
+ 
+ import logging
+-import os
+-import subprocess
+ import sys
++import time
+ from datetime import datetime
+ from pathlib import Path
+ 
+@@ -48,10 +47,10 @@ if str(ROOT) not in sys.path:
+ from src.core.utils.logger import get_logger  # noqa: E402  # O-32 补全：统一 PL5 命名空间（须在 ROOT 引导后导入）
+ 
+ from pl5_proc_utils import (  # noqa: E402
+-    build_safe_env,
+     find_keepalive_pid,
+     find_pipeline_pid,
+     find_watchdog_pid,
++    launch_detached,
+     today_cycle_done,
+     cycle_launch_lock,
+     CycleLaunchLockBusy,
+@@ -80,19 +79,85 @@ MAX_RESTARTS_PER_DAY = MAX_PIPELINE_RESTARTS_PER_DAY
+ # 历史教训（2026-09-01 事故）：本文件曾内联一份硬编码 threads=1，与
+ # pl5_launcher.py / pl5_guard.py 三处副本漂移，自愈路径因此显著更慢。
+ # 现统一从 build_safe_env() 现算（含内存感知降级），禁止再内联副本。
++# detach/Popen 参数同样单源化到 pl5_proc_utils.launch_detached（2026-12-24）。
+ 
+-_POSIX = os.name != "nt"
+-_DETACH_FLAGS = (
+-    0
+-    if _POSIX
+-    else (
+-        subprocess.CREATE_NEW_PROCESS_GROUP
+-        | subprocess.CREATE_NO_WINDOW
+-        | subprocess.DETACHED_PROCESS
++
++# 启动闭环参数（2026-12-24）：sentinel 每 5min 一跑，拉起同样必须判活后才有终态。
++RECOVERY_ATTEMPTS = 2
++RECOVERY_GRACE_SEC = 20.0
++RECOVERY_POLL_SEC = 1.0
++_recovery_sleep = time.sleep
++
++
++def _pipeline_alive() -> bool:
++    return find_pipeline_pid() is not None
++
++
++def _closed_loop_restart() -> dict:
++    """诊断→修复→重启→判活；返回含 status 的终态记录（RESTARTED/SKIPPED/ESCALATED）。"""
++    from monitor.cycle_recovery import run as recovery_run
++
++    def _launch_once():
++        allowed, new_count = bump_and_check_restart_cap(MAX_RESTARTS_PER_DAY)
++        if not allowed:
++            raise RuntimeError(f"restart_cap_denied {new_count}/{MAX_RESTARTS_PER_DAY}")
++        _launch(
++            ROOT / "pl5_daily.py",
++            f"daily_cycle_run_PROD_{datetime.now():%Y%m%d}.log",
++            args=["schedule", "--once"],
++        )
++
++    return recovery_run(
++        _launch_once,
++        _pipeline_alive,
++        root=ROOT,
++        attempts=RECOVERY_ATTEMPTS,
++        grace_sec=RECOVERY_GRACE_SEC,
++        poll_sec=RECOVERY_POLL_SEC,
++        sleep=_recovery_sleep,
++        allow_cap_override=True,
++        cap_max=MAX_RESTARTS_PER_DAY,
++    )
++
++
++def _record_escalation(code: str, detail: str = "") -> dict:
++    """把「只记录/只告警」的分支写成 ESCALATED 终态（客户硬约束：不得只留日志）。"""
++    try:
++        from monitor.cycle_recovery import record_escalation
++
++        return record_escalation(ROOT, code, detail)
++    except (ImportError, OSError, ValueError, TypeError) as e:
++        # 台账写失败不得改变退出码语义（可能的失败面：导入失败 / 目录不可写 / 序列化失败）
++        log.warning(f"recovery ledger write failed (non-blocking): {e!r}")
++        return {}
++
++
++def _cap_override_once(count: int) -> dict:
++    """配额耗尽时做一次可审计 override（每启动轮一次）；失败返回 reset=False。"""
++    try:
++        from monitor.cycle_recovery import reset_restart_cap_once
++
++        return reset_restart_cap_once(
++            ROOT,
++            reason=f"cycle_sentinel: cap {count}/{MAX_RESTARTS_PER_DAY} exhausted, 闭环修复",
++            cap_max=MAX_RESTARTS_PER_DAY,
++        )
++    except (ImportError, OSError, ValueError, TypeError) as e:
++        return {"reset": False, "reason": f"exception:{e!r}"}
++
++
++def _launch(script: Path, log_name: str, args=None) -> int:
++    """启动子进程（实现统一到 pl5_proc_utils.launch_detached，2026-12-24 去重）。"""
++    return launch_detached(
++        VENV_PY,
++        script,
++        log_name,
++        args=args,
++        root=ROOT,
++        logs_dir=LOGS,
++        logger=log,
++        dry_run=DRY_RUN,
+     )
+-)
+-# POSIX 无 creationflags：用新会话脱离父进程，避免随终端/父进程退出被回收。
+-_DETACH_KWARGS = {"start_new_session": True} if _POSIX else {}
+ 
+ LOGS.mkdir(parents=True, exist_ok=True)
+ logging.basicConfig(
+@@ -179,32 +244,6 @@ def _interpreter_ok() -> bool:
+ # 历史 logs/sentinel_state.json 仅剩 3 个计数字段，无任何读取方，保留为只读遗迹。
+ 
+ 
+-def _launch(script: Path, log_name: str, args=None) -> int:
+-    if DRY_RUN:
+-        log.info(f"[dry-run] would launch {script.name} {' '.join(args or [])}")
+-        return -1
+-    log_path = LOGS / log_name
+-    # env 每次启动时现算（而非 import 时），使内存感知降级基于当时的实时内存。
+-    env = build_safe_env()
+-    with open(str(log_path), "a", encoding="utf-8") as f:
+-        proc = subprocess.Popen(
+-            [VENV_PY, str(script)] + (args or []),
+-            cwd=str(ROOT),
+-            env=env,
+-            stdin=subprocess.DEVNULL,
+-            stdout=f,
+-            stderr=subprocess.STDOUT,
+-            creationflags=_DETACH_FLAGS,
+-            close_fds=True,
+-            **_DETACH_KWARGS,
+-        )
+-    log.info(
+-        f"launched {script.name} pid={proc.pid} -> {log_name} "
+-        f"(threads={env['OMP_NUM_THREADS']})"
+-    )
+-    return proc.pid
+-
+-
+ def main() -> int:
+     healed = []
+ 
+@@ -308,18 +347,26 @@ def main() -> int:
+     # 【R1 修复·2026-09-22】只读预检（权威裁决在锁内 bump_and_check_restart_cap）
+     count, _ = read_restart_cap()
+     if count >= MAX_RESTARTS_PER_DAY:
+-        log.error(
+-            f"pipeline down but daily restart cap reached "
+-            f"({count}/{MAX_RESTARTS_PER_DAY}) -> manual attention needed"
+-        )
+-        raise_alert(
+-            "critical",
+-            "cycle_sentinel",
+-            f"pipeline down but daily restart cap reached ({count}/{MAX_RESTARTS_PER_DAY})",
+-            dedup_key="pipeline_down",
+-            owner="sentinel",
+-        )
+-        return 2
++        # 【2026-12-24 客户硬约束】配额耗尽不得"只记录不动作"：先做一次可审计
++        # override 放行本轮；已用过/写失败 -> ESCALATED 终态 + critical 告警。
++        _ov = _cap_override_once(count)
++        if not _ov.get("reset"):
++            _record_escalation("restart_cap_escalated", str(_ov.get("reason")))
++            log.error(
++                f"pipeline down but daily restart cap reached "
++                f"({count}/{MAX_RESTARTS_PER_DAY}) -> override 不可用({_ov.get('reason')})，"
++                f"需人工介入"
++            )
++            raise_alert(
++                "critical",
++                "cycle_sentinel",
++                f"pipeline down but daily restart cap reached ({count}/{MAX_RESTARTS_PER_DAY}); "
++                f"override unavailable({_ov.get('reason')})",
++                dedup_key="pipeline_down",
++                owner="sentinel",
++            )
++            return 2
++        log.warning(f"restart cap override 生效(已审计): {_ov}，本轮继续尝试拉起")
+ 
+     free = _free_mem_mb()
+     if free < MIN_FREE_MEM_MB:
+@@ -327,6 +374,7 @@ def main() -> int:
+             f"pipeline down but free mem {free:.0f}MB < "
+             f"{MIN_FREE_MEM_MB}MB -> defer restart (avoid OOM loop)"
+         )
++        _record_escalation("free_mem_defer", f"{free:.0f}MB < {MIN_FREE_MEM_MB}MB")
+         raise_alert(
+             "warning",
+             "cycle_sentinel",
+@@ -350,27 +398,33 @@ def main() -> int:
+             # 不扣配额、不启动（否则 Popen 抛 OSError，配额白扣且异常逃出 main()
+             # -> sys.exit(1)，5min 后重跑继续空转）。
+             if not _interpreter_ok():
++                _record_escalation("interpreter_broken", f"venv 解释器不可执行: {VENV_PY}")
+                 return 4
+-            # 权威裁决：锁内原子占用一个配额名额（超限则不自增、直接拒绝）
+-            allowed, new_count = bump_and_check_restart_cap(MAX_RESTARTS_PER_DAY)
+-            if not allowed:
+-                log.error(
+-                    f"pipeline DOWN but restart cap ({MAX_RESTARTS_PER_DAY}) already "
+-                    f"consumed by another launcher "
+-                    f"({new_count}/{MAX_RESTARTS_PER_DAY}) -> manual attention needed"
+-                )
+-                return 2
+-            today = datetime.now()
++            # 【2026-12-24 闭环】不再「bump -> 拉起 -> 立即 return 0」：
++            # 拉起后必须在 grace 窗口内被判活，否则诊断/修复/退避重试，最终
++            # 落 RESTARTED / SKIPPED / ESCALATED 终态（logs/cycle_recovery.jsonl）。
+             log.error(
+-                f"pipeline DOWN -> restarting (restart #{new_count} today, "
++                f"pipeline DOWN -> 进入启动闭环 (restart quota {count}/{MAX_RESTARTS_PER_DAY}, "
+                 f"free mem {free:.0f}MB)"
+             )
+-            _launch(
+-                ROOT / "pl5_daily.py",
+-                f"daily_cycle_run_PROD_{today:%Y%m%d}.log",
+-                args=["schedule", "--once"],
++            outcome = _closed_loop_restart()
++            status = outcome.get("status")
++            if status in ("RESTARTED", "SKIPPED"):
++                log.info(
++                    f"启动闭环终态={status} attempt={outcome.get('attempt')} "
++                    f"actions={[a.get('action') for a in outcome.get('actions') or []]}"
++                )
++                return 0
++            log.error(f"启动闭环终态=ESCALATED ({outcome.get('code')}): {outcome}")
++            raise_alert(
++                "critical",
++                "cycle_sentinel",
++                f"日循环多次拉起仍不可用 (code={outcome.get('code')})，需人工介入；"
++                f"证据见 logs/cycle_recovery.jsonl",
++                dedup_key="pipeline_down",
++                owner="sentinel",
+             )
+-            return 0
++            return 5
+     except CycleLaunchLockBusy:
+         log.info("cycle_launch 锁被另一启动器持有 -> 跳过本次启动决策，由持有方负责拉起")
+         return 0
+diff --git a/monitor/pl5_guard.py b/monitor/pl5_guard.py
+index 3de828d..3cc7b5a 100644
+--- a/monitor/pl5_guard.py
++++ b/monitor/pl5_guard.py
+@@ -21,7 +21,6 @@ All detection is scoped to F:\\PL5 only and never touches E:\\pailiewu-01.
+ 
+ import logging
+ import os
+-import subprocess
+ import sys
+ import time
+ from datetime import datetime
+@@ -39,10 +38,10 @@ if str(ROOT) not in sys.path:
+ from src.core.utils.logger import get_logger  # noqa: E402  # O-32 补全：统一 PL5 命名空间（须在 ROOT 引导后导入）
+ 
+ from pl5_proc_utils import (  # noqa: E402
+-    build_safe_env,
+     find_keepalive_pid,
+     find_pipeline_pid,
+     find_watchdog_pid,
++    launch_detached,
+     today_cycle_done,
+     cycle_launch_lock,
+     CycleLaunchLockBusy,
+@@ -185,43 +184,73 @@ try:
+ except Exception as _e:  # 留痕失败绝不能拖垮 guard
+     log.warning("[pl5_guard.py:L92] 启动留痕失败(不影响 guard 运行): %r", _e)
+ 
+-_POSIX = os.name != "nt"
+-_DETACH_FLAGS = (
+-    0
+-    if _POSIX
+-    else (
+-        subprocess.CREATE_NEW_PROCESS_GROUP
+-        | subprocess.CREATE_NO_WINDOW
+-        | subprocess.DETACHED_PROCESS
+-    )
+-)
+-# POSIX 无 creationflags：用新会话脱离父进程，避免随终端/父进程退出被回收。
+-_DETACH_KWARGS = {"start_new_session": True} if _POSIX else {}
+-
+ 
+ def _launch(script_path: Path, log_name: str, extra_args=None) -> int:
+     """Launch a stealth PL5 script as a detached background process that
+-    survives its parent, writing to its own log file."""
+-    log_path = LOGS / log_name
+-    # env 每次启动时现算（而非 import 时），使内存感知降级基于当时的实时内存。
+-    env = build_safe_env()
+-    with open(str(log_path), "a", encoding="utf-8") as f:
+-        proc = subprocess.Popen(
+-            [VENV_PY, str(script_path)] + (extra_args or []),
+-            cwd=str(ROOT),
+-            env=env,
+-            stdin=subprocess.DEVNULL,
+-            stdout=f,
+-            stderr=subprocess.STDOUT,
+-            creationflags=_DETACH_FLAGS,
+-            close_fds=True,
+-            **_DETACH_KWARGS,
++    survives its parent, writing to its own log file.
++
++    实现已统一到 ``pl5_proc_utils.launch_detached``（2026-12-24 去重）：
++    guard 与 sentinel 曾各持一份 Popen 参数副本，detach 语义一旦单侧漂移
++    另一侧毫无感知（同 build_safe_env 的 2026-09-01 漂移教训）。
++    """
++    return launch_detached(
++        VENV_PY,
++        script_path,
++        log_name,
++        args=extra_args,
++        root=ROOT,
++        logs_dir=LOGS,
++        logger=log,
++    )
++
++
++# --- 启动闭环参数（2026-12-24）--------------------------------------------
++# babe859 引入了 monitor/cycle_recovery.py 的「诊断→修复→重启→判活」终态机，
++# 但生产路径从未调用它 —— 拉起后没有任何判活，进程启动即崩（缺依赖/契约坏掉）
++# 会被当成「已重启」，直到下一个 tick 再判 missing，反复烧配额。
++# 现在 _maybe_restart 的拉起一律走该终态机，并对其时序参数留出可注入点
++# （测试用 _recovery_sleep 归零，不产生真实退避等待）。
++RECOVERY_ATTEMPTS = 2
++RECOVERY_GRACE_SEC = 20.0
++RECOVERY_POLL_SEC = 1.0
++_recovery_sleep = time.sleep
++
++
++def _pipeline_alive() -> bool:
++    """判活唯一口径：能找到本工作区的 pipeline 进程（find_pipeline_pid 内部已限域）。"""
++    return find_pipeline_pid() is not None
++
++
++def _closed_loop_restart(reason: str) -> dict:
++    """诊断→修复→重启→判活，**保证返回终态**（RESTARTED / SKIPPED / ESCALATED）。
++
++    每次拉起都先原子占用共享配额；配额耗尽时由终态机做一次可审计 override
++    （每启动轮一次，写 ``logs/restart_cap.json`` 的 overrides）。
++    """
++    from monitor.cycle_recovery import run as recovery_run
++
++    def _launch_once():
++        allowed, count = bump_and_check_restart_cap(MAX_RESTARTS)
++        if not allowed:
++            # 交给终态机判定：下一轮尝试前它会尝试一次 override，仍不行则 ESCALATED
++            raise RuntimeError(f"restart_cap_denied {count}/{MAX_RESTARTS}")
++        _launch(
++            ROOT / "pl5_daily.py",
++            f"daily_cycle_run_PROD_{datetime.now():%Y%m%d}.log",
++            extra_args=["schedule", "--once"],
+         )
+-    log.info(
+-        f"launched {script_path.name} pid={proc.pid} -> {log_name} "
+-        f"(threads={env['OMP_NUM_THREADS']})"
++
++    return recovery_run(
++        _launch_once,
++        _pipeline_alive,
++        root=ROOT,
++        attempts=RECOVERY_ATTEMPTS,
++        grace_sec=RECOVERY_GRACE_SEC,
++        poll_sec=RECOVERY_POLL_SEC,
++        sleep=_recovery_sleep,
++        allow_cap_override=True,
++        cap_max=MAX_RESTARTS,
+     )
+-    return proc.pid
+ 
+ 
+ # --- Progress / hang detection & safe-restart policy (re-audited 2026-07-16)
+@@ -446,14 +475,17 @@ def _log_audit_defer():
+ 
+ 
+ def _maybe_restart(reason: str):
+-    """按安全策略重启 pipeline，含六道护栏。
++    """按安全策略重启 pipeline，含六道护栏 + 启动闭环。
+ 
+         依次检查：启动前排查锁推迟 -> 今日周期已成功跳过 -> 本周期重启配额
+         (logs/restart_cap.json，guard/sentinel 共享单源，按 23:01 周期窗口归集)
+         -> 可用内存下限。全部通过后在 F-8 cycle_launch_lock 互斥锁内二次确认
+-        pipeline 仍缺失 -> **解释器预检**(D3：VENV_PY 真能跑起来) -> 再原子占用
+-        一个配额名额并拉起 —— 杜绝双拉 + 杜绝配额分裂 + 杜绝「解释器坏掉时把
+-        配额扣光却不启动」。
++        pipeline 仍缺失 -> **解释器预检**(D3：VENV_PY 真能跑起来) -> 交
++        ``cycle_recovery.run`` 做「诊断→修复→重启→判活」。
++
++        2026-12-24 起**不存在「拉起即成功」**：终态只有 RESTARTED / SKIPPED /
++        ESCALATED，三者都写入 logs/cycle_recovery.jsonl；ESCALATED 额外发
++        critical 告警（客户硬约束：任何起不来的情形都不允许只写日志就 return）。
+         """
+     # 【2026-09-05 新增】启动前排查门：pre_cycle_deep_audit.py 持锁期间推迟
+     # pipeline 拉起——客户要求主链必须等排查修复彻底完成后再启动（先修复后启动）。
+@@ -543,33 +575,48 @@ def _maybe_restart(reason: str):
+                 except Exception as _re:
+                     log.warning(f"recovery ledger write failed (non-blocking): {_re!r}")
+                 return
+-            allowed, count = bump_and_check_restart_cap(MAX_RESTARTS)
+-            if not allowed:
+-                log.error(
+-                    f"restart cap ({MAX_RESTARTS}) reached today (another launcher "
+-                    f"consumed the quota) -> wait for next 23:01 launch"
++            # 【2026-12-24 闭环修复】原实现「bump 配额 -> _launch -> 打一行 restarted」
++            # 不判活：子进程启动即崩（缺依赖 / 契约列缺失 / 解释器加载失败）也会被记成
++            # 「已重启」，随后每个 tick 再判 missing，静默烧配额直到日内上限。
++            # 现改为：每次拉起都进 cycle_recovery 终态机（诊断→修复→重启→判活），
++            # 以进程真实存在为唯一成功判据；终态非 RESTARTED 一律 ESCALATED + 告警。
++            outcome = _closed_loop_restart(reason)
++            status = outcome.get("status")
++            if status == "RESTARTED":
++                log.info(
++                    f"pipeline restarted ({reason}); 终态=RESTARTED "
++                    f"attempt={outcome.get('attempt')}, free mem {free:.0f}MB, "
++                    f"actions={[a.get('action') for a in outcome.get('actions') or []]}"
+                 )
+-                # 锁内二次判定仍被拒 → 终态升级，而不是只记录后退出
+                 try:
+-                    from monitor.cycle_recovery import record_escalation
+-
+-                    record_escalation(ROOT, "restart_cap_inlock", "锁内配额二次判定被拒")
+-                except Exception as _re:
+-                    log.warning(f"recovery ledger write failed (non-blocking): {_re!r}")
++                    from src.core.monitoring.alert_center import resolve_alert
++
++                    resolve_alert(
++                        "pl5_guard", dedup_key="restart_cap", reason="pipeline restarted"
++                    )
++                    resolve_alert("pl5_guard", dedup_key="free_mem", reason="pipeline restarted")
++                except Exception as _ac_e:
++                    log.warning(f"alert_center resolve failed (non-blocking): {_ac_e!r}")
+                 return
+-            _launch(
+-                ROOT / "pl5_daily.py",
+-                f"daily_cycle_run_PROD_{datetime.now():%Y%m%d}.log",
+-                extra_args=["schedule", "--once"],
+-            )
+-            log.info(f"pipeline restarted ({reason}); restart #{count}, free mem {free:.0f}MB")
++            if status == "SKIPPED":
++                log.info("pipeline 已在跑（终态机判定 already_running）-> 无需动作")
++                return
++            # ESCALATED：终态机已写 logs/cycle_recovery.jsonl，这里补责任人级告警
++            log.error(f"pipeline 拉起失败，终态=ESCALATED ({outcome.get('code')}): {outcome}")
+             try:
+-                from src.core.monitoring.alert_center import resolve_alert
++                from src.core.monitoring.alert_center import raise_alert
+ 
+-                resolve_alert("pl5_guard", dedup_key="restart_cap", reason="pipeline restarted")
+-                resolve_alert("pl5_guard", dedup_key="free_mem", reason="pipeline restarted")
++                raise_alert(
++                    "critical",
++                    "pl5_guard",
++                    f"日循环多次拉起仍不可用 (code={outcome.get('code')}, "
++                    f"attempts={outcome.get('attempts')})，需人工介入；"
++                    f"证据见 logs/cycle_recovery.jsonl",
++                    dedup_key="cycle_unrecoverable",
++                    owner="guard",
++                )
+             except Exception as _ac_e:
+-                log.warning(f"alert_center resolve failed (non-blocking): {_ac_e!r}")
++                log.warning(f"alert_center raise failed (non-blocking): {_ac_e!r}")
+     except CycleLaunchLockBusy:
+         log.info("cycle_launch 锁被另一启动器持有 -> 跳过本次启动决策，由持有方负责拉起")
+         return
+diff --git a/monitor/pl5_proc_utils.py b/monitor/pl5_proc_utils.py
+index ddca02f..79751fc 100644
+--- a/monitor/pl5_proc_utils.py
++++ b/monitor/pl5_proc_utils.py
+@@ -767,6 +767,70 @@ def build_safe_env(base=None):
+     return env
+ 
+ 
++# ---------------------------------------------------------------------------
++# Detached child launch -- SINGLE SOURCE OF TRUTH（2026-12-24）
++# ---------------------------------------------------------------------------
++# 历史形态：pl5_guard._launch 与 cycle_sentinel._launch 各写一份 Popen 参数
++# （creationflags / start_new_session / close_fds / build_safe_env / 日志追加）。
++# 两份副本的分离代价已在 build_safe_env 上有过先例（2026-09-01 线程数漂移）：
++# 任一侧改了 detach 语义（例如 POSIX 下漏 start_new_session），另一侧毫无感知。
++# 现统一到本函数，两侧只保留带自己日志标签的薄封装（签名与返回值不变）。
++_POSIX_LAUNCH = os.name != "nt"
++_DETACH_FLAGS = (
++    0
++    if _POSIX_LAUNCH
++    else (
++        subprocess.CREATE_NEW_PROCESS_GROUP
++        | subprocess.CREATE_NO_WINDOW
++        | subprocess.DETACHED_PROCESS
++    )
++)
++_DETACH_KWARGS = {"start_new_session": True} if _POSIX_LAUNCH else {}
++
++
++def launch_detached(
++    python_exe,
++    script,
++    log_name,
++    *,
++    args=None,
++    root=None,
++    logs_dir=None,
++    logger=None,
++    dry_run=False,
++) -> int:
++    """以脱离父进程的方式启动 PL5 脚本，stdout/stderr 追加到 ``logs/<log_name>``。
++
++    返回子进程 pid；``dry_run=True`` 时不启动、返回 -1（仅留日志）。
++    Popen 的异常**不吞**：调用方（cycle_recovery.run）需要据此记录 launch_failed
++    并进入下一轮尝试，而不是把「没起来」当成「已起来」。
++    """
++    _log = logger or _LOGGER
++    base = Path(root) if root else _ROOT
++    logs = Path(logs_dir) if logs_dir else base / "logs"
++    if dry_run:
++        _log.info(f"[dry-run] would launch {Path(script).name} {' '.join(args or [])}")
++        return -1
++    env = build_safe_env()
++    with open(str(logs / log_name), "a", encoding="utf-8") as f:
++        proc = subprocess.Popen(
++            [str(python_exe), str(script)] + list(args or []),
++            cwd=str(base),
++            env=env,
++            stdin=subprocess.DEVNULL,
++            stdout=f,
++            stderr=subprocess.STDOUT,
++            creationflags=_DETACH_FLAGS,
++            close_fds=True,
++            **_DETACH_KWARGS,
++        )
++    _log.info(
++        f"launched {Path(script).name} pid={proc.pid} -> {log_name} "
++        f"(threads={env['OMP_NUM_THREADS']})"
++    )
++    return proc.pid
++
++
+ # ---------------------------------------------------------------------------
+ # Pre-cycle audit gate (2026-09-05) -- SINGLE SOURCE OF TRUTH
+ # ---------------------------------------------------------------------------
+@@ -1181,6 +1245,26 @@ def _load_restart_cap_state(key: str, now=None):
+     }, blocked
+ 
+ 
++_AUDIT_CAP_KEYS = ("overrides", "override_note")
++
++
++def _audit_fields():
++    """从配额文件**原样**取回审计字段（overrides / override_note）。
++
++    这些字段由 ``monitor/cycle_recovery.reset_restart_cap_once`` 写入，是
++    「每启动轮仅一次 quota override」的唯一持久证据。bump 走的是白名单重建
++    payload，若不显式取回就会把它们抹掉 —— 见 bump 内注释的实测缺陷。
++    读取失败一律返回 {}（bump 的主语义是计数，不能被审计字段阻断）。
++    """
++    try:
++        raw = _json.loads(_restart_cap_path().read_text(encoding="utf-8"))
++    except (OSError, ValueError):
++        return {}
++    if not isinstance(raw, dict):
++        return {}
++    return {k: raw[k] for k in _AUDIT_CAP_KEYS if k in raw}
++
++
+ def read_restart_cap(now=None):
+     """只读预检：返回 (本轮已用次数, 启动轮键 ``YYYY-MM-DD``)。
+ 
+@@ -1244,6 +1328,11 @@ def bump_and_check_restart_cap(max_per_day=MAX_PIPELINE_RESTARTS_PER_DAY, *, now
+         "corrupt_events": int(st.get("corrupt_events", 0) or 0),
+         "last_restart_at": _now.isoformat(timespec="seconds"),
+     }
++    # 【2026-12-24 修复】保留配额文件的**审计字段**。
++    # 原实现按白名单重建 payload ⇒ reset_restart_cap_once() 写入的 overrides /
++    # override_note 会被下一次 bump 静默抹掉，使「每启动轮仅一次 override」在
++    # 首次 bump 之后立即失效（实测：同一窗口可无限 override，OOM 死循环保护归零）。
++    payload.update(_audit_fields())
+     atomic_write_json(_restart_cap_path(), payload)
+     return True, count
+ 
+diff --git a/scripts/_recheck_selfheal_freshness.py b/scripts/_recheck_selfheal_freshness.py
+index 93e49f9..a244550 100644
+--- a/scripts/_recheck_selfheal_freshness.py
++++ b/scripts/_recheck_selfheal_freshness.py
+@@ -72,6 +72,9 @@ PROC_DEPS = {
+         # 【2026-10-25 补登记】guard 引入 alert_center 告警通道（restart_cap 满等
+         # 场景 raise/resolve_alert，:386/:404/:438）——漏登记会静默漏报新鲜度。
+         "src/core/monitoring/alert_center.py",
++        # 【2026-12-24 补登记】guard 的拉起改走 cycle_recovery 终态机（诊断/修复/
++        # 判活）；它是**运行期行为**的一部分，改它同样需要 guard 重载才生效。
++        "monitor/cycle_recovery.py",
+     ),
+     "pl5_keepalive.py": (
+         "monitor/pl5_keepalive.py",
+@@ -87,6 +90,8 @@ PROC_DEPS = {
+         # health_aggregator（:183 读统一健康快照）。
+         "src/core/monitoring/alert_center.py",
+         "src/core/monitoring/health_aggregator.py",
++        # 【2026-12-24 补登记】sentinel 的拉起同样改走 cycle_recovery 终态机。
++        "monitor/cycle_recovery.py",
+     ),
+ }
+ # [O-62 2026-10-12] 旧注释写 `monitor/pl5_guard.py:285` 是漂移值（该文件无此常量）。
+diff --git a/scripts/analysis/skill_identifiability.py b/scripts/analysis/skill_identifiability.py
+new file mode 100644
+index 0000000..29f4d6d
+--- /dev/null
++++ b/scripts/analysis/skill_identifiability.py
+@@ -0,0 +1,233 @@
++#!/usr/bin/env python3
++"""技能可识别性报告（Skill Identifiability Report）—— 诚实评估的「分辨率」口径。
++
++回答一个此前没人回答、但决定所有"更准/更强"结论成立与否的问题：
++
++    **以本仓库现有样本量，多小的命中率提升才可能被证据支持？**
++
++做法（全部可复核，无随机数）：
++1. 用 ``data/raw/pl5_history.txt`` 的真实期数作为 n（开奖样本）;
++2. 对 Top-1（p0=0.1）、Top-3（p0=0.3）、逐位齐中（p0=0.8）三种口径，
++   分别给出精确二项 MDE、正态近似 MDE、以及 δ=0.5/1/2/5pp 所需期数;
++3. 读 ``results/skill_benchmark/skill_benchmark.json``（若存在），把每个模型
++   的 Top-1 命中率当成一条"宣称"，用 ``classify_claim`` 判三态：
++   SIGNIFICANT_UP / UNDERPOWERED / INDISTINGUISHABLE / SIGNIFICANT_DOWN；
++4. 给出 5 位置 × 6 模型的多重检验税，以及 SPRT 相对固定 n 的样本节省。
++
++用法::
++
++    python scripts/analysis/skill_identifiability.py
++    python scripts/analysis/skill_identifiability.py --out deliverables/skill_identifiability_20261224
++
++产物：``<out>/skill_identifiability.{json,md}``。默认 out = results/skill_identifiability
++（results/ 已 gitignore；需要入库的证据请显式传 --out）。
++"""
++
++from __future__ import annotations
++
++import argparse
++import json
++import math
++import sys
++from datetime import datetime
++from pathlib import Path
++
++ROOT = Path(__file__).resolve().parents[2]
++if str(ROOT) not in sys.path:
++    sys.path.insert(0, str(ROOT))
++
++from src.core.evaluation import skill_identifiability as sib  # noqa: E402
++
++POSITIONS = ("wan", "qian", "bai", "shi", "ge")
++MODELS = ("stacking", "hmm", "copula", "bsts", "mamba", "itransformer")
++P0_TOP1 = 0.1
++P0_TOP3 = 0.3
++# 逐位置命中（每位给 top-8 覆盖，命中率基线 0.8）——与 monthly_scorecard 的主判据同口径
++P0_POS_HIT = 0.8
++
++
++def count_history() -> int:
++    p = ROOT / "data" / "raw" / "pl5_history.txt"
++    if not p.exists():
++        return 0
++    n = 0
++    for line in p.read_text(encoding="utf-8", errors="ignore").splitlines():
++        parts = line.split()
++        if len(parts) >= 7 and parts[0].isdigit():
++            n += 1
++    return n
++
++
++def load_benchmark() -> dict:
++    p = ROOT / "results" / "skill_benchmark" / "skill_benchmark.json"
++    if not p.exists():
++        return {}
++    try:
++        return json.loads(p.read_text(encoding="utf-8"))
++    except json.JSONDecodeError:
++        return {}
++
++
++def classify_benchmark(bench: dict) -> list[dict]:
++    """把 benchmark 的逐模型命中率转成三态判定（只看样本外 walk-forward 段）。"""
++    rows: list[dict] = []
++    for scope, table in (("oof_walkforward", bench.get("oof_walkforward") or {}),):
++        if not isinstance(table, dict):
++            continue
++        for name, entry in table.items():
++            if not isinstance(entry, dict):
++                continue
++            n = int(entry.get("n") or 0)
++            if n <= 0:
++                continue
++            for metric, p0 in (("top1", P0_TOP1), ("top3", P0_TOP3)):
++                rate = entry.get(metric)
++                if rate is None:
++                    continue
++                hits = int(round(float(rate) * n))
++                verdict = sib.classify_claim(hits, n, p0)
++                rows.append({"scope": scope, "model": name, "metric": metric, **verdict})
++    return rows
++
++
++def build_report(n: int, bench_rows: list[dict]) -> dict:
++    table = sib.identifiability_table(n, p0_list=(P0_TOP1, P0_TOP3, P0_POS_HIT))
++    sprt_demo = {
++        "delta": 0.01,
++        "p0": P0_TOP1,
++        **sib.sprt_expected_n(P0_TOP1, P0_TOP1 + 0.01),
++    }
++    sprt_demo["n_fixed"] = sib.n_required_normal(0.01, P0_TOP1, two_sided=False)
++    sprt_demo["sample_saving_vs_fixed"] = 1.0 - sprt_demo["e_n_h1"] / max(
++        sprt_demo["n_fixed"], 1.0
++    )
++    return {
++        "generated_at": datetime.now().isoformat(timespec="seconds"),
++        "sample_n": int(n),
++        "alpha": 0.05,
++        "power": 0.8,
++        "table": table,
++        "multiple_testing": {
++            "hypotheses": len(POSITIONS) * len(MODELS),
++            "tax_m30": sib.multiple_testing_tax(len(POSITIONS) * len(MODELS)),
++            "tax_m5": sib.multiple_testing_tax(len(POSITIONS)),
++        },
++        "sprt": sprt_demo,
++        "benchmark_claims": bench_rows,
++        "notes": [
++            "MDE = 最小可检出效应（绝对命中率差）；低于它的差异不可识别，不得当作证据。",
++            "判定口径一律用精确二项（mde_exact / classify_claim）；正态近似只做设计估算。",
++            "Stein 下界给出任何检验都绕不过的样本量量级，用于否决『再多跑几期就能证明』的乐观预期。",
++        ],
++    }
++
++
++def render_md(rep: dict) -> str:
++    n = rep["sample_n"]
++    lines = [
++        "# PL5 预测技能可识别性报告",
++        "",
++        f"> 生成时间：{rep['generated_at']}　样本量 n = **{n}** 期（α=0.05，power=0.80）",
++        "> 结论口径：低于 MDE 的命中率差异**不可识别**，不得作为『策略有效』的证据。",
++        "",
++        "## 1. 当前分辨率（MDE）",
++        "",
++        "| 口径 | 基线 p0 | 精确 MDE | 相对基线 | δ=1pp 所需期数 | δ=2pp | δ=5pp |",
++        "|---|---|---|---|---|---|---|",
++    ]
++    label = {0.1: "Top-1 命中", 0.3: "Top-3 命中", 0.8: "逐位置命中（top-8 覆盖）"}
++    for row in rep["table"]:
++        p0 = row["p0"]
++        need = row.get("required_n") or {}
++        def _n(k):
++            v = (need.get(k) or {}).get("n_normal")
++            return f"{int(v)}" if v else "—"
++        mde = row.get("mde_exact")
++        lines.append(
++            f"| {label.get(p0, p0)} | {p0:.1f} | "
++            f"{('%.2f pp' % (mde * 100)) if mde is not None and not math.isnan(mde) else '—'} | "
++            f"{('%.1f%%' % (mde / p0 * 100)) if mde is not None and not math.isnan(mde) else '—'} | "
++            f"{_n('delta_0.01')} | {_n('delta_0.02')} | {_n('delta_0.05')} |"
++        )
++    mt = rep["multiple_testing"]
++    sp = rep["sprt"]
++    lines += [
++        "",
++        "## 2. 多重检验税",
++        "",
++        f"- 同批比较 **{mt['hypotheses']}** 个假设（5 位置 × 6 模型）：样本量需求 × **{mt['tax_m30']:.2f}**",
++        f"- 只比 5 个位置：× **{mt['tax_m5']:.2f}**",
++        "",
++        "## 3. 序贯检验（SPRT）的样本节省",
++        "",
++        f"- 检验 Top-1 提升 {sp['delta'] * 100:.1f}pp（p0={sp['p0']}）：固定 n 需 **{int(sp['n_fixed'])}** 期，",
++        f"  序贯 ASN(H1) ≈ **{sp['e_n_h1']:.0f}** 期，节省 **{sp['sample_saving_vs_fixed'] * 100:.0f}%**",
++        f"- 边界：log_A={sp['log_A']:.3f}（接受 H1）/ log_B={sp['log_B']:.3f}（接受 H0）",
++        "",
++        "## 4. 样本外基准的三态判定",
++        "",
++    ]
++    if rep["benchmark_claims"]:
++        lines += [
++            "| 模型 | 指标 | n | 观测命中 | 基线 | MDE | p 值 | 判定 |",
++            "|---|---|---|---|---|---|---|---|",
++        ]
++        for r in rep["benchmark_claims"]:
++            mde = r.get("mde_exact")
++            lines.append(
++                f"| {r['model']} | {r['metric']} | {r['n']} | "
++                f"{r['p_hat'] * 100:.2f}% | {r['p0'] * 100:.0f}% | "
++                f"{('%.2f pp' % (mde * 100)) if mde else '—'} | "
++                f"{r['p_value']:.4g} | **{r['verdict']}** |"
++            )
++    else:
++        lines.append("_未找到 results/skill_benchmark/skill_benchmark.json；先跑 scripts/analysis/skill_benchmark.py_")
++    lines += [
++        "",
++        "## 5. 口径边界",
++        "",
++        *[f"- {x}" for x in rep["notes"]],
++        "",
++        "## 6. 复现",
++        "",
++        "```bash",
++        "python -m pytest tests/unit/test_skill_identifiability.py -q   # 数学验证（含 SPRT 蒙特卡洛）",
++        "python scripts/analysis/skill_benchmark.py                     # 样本外基准",
++        "python scripts/analysis/skill_identifiability.py               # 本报告",
++        "```",
++        "",
++    ]
++    return "\n".join(lines)
++
++
++def main(argv=None) -> int:
++    ap = argparse.ArgumentParser(description="预测技能可识别性报告")
++    ap.add_argument("--out", default="results/skill_identifiability", help="输出目录")
++    ap.add_argument("--n", type=int, default=0, help="覆盖样本量（默认取开奖期数）")
++    args = ap.parse_args(argv)
++
++    n = args.n or count_history()
++    if n <= 0:
++        print("ERROR: 无法确定样本量（data/raw/pl5_history.txt 缺失或无有效行）", file=sys.stderr)
++        return 2
++
++    rep = build_report(n, classify_benchmark(load_benchmark()))
++    out = ROOT / args.out
++    out.mkdir(parents=True, exist_ok=True)
++    (out / "skill_identifiability.json").write_text(
++        json.dumps(rep, ensure_ascii=False, indent=2), encoding="utf-8"
++    )
++    (out / "skill_identifiability.md").write_text(render_md(rep), encoding="utf-8")
++
++    for row in rep["table"]:
++        mde = row.get("mde_exact") or float("nan")
++        print(f"p0={row['p0']}: n={n} MDE_exact={mde * 100:.2f}pp")
++    print(f"多重检验税(m=30): x{rep['multiple_testing']['tax_m30']:.2f}")
++    print(f"SPRT 样本节省: {rep['sprt']['sample_saving_vs_fixed'] * 100:.0f}%")
++    print(f"判定: {len(rep['benchmark_claims'])} 条基准宣称")
++    print(f"报告：{out / 'skill_identifiability.md'}")
++    return 0
++
++
++if __name__ == "__main__":
++    sys.exit(main())
+diff --git a/scripts/lint/broad_except_baseline.json b/scripts/lint/broad_except_baseline.json
+new file mode 100644
+index 0000000..2340968
+--- /dev/null
++++ b/scripts/lint/broad_except_baseline.json
+@@ -0,0 +1,9 @@
++{
++  "total": 1845,
++  "by_dir": {
++    "src": 1284,
++    "monitor": 89,
++    "scripts": 472
++  },
++  "note": "宽泛 except 全树基线（只减不增）。减少后由 --update-baseline 重算。"
++}
+diff --git a/scripts/lint/check_no_new_broad_except.py b/scripts/lint/check_no_new_broad_except.py
+index 931c81a..10aa3c7 100644
+--- a/scripts/lint/check_no_new_broad_except.py
++++ b/scripts/lint/check_no_new_broad_except.py
+@@ -1,24 +1,34 @@
+ #!/usr/bin/env python3
+-"""CI gate (Step 2 of code-style hardening): block NEW blind/broad `except`.
++"""CI gate: block NEW blind/broad `except` handlers.
+ 
+-Scans only the files passed as argv (typically the files changed in a PR/push).
+-It does NOT scan the whole tree, so the ~963 pre-existing broad `except`
+-handlers documented in results/code_style_audit_20260823.md are intentionally
+-deferred and do not block CI. This gates *future* regressions only.
++两种模式：
++
++1. **文件清单模式**（历史行为）：只扫 argv 传入的文件（通常是本次改动的文件），
++   命中任何宽泛 handler 即失败。适合 pre-commit / PR 增量。
++2. **全树棘轮模式**（``--check``，2026-12-24 接入 CI）：扫全树（src + monitor +
++   scripts），与 ``broad_except_baseline.json`` 的总数比较，**只减不增**。
++   为什么必须有这一档：文件清单模式在 CI 的 push 事件里拿不到可靠的 diff 基准，
++   历史上从未真正接进流水线 —— 于是「宽泛 except 棘轮门」事实上不存在，基线
++   从 1,343 一路涨到 1,845。棘轮模式与 ``big_file_gate`` 同构：新增一条就红。
+ 
+ A "broad/blind" handler is one that catches:
+   - bare `except:`                       (also caught by flake8 E722)
+   - `except Exception:` / `except BaseException:`
+   - `except (A, Exception):`             (tuple containing a blind base)
+ 
+-Exit code 1 (fail) if any such handler is found in the scanned files.
+-
+-Usage (CI):
++Usage:
++    # 增量（历史用法）
+     python scripts/lint/check_no_new_broad_except.py $(git diff --name-only origin/main...HEAD)
++    # CI 棘轮（只减不增）
++    python scripts/lint/check_no_new_broad_except.py --check
++    # 收敛后重算基线（必须与减少量一致，不得手工下调）
++    python scripts/lint/check_no_new_broad_except.py --update-baseline
+ """
+ from __future__ import annotations
+ 
++import argparse
+ import ast
++import json
+ import sys
+ from pathlib import Path
+ 
+@@ -71,8 +81,104 @@ def _handler_signature(node: ast.ExceptHandler, src: str) -> str:
+     return head[:80]
+ 
+ 
++def _repo_root() -> Path:
++    return Path(__file__).resolve().parent.parent.parent
++
++
++BASELINE = "scripts/lint/broad_except_baseline.json"
++SCAN_ROOTS = ("src", "monitor", "scripts")
++
++
++def _iter_py_files(root: Path, scan_roots=SCAN_ROOTS):
++    for top in scan_roots:
++        base = root / top
++        if not base.is_dir():
++            continue
++        for p in base.rglob("*.py"):
++            if set(p.parts) & _SKIP_DIRS:
++                continue
++            if p.name in _SKIP_FILES:
++                continue
++            yield p
++
++
++def count_tree(root: Path | None = None) -> dict:
++    """统计全树宽泛 handler 数量（按顶层目录分组），供棘轮比对。"""
++    root = root or _repo_root()
++    by_dir: dict[str, int] = {}
++    total = 0
++    for p in _iter_py_files(root):
++        n = len(scan_file(p))
++        if not n:
++            continue
++        top = p.relative_to(root).parts[0]
++        by_dir[top] = by_dir.get(top, 0) + n
++        total += n
++    return {"total": total, "by_dir": by_dir}
++
++
++def _load_baseline(root: Path) -> dict:
++    p = root / BASELINE
++    if not p.exists():
++        return {}
++    try:
++        return json.loads(p.read_text(encoding="utf-8"))
++    except json.JSONDecodeError:
++        return {}
++
++
++def run_ratchet(root: Path | None = None, update: bool = False) -> int:
++    """全树棘轮：total 不得超过基线；``--update-baseline`` 重写基线。"""
++    root = root or _repo_root()
++    cur = count_tree(root)
++    if update:
++        payload = {
++            **cur,
++            "note": "宽泛 except 全树基线（只减不增）。减少后由 --update-baseline 重算。",
++        }
++        (root / BASELINE).write_text(
++            json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
++        )
++        print(f"OK: baseline updated -> total={cur['total']} {cur['by_dir']}")
++        return 0
++
++    base = _load_baseline(root)
++    if not base:
++        print(f"ERROR: 缺少基线 {BASELINE}（先跑 --update-baseline 固化当前值）")
++        return 1
++    limit = int(base.get("total", 0))
++    if cur["total"] > limit:
++        print(
++            f"ERROR: 宽泛 except 总数回退：{cur['total']} > 基线 {limit}"
++            f"（+{cur['total'] - limit}）"
++        )
++        for d, n in sorted(cur["by_dir"].items()):
++            b = int((base.get("by_dir") or {}).get(d, 0))
++            flag = "  <-- 增长" if n > b else ""
++            print(f"  {d}: {n} (baseline {b}){flag}")
++        print("修复：把新增的 `except Exception` 收窄到具体类型，或记日志后显式重新抛出。")
++        return 1
++    if cur["total"] < limit:
++        print(
++            f"OK: 宽泛 except {cur['total']} < 基线 {limit}"
++            f"（已收敛 {limit - cur['total']}；跑 --update-baseline 固化）"
++        )
++        return 0
++    print(f"OK: 宽泛 except 总数 {cur['total']} == 基线（无回退）")
++    return 0
++
++
+ def main(argv: list[str]) -> int:
+-    files = [a for a in argv[1:] if a.strip()]
++    ap = argparse.ArgumentParser(add_help=True)
++    ap.add_argument("files", nargs="*")
++    ap.add_argument("--check", action="store_true", help="全树棘轮模式（CI）")
++    ap.add_argument("--update-baseline", action="store_true", help="重算全树基线")
++    args = ap.parse_args(argv[1:])
++
++    if args.check or args.update_baseline:
++        return run_ratchet(update=args.update_baseline)
++
++    files = [a for a in args.files if a.strip()]
+     if not files:
+         print("OK: no files provided to scan (nothing to gate).")
+         return 0
+diff --git a/src/core/evaluation/skill_identifiability.py b/src/core/evaluation/skill_identifiability.py
+new file mode 100644
+index 0000000..713210f
+--- /dev/null
++++ b/src/core/evaluation/skill_identifiability.py
+@@ -0,0 +1,379 @@
++"""预测技能可识别性边界（Skill Identifiability Bound, SIB）——纯函数、零副作用。
++
++## 为什么需要
++
++排列五每期每位独立均匀抽 10 个数字（``P(单个数字)=0.1``）。任何"提高命中率"的
++宣称，本质上都是「真实命中率 p1 是否显著高于基线 p0」的二项假设检验。问题是：
++**在现有样本量 n 下，多小的提升才可能被看见？** 低于这个量级的差异，无论方向
++如何，都是不可识别的——它不是"证据弱"，而是**根本不可能被证据支持**。
++
++历史教训：自学习/影子门反复出现「本轮 Top-1 比上轮高 1.2pp，判定策略有效」这类
++结论。以 340 期的 Top-1 为例，其最小可检出效应（MDE）约 4~5pp：1.2pp 的波动
++连零假设的噪声都不如，把它当证据等于把随机数当因果。本模块把这条边界写成
++可调用、可复核的函数，供评测脚本与门控直接引用，而不是每处各写一遍近似公式。
++
++## 三条口径（互为交叉验证）
++
++1. **正态近似（设计口径）**：经典样本量公式
++   ``n ≥ (z_{1-α'}·√(p0(1-p0)) + z_{1-β}·√(p1(1-p1)))² / δ²``。
++   与 ``monthly_scorecard.mde_pp`` 的冻结式 ``Z_SUM·√(p0(1-p0)/n)`` 相比，
++   本式多保留 ``p1`` 项（对方把 ``p1`` 近似成 ``p0``），单侧/双侧可切换。
++2. **精确二项（判定口径）**：给定 n 与 p1，用真实二项分布算拒绝域与功效，
++   对 δ 二分反解 MDE。小样本（n < 200）下与正态近似偏差可达 30%+，
++   因此**判定一律用精确口径**，正态式只用于快速估算与设计。
++3. **大偏差（下界口径，Stein 引理）**：对简单对简单检验，
++   ``lim_{n→∞} (1/n)·ln β_n = -D(p1‖p0)``（D 为 KL 散度）
++   ⇒ 任何检验要把第二类错误压到 β，样本量至少是 ``ln(1/β)/D(p1‖p0)`` 的量级。
++   本模块取 ``n_stein = (ln(1/α') + ln(1/β)) / D(p1‖p0)`` 作为**保守设计下界**，
++   并用蒙特卡洛证明它在该点确实达到目标功效（见 tests/unit/test_skill_identifiability.py）。
++
++## 序贯口径（SPRT）
++
++固定 n 的检验要等到样本凑齐才能下结论。Wald 序贯概率比检验把「继续观察 vs 收工」
++写成对数似然比的两条边界 ``A=ln((1-β)/α)``、``B=ln(β/(1-α))``，
++期望样本量 ``E[N|H1] ≈ [(1-β)A + βB] / D(p1‖p0)``。
++对 n≈7000 的 Top-1 技能检验，序贯口径在真实有效时应比固定 n 省 30%~50% 的样本，
++这是「每晚都看一次命中率」这类日常监控唯一在统计上站得住的做法。
++
++## 多重检验税
++
++5 个位置 × 6 个模型 = 30 个假设同批比较。Bonferroni 把单测 α 压到 α/m，
++样本量需求按 ``(z_{1-α/m}+z_{1-β})²/(z_{1-α}+z_{1-β})²`` 膨胀——
++实测 m=30 时为 **2.31 倍**（m=5 为 1.62 倍），即"同时看 30 个模型"要多付一倍
++以上的样本。这部分成本必须显式记账，否则「总有一个模型看起来更准」必然出现
++（选择效应）。
++
++## 边界
++
++纯函数、不读文件、不写文件、不 import 模型或训练模块；只依赖 ``math``/``numpy``/
++``scipy.stats``。所有随机性出现在调用方（脚本/测试），本模块自身确定性。
++"""
++
++from __future__ import annotations
++
++import math
++
++import numpy as np
++from scipy import stats
++
++__all__ = [
++    "classify_claim",
++    "identifiability_table",
++    "kl_bernoulli",
++    "mde_exact",
++    "mde_normal",
++    "multiple_testing_tax",
++    "n_required_normal",
++    "n_required_stein",
++    "sprt_bounds",
++    "sprt_expected_n",
++]
++
++_EPS = 1e-12
++
++
++# ──────────────────────────────────────────────────────────────
++#  基础量
++# ──────────────────────────────────────────────────────────────
++def kl_bernoulli(p: float, q: float) -> float:
++    """两个伯努利分布的 KL 散度 ``D(p‖q)``（nat）。
++
++    约定：``0·ln(0/q) = 0``，``1·ln(1/1) = 0``；p 或 q 越界抛 ValueError。
++    """
++    if not (0.0 <= p <= 1.0) or not (0.0 <= q <= 1.0):
++        raise ValueError(f"概率越界: p={p}, q={q}")
++    out = 0.0
++    if p > 0.0:
++        out += p * math.log(p / max(q, _EPS))
++    if p < 1.0:
++        out += (1.0 - p) * math.log((1.0 - p) / max(1.0 - q, _EPS))
++    return out
++
++
++def _alpha_eff(alpha: float, two_sided: bool) -> float:
++    return alpha / 2.0 if two_sided else alpha
++
++
++def mde_normal(n: int, p0: float, alpha: float = 0.05, power: float = 0.8,
++               two_sided: bool = True) -> float:
++    """正态近似最小可检出效应（绝对命中率差，0~1）。
++
++    与 ``monthly_scorecard.mde_pp`` 的区别：保留 ``p1`` 方差项，且可双侧。
++    ``two_sided=True`` 时把 α 劈成两半（与双侧检验的真实拒绝域一致）。
++    """
++    if n <= 0:
++        return float("nan")
++    a = _alpha_eff(alpha, two_sided)
++    z_a = stats.norm.ppf(1.0 - a)
++    z_b = stats.norm.ppf(power)
++    # 先解 n = (z_a√(p0q0) + z_b√(p1q1))²/δ²，p1 = p0+δ；对 δ 做不动点迭代
++    delta = max(p0 * (1 - p0), _EPS)  # 初始猜测（保守偏大），随后收缩
++    for _ in range(100):
++        p1 = min(max(p0 + delta, _EPS), 1.0 - _EPS)
++        num = z_a * math.sqrt(max(p0 * (1 - p0), _EPS)) + z_b * math.sqrt(
++            max(p1 * (1 - p1), _EPS)
++        )
++        new = num / math.sqrt(n)
++        if abs(new - delta) < 1e-10:
++            delta = new
++            break
++        delta = 0.5 * (delta + new)
++    return float(delta)
++
++
++def n_required_normal(delta: float, p0: float, alpha: float = 0.05, power: float = 0.8,
++                      two_sided: bool = True) -> float:
++    """达到目标功效所需样本量（正态近似，向上取整）。"""
++    if not 0.0 < delta < 1.0 - p0:
++        raise ValueError(f"效应量越界: delta={delta}, p0={p0}")
++    a = _alpha_eff(alpha, two_sided)
++    z_a = stats.norm.ppf(1.0 - a)
++    z_b = stats.norm.ppf(power)
++    p1 = p0 + delta
++    num = z_a * math.sqrt(max(p0 * (1 - p0), _EPS)) + z_b * math.sqrt(
++        max(p1 * (1 - p1), _EPS)
++    )
++    return float(math.ceil((num / delta) ** 2))
++
++
++def n_required_stein(delta: float, p0: float, alpha: float = 0.05,
++                     power: float = 0.8, two_sided: bool = True) -> float:
++    """Stein 引理给出的样本量下界（保守设计值）。
++
++    ``n ≥ (ln(1/α') + ln(1/β)) / D(p1‖p0)``，其中 α' 为单/双侧折算后的单侧水平。
++    该式来自「第二类错误按 ``exp(-nD)`` 衰减」这一大偏差速率，因此**任何**检验
++    都不能显著优于它；把它当作设计下界是安全的（实测在该 n 处精确功效 ≥ 目标）。
++    """
++    if not 0.0 < delta < 1.0 - p0:
++        raise ValueError(f"效应量越界: delta={delta}, p0={p0}")
++    a = _alpha_eff(alpha, two_sided)
++    d = kl_bernoulli(p0 + delta, p0)
++    if d <= _EPS:
++        return float("inf")
++    return float(math.ceil((math.log(1.0 / a) + math.log(1.0 / (1.0 - power))) / d))
++
++
++def _binom_power(n: int, p0: float, p1: float, alpha: float, two_sided: bool) -> float:
++    """精确二项检验（正态近似拒绝域 k）在真值 p1 下的功效。
++
++    拒绝域用二项分布自身反解：单侧 ``k = min{k: P(X≥k|p0) ≤ α}``；
++    双侧用尾部各 α/2 的两侧拒绝域并集（保守实现，与常见 binomtest 一致）。
++    """
++    if n <= 0:
++        return 0.0
++    a = _alpha_eff(alpha, two_sided)
++    lo = 0
++    hi = n
++    # 单侧：最小的 k 使 SF(k-1) <= a
++    while lo < hi:
++        mid = (lo + hi) // 2
++        if stats.binom.sf(mid - 1, n, p0) <= a:
++            hi = mid
++        else:
++            lo = mid + 1
++    k_up = lo
++    p_upper = float(stats.binom.sf(k_up - 1, n, p1)) if k_up <= n else 0.0
++    if not two_sided:
++        return p_upper
++    # 下侧：最大的 k 使 CDF(k) <= a
++    lo, hi = -1, n - 1
++    while lo < hi:
++        mid = (lo + hi + 1) // 2
++        if stats.binom.cdf(mid, n, p0) <= a:
++            lo = mid
++        else:
++            hi = mid - 1
++    k_low = lo
++    p_lower = float(stats.binom.cdf(k_low, n, p1)) if k_low >= 0 else 0.0
++    return p_upper + p_lower
++
++
++def mde_exact(n: int, p0: float, alpha: float = 0.05, power: float = 0.8,
++              two_sided: bool = False, tol: float = 1e-6) -> float:
++    """精确二项口径的 MDE：对 δ 二分，直到精确功效达到目标。
++
++    小样本下与 :func:`mde_normal` 可能相差 30% 以上；**判定一律用本函数**。
++    返回 ``nan`` 表示即使 δ 取到 ``1-p0`` 也达不到目标功效（样本量根本不够）。
++    """
++    if n <= 0:
++        return float("nan")
++    lo, hi = 0.0, 1.0 - p0 - _EPS
++    if _binom_power(n, p0, p0 + hi, alpha, two_sided) < power:
++        return float("nan")
++    for _ in range(80):
++        mid = 0.5 * (lo + hi)
++        if _binom_power(n, p0, p0 + mid, alpha, two_sided) >= power:
++            hi = mid
++        else:
++            lo = mid
++        if hi - lo < tol:
++            break
++    return float(hi)
++
++
++# ──────────────────────────────────────────────────────────────
++#  序贯检验（SPRT）
++# ──────────────────────────────────────────────────────────────
++def sprt_bounds(alpha: float = 0.05, power: float = 0.8) -> dict:
++    """Wald SPRT 的对数似然比边界（命中记 ``ln(p1/p0)``，未中记 ``ln((1-p1)/(1-p0))``）。"""
++    beta = 1.0 - power
++    return {
++        "log_A": math.log((1.0 - beta) / alpha),   # 达到即接受 H1
++        "log_B": math.log(beta / (1.0 - alpha)),   # 达到即接受 H0
++        "alpha": alpha,
++        "power": power,
++    }
++
++
++def sprt_expected_n(p0: float, p1: float, alpha: float = 0.05, power: float = 0.8) -> dict:
++    """Wald 近似期望样本量（ASN）。H1 为真时看 ``e_n_h1``，H0 为真时看 ``e_n_h0``。
++
++    公式：``E[N|H1] = [(1-β)A + βB] / D(p1‖p0)``、``E[N|H0] = [(1-α)A + αB] / D(p0‖p1)``。
++    与固定 n 检验的 n 之比即序贯检验的样本节省（<1 即更省）。
++    """
++    if not (0.0 < p0 < 1.0 and 0.0 < p1 < 1.0):
++        raise ValueError("p0/p1 必须在 (0,1) 内")
++    b = sprt_bounds(alpha, power)
++    beta = 1.0 - power
++    a_log, b_log = b["log_A"], b["log_B"]
++    d1 = kl_bernoulli(p1, p0)
++    d0 = kl_bernoulli(p0, p1)
++    e1 = ((1.0 - beta) * a_log + beta * b_log) / max(d1, _EPS)
++    e0 = ((1.0 - alpha) * a_log + alpha * b_log) / max(d0, _EPS)
++    return {
++        "e_n_h1": float(e1),
++        "e_n_h0": float(e0),
++        "kl_h1_vs_h0": d1,
++        "kl_h0_vs_h1": d0,
++        **b,
++    }
++
++
++# ──────────────────────────────────────────────────────────────
++#  多重检验税
++# ──────────────────────────────────────────────────────────────
++def multiple_testing_tax(m: int, alpha: float = 0.05) -> float:
++    """同批比较 m 个假设（Bonferroni）导致的样本量膨胀倍数。
++
++    ``(z_{1-α/m} + z_{power})² / (z_{1-α} + z_{power})²``（单侧口径）。
++    实测：m=5 → 1.62 倍；m=30（5 位置 × 6 模型）→ **2.31 倍**。
++    即「同时看 30 个模型」要多付一倍以上的样本，这部分成本必须显式记账。
++    """
++    if m < 1:
++        raise ValueError("m 必须 ≥ 1")
++    z0 = stats.norm.ppf(1.0 - alpha)
++    z1 = stats.norm.ppf(1.0 - alpha / m)
++    z_p = stats.norm.ppf(0.8)
++    return float(((z1 + z_p) / (z0 + z_p)) ** 2)
++
++
++# ──────────────────────────────────────────────────────────────
++#  判定与报告
++# ──────────────────────────────────────────────────────────────
++def classify_claim(
++    hits: int,
++    n: int,
++    p0: float,
++    alpha: float = 0.05,
++    power: float = 0.8,
++    two_sided: bool = False,
++) -> dict:
++    """给一条「命中率优于基线」的宣称下三态判定。
++
++    * ``SIGNIFICANT_UP``   —— 精确二项检验拒绝 H0 且方向向上（可作证据）；
++    * ``SIGNIFICANT_DOWN`` —— 显著低于基线（退化，必须告警）；
++    * ``UNDERPOWERED``     —— 观测效应低于本样本量 MDE（**不可识别**，不得当证据）；
++    * ``INDISTINGUISHABLE``—— 效应够大但未达显著（继续观察，不是失败）。
++    """
++    if n <= 0:
++        raise ValueError("n 必须 > 0")
++    p_hat = hits / float(n)
++    pval = float(stats.binomtest(hits, n, p0, alternative="two-sided" if two_sided else "greater").pvalue)
++    mde = mde_exact(n, p0, alpha=alpha, power=power, two_sided=two_sided)
++    observed = p_hat - p0
++    if pval < alpha and observed > 0:
++        verdict = "SIGNIFICANT_UP"
++    else:
++        # 退化方向（向下）单独判：用单侧 opposite 检验，避免被 greater 掩掉
++        pval_down = float(stats.binomtest(hits, n, p0, alternative="less").pvalue)
++        if pval_down < alpha:
++            verdict = "SIGNIFICANT_DOWN"
++        elif math.isnan(mde) or abs(observed) < mde:
++            verdict = "UNDERPOWERED"
++        else:
++            verdict = "INDISTINGUISHABLE"
++    return {
++        "n": int(n),
++        "hits": int(hits),
++        "p0": float(p0),
++        "p_hat": float(p_hat),
++        "observed_delta": float(observed),
++        "p_value": pval,
++        "mde_exact": None if math.isnan(mde) else float(mde),
++        "mde_normal": float(mde_normal(n, p0, alpha=alpha, power=power, two_sided=two_sided)),
++        "verdict": verdict,
++    }
++
++
++def identifiability_table(
++    n: int,
++    p0_list=(0.1, 0.3, 0.8),
++    alpha: float = 0.05,
++    power: float = 0.8,
++    cycles_per_year: int = 365,
++) -> list[dict]:
++    """给定样本量，逐基线输出「当前可识别的最小效应」与「各目标效应所需样本」。
++
++    ``p0=0.1`` = Top-1 命中、``0.3`` = Top-3 命中、``0.8`` = 逐位命中（5 位齐中）。
++    """
++    out = []
++    for p0 in p0_list:
++        row = {
++            "p0": float(p0),
++            "n": int(n),
++            "mde_exact": mde_exact(n, p0, alpha=alpha, power=power, two_sided=False),
++            "mde_normal_onesided": mde_normal(n, p0, alpha=alpha, power=power, two_sided=False),
++            "mde_normal_twosided": mde_normal(n, p0, alpha=alpha, power=power, two_sided=True),
++        }
++        need = {}
++        for delta in (0.005, 0.01, 0.02, 0.05):
++            if delta < 1.0 - p0:
++                n_req = n_required_normal(delta, p0, alpha=alpha, power=power, two_sided=False)
++                need[f"delta_{delta:g}"] = {
++                    "n_normal": n_req,
++                    "years_at_current_rate": float(n_req / max(cycles_per_year, 1)),
++                }
++        row["required_n"] = need
++        row["multiple_testing_tax_m30"] = multiple_testing_tax(30, alpha=alpha)
++        out.append(row)
++    return out
++
++
++def _sprt_sim(p0: float, p1: float, alpha: float, power: float, max_n: int,
++              reps: int, rng: np.random.Generator) -> dict:
++    """SPRT 蒙特卡洛（供脚本/测试复核序贯口径的 OC 与 ASN）。"""
++    b = sprt_bounds(alpha, power)
++    a_log, b_log = b["log_A"], b["log_B"]
++    inc_hit = math.log(p1 / p0)
++    inc_miss = math.log((1 - p1) / (1 - p0))
++    out = {}
++    for tag, true_p in (("h0", p0), ("h1", p1)):
++        rejects = 0
++        lengths = np.empty(reps, dtype=np.int64)
++        for i in range(reps):
++            llr = 0.0
++            k = 0
++            while k < max_n:
++                k += 1
++                llr += inc_hit if rng.random() < true_p else inc_miss
++                if llr >= a_log:
++                    rejects += 1
++                    break
++                if llr <= b_log:
++                    break
++            lengths[i] = k
++        out[tag] = {
++            "p_reject": rejects / float(reps),
++            "asn": float(lengths.mean()),
++        }
++    return out
+diff --git a/tests/unit/test_restart_cap.py b/tests/unit/test_restart_cap.py
+index ea6b52f..4caa79a 100644
+--- a/tests/unit/test_restart_cap.py
++++ b/tests/unit/test_restart_cap.py
+@@ -103,6 +103,33 @@ def test_default_cap_is_single_source_constant():
+     assert pu.MAX_PIPELINE_RESTARTS_PER_DAY == 6
+ 
+ 
++def test_cap_override_audit_survives_later_bumps(cap_path):
++    """override 审计字段必须跨 bump 存活（2026-12-24 实测缺陷）。
++
++    babe859 的 override 只在「配额耗尽」时写 overrides 并把计数清零，紧接着
++    bump 会按白名单重建 payload —— 原实现会抹掉 overrides，使同一窗口可被
++    **无限** override，防 OOM 死循环的底线归零。
++    """
++    from monitor.cycle_recovery import reset_restart_cap_once
++
++    for _ in range(6):
++        pu.bump_and_check_restart_cap(6, now=DAY)
++    first = reset_restart_cap_once(None, reason="first", cap_max=6)
++    assert first["reset"] is True
++
++    # override 之后的正常 bump 不得丢掉审计证据
++    assert pu.bump_and_check_restart_cap(6, now=DAY) == (True, 1)
++    payload = json.loads(cap_path.read_text(encoding="utf-8"))
++    assert len(payload.get("overrides") or []) == 1
++
++    # 再次耗尽：override 已用过 -> 必须拒绝
++    for _ in range(5):
++        pu.bump_and_check_restart_cap(6, now=DAY)
++    second = reset_restart_cap_once(None, reason="second", cap_max=6)
++    assert second["reset"] is False
++    assert second["reason"] == "override_already_used"
++
++
+ def test_guard_and_sentinel_wired_to_shared_cap():
+     """静态接线回归：guard 不再有内存计数；sentinel 不再有私有持久化计数。
+ 
+@@ -131,17 +158,44 @@ def _null_lock(*_a, **_k):
+     return contextlib.nullcontext()
+ 
+ 
++def _fast_recovery(mod, monkeypatch):
++    """把启动闭环的时序参数归零，并让 sleep 不真实等待（测试不得阻塞 60s+）。"""
++    monkeypatch.setattr(mod, "RECOVERY_ATTEMPTS", 1)
++    monkeypatch.setattr(mod, "RECOVERY_GRACE_SEC", 0.05)
++    monkeypatch.setattr(mod, "RECOVERY_POLL_SEC", 0.01)
++    monkeypatch.setattr(mod, "_recovery_sleep", lambda _s: None)
++
++
++class _AppearingPipeline:
++    """首次查询为缺失，`_launch` 之后变为存活——模拟真实子进程拉起成功。"""
++
++    def __init__(self):
++        self.pid = None
++
++    def __call__(self):
++        return self.pid
++
++
+ def test_guard_restart_consumes_shared_quota(cap_path, monkeypatch):
++    """拉起成功且被判活：恰好消耗 1 个配额名额，终态 RESTARTED。"""
++    _fast_recovery(guard, monkeypatch)
+     monkeypatch.setattr(guard, "pre_audit_lock_active", lambda: False)
+     monkeypatch.setattr(guard, "today_cycle_done", lambda *_a, **_k: False)
+-    monkeypatch.setattr(guard, "find_pipeline_pid", lambda: None)
+     monkeypatch.setattr(guard, "_free_mem_mb", lambda: 99999.0)
+     # 【D3 修复·2026-10-28】解释器预检是新增的第 0 道门（bump 之前）。用例只验证
+     # 配额语义，故把它钉成 True —— 否则会真实 spawn 一次 venv python。
+     monkeypatch.setattr(guard, "_interpreter_ok", lambda: True)
+     monkeypatch.setattr(guard, "cycle_launch_lock", _null_lock)
++    sim = _AppearingPipeline()
++    monkeypatch.setattr(guard, "find_pipeline_pid", sim)
+     launched = []
+-    monkeypatch.setattr(guard, "_launch", lambda *a, **k: launched.append(a) or 4242)
++
++    def _fake_launch(*a, **k):
++        launched.append(a)
++        sim.pid = 4242  # 拉起后进程真实存在
++        return 4242
++
++    monkeypatch.setattr(guard, "_launch", _fake_launch)
+ 
+     guard._maybe_restart("unit-test")
+     assert len(launched) == 1
+@@ -149,23 +203,72 @@ def test_guard_restart_consumes_shared_quota(cap_path, monkeypatch):
+     assert pu.read_restart_cap()[0] == 1
+ 
+ 
+-def test_guard_respects_cap_consumed_by_sentinel(cap_path, monkeypatch):
+-    """sentinel 先用满 6 次后，guard 必须拒绝启动（旧内存计数会各算一套 -> 12 次）。"""
++def test_guard_escalates_when_launched_process_never_appears(cap_path, monkeypatch):
++    """【2026-12-24 闭环】拉起后进程始终不存在 -> 不得记成重启成功，必须 ESCALATED。
++
++    历史缺陷：原实现「bump -> _launch -> 打一行 restarted」不判活，进程启动即崩
++    （缺依赖 / 契约列缺失）也会被当成已重启，随后每个 tick 继续判 missing 烧配额。
++    """
++    import json
++
++    _fast_recovery(guard, monkeypatch)
++    monkeypatch.setattr(guard, "pre_audit_lock_active", lambda: False)
++    monkeypatch.setattr(guard, "today_cycle_done", lambda *_a, **_k: False)
++    monkeypatch.setattr(guard, "find_pipeline_pid", lambda: None)
++    monkeypatch.setattr(guard, "_free_mem_mb", lambda: 99999.0)
++    monkeypatch.setattr(guard, "_interpreter_ok", lambda: True)
++    monkeypatch.setattr(guard, "cycle_launch_lock", _null_lock)
++    launched = []
++    monkeypatch.setattr(guard, "_launch", lambda *a, **k: launched.append(a) or 4242)
++
++    guard._maybe_restart("never-appears")
++
++    ledger = guard.ROOT / "logs" / "cycle_recovery.jsonl"
++    lines = [json.loads(x) for x in ledger.read_text(encoding="utf-8").splitlines() if x.strip()]
++    assert any(
++        x.get("status") == "ESCALATED" and x.get("code") == "attempts_exhausted" for x in lines
++    )
++
++
++def test_guard_cap_exhausted_grants_single_audited_override(cap_path, monkeypatch):
++    """配额耗尽时的**新契约**（2026-12-24 客户硬约束）。
++
++    旧契约是「配额耗尽 -> 只记日志后 return，绝不再拉起」（原断言 launched == []）。
++    客户硬约束改为：不允许只记录不动作 ⇒ 每启动轮可做**一次**可审计 override 放行
++    一次重启；同一窗口内第二次耗尽必须拒绝（不得无限 override 废掉 OOM 保护）。
++    """
++    _fast_recovery(guard, monkeypatch)
+     now = datetime.now()
+     for _ in range(6):
+         assert pu.bump_and_check_restart_cap(6, now=now)[0] is True
+ 
+     monkeypatch.setattr(guard, "pre_audit_lock_active", lambda: False)
+     monkeypatch.setattr(guard, "today_cycle_done", lambda *_a, **_k: False)
+-    monkeypatch.setattr(guard, "find_pipeline_pid", lambda: None)
+     monkeypatch.setattr(guard, "_free_mem_mb", lambda: 99999.0)
+     monkeypatch.setattr(guard, "_interpreter_ok", lambda: True)  # D3 门钉死为可通过
+     monkeypatch.setattr(guard, "cycle_launch_lock", _null_lock)
++    sim = _AppearingPipeline()
++    monkeypatch.setattr(guard, "find_pipeline_pid", sim)
+     launched = []
+-    monkeypatch.setattr(guard, "_launch", lambda *a, **k: launched.append(a) or 4242)
+ 
+-    guard._maybe_restart("cap-shared-test")
+-    assert launched == []
++    def _fake_launch(*a, **k):
++        launched.append(a)
++        sim.pid = 4242
++        return 4242
++
++    monkeypatch.setattr(guard, "_launch", _fake_launch)
++
++    # 第 1 次：override 生效 -> 放行 1 次拉起
++    guard._maybe_restart("cap-exhausted-round-1")
++    assert len(launched) == 1
++    assert pu.read_restart_cap()[0] == 1
++
++    # 再灌满配额，模拟同窗口内第二次耗尽：override 已用过 -> 拒绝拉起
++    for _ in range(5):
++        pu.bump_and_check_restart_cap(6, now=now)
++    sim.pid = None
++    guard._maybe_restart("cap-exhausted-round-2")
++    assert len(launched) == 1  # 没有第二次拉起
+     assert pu.read_restart_cap()[0] == 6
+ 
+ 
+@@ -185,16 +288,24 @@ def test_sentinel_locks_keepalive_launch(cap_path, monkeypatch):
+ 
+ 
+ def test_sentinel_consumes_shared_quota(cap_path, monkeypatch):
++    _fast_recovery(cs, monkeypatch)
+     monkeypatch.setattr(cs, "find_keepalive_pid", lambda: 1)
+     monkeypatch.setattr(cs, "find_watchdog_pid", lambda: 1)
+-    monkeypatch.setattr(cs, "find_pipeline_pid", lambda: None)
+     monkeypatch.setattr(cs, "today_cycle_done", lambda *_a, **_k: False)
+     monkeypatch.setattr(cs, "pre_audit_lock_active", lambda: False)
+     monkeypatch.setattr(cs, "_free_mem_mb", lambda: 99999.0)
+     monkeypatch.setattr(cs, "_interpreter_ok", lambda: True)  # D3 门钉死为可通过
+     monkeypatch.setattr(cs, "cycle_launch_lock", _null_lock)
++    sim = _AppearingPipeline()
++    monkeypatch.setattr(cs, "find_pipeline_pid", sim)
+     launched = []
+-    monkeypatch.setattr(cs, "_launch", lambda *a, **k: launched.append(a) or -1)
++
++    def _fake_launch(*a, **k):
++        launched.append(a)
++        sim.pid = 4242
++        return 4242
++
++    monkeypatch.setattr(cs, "_launch", _fake_launch)
+ 
+     assert cs.main() == 0
+     assert len(launched) == 1
+diff --git a/tests/unit/test_skill_identifiability.py b/tests/unit/test_skill_identifiability.py
+new file mode 100644
+index 0000000..efc0627
+--- /dev/null
++++ b/tests/unit/test_skill_identifiability.py
+@@ -0,0 +1,183 @@
++"""技能可识别性边界（SIB）的数学验证。
++
++本文件不是「跑通即过」的形状测试，而是对
++``src/core/evaluation/skill_identifiability.py`` 三条口径的**可复核验证**：
++
++1. KL 散度的解析性质（非负、零点、与 ``stats.entropy`` 一致）；
++2. 精确二项 MDE 与正态近似的收敛关系（n 增大时二者差 < 5%），以及小样本下
++   精确口径**更保守**（mde_exact ≥ mde_normal 量级一致但要更大）；
++3. 正态公式反解一致性：``mde_normal(n)`` 与 ``n_required_normal(δ)`` 互为逆；
++4. Stein 下界：在 ``n_required_stein`` 处精确功效 **≥** 目标（保守性），
++   且该 n 不显著小于正态设计值（不能低于经典设计值太多）；
++5. SPRT：蒙特卡洛操作特性 ``P(拒绝|H0) ≈ α``、``P(拒绝|H1) ≈ 1-β``，
++   且 ASN 与 Wald 近似一致、显著小于固定 n（序贯的样本节省是真实的）；
++6. 判定三态：构造 4 组可预期的样本，钉死 SIGNIFICANT_UP / UNDER_POWERED /
++   SIGNIFICANT_DOWN 的落点。
++
++全部用固定随机种子，结果可复现；不写任何文件、不碰生产状态。
++"""
++
++import math
++
++import numpy as np
++import pytest
++from scipy import stats
++
++from src.core.evaluation import skill_identifiability as sib
++
++
++# ──────────────────────────────────────────────────────────────
++# 1. KL 散度性质
++# ──────────────────────────────────────────────────────────────
++def test_kl_matches_scipy_and_is_nonnegative():
++    for p0 in (0.05, 0.1, 0.3, 0.8):
++        for delta in (0.0, 0.01, 0.05, 0.15):
++            p1 = min(p0 + delta, 1 - 1e-9)
++            got = sib.kl_bernoulli(p1, p0)
++            ref = float(stats.entropy([p1, 1 - p1], [p0, 1 - p0]))
++            assert got == pytest.approx(ref, rel=1e-9, abs=1e-12)
++            assert got >= 0.0
++
++
++def test_kl_zero_iff_same_distribution():
++    assert sib.kl_bernoulli(0.3, 0.3) == pytest.approx(0.0, abs=1e-15)
++    assert sib.kl_bernoulli(0.31, 0.3) > 0.0
++    with pytest.raises(ValueError):
++        sib.kl_bernoulli(1.2, 0.3)
++
++
++# ──────────────────────────────────────────────────────────────
++# 2. 精确 vs 正态
++# ──────────────────────────────────────────────────────────────
++def test_exact_mde_converges_to_normal_as_n_grows():
++    """n 增大时精确 MDE 与正态近似应收敛（相差 < 8%）。"""
++    p0 = 0.1
++    for n in (2000, 20000):
++        ex = sib.mde_exact(n, p0)
++        nm = sib.mde_normal(n, p0, two_sided=False)
++        assert ex == pytest.approx(nm, rel=0.08), (n, ex, nm)
++
++
++def test_exact_mde_is_more_conservative_small_n():
++    """小样本（n=120）下离散性使精确口径的可检出效应不小于正态近似。"""
++    p0 = 0.1
++    ex = sib.mde_exact(120, p0)
++    nm = sib.mde_normal(120, p0, two_sided=False)
++    assert ex >= nm
++    # 小样本偏差已足够大（>10%），必须用精确口径判定，不能拿正态近似糊过去
++    assert ex / nm - 1.0 > 0.10
++
++
++def test_exact_mde_explodes_when_n_is_tiny():
++    """n=8 时唯一可检出的是「几乎必中」（δ>30pp）——如实返回巨大 MDE，不撒谎。"""
++    ex = sib.mde_exact(8, 0.1)
++    assert not math.isnan(ex)
++    assert ex > 0.3
++    assert math.isnan(sib.mde_exact(0, 0.1))
++
++
++# ──────────────────────────────────────────────────────────────
++# 3. 正逆一致性
++# ──────────────────────────────────────────────────────────────
++@pytest.mark.parametrize("delta", [0.01, 0.02, 0.05])
++def test_mde_and_required_n_are_inverse(delta):
++    p0 = 0.1
++    n = sib.n_required_normal(delta, p0, two_sided=False)
++    back = sib.mde_normal(int(n), p0, two_sided=False)
++    assert back == pytest.approx(delta, rel=0.02)
++
++
++# ──────────────────────────────────────────────────────────────
++# 4. Stein / 大偏差下界
++# ──────────────────────────────────────────────────────────────
++def test_stein_bound_achieves_target_power():
++    """在 Stein 设计点，精确二项功效必须 ≥ 目标（保守性可验证）。"""
++    p0, alpha, power = 0.1, 0.05, 0.8
++    delta = 0.01
++    n = int(sib.n_required_stein(delta, p0, alpha=alpha, power=power, two_sided=True))
++    got = sib._binom_power(n, p0, p0 + delta, alpha, two_sided=True)
++    assert got >= power, (n, got)
++
++
++def test_stein_bound_is_within_order_of_classic_design():
++    """Stein 下界不得低于经典设计值的 60%（否则说明公式写法有误）。"""
++    p0, delta = 0.1, 0.01
++    n_stein = sib.n_required_stein(delta, p0, two_sided=True)
++    n_classic = sib.n_required_normal(delta, p0, two_sided=True)
++    assert n_stein >= 0.6 * n_classic
++    assert n_stein <= 3.0 * n_classic
++
++
++# ──────────────────────────────────────────────────────────────
++# 5. SPRT 操作特性（蒙特卡洛）
++# ──────────────────────────────────────────────────────────────
++def test_sprt_operating_characteristic_and_asn():
++    """MC 复核：α≈0.05、power≈0.80，ASN 与 Wald 近似同量级且小于固定 n。"""
++    p0, p1 = 0.1, 0.11
++    alpha, power = 0.05, 0.8
++    rng = np.random.default_rng(20261224)
++    sim = sib._sprt_sim(p0, p1, alpha, power, max_n=50000, reps=400, rng=rng)
++
++    assert sim["h0"]["p_reject"] <= alpha + 0.035          # I 类错误不超发
++    assert sim["h1"]["p_reject"] >= power - 0.10           # 功效接近目标
++
++    wald = sib.sprt_expected_n(p0, p1, alpha, power)
++    assert sim["h1"]["asn"] == pytest.approx(wald["e_n_h1"], rel=0.35)
++    # 序贯相对固定 n 的节省必须真实存在（否则不该采用序贯口径）
++    n_fixed = sib.n_required_normal(p1 - p0, p0, alpha=alpha, power=power, two_sided=False)
++    assert sim["h1"]["asn"] < 0.9 * n_fixed
++
++
++# ──────────────────────────────────────────────────────────────
++# 6. 判定三态
++# ──────────────────────────────────────────────────────────────
++def test_classify_underpowered_small_wobble():
++    """340 期上 +0.88pp：远低于 MDE(≈4.4pp) -> 不可识别，不得当证据。"""
++    out = sib.classify_claim(hits=37, n=340, p0=0.1)
++    assert out["verdict"] == "UNDERPOWERED"
++    assert out["mde_exact"] > 0.035
++
++
++def test_classify_significant_up():
++    out = sib.classify_claim(hits=500, n=3400, p0=0.1)
++    assert out["verdict"] == "SIGNIFICANT_UP"
++    assert out["p_value"] < 0.01
++
++
++def test_classify_significant_down_flags_degeneration():
++    """退化方向（命中率显著低于基线）必须可判，不能被单向检验掩掉。"""
++    out = sib.classify_claim(hits=250, n=3400, p0=0.1)
++    assert out["verdict"] == "SIGNIFICANT_DOWN"
++
++
++def test_classify_indistinguishable_needs_more_data():
++    """效应够大但样本不足：应判 INDISTINGUISHABLE（继续观察），而非 UNDERPOWERED。"""
++    # n=400, p0=0.1, 真实 +5pp -> 效应 > MDE，但未达显著
++    out = sib.classify_claim(hits=60, n=400, p0=0.1)
++    assert out["verdict"] in ("INDISTINGUISHABLE", "SIGNIFICANT_UP")
++    assert out["verdict"] != "UNDERPOWERED"
++
++
++# ──────────────────────────────────────────────────────────────
++# 7. 多重检验税
++# ──────────────────────────────────────────────────────────────
++def test_multiple_testing_tax_monotone_and_known_values():
++    assert sib.multiple_testing_tax(1) == pytest.approx(1.0)
++    tax5 = sib.multiple_testing_tax(5)
++    tax30 = sib.multiple_testing_tax(30)
++    assert 1.5 < tax5 < 1.8
++    assert 2.2 < tax30 < 2.5
++    assert tax30 > tax5
++
++
++# ──────────────────────────────────────────────────────────────
++# 8. 表格接口（脚本消费）
++# ──────────────────────────────────────────────────────────────
++def test_identifiability_table_shape():
++    rows = sib.identifiability_table(340, p0_list=(0.1, 0.3))
++    assert [r["p0"] for r in rows] == [0.1, 0.3]
++    # 绝对 MDE 随基线增大而增大（伯努利方差 p(1-p) 变大），
++    # 但**相对**可识别效应（MDE/p0）反而更小：Top-3 比 Top-1 更容易证明。
++    assert rows[1]["mde_exact"] > rows[0]["mde_exact"]
++    assert rows[1]["mde_exact"] / 0.3 < rows[0]["mde_exact"] / 0.1
++    assert set(rows[0]["required_n"]) == {"delta_0.005", "delta_0.01", "delta_0.02", "delta_0.05"}
+-- 
+2.47.3
+

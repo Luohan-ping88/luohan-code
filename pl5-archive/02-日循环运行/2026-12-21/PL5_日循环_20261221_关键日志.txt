@@ -1,0 +1,105 @@
+# PL5 日循环关键日志与取证（2026-12-22 云端副本实跑）
+# 入口: python pl5_daily.py schedule --once（= main.py schedule --once）
+# 开始: 2026-12-21 23:21:11  结束: 2026-12-22 02:49:11  耗时: 12479.3s
+# 结论: 29/29 任务 SUCCESS; finalize_cycle status=completed
+
+## 1. 数据采集（联网成功，未降级）
+[23:21:13] [INFO] [OPERATION_START] DATA_FETCH | details={'source': 'lecai', 'url': 'https://data.17500.cn/pl5_asc.txt'}
+[23:21:13] [INFO] [OPERATION_SUCCESS] DATA_FETCH | duration=129.47ms | result={'content_length': 366794, 'source': 'lecai'}
+2026-12-21 23:21:13,528 - src.core.data.collector - INFO - 数据获取成功，大小: 366794 字符
+[23:21:13] [INFO] [OPERATION_START] DATA_PARSE | details={'input_length': 366794}
+2026-12-21 23:21:13,530 - src.core.data.collector - INFO - 开始解析 7816 行数据...
+[23:21:13] [INFO] [OPERATION_SUCCESS] DATA_PARSE | duration=87.56ms | result={'success_count': 7816, 'error_count': 0, 'final_records': 7816, 'validation_error_rate': '0.0%'}
+2026-12-21 23:21:13,617 - src.core.data.collector - INFO - 解析完成: 成功 7816 条, 失败 0 条, 最终 7816 条
+2026-12-21 23:21:13,618 - src.core.data.collector - INFO - 从网络获取数据成功: 7816 条记录
+2026-12-21 23:21:13,625 - src.core.data.collector - INFO - 成功加载处理后的数据: 7794 条记录
+[23:21:13] [INFO] [R1] 交叉校验通过: match=7794 primary_only(新期)=22 secondary_only=0
+2026-12-21 23:21:13,941 - src.core.data.collector - INFO - 数据已保存到 processed 目录(已剔除派生合并列 full_number): /workspace/luohan-code-uu79ktls/data/processed/pl5_processed.csv
+2026-12-21 23:21:13,952 - src.core.data.collector - INFO - 数据备份已更新: /workspace/luohan-code-uu79ktls/data/raw/backups/pl5_backup.csv
+2026-12-21 23:21:13,953 - src.core.data.collector - INFO - 数据版本已保存: 20261221.232113, 记录数: 7816
+[23:21:13] [INFO] [OPERATION_SUCCESS] DATA_FETCH | duration=554.65ms | result={'source': 'lecai', 'record_count': 7816, 'errors_count': 0, 'fallback_used': False}
+2026-12-21 23:21:13,953 - src.core.data.collector - INFO - ============================================================
+
+## 2. 特征启用集合（20 组，不含 pl5_morphology —— 与配置 enabled=false 一致）
+203:2026-12-21 23:21:41,208 - src.core.features.engineer - INFO - 启用的特征类型: ['volatility_range', 'entropy', 'markov', 'chaos', 'fourier', 'cross_correlation', 'extreme', 'pattern', 'momentum', 'garch', 'granger', 'time_series', 'statistical', 'nonlinear', 'pattern_recognition', 'pl5_specific', 'cross_period_state', 'cross_period_dynamic', 'centroid', 'pl5_basic_patterns'], 并行=开启
+
+## 3. 动态特征验证 8 个候选（每个候选约 12 分钟，无阶段心跳）
+19439:[00:03:49] [INFO] 特征组合 baseline_rfe_50 验证完成，准确率: 0.7700
+23148:[00:16:04] [INFO] 特征组合 baseline_rfe_100 验证完成，准确率: 0.7900
+26355:[00:28:10] [INFO] 特征组合 info_chaos_rfe_50 验证完成，准确率: 0.7800
+30065:[00:40:18] [INFO] 特征组合 info_chaos_rfe_100 验证完成，准确率: 0.7400
+33272:[00:52:27] [INFO] 特征组合 vol_causality_rfe_50 验证完成，准确率: 0.7800
+36982:[01:04:39] [INFO] 特征组合 vol_causality_rfe_100 验证完成，准确率: 0.7500
+40189:[01:16:46] [INFO] 特征组合 cross_rfe_50 验证完成，准确率: 0.8100
+43899:[01:28:56] [INFO] 特征组合 cross_rfe_100 验证完成，准确率: 0.7600
+43901:[01:28:56] [INFO] 最佳特征配置已保存到: /workspace/luohan-code-uu79ktls/models/best_feature_config.json
+
+## 4. 最终预测（目标期 2026342）
+[02:48:13] [INFO] [_load_all_verification_results] 已读取 second_prediction_verification.json
+[02:48:13] [INFO] [_load_all_verification_results] 已读取 third_prediction_verification.json
+[02:48:13] [INFO] [_load_all_verification_results] prediction_verification.json 不存在
+[02:48:13] [INFO] [_load_all_verification_results] 已读取 deep_strategy_optimization.json
+[02:48:13] [INFO] 【佐证一致性】整体一致性: 100.00%
+[02:48:13] [INFO]   wan位一致性: 100.00%
+[02:48:13] [INFO]   qian位一致性: 100.00%
+[02:48:13] [INFO]   bai位一致性: 100.00%
+[02:48:13] [INFO]   shi位一致性: 100.00%
+[02:48:13] [INFO]   ge位一致性: 100.00%
+2026-12-22 02:48:13,527 - src.core.data.collector - INFO - 成功加载处理后的数据: 7816 条记录
+[02:48:13] [INFO] [特征版本] 已加载版本: v20261222_020220_562e31be
+[02:48:13] [INFO] [_get_prediction_feature_setup] 使用特征版本 v20261222_020220_562e31be: 50 个特征
+[02:48:13] [INFO] [final_prediction] 使用特征配置: {'select_top': None, 'feature_selection_method': 'contract_aligned', 'feature_cols': ['wan_gv_nearest_level_13', 'wan_gv_near_level_21', 'wan_cube', 'wan_sqrt', 'wan_log', 'wan_qian_ratio', 'wan_odd', 'wan_big', 'wan_prime', 'wan_odd_x_big', 'qian_gv_nearest_level_13', 'qian_gv_near_level_13', 'qian_gv_near_level_21', 'qian_cube', 'qian_sqrt', 'qian_log', 'qian_odd', 'qian_big', 'qian_prime', 'qian_odd_x_big', 'bai_gv_nearest_level_13', 'bai_gv_band_overflow_13', 'bai_gv_near_level_21', 'bai_cube', 'bai_sqrt', 'bai_log', 'bai_odd', 'bai_big', 'bai_prime', 'bai_odd_x_big', 'shi_gv_near_level_13', 'shi_gv_near_level_21', 'shi_cube', 'shi_sqrt', 'shi_log', 'cntrd_shi_zscore_20', 'shi_odd', 'shi_big', 'shi_prime', 'shi_odd_x_big', 'ge_gv_nearest_level_13', 'ge_gv_near_level_13', 'ge_gv_near_level_21', 'ge_cube', 'ge_sqrt', 'ge_log', 'ge_odd', 'ge_big', 'ge_prime', 'ge_odd_x_big'], 'use_version': True}
+2026-12-22 02:48:13,529 - src.core.features.engineer - INFO - [feature_engineering V9] C++ accelerator loaded
+2026-12-22 02:48:13,529 - src.core.features.engineer - INFO - V10.0 特征工程开始（高性能优化版）...
+2026-12-22 02:48:13,529 - src.core.features.engineer - INFO - [FE-FP] b907e5e375c0 rows=7816 last=2026341 draw=0-5-8-4-1 top=None method=contract_aligned contract=1
+211426:[02:14:27] [INFO] 预测期号: 2026342
+216603:[02:25:12] [INFO] 预测期号: 2026342
+223396:[02:36:04] [INFO] 预测期号: 2026342
+
+## 5. 邮件降级（无凭据 → 阻断发送，落本地报告）
+[02:48:49] [INFO] 
+[4] 生成详细分析报告...
+[02:48:49] [INFO] 
+[5] 发送邮件...
+[02:48:49] [WARNING] 未找到任何邮件凭据来源(环境变量/config/*.json)。
+候选路径: /workspace/luohan-code-uu79ktls/config/email_config.prod.json, /workspace/luohan-code-uu79ktls/config/email_config.json, /workspace/luohan-code-uu79ktls/email_config.json
+[02:48:49] [ERROR]   [F-06] 邮件凭据无效(占位符或空缺)，已阻断发送。请通过环境变量或 gitignored 的 config/email_config.prod.json 提供真实凭据。
+[02:48:49] [INFO]   [F-06] 邮件凭据来源: env (env覆盖优先)
+[02:48:49] [WARNING]   [熔断] send_email=False，已阻断邮件发送（预测仍归档，不做基于退化模型的动作）
+[02:48:49] [INFO] 
+[备用方案] 保存报告到本地文件...
+[02:48:49] [INFO]   报告已保存: /workspace/luohan-code-uu79ktls/results/prediction_2026342_report.txt
+[02:48:49] [INFO]   HTML报告已保存: /workspace/luohan-code-uu79ktls/results/prediction_2026342_report.html
+[02:48:49] [INFO] 
+================================================================================
+
+## 6. 29/29 汇总与最终状态
+================================================================================
+[02:49:11] [INFO] 完整流程执行完毕: 29/29 完成, 耗时 12479.3s（主链执行 29 / 复用回调链结果 0 / 未执行(槽位超时) 0 / 失败 0 / 依赖阻断 0）
+[02:49:11] [INFO]   ✓ data_fetch: SUCCESS
+[02:49:11] [INFO]   ✓ process_monitor: SUCCESS
+[02:49:11] [INFO]   ✓ reconcile_archive: SUCCESS
+[02:49:11] [INFO]   ✓ continuous_review: SUCCESS
+[02:49:11] [INFO]   ✓ evaluation: SUCCESS
+[02:49:11] [INFO]   ✓ optimization: SUCCESS
+[02:49:11] [INFO]   ✓ training: SUCCESS
+[02:49:11] [INFO]   ✓ self_evolve: SUCCESS
+[02:49:11] [INFO]   ✓ incremental_training: SUCCESS
+[02:49:11] [INFO]   ✓ first_prediction_verification: SUCCESS
+242865:[02:49:11] [INFO] [WorkflowOrchestrator] finalize_cycle: status=completed completed=29/29 pending_or_failed=[]
+
+## 7. 开奖过程监测 + 报警闭环（真实数据 + 构造边沿演示）
+[02:57:18] [WARNING] [agent_monitor.py:L32] agent_framework 未安装(可选依赖), 回退尝试 src.agents.orchestrator: ModuleNotFoundError("No module named 'agent_framework'")
+[02:57:19] [INFO] 性能监控器初始化完成
+2026-12-22 02:57:19,215 - src.core.data.collector - INFO - 成功加载处理后的数据: 7816 条记录
+[02:57:19] [INFO] [开奖监测] verdict=NO_DEVIATION 无新期（最新 2026341）
+[02:57:19] [WARNING] [开奖监测] 报警持续中（已首报，抑制重复通知）: 最新期 2026342
+[02:57:19] [INFO] [开奖监测] 已恢复，关闭 1 条告警
+[真实数据] verdict=NO_DEVIATION prev=NO_DEVIATION advanced=0 latest=2026341 rme_any=False
+[真实数据] wan: log_e=-2.845917 log_rme=-11.438925 rme_alarm=False cusum=2.8441
+[真实数据] 告警动作 = noop
+  -> send_alert: draw_process_monitor WARNING
+[构造边沿 ALARM] 动作 = sent 调用数 = 1
+[构造持续 ALARM] 动作 = suppressed 调用数 = 1
+[无 send_alert 时登记] 动作 = registered
+[恢复 NO_DEVIATION] 动作 = resolved

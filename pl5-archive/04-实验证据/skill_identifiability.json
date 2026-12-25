@@ -1,0 +1,224 @@
+{
+  "generated_at": "2026-12-24T23:32:52",
+  "sample_n": 7794,
+  "alpha": 0.05,
+  "power": 0.8,
+  "table": [
+    {
+      "p0": 0.1,
+      "n": 7794,
+      "mde_exact": 0.00863027572630877,
+      "mde_normal_onesided": 0.00855501370973482,
+      "mde_normal_twosided": 0.009638756539610412,
+      "required_n": {
+        "delta_0.005": {
+          "n_normal": 22588.0,
+          "years_at_current_rate": 61.88493150684931
+        },
+        "delta_0.01": {
+          "n_normal": 5728.0,
+          "years_at_current_rate": 15.693150684931506
+        },
+        "delta_0.02": {
+          "n_normal": 1471.0,
+          "years_at_current_rate": 4.03013698630137
+        },
+        "delta_0.05": {
+          "n_normal": 253.0,
+          "years_at_current_rate": 0.6931506849315069
+        }
+      },
+      "multiple_testing_tax_m30": 2.307196534227061
+    },
+    {
+      "p0": 0.3,
+      "n": 7794,
+      "mde_exact": 0.013058376312237203,
+      "mde_normal_onesided": 0.012958510397522681,
+      "mde_normal_twosided": 0.014600448682603422,
+      "required_n": {
+        "delta_0.005": {
+          "n_normal": 52099.0,
+          "years_at_current_rate": 142.73698630136985
+        },
+        "delta_0.01": {
+          "n_normal": 13065.0,
+          "years_at_current_rate": 35.794520547945204
+        },
+        "delta_0.02": {
+          "n_normal": 3286.0,
+          "years_at_current_rate": 9.002739726027396
+        },
+        "delta_0.05": {
+          "n_normal": 534.0,
+          "years_at_current_rate": 1.463013698630137
+        }
+      },
+      "multiple_testing_tax_m30": 2.307196534227061
+    },
+    {
+      "p0": 0.8,
+      "n": 7794,
+      "mde_exact": 0.011207580566350211,
+      "mde_normal_onesided": 0.01118350743840009,
+      "mde_normal_twosided": 0.012600445028859908,
+      "required_n": {
+        "delta_0.005": {
+          "n_normal": 39315.0,
+          "years_at_current_rate": 107.71232876712328
+        },
+        "delta_0.01": {
+          "n_normal": 9764.0,
+          "years_at_current_rate": 26.75068493150685
+        },
+        "delta_0.02": {
+          "n_normal": 2408.0,
+          "years_at_current_rate": 6.597260273972603
+        },
+        "delta_0.05": {
+          "n_normal": 368.0,
+          "years_at_current_rate": 1.0082191780821919
+        }
+      },
+      "multiple_testing_tax_m30": 2.307196534227061
+    }
+  ],
+  "multiple_testing": {
+    "hypotheses": 30,
+    "tax_m30": 2.307196534227061,
+    "tax_m5": 1.6232810939166098
+  },
+  "sprt": {
+    "delta": 0.01,
+    "p0": 0.1,
+    "e_n_h1": 3531.218275462515,
+    "e_n_h0": 4869.110583148215,
+    "kl_h1_vs_h0": 0.0005398822461443031,
+    "kl_h0_vs_h1": 0.0005249525578802528,
+    "log_A": 2.772588722239781,
+    "log_B": -1.5581446180465501,
+    "alpha": 0.05,
+    "power": 0.8,
+    "n_fixed": 5728.0,
+    "sample_saving_vs_fixed": 0.38351636252400223
+  },
+  "benchmark_claims": [
+    {
+      "scope": "oof_walkforward",
+      "model": "learned_fusion",
+      "metric": "top1",
+      "n": 320,
+      "hits": 30,
+      "p0": 0.1,
+      "p_hat": 0.09375,
+      "observed_delta": -0.0062500000000000056,
+      "p_value": 0.672219714487732,
+      "mde_exact": 0.046422386169382004,
+      "mde_normal": 0.04410828814672881,
+      "verdict": "UNDERPOWERED"
+    },
+    {
+      "scope": "oof_walkforward",
+      "model": "learned_fusion",
+      "metric": "top3",
+      "n": 320,
+      "hits": 101,
+      "p0": 0.3,
+      "p_hat": 0.315625,
+      "observed_delta": 0.015625,
+      "p_value": 0.2896080305076623,
+      "mde_exact": 0.06804428100576217,
+      "mde_normal": 0.06478434148292346,
+      "verdict": "UNDERPOWERED"
+    },
+    {
+      "scope": "oof_walkforward",
+      "model": "uniform_models",
+      "metric": "top1",
+      "n": 320,
+      "hits": 34,
+      "p0": 0.1,
+      "p_hat": 0.10625,
+      "observed_delta": 0.006249999999999992,
+      "p_value": 0.38121005297751837,
+      "mde_exact": 0.046422386169382004,
+      "mde_normal": 0.04410828814672881,
+      "verdict": "UNDERPOWERED"
+    },
+    {
+      "scope": "oof_walkforward",
+      "model": "uniform_models",
+      "metric": "top3",
+      "n": 320,
+      "hits": 97,
+      "p0": 0.3,
+      "p_hat": 0.303125,
+      "observed_delta": 0.003124999999999989,
+      "p_value": 0.47245908165222195,
+      "mde_exact": 0.06804428100576217,
+      "mde_normal": 0.06478434148292346,
+      "verdict": "UNDERPOWERED"
+    },
+    {
+      "scope": "oof_walkforward",
+      "model": "production_weights",
+      "metric": "top1",
+      "n": 320,
+      "hits": 33,
+      "p0": 0.1,
+      "p_hat": 0.103125,
+      "observed_delta": 0.003124999999999989,
+      "p_value": 0.4531063223084019,
+      "mde_exact": 0.046422386169382004,
+      "mde_normal": 0.04410828814672881,
+      "verdict": "UNDERPOWERED"
+    },
+    {
+      "scope": "oof_walkforward",
+      "model": "production_weights",
+      "metric": "top3",
+      "n": 320,
+      "hits": 95,
+      "p0": 0.3,
+      "p_hat": 0.296875,
+      "observed_delta": -0.003124999999999989,
+      "p_value": 0.569479644887671,
+      "mde_exact": 0.06804428100576217,
+      "mde_normal": 0.06478434148292346,
+      "verdict": "UNDERPOWERED"
+    },
+    {
+      "scope": "oof_walkforward",
+      "model": "uniform",
+      "metric": "top1",
+      "n": 320,
+      "hits": 35,
+      "p0": 0.1,
+      "p_hat": 0.109375,
+      "observed_delta": 0.009374999999999994,
+      "p_value": 0.3137779310887482,
+      "mde_exact": 0.046422386169382004,
+      "mde_normal": 0.04410828814672881,
+      "verdict": "UNDERPOWERED"
+    },
+    {
+      "scope": "oof_walkforward",
+      "model": "uniform",
+      "metric": "top3",
+      "n": 320,
+      "hits": 102,
+      "p0": 0.3,
+      "p_hat": 0.31875,
+      "observed_delta": 0.01874999999999999,
+      "p_value": 0.24973470352807337,
+      "mde_exact": 0.06804428100576217,
+      "mde_normal": 0.06478434148292346,
+      "verdict": "UNDERPOWERED"
+    }
+  ],
+  "notes": [
+    "MDE = 最小可检出效应（绝对命中率差）；低于它的差异不可识别，不得当作证据。",
+    "判定口径一律用精确二项（mde_exact / classify_claim）；正态近似只做设计估算。",
+    "Stein 下界给出任何检验都绕不过的样本量量级，用于否决『再多跑几期就能证明』的乐观预期。"
+  ]
+}

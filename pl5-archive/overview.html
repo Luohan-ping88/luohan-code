@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PL5 项目资料归档总览 · 2026-12-15 → 2026-12-25</title>
+<style>
+  :root{
+    --ink:#1b1f24; --muted:#5c6773; --line:#dfe4ea; --bg:#f7f9fb; --card:#fff;
+    --brand:#1f4e79; --brand2:#2f6f9f;
+    --ok:#127a4b; --okbg:#e8f5ee;
+    --warn:#a26013; --warnbg:#fdf3e3;
+    --bad:#b3392f; --badbg:#fbeceb;
+    --chip:#eef3f8;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+       font:15px/1.75 -apple-system,"Segoe UI","Microsoft YaHei",system-ui,sans-serif;}
+  main{max-width:1080px;margin:0 auto;padding:44px 24px 80px}
+  header h1{font-size:28px;margin:0 0 6px;letter-spacing:.2px;color:var(--brand)}
+  .sub{color:var(--muted);font-size:13.5px}
+  .rule{height:3px;background:linear-gradient(90deg,var(--brand),var(--brand2),transparent);margin:18px 0 26px;border-radius:2px}
+  h2{font-size:20px;margin:44px 0 14px;padding-bottom:8px;border-bottom:2px solid var(--line)}
+  h2 .num{color:var(--brand2);font-weight:700;margin-right:8px}
+  h3{font-size:16px;margin:26px 0 8px;color:var(--brand)}
+  p{margin:10px 0}
+  a{color:var(--brand2);text-decoration:none}
+  a:hover{text-decoration:underline}
+  code{background:#eef2f6;padding:1px 5px;border-radius:4px;font-size:12.5px;
+       font-family:"Cascadia Code",Consolas,monospace}
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin:8px 0 4px}
+  .kpi{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+  .kpi .v{font-size:26px;font-weight:700;color:var(--brand);line-height:1.2}
+  .kpi .k{font-size:12.5px;color:var(--muted);margin-top:2px}
+  table{border-collapse:collapse;width:100%;margin:14px 0;background:var(--card);font-size:13.5px}
+  th,td{border:1px solid var(--line);padding:8px 10px;vertical-align:top;text-align:left}
+  th{background:#f0f4f8;font-weight:600;color:#2a3642}
+  td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+  .chip{display:inline-block;padding:1px 8px;border-radius:999px;font-size:12px;background:var(--chip);color:#3b4a5a;white-space:nowrap}
+  .chip.ok{background:var(--okbg);color:var(--ok)}
+  .chip.warn{background:var(--warnbg);color:var(--warn)}
+  .chip.bad{background:var(--badbg);color:var(--bad)}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:14px 0}
+  .card h3{margin-top:0}
+  .meta{color:var(--muted);font-size:12.5px}
+  ul{margin:8px 0 8px 18px;padding:0}
+  li{margin:4px 0}
+  .note{border-left:3px solid var(--brand2);background:#f2f7fb;padding:10px 14px;border-radius:0 8px 8px 0;font-size:13.5px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media (max-width:760px){.grid2{grid-template-columns:1fr}}
+  footer{margin-top:46px;border-top:1px solid var(--line);padding-top:16px;color:var(--muted);font-size:12.5px}
+</style>
+</head>
+<body>
+<main>
+
+<header>
+  <h1>PL5 项目资料归档 · 总览</h1>
+  <div class="sub">范围 2026-12-15 → 2026-12-25（11 个自然日）　｜　对象：<code>Luohan-ping88/luohan-code</code> 云端副本与共享轮次目录　｜　生成日 2026-12-25</div>
+  <div class="rule"></div>
+  <p class="sub">本页是索引的可视化摘要，逐条明细与来源标注见 <a href="index.md">index.md</a>；缺失项与不可找回原因见 <a href="missing.md">missing.md</a>。所有原始报告按原格式归档，未做任何转码。</p>
+</header>
+
+<h2><span class="num">01</span>一眼概览</h2>
+<div class="kpis">
+  <div class="kpi"><div class="v">11</div><div class="k">覆盖自然日（12-15 → 12-25）</div></div>
+  <div class="kpi"><div class="v">5</div><div class="k">有完整轮次报告的夜间轮</div></div>
+  <div class="kpi"><div class="v">2</div><div class="k">29/29 全链跑通的日循环</div></div>
+  <div class="kpi"><div class="v">25</div><div class="k">归档原始文件（不含索引/总览）</div></div>
+  <div class="kpi"><div class="v">4</div><div class="k">归档类别（升级 / 日循环 / 理论 / 证据）</div></div>
+</div>
+<div class="note">
+  <strong>两条主线</strong>：① 系统优化升级——从 12-15 的任务图契约，到 12-20/21/22 连续三轮"结构评审 + P0 修复 + 理论创新"，再到 12-24 的启动闭环接线与质量门禁落地；
+  ② 日循环运行——12-21、12-22 两轮在云端副本上 <strong>29/29 任务 SUCCESS</strong> 全链跑通，目标期分别为 2026342 与 2026343。
+</div>
+
+<h2><span class="num">02</span>按日期时间线</h2>
+<table>
+<thead><tr><th style="width:96px">日期</th><th>轮次性质</th><th style="width:120px">日循环</th><th>该轮主要产物</th></tr></thead>
+<tbody>
+<tr>
+  <td>12-15</td>
+  <td>定时任务 bf3b2c9a + 覆盖补齐 + P1-3 任务图契约（第 35 轮）</td>
+  <td><span class="chip ok">29/29</span><div class="meta">引用 12-14 补跑记录</div></td>
+  <td><a href="01-系统优化升级/2026-12-15/coverage_task_2026-12-15.md">覆盖补齐（补 10 例）</a>、<a href="01-系统优化升级/2026-12-15/iteration_p1-3_task_graph_2026-12-15.md">任务图契约（29 步锁死）</a>、<a href="02-日循环运行/2026-12-15/scheduled_task_bf3b2c9a_2026-12-15.md">定时任务执行报告</a></td>
+</tr>
+<tr>
+  <td>12-16 / 12-17</td>
+  <td>仅覆盖类测试提交（<code>8b86767</code>、<code>6ff5ef2</code>）</td>
+  <td><span class="chip">无报告</span></td>
+  <td class="meta">未落轮次报告（B 类缺失，详见 missing.md），代码提交仍在 git 历史中</td>
+</tr>
+<tr>
+  <td>12-18 / 12-19</td>
+  <td>无提交、无产物</td>
+  <td><span class="chip">—</span></td>
+  <td class="meta">提交序列在 12-17 与 12-20 之间为空档</td>
+</tr>
+<tr>
+  <td>12-20</td>
+  <td>夜间自主迭代：补丁接收（22 文件 / +3885 −53）+ P0×2 修复 + 开奖过程监测</td>
+  <td><span class="chip warn">3 步可达</span><div class="meta">evaluation 长跑后人工终止</div></td>
+  <td><a href="01-系统优化升级/2026-12-20/PL5_夜间自主迭代报告_20261220.md">夜间报告</a>、<a href="01-系统优化升级/2026-12-20/PL5_预测内核实证审计_20261220.html">预测内核实证审计（HTML）</a>、<a href="02-日循环运行/2026-12-20/PL5_日循环_20261220_关键日志与栈取证.txt">日循环日志与栈取证</a>、<a href="03-理论与算法创新/draw_process_monitor_theory_20261220.md">监测理论</a></td>
+</tr>
+<tr>
+  <td>12-21</td>
+  <td>夜间自主迭代：P0-1…P0-4 修复（报警出口 / 配置双源 / 盘符硬编码 / 扇入守卫）</td>
+  <td><span class="chip ok">29/29</span><div class="meta">目标期 2026342 · 12,479 s</div></td>
+  <td><a href="01-系统优化升级/2026-12-21/PL5_夜间自主迭代报告_20261221.md">夜间报告</a>、<a href="02-日循环运行/2026-12-21/PL5_日循环_20261221_关键日志.txt">日循环关键日志</a>、<a href="03-理论与算法创新/restart_mixture_theory_20261221.md">RME 理论</a></td>
+</tr>
+<tr>
+  <td>12-22</td>
+  <td>夜间自主迭代：多重检验口径（e 值 + e-BH）+ 阶段预算 + config schema / 盘符两道门</td>
+  <td><span class="chip ok">29/29</span><div class="meta">目标期 2026343 · 14,230 s</div></td>
+  <td><a href="01-系统优化升级/2026-12-22/PL5_夜间自主迭代报告_20261222.md">夜间报告</a>、<a href="02-日循环运行/2026-12-22/PL5_日循环_20261222_关键日志.txt">日循环关键日志</a>、<a href="03-理论与算法创新/evalue_stream_gate_theory_20261222.md">e 值门理论</a></td>
+</tr>
+<tr>
+  <td>12-23</td>
+  <td>12-22 报告的补记提交（补丁清单 / 盘符门自修复 / 零冲突自验证）</td>
+  <td><span class="chip">无独立日志</span></td>
+  <td class="meta">内容并入 12-22 报告（B 类缺失：当日未另开轮次）</td>
+</tr>
+<tr>
+  <td>12-24</td>
+  <td>只读结构梳理轮（C1–C5）+ 夜间修复轮（C1–C6、P0×3 / P1×4 / P2×2）</td>
+  <td><span class="chip warn">未实跑</span><div class="meta">启动条件 dry-run</div></td>
+  <td><a href="01-系统优化升级/2026-12-24/PL5_结构质量分析_20261224.md">结构质量分析</a>、<a href="01-系统优化升级/2026-12-24/PL5_夜间自主迭代报告_20261224.md">夜间报告</a>、<a href="01-系统优化升级/2026-12-24/推送包/">推送补丁包 ×3</a>、<a href="03-理论与算法创新/skill_identifiability.md">SIB 报告</a></td>
+</tr>
+<tr>
+  <td>12-25</td>
+  <td>版本口径修复 <code>7a78f72</code>（V10.4 邮件版本同源），HEAD = origin/main</td>
+  <td><span class="chip">—</span></td>
+  <td class="meta">无独立报告；提交摘要见 index.md §2.7</td>
+</tr>
+</tbody>
+</table>
+
+<h2><span class="num">03</span>系统优化升级：结构与修复</h2>
+<div class="grid2">
+  <div class="card">
+    <h3>12-20 · 补丁接收与 P0 收口</h3>
+    <ul>
+      <li><code>0001-feat-evaluation.patch</code>：22 文件 / +3885 −53，<code>git am --3way</code> 一次通过</li>
+      <li>新增 10 模块：恰当评分门控、拟合四态政策、信息通道审计、假设挖掘、覆盖优化、无信号门</li>
+      <li>评审 <strong>P0 ×2（已修）/ P1 ×6 / P2 ×4</strong>，全部带 <code>文件:行</code></li>
+      <li>全量回归 4062 passed / 32 failed / 22 skipped，O-8 硬失败 0</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h3>12-21 · 四个 P0</h3>
+    <ul>
+      <li>P0-1 报警无出口 → <code>notify_draw_process_alarm</code> 边沿触发 + 恢复 resolve</li>
+      <li>P0-2 特征配置双源漂移（22 组 vs 21 组）→ 登记 + 排除集对齐</li>
+      <li>P0-3 测试硬编码 <code>F:/PL5</code>（3 文件 5 处）→ 仓库根相对路径</li>
+      <li>P0-4 <code>signal_gate</code> 扇入 31 &gt; 上限 30 → 回落 facade</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h3>12-22 · 统计口径与阶段预算</h3>
+    <ul>
+      <li>N-1：BH 在 120 个强相关通道上 PRDS 不可证，实测"至少一次假 survivor" 0.90 → 流级门 0.00</li>
+      <li>新增 <code>config_schema</code> 门（18 个 config 无结构约束）与盘符棘轮门（基线 259）</li>
+      <li><code>evaluation</code> 45 min / 窗口 30 两处硬编码 → <code>stage_budgets</code> 配置 + 阶段心跳</li>
+      <li>本轮 8 个提交 + 上轮恢复 10 个，共 18 个；17/17 零冲突重放自验证</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h3>12-24 · 启动闭环与门禁落地</h3>
+    <ul>
+      <li>guard/sentinel 拉起全部改走 <code>cycle_recovery.run()</code> 终态机，新增退出码 5</li>
+      <li>配额 override 审计持久化；契约测试从"恒红"改为显式新契约 + 3 条新用例</li>
+      <li>宽泛 <code>except</code> 全树棘轮接入 CI，基线固化 1,845</li>
+      <li>启动实现单源化 <code>launch_detached()</code>；全量 4056 passed，基线对照证明未新增失败</li>
+    </ul>
+  </div>
+</div>
+
+<h3>版本升级与推送记录</h3>
+<table>
+<thead><tr><th style="width:96px">轮次</th><th>本地提交</th><th>推送结果</th><th>最终处置</th></tr></thead>
+<tbody>
+<tr><td>12-20</td><td><code>9a8434d</code>（补丁）→ <code>8abe63d</code> → <code>0063fc5</code></td><td><span class="chip bad">失败</span> 无凭据</td><td>导出 patch + 文件清单到共享目录（该目录已回收）</td></tr>
+<tr><td>12-21</td><td><code>01dbf8c → 23fa5d6 → 1ce20e7 → 362dc7e → 3c9fd06</code></td><td><span class="chip bad">失败</span> 无凭据</td><td>10 个补丁 + 干净 worktree 零冲突自验证</td></tr>
+<tr><td>12-22</td><td><code>2a3c0ea</code> … <code>5a04d97</code>（8 个）</td><td><span class="chip bad">失败</span> 无凭据</td><td>全量 format-patch，17/17 重放零冲突；修复 <code>def2bd4</code></td></tr>
+<tr><td>12-24</td><td><code>492376b</code> → <code>a26fe0c</code> → <code>f6c02cb</code></td><td><span class="chip bad">失败</span> 无凭据（SSH 22 超时）</td><td>3 个 patch + <code>luohan-code-f6c02cb.bundle</code>（31.7 MB）落 <code>/home/trae/pl5-push-20261224</code></td></tr>
+<tr><td>12-25</td><td><code>7a78f72</code>（V10.4 邮件版本同源，+5 测试）</td><td><span class="chip ok">成功</span></td><td><code>HEAD</code> = <code>origin/main</code> = <code>7a78f72</code></td></tr>
+</tbody>
+</table>
+
+<h2><span class="num">04</span>日循环运行情况</h2>
+<table>
+<thead><tr><th style="width:86px">日期</th><th style="width:112px">目标期号</th><th class="n" style="width:96px">墙钟</th><th style="width:110px">成功步骤</th><th>异常与重试</th></tr></thead>
+<tbody>
+<tr>
+  <td>12-15</td><td class="meta">报告未单列</td><td class="n">≈25 min</td><td><span class="chip ok">29/29</span></td>
+  <td><code>|ERROR|</code> 0；WARNING 4 条（M2 影子退化 2、熔断 1、O-35 权重清空 1）；无重试</td>
+</tr>
+<tr>
+  <td>12-20</td><td class="meta">未到达（数据至 2026340）</td><td class="n">—</td><td><span class="chip warn">3 步</span></td>
+  <td><code>MODEL_LOAD</code> 失败 2 次（<code>enhanced_predictor_v10.pkl</code> 缺失）并重试 1 次；<code>evaluation</code> 在 <code>mamba_predictor.fit</code> 占满 CPU &gt;35 min，py-spy 栈取证后人工终止</td>
+</tr>
+<tr>
+  <td>12-21</td><td><strong>2026342</strong></td><td class="n">12,479 s</td><td><span class="chip ok">29/29</span></td>
+  <td>邮件 <code>[F-06]</code> 凭据无效 → 按预期降级阻断，预测落盘 <code>results/prediction_2026342_report.txt/.html</code>；采集 7,816 → 解析失败 0 → 处理后 7,794</td>
+</tr>
+<tr>
+  <td>12-22</td><td><strong>2026343</strong></td><td class="n">14,230 s</td><td><span class="chip ok">29/29</span></td>
+  <td>邮件 <code>[F-06]</code> 同前；阶段预算：<code>evaluation</code> 31.09 min（target 45）、<code>feature_experiments</code> 115.41 min（target 120）、<code>strategy_optimization</code> 2.68 min（target 30）；上游 429 未复现</td>
+</tr>
+<tr>
+  <td>12-24</td><td class="meta">周期窗口键 2026-12-24</td><td class="n">—</td><td><span class="chip">启动核验</span></td>
+  <td>dry-run：<code>pipeline_pid=null</code>、<code>cycle_done=false</code>、审计门未持锁、配额 0/6 → 决策 <code>launch</code>；29 节点全有 handler。云端 Linux 无 <code>venv/Scripts/python.exe</code>，整轮启动按设计 fail-closed</td>
+</tr>
+</tbody>
+</table>
+<p class="meta">墙钟差异说明：12-22 比 12-21 多 1,751 s，因当轮两轮全量单测（2×~7.6 min）与定向回归同容器并发争用 CPU，各阶段仍在预算内。</p>
+
+<h2><span class="num">05</span>理论与算法创新</h2>
+<table>
+<thead><tr><th style="width:120px">日期</th><th>主题</th><th>核心结论</th><th style="width:150px">实验证据</th></tr></thead>
+<tbody>
+<tr>
+  <td>12-20</td>
+  <td><a href="03-理论与算法创新/draw_process_monitor_theory_20261220.md">开奖过程在线监测（e-process + CUSUM）</a></td>
+  <td>命题 1–4 形式化与证明、误报率标定、已知变点检出延迟、7815 期真实扫描；把"再拟合"换成"装一台校准好的探测器"</td>
+  <td><a href="04-实验证据/draw_process_monitor_experiment.json">draw_process_monitor_experiment.json</a></td>
+</tr>
+<tr>
+  <td>12-21</td>
+  <td><a href="03-理论与算法创新/restart_mixture_theory_20261221.md">重启混合 e-process（RME）</a></td>
+  <td>单 e-process 在变点很晚时检出延迟随 T 线性恶化；RME 以重启混合消除该退化，影子统计接入</td>
+  <td><a href="04-实验证据/restart_mixture_experiment.json">restart_mixture_experiment.json</a></td>
+</tr>
+<tr>
+  <td>12-22</td>
+  <td><a href="03-理论与算法创新/evalue_stream_gate_theory_20261222.md">通道级 e 值 + e-BH + 流级 α-分配门</a></td>
+  <td>段内强正相关下 BH 的 PRDS 不可证；60 期全零 / m=120 / reps=30 实测：BH 0.90、BY 0.57、流级门 0.00</td>
+  <td><a href="04-实验证据/evalue_fdr_experiment.json">evalue_fdr_experiment.json</a></td>
+</tr>
+<tr>
+  <td>12-24</td>
+  <td><a href="03-理论与算法创新/skill_identifiability.md">技能可识别性边界（SIB）</a></td>
+  <td>三条互校口径 + SPRT + 多重检验税；n=7794 时 Top-1 MDE 0.86 pp，样本外 6 个模型全部 <code>UNDERPOWERED</code>——低于 MDE 的差异不得当作"有效"证据</td>
+  <td><a href="04-实验证据/skill_identifiability.json">skill_identifiability.json</a></td>
+</tr>
+</tbody>
+</table>
+
+<h2><span class="num">06</span>缺失与边界（摘要）</h2>
+<ul>
+  <li><strong>轮次缺口</strong>：12-16 / 12-17 有代码提交但无轮次报告；12-18 / 12-19 无任何产物；12-23 仅是对 12-22 报告的补记提交；12-25 只有一次口径修复提交。均属"原始未产出"，非丢失。</li>
+  <li><strong>沙箱回收不可找回</strong>：12-20 的 9,425 行完整日志（仅有 79 行摘录留存）、12-20/21/22 三轮的共享补丁包目录与工作副本。<strong>补丁内容</strong>可从 12-24 重建树 git 历史重新导出，<strong>原始包与 README</strong>不可复原。</li>
+  <li><strong>生产日志不可达</strong>：Windows 生产机 <code>logs/</code> 被 gitignore 排除，本环境无访问权；归档仅含 12-24 重建树内的 6 行哨兵日志样本（<code>pl5_guard.log</code>、<code>system.log</code> 为 0 字节）。</li>
+  <li><strong>有意排除</strong>：31.7 MB 的 <code>luohan-code-f6c02cb.bundle</code> 未入 zip（与 3 个 patch 等价、体积大 300 倍），保留原位以备校验。</li>
+  <li><strong>口径提醒</strong>：12-15 的"29/29"引自 12-14 补跑的健康检查记录；12-20 目标期为推算值（报告未明示）。各轮 ruff / 覆盖率 / 回归数字口径不同，归档保持原文，不统一换算。</li>
+</ul>
+
+<h2><span class="num">07</span>如何使用</h2>
+<table>
+<thead><tr><th style="width:170px">入口</th><th>用途</th></tr></thead>
+<tbody>
+<tr><td><a href="index.md">index.md</a></td><td>按日期与类别索引，逐条标注来源（S1 仓库 / S2 重建树 / S3 推送目录）、字节数与 SHA256</td></tr>
+<tr><td><a href="missing.md">missing.md</a></td><td>A 类（沙箱回收）/ B 类（原始未产出）缺失清单、无法核验项、复查命令</td></tr>
+<tr><td><a href="pl5-archive-full.zip">pl5-archive-full.zip</a></td><td>完整集合打包（25 个原始文件 + 本索引 + 本总览 + 缺失说明）</td></tr>
+<tr><td>分类目录</td><td><code>01-系统优化升级/</code>、<code>02-日循环运行/</code>、<code>03-理论与算法创新/</code>、<code>04-实验证据/</code>，日期子目录内保持原格式</td></tr>
+</tbody>
+</table>
+
+<footer>
+  <p>归档边界：只读汇总，未改动源仓库与共享目录；未写入生产台账；未读取任何凭据文件（<code>.env</code>、<code>config/.secrets_salt</code>、<code>email_config</code> 均未打开）。HTML 报告为自包含单文件，可直接在浏览器打开。</p>
+  <p>来源：S1 <code>/workspace/luohan-code-g51p5033</code>（HEAD <code>7a78f72</code> = <code>origin/main</code>）｜S2 <code>/home/trae/pl5-round-2026-12-24</code>（HEAD <code>e60bcfc</code>）｜S3 <code>/home/trae/pl5-push-20261224</code></p>
+</footer>
+
+</main>
+</body>
+</html>

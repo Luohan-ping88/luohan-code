@@ -1,0 +1,58 @@
+From a26fe0c6718abcaf77323ff7b34b3c000dc017b9 Mon Sep 17 00:00:00 2001
+From: AI Agent <agent@local>
+Date: Thu, 24 Dec 2026 23:52:38 +0800
+Subject: [PATCH 2/3] =?UTF-8?q?docs(report):=202026-12-24=20=E5=A4=9C?=
+ =?UTF-8?q?=E9=97=B4=E8=BD=AE=E6=AC=A1=E6=8A=A5=E5=91=8A=E8=A1=A5=E5=85=A8?=
+ =?UTF-8?q?=E5=85=A8=E9=87=8F=E6=B5=8B=E8=AF=95=E5=AF=B9=E7=85=A7=E4=B8=8E?=
+ =?UTF-8?q?=E6=8E=A8=E9=80=81=E9=98=BB=E5=A1=9E=E8=AF=B4=E6=98=8E?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+---
+ ...3\243\346\212\245\345\221\212_20261224.md" | 25 +++++++++++++++++++
+ 1 file changed, 25 insertions(+)
+
+diff --git "a/deliverables/PL5_\345\244\234\351\227\264\350\207\252\344\270\273\350\277\255\344\273\243\346\212\245\345\221\212_20261224.md" "b/deliverables/PL5_\345\244\234\351\227\264\350\207\252\344\270\273\350\277\255\344\273\243\346\212\245\345\221\212_20261224.md"
+index 31d13ff..0347321 100644
+--- "a/deliverables/PL5_\345\244\234\351\227\264\350\207\252\344\270\273\350\277\255\344\273\243\346\212\245\345\221\212_20261224.md"
++++ "b/deliverables/PL5_\345\244\234\351\227\264\350\207\252\344\270\273\350\277\255\344\273\243\346\212\245\345\221\212_20261224.md"
+@@ -213,6 +213,20 @@ AutoSchedulerV8() 初始化 OK；custom_tasks=29；no-handler tasks=[]；deps no
+ | `test_o81_selfheal_freshness_deps.py`（依赖表自检） | 6 passed |
+ | `scripts/analysis/skill_benchmark.py` | 正常产出（OOF n=530） |
+ 
++**全量口径（`tests/unit + tests/integration + tests/test_*.py`）**：`4056 passed / 38 failed / 22 skipped / 2 errors`
++（689s）。为区分「本轮引入」与「环境既有」，用 `git worktree` 在**基线提交 `babe859`** 上复跑同一批
++失败用例做对照：
++
++| 失败子集 | HEAD（本轮） | 基线 `babe859` | 结论 |
++|---|---|---|---|
++| o67 git resolver / o93 audit mutex / 工作目录边界 / `test_predictor` | 11 failed | 11 failed | 环境既有 |
++| a10 解释器锁 / 数据校验 / 特征配置 / o35 / o37 / o41 / o56 / gate_api_surface / logger 韧性 / o110 | 21 failed | 21 failed | 环境既有 |
++| data_flow / workflow 集成 | 5 failed + 2 errors | 5 failed + 2 errors | 环境既有 |
++| `tests/test_data_collector.py` | 单独跑 14 passed（全量时因用例顺序串扰失败） | 同 | 既有顺序耦合 |
++
++失败根因均与生产 Windows 环境差异有关（`F:/PL5` 盘符字面量、numpy 2.5.3 只读数组、
++flock 互斥、无 git 可执行路径），**本轮未新增任何失败**。
++
+ ---
+ 
+ ## 6. 下一轮计划（按优先级）
+@@ -245,3 +259,14 @@ python -m pytest tests/unit/test_cycle_recovery.py tests/unit/test_restart_cap.p
+ # 质量门禁
+ python scripts/lint/check_no_new_broad_except.py --check
+ ```
++
++---
++
++## 8. 交付状态（推送阻塞项，需上层处置）
++
++| 项 | 状态 |
++|---|---|
++| 提交 | ✅ `492376b`（本地 `main` 与任务分支 `trae/agent-b7819f03f9105012` 均指向它） |
++| 推送 `origin/main` | ❌ **本沙箱无 GitHub 凭据**：`git push` 报 `could not read Username for 'https://github.com'`；`gh auth status` 未登录；SSH 22 端口超时（rc=124）；无 `credential.helper` 与 `~/.git-credentials`。 |
++| 处置 | 在有凭据的环境执行 `git push origin main`（提交已在本地就绪，工作树干净、无 detached HEAD）。 |
++
+-- 
+2.47.3
+

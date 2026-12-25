@@ -1,0 +1,77 @@
+# PL5 日循环关键日志与取证（2026-12-22 夜间轮次 · 云端副本实跑）
+# 入口: /home/trae/venv-pl5/bin/python pl5_daily.py schedule --once   (= main.py schedule --once)
+# 开始: 2026-12-22 23:30:52   结束: 2026-12-23 03:28:02   墙钟: 14230.3s (3.95h)
+# 结论: 29/29 任务 SUCCESS；finalize_cycle status=completed；目标期 2026343
+# 说明: 本轮验证套件（两轮全量单测 2×~7.6min + 定向回归）与该循环并发争用同一容器 CPU，
+#       墙钟因此高于上一轮 12479s；按阶段预算计账的各阶段均在 target 内（§2）。
+
+## 1. 数据采集（联网成功，未降级）
+[00:06:32] [INFO] [OPERATION_START] DATA_FETCH | details={'source': 'lecai', 'url': 'https://data.17500.cn/pl5_asc.txt'}
+2026-12-23 00:06:32,800 - src.core.data.collector - INFO - 数据获取成功，大小: 366842 字符
+2026-12-23 00:06:32,850 - src.core.data.collector - INFO - 解析完成: 成功 7817 条, 失败 0 条, 最终 7817 条
+[00:06:33] [INFO] [OPERATION_SUCCESS] DATA_FETCH | duration=635.83ms | result={'source': 'lecai', 'record_count': 7817, 'errors_count': 0, 'fallback_used': False}
+
+## 2. 阶段预算与心跳（P2-1 本轮新接入的观测点）
+[23:31:26] [INFO] [阶段预算] stage=evaluation target=45min max=90min test_window=30
+[00:02:31] [INFO] [阶段预算] stage=evaluation status=done elapsed=31.09min target=45.0 min over_budget=False
+[00:03:51] [INFO] [阶段预算] stage=strategy_optimization target=30min max=60min test_window=30
+[00:06:32] [INFO] [阶段预算] stage=strategy_optimization status=done elapsed=2.68min target=30.0 min over_budget=False
+[00:06:33] [INFO] [阶段心跳] stage=feature_experiments phase=候选1/8:baseline_rfe_50 elapsed=0.0min target=120.0min (0%)
+[00:20:49] [INFO] [阶段心跳] stage=feature_experiments phase=候选2/8:baseline_rfe_100 elapsed=14.3min target=120.0min (12%)
+[00:35:14] [INFO] [阶段心跳] stage=feature_experiments phase=候选3/8:info_chaos_rfe_50 elapsed=28.7min target=120.0min (24%)
+[00:49:33] [INFO] [阶段心跳] stage=feature_experiments phase=候选4/8:info_chaos_rfe_100 elapsed=43.0min target=120.0min (36%)
+[01:03:59] [INFO] [阶段心跳] stage=feature_experiments phase=候选5/8:vol_causality_rfe_50 elapsed=57.4min target=120.0min (48%)
+[01:18:21] [INFO] [阶段心跳] stage=feature_experiments phase=候选6/8:vol_causality_rfe_100 elapsed=71.8min target=120.0min (60%)
+[01:32:48] [INFO] [阶段心跳] stage=feature_experiments phase=候选7/8:cross_rfe_50 elapsed=86.3min target=120.0min (72%)
+[01:47:41] [INFO] [阶段心跳] stage=feature_experiments phase=候选8/8:cross_rfe_100 elapsed=101.1min target=120.0min (84%)
+[02:01:58] [INFO] [阶段预算] stage=feature_experiments status=done elapsed=115.41min target=120.0 min over_budget=False
+
+## 3. 动态特征验证 8 个候选（本轮起每候选一条心跳，此前 96min 全静默）
+[00:06:33] [INFO] 验证特征组合: baseline_rfe_50 (特征组=baseline, rfe选前50)
+[00:20:49] [INFO] 特征组合 baseline_rfe_50 验证完成，准确率: 0.8000
+[00:20:49] [INFO] 验证特征组合: baseline_rfe_100 (特征组=baseline, rfe选前100)
+[00:35:14] [INFO] 特征组合 baseline_rfe_100 验证完成，准确率: 0.7600
+[00:35:14] [INFO] 验证特征组合: info_chaos_rfe_50 (特征组=info_chaos, rfe选前50)
+[00:49:33] [INFO] 特征组合 info_chaos_rfe_50 验证完成，准确率: 0.8200
+[00:49:33] [INFO] 验证特征组合: info_chaos_rfe_100 (特征组=info_chaos, rfe选前100)
+[01:03:59] [INFO] 特征组合 info_chaos_rfe_100 验证完成，准确率: 0.8000
+[01:03:59] [INFO] 验证特征组合: vol_causality_rfe_50 (特征组=vol_causality, rfe选前50)
+[01:18:21] [INFO] 特征组合 vol_causality_rfe_50 验证完成，准确率: 0.8100
+[01:18:21] [INFO] 验证特征组合: vol_causality_rfe_100 (特征组=vol_causality, rfe选前100)
+[01:32:48] [INFO] 特征组合 vol_causality_rfe_100 验证完成，准确率: 0.7700
+[01:32:48] [INFO] 验证特征组合: cross_rfe_50 (特征组=cross, rfe选前50)
+[01:47:41] [INFO] 特征组合 cross_rfe_50 验证完成，准确率: 0.8300
+[01:47:41] [INFO] 验证特征组合: cross_rfe_100 (特征组=cross, rfe选前100)
+[02:01:58] [INFO] 特征组合 cross_rfe_100 验证完成，准确率: 0.7500
+[02:01:58] [INFO] 最佳特征配置已保存到: /workspace/luohan-code-1lrb8qu0/models/best_feature_config.json
+[02:01:58] [INFO] 最佳特征配置已保存到: /workspace/luohan-code-1lrb8qu0/logs/best_feature_config.json
+
+## 4. 预测与校准（目标期 2026343）
+[02:44:28] [INFO] 预测期号: 2026343
+[02:57:18] [INFO] 预测期号: 2026343
+[03:10:47] [INFO] 预测期号: 2026343
+[03:26:33] [INFO] 预测期号: 2026343
+[03:26:46] [INFO] 预测期号: 2026343
+
+## 5. 邮件降级（无凭据 → 阻断发送，落本地报告）
+[03:27:18] [ERROR]   [F-06] 邮件凭据无效(占位符或空缺)，已阻断发送。请通过环境变量或 gitignored 的 config/email_config.prod.json 提供真实凭据。
+[03:27:18] [INFO]   [F-06] 邮件凭据来源: env (env覆盖优先)
+[03:27:18] [WARNING]   [熔断] send_email=False，已阻断邮件发送（预测仍归档，不做基于退化模型的动作）
+[03:27:18] [INFO]   报告已保存: /workspace/luohan-code-1lrb8qu0/results/prediction_2026343_report.txt
+[03:27:18] [INFO]   HTML报告已保存: /workspace/luohan-code-1lrb8qu0/results/prediction_2026343_report.html
+
+## 6. 29/29 汇总
+[03:28:02] [INFO] 完整流程执行完毕: 29/29 完成, 耗时 14230.3s（主链执行 26 / 复用回调链结果 3 / 未执行(槽位超时) 0 / 失败 0 / 依赖阻断 0）
+[03:28:02] [INFO] [WorkflowOrchestrator] finalize_cycle: status=completed completed=29/29 pending_or_failed=[]
+
+## 7. 本轮影统计（e 值 / e-BH / 流级门）在真实数据上的实跑取证
+# 命令: python -c "from src.core.evaluation.hypothesis_miner import run_cycle; run_cycle()"
+# 说明: 今晚 29 任务链不含 feedback_learning（假设挖掘不在主链），故单独补跑一次取证。
+# 日志: [假设挖掘] batch=0/4 tests=30 verdict=NO_SURVIVOR survivors=[]
+# ebh_shadow = {"status":"OK","alpha":0.05,"clip":8.0,"m":30,"k":0,"threshold":null,"rejected":[],"stream_t":1,"stream_threshold":986.96,"stream_rejected":0}
+# 解读: 30 个通道的 e 值全部低于 e-BH 首门槛(m/α=600) 与流级门槛(986.96)，与实验 E1 的『真实数据无通道具备可复现增益』一致。
+
+## 8. 阶段预算状态文件（models/stage_budget_state.json 摘要）
+evaluation:            elapsed=31.09min  target=45  max=90   over_budget=false
+strategy_optimization: elapsed=2.68min   target=30  max=60   over_budget=false
+feature_experiments:   elapsed=115.41min target=120 max=180  over_budget=false beats=8 completed=8/8

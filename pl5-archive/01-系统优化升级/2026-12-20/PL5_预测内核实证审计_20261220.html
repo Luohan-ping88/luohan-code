@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>PL5 预测内核实证审计（2026-12-20）</title>
+<style>
+  :root { --ink:#1a1a1a; --muted:#5b6570; --line:#d8dee6; --bg:#f6f8fa;
+          --bad:#c0392b; --good:#127a4b; --warn:#a26013; --brand:#1f4e79; }
+  * { box-sizing: border-box; }
+  body { margin:0; padding:40px 24px 64px; background:#fff; color:var(--ink);
+         font: 15px/1.75 -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif; }
+  main { max-width: 1020px; margin: 0 auto; }
+  h1 { font-size: 27px; margin: 0 0 6px; letter-spacing:.3px; }
+  .sub { color: var(--muted); font-size: 13px; margin-bottom: 28px; }
+  h2 { font-size: 20px; margin: 42px 0 12px; padding-bottom: 8px; border-bottom: 2px solid var(--line); }
+  h3 { font-size: 16px; margin: 26px 0 8px; color: var(--brand); }
+  p { margin: 10px 0; }
+  code { background: var(--bg); padding: 1px 5px; border-radius: 4px; font-size: 13px;
+         font-family: "Cascadia Code", Consolas, monospace; }
+  table { border-collapse: collapse; width: 100%; margin: 14px 0; font-size: 13.5px; }
+  th, td { border: 1px solid var(--line); padding: 7px 10px; text-align: right; }
+  th:first-child, td:first-child { text-align: left; }
+  thead th { background: var(--bg); font-weight: 600; }
+  tbody tr:nth-child(even) { background: #fbfcfd; }
+  .card { background: var(--bg); border: 1px solid var(--line); border-radius: 8px;
+          padding: 16px 20px; margin: 18px 0; }
+  .kpi { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px,1fr)); gap: 12px; margin: 18px 0; }
+  .kpi div { background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; }
+  .kpi b { display: block; font-size: 22px; letter-spacing: .5px; }
+  .kpi span { color: var(--muted); font-size: 12.5px; }
+  .bad { color: var(--bad); font-weight: 600; }
+  .good { color: var(--good); font-weight: 600; }
+  .warn { color: var(--warn); font-weight: 600; }
+  ul { margin: 8px 0 8px 20px; padding: 0; }
+  li { margin: 6px 0; }
+  .note { color: var(--muted); font-size: 13px; }
+  .tag { display:inline-block; font-size:11.5px; padding:1px 7px; border-radius:10px;
+         background:#e8eef6; color:var(--brand); margin-left:6px; vertical-align:1px; }
+</style>
+</head>
+<body>
+<main>
+
+<h1>PL5 预测内核实证审计</h1>
+<div class="sub">
+  审计对象：仓库云端副本 <code>luohan-code</code>（分支 <code>trae/agent-134333d70d8243f5</code>）&nbsp;·&nbsp;
+  数据：生产归档 125 期 / 480 个「位置-期」样本 + 历史 7794 期&nbsp;·&nbsp;
+  日期：2026-12-20&nbsp;·&nbsp;口径：walk-forward，无未来泄漏
+</div>
+
+<div class="card">
+  <b>一句话结论</b>：您的观察是对的——内核确实有缺陷；但缺陷不是「算得不够准」，而是
+  <b>内核在没有可证实技能的情况下，仍用噪声排序决定『排除哪 2 个数字』</b>。
+  实测：8 码覆盖率 <span class="bad">76.67%</span>（参照线 80%）、
+  真实数字平均名次 <span class="bad">5.48</span>（参照 5.5）、
+  对数损失 <span class="bad">+0.0198</span> 比「一律 10%」更差（t=+1.99）。
+  历史 7794 期上 9 类结构检验经 FDR 校正后<b>全部为零</b>。
+</div>
+
+<h2>0. 先纠正一个被误用的「必然性」</h2>
+<p>
+  「每位给 8 个号码」时，8 个数字互不相同、真值在 0–9 均匀 ⇒
+  <b>覆盖率期望恒为 0.80，与你选哪 8 个数字完全无关</b>。这是组合恒等式，
+  不是模型能力指标。同理 5 位全中的期望是 0.8<sup>5</sup> = <b>32.77%</b>，
+  因此「每期总有位置不中」的期望比例是 <b>67.2%</b>——<i>在无信号前提下</i>这是必然。
+</p>
+<p>
+  但这不构成「所以没救」的结论。<b>真正该被追问的是：实测覆盖率是否显著低于 80%？概率输出是否比均匀更差？</b>
+  下面全部用真实数据回答。
+</p>
+
+<h3>0.1 术语更正：开奖里没有「噪声」，只有信息缺口</h3>
+<p>
+  数字型彩票开奖是<b>确定性过程</b>（摇奖机物理状态 / 算法种子唯一确定结果），
+  不存在「真实规律 + 随机噪声」这种生成模型。把无法解释的偏差叫「噪声」，
+  隐含假设了「信号被干扰」，会导出一个错误动作：降噪、平滑、再加训练轮次。
+</p>
+<p>
+  正确的表述是：<b>在现有信息集 F 下，P(y|F) 与 P(y) 不可区分</b>——这是信息缺口，
+  不是系统内部的随机成分。对应的动作只有两个：
+</p>
+<ul>
+  <li><b>扩展 F</b>：摇奖设备/球组编号、开奖时间戳、销售截止数据、算法版本等机制级信息。
+      一旦这些进入特征集，拟合才第一次有了对象。</li>
+  <li><b>停止在没有信息的集合上训练</b>：训练轮次不产生信息，只会把噪声（信息缺口）
+      拟合成看似有效的参数——这正是此前「每轮提升、下轮回退」的来源。</li>
+</ul>
+<p class="note">
+  代码层已对齐：<code>regime_policy.decide(..., evidence_class=)</code> 区分
+  <code>statistical</code>（历史衍生特征）与 <code>mechanism</code>（机制可观测信息）。
+  两者共用同一裁决口径，但 <code>HOLD</code> 的诊断不同：前者提示「该换信息源」，
+  后者提示「继续积累」。阈值暂不分叉——机制级证据目前没有真实样本可标定，
+  禁止先验放宽。
+</p>
+
+<div class="kpi">
+  <div><b class="bad">76.67%</b><span>逐位 8 码覆盖率（368/480，z=−1.83）</span></div>
+  <div><b class="bad">22.92%</b><span>期级 5 位全中（参照 32.77%）</span></div>
+  <div><b class="bad">5.4833</b><span>真实数字在融合分布中的平均名次（参照 5.5）</span></div>
+  <div><b class="bad">+0.0198</b><span>ΔNLL(模型−均匀)，se 0.00995，t=+1.99</span></div>
+</div>
+
+<h3>0.2 每期自证：把「我们拿得到什么信息」变成可检验台账</h3>
+<p>
+  外部物理信号（球位/球速、换球记录、机械态）属于彩票中心机密，外部拿不到。
+  因此智能学习模块每期能做、也必须做的是：<b>盘点当前公开可得的通道，逐条做样本外
+  条件检验，并把结论记账</b>——而不是假设某特征有用或没用。
+</p>
+<p>
+  已实现 <code>src/core/evaluation/information_channel_audit.py</code>，通道清单
+  （7 条，全部公开可得）：星期、月份、与上期间隔天数、期号奇偶、同位上期、
+  同位上上期、上期和值分箱。每条通道 × 每个位置，用<b>该期之前</b>的样本估计
+  <code>P(数字|通道取值)</code>（Laplace 0.5 平滑），再对该期算 ΔNLL（对比均匀），
+  通过 BH 校正与覆盖率≥95% 双门才算「含信息」。
+</p>
+<table>
+  <thead><tr><th>通道</th><th>族</th><th>最佳位置样本外 ΔNLL</th><th>q 值</th><th>结论</th></tr></thead>
+  <tbody>
+    <tr><td>weekday</td><td>calendar</td><td>+0.00137</td><td>0.50</td><td>HOLD</td></tr>
+    <tr><td>month</td><td>calendar</td><td>+0.00136</td><td>0.50</td><td>HOLD</td></tr>
+    <tr><td>gap_days</td><td>calendar</td><td>+0.00011</td><td>0.50</td><td>HOLD</td></tr>
+    <tr><td>period_parity</td><td>metadata</td><td>−0.00088</td><td>0.50</td><td>HOLD</td></tr>
+    <tr><td>prev_digit</td><td>history</td><td>+0.00138</td><td>0.50</td><td>HOLD</td></tr>
+    <tr><td>prev_digit_lag2</td><td>history</td><td>+0.00111</td><td>0.50</td><td>HOLD</td></tr>
+    <tr><td>prev_sum_bucket</td><td>history</td><td>+0.00423</td><td>0.50</td><td>HOLD</td></tr>
+  </tbody>
+</table>
+<p>
+  真实数据 7794 期、7 通道 × 5 位 = <b>35 个样本外检验，0 条通过</b>
+  （<code>verdict = NO_USABLE_CHANNEL</code>），最好的一条也只有 +0.0014 nats/样本
+  且方向为「劣于均匀」。结论：<b>在现有公开信息集内，通道本身不含信息</b>。
+</p>
+<p class="note">
+  台账落在 <code>models/information_channel_audit.json</code>（保留最近 60 期），
+  由每日对账任务 <code>tasks/feedback.py</code> 在开奖入库后调用。任何一条通道将来
+  通过检验，会自动进入 <code>accepted_channels</code>，作为「允许拟合」的证据；
+  机制级信息一旦可得，应作为新通道登记后重新自证，而不是直接放宽阈值。
+</p>
+
+<h3>0.3 假设挖掘器：机械枚举「非常规假设」，双段复制挡住自我欺骗</h3>
+<p>
+  授权自主迭代之后，真正的风险不是想不到新点子，而是<b>想得太多、再事后挑一个看起来
+  不错的</b>（多重比较 + 事后选择 = 必然出现假发现）。因此「跳出常规」被定义成两件
+  可执行的事：
+</p>
+<ul>
+  <li><b>机械枚举</b>：lag1–lag8、期号模 2–10、上期和值模 3/4/5/7、星期奇偶、
+      日期分桶、数字模 3 等 24 类假设 × 5 个位置 = <b>120 个可检验假设</b>；
+      每期只挖 1/4 批次，轮换覆盖，成本约 1.5 秒/期。</li>
+  <li><b>双段复制</b>：在 35%–70% 段「发现」（BH 校正 q≤0.05），必须在 70%–100% 段
+      「独立复现」（ΔNLL&lt;0、单侧 p≤0.05、覆盖率≥95%）才登记 survivor。</li>
+</ul>
+<p>
+  真实数据 7794 期、4 个批次全覆盖 120 个假设：<b>survivor = 0</b>
+  （<code>NO_SURVIVOR</code>）。这不是"没挖"，而是"挖过了、且在样本外站不住"。
+  阈值不透传、不手工放宽；一旦某个假设两段都成立，会自动进入台账，作为
+  <code>regime_policy</code> 的 FIT 证据。
+</p>
+<p class="note">
+  台账：<code>models/hypothesis_mining.json</code>（最近 60 轮，含每轮 batch/tests/
+  survivors）。测试里构造了一条真实规则（<code>wan<sub>t</sub> = (wan<sub>t−1</sub>+1) mod 10</code>），
+  挖掘器能在复制段把它检出——说明这套机制不是"永远返回 0"的橡皮章。
+</p>
+
+<h2>1. 证据 A：生产归档 vs 真实开奖</h2>
+<p class="note">
+  数据源 <code>data/archive/prediction_archive.json</code>：只取
+  <code>reconciled=true</code> 且 <code>reconciliation.valid=true</code> 的期，
+  即「预测时间严格早于开奖」的 96 期（480 个位置-期样本）。
+</p>
+<table>
+  <thead><tr><th>位置</th><th>命中/样本</th><th>覆盖率</th><th>z（对照 0.80）</th><th>判定</th></tr></thead>
+  <tbody>
+    <tr><td>万位 wan</td><td>73 / 96</td><td>0.7604</td><td>−0.97</td><td>噪声内</td></tr>
+    <tr><td>千位 qian</td><td>76 / 96</td><td>0.7917</td><td>−0.20</td><td>噪声内</td></tr>
+    <tr><td>百位 bai</td><td>66 / 96</td><td class="bad">0.6875</td><td class="bad">−2.76</td><td>单点最低</td></tr>
+    <tr><td>十位 shi</td><td>73 / 96</td><td>0.7604</td><td>−0.97</td><td>噪声内</td></tr>
+    <tr><td>个位 ge</td><td>80 / 96</td><td>0.8333</td><td>+0.82</td><td>噪声内</td></tr>
+    <tr><td><b>合计</b></td><td><b>368 / 480</b></td><td><b>0.7667</b></td><td><b>−1.83</b></td><td>低于参照线</td></tr>
+  </tbody>
+</table>
+
+<h3>期级：每期未覆盖的位置数</h3>
+<table>
+  <thead><tr><th>未覆盖位置数</th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th></tr></thead>
+  <tbody>
+    <tr><td>期数（96 期）</td><td>22</td><td>46</td><td>19</td><td>8</td><td>1</td><td>0</td></tr>
+    <tr><td>占比</td><td>22.9%</td><td><b>47.9%</b></td><td>19.8%</td><td>8.3%</td><td>1.0%</td><td>0%</td></tr>
+  </tbody>
+</table>
+<p class="note">
+  即客户看到的体感「每期总有位置不中」＝ 77.1% 的期至少一位未覆盖。参照线是 67.2%，
+  实测更高；但 96 期样本下单点差异 <b>未达统计显著</b>（z=−1.83），不能据此断言「更差」，
+  只能说明<b>没有任何超越随机的证据</b>。
+</p>
+
+<h3>概率校准：融合分布劣于「一律 10%」</h3>
+<table>
+  <thead><tr><th>指标</th><th>实测</th><th>均匀基线</th><th>方向</th></tr></thead>
+  <tbody>
+    <tr><td>真实数字平均预测概率</td><td>0.10032</td><td>0.10000</td><td>—</td></tr>
+    <tr><td>真实数字平均名次</td><td>5.4833</td><td>5.5000</td><td>略优，0.02 SE</td></tr>
+    <tr><td>Top-1 命中率</td><td>0.0979</td><td>0.1000</td><td>持平</td></tr>
+    <tr><td>Top-3 命中率</td><td>0.3333</td><td>0.3000</td><td>+1.6 SE，不显著</td></tr>
+    <tr><td><b>ΔNLL（模型 − 均匀）</b></td><td class="bad">+0.01982</td><td>0</td><td class="bad">更差（t=+1.99）</td></tr>
+    <tr><td>折内最优收缩 λ*</td><td>0.05</td><td>0（=均匀）</td><td>≈ 完全弃权</td></tr>
+  </tbody>
+</table>
+<p>
+  ΔNLL 是<b>唯一不能靠「分布形状」作弊</b>的指标：它只问「真实数字上的概率有没有被抬高」。
+  +0.0198 意味着内核把概率推向的数字，<b>平均而言比均匀更不容易开出来</b>。
+</p>
+
+<h2>2. 证据 B：融合管线逐阶段分解</h2>
+<p class="note">
+  数据源 <code>data/archive/fusion_trace.jsonl</code>（40 期 × 5 位 = 200 条，期 2026280 起），
+  逐阶段与真实开奖对齐。<code>p_after_mix</code> 尚未归一化，NLL 不可直接比。
+</p>
+<table>
+  <thead><tr><th>阶段</th><th>8 码覆盖</th><th>平均名次</th><th>NLL</th><th>最大概率</th></tr></thead>
+  <tbody>
+    <tr><td>p_fused（6 模型加权平均）</td><td>0.775</td><td>5.490</td><td>2.31648</td><td>0.1142</td></tr>
+    <tr><td>p_scaled（温度 ≈2.0 平滑）</td><td>0.775</td><td>5.490</td><td>2.30815</td><td>0.1069</td></tr>
+    <tr><td>p_voted（秩投票，<b>非概率</b>）</td><td>0.810</td><td>5.260</td><td>2.31001</td><td>0.1403</td></tr>
+    <tr><td>p_after_mix_norm（0.65·scaled + 0.25·voted）</td><td>0.800</td><td>5.380</td><td>2.30329</td><td>0.1171</td></tr>
+    <tr><td>p_after_floor（反饥饿下限）</td><td>0.775</td><td>5.455</td><td>2.32121</td><td>0.1243</td></tr>
+    <tr><td>p_after_swb（短窗结构混合）</td><td>0.770</td><td>5.460</td><td>2.32429</td><td>0.1285</td></tr>
+    <tr><td><b>p_final（生产交付）</b></td><td><b>0.770</b></td><td><b>5.460</b></td><td class="bad"><b>2.32429</b></td><td>0.1285</td></tr>
+  </tbody>
+</table>
+<p>排序变化条数（200 条中）：</p>
+<ul>
+  <li><code>p_scaled → p_voted</code>：<b>200/200 全部重排</b>；<code>p_voted → p_after_mix</code>：185/200；<code>p_after_gap → p_after_swb</code>：52/200；</li>
+  <li>NLL 沿管线单调恶化：温度平滑后 <b>2.30815</b> → 投票混合/下限/短窗结构之后 <b>2.32429</b>（+0.0161）；</li>
+  <li>即<b>交付前的后处理栈是净损害</b>：它既没有引入信息，又把唯一接近红线的 <code>p_scaled</code> 推得更远。</li>
+</ul>
+<p>
+  这是「计算逻辑」层面的具体缺陷：<b>排序在交付前被 4 个后处理步骤反复改写</b>
+  （温度 → 秩投票混合 → 反饥饿下限 → 短窗结构混合），每一步都在无信号的前提下重排，
+  最终 8 码集合与任何校准概率都不再对应。概率向量退化为装饰品，离散投票/经验规则
+  成为实际决策依据。
+</p>
+
+<h2>3. 证据 C：7794 期结构检验（内核到底有没有可学习的信号）</h2>
+<p class="note">
+  全部严格 causal：用第 t 期之前的数据给第 t 期打分；多重比较统一 BH-FDR(q=0.05) 校正。
+  复现：<code>python scripts/analysis/prediction_kernel_audit.py</code>
+</p>
+<table>
+  <thead><tr><th>检验</th><th>口径 / 样本</th><th>结果</th><th>FDR 后显著</th></tr></thead>
+  <tbody>
+    <tr><td>边际均匀性</td><td>5 位 × 10 数字</td><td>最小 p=0.16</td><td>0 / 5</td></tr>
+    <tr><td>一阶转移独立性</td><td>10×10 卡方，df=81</td><td>最小 p=0.15；连号率 0.096–0.104</td><td>0 / 5</td></tr>
+    <tr><td>冷热（滚动频率 top8）</td><td>k=30/100/300，n≈38.9k</td><td>0.8000 / 0.8033 / 0.8018</td><td>均 |z|&lt;1.7</td></tr>
+    <tr><td>冷热（<b>最冷</b> 8 个）</td><td>同上</td><td>0.7985 / 0.7971 / 0.7980</td><td>反向同样无效</td></tr>
+    <tr><td>遗漏期（gap）效应</td><td>20% 分桶 × 出现率</td><td>p=0.10–0.54</td><td>0 / 5</td></tr>
+    <tr><td>数字序列自相关</td><td>lag 1/2/3/5/10</td><td>|z| ≤ 1.72</td><td>无</td></tr>
+    <tr><td>跨位置一阶关联</td><td>25 组 10×10</td><td>最小 p=0.0030（shi｜wan）→ 25 组里预期最小值即 ~0.002</td><td>0 / 25</td></tr>
+    <tr><td>星期 / 月效应</td><td>7×10、12×10</td><td>p 均 &gt;0.01 且校正后消失</td><td>0 / 5</td></tr>
+  </tbody>
+</table>
+<p>
+  <b>没有任何一类特征给出可用的方向性信息</b>。这不是「理论断言」，而是
+  38920 个位置-期样本上<b>逐类实跑</b>的结果；冷热、遗漏、转移、跨位置、日期——系统正在
+  使用的特征族全部落空。所以「再多训几轮就能中」在当前特征集上不成立：
+  训练只能拟合噪声，而拟合噪声会让 8 码偏离公平集合。
+</p>
+
+<h2>4. 根因：不是一处 bug，而是三层缺陷叠加</h2>
+<h3>① 概率层：锐化方向是反的</h3>
+<p>
+  ΔNLL = +0.0198（t=+1.99）说明过自信的部分<b>系统性地押错</b>。
+  现有 <code>probability_shrinkage</code>（α=0.1）已把 NLL 拉回 2.3034，
+  这一步方向正确，但<b>它不够</b>：α=0.1 只是把「错的方向」压低音量，没有改变方向。
+</p>
+<h3>② 集合层：8 码由噪声投票决定（最直接的缺陷）</h3>
+<p>
+  收缩是<b>严格单调</b>变换 ⇒ 对排序零影响。于是「排除哪 2 个数字」仍由
+  <code>p_voted</code>（模型 top-8 投票计数）+ 反饥饿下限 + 短窗结构混合决定，
+  全部是噪声量。实测每期未覆盖位置数 47.9% 集中在 1 位，正是「2 个被排除数字里
+  偶尔恰好藏着真值」的表现。
+</p>
+<h3>③ 学习层：优化目标是一个恒等式<span class="tag">死循环的真正机制</span></h3>
+<p>
+  自学习/策略选择使用 <code>top8_accuracy</code> 作为奖励。它的零假设期望<b>恒为 0.80</b>，
+  30 期回测（150 个位置-期）的单点噪声标准差 ≈ 3.27pp。归档中 26 期记录：
+  均值 0.8138、标准差 0.0187、极差 0.7733–0.8533 —— <b>全部落在噪声带内</b>。
+</p>
+<p>
+  以恒等式为目标的优化器没有梯度可言：每一轮「提升」都是噪声，下一轮必然回退，
+  于是权重随机游走、策略来回切换、8 码集合忽左忽右。
+  <b>这就是「死循环」的机制——不是模型不够强，而是目标函数不含信息。</b>
+</p>
+
+<h2>5. 修复：让「影响力必须被样本外证据赢得」</h2>
+<p>
+  新增 <code>src/core/models/no_signal_gate.py</code>，在 <code>predict()</code>
+  的融合末端、<code>top_k</code> 提取之前生效（配置
+  <code>prediction_enhancements.no_signal_gate</code>）：
+</p>
+<ul>
+  <li><b>证据</b>：读归档最近 <code>window</code> 期已对账记录（默认 120 期），
+      算逐样本 ΔNLL 与配对 t；<code>ΔNLL&lt;0 且 t ≤ −2</code> 才判 <code>EDGE_DETECTED</code>。</li>
+  <li><b>BELOW_GATE（当前状态）</b>：不让噪声决定排除哪两位，改为<b>按期号确定性轮转</b>
+      排除一对数字；输出近均匀分布（入选 0.1003 / 排除 0.0988），
+      并保持 <code>top_k ≡ argsort(prob)[:8]</code> 契约不变。</li>
+  <li><b>EDGE_DETECTED</b>：一旦样本外真的出现技能，自动恢复模型排序并按拟合 λ 校准——
+      门是双向的，不是永久关闭。</li>
+  <li><b>fail-open</b>：关闭 / 样本不足（&lt;40 期）/ 异常 → 原样放行，冷启动零行为改动。</li>
+  <li><b>留痕</b>：每期每位置归档 <code>no_signal_gate</code>（verdict / λ / ΔNLL / t / 被排除数字 /
+      门控前模型分布 <code>p_model</code>），供后续审计与「技能是否出现」的持续监测。</li>
+</ul>
+
+<h3>同一批 480 个真实样本上的对照</h3>
+<table>
+  <thead><tr><th>指标</th><th>修复前（模型排序）</th><th>修复后（门控）</th><th>参照线</th></tr></thead>
+  <tbody>
+    <tr><td>逐位 8 码覆盖率</td><td>0.7667 (368/480)</td><td>0.7875 (378/480)</td><td>0.8000</td></tr>
+    <tr><td>期级 5 位全中</td><td>0.2292 (22/96)</td><td>0.3229 (31/96)</td><td>0.3277</td></tr>
+    <tr><td>逐样本 ΔNLL（vs 均匀）</td><td class="bad">+0.01982</td><td class="good">≈ 0（近均匀）</td><td>0</td></tr>
+    <tr><td>排除对长期公平性</td><td>由噪声决定，可长期固定排除同一对</td><td>45 对全覆盖；1000 次排除中每个数字 174–218 次</td><td>均匀</td></tr>
+  </tbody>
+</table>
+<p class="note">
+  <b>诚实标注</b>：覆盖率 0.7667 → 0.7875 仍低于 0.80，且在 96 期样本上<b>不构成统计显著</b>。
+  门控的确定性收益是「不再把噪声包装成偏好」与「期级全中 22.9% → 32.3%」；
+  它不可能把覆盖率推过 0.80——那是组合恒等式给出的天花板，除非出现真实信号。
+</p>
+
+<h3>能力边界（必须让业务方看到的表）</h3>
+<table>
+  <thead><tr><th>每位置给号数 k</th><th>单位置覆盖</th><th>5 位全中期望</th></tr></thead>
+  <tbody>
+    <tr><td>8</td><td>0.80</td><td>32.77%</td></tr>
+    <tr><td>9</td><td>0.90</td><td>59.05%</td></tr>
+    <tr><td>10</td><td>1.00</td><td>100%</td></tr>
+  </tbody>
+</table>
+<p>
+  若业务目标是「每期都覆盖真实开奖」，唯一确定可行的路径是<b>提高每位置给号数</b>
+  （9 码 → 59%，10 码 → 100%），而不是继续加大训练。
+  在无信号前提下，任何 8 码方案的上限都是 32.77%，训练轮次不影响它。
+</p>
+
+<h2>6. 打破死循环：把学习目标从「恒等式命中率」换成「恰当评分」</h2>
+<p>
+  第 5 节的门解决的是「输出要不要听模型的」；这一节解决的是「学习环拿什么当目标」。
+  两者必须同时改：否则门只是把噪声挡在输出端，学习环内部仍在用没有梯度的指标空转，
+  每晚重选一次「最佳策略」，第二天必然回退。
+</p>
+
+<h3>6.1 死循环的闭合路径（改动前）</h3>
+<table>
+  <thead><tr><th>环节</th><th>目标函数</th><th>零假设下的期望</th><th>后果</th></tr></thead>
+  <tbody>
+    <tr><td>策略评估（6 策略 × 30 期）</td><td><code>overall.top8_accuracy</code></td>
+        <td>恒为 0.80（组合恒等式）</td><td>按噪声挑「最佳」，下轮必然回退</td></tr>
+    <tr><td>学习契约（super_learning）</td><td><code>mean_top8_accuracy</code></td>
+        <td>恒为 0.80</td><td>「证据充足」永远成立，重训建议无法被证伪</td></tr>
+    <tr><td>权重落地（evaluation_feedback → weight_arbiter）</td><td>同上</td><td>恒为 0.80</td>
+        <td>每期噪声都变成生产权重</td></tr>
+  </tbody>
+</table>
+<p>
+  关键点：<b>top8 命中率的期望不依赖预测内容</b>（每位固定给 8 个互不相同的数字），
+  所以它既不能奖励正确的分布，也不能惩罚错误的分布 —— 用它做目标，优化器没有梯度可走。
+</p>
+
+<h3>6.2 新口径：ΔNLL + 单侧显著性裁决</h3>
+<p>
+  新增 <code>src/core/evaluation/proper_scoring_gate.py</code>（纯函数、无 I/O），
+  统一「ΔNLL = NLL(模型, 真值) − NLL(均匀, 真值)」的口径与裁决：
+</p>
+<ul>
+  <li><b>ACCEPT</b>：n ≥ 30 且 ΔNLL &lt; 0 且单侧 p ≤ 0.05 —— 模型分布<b>赢得了</b>影响力，
+      允许切换策略 / 放开排序 / 晋升训练产物。</li>
+  <li><b>HOLD</b>：其余情况 —— 没有可证实的优势，<b>保留当前策略，不切换</b>。
+      「不切换」本身是有效决策，而不是再从噪声里挑一个赢家。</li>
+  <li><b>INSUFFICIENT</b>：样本不足 —— 不裁决，调用方 fail-open。</li>
+</ul>
+<p>接线（四处，同一条证据链）：</p>
+<table>
+  <thead><tr><th>位置</th><th>改动</th></tr></thead>
+  <tbody>
+    <tr><td><code>strategy_evaluator.py</code></td>
+        <td>两条回测路径都累计逐样本 ΔNLL（只存一阶/二阶和），<code>overall</code> 新增
+        <code>logloss / delta_nll / proper_scoring</code>；<code>_find_best_strategy</code>
+        改为「ACCEPT 才切换，否则 HOLD 保留在任策略」；<code>evaluation_feedback.json</code>
+        一并落 <code>delta_nll / proper_scoring / selection_verdict</code></td></tr>
+    <tr><td><code>super_learning.py</code></td>
+        <td>学习分数优先取 <code>-ΔNLL</code>（学习历史带 <code>delta_nll</code> 时）；
+        新增 <code>gates.proper</code>：恰当评分未过 ACCEPT 时不允许晋升类动作</td></tr>
+    <tr><td><code>_scheduler_task_handlers.py</code></td>
+        <td>学习契约从 <code>no_signal_gate.collect_evidence()</code> 读取生产归档的 ΔNLL 证据</td></tr>
+    <tr><td><code>tasks/feedback.py</code></td>
+        <td>每日对账后把 30 期窗口 ΔNLL 写进 <code>learning_history</code>，使证据逐日累积</td></tr>
+  </tbody>
+</table>
+
+<h3>6.3 同一批 625 个真实样本上的对照实验</h3>
+<p>
+  构造 6 个<b>零技能候选</b>：每个都只是确定性排除一对数字、其余近均匀（与门控
+  BELOW_GATE 的输出同口径）。它们在任何意义上都「没有能力」，但旧标准仍会挑出一个赢家：
+</p>
+<table>
+  <thead><tr><th>候选</th><th>8 码覆盖率（旧标准）</th><th>ΔNLL（新标准）</th><th>t</th><th>裁决</th></tr></thead>
+  <tbody>
+    <tr><td>candidate_0</td><td>0.7984</td><td>+0.000042</td><td>+0.17</td><td>HOLD</td></tr>
+    <tr><td>candidate_1</td><td>0.8064</td><td>−0.000078</td><td>−0.33</td><td>HOLD</td></tr>
+    <tr><td>candidate_2</td><td>0.7856</td><td>+0.000235</td><td>+0.95</td><td>HOLD</td></tr>
+    <tr><td>candidate_3</td><td><b>0.8080</b></td><td>−0.000102</td><td>−0.43</td><td>HOLD</td></tr>
+    <tr><td>candidate_4</td><td>0.7712</td><td>+0.000452</td><td>+1.78</td><td>HOLD</td></tr>
+    <tr><td>candidate_5</td><td>0.8032</td><td>−0.000030</td><td>−0.13</td><td>HOLD</td></tr>
+  </tbody>
+</table>
+<p>
+  旧标准会选 <code>candidate_3</code>，比最差者高 <b>3.68pp</b> —— 看起来像一次「提升」，
+  但两比例差检验 <b>p=0.110</b>，纯噪声；新标准 6 个候选全部 <b>HOLD</b>（ΔNLL≈0），
+  一个都不切换。
+</p>
+<p>
+  同一批样本上，生产融合分布 ΔNLL = <span class="bad">+0.01982</span>
+  （se 0.00995、t +1.99、n=480）：方向与「有技能」正好相反，因此同样是 <b>HOLD</b> ——
+  但它是有方向证据的 HOLD（劣于均匀），而不是「看不出差别」。
+</p>
+
+<h3>6.4 样本量决定「能不能看见改进」</h3>
+<p>逐样本 ΔNLL 的标准差 sd≈0.218，因此当前样本量能检出的最小真实改进为：</p>
+<table>
+  <thead><tr><th>样本量 n（位置-期）</th><th>可检出的 |ΔNLL| 下限（α=0.05, power=0.8）</th></tr></thead>
+  <tbody>
+    <tr><td>625（当前）</td><td>0.0244</td></tr>
+    <tr><td>1,000</td><td>0.0193</td></tr>
+    <tr><td>3,000</td><td>0.0111</td></tr>
+    <tr><td>10,000</td><td>0.0061</td></tr>
+  </tbody>
+</table>
+<p class="note">
+  这解释了为什么「继续加大训练」看不到可验证的进步：不是训练没生效，而是<b>证据量不足以
+  分辨小改进</b>。学习环正确的做法是把 ΔNLL 证据逐日累积（已接入 <code>learning_history</code>），
+  达到显著性再晋升；而不是每 30 期在命中率噪声上重选一次赢家。
+</p>
+
+<h3>6.5 学习契约上的实测对照（同一份 200 期真实学习历史）</h3>
+<table>
+  <thead><tr><th>输入</th><th>恰当评分证据</th><th>action</th><th>confidence</th></tr></thead>
+  <tbody>
+    <tr><td>200 期学习历史 + 信号门通过</td><td>不读取（改动前）</td>
+        <td class="bad">incremental_retrain</td><td>0.9609</td></tr>
+    <tr><td>同上</td><td>ΔNLL=+0.0198、t=+1.99、BELOW_GATE</td>
+        <td class="good">monitor_and_validate</td><td>0.9609</td></tr>
+  </tbody>
+</table>
+<p class="note">
+  两行的 confidence 相同：置信度由样本量与波动率构成，回答的是「证据够不够多」；
+  而合适评分回答的是「方向对不对」。改动前只要证据够多就建议重训 ——
+  即使融合分布在对数损失上劣于「一律 10%」。
+</p>
+
+<h3>6.6 回滚与 fail-open</h3>
+<ul>
+  <li><code>PL5_PROPER_SCORING=0</code> → 策略选择回到旧的 Top-8 排序（<code>selection_basis=legacy_top8_accuracy</code>）。</li>
+  <li>归档无对账样本 / 证据缺失 → 学习契约的 <code>proper</code> 门 fail-open，行为与改动前一致。</li>
+  <li>HOLD 且未评估到在任策略时，<code>evaluation_feedback.json</code> 沿用既有权重，绝不把 <code>None</code> 写回生产。</li>
+</ul>
+
+<h2>7. 什么时候该拟合，什么时候该切换</h2>
+<p>
+  「数字型开奖偶尔存在可拟合结构」这个前提必须当真，否则就会滑向另一个极端。
+  本节把它变成可执行的政策：<b>拟合不是开关，而是带滞回的四态状态机</b>，
+  状态与切换全部由样本外恰当评分驱动。
+</p>
+
+<h3>7.1 先看事实：拟合窗口确实存在，但兑现不了</h3>
+<p>
+  对 7794 期做滚动 300 期窗口、逐位数字频率卡方检验（5 位 BH 校正，q≤0.05），
+  再用窗口内频率拟合并检验之后 60 期：
+</p>
+<table>
+  <thead><tr><th>量</th><th>实测</th><th>说明</th></tr></thead>
+  <tbody>
+    <tr><td>历史上窗口内显著的比例</td><td>19/248 = <b>7.7%</b></td>
+        <td>零假设下约 5%，确有少量"看起来有结构"的窗口</td></tr>
+    <tr><td>这些窗口的<b>样本内</b> ΔNLL</td><td>−0.0211</td>
+        <td>用同一批数据拟合，必然"很好"——这是过拟合幻觉</td></tr>
+    <tr><td>同样拟合的<b>样本外</b> ΔNLL</td><td class="bad">+0.0227</td>
+        <td>比「一律 10%」更差；19 个窗口里没有一个跑赢均匀（0.0%）</td></tr>
+    <tr><td>样本外 8 码覆盖</td><td>0.8025</td><td>与 0.80 基线无差别</td></tr>
+    <tr><td>30 期后仍显著的比例</td><td>57.9%（基准 7.7%）</td>
+        <td>高持续性来自窗口 87% 重叠，不是真实结构</td></tr>
+  </tbody>
+</table>
+<p class="note">
+  结论不是「不要拟合」，而是：<b>窗口内显著不能作为拟合依据，样本外 ΔNLL 才是</b>。
+  这也解释了为什么"看着有规律"的窗口最终都会回退。
+</p>
+
+<h3>7.2 四态政策（src/core/evaluation/regime_policy.py）</h3>
+<table>
+  <thead><tr><th>状态</th><th>进入条件</th><th>允许做什么</th></tr></thead>
+  <tbody>
+    <tr><td><b>COLLECT</b></td><td>n &lt; 300 位置-期，或检测到结构性断点</td>
+        <td>只累积证据：不拟合、不切换、不放开模型排序</td></tr>
+    <tr><td><b>FIT</b></td><td>ΔNLL ≤ −0.010 <b>且</b> 单侧 p ≤ 0.01（进入从严）</td>
+        <td>允许拟合：模型排序生效、λ_fit = clip(−ΔNLL/0.05, 0.1, 1)、允许增量训练</td></tr>
+    <tr><td><b>HOLD</b></td><td>改进不达标（灰带），但也未显著变差</td>
+        <td><b>保持现状</b>：不加码、不退场、不切换（抗噪声抖动）</td></tr>
+    <tr><td><b>SHED</b></td><td>显著劣于均匀（p_worse ≤ 0.05），或连续 2 轮 ΔNLL ≥ 0</td>
+        <td>收回影响力（输出退回轮转/均匀），允许换策略；旧拟合作废</td></tr>
+  </tbody>
+</table>
+<p>
+  进入用严阈值、退出用宽阈值，构成<b>滞回</b>：宁可晚一点相信，也不在噪声上反复开关；
+  断点后强制回到 COLLECT，必须重新积累样本外证据才允许再次拟合。
+</p>
+
+<h3>7.3 切换规则（换策略 / 换模型）</h3>
+<table>
+  <thead><tr><th>当前状态</th><th>切换条件</th><th>动作</th></tr></thead>
+  <tbody>
+    <tr><td>FIT / HOLD</td><td>挑战者自身 ACCEPT，且 ΔNLL 比在任者再低 ≥ 0.005 nats/样本</td>
+        <td>切换到该挑战者</td></tr>
+    <tr><td>SHED</td><td>存在未失效（ACCEPT/HOLD）且比在任者好 ≥ 0.005 的候选</td>
+        <td>切换（"least-bad"接手），否则仅收回影响力</td></tr>
+    <tr><td>COLLECT</td><td>—</td><td>不切换</td></tr>
+  </tbody>
+</table>
+<p>
+  切换边际 0.005 nats/样本 ≈ 每 100 个位置-期多 0.5 nat，足以区分"真的更好"与
+  "同一噪声的另一份抽样"，从机制上消除"每晚换一次策略"。
+</p>
+
+<h3>7.4 接线与回滚</h3>
+<ul>
+  <li>策略选择：<code>_find_best_strategy</code> 改用 <code>regime_policy</code>
+      （FIT/HOLD 需挑战者 ACCEPT + 边际；SHED 允许 least-bad 接手），返回
+      <code>regime / switch_reason</code> 留痕。</li>
+  <li>输出侧：<code>no_signal_gate</code> 仍按 ΔNLL 决定"模型排序 vs 确定性轮转"，
+      与政策同源（同一 <code>paired_evidence</code>）。</li>
+  <li>学习契约：<code>gates.proper</code> 未过 ACCEPT 不放行晋升（第 6 节）。</li>
+  <li>回滚：<code>PL5_PROPER_SCORING=0</code>（策略选择）、<code>PL5_NO_SIGNAL_GATE=0</code>（输出门控）。</li>
+</ul>
+
+<h2>8. 改动清单与可复现性</h2>
+<table>
+  <thead><tr><th>文件</th><th>类型</th><th>说明</th></tr></thead>
+  <tbody>
+    <tr><td><code>src/core/models/no_signal_gate.py</code></td><td>新增</td><td>证据门（ΔNLL 配对检验 + λ 扫描 + 确定性轮转）</td></tr>
+    <tr><td><code>src/core/models/predictor_runtime.py</code></td><td>修改</td><td>新增 <code>apply_output_gate()</code> 生产入口（fail-open）</td></tr>
+    <tr><td><code>src/core/models/enhanced_predictor.py</code></td><td>修改</td><td>融合末端接线（净行数 −1，满足 big_file_gate 收缩纪律）</td></tr>
+    <tr><td><code>config/scheduler_config_v8.json</code></td><td>修改</td><td>新增 <code>no_signal_gate</code> 段（含证据与回滚说明）</td></tr>
+    <tr><td><code>scripts/prediction_archive.py</code></td><td>修改</td><td>登记并透传 <code>no_signal_gate</code> 归档元数据</td></tr>
+    <tr><td><code>scripts/analysis/prediction_kernel_audit.py</code></td><td>新增</td><td>本报告全部数字的只读复现脚本</td></tr>
+    <tr><td><code>tests/unit/test_no_signal_gate.py</code></td><td>新增</td><td>12 条契约测试（方向/公平/契约/fail-open）</td></tr>
+    <tr><td><code>src/core/evaluation/proper_scoring_gate.py</code></td><td>新增</td><td>ΔNLL 口径 + ACCEPT/HOLD/INSUFFICIENT 裁决（纯函数）</td></tr>
+    <tr><td><code>src/core/evaluation/regime_policy.py</code></td><td>新增</td><td>拟合四态（COLLECT/FIT/HOLD/SHED）+ 切换边际规则（纯函数）</td></tr>
+    <tr><td><code>src/core/evaluation/information_channel_audit.py</code></td><td>新增</td><td>每期公开通道自证（滚动样本外 ΔNLL + BH + 覆盖率门）</td></tr>
+    <tr><td><code>src/core/strategy_evaluator.py</code></td><td>修改</td><td>overall 增补恰当评分；选择改为拟合四态 + 切换边际；反馈落 ΔNLL</td></tr>
+    <tr><td><code>src/core/adaptive/super_learning.py</code></td><td>修改</td><td>学习分数优先 -ΔNLL；新增 <code>gates.proper</code></td></tr>
+    <tr><td><code>src/app/_scheduler_task_handlers.py</code></td><td>修改</td><td>学习契约注入生产归档 ΔNLL 证据</td></tr>
+    <tr><td><code>src/app/tasks/feedback.py</code></td><td>修改</td><td>每日对账后写 ΔNLL 到学习历史，并执行通道自证 + 假设挖掘</td></tr>
+    <tr><td><code>src/core/evaluation/hypothesis_miner.py</code></td><td>新增</td><td>机械枚举 24 类假设、轮换批次、双段复制登记 survivor</td></tr>
+    <tr><td><code>src/core/models/no_signal_gate.py</code></td><td>修改</td><td>新增 <code>window_evidence()</code> 供学习环复用同一口径</td></tr>
+    <tr><td><code>scripts/analysis/dead_loop_break_audit.py</code></td><td>新增</td><td>第 6 节全部数字的只读复现脚本</td></tr>
+    <tr><td><code>scripts/analysis/regime_fit_audit.py</code></td><td>新增</td><td>第 7 节全部数字的只读复现脚本</td></tr>
+    <tr><td><code>tests/unit/test_proper_scoring_gate.py</code></td><td>新增</td><td>33 条（ΔNLL 口径 / 拟合四态 / 切换边际 / 通道自证 / 假设挖掘 / 回测累计 / 回滚）</td></tr>
+  </tbody>
+</table>
+<p>复现：</p>
+<pre><code>python scripts/analysis/prediction_kernel_audit.py   # 第 1–4 节
+python scripts/analysis/dead_loop_break_audit.py     # 第 6 节
+python scripts/analysis/regime_fit_audit.py          # 第 7 节
+python -c "from src.core.evaluation.information_channel_audit import run_and_persist as r; print(r())"  # 0.2 节
+python -c "from src.core.evaluation.hypothesis_miner import mine; from src.core.data.collector import PL5DataCollector as C; d=C().load_processed_data(); print([mine(d,b)['verdict'] for b in range(4)])"  # 0.3 节</code></pre>
+<p>
+  回滚：配置 <code>"no_signal_gate": {"enabled": false}</code>、环境变量
+  <code>PL5_NO_SIGNAL_GATE=0</code>（门控）；<code>PL5_PROPER_SCORING=0</code>（策略选择口径）。
+</p>
+
+<h2>9. 下一步（需要业务决策的一件事）</h2>
+<p>
+  技术侧现在做了四件事：①把「无信号却假装有信号」的通道关掉（第 5 节门控）；
+  ②把学习目标从恒等式命中率换成可检验的 ΔNLL，并规定「无显著优势就不切换」（第 6 节）；
+  ③定义「什么时候拟合、什么时候切换」的四态政策与切换边际（第 7 节）；
+  ④留下双向开关 —— 一旦样本外 ΔNLL 显著为负，门控、拟合与晋升自动打开，无需人工干预。
+</p>
+<p>
+  剩下的确实是产品参数：<b>每位置给 8 个号 → 32.77% 的全中期望是上限</b>。若业务要求更高的
+  全中率，需要选择加大给号数（9/10 码）或改变玩法结构；这两条与训练无关，属于产品决策。
+</p>
+
+<p class="note" style="margin-top:34px">
+  本报告第 1–4 节数字由 <code>scripts/analysis/prediction_kernel_audit.py</code> 复算，
+  第 6 节由 <code>scripts/analysis/dead_loop_break_audit.py</code>、第 7 节由
+  <code>scripts/analysis/regime_fit_audit.py</code> 复算；
+  三份脚本均只读生产数据，未修改任何 data/、models/、logs/ 文件。
+</p>
+
+</main>
+</body>
+</html>

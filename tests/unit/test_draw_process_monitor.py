@@ -188,6 +188,50 @@ class TestState:
         assert c.cusum_shift <= 0.09
 
 
+class TestFamilywiseAlpha:
+    """聚合监测器的 α 必须是**族级**：5 个位置各用 α/5（并集界）。
+
+    修正前每个位置各用 α，``any_alarm`` 的 H0 误报率上界是 5α；本组测试锁死修正后的语义。
+    """
+
+    def test_aggregate_splits_alpha_across_positions(self):
+        cfg = dpm.MonitorConfig(alpha=0.05)
+        agg = dpm.DrawProcessMonitor(cfg=cfg)
+        assert agg.alpha_per_position == pytest.approx(0.01)
+        assert all(m.cfg.alpha == pytest.approx(0.01) for m in agg.monitors.values())
+        snap = agg.snapshot()
+        assert snap["alpha"] == pytest.approx(0.05)
+        assert snap["alpha_per_position"] == pytest.approx(0.01)
+        assert snap["threshold_log_e"] == pytest.approx(math.log(20.0))
+        assert snap["threshold_log_e_per_position"] == pytest.approx(math.log(100.0))
+
+    def test_familywise_fpr_not_inflated(self):
+        """H0 下 ``any_alarm`` 的经验误报率不应超过 α（MC 上界给 2 个标准误松弛）。"""
+        cfg = dpm.MonitorConfig(alpha=0.05)
+        rng = np.random.default_rng(20261226)
+        sims, periods = 100, 250
+        alarms = 0
+        for _ in range(sims):
+            agg = dpm.DrawProcessMonitor(cfg=cfg)
+            draws = rng.integers(0, dpm.N_DIGITS, size=(periods, len(dpm.POSITIONS)))
+            for row in draws:
+                agg.update({p: int(d) for p, d in zip(dpm.POSITIONS, row)})
+            alarms += int(agg.snapshot()["any_alarm"])
+        empirical = alarms / sims
+        bound = 0.05 + 2 * math.sqrt(0.05 * 0.95 / sims)
+        assert empirical <= bound, f"empirical family FPR={empirical:.3f} > {bound:.3f}"
+
+    def test_state_roundtrip_preserves_per_position_alpha(self):
+        cfg = dpm.MonitorConfig(alpha=0.02)
+        agg = dpm.DrawProcessMonitor(cfg=cfg)
+        agg.update({"wan": 1, "qian": 2, "bai": 3, "shi": 4, "ge": 5})
+        clone = dpm.DrawProcessMonitor.from_state(agg.to_state())  # 从台账里的 cfg 重建
+        assert clone.cfg.alpha == pytest.approx(0.02)
+        assert clone.alpha_per_position == pytest.approx(0.004)
+        assert all(m.cfg.alpha == pytest.approx(0.004) for m in clone.monitors.values())
+        assert clone.n_periods == 1
+
+
 class TestLedger:
     def _df(self):
         import pandas as pd

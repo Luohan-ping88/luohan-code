@@ -1,0 +1,226 @@
+{
+  "workflow": "W4 online expert aggregation (anytime-valid Hedge)",
+  "env": {
+    "python": "3.13.5",
+    "platform": "Linux-6.18.5-x86_64-with-glibc2.41",
+    "numpy": "2.5.3",
+    "seed": 20261226,
+    "data_sha256": "00ef6032157677b97aed4af05e6f0ae43413f9424bc4b8e1b37a05d09065f59e"
+  },
+  "n_draws": 7821,
+  "eta": 0.05,
+  "null_reps": 100,
+  "power_reps": 100,
+  "power_n": 1000,
+  "task_A_positions": {
+    "real": {
+      "wan": {
+        "combined_max_log_e": 0.733,
+        "avg_max_log_e": 0.818,
+        "single": {
+          "kt": 0.58,
+          "repeat": 1.012,
+          "transition": 0.66,
+          "order012": 1.277
+        },
+        "weights": {
+          "kt": 0.2219,
+          "repeat": 0.0022,
+          "transition": 0.7349,
+          "order012": 0.041
+        },
+        "mc_p": 0.32673267326732675,
+        "reject_log20": false
+      },
+      "qian": {
+        "combined_max_log_e": 0.0,
+        "avg_max_log_e": 0.0,
+        "single": {
+          "kt": 0.0,
+          "repeat": 0.0,
+          "transition": 0.127,
+          "order012": 0.0
+        },
+        "weights": {
+          "kt": 0.2201,
+          "repeat": 0.0015,
+          "transition": 0.7435,
+          "order012": 0.0349
+        },
+        "mc_p": 1.0,
+        "reject_log20": false
+      },
+      "bai": {
+        "combined_max_log_e": 0.726,
+        "avg_max_log_e": 0.735,
+        "single": {
+          "kt": 0.58,
+          "repeat": 1.012,
+          "transition": 0.908,
+          "order012": 0.266
+        },
+        "weights": {
+          "kt": 0.2349,
+          "repeat": 0.0018,
+          "transition": 0.7326,
+          "order012": 0.0307
+        },
+        "mc_p": 0.3564356435643564,
+        "reject_log20": false
+      },
+      "shi": {
+        "combined_max_log_e": 1.0,
+        "avg_max_log_e": 1.0,
+        "single": {
+          "kt": 0.916,
+          "repeat": 1.705,
+          "transition": 1.834,
+          "order012": 0.585
+        },
+        "weights": {
+          "kt": 0.2275,
+          "repeat": 0.002,
+          "transition": 0.7276,
+          "order012": 0.0429
+        },
+        "mc_p": 0.25742574257425743,
+        "reject_log20": false
+      },
+      "ge": {
+        "combined_max_log_e": 1.309,
+        "avg_max_log_e": 1.338,
+        "single": {
+          "kt": 0.11,
+          "repeat": 1.649,
+          "transition": 0.19,
+          "order012": 1.24
+        },
+        "weights": {
+          "kt": 0.224,
+          "repeat": 0.0024,
+          "transition": 0.7475,
+          "order012": 0.0262
+        },
+        "mc_p": 0.1782178217821782,
+        "reject_log20": false
+      }
+    },
+    "null_combined": {
+      "mean": 0.646,
+      "sd": 1.002,
+      "q95": 2.704
+    }
+  },
+  "task_B_values": {
+    "real": {
+      "combined_max_log_e": 2.098,
+      "avg_max_log_e": 2.101,
+      "single": {
+        "mod10": 1.649,
+        "mod100": 0.0,
+        "nines1": 0.955,
+        "diff_mode": 0.0
+      },
+      "weights": {
+        "mod10": 0.0034,
+        "mod100": 0.0014,
+        "nines1": 0.0034,
+        "diff_mode": 0.9918
+      },
+      "mc_p": 0.0891089108910891,
+      "reject_log20": false
+    },
+    "null_combined": {
+      "mean": 0.352,
+      "sd": 0.851,
+      "q95": 2.231
+    }
+  },
+  "power_A_order2_alternative": {
+    "alternative": "X_t=(X_{t-2}+B_t) mod 10, B_t=1 w.p. delta else U{0..9}",
+    "threshold": "max_t log E >= log 20",
+    "table": {
+      "0.0": {
+        "power": {
+          "combined_hedge": 0.03,
+          "simple_average": 0.03,
+          "oracle_best_single": 0.05
+        },
+        "per_expert": {
+          "kt": 0.03,
+          "repeat": 0.04,
+          "transition": 0.01,
+          "order012": 0.02
+        }
+      },
+      "0.05": {
+        "power": {
+          "combined_hedge": 0.01,
+          "simple_average": 0.01,
+          "oracle_best_single": 0.03
+        },
+        "per_expert": {
+          "kt": 0.0,
+          "repeat": 0.01,
+          "transition": 0.01,
+          "order012": 0.01
+        }
+      },
+      "0.1": {
+        "power": {
+          "combined_hedge": 0.05,
+          "simple_average": 0.03,
+          "oracle_best_single": 0.11
+        },
+        "per_expert": {
+          "kt": 0.03,
+          "repeat": 0.03,
+          "transition": 0.06,
+          "order012": 0.02
+        }
+      },
+      "0.2": {
+        "power": {
+          "combined_hedge": 0.56,
+          "simple_average": 0.03,
+          "oracle_best_single": 0.41
+        },
+        "per_expert": {
+          "kt": 0.04,
+          "repeat": 0.01,
+          "transition": 0.01,
+          "order012": 0.38
+        }
+      },
+      "0.5": {
+        "power": {
+          "combined_hedge": 1.0,
+          "simple_average": 0.98,
+          "oracle_best_single": 1.0
+        },
+        "per_expert": {
+          "kt": 0.01,
+          "repeat": 0.03,
+          "transition": 0.01,
+          "order012": 1.0
+        }
+      }
+    }
+  },
+  "power_B_increment_alternative": {
+    "alternative": "X_{t+1}=X_t+12345 mod 1e5 (deterministic carry transducer)",
+    "threshold": "max_t log E >= log 20",
+    "power": {
+      "combined_hedge": 1.0,
+      "simple_average": 1.0,
+      "oracle_best_single": 1.0
+    },
+    "per_expert": {
+      "mod10": 0.0,
+      "mod100": 0.0,
+      "nines1": 0.0,
+      "diff_mode": 1.0
+    }
+  },
+  "elapsed_seconds": 30.6
+}

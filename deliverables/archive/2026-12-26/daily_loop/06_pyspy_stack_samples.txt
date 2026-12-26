@@ -1,0 +1,25 @@
+# py-spy 栈样本（证明长静默期处于计算而非死锁）
+
+## pyspy_training_0035.txt
+Process 1715: /home/trae/pl5-run/venv/bin/python main.py schedule --once
+Python v3.13.5 (/usr/bin/python3.13)
+
+Thread 1715 (idle): "MainThread"
+    _retrieve (joblib/parallel.py:1800)
+    _get_outputs (joblib/parallel.py:1682)
+    __call__ (joblib/parallel.py:2072)
+    _select_features (src/core/features/engineer.py:2080)
+    extract_all_features (src/core/features/engineer.py:1846)
+    wrapper (performance_monitor.py:683)
+    validate_feature_combination (src/core/features/dynamic_validator.py:122)
+    find_best_feature_combination (src/core/features/dynamic_validator.py:260)
+    validate_and_update_features (src/core/features/dynamic_validator.py:361)
+    _get_best_feature_config (src/app/auto_scheduler_v8.py:1977)
+
+## 2026-12-27 03:26 采样（first_prediction_verification 阶段，现场输出）
+  _var/_layer_norm (src/core/models/mamba_predictor.py:309) <- fit:373 <- fit:605 <- fit:1592
+  <- _fit_heldout_predictor (src/core/strategy_evaluator.py:304) <- evaluate_all_strategies:1402
+  <- _run_prediction_verification (src/app/auto_scheduler_v8.py:5256) <- task_first_prediction_verification
+
+## 2026-12-27 02:40 采样（training 阶段）
+  lightgbm train (engine.py:322) <- fit (sklearn.py:1049)  # [HPO] 迭代 8/10

@@ -1,0 +1,16 @@
+# 关键产物核对（本轮结束后）
+
+  models/feature_versions/latest.json: 存在 size=2607
+  models/feature_versions/history.json: 存在 size=191
+  logs/data_quality.json: 缺失
+  logs/horizon_drift_ledger.jsonl: 缺失
+  models/horizon_drift_state.json: 存在 size=5546
+  logs/data_quality.json: 缺失
+  logs/final_prediction.json: 存在 size=70005
+  data/archive/prediction_archive.json: 存在 size=1881106
+  models/enhanced_predictor_v10.pkl: 存在 size=4990056
+  logs/.scheduler_run_lock: 缺失
+
+说明：logs/data_quality.json 由 scripts/data_quality_gate.py（独立运维脚本）产出，不在 `main.py schedule --once` 主链内，
+      因此本轮缺失属预期；health_aggregator 据此判 data_quality_unhealthy。
+说明：logs/horizon_drift_ledger.jsonl 因 horizon_drift_sweep 失败（ESTALE）未产出。

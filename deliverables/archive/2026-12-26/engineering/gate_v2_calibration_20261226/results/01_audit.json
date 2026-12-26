@@ -1,0 +1,161 @@
+{
+  "sigma_reference": {
+    "n_rows": 480,
+    "n": 480,
+    "mean": 0.019824,
+    "sd": 0.217978,
+    "t": 1.9925,
+    "sum": 9.515326,
+    "min": -0.8343,
+    "max": 0.9444,
+    "q999": 0.9418,
+    "kurtosis": 1.902,
+    "note": "archive p_model 逐样本 ΔNLL"
+  },
+  "mde_table": [
+    {
+      "n": 100,
+      "mde_one_sided": 0.054205,
+      "mde_two_sided": 0.061075,
+      "mde_equiv_prob_boost": 0.95
+    },
+    {
+      "n": 300,
+      "mde_one_sided": 0.031295,
+      "mde_two_sided": 0.035261,
+      "mde_equiv_prob_boost": 0.8265
+    },
+    {
+      "n": 625,
+      "mde_one_sided": 0.021682,
+      "mde_two_sided": 0.02443,
+      "mde_equiv_prob_boost": 0.6781
+    },
+    {
+      "n": 1250,
+      "mde_one_sided": 0.015332,
+      "mde_two_sided": 0.017274,
+      "mde_equiv_prob_boost": 0.5635
+    },
+    {
+      "n": 2500,
+      "mde_one_sided": 0.010841,
+      "mde_two_sided": 0.012215,
+      "mde_equiv_prob_boost": 0.469
+    },
+    {
+      "n": 5000,
+      "mde_one_sided": 0.007666,
+      "mde_two_sided": 0.008637,
+      "mde_equiv_prob_boost": 0.3909
+    },
+    {
+      "n": 10000,
+      "mde_one_sided": 0.005421,
+      "mde_two_sided": 0.006107,
+      "mde_equiv_prob_boost": 0.3262
+    },
+    {
+      "n": 20000,
+      "mde_one_sided": 0.003833,
+      "mde_two_sided": 0.004319,
+      "mde_equiv_prob_boost": 0.2725
+    },
+    {
+      "n": 38970,
+      "mde_one_sided": 0.002746,
+      "mde_two_sided": 0.003094,
+      "mde_equiv_prob_boost": 0.2294
+    }
+  ],
+  "fnr_table": [
+    {
+      "effect": 0.002,
+      "power_n625": 0.0788,
+      "fnr_n625": 0.9212,
+      "power_n2500": 0.1179,
+      "fnr_n2500": 0.8821,
+      "power_n10000": 0.2335,
+      "fnr_n10000": 0.7665,
+      "power_n38970": 0.566,
+      "fnr_n38970": 0.434
+    },
+    {
+      "effect": 0.005,
+      "power_n625": 0.1424,
+      "fnr_n625": 0.8576,
+      "power_n2500": 0.3093,
+      "fnr_n2500": 0.6907,
+      "power_n10000": 0.7417,
+      "fnr_n10000": 0.2583,
+      "power_n38970": 0.998,
+      "fnr_n38970": 0.002
+    },
+    {
+      "effect": 0.01,
+      "power_n625": 0.3096,
+      "fnr_n625": 0.6904,
+      "power_n2500": 0.7417,
+      "fnr_n2500": 0.2583,
+      "power_n10000": 0.9984,
+      "fnr_n10000": 0.0016,
+      "power_n38970": 1.0,
+      "fnr_n38970": 0.0
+    },
+    {
+      "effect": 0.02,
+      "power_n625": 0.7417,
+      "fnr_n625": 0.2583,
+      "power_n2500": 0.9984,
+      "fnr_n2500": 0.0016,
+      "power_n10000": 1.0,
+      "fnr_n10000": 0.0,
+      "power_n38970": 1.0,
+      "fnr_n38970": 0.0
+    },
+    {
+      "effect": 0.05,
+      "power_n625": 1.0,
+      "fnr_n625": 0.0,
+      "power_n2500": 1.0,
+      "fnr_n2500": 0.0,
+      "power_n10000": 1.0,
+      "fnr_n10000": 0.0,
+      "power_n38970": 1.0,
+      "fnr_n38970": 0.0
+    }
+  ],
+  "peeking": {
+    "sim": 600,
+    "horizon": 300,
+    "alpha": 0.05,
+    "fixed_t_single_look_fpr": 0.0567,
+    "fixed_t_peeking_fpr": 0.48,
+    "eprocess_anytime_fpr": 0.0,
+    "eprocess_ci": [
+      0.0,
+      0.0064
+    ],
+    "inflation_factor": 9.6
+  },
+  "multiple_testing": {
+    "sim": 400,
+    "m": 35,
+    "n": 625,
+    "alpha": 0.05,
+    "null_block_any_false_discovery": 0.115,
+    "global_null_any_rejection_fwer": 0.06,
+    "detect_any_true_of_3": 0.76,
+    "when_true_effect_0.01_0.02_0.03": true,
+    "bonferroni_sample_tax_m35": 2.366,
+    "per_test_mde_at_n": 0.033348
+  },
+  "stream_alpha": {
+    "alpha": 0.05,
+    "m_per_cycle": 30,
+    "per_hypothesis_budget": 0.00166666,
+    "total_budget": 0.05,
+    "first_cycle_log_threshold": 6.8946,
+    "note": "流级分配：整条流（含无穷多期）的 FWER ≤ α，无需假设期际独立"
+  }
+}

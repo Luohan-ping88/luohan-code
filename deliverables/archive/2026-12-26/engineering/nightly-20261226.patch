@@ -1,0 +1,133 @@
+diff --git a/src/core/evaluation/draw_process_monitor.py b/src/core/evaluation/draw_process_monitor.py
+index 516828a..4ae4374 100644
+--- a/src/core/evaluation/draw_process_monitor.py
++++ b/src/core/evaluation/draw_process_monitor.py
+@@ -48,7 +48,7 @@ from __future__ import annotations
+ 
+ import json
+ import math
+-from dataclasses import dataclass
++from dataclasses import dataclass, replace
+ from pathlib import Path
+ from typing import Iterable, Sequence
+ 
+@@ -310,15 +310,32 @@ class PositionMonitor:
+ 
+ 
+ class DrawProcessMonitor:
+-    """五个数位的聚合监测器（每期一次 update，O(位置数) 成本）。"""
++    """五个数位的聚合监测器（每期一次 update，O(位置数) 成本）。
++
++    α 语义（本轮修正）：``cfg.alpha`` 是**族级**误报率，不是逐位置误报率。
++    每个位置实际使用 ``cfg.alpha / 位置数``（并集界），因此
++    ``snapshot()["any_alarm"]`` 的 H0 误报率 ≤ ``cfg.alpha``；修正前 5 个位置各自
++    用 α 而没有校正，族级误报率上界是 5α（α=0.05 时 0.25）。
++    """
+ 
+     def __init__(self, positions: Sequence[str] = POSITIONS, cfg: MonitorConfig | None = None):
+         self.cfg = cfg or MonitorConfig()
+         self.positions = tuple(positions)
+-        self.monitors = {p: PositionMonitor(p, self.cfg) for p in self.positions}
++        n = max(len(self.positions), 1)
++        self._pos_cfg = replace(self.cfg, alpha=self.cfg.alpha / n)
++        self.monitors = {p: PositionMonitor(p, self._pos_cfg) for p in self.positions}
+         self.n_periods = 0
+         self.alarms: list[dict] = []
+ 
++    @property
++    def alpha_per_position(self) -> float:
++        return self._pos_cfg.alpha
++
++    @property
++    def log_threshold_per_position(self) -> float:
++        """逐位置 Ville 阈值 log(1/(α/位置数))（未取整，供门控/证据核对）。"""
++        return math.log(1.0 / self._pos_cfg.alpha)
++
+     def update(self, draw: dict[str, int]) -> dict:
+         """喂入一期五位置数字；返回本期快照（含是否触发报警）。"""
+         per_pos = {}
+@@ -337,12 +354,15 @@ class DrawProcessMonitor:
+         return {
+             "n_periods": self.n_periods,
+             "alpha": self.cfg.alpha,
++            "alpha_per_position": round(self._pos_cfg.alpha, 8),
+             "threshold_log_e": round(self.cfg.log_threshold, 6),
++            "threshold_log_e_per_position": round(self._pos_cfg.log_threshold, 6),
+             "positions": {p: m.snapshot() for p, m in self.monitors.items()},
+             "any_alarm": any(m.alarm for m in self.monitors.values()),
+             "cusum_any": any(m.cusum_alarm for m in self.monitors.values()),
+         }
+ 
++
+     def to_state(self) -> dict:
+         return {
+             "cfg": self.cfg.to_dict(),
+@@ -366,10 +386,11 @@ class DrawProcessMonitor:
+                     cusum_h=float(raw.get("cusum_h", DEFAULT_CUSUM_H)),
+                     warmup=int(raw.get("warmup", DEFAULT_WARMUP)),
+                 )
+-                mon.monitors = {p: PositionMonitor(p, mon.cfg) for p in mon.positions}
++                mon._pos_cfg = replace(mon.cfg, alpha=mon.cfg.alpha / max(len(mon.positions), 1))
++                mon.monitors = {p: PositionMonitor(p, mon._pos_cfg) for p in mon.positions}
+             for p, st in (state.get("monitors") or {}).items():
+                 if p in mon.monitors:
+-                    mon.monitors[p] = PositionMonitor.from_state(st, mon.cfg)
++                    mon.monitors[p] = PositionMonitor.from_state(st, mon._pos_cfg)
+             mon.n_periods = int(state.get("n_periods", 0))
+             mon.alarms = list(state.get("alarms") or [])
+         except (TypeError, ValueError) as exc:
+diff --git a/tests/unit/test_draw_process_monitor.py b/tests/unit/test_draw_process_monitor.py
+index 8adc2f2..cdb07ab 100644
+--- a/tests/unit/test_draw_process_monitor.py
++++ b/tests/unit/test_draw_process_monitor.py
+@@ -188,6 +188,50 @@ class TestState:
+         assert c.cusum_shift <= 0.09
+ 
+ 
++class TestFamilywiseAlpha:
++    """聚合监测器的 α 必须是**族级**：5 个位置各用 α/5（并集界）。
++
++    修正前每个位置各用 α，``any_alarm`` 的 H0 误报率上界是 5α；本组测试锁死修正后的语义。
++    """
++
++    def test_aggregate_splits_alpha_across_positions(self):
++        cfg = dpm.MonitorConfig(alpha=0.05)
++        agg = dpm.DrawProcessMonitor(cfg=cfg)
++        assert agg.alpha_per_position == pytest.approx(0.01)
++        assert all(m.cfg.alpha == pytest.approx(0.01) for m in agg.monitors.values())
++        snap = agg.snapshot()
++        assert snap["alpha"] == pytest.approx(0.05)
++        assert snap["alpha_per_position"] == pytest.approx(0.01)
++        assert snap["threshold_log_e"] == pytest.approx(math.log(20.0))
++        assert snap["threshold_log_e_per_position"] == pytest.approx(math.log(100.0))
++
++    def test_familywise_fpr_not_inflated(self):
++        """H0 下 ``any_alarm`` 的经验误报率不应超过 α（MC 上界给 2 个标准误松弛）。"""
++        cfg = dpm.MonitorConfig(alpha=0.05)
++        rng = np.random.default_rng(20261226)
++        sims, periods = 100, 250
++        alarms = 0
++        for _ in range(sims):
++            agg = dpm.DrawProcessMonitor(cfg=cfg)
++            draws = rng.integers(0, dpm.N_DIGITS, size=(periods, len(dpm.POSITIONS)))
++            for row in draws:
++                agg.update({p: int(d) for p, d in zip(dpm.POSITIONS, row)})
++            alarms += int(agg.snapshot()["any_alarm"])
++        empirical = alarms / sims
++        bound = 0.05 + 2 * math.sqrt(0.05 * 0.95 / sims)
++        assert empirical <= bound, f"empirical family FPR={empirical:.3f} > {bound:.3f}"
++
++    def test_state_roundtrip_preserves_per_position_alpha(self):
++        cfg = dpm.MonitorConfig(alpha=0.02)
++        agg = dpm.DrawProcessMonitor(cfg=cfg)
++        agg.update({"wan": 1, "qian": 2, "bai": 3, "shi": 4, "ge": 5})
++        clone = dpm.DrawProcessMonitor.from_state(agg.to_state())  # 从台账里的 cfg 重建
++        assert clone.cfg.alpha == pytest.approx(0.02)
++        assert clone.alpha_per_position == pytest.approx(0.004)
++        assert all(m.cfg.alpha == pytest.approx(0.004) for m in clone.monitors.values())
++        assert clone.n_periods == 1
++
++
+ class TestLedger:
+     def _df(self):
+         import pandas as pd

@@ -12,6 +12,7 @@
 | 仓库 | `Luohan-ping88/luohan-code` |
 | 基线分支 / commit | `main` = `bb6cb690744ab8525120bb3513f2b58e57d646d6`（`fix(daily-check): 解析 Git for Windows 注册表安装路径（支持非 C 盘安装）`） |
 | 同步分支 | `docs/align-cloud-20261226`（自基线 commit 拉出） |
+| 最近同步 | `docs/archive-20261226`（自 `259c69a` 拉出，补入 `archive/2026-12-26`） |
 | 生成时间 | 2026-12-26 17:52 (Asia/Shanghai) |
 | 行尾策略 | `.gitattributes`：`docs/** text eol=lf`、`deliverables/** text eol=lf`（其余属性保持不变） |
 | 变更范围 | 仅新增文档与归档文件；不修改 `main`，不改动既有文件内容 |
@@ -29,9 +30,10 @@
 | 7 | `deliverables/supervisory/` | 监督哨兵记录 `supervisor_2026112x.md` | 基线 8 份 + 本地分支补入 26 份（20261201–20261226） | 34 | 178,508 | 已补 |
 | 8 | `deliverables/pl5_snapshot_20261226/` | 20261226 生产快照清单（manifest + README；compact zip 在 `snapshots/20261226` 分支） | 本地分支补入；源 `F:\cloud\pl5-snapshots\snapshot_20261226_1732` | 2 | 11,873 | 已补 |
 | 9 | `deliverables/` 其他 | toolkit-2026-10-25（23）、software-company（10）、pl5-quality-report-20261108（7）、skill_identifiability_20261224（2）、根文件（17） | 仓库基线 `bb6cb69` | 59 | 4,809,690 | 已在基线（本次未改动） |
+| 10 | `deliverables/archive/2026-12-26/` | 2026-12-26 夜间轮归档原件（`daily_loop/` 11、`engineering/` 20、`research/` 20，含 `ARCHIVE_META.txt`） | `/home/trae/pl5-archive/2026-12-26`，原样复制、内容零改动 | 52 | 12,065,744 | 本次新增 |
 
-全量合计：**577 个文件**，**12,826,285 字节**（docs 142 + deliverables 435）。
-其中本次新增：**117 个文件**（`gate_v2_redesign_20261225` 43 + `archive/2026-12-25` 45 + 本索引 1 + `supervisory` 26 + `pl5_snapshot_20261226` 2）。
+全量合计：**629 个文件**，**24,892,029 字节**（docs 142 + deliverables 487）。
+其中本次新增：**169 个文件**（`gate_v2_redesign_20261225` 43 + `archive/2026-12-25` 45 + 本索引 1 + `supervisory` 26 + `pl5_snapshot_20261226` 2 + `archive/2026-12-26` 52）。
 
 ## 三、分项说明
 
@@ -96,6 +98,19 @@ candidates 四张表）与 `figures/`（power_effect 曲线 SVG ×2）。
 
 `deliverables/pl5_snapshot_20261226/` 包含 `manifest.json` 与 `README.md`：记录 20261226 生产快照的 period 2026345、pkl SHA256、full 归档路径与 compact zip 哈希；compact zip 本体在独立分支 `snapshots/20261226`（不进入 main，避免 3 MB 二进制反复膨胀）。
 该目录为本次本地分支补入后新增，索引已同步更新。
+
+### 9. `deliverables/archive/2026-12-26/`（52 份，12,065,744 字节，本次新增）
+
+2026-12-26 夜间轮的归档原件，按 `daily_loop/`（11 份）、`engineering/`（20 份）、`research/`（20 份）
+三段原样保存，保留 `ARCHIVE_META.txt`：
+
+- 夜间轮报告：`engineering/PL5_夜间自主迭代报告_20261226.md`、`engineering/PL5_质量梳理与改进建议_20261226.md`；
+- 研究侧命题 / 实验日志 / 路线图：`research/PROPOSITION_20261226.md`、`research/EXPERIMENT_LOG_20261226.md`、`research/ROADMAP.md`，以及 W1–W5 实验代码与 `research/results/*.json` 读数；
+- 门控校准：`engineering/gate_v2_calibration_20261226/`（summary + `results/` 三份原始读数）、`engineering/gate_decision_20261226.json`、`engineering/gate_evidence_20261226.json`；
+- 补丁与状态：`engineering/patches-nightly/`、`engineering/patches-research/`、`engineering/nightly-20261226.patch`、`engineering/research-20261226.patch`、`engineering/git_state_20261226.txt`、推送结果与单测摘要；
+- 日循环报告：`daily_loop/daily_loop_report_2026-12-26.md` 及 00–09 编号的循环日志 / 健康 / 预测证据 / 环境基线 / 栈采样等留证。
+
+完整原件保存在共享归档路径 `/home/trae/pl5-archive/2026-12-26/`，本目录为逐字节复制（`diff -r` 一致）。
 
 ## 四、校验与边界
 

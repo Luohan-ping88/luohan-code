@@ -45,7 +45,7 @@ def _send_report_deadline_hm() -> tuple[int, int]:
         hh, mm = int(hh), int(mm)
         if 0 <= hh <= 23 and 0 <= mm <= 59:
             return hh, mm
-    except Exception as _e:
+    except (OSError, ValueError, KeyError, TypeError) as _e:
         # [O-84 2026-10-16] 原为 `except Exception: pass` —— 配置缺失/格式异常
         # 静默回退 (21, 16) 会掩盖配置错误，与 O-74「静默成功零容忍」同源。
         # 本处**只补留痕**：控制流与回退值 (21, 16) 保持原样，绝不阻断主链。
@@ -285,7 +285,7 @@ def load_fresh_precomputed_prediction(logs_dir, history_path=None):
         if len(parts) >= 2:
             _last_period = int(parts[0])
             expected = str(compute_next_period(int(parts[0]), parts[1]))
-    except Exception as pe:  # 边界统一捕获异常并记录（含异常对象）
+    except (OSError, ValueError, KeyError, TypeError, IndexError, ImportError, RuntimeError) as pe:  # 边界统一捕获异常并记录（含异常对象）
         logger.warning("[预计算预测·新鲜度] 现算目标期号失败(%s)，降级次级保守校验", pe)
 
     # 【2026-10-06·防两份预测加固】现算失败时不再一律 return None：那会迫使
@@ -373,7 +373,7 @@ def load_fresh_precomputed_prediction(logs_dir, history_path=None):
                 continue
             logger.info("[预计算预测·新鲜度] %s 目标期号 %s == 本轮目标期号，允许复用", pf, expected)
             return raw, pf
-        except Exception as pe2:  # 边界统一捕获异常并记录（含异常对象）
+        except (OSError, ValueError, TypeError, AttributeError, KeyError) as pe2:  # 边界统一捕获异常并记录（含异常对象）
             logger.warning("[预计算预测·新鲜度] 读取 %s 失败: %s", pf, pe2)
     return None, None
 
@@ -415,13 +415,13 @@ def _normalize_predicted_at(value):
                 return None
             try:
                 parsed = _dt.fromisoformat(text.replace("Z", "+00:00"))
-            except Exception:  # 步骤1：先补留痕（下一步再收窄类型）
+            except (ValueError, TypeError):  # 步骤1：先补留痕（下一步再收窄类型）
                 logger.debug("[归档] predicted_at 时间串解析失败(按不可用处理): %r", text)
                 return None
             if parsed.tzinfo is not None:
                 return text  # 带时区：保留原始字符串
             return parsed.isoformat(timespec="seconds")
-    except Exception:  # 步骤1：任何异常都不得影响归档/邮件主链，先补留痕
+    except (TypeError, ValueError, OverflowError, OSError):  # 步骤1：任何异常都不得影响归档/邮件主链，先补留痕
         logger.debug("[归档] predicted_at 归一化异常(忽略): %r", value)
         return None
     return None
@@ -511,7 +511,7 @@ def _read_predicted_at_from_logs(logs_dir, period, prediction_source):
             return None
         try:
             period_int = int(period)
-        except Exception:  # 步骤1：先补留痕（下一步再收窄类型）
+        except (TypeError, ValueError):  # 步骤1：先补留痕（下一步再收窄类型）
             logger.debug("[归档] period 非数字(忽略回读): %r", period)
             return None
 
@@ -525,7 +525,7 @@ def _read_predicted_at_from_logs(logs_dir, period, prediction_source):
                 if not file_path.is_file():
                     continue
                 doc = _json.loads(file_path.read_text(encoding="utf-8"))
-            except Exception as read_err:
+            except (OSError, ValueError) as read_err:
                 logger.debug("[归档] 回读 %s 失败(忽略，继续下一个): %r", filename, read_err)
                 continue
             if not isinstance(doc, dict):
@@ -544,7 +544,7 @@ def _read_predicted_at_from_logs(logs_dir, period, prediction_source):
                     logger.debug("[归档] 从 %s 回读到原始预测时刻 %s", filename, normalized)
                     return normalized
         return None
-    except Exception as fallback_err:  # 兜底路径绝不影响邮件/归档主链
+    except (TypeError, ValueError, AttributeError, OSError) as fallback_err:  # 兜底路径绝不影响邮件/归档主链
         logger.debug("[归档] 回读预测时刻异常(忽略): %r", fallback_err)
         return None
 
@@ -760,7 +760,7 @@ def analyze_and_send(verification_results=None, precomputed_predictions=None, se
                             feature_selection=_bcfg.get('feature_selection'),
                         )
                         logger.info(f"[策略驱动·回退] 即时推理应用选中策略: {_bsn}")
-        except Exception as _se:  # 边界统一捕获异常并记录（含异常对象）
+        except (OSError, ValueError, KeyError, TypeError, AttributeError) as _se:  # 边界统一捕获异常并记录（含异常对象）
             logger.warning(f"[策略驱动·回退] 应用策略失败(回退动态权重): {_se}")
 
         predictions = predictor.predict(
@@ -878,7 +878,7 @@ def analyze_and_send(verification_results=None, precomputed_predictions=None, se
                         )
                         state = 'unknown'
                         state_prob = 0.0
-                except Exception as e:  # 边界统一捕获异常并记录（含异常对象）
+                except (AttributeError, TypeError, ValueError, IndexError, KeyError, RuntimeError) as e:  # 边界统一捕获异常并记录（含异常对象）
                     logger.warning(f"  HMM状态分析失败: {e}")
                     state = 'unknown'
                     state_prob = 0.0
@@ -919,7 +919,7 @@ def analyze_and_send(verification_results=None, precomputed_predictions=None, se
 
         _last_date = df['date'].iloc[-1] if 'date' in df.columns else None
         period = compute_next_period(last_period, _last_date)
-    except Exception as _pce:  # 边界统一捕获异常并记录（含异常对象）
+    except (OSError, ValueError, KeyError, TypeError, IndexError, ImportError) as _pce:  # 边界统一捕获异常并记录（含异常对象）
         logger.warning(f"[期号推算] compute_next_period 失败，回退 +1: {_pce}")
         period = str(last_period + 1)
 
@@ -953,7 +953,7 @@ def analyze_and_send(verification_results=None, precomputed_predictions=None, se
                 "(目标期 %s)——后续重跑将复用同一候选",
                 period,
             )
-        except Exception as _bw_err:  # 边界统一捕获异常并记录（含异常对象）
+        except (OSError, TypeError, ValueError) as _bw_err:  # 边界统一捕获异常并记录（含异常对象）
             logger.warning("[兜底产出回写] 失败(不影响报告发送): %s", _bw_err)
 
     # 【台账补记·客户指令 2026-10-06】即时推理候选同构写入经验回放台账
@@ -991,7 +991,7 @@ def analyze_and_send(verification_results=None, precomputed_predictions=None, se
                             for g in (_eng_cfg.get_enabled_features() or [])
                             if g
                         )
-                except Exception as _fge:  # 边界统一捕获异常并记录（含异常对象）
+                except (AttributeError, TypeError, ValueError, KeyError, RuntimeError) as _fge:  # 边界统一捕获异常并记录（含异常对象）
                     logger.warning(
                         "[replay·兜底补记] 读取启用特征组失败(不影响补记): %s", _fge
                     )
@@ -1021,7 +1021,7 @@ def analyze_and_send(verification_results=None, precomputed_predictions=None, se
                                 _vals[0] * _vals[1] * _vals[2] * _vals[3] * _vals[4], 6
                             ),
                         }
-                except Exception as _pce:  # 边界统一捕获（快照不带该字段，防御式）
+                except (TypeError, ValueError, KeyError, IndexError, ZeroDivisionError) as _pce:  # 边界统一捕获（快照不带该字段，防御式）
                     logger.debug("[replay·兜底补记] 期置信度计算失败: %s", _pce)
                 _ok, _meta = record_prediction_with_retry(
                     run_id=f"pred-{_t_period}-instant",
@@ -1058,7 +1058,7 @@ def analyze_and_send(verification_results=None, precomputed_predictions=None, se
                     logger.warning(
                         "[replay·兜底补记] 重试后仍失败(自学习该期将轮空): %s", _meta
                     )
-        except Exception as _re_err:  # 边界统一捕获（补记失败不影响报告发送）
+        except (OSError, ValueError, TypeError, KeyError) as _re_err:  # 边界统一捕获（补记失败不影响报告发送）
             logger.warning(
                 "[replay·兜底补记] 失败(不影响报告发送): %s", _re_err, exc_info=True
             )
@@ -1085,7 +1085,7 @@ def analyze_and_send(verification_results=None, precomputed_predictions=None, se
                 loaded = json.load(f)
             if loaded:
                 training_info = loaded
-        except Exception as _e:  # 边界统一捕获异常并记录（含异常对象）
+        except (OSError, ValueError) as _e:  # 边界统一捕获异常并记录（含异常对象）
             # [Tier-1] 训练信息读取失败会让报告"训练信息"章静默为空且无人知晓，须留痕
             logger.warning(f"读取 {training_info_path} 失败(训练信息章将用默认值): {_e}")
 
@@ -1119,7 +1119,7 @@ def analyze_and_send(verification_results=None, precomputed_predictions=None, se
                     with open(fp, 'r', encoding='utf-8') as vf:
                         verification_results[key] = json.load(vf)
                     logger.info(f"  佐证结果已读取: {filename}")
-                except Exception as e:  # 边界统一捕获异常并记录（含异常对象）
+                except (OSError, ValueError) as e:  # 边界统一捕获异常并记录（含异常对象）
                     logger.warning(f"  佐证结果读取失败: {filename}: {e}")
 
     # 【策略驱动·报告展示】读取本预测采用的策略（来自 final_prediction.json / prediction_preview.json）
@@ -1140,7 +1140,7 @@ def analyze_and_send(verification_results=None, precomputed_predictions=None, se
                     else:
                         _strat_info = str(_scfg)
                     break
-    except Exception as _se:  # 边界统一捕获异常并记录（含异常对象）
+    except (OSError, ValueError, KeyError, TypeError, AttributeError) as _se:  # 边界统一捕获异常并记录（含异常对象）
         logger.warning(f"[策略驱动·报告] 读取选中策略失败: {_se}")
 
     text_report = f"""
@@ -1180,7 +1180,7 @@ def analyze_and_send(verification_results=None, precomputed_predictions=None, se
                 f"\n  ▶ 上期(第{_rv.get('period')}期)复盘：实际 {_actual} | "
                 f"{_marks} = {_rv.get('hit_count')}/5 | 策略 {_rv.get('strategy')}\n"
             )
-        except Exception as _e:  # 边界统一捕获异常并记录（含异常对象）
+        except (OSError, ValueError, AttributeError, TypeError, KeyError) as _e:  # 边界统一捕获异常并记录（含异常对象）
             logger.warning(f"[复盘·邮件] 读取 latest_review.json 失败(非阻断): {_e}")
 
     for idx, row in recent_10.iterrows():
@@ -1273,7 +1273,7 @@ Kendall's tau: {analysis_data['copula']['max_tau']:.4f}
             _now = time.time()
             try:
                 _lock = json.loads(_email_lock_path.read_text(encoding='utf-8'))
-            except Exception:  # 步骤1：先补留痕（下一步再收窄类型）
+            except (OSError, ValueError):  # 步骤1：先补留痕（下一步再收窄类型）
                 logger.debug("[去重] 锁文件解析失败(按无锁处理): %s", _email_lock_path)
                 _lock = {}
             _same_period = _lock.get('period') == period
@@ -1289,7 +1289,7 @@ Kendall's tau: {analysis_data['copula']['max_tau']:.4f}
                     f"({_status})，本次跳过重复发送（预测仍归档）"
                 )
                 _send_allowed = False
-    except Exception as _dle:  # 边界统一捕获异常并记录（含异常对象）
+    except (OSError, ValueError, TypeError, KeyError) as _dle:  # 边界统一捕获异常并记录（含异常对象）
         logger.warning(f"[去重] 锁检查失败(按正常发送): {_dle}")
 
     # 【去重·占位】发送前先落 reservation(status=sending)，降低同刻并发双发概率；
@@ -1302,7 +1302,7 @@ Kendall's tau: {analysis_data['copula']['max_tau']:.4f}
                 _email_lock_path,
                 {'period': period, 'ts': time.time(), 'status': 'sending'},
             )
-        except Exception as _e:  # 边界统一捕获异常并记录（含异常对象）
+        except (OSError, TypeError, ValueError) as _e:  # 边界统一捕获异常并记录（含异常对象）
             # [Tier-1] 防重锁"发送中"状态写不进去 = 并发/重入时可能重复发信，必须可见
             logger.warning(f"[邮件防重锁] 写入 sending 状态失败(已忽略): {_e}")
 
@@ -1377,7 +1377,7 @@ Kendall's tau: {analysis_data['copula']['max_tau']:.4f}
                     f"<pre style='white-space:pre-wrap;font-family:monospace;font-size:12px'>{_safe_kb}</pre>"
                     f"</section>"
                 ))
-    except Exception as _kbe:  # 边界统一捕获异常并记录（含异常对象）
+    except (OSError, ValueError, AttributeError, TypeError, KeyError) as _kbe:  # 边界统一捕获异常并记录（含异常对象）
         logger.warning(f"[知识简报·报告] 呈现失败(非阻断): {_kbe}")
 
     # 【2026-09-27·方案A 消费闭环】校正建议待批准清单 + 过程观察摘要：
@@ -1419,7 +1419,7 @@ Kendall's tau: {analysis_data['copula']['max_tau']:.4f}
             for _ln in _ob_tail:
                 try:
                     _o = json.loads(_ln)
-                except Exception:  # 步骤1：先补留痕（下一步再收窄类型）
+                except (ValueError, TypeError):  # 步骤1：先补留痕（下一步再收窄类型）
                     logger.debug("[校正建议·报告] 观察台账行解析失败(跳过): %.120r", _ln)
                     continue
                 _oc = _o.get('category')
@@ -1456,7 +1456,7 @@ Kendall's tau: {analysis_data['copula']['max_tau']:.4f}
                 f"<pre style='white-space:pre-wrap;font-family:monospace;font-size:12px'>{_safe_adv}</pre>"
                 f"</section>"
             ))
-    except Exception as _adle:  # 边界统一捕获异常并记录（含异常对象）
+    except (OSError, ValueError, AttributeError, TypeError, KeyError) as _adle:  # 边界统一捕获异常并记录（含异常对象）
         logger.warning(f"[校正建议·报告] 呈现失败(非阻断): {_adle}")
 
     # 【2026-09-02 优化】三轮佐证共识（排名稳健性）：把共识结果真正呈现在报告中，
@@ -1471,7 +1471,7 @@ Kendall's tau: {analysis_data['copula']['max_tau']:.4f}
                     "\n【十一、三轮佐证共识（排名稳健性）】\n" + _cs_text + "\n"
                 )
                 html_report = _inject_section_before_close(html_report, _cs_html)
-    except Exception as _cse:  # 边界统一捕获异常并记录（含异常对象）
+    except (OSError, ValueError, AttributeError, TypeError, KeyError) as _cse:  # 边界统一捕获异常并记录（含异常对象）
         logger.warning(f"[佐证共识·报告] 呈现失败(非阻断): {_cse}")
 
     # 【F-06 安全治理】凭据读取顺序（无新增第三方依赖，纯标准库）：
@@ -1511,7 +1511,7 @@ Kendall's tau: {analysis_data['copula']['max_tau']:.4f}
                     _cfg_source = str(_cp)
                     if auth_code:
                         break
-                except Exception as _ce:  # 边界统一捕获异常并记录（含异常对象）
+                except (OSError, ValueError, AttributeError) as _ce:  # 边界统一捕获异常并记录（含异常对象）
                     logger.warning(f"读取邮件配置失败 {_cp}: {_ce}")
         if not auth_code:
             logger.warning(
@@ -1582,8 +1582,8 @@ Kendall's tau: {analysis_data['copula']['max_tau']:.4f}
                 time.sleep(delay)
             else:
                 logger.error(f"  SMTP发送失败，已达最大重试次数: {smtp_err}")
-        except Exception as e:  # 边界统一捕获异常并记录（含异常对象）
-            logger.error(f"  邮件发送异常: {e!s}")
+        except Exception as e:  # 【保留宽泛·已评估】邮件发送最后一道兜底：未知异常必须终止本轮发送但不能拖垮报告/归档主链；已 ERROR+堆栈留痕，监控 email_sent/email_attempted 与 logs/system.log
+            logger.error(f"  邮件发送异常: {e!s}", exc_info=True)
             break
 
     # 【去重·落盘】仅在真正发送成功后标记 status=sent（修复：原实现在发送前就写锁，
@@ -1595,7 +1595,7 @@ Kendall's tau: {analysis_data['copula']['max_tau']:.4f}
                            ensure_ascii=False),
                 encoding='utf-8'
             )
-        except Exception as _e:  # 边界统一捕获异常并记录（含异常对象）
+        except (OSError, TypeError, ValueError) as _e:  # 边界统一捕获异常并记录（含异常对象）
             # [Tier-1] "已发送"状态写不进去 = 下轮无法判定该期已发，可能重复发送，必须可见
             logger.warning(f"[邮件防重锁] 写入 sent 状态失败(已忽略): {_e}")
 
@@ -1612,7 +1612,7 @@ Kendall's tau: {analysis_data['copula']['max_tau']:.4f}
                     {'period': period, 'ts': 0.0, 'status': 'failed'},
                 )
                 logger.warning("[邮件防重锁] 发送失败，sending 占位已回滚为 failed（放行后续重试）")
-            except Exception as _e:  # 边界统一捕获异常并记录（含异常对象）
+            except (OSError, TypeError, ValueError) as _e:  # 边界统一捕获异常并记录（含异常对象）
                 logger.warning(f"[邮件防重锁] 回滚 sending 状态失败(已忽略): {_e}")
         logger.info("\n[备用方案] 保存报告到本地文件...")
 
@@ -1696,7 +1696,7 @@ Kendall's tau: {analysis_data['copula']['max_tau']:.4f}
                 # 【修复 2026-08-19】原 next(iter(_cb.values())) 只取第一个策略名、丢上下文；
                 # 改落盘完整 context_best {context: strategy}，保留真实归因信息
                 _live_strategy = _cb if _cb else None
-        except Exception:  # 步骤1：先补留痕（下一步再收窄类型）
+        except (OSError, ValueError, AttributeError, TypeError):  # 步骤1：先补留痕（下一步再收窄类型）
             logger.debug("[归档] 读取策略适配器状态失败(忽略): %s", _adp)
             _live_strategy = None
         # 【修复 2026-08-19】model_info 此前未传 → 归档 model_info 恒空(0/148)。
@@ -1727,7 +1727,7 @@ Kendall's tau: {analysis_data['copula']['max_tau']:.4f}
                     LOGS_DIR, period, prediction_source
                 )
             # ③ 仍为 None → 交给 save_prediction 的「保留原值 / 当前时刻」两档
-        except Exception as _pa_err:  # 边界统一捕获异常并记录（含异常对象）
+        except (TypeError, ValueError, KeyError, AttributeError, OSError) as _pa_err:  # 边界统一捕获异常并记录（含异常对象）
             _arch_predicted_at = None
             logger.warning(f"  [归档] 提取原始预测时刻失败(降级为 None，不影响归档): {_pa_err}")
         save_prediction(
@@ -1745,7 +1745,7 @@ Kendall's tau: {analysis_data['copula']['max_tau']:.4f}
             predicted_at=_arch_predicted_at,
         )
         logger.info(f"  [归档] 已保存第{period}期预测到 data/archive/ (来源={prediction_source}, 策略={_live_strategy})")
-    except Exception as _arch_err:  # 边界统一捕获异常并记录（含异常对象）
+    except (OSError, ValueError, TypeError, KeyError, AttributeError, ImportError) as _arch_err:  # 边界统一捕获异常并记录（含异常对象）
         logger.warning(f"  [归档] 保存失败(不影响邮件发送): {_arch_err}")
 
     return {

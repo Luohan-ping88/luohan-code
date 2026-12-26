@@ -126,15 +126,22 @@ def test_o85_floor_constants_are_wired_into_the_formula():
 
 def test_o84_deadline_fallback_keeps_default_value():
     """回退值必须保持 (21, 16)，修复不得改变控制流语义。"""
-    ns: dict = {"__name__": "test_o84_probe"}
+    ns: dict = {
+        "__name__": "test_o84_probe",
+        "__file__": str(ROOT / "__missing_root__" / "src" / "app" / "analyze_and_send.py"),
+    }
     exec(compile(_extract_fn_src(ANALYZE, "_send_report_deadline_hm"), "<o84>", "exec"), ns)
     got = ns["_send_report_deadline_hm"]()
     assert got == (21, 16), f"回退值被改变: {got}"
 
 
 def test_o84_deadline_failure_emits_warning(caplog: pytest.LogCaptureFixture):
-    """异常路径（此处 `__file__` 未定义 ⇒ NameError）必须留下 [O-84] 告警。"""
-    ns: dict = {"__name__": "test_o84_probe"}
+    """异常路径（此处配置文件不存在 ⇒ FileNotFoundError）必须留下 [O-84] 告警。"""
+    ns: dict = {
+        "__name__": "test_o84_probe",
+        # 指向不存在的仓库根 ⇒ 读取 scheduler_config_v8.json 抛 OSError（收窄后的类型）
+        "__file__": str(ROOT / "__missing_root__" / "src" / "app" / "analyze_and_send.py"),
+    }
     exec(compile(_extract_fn_src(ANALYZE, "_send_report_deadline_hm"), "<o84>", "exec"), ns)
     fn = ns["_send_report_deadline_hm"]
     with caplog.at_level(logging.WARNING):

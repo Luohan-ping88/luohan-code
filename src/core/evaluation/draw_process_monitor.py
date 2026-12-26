@@ -48,7 +48,7 @@ from __future__ import annotations
 
 import json
 import math
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Iterable, Sequence
 
@@ -310,14 +310,31 @@ class PositionMonitor:
 
 
 class DrawProcessMonitor:
-    """五个数位的聚合监测器（每期一次 update，O(位置数) 成本）。"""
+    """五个数位的聚合监测器（每期一次 update，O(位置数) 成本）。
+
+    α 语义（本轮修正）：``cfg.alpha`` 是**族级**误报率，不是逐位置误报率。
+    每个位置实际使用 ``cfg.alpha / 位置数``（并集界），因此
+    ``snapshot()["any_alarm"]`` 的 H0 误报率 ≤ ``cfg.alpha``；修正前 5 个位置各自
+    用 α 而没有校正，族级误报率上界是 5α（α=0.05 时 0.25）。
+    """
 
     def __init__(self, positions: Sequence[str] = POSITIONS, cfg: MonitorConfig | None = None):
         self.cfg = cfg or MonitorConfig()
         self.positions = tuple(positions)
-        self.monitors = {p: PositionMonitor(p, self.cfg) for p in self.positions}
+        n = max(len(self.positions), 1)
+        self._pos_cfg = replace(self.cfg, alpha=self.cfg.alpha / n)
+        self.monitors = {p: PositionMonitor(p, self._pos_cfg) for p in self.positions}
         self.n_periods = 0
         self.alarms: list[dict] = []
+
+    @property
+    def alpha_per_position(self) -> float:
+        return self._pos_cfg.alpha
+
+    @property
+    def log_threshold_per_position(self) -> float:
+        """逐位置 Ville 阈值 log(1/(α/位置数))（未取整，供门控/证据核对）。"""
+        return math.log(1.0 / self._pos_cfg.alpha)
 
     def update(self, draw: dict[str, int]) -> dict:
         """喂入一期五位置数字；返回本期快照（含是否触发报警）。"""
@@ -337,11 +354,14 @@ class DrawProcessMonitor:
         return {
             "n_periods": self.n_periods,
             "alpha": self.cfg.alpha,
+            "alpha_per_position": round(self._pos_cfg.alpha, 8),
             "threshold_log_e": round(self.cfg.log_threshold, 6),
+            "threshold_log_e_per_position": round(self._pos_cfg.log_threshold, 6),
             "positions": {p: m.snapshot() for p, m in self.monitors.items()},
             "any_alarm": any(m.alarm for m in self.monitors.values()),
             "cusum_any": any(m.cusum_alarm for m in self.monitors.values()),
         }
+
 
     def to_state(self) -> dict:
         return {
@@ -366,10 +386,11 @@ class DrawProcessMonitor:
                     cusum_h=float(raw.get("cusum_h", DEFAULT_CUSUM_H)),
                     warmup=int(raw.get("warmup", DEFAULT_WARMUP)),
                 )
-                mon.monitors = {p: PositionMonitor(p, mon.cfg) for p in mon.positions}
+                mon._pos_cfg = replace(mon.cfg, alpha=mon.cfg.alpha / max(len(mon.positions), 1))
+                mon.monitors = {p: PositionMonitor(p, mon._pos_cfg) for p in mon.positions}
             for p, st in (state.get("monitors") or {}).items():
                 if p in mon.monitors:
-                    mon.monitors[p] = PositionMonitor.from_state(st, mon.cfg)
+                    mon.monitors[p] = PositionMonitor.from_state(st, mon._pos_cfg)
             mon.n_periods = int(state.get("n_periods", 0))
             mon.alarms = list(state.get("alarms") or [])
         except (TypeError, ValueError) as exc:

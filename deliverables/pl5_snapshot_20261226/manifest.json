@@ -1,0 +1,184 @@
+{
+    "snapshot_id":  "snapshot_20261226_1732",
+    "timestamp":  "20261226_1732",
+    "created_at":  "2026-12-26T17:34:08+08:00",
+    "source_root":  "F:\\cloud\\luohan-code",
+    "code_head":  "bb6cb690744ab8525120bb3513f2b58e57d646d6",
+    "origin_main":  "bb6cb690744ab8525120bb3513f2b58e57d646d6",
+    "origin_url":  "https://github.com/Luohan-ping88/luohan-code.git",
+    "system_version":  "V10.4",
+    "package_version":  "10.4.0",
+    "data_latest_period":  "2026345",
+    "data_latest_date":  "2026-12-25",
+    "data_files":  440,
+    "data_bytes":  12936228,
+    "models_files":  115,
+    "models_bytes":  67820088,
+    "pkl_path":  "F:\\cloud\\luohan-code\\models\\enhanced_predictor_v10.pkl",
+    "pkl_relative_path":  "models/enhanced_predictor_v10.pkl",
+    "pkl_size_bytes":  6368469,
+    "pkl_sha256":  "42dd411e94bb3321b07594af2c9276a40af2bb1ed44f564ddcab9fc403bfc4bf",
+    "pkl_mtime":  "2026-12-26T03:39:53+08:00",
+    "pkl_mtime_utc":  "2026-12-25T19:39:53Z",
+    "pkl":  {
+                "path":  "F:\\cloud\\luohan-code\\models\\enhanced_predictor_v10.pkl",
+                "relative_path":  "models/enhanced_predictor_v10.pkl",
+                "size_bytes":  6368469,
+                "sha256":  "42dd411e94bb3321b07594af2c9276a40af2bb1ed44f564ddcab9fc403bfc4bf",
+                "mtime":  "2026-12-26T03:39:53+08:00",
+                "mtime_utc":  "2026-12-25T19:39:53Z"
+            },
+    "data":  {
+                 "files":  440,
+                 "bytes":  12936228,
+                 "latest_period":  "2026345",
+                 "latest_date":  "2026-12-25",
+                 "source_files":  440,
+                 "source_bytes":  12936228
+             },
+    "models":  {
+                   "files":  115,
+                   "bytes":  67820088,
+                   "source_files":  115,
+                   "source_bytes":  67820088
+               },
+    "full":  {
+                 "root":  "full",
+                 "sha256sums":  "full/SHA256SUMS.txt",
+                 "sha256sums_entries":  555,
+                 "total_files":  555,
+                 "total_bytes":  80756316
+             },
+    "compact":  {
+                    "root":  "compact",
+                    "manifest":  "compact/manifest.json",
+                    "zip":  "pl5-production-snapshot-compact-20261226_1732.zip",
+                    "zip_size_bytes":  3161153,
+                    "files":  [
+                                  {
+                                      "path":  "data/processed/pl5_processed.csv",
+                                      "source_path":  "data/processed/pl5_processed.csv",
+                                      "size_bytes":  272637,
+                                      "sha256":  "0ea76e6fe2e7bd409755d17cb4bc9786e4dabfb10a23b9202f534a762b9fb6b0",
+                                      "mtime":  "2026-12-26T01:20:31+08:00",
+                                      "snapshot_mtime":  "2026-12-26T01:20:31+08:00"
+                                  },
+                                  {
+                                      "path":  "models/enhanced_predictor_v10.pkl",
+                                      "source_path":  "models/enhanced_predictor_v10.pkl",
+                                      "size_bytes":  6368469,
+                                      "sha256":  "42dd411e94bb3321b07594af2c9276a40af2bb1ed44f564ddcab9fc403bfc4bf",
+                                      "mtime":  "2026-12-26T03:39:53+08:00",
+                                      "snapshot_mtime":  "2026-12-26T03:39:53+08:00"
+                                  },
+                                  {
+                                      "path":  "models/feature_config_v9.json",
+                                      "source_path":  "models/feature_config_v9.json",
+                                      "size_bytes":  3396,
+                                      "sha256":  "2d99309dfd55d68a55d195ef81cc27baee2c4552cb78edef2cb89bfad51072d2",
+                                      "mtime":  "2026-12-26T17:03:58+08:00",
+                                      "snapshot_mtime":  "2026-12-26T17:03:58+08:00"
+                                  },
+                                  {
+                                      "path":  "models/best_hyperparams.json",
+                                      "source_path":  "models/best_hyperparams.json",
+                                      "size_bytes":  1241,
+                                      "sha256":  "0ca173a476ba7f83f83b5dec2ced469a15ce638fddd9760123cb3a2b6f26f4c1",
+                                      "mtime":  "2026-12-26T03:25:38+08:00",
+                                      "snapshot_mtime":  "2026-12-26T03:25:38+08:00"
+                                  },
+                                  {
+                                      "path":  "models/best_feature_config.json",
+                                      "source_path":  "models/best_feature_config.json",
+                                      "size_bytes":  224,
+                                      "sha256":  "8fc90cba8b82de8a912d458a4169af4c0d9bd916138d461c8cea7933bc76b7e8",
+                                      "mtime":  "2026-12-26T03:54:40+08:00",
+                                      "snapshot_mtime":  "2026-12-26T03:54:40+08:00"
+                                  },
+                                  {
+                                      "path":  "models/data_version.json",
+                                      "source_path":  "models/data_version.json",
+                                      "size_bytes":  352,
+                                      "sha256":  "abb9adb8cb6bdb9adeb0796dcbbd6da6e322d010d8d4558fd4fb6d34908486f4",
+                                      "mtime":  "2026-12-26T01:20:31+08:00",
+                                      "snapshot_mtime":  "2026-12-26T01:20:31+08:00"
+                                  },
+                                  {
+                                      "path":  "models/model_version_log.json",
+                                      "source_path":  "models/model_version_log.json",
+                                      "size_bytes":  163353,
+                                      "sha256":  "3e520ebba2cc6d0e5adffc2a3aa4d9c9f1c0c4093e580308bb4c7b411347dad7",
+                                      "mtime":  "2026-12-26T03:39:53+08:00",
+                                      "snapshot_mtime":  "2026-12-26T03:39:53+08:00"
+                                  }
+                              ]
+                },
+    "compact_files":  [
+                          {
+                              "path":  "data/processed/pl5_processed.csv",
+                              "source_path":  "data/processed/pl5_processed.csv",
+                              "size_bytes":  272637,
+                              "sha256":  "0ea76e6fe2e7bd409755d17cb4bc9786e4dabfb10a23b9202f534a762b9fb6b0",
+                              "mtime":  "2026-12-26T01:20:31+08:00",
+                              "snapshot_mtime":  "2026-12-26T01:20:31+08:00"
+                          },
+                          {
+                              "path":  "models/enhanced_predictor_v10.pkl",
+                              "source_path":  "models/enhanced_predictor_v10.pkl",
+                              "size_bytes":  6368469,
+                              "sha256":  "42dd411e94bb3321b07594af2c9276a40af2bb1ed44f564ddcab9fc403bfc4bf",
+                              "mtime":  "2026-12-26T03:39:53+08:00",
+                              "snapshot_mtime":  "2026-12-26T03:39:53+08:00"
+                          },
+                          {
+                              "path":  "models/feature_config_v9.json",
+                              "source_path":  "models/feature_config_v9.json",
+                              "size_bytes":  3396,
+                              "sha256":  "2d99309dfd55d68a55d195ef81cc27baee2c4552cb78edef2cb89bfad51072d2",
+                              "mtime":  "2026-12-26T17:03:58+08:00",
+                              "snapshot_mtime":  "2026-12-26T17:03:58+08:00"
+                          },
+                          {
+                              "path":  "models/best_hyperparams.json",
+                              "source_path":  "models/best_hyperparams.json",
+                              "size_bytes":  1241,
+                              "sha256":  "0ca173a476ba7f83f83b5dec2ced469a15ce638fddd9760123cb3a2b6f26f4c1",
+                              "mtime":  "2026-12-26T03:25:38+08:00",
+                              "snapshot_mtime":  "2026-12-26T03:25:38+08:00"
+                          },
+                          {
+                              "path":  "models/best_feature_config.json",
+                              "source_path":  "models/best_feature_config.json",
+                              "size_bytes":  224,
+                              "sha256":  "8fc90cba8b82de8a912d458a4169af4c0d9bd916138d461c8cea7933bc76b7e8",
+                              "mtime":  "2026-12-26T03:54:40+08:00",
+                              "snapshot_mtime":  "2026-12-26T03:54:40+08:00"
+                          },
+                          {
+                              "path":  "models/data_version.json",
+                              "source_path":  "models/data_version.json",
+                              "size_bytes":  352,
+                              "sha256":  "abb9adb8cb6bdb9adeb0796dcbbd6da6e322d010d8d4558fd4fb6d34908486f4",
+                              "mtime":  "2026-12-26T01:20:31+08:00",
+                              "snapshot_mtime":  "2026-12-26T01:20:31+08:00"
+                          },
+                          {
+                              "path":  "models/model_version_log.json",
+                              "source_path":  "models/model_version_log.json",
+                              "size_bytes":  163353,
+                              "sha256":  "3e520ebba2cc6d0e5adffc2a3aa4d9c9f1c0c4093e580308bb4c7b411347dad7",
+                              "mtime":  "2026-12-26T03:39:53+08:00",
+                              "snapshot_mtime":  "2026-12-26T03:39:53+08:00"
+                          }
+                      ],
+    "exclusions":  [
+                       "logs",
+                       "tmp",
+                       ".tmp",
+                       "config/.jwt_secret",
+                       "config/.secrets_salt",
+                       ".git"
+                   ],
+    "exclusions_note":  "Production copy is read-only. Full snapshot includes only data/ and models/. logs, tmp, .tmp, config secrets (.jwt_secret/.secrets_salt), .git, email reports are excluded.",
+    "sha256sums_format":  "\u003csha256\u003e  \u003crelative path from full root, forward slashes\u003e"
+}

@@ -109,6 +109,16 @@ def test_per_file_missing_from_report_only_warns(env, tmp_path, monkeypatch, cap
 def test_snapshot_writes_per_file_scope(env, tmp_path, monkeypatch):
     tmp_path, _ = env
     baseline = _per_file_env(tmp_path, monkeypatch, {})
+    monkeypatch.setattr(
+        coverage_gate,
+        "collect_provenance",
+        lambda: {
+            "measured_commit": "abc123",
+            "measured_tree_sha": "tree456",
+            "ci_run_url": None,
+            "is_shallow": True,
+        },
+    )
     report = _report(
         tmp_path,
         45.15,
@@ -117,3 +127,94 @@ def test_snapshot_writes_per_file_scope(env, tmp_path, monkeypatch):
     assert coverage_gate.snapshot(report) == 0
     payload = json.loads(baseline.read_text(encoding="utf-8"))
     assert payload["files"] == {"src/app/a.py": 12.35}  # 只登记 scope 内文件
+    assert payload["measured_commit"] == "abc123"
+    assert payload["measured_tree_sha"] == "tree456"
+    assert payload["ci_run_url"] is None
+    assert payload["measured_by"].count("--cov=") == 1
+    assert payload["verify_commands"]
+
+
+def test_snapshot_supports_multiple_scopes(env, tmp_path, monkeypatch):
+    tmp_path, _ = env
+    baseline = tmp_path / "coverage_per_file_baseline.json"
+    baseline.write_text(
+        json.dumps(
+            {
+                "scope": "src/app/ + src/core/evaluation/",
+                "scopes": ["src/app/", "src/core/evaluation/"],
+                "files": {},
+            }
+        ),
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(coverage_gate, "PER_FILE_BASELINE_PATH", baseline)
+    monkeypatch.setattr(
+        coverage_gate,
+        "collect_provenance",
+        lambda: {
+            "measured_commit": "c",
+            "measured_tree_sha": "t",
+            "ci_run_url": "https://ci/run/1",
+            "is_shallow": False,
+        },
+    )
+    report = _report(
+        tmp_path,
+        45.15,
+        files={
+            "src/app/a.py": 10.0,
+            "src/core/evaluation/b.py": 20.0,
+            "src/core/other/c.py": 30.0,
+        },
+    )
+    assert coverage_gate.snapshot(report) == 0
+    payload = json.loads(baseline.read_text(encoding="utf-8"))
+    assert payload["files"] == {
+        "src/app/a.py": 10.0,
+        "src/core/evaluation/b.py": 20.0,
+    }
+    assert payload["scopes"] == ["src/app/", "src/core/evaluation/"]
+    assert payload["ci_run_url"] == "https://ci/run/1"
+    assert payload["measured_by"] == (
+        "python -m pytest tests/unit --cov=src/app --cov=src/core/evaluation --cov-report=json"
+    )
+
+
+def test_verify_provenance_shallow_reports_commands(tmp_path, monkeypatch, capsys):
+    (tmp_path / ".git").mkdir()
+    (tmp_path / ".git" / "shallow").write_text("abc\n", encoding="utf-8")
+    monkeypatch.setattr(coverage_gate, "ROOT", tmp_path)
+    baseline = {"measured_commit": "abc123", "measured_tree_sha": "tree456"}
+    assert coverage_gate.verify_provenance(baseline) == 3
+    out = capsys.readouterr().out
+    assert "浅克隆" in out
+    assert "git cat-file -e abc123^{commit}" in out
+
+
+def test_verify_provenance_non_shallow_matches_tree(tmp_path, monkeypatch):
+    (tmp_path / ".git").mkdir()
+    monkeypatch.setattr(coverage_gate, "ROOT", tmp_path)
+    monkeypatch.setattr(
+        coverage_gate, "_git", lambda *args: "tree456" if "rev-parse" in args else ""
+    )
+    assert (
+        coverage_gate.verify_provenance(
+            {"measured_commit": "abc123", "measured_tree_sha": "tree456"}
+        )
+        == 0
+    )
+
+
+def test_verify_provenance_detects_tree_mismatch(tmp_path, monkeypatch, capsys):
+    (tmp_path / ".git").mkdir()
+    monkeypatch.setattr(coverage_gate, "ROOT", tmp_path)
+    monkeypatch.setattr(
+        coverage_gate, "_git", lambda *args: "other" if "rev-parse" in args else ""
+    )
+    assert (
+        coverage_gate.verify_provenance(
+            {"measured_commit": "abc123", "measured_tree_sha": "tree456"}
+        )
+        == 1
+    )
+    assert "tree 不匹配" in capsys.readouterr().out

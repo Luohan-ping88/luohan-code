@@ -22,6 +22,8 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
+import subprocess
 import sys
 from datetime import date
 from pathlib import Path
@@ -63,6 +65,89 @@ def _file_percent(data: dict, path: str) -> float | None:
     return None
 
 
+def _baseline_scopes(per_file: dict) -> list[str]:
+    """读取 per-file scope（兼容单 scope 旧格式与多 scope 新格式）。"""
+    scopes = per_file.get("scopes")
+    if isinstance(scopes, list) and scopes:
+        return [str(s) for s in scopes]
+    return [str(per_file.get("scope", "src/app/"))]
+
+
+def _git(*args: str) -> str | None:
+    """执行只读 git 命令；失败（浅克隆/无 git）返回 None。"""
+    try:
+        out = subprocess.run(
+            ["git", *args],
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+            timeout=20,
+            check=False,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return None
+    if out.returncode != 0:
+        return None
+    return out.stdout.strip() or None
+
+
+def collect_provenance() -> dict:
+    """采集基线 provenance：commit / tree sha / CI run URL / 是否浅克隆。"""
+    commit = _git("rev-parse", "HEAD")
+    tree = _git("rev-parse", "HEAD^{tree}")
+    ci_url = os.environ.get("PL5_CI_RUN_URL") or ""
+    if not ci_url and os.environ.get("GITHUB_RUN_ID"):
+        server = os.environ.get("GITHUB_SERVER_URL", "https://github.com").rstrip("/")
+        repo = os.environ.get("GITHUB_REPOSITORY", "")
+        ci_url = f"{server}/{repo}/actions/runs/{os.environ['GITHUB_RUN_ID']}"
+    return {
+        "measured_commit": commit,
+        "measured_tree_sha": tree,
+        "ci_run_url": ci_url or None,
+        "is_shallow": (ROOT / ".git" / "shallow").exists(),
+    }
+
+
+def verify_provenance(baseline: dict | None = None) -> int:
+    """核对 per-file 基线的 commit/tree 是否可在当前克隆中复现。
+
+    浅克隆（``.git/shallow`` 存在）无法证明历史 commit 存在，此时输出可复现
+    命令与剩余风险并返回 3（不伪装成 PASS）；非浅克隆校验 commit 对象与 tree。
+    """
+    per_file = baseline if baseline is not None else load_per_file_baseline()
+    if not per_file:
+        print("[coverage_gate] FAIL: per-file 基线不存在")
+        return 2
+    commit = str(per_file.get("measured_commit") or "")
+    tree = str(per_file.get("measured_tree_sha") or "")
+    if not commit or not tree:
+        print("[coverage_gate] FAIL: 基线缺少 measured_commit / measured_tree_sha")
+        return 2
+    if (ROOT / ".git" / "shallow").exists():
+        print(
+            "[coverage_gate] WARN: 当前是浅克隆，无法校验历史 commit/tree。\n"
+            f"  基线 commit={commit} tree={tree}\n"
+            "  可复现命令（在完整克隆上执行）:\n"
+            f"    git cat-file -e {commit}^{{commit}}\n"
+            f"    git rev-parse {commit}^{{tree}}   # 应等于 {tree}\n"
+            "    python scripts/lint/coverage_gate.py --verify-provenance\n"
+            "  剩余风险: 浅克隆仅能证明当前工作树，不能证明基线来自该 commit；"
+            "在完整克隆复核前，provenance 视为未验证。"
+        )
+        return 3
+    if _git("cat-file", "-e", f"{commit}^{{commit}}") is None:
+        print(f"[coverage_gate] FAIL: 基线 commit {commit} 不在当前仓库对象库中")
+        return 1
+    actual = _git("rev-parse", f"{commit}^{{tree}}")
+    if actual != tree:
+        print(
+            f"[coverage_gate] FAIL: tree 不匹配 baseline={tree} actual={actual} (commit={commit})"
+        )
+        return 1
+    print(f"[coverage_gate] PASS: provenance 可复现 commit={commit} tree={tree}")
+    return 0
+
+
 def check_per_file(report_path: Path, baseline: dict | None, data: dict) -> int:
     """per-file 只降不升档：任一登记文件覆盖率低于其基线即失败。"""
     if baseline is None:
@@ -84,7 +169,8 @@ def check_per_file(report_path: Path, baseline: dict | None, data: dict) -> int:
         if current < float(floor) - _EPSILON:
             regressions.append(f"{path}: {float(floor):.2f}% -> {current:.2f}%")
     print(
-        f"[coverage_gate] per-file 基线 {len(files)} 个文件（scope={baseline.get('scope', 'n/a')}），"
+        f"[coverage_gate] per-file 基线 {len(files)} 个文件"
+        f"（scope={' + '.join(_baseline_scopes(baseline))}），"
         f"实测 {measured} 个（报告未含 {len(missing)} 个）"
     )
     for path in missing:
@@ -138,21 +224,41 @@ def snapshot(report_path: Path) -> int:
 
     per_file = load_per_file_baseline() or {
         "scope": "src/app/",
-        "measured_by": "python -m pytest tests/unit --cov=src/app --cov-report=json",
-        "note": "per-file 棘轮：首批 src/app/*；只降不升。",
+        "scopes": ["src/app/"],
+        "measured_by": "python -m pytest tests/unit --cov=src/app --cov=src/core/evaluation --cov-report=json",
+        "note": "per-file 棘轮；只降不升。",
     }
-    scope = str(per_file.get("scope", "src/app/"))
+    scopes = _baseline_scopes(per_file)
     files = {
         path: round(_file_percent(data, path) or 0.0, 2)
         for path in (data.get("files") or {})
-        if path.startswith(scope)
+        if any(path.startswith(scope) for scope in scopes)
     }
     per_file["files"] = dict(sorted(files.items()))
+    per_file["scopes"] = scopes
+    per_file["scope"] = " + ".join(scopes)
     per_file["measured_at"] = date.today().isoformat()
+    provenance = collect_provenance()
+    per_file["measured_commit"] = provenance["measured_commit"]
+    per_file["measured_tree_sha"] = provenance["measured_tree_sha"]
+    per_file["ci_run_url"] = provenance["ci_run_url"]
+    per_file["measured_by"] = (
+        f"python -m pytest tests/unit --cov={' --cov='.join(s.strip('/') for s in scopes)} "
+        "--cov-report=json"
+    )
+    per_file["verify_commands"] = [
+        f"git cat-file -e {provenance['measured_commit']}^{{commit}}",
+        f"git rev-parse {provenance['measured_commit']}^{{tree}}  # 应等于 measured_tree_sha",
+        "python scripts/lint/coverage_gate.py --verify-provenance",
+    ]
+    per_file["note"] = (
+        "per-file 棘轮（只降不升）。scope 可扩展；新增文件在下一次 --snapshot 时纳入。"
+        "measured_tree_sha 是测量时工作树对应的 git tree，用于非浅克隆复核。"
+    )
     PER_FILE_BASELINE_PATH.write_text(
         json.dumps(per_file, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
     )
-    print(f"[coverage_gate] per-file snapshot written: {len(files)} files (scope={scope})")
+    print(f"[coverage_gate] per-file snapshot written: {len(files)} files (scope={per_file['scope']})")
     return 0
 
 
@@ -161,10 +267,17 @@ def main(argv: list[str] | None = None) -> int:
     group = parser.add_mutually_exclusive_group(required=True)
     group.add_argument("--check", action="store_true", help="回退即失败")
     group.add_argument("--snapshot", action="store_true", help="把基线更新为当前值")
+    group.add_argument(
+        "--verify-provenance",
+        action="store_true",
+        help="核对基线 commit/tree 是否可在当前克隆复现（浅克隆返回 3）",
+    )
     parser.add_argument(
         "--report", type=Path, default=DEFAULT_REPORT, help="pytest-cov JSON 报告路径"
     )
     args = parser.parse_args(argv)
+    if args.verify_provenance:
+        return verify_provenance()
     if not args.report.exists():
         print(f"[coverage_gate] FAIL: 覆盖率报告不存在: {args.report}")
         return 2

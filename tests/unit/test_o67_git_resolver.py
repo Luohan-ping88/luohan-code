@@ -103,6 +103,15 @@ def test_b_health_check_reports_real_state_under_gitless_path(monkeypatch):
     )
 
 
+def test_resolver_uses_registry_install_path(monkeypatch, tmp_path):
+    """注册表兜底：shutil.which 无结果时返回注册表解析出的 git.exe。"""
+    fake_git = tmp_path / "git.exe"
+    fake_git.write_bytes(b"")
+    monkeypatch.setattr("shutil.which", lambda *_args, **_kwargs: None)
+    monkeypatch.setattr(dc, "_resolve_git_from_registry", lambda: str(fake_git))
+    assert dc._resolve_git() == str(fake_git)
+
+
 def test_c_fallback_still_surfaces_failure(monkeypatch):
     """C（防腐烂）：解析失败回落 "git" 时，O-66 的 P2 留痕必须仍然生效。"""
     monkeypatch.setenv("PATH", _GITLESS_PATH)

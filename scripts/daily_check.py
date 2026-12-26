@@ -76,6 +76,52 @@ SEVERITY_P3 = "P3"  # 低优先级/建议
 # 工具函数
 # ---------------------------------------------------------------------------
 
+def _resolve_git_from_registry() -> str | None:
+    """[2026-12-26] 从 Windows 注册表解析 Git for Windows 安装路径。
+
+    依次读取 GitForWindows 的 InstallPath（HKLM、HKLM WOW6432Node、HKCU）
+    与 App Paths\\git.exe 的默认值；仅返回实际存在的文件。非 Windows 或
+    winreg 不可用时返回 None，由调用方继续既有候选路径。
+    """
+    if sys.platform != "win32":
+        return None
+    try:
+        import winreg
+    except ImportError:
+        return None
+
+    def _read_value(hive, subkey: str, value_name: str) -> str:
+        try:
+            with winreg.OpenKey(hive, subkey) as key:
+                value, _ = winreg.QueryValueEx(key, value_name)
+        except OSError:
+            return ""
+        if not value:
+            return ""
+        return str(value).strip().strip('"').strip()
+
+    install_keys = (
+        (winreg.HKEY_LOCAL_MACHINE, r"SOFTWARE\GitForWindows"),
+        (winreg.HKEY_LOCAL_MACHINE, r"SOFTWARE\WOW6432Node\GitForWindows"),
+        (winreg.HKEY_CURRENT_USER, r"SOFTWARE\GitForWindows"),
+    )
+    for hive, subkey in install_keys:
+        install_path = _read_value(hive, subkey, "InstallPath")
+        if not install_path:
+            continue
+        for rel in (r"cmd\git.exe", r"bin\git.exe"):
+            cand = Path(install_path) / rel
+            if cand.is_file():
+                return str(cand)
+
+    app_paths_key = r"SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\git.exe"
+    for hive in (winreg.HKEY_LOCAL_MACHINE, winreg.HKEY_CURRENT_USER):
+        exe_path = _read_value(hive, app_paths_key, "")
+        if exe_path and Path(exe_path).is_file():
+            return exe_path
+    return None
+
+
 def _resolve_git() -> str:
     """[O-67 2026-10-12] 解析 git 可执行文件，返回可直接交给 subprocess 的路径。
 
@@ -85,13 +131,18 @@ def _resolve_git() -> str:
     「修改 0 / 暂存 0 / 未跟踪 0」且状态 pass —— 这正是 O-66 留痕要暴露的
     fail-open 失真（真实工作区当时有 45 个未入库文件）。
 
-    兜底顺序：``shutil.which`` → 已知 PortableGit / 标准安装位 → 回落 ``"git"``。
+    兜底顺序：``shutil.which`` → Windows 注册表 → 已知 PortableGit /
+    标准安装位 → POSIX 兜底 → 回落 ``"git"``。
     全部失败时保留原行为（rc=-2 + P2 留痕），**不弱化任何既有判定**。
     """
     import os
     import shutil
 
     found = shutil.which("git")
+    if found:
+        return found
+
+    found = _resolve_git_from_registry()
     if found:
         return found
 

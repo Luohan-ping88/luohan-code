@@ -1,0 +1,8 @@
+# 活动告警快照（n=6，来源 models/alert_state.json）
+
+- [warning] source=system_health | system_health=degraded: alerts_unhealthy
+- [warning] source=auto_scheduler_v8 | 周期总耗时 8673s 超预算 7200s；最慢任务: [('training', 2692.4), ('evaluation', 1763.6), ('deep_strategy_optimization', 1020.5)]
+- [warning] source=auto_scheduler_v8 | 周期总耗时 8156s 超预算 7200s；最慢任务: [('training', 1942.0), ('evaluation', 1791.9), ('deep_strategy_optimization', 1073.9)]
+- [warning] source=auto_scheduler_v8 | 周期总耗时 7779s 超预算 7200s；最慢任务: [('training', 1841.5), ('evaluation', 1745.1), ('deep_strategy_optimization', 1015.2)]
+- [warning] source=auto_scheduler_v8 | 周期总耗时 14758s 超预算 7200s；最慢任务: [('training', 9062.3), ('evaluation', 1922.8), ('deep_strategy_optimization', 873.6)]
+- [ERROR] source=scheduler | 任务因上游失败被阻断: oc_decision_sweep, direction_admission_shadow

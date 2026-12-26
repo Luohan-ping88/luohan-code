@@ -1,0 +1,15 @@
+{
+  "source": "https://data.17500.cn/pl5_asc.txt (Chrome UA)",
+  "raw_file": "pl5_asc_20261226.txt",
+  "raw_sha256": "8c928663e92f4b6030863abc4005ea25b341a4743294c1a217b3b1e0bf5f79e2",
+  "csv_file": "pl5_draws.csv",
+  "csv_sha256": "66d57059374937ef09bed2661cd3d8e3c5b7db3f3b5a1c8617ed32a33972d263",
+  "n_draws": 7821,
+  "first_period": "2004001",
+  "first_date": "2004-11-14",
+  "last_period": "2026346",
+  "last_date": "2026-12-26",
+  "repo_overlap_checked": 7794,
+  "repo_overlap_mismatch": [],
+  "note": "只读副本；仓库 data/processed 未修改"
+}

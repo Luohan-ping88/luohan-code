@@ -1,0 +1,159 @@
+{
+  "workflow": "W1 full-history algorithmic randomness",
+  "env": {
+    "python": "3.13.5",
+    "platform": "Linux-6.18.5-x86_64-with-glibc2.41",
+    "numpy": "2.5.3",
+    "seed": 20261226,
+    "data_sha256": "00ef6032157677b97aed4af05e6f0ae43413f9424bc4b8e1b37a05d09065f59e"
+  },
+  "n_draws": 7821,
+  "period_range": [
+    "2004001",
+    "2026346"
+  ],
+  "date_range": [
+    "2004-11-14",
+    "2026-12-26"
+  ],
+  "lz76_positions": {
+    "label": "positions alphabet=10",
+    "items": {
+      "wan": {
+        "observed": 1891,
+        "null_mean": 1886.98,
+        "null_sd": 6.002,
+        "z": 0.67,
+        "p_lower": 0.2885572139303483,
+        "p_upper": 0.7661691542288557,
+        "n": 7821,
+        "alphabet": 10,
+        "reps": 200
+      },
+      "qian": {
+        "observed": 1887,
+        "null_mean": 1886.98,
+        "null_sd": 6.002,
+        "z": 0.003,
+        "p_lower": 0.5223880597014925,
+        "p_upper": 0.527363184079602,
+        "n": 7821,
+        "alphabet": 10,
+        "reps": 200
+      },
+      "bai": {
+        "observed": 1888,
+        "null_mean": 1886.98,
+        "null_sd": 6.002,
+        "z": 0.17,
+        "p_lower": 0.47761194029850745,
+        "p_upper": 0.582089552238806,
+        "n": 7821,
+        "alphabet": 10,
+        "reps": 200
+      },
+      "shi": {
+        "observed": 1882,
+        "null_mean": 1886.98,
+        "null_sd": 6.002,
+        "z": -0.83,
+        "p_lower": 0.8109452736318408,
+        "p_upper": 0.2537313432835821,
+        "n": 7821,
+        "alphabet": 10,
+        "reps": 200
+      },
+      "ge": {
+        "observed": 1891,
+        "null_mean": 1886.98,
+        "null_sd": 6.002,
+        "z": 0.67,
+        "p_lower": 0.2885572139303483,
+        "p_upper": 0.7661691542288557,
+        "n": 7821,
+        "alphabet": 10,
+        "reps": 200
+      }
+    },
+    "null_quantiles": {
+      "q05": 1878.0,
+      "q50": 1887.0,
+      "q95": 1897.0
+    }
+  },
+  "lz76_values": {
+    "label": "values/diffs alphabet=1e5",
+    "items": {
+      "values": {
+        "observed": 7546,
+        "null_mean": 7536.36,
+        "null_sd": 16.767,
+        "z": 0.575,
+        "p_lower": 0.297029702970297,
+        "p_upper": 0.7326732673267327,
+        "n": 7821,
+        "alphabet": 100000,
+        "reps": 100
+      },
+      "differences": {
+        "observed": 7540,
+        "null_mean": 7536.36,
+        "null_sd": 16.767,
+        "z": 0.217,
+        "p_lower": 0.42574257425742573,
+        "p_upper": 0.6237623762376238,
+        "n": 7821,
+        "alphabet": 100000,
+        "reps": 100
+      }
+    },
+    "null_quantiles": {
+      "q05": 7508.9,
+      "q50": 7536.0,
+      "q95": 7564.1
+    }
+  },
+  "lz76_seconds": 8.04,
+  "bm_gf2": {
+    "observed_max_L": 3912,
+    "null_mean": 3912.75,
+    "null_sd": 0.786,
+    "z": -0.954,
+    "p_upper": 1.0,
+    "p_lower": 0.47619047619047616,
+    "n": 7821,
+    "streams": 20,
+    "reps": 20,
+    "p": 2
+  },
+  "bm_gf2_seconds": 77.95,
+  "bm_gf5": {
+    "observed_max_L": 3911,
+    "null_mean": 3911.2,
+    "null_sd": 0.5,
+    "z": -0.4,
+    "p_upper": 1.0,
+    "p_lower": 0.8461538461538461,
+    "n": 7821,
+    "streams": 5,
+    "reps": 25,
+    "p": 5
+  },
+  "bm_gf5_seconds": 37.77,
+  "positive_controls": {
+    "bm_gf2_lfsr_order5": {
+      "L": 5,
+      "expect": 5
+    },
+    "bm_gf5_fibonacci": {
+      "L": 2,
+      "expect": 2
+    },
+    "lz76_periodic": {
+      "observed": 11,
+      "null_mean": 141.78,
+      "p_upper": 0.0196078431372549
+    }
+  },
+  "elapsed_seconds": 123.9
+}

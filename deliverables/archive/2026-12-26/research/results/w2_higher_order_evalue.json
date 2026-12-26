@@ -1,0 +1,283 @@
+{
+  "workflow": "W2 higher-order anytime-valid e-process",
+  "env": {
+    "python": "3.13.5",
+    "platform": "Linux-6.18.5-x86_64-with-glibc2.41",
+    "numpy": "2.5.3",
+    "seed": 20261226,
+    "data_sha256": "66d57059374937ef09bed2661cd3d8e3c5b7db3f3b5a1c8617ed32a33972d263"
+  },
+  "n_draws": 7821,
+  "thresholds": {
+    "log20": 2.995732273553991,
+    "log10": 2.302585092994046
+  },
+  "null_reps": 200,
+  "null": {
+    "marginal_kt(0)": {
+      "mean": 0.694,
+      "sd": 0.876,
+      "q50": 0.58,
+      "q95": 2.275,
+      "q99": 3.22
+    },
+    "orders_0_1": {
+      "mean": 0.724,
+      "sd": 0.832,
+      "q50": 0.427,
+      "q95": 2.481,
+      "q99": 3.508
+    },
+    "orders_0_1_2": {
+      "mean": 0.752,
+      "sd": 0.807,
+      "q50": 0.448,
+      "q95": 2.432,
+      "q99": 3.306
+    },
+    "orders_0_1_2_3": {
+      "mean": 0.799,
+      "sd": 0.882,
+      "q50": 0.485,
+      "q95": 2.424,
+      "q99": 3.774
+    }
+  },
+  "real": {
+    "wan": {
+      "marginal_kt(0)": {
+        "max_log_e": 0.58,
+        "max_e": 1.786,
+        "mc_p": 0.5174129353233831,
+        "reject_5pct": false
+      },
+      "orders_0_1": {
+        "max_log_e": 0.641,
+        "max_e": 1.899,
+        "mc_p": 0.3781094527363184,
+        "reject_5pct": false
+      },
+      "orders_0_1_2": {
+        "max_log_e": 1.277,
+        "max_e": 3.584,
+        "mc_p": 0.208955223880597,
+        "reject_5pct": false
+      },
+      "orders_0_1_2_3": {
+        "max_log_e": 1.579,
+        "max_e": 4.849,
+        "mc_p": 0.15920398009950248,
+        "reject_5pct": false
+      }
+    },
+    "qian": {
+      "marginal_kt(0)": {
+        "max_log_e": 0.0,
+        "max_e": 1.0,
+        "mc_p": 1.0,
+        "reject_5pct": false
+      },
+      "orders_0_1": {
+        "max_log_e": 0.0,
+        "max_e": 1.0,
+        "mc_p": 1.0,
+        "reject_5pct": false
+      },
+      "orders_0_1_2": {
+        "max_log_e": 0.0,
+        "max_e": 1.0,
+        "mc_p": 1.0,
+        "reject_5pct": false
+      },
+      "orders_0_1_2_3": {
+        "max_log_e": 0.0,
+        "max_e": 1.0,
+        "mc_p": 1.0,
+        "reject_5pct": false
+      }
+    },
+    "bai": {
+      "marginal_kt(0)": {
+        "max_log_e": 0.58,
+        "max_e": 1.786,
+        "mc_p": 0.5174129353233831,
+        "reject_5pct": false
+      },
+      "orders_0_1": {
+        "max_log_e": 0.365,
+        "max_e": 1.44,
+        "mc_p": 0.6169154228855721,
+        "reject_5pct": false
+      },
+      "orders_0_1_2": {
+        "max_log_e": 0.266,
+        "max_e": 1.304,
+        "mc_p": 0.7213930348258707,
+        "reject_5pct": false
+      },
+      "orders_0_1_2_3": {
+        "max_log_e": 0.209,
+        "max_e": 1.232,
+        "mc_p": 0.7711442786069652,
+        "reject_5pct": false
+      }
+    },
+    "shi": {
+      "marginal_kt(0)": {
+        "max_log_e": 0.916,
+        "max_e": 2.5,
+        "mc_p": 0.32338308457711445,
+        "reject_5pct": false
+      },
+      "orders_0_1": {
+        "max_log_e": 0.726,
+        "max_e": 2.066,
+        "mc_p": 0.3582089552238806,
+        "reject_5pct": false
+      },
+      "orders_0_1_2": {
+        "max_log_e": 0.585,
+        "max_e": 1.796,
+        "mc_p": 0.4129353233830846,
+        "reject_5pct": false
+      },
+      "orders_0_1_2_3": {
+        "max_log_e": 0.482,
+        "max_e": 1.62,
+        "mc_p": 0.5074626865671642,
+        "reject_5pct": false
+      }
+    },
+    "ge": {
+      "marginal_kt(0)": {
+        "max_log_e": 0.11,
+        "max_e": 1.116,
+        "mc_p": 0.6716417910447762,
+        "reject_5pct": false
+      },
+      "orders_0_1": {
+        "max_log_e": 0.688,
+        "max_e": 1.989,
+        "mc_p": 0.373134328358209,
+        "reject_5pct": false
+      },
+      "orders_0_1_2": {
+        "max_log_e": 1.24,
+        "max_e": 3.455,
+        "mc_p": 0.22885572139303484,
+        "reject_5pct": false
+      },
+      "orders_0_1_2_3": {
+        "max_log_e": 1.258,
+        "max_e": 3.52,
+        "mc_p": 0.24378109452736318,
+        "reject_5pct": false
+      }
+    }
+  },
+  "synthetic_power": {
+    "n": 1000,
+    "reps": 100,
+    "alternative": "X_t=(X_{t-2}+B_t) mod 10, B_t=1 w.p. delta else U{0..9} (marginal exactly uniform)",
+    "threshold": "max_t log E_t >= log 20",
+    "table": {
+      "0.0": {
+        "delta": 0.0,
+        "power": {
+          "marginal_kt(0)": 0.04,
+          "orders_0_1": 0.07,
+          "orders_0_1_2": 0.09,
+          "orders_0_1_2_3": 0.08
+        }
+      },
+      "0.02": {
+        "delta": 0.02,
+        "power": {
+          "marginal_kt(0)": 0.06,
+          "orders_0_1": 0.07,
+          "orders_0_1_2": 0.05,
+          "orders_0_1_2_3": 0.05
+        }
+      },
+      "0.05": {
+        "delta": 0.05,
+        "power": {
+          "marginal_kt(0)": 0.03,
+          "orders_0_1": 0.0,
+          "orders_0_1_2": 0.0,
+          "orders_0_1_2_3": 0.01
+        }
+      },
+      "0.1": {
+        "delta": 0.1,
+        "power": {
+          "marginal_kt(0)": 0.05,
+          "orders_0_1": 0.05,
+          "orders_0_1_2": 0.05,
+          "orders_0_1_2_3": 0.03
+        }
+      },
+      "0.2": {
+        "delta": 0.2,
+        "power": {
+          "marginal_kt(0)": 0.04,
+          "orders_0_1": 0.1,
+          "orders_0_1_2": 0.37,
+          "orders_0_1_2_3": 0.66
+        }
+      },
+      "0.5": {
+        "delta": 0.5,
+        "power": {
+          "marginal_kt(0)": 0.03,
+          "orders_0_1": 0.04,
+          "orders_0_1_2": 1.0,
+          "orders_0_1_2_3": 1.0
+        }
+      }
+    }
+  },
+  "synthetic_controls": {
+    "n": 1000,
+    "reps": 100,
+    "note": "fibonacci 是确定性二阶递推（应检出）；random_walk 条件分布恒均匀（任何条件预测 e 过程都无功效，检出率应≈α）",
+    "power": {
+      "fibonacci_mod10": {
+        "marginal_kt(0)": 1.0,
+        "orders_0_1": 1.0,
+        "orders_0_1_2": 1.0,
+        "orders_0_1_2_3": 1.0
+      },
+      "random_walk_mod10": {
+        "marginal_kt(0)": 0.06,
+        "orders_0_1": 0.04,
+        "orders_0_1_2": 0.04,
+        "orders_0_1_2_3": 0.04
+      }
+    }
+  },
+  "validity_check": {
+    "n_sims": 400,
+    "n_per_sim": 300,
+    "fraction_crossing_log20": 0.03,
+    "ville_alpha": 0.05,
+    "median_E_final": 0.000203,
+    "mean_E_final": 0.0341,
+    "note": "H0 下 P(∃t: E_t≥20) ≤ 0.05；样本均值因右尾极重而不稳定，仅作量级参考",
+    "meta": {
+      "orders": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "weights": [
+        0.25,
+        0.25,
+        0.25,
+        0.25
+      ]
+    }
+  },
+  "elapsed_seconds": 76.5
+}

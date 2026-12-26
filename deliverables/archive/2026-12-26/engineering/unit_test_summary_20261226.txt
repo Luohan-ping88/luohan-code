@@ -1,0 +1,13 @@
+=== pytest monitor + gate_v2 ===
+0.12s call     tests/unit/test_draw_process_monitor.py::TestFalseAlarm::test_cusum_threshold_gives_expected_arl
+0.05s call     tests/unit/test_gate_v2_evalue.py::test_stream_alpha_sums_to_alpha_over_hypotheses
+[33m======================= [32m134 passed[0m, [33m[1m2 warnings[0m[33m in 21.25s[0m[33m =======================[0m
+
+=== ruff ===
+All checks passed!
+
+=== big_file_gate ===
+
+[big_file_gate] PASS (no growth, no new giants)
+=== broad_except ===
+OK: 宽泛 except 总数 1842 == 基线（无回退）

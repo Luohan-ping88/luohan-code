@@ -1,0 +1,124 @@
+{
+  "claim": {
+    "claim_id": "nightly_20261226_familywise_alpha",
+    "claim_type": "theory",
+    "track": "land",
+    "mme": null,
+    "declared_effect": null,
+    "rollback_ready": true,
+    "reproducible": true,
+    "window_count": 1,
+    "payload": {
+      "require_prediction": false,
+      "mechanism": "family-wise alpha split (union bound)"
+    }
+  },
+  "evidence": {
+    "claim_id": "nightly_20261226_familywise_alpha",
+    "before": {
+      "sims": 150,
+      "periods": 300,
+      "false_alarms": 2,
+      "fpr": 0.013333333333333334
+    },
+    "after": {
+      "sims": 150,
+      "periods": 300,
+      "false_alarms": 1,
+      "fpr": 0.006666666666666667
+    },
+    "identities": [
+      {
+        "name": "alpha_per_position = alpha/5",
+        "claimed": 0.01,
+        "computed": 0.01,
+        "tol": 1e-12
+      },
+      {
+        "name": "threshold_per_position = log(1/(alpha/5))",
+        "claimed": 4.605170185988092,
+        "computed": 4.605170185988092,
+        "tol": 1e-09
+      },
+      {
+        "name": "family_threshold = log(1/alpha)",
+        "claimed": 2.995732273553991,
+        "computed": 2.995732273553991,
+        "tol": 1e-09
+      }
+    ],
+    "prediction": {
+      "name": "修正后族级 FPR ≤ α + 3σ_MC",
+      "pre_registered": true,
+      "value": 0.006666666666666667,
+      "bound": 0.10338539126015656,
+      "passed": true
+    },
+    "old_semantics_would_be": "每个位置 α=0.05，族级上界 0.25",
+    "note": "before/after 用同一 seed 但独立消耗随机数，只比较量级；恒等式为精确检查"
+  },
+  "decision": {
+    "claim_id": "nightly_20261226_familywise_alpha",
+    "claim_type": "theory",
+    "track": "land",
+    "verdict": "PASS",
+    "reasons": [
+      "identity_verified",
+      "independent_replication_ok"
+    ],
+    "checks": {
+      "identities": true,
+      "independent_replication": true,
+      "mc_bounds": true,
+      "mc_bounds_inconclusive": false
+    },
+    "stats": {
+      "alpha": 0.01,
+      "identities": [
+        {
+          "name": "alpha_per_position = alpha/5",
+          "abs_diff": 0.0,
+          "ok": true
+        },
+        {
+          "name": "threshold_per_position = log(1/(alpha/5))",
+          "abs_diff": 0.0,
+          "ok": true
+        },
+        {
+          "name": "family_threshold = log(1/alpha)",
+          "abs_diff": 0.0,
+          "ok": true
+        }
+      ],
+      "independent_replication": [
+        {
+          "name": "threshold_per_position 两种写法",
+          "rel_diff": 0.0,
+          "ok": true
+        }
+      ],
+      "mc_bounds": [
+        {
+          "name": "族级 FPR ≤ alpha (MC 150 sims × 300 期)",
+          "observed": 0.006666666666666667,
+          "bound": 0.05,
+          "mc_margin": 0.019933,
+          "status": "ok"
+        }
+      ]
+    },
+    "required_n": null,
+    "power_at_current_n": null,
+    "next_action": "理论主张成立：可合并（探索轨）；影响生产判定时需先落地为专题实验",
+    "note": ""
+  },
+  "merge": {
+    "allowed": true,
+    "track": "land",
+    "verdict": "PASS",
+    "blocked_by": [],
+    "actions": [],
+    "note": "落地轨：PASS + 可复现 + 回归 + 回滚，四者同时满足才允许改默认行为"
+  }
+}

@@ -1,0 +1,619 @@
+{
+  "config": {
+    "sigma": 0.218,
+    "mme": 0.005,
+    "sims": 400,
+    "ns": [
+      100,
+      300,
+      625,
+      1250,
+      2500,
+      5000,
+      10000,
+      20000,
+      38970
+    ]
+  },
+  "families": {
+    "aligned_effect_0.002": {
+      "kind": "aligned",
+      "effect": 0.002,
+      "eps": 0.1949,
+      "curves": {
+        "100": {
+          "old_accept": 0.0475,
+          "new_land_pass": 0.0,
+          "new_explore_pass": 0.0025,
+          "new_fail_absent": 0.0,
+          "new_harm_fail": 0.0
+        },
+        "300": {
+          "old_accept": 0.1075,
+          "new_land_pass": 0.0,
+          "new_explore_pass": 0.07,
+          "new_fail_absent": 0.0,
+          "new_harm_fail": 0.0025
+        },
+        "625": {
+          "old_accept": 0.1625,
+          "new_land_pass": 0.0,
+          "new_explore_pass": 0.255,
+          "new_fail_absent": 0.0,
+          "new_harm_fail": 0.0025
+        },
+        "1250": {
+          "old_accept": 0.24,
+          "new_land_pass": 0.0,
+          "new_explore_pass": 0.51,
+          "new_fail_absent": 0.0,
+          "new_harm_fail": 0.01
+        },
+        "2500": {
+          "old_accept": 0.4475,
+          "new_land_pass": 0.0,
+          "new_explore_pass": 0.7875,
+          "new_fail_absent": 0.0,
+          "new_harm_fail": 0.015
+        },
+        "5000": {
+          "old_accept": 0.7175,
+          "new_land_pass": 0.0,
+          "new_explore_pass": 0.96,
+          "new_fail_absent": 0.0,
+          "new_harm_fail": 0.0
+        },
+        "10000": {
+          "old_accept": 0.91,
+          "new_land_pass": 0.0,
+          "new_explore_pass": 0.9975,
+          "new_fail_absent": 0.0,
+          "new_harm_fail": 0.0
+        },
+        "20000": {
+          "old_accept": 0.995,
+          "new_land_pass": 0.0,
+          "new_explore_pass": 1.0,
+          "new_fail_absent": 0.0,
+          "new_harm_fail": 0.0
+        },
+        "38970": {
+          "old_accept": 1.0,
+          "new_land_pass": 0.0,
+          "new_explore_pass": 1.0,
+          "new_fail_absent": 0.0025,
+          "new_harm_fail": 0.0
+        }
+      }
+    },
+    "aligned_effect_0.005": {
+      "kind": "aligned",
+      "effect": 0.005,
+      "eps": 0.3128,
+      "curves": {
+        "100": {
+          "old_accept": 0.1225,
+          "new_land_pass": 0.0,
+          "new_explore_pass": 0.0725,
+          "new_fail_absent": 0.0,
+          "new_harm_fail": 0.0
+        },
+        "300": {
+          "old_accept": 0.22,
+          "new_land_pass": 0.0,
+          "new_explore_pass": 0.3875,
+          "new_fail_absent": 0.0,
+          "new_harm_fail": 0.0025
+        },
+        "625": {
+          "old_accept": 0.3025,
+          "new_land_pass": 0.0,
+          "new_explore_pass": 0.6175,
+          "new_fail_absent": 0.0,
+          "new_harm_fail": 0.0075
+        },
+        "1250": {
+          "old_accept": 0.55,
+          "new_land_pass": 0.0,
+          "new_explore_pass": 0.8675,
+          "new_fail_absent": 0.0,
+          "new_harm_fail": 0.0075
+        },
+        "2500": {
+          "old_accept": 0.7825,
+          "new_land_pass": 0.0,
+          "new_explore_pass": 0.97,
+          "new_fail_absent": 0.0,
+          "new_harm_fail": 0.0
+        },
+        "5000": {
+          "old_accept": 0.95,
+          "new_land_pass": 0.0,
+          "new_explore_pass": 0.9975,
+          "new_fail_absent": 0.0,
+          "new_harm_fail": 0.0
+        },
+        "10000": {
+          "old_accept": 0.9975,
+          "new_land_pass": 0.0,
+          "new_explore_pass": 1.0,
+          "new_fail_absent": 0.0,
+          "new_harm_fail": 0.0
+        },
+        "20000": {
+          "old_accept": 1.0,
+          "new_land_pass": 0.0,
+          "new_explore_pass": 1.0,
+          "new_fail_absent": 0.0,
+          "new_harm_fail": 0.0
+        },
+        "38970": {
+          "old_accept": 1.0,
+          "new_land_pass": 0.0,
+          "new_explore_pass": 1.0,
+          "new_fail_absent": 0.0,
+          "new_harm_fail": 0.0
+        }
+      }
+    },
+    "aligned_effect_0.01": {
+      "kind": "aligned",
+      "effect": 0.01,
+      "eps": 0.4495,
+      "curves": {
+        "100": {
+          "old_accept": 0.125,
+          "new_land_pass": 0.0,
+          "new_explore_pass": 0.2075,
+          "new_fail_absent": 0.0,
+          "new_harm_fail": 0.005
+        },
+        "300": {
+          "old_accept": 0.3,
+          "new_land_pass": 0.0,
+          "new_explore_pass": 0.615,
+          "new_fail_absent": 0.0,
+          "new_harm_fail": 0.015
+        },
+        "625": {
+          "old_accept": 0.4725,
+          "new_land_pass": 0.0,
+          "new_explore_pass": 0.86,
+          "new_fail_absent": 0.0,
+          "new_harm_fail": 0.005
+        },
+        "1250": {
+          "old_accept": 0.77,
+          "new_land_pass": 0.0,
+          "new_explore_pass": 0.9575,
+          "new_fail_absent": 0.0,
+          "new_harm_fail": 0.0
+        },
+        "2500": {
+          "old_accept": 0.9625,
+          "new_land_pass": 0.0,
+          "new_explore_pass": 0.9975,
+          "new_fail_absent": 0.0,
+          "new_harm_fail": 0.0
+        },
+        "5000": {
+          "old_accept": 1.0,
+          "new_land_pass": 0.005,
+          "new_explore_pass": 1.0,
+          "new_fail_absent": 0.0,
+          "new_harm_fail": 0.0
+        },
+        "10000": {
+          "old_accept": 1.0,
+          "new_land_pass": 0.055,
+          "new_explore_pass": 1.0,
+          "new_fail_absent": 0.0,
+          "new_harm_fail": 0.0
+        },
+        "20000": {
+          "old_accept": 1.0,
+          "new_land_pass": 0.3675,
+          "new_explore_pass": 1.0,
+          "new_fail_absent": 0.0,
+          "new_harm_fail": 0.0
+        },
+        "38970": {
+          "old_accept": 1.0,
+          "new_land_pass": 0.935,
+          "new_explore_pass": 1.0,
+          "new_fail_absent": 0.0,
+          "new_harm_fail": 0.0
+        }
+      }
+    },
+    "aligned_effect_0.02": {
+      "kind": "aligned",
+      "effect": 0.02,
+      "eps": 0.6494,
+      "curves": {
+        "100": {
+          "old_accept": 0.215,
+          "new_land_pass": 0.0,
+          "new_explore_pass": 0.3675,
+          "new_fail_absent": 0.0,
+          "new_harm_fail": 0.01
+        },
+        "300": {
+          "old_accept": 0.4675,
+          "new_land_pass": 0.0,
+          "new_explore_pass": 0.81,
+          "new_fail_absent": 0.0,
+          "new_harm_fail": 0.0
+        },
+        "625": {
+          "old_accept": 0.7475,
+          "new_land_pass": 0.01,
+          "new_explore_pass": 0.965,
+          "new_fail_absent": 0.0,
+          "new_harm_fail": 0.0
+        },
+        "1250": {
+          "old_accept": 0.9475,
+          "new_land_pass": 0.1125,
+          "new_explore_pass": 1.0,
+          "new_fail_absent": 0.0,
+          "new_harm_fail": 0.0
+        },
+        "2500": {
+          "old_accept": 0.995,
+          "new_land_pass": 0.4675,
+          "new_explore_pass": 1.0,
+          "new_fail_absent": 0.0,
+          "new_harm_fail": 0.0
+        },
+        "5000": {
+          "old_accept": 1.0,
+          "new_land_pass": 0.9025,
+          "new_explore_pass": 1.0,
+          "new_fail_absent": 0.0,
+          "new_harm_fail": 0.0
+        },
+        "10000": {
+          "old_accept": 1.0,
+          "new_land_pass": 0.9975,
+          "new_explore_pass": 1.0,
+          "new_fail_absent": 0.0,
+          "new_harm_fail": 0.0
+        },
+        "20000": {
+          "old_accept": 1.0,
+          "new_land_pass": 1.0,
+          "new_explore_pass": 1.0,
+          "new_fail_absent": 0.0,
+          "new_harm_fail": 0.0
+        },
+        "38970": {
+          "old_accept": 1.0,
+          "new_land_pass": 1.0,
+          "new_explore_pass": 1.0,
+          "new_fail_absent": 0.0,
+          "new_harm_fail": 0.0
+        }
+      }
+    },
+    "aligned_effect_0.05": {
+      "kind": "aligned",
+      "effect": 0.05,
+      "eps": 0.95,
+      "curves": {
+        "100": {
+          "old_accept": 0.295,
+          "new_land_pass": 0.0,
+          "new_explore_pass": 0.705,
+          "new_fail_absent": 0.0,
+          "new_harm_fail": 0.0075
+        },
+        "300": {
+          "old_accept": 0.79,
+          "new_land_pass": 0.105,
+          "new_explore_pass": 0.9775,
+          "new_fail_absent": 0.0,
+          "new_harm_fail": 0.005
+        },
+        "625": {
+          "old_accept": 0.965,
+          "new_land_pass": 0.56,
+          "new_explore_pass": 0.9975,
+          "new_fail_absent": 0.0,
+          "new_harm_fail": 0.0
+        },
+        "1250": {
+          "old_accept": 0.9975,
+          "new_land_pass": 0.9625,
+          "new_explore_pass": 1.0,
+          "new_fail_absent": 0.0,
+          "new_harm_fail": 0.0
+        },
+        "2500": {
+          "old_accept": 1.0,
+          "new_land_pass": 1.0,
+          "new_explore_pass": 1.0,
+          "new_fail_absent": 0.0,
+          "new_harm_fail": 0.0
+        },
+        "5000": {
+          "old_accept": 1.0,
+          "new_land_pass": 1.0,
+          "new_explore_pass": 1.0,
+          "new_fail_absent": 0.0,
+          "new_harm_fail": 0.0
+        },
+        "10000": {
+          "old_accept": 1.0,
+          "new_land_pass": 1.0,
+          "new_explore_pass": 1.0,
+          "new_fail_absent": 0.0,
+          "new_harm_fail": 0.0
+        },
+        "20000": {
+          "old_accept": 1.0,
+          "new_land_pass": 1.0,
+          "new_explore_pass": 1.0,
+          "new_fail_absent": 0.0,
+          "new_harm_fail": 0.0
+        },
+        "38970": {
+          "old_accept": 1.0,
+          "new_land_pass": 1.0,
+          "new_explore_pass": 1.0,
+          "new_fail_absent": 0.0,
+          "new_harm_fail": 0.0
+        }
+      }
+    },
+    "misaligned_effect_0.02": {
+      "kind": "misaligned",
+      "effect": 0.02,
+      "curves": {
+        "100": {
+          "old_accept": 0.0,
+          "new_land_pass": 0.0,
+          "new_explore_pass": 0.005,
+          "new_fail_absent": 0.0,
+          "new_harm_fail": 0.3025
+        },
+        "300": {
+          "old_accept": 0.0,
+          "new_land_pass": 0.0,
+          "new_explore_pass": 0.0025,
+          "new_fail_absent": 0.0,
+          "new_harm_fail": 0.87
+        },
+        "625": {
+          "old_accept": 0.0,
+          "new_land_pass": 0.0,
+          "new_explore_pass": 0.0,
+          "new_fail_absent": 0.1875,
+          "new_harm_fail": 0.9925
+        },
+        "1250": {
+          "old_accept": 0.0,
+          "new_land_pass": 0.0,
+          "new_explore_pass": 0.0,
+          "new_fail_absent": 0.87,
+          "new_harm_fail": 1.0
+        },
+        "2500": {
+          "old_accept": 0.0,
+          "new_land_pass": 0.0,
+          "new_explore_pass": 0.0,
+          "new_fail_absent": 1.0,
+          "new_harm_fail": 1.0
+        },
+        "5000": {
+          "old_accept": 0.0,
+          "new_land_pass": 0.0,
+          "new_explore_pass": 0.0,
+          "new_fail_absent": 1.0,
+          "new_harm_fail": 1.0
+        },
+        "10000": {
+          "old_accept": 0.0,
+          "new_land_pass": 0.0,
+          "new_explore_pass": 0.0,
+          "new_fail_absent": 1.0,
+          "new_harm_fail": 1.0
+        },
+        "20000": {
+          "old_accept": 0.0,
+          "new_land_pass": 0.0,
+          "new_explore_pass": 0.0,
+          "new_fail_absent": 1.0,
+          "new_harm_fail": 1.0
+        },
+        "38970": {
+          "old_accept": 0.0,
+          "new_land_pass": 0.0,
+          "new_explore_pass": 0.0,
+          "new_fail_absent": 1.0,
+          "new_harm_fail": 1.0
+        }
+      }
+    },
+    "null_uniform": {
+      "kind": "null_uniform",
+      "effect": 0.0,
+      "curves": {
+        "100": {
+          "old_accept": 0.0,
+          "new_land_pass": 0.0,
+          "new_explore_pass": 0.0,
+          "new_fail_absent": 0.0,
+          "new_harm_fail": 0.0
+        },
+        "300": {
+          "old_accept": 0.0,
+          "new_land_pass": 0.0,
+          "new_explore_pass": 0.0,
+          "new_fail_absent": 0.0,
+          "new_harm_fail": 0.0
+        },
+        "625": {
+          "old_accept": 0.0,
+          "new_land_pass": 0.0,
+          "new_explore_pass": 0.0,
+          "new_fail_absent": 0.0,
+          "new_harm_fail": 0.0
+        },
+        "1250": {
+          "old_accept": 0.0,
+          "new_land_pass": 0.0,
+          "new_explore_pass": 0.0,
+          "new_fail_absent": 0.0,
+          "new_harm_fail": 0.0
+        },
+        "2500": {
+          "old_accept": 0.0,
+          "new_land_pass": 0.0,
+          "new_explore_pass": 0.0,
+          "new_fail_absent": 0.0,
+          "new_harm_fail": 0.0
+        },
+        "5000": {
+          "old_accept": 0.0,
+          "new_land_pass": 0.0,
+          "new_explore_pass": 0.0,
+          "new_fail_absent": 0.0,
+          "new_harm_fail": 0.0
+        },
+        "10000": {
+          "old_accept": 0.0,
+          "new_land_pass": 0.0,
+          "new_explore_pass": 0.0,
+          "new_fail_absent": 0.0,
+          "new_harm_fail": 0.0
+        },
+        "20000": {
+          "old_accept": 0.0,
+          "new_land_pass": 0.0,
+          "new_explore_pass": 0.0,
+          "new_fail_absent": 0.0,
+          "new_harm_fail": 0.0
+        },
+        "38970": {
+          "old_accept": 0.0,
+          "new_land_pass": 0.0,
+          "new_explore_pass": 0.0,
+          "new_fail_absent": 1.0,
+          "new_harm_fail": 0.0
+        }
+      }
+    },
+    "null_noise": {
+      "kind": "null_noise",
+      "effect": 0.0,
+      "curves": {
+        "100": {
+          "old_accept": 0.0025,
+          "new_land_pass": 0.0,
+          "new_explore_pass": 0.005,
+          "new_fail_absent": 0.49,
+          "new_harm_fail": 0.9625
+        },
+        "300": {
+          "old_accept": 0.0,
+          "new_land_pass": 0.0,
+          "new_explore_pass": 0.0,
+          "new_fail_absent": 0.9325,
+          "new_harm_fail": 0.9975
+        },
+        "625": {
+          "old_accept": 0.0,
+          "new_land_pass": 0.0,
+          "new_explore_pass": 0.0,
+          "new_fail_absent": 0.995,
+          "new_harm_fail": 1.0
+        },
+        "1250": {
+          "old_accept": 0.0,
+          "new_land_pass": 0.0,
+          "new_explore_pass": 0.0,
+          "new_fail_absent": 1.0,
+          "new_harm_fail": 1.0
+        },
+        "2500": {
+          "old_accept": 0.0,
+          "new_land_pass": 0.0,
+          "new_explore_pass": 0.0,
+          "new_fail_absent": 1.0,
+          "new_harm_fail": 1.0
+        },
+        "5000": {
+          "old_accept": 0.0,
+          "new_land_pass": 0.0,
+          "new_explore_pass": 0.0,
+          "new_fail_absent": 1.0,
+          "new_harm_fail": 1.0
+        },
+        "10000": {
+          "old_accept": 0.0,
+          "new_land_pass": 0.0,
+          "new_explore_pass": 0.0,
+          "new_fail_absent": 1.0,
+          "new_harm_fail": 1.0
+        },
+        "20000": {
+          "old_accept": 0.0,
+          "new_land_pass": 0.0,
+          "new_explore_pass": 0.0,
+          "new_fail_absent": 1.0,
+          "new_harm_fail": 1.0
+        },
+        "38970": {
+          "old_accept": 0.0,
+          "new_land_pass": 0.0,
+          "new_explore_pass": 0.0,
+          "new_fail_absent": 1.0,
+          "new_harm_fail": 1.0
+        }
+      }
+    }
+  },
+  "required_n": [
+    {
+      "effect": 0.002,
+      "old_accept_n80": 10000,
+      "new_land_n80": null,
+      "analytic_old_n": 73455,
+      "analytic_new_n": 12601,
+      "analytic_absence_n": 11212
+    },
+    {
+      "effect": 0.005,
+      "old_accept_n80": 5000,
+      "new_land_n80": null,
+      "analytic_old_n": 11753,
+      "analytic_new_n": 2896,
+      "analytic_absence_n": 2395
+    },
+    {
+      "effect": 0.01,
+      "old_accept_n80": 2500,
+      "new_land_n80": 38970,
+      "analytic_old_n": 2939,
+      "analytic_new_n": 1058,
+      "analytic_absence_n": 828
+    },
+    {
+      "effect": 0.02,
+      "old_accept_n80": 1250,
+      "new_land_n80": 5000,
+      "analytic_old_n": 735,
+      "analytic_new_n": 418,
+      "analytic_absence_n": 312
+    },
+    {
+      "effect": 0.05,
+      "old_accept_n80": 625,
+      "new_land_n80": 1250,
+      "analytic_old_n": 118,
+      "analytic_new_n": 135,
+      "analytic_absence_n": 96
+    }
+  ]
+}

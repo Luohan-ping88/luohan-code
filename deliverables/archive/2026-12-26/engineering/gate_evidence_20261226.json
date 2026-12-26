@@ -1,0 +1,44 @@
+{
+  "claim_id": "nightly_20261226_familywise_alpha",
+  "before": {
+    "sims": 150,
+    "periods": 300,
+    "false_alarms": 2,
+    "fpr": 0.013333333333333334
+  },
+  "after": {
+    "sims": 150,
+    "periods": 300,
+    "false_alarms": 1,
+    "fpr": 0.006666666666666667
+  },
+  "identities": [
+    {
+      "name": "alpha_per_position = alpha/5",
+      "claimed": 0.01,
+      "computed": 0.01,
+      "tol": 1e-12
+    },
+    {
+      "name": "threshold_per_position = log(1/(alpha/5))",
+      "claimed": 4.605170185988092,
+      "computed": 4.605170185988092,
+      "tol": 1e-09
+    },
+    {
+      "name": "family_threshold = log(1/alpha)",
+      "claimed": 2.995732273553991,
+      "computed": 2.995732273553991,
+      "tol": 1e-09
+    }
+  ],
+  "prediction": {
+    "name": "修正后族级 FPR ≤ α + 3σ_MC",
+    "pre_registered": true,
+    "value": 0.006666666666666667,
+    "bound": 0.10338539126015656,
+    "passed": true
+  },
+  "old_semantics_would_be": "每个位置 α=0.05，族级上界 0.25",
+  "note": "before/after 用同一 seed 但独立消耗随机数，只比较量级；恒等式为精确检查"
+}

@@ -1,0 +1,7 @@
+{
+  "remote_main": "259c69af86c8f39607149fb75451d460337258ac\trefs/heads/main",
+  "branches": "main                          259c69a docs(sync): 更新文档总索引为全量 577 文件\n  nightly/20261226              d83c55e fix(evaluation): 开奖监测聚合报警改为族级 alpha（每位置 alpha/5），并补 3 项并集界测试\n* research/pl5-radical-20261226 da4a1d9 docs(engineering): 2026-12-26 夜间迭代报告与质量梳理\n  trae/agent-e143cdd4ab6a0977   259c69a docs(sync): 更新文档总索引为全量 577 文件",
+  "research_head": "da4a1d94bee942b08defc443af080b8ac812a3b5",
+  "nightly_head": "d83c55e006aa1eb4433322c52d8b056ad1f4620d",
+  "worktrees": "/workspace/luohan-code-w4n1vz8q  da4a1d9 [research/pl5-radical-20261226]"
+}

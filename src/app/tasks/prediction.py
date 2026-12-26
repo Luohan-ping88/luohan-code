@@ -6,6 +6,12 @@ import json
 
 from src.core.adaptive.period_calendar import HOLD, compute_next_period
 from src.core.config import LOGS_DIR
+from src.core.features.contract import (
+    DEFAULT_MISSING_RATIO_LIMIT,
+    FeatureContract,
+    prepare_inference_frame,
+)
+from src.core.utils.errors import ModelError
 from src.core.utils.logger import get_logger
 from src.core.utils.time_utils import now_utc8
 
@@ -97,34 +103,16 @@ def run_final_prediction(self):
 
         # 生成特征（使用预测特征配置）
         engineer = FeatureEngineer(enable_parallel=False)
-        features = engineer.extract_all_features(
+        prepared = prepare_inference_frame(
             data,
-            select_top=feat_setup["select_top"],
-            feature_selection_method=feat_setup["feature_selection_method"],
-            detect_drift=False,
-            enable_scaler=False,
-            honor_contract=True,
+            engineer,
+            contract=FeatureContract.from_setup_dict(feat_setup),
+            missing_ratio_limit=DEFAULT_MISSING_RATIO_LIMIT,
+            error_wrapper=ModelError,
+            log_prefix="[final_prediction] ",
         )
-        if feat_setup["use_version"]:
-            features = self._ensure_feature_consistency(features, feat_setup["feature_cols"])
-
-        # 计算特征列
-        feature_cols = [
-            col
-            for col in features.columns
-            if col
-            not in [
-                "date",
-                "period",
-                "full_number",
-                "parse_line",
-                "wan",
-                "qian",
-                "bai",
-                "shi",
-                "ge",
-            ]
-        ]
+        features = prepared.frame
+        feature_cols = prepared.feature_cols
 
         # 【V10.4修复】确保模型就绪（旧模型被特征管道版本检查拒绝时自动重训练）
         predictor, aligned_cols = self._ensure_model_ready(

@@ -10,10 +10,8 @@ import ssl
 import numpy as np
 
 from src.core.features.contract import (
-    align_features_to_contract,
     load_cached_feature_config,
-    resolve_contract_feature_cols,
-    split_feature_columns,
+    prepare_inference_frame,
 )
 from src.core.utils.atomic_io import atomic_write_json
 from src.core.utils.logger import logger
@@ -549,34 +547,22 @@ def _read_predicted_at_from_logs(logs_dir, period, prediction_source):
 
 
 def _build_inference_features(df, engineer, *, log_prefix: str = "  "):
-    """即时推理的唯一特征装配入口：解析契约 → 特征工程 → 契约对齐。
+    """即时推理的唯一特征装配入口（薄封装）。
 
-    与日循环共用 ``src/core/features/contract.py``，保证「训练列 = 推理列」。
-    缺失列只告警不拒绝（analyze 历史语义），契约断裂的硬拒绝由主链训练/预测侧负责。
+    契约解析/特征抽取/对齐全部收敛到 ``prepare_inference_frame``，与日循环共用同一
+    调用约定；缺失列只告警不拒绝（analyze 历史语义），硬拒绝由训练/预测侧负责。
     """
     from src.core.config import LOGS_DIR, MODELS_DIR
 
-    contract = resolve_contract_feature_cols(
+    prepared = prepare_inference_frame(
+        df,
+        engineer,
         fallback_config_loader=lambda: load_cached_feature_config([LOGS_DIR, MODELS_DIR]),
         fallback_method_default=None,
+        missing_ratio_limit=None,
         log_prefix=log_prefix,
     )
-    df_features = engineer.extract_all_features(
-        df,
-        select_top=contract.select_top,
-        feature_selection_method=contract.feature_selection_method,
-        honor_contract=True,
-    )
-    if contract.use_version and contract.feature_cols:
-        df_features = align_features_to_contract(
-            df_features,
-            contract.feature_cols,
-            missing_ratio_limit=None,
-            log_prefix=log_prefix,
-        )
-    feature_cols = split_feature_columns(df_features.columns)
-    logger.info("%s特征工程完成: %d 个特征", log_prefix, len(feature_cols))
-    return df_features, feature_cols, contract
+    return prepared.frame, prepared.feature_cols, prepared.contract
 
 
 def analyze_and_send(verification_results=None, precomputed_predictions=None, send_email: bool = True, research_summary: str | None = None):  # 需人工确认（隐式 Optional）

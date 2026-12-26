@@ -66,8 +66,11 @@ from src.app._task_graph import (
 )
 from src.core.config import LOGS_DIR, MODELS_DIR, RESULTS_DIR
 from src.core.features.contract import (
+    DEFAULT_MISSING_RATIO_LIMIT,
+    FeatureContract,
     FeatureContractError,
     align_features_to_contract,
+    prepare_inference_frame,
     resolve_contract_feature_cols,
 )
 from src.core.features.feature_version_manager import (
@@ -4672,34 +4675,16 @@ class AutoSchedulerV8(TaskHandlersMixin):
 
             # 生成特征（使用预测特征配置）
             engineer = FeatureEngineer(enable_parallel=False)
-            features = engineer.extract_all_features(
+            prepared = prepare_inference_frame(
                 data,
-                select_top=feat_setup["select_top"],
-                feature_selection_method=feat_setup["feature_selection_method"],
-                detect_drift=False,
-                enable_scaler=False,
-                honor_contract=True,
+                engineer,
+                contract=FeatureContract.from_setup_dict(feat_setup),
+                missing_ratio_limit=DEFAULT_MISSING_RATIO_LIMIT,
+                error_wrapper=ModelError,
+                log_prefix="[推理特征] ",
             )
-            if feat_setup["use_version"]:
-                features = self._ensure_feature_consistency(features, feat_setup["feature_cols"])
-
-            # 计算特征列
-            feature_cols = [
-                col
-                for col in features.columns
-                if col
-                not in [
-                    "date",
-                    "period",
-                    "full_number",
-                    "parse_line",
-                    "wan",
-                    "qian",
-                    "bai",
-                    "shi",
-                    "ge",
-                ]
-            ]
+            features = prepared.frame
+            feature_cols = prepared.feature_cols
 
             # 【V10.5修复】使用 _ensure_model_ready 加载/训练模型并对齐特征
             predictor, aligned_feature_cols = self._ensure_model_ready(
@@ -4836,34 +4821,16 @@ class AutoSchedulerV8(TaskHandlersMixin):
 
             # 生成特征（使用预测特征配置）
             engineer = FeatureEngineer(enable_parallel=False)
-            features = engineer.extract_all_features(
+            prepared = prepare_inference_frame(
                 data,
-                select_top=feat_setup["select_top"],
-                feature_selection_method=feat_setup["feature_selection_method"],
-                detect_drift=False,
-                enable_scaler=False,
-                honor_contract=True,
+                engineer,
+                contract=FeatureContract.from_setup_dict(feat_setup),
+                missing_ratio_limit=DEFAULT_MISSING_RATIO_LIMIT,
+                error_wrapper=ModelError,
+                log_prefix="[推理特征] ",
             )
-            if feat_setup["use_version"]:
-                features = self._ensure_feature_consistency(features, feat_setup["feature_cols"])
-
-            # 计算特征列
-            feature_cols = [
-                col
-                for col in features.columns
-                if col
-                not in [
-                    "date",
-                    "period",
-                    "full_number",
-                    "parse_line",
-                    "wan",
-                    "qian",
-                    "bai",
-                    "shi",
-                    "ge",
-                ]
-            ]
+            features = prepared.frame
+            feature_cols = prepared.feature_cols
 
             # 【V10.4修复】确保模型就绪（旧模型因特征管道版本升级被拒绝，将自动重训练）
             predictor, aligned_cols = self._ensure_model_ready(
@@ -5289,16 +5256,15 @@ class AutoSchedulerV8(TaskHandlersMixin):
 
             # 3. 生成特征（使用预测特征配置）
             engineer = FeatureEngineer(enable_parallel=False)
-            features = engineer.extract_all_features(
+            prepared = prepare_inference_frame(
                 data,
-                select_top=feat_setup["select_top"],
-                feature_selection_method=feat_setup["feature_selection_method"],
-                detect_drift=False,
-                enable_scaler=False,
-                honor_contract=True,
+                engineer,
+                contract=FeatureContract.from_setup_dict(feat_setup),
+                missing_ratio_limit=DEFAULT_MISSING_RATIO_LIMIT,
+                error_wrapper=ModelError,
+                log_prefix="[推理特征] ",
             )
-            if feat_setup["use_version"]:
-                features = self._ensure_feature_consistency(features, feat_setup["feature_cols"])
+            features = prepared.frame
 
             # 【V10.3优化】检查特征一致性
             logger.info(f"步骤3.1 [{round_name}]: 检查特征一致性...")
@@ -6133,16 +6099,15 @@ class AutoSchedulerV8(TaskHandlersMixin):
 
             # 3. 生成特征（使用预测特征配置）
             engineer = FeatureEngineer(enable_parallel=False)
-            features = engineer.extract_all_features(
+            prepared = prepare_inference_frame(
                 data,
-                select_top=feat_setup["select_top"],
-                feature_selection_method=feat_setup["feature_selection_method"],
-                detect_drift=False,
-                enable_scaler=False,
-                honor_contract=True,
+                engineer,
+                contract=FeatureContract.from_setup_dict(feat_setup),
+                missing_ratio_limit=DEFAULT_MISSING_RATIO_LIMIT,
+                error_wrapper=ModelError,
+                log_prefix="[推理特征] ",
             )
-            if feat_setup["use_version"]:
-                features = self._ensure_feature_consistency(features, feat_setup["feature_cols"])
+            features = prepared.frame
             # 【BUG-3修复】与其他任务保持一致，排除 period/full_number/parse_line
             feature_cols = [
                 col

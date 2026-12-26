@@ -66,6 +66,28 @@ class FeatureContract:
             "use_version": self.use_version,
         }
 
+    @classmethod
+    def from_setup_dict(cls, setup: Mapping | None) -> FeatureContract:
+        """从历史 ``feat_setup`` 字典重建契约（推理期调用方零改动迁移用）。"""
+        data = setup or {}
+        return cls(
+            select_top=data.get("select_top"),
+            feature_selection_method=data.get("feature_selection_method", "rfe"),
+            feature_cols=tuple(data.get("feature_cols") or ()),
+            use_version=bool(data.get("use_version", False)),
+            source="setup_dict",
+        )
+
+
+@dataclass(frozen=True)
+class InferenceFrame:
+    """推理期特征装配结果：特征表 + 模型特征列 + 生效契约。"""
+
+    frame: object
+    feature_cols: list[str]
+    contract: FeatureContract
+
+
 
 def _default_version_loader() -> Mapping | None:
     from src.core.features.feature_version_manager import get_feature_version_manager
@@ -240,6 +262,89 @@ def split_feature_columns(columns: Sequence[str], *, base_columns: Sequence[str]
     """从列清单中剔除基础列，返回模型特征列（保持原顺序）。"""
     base = set(base_columns)
     return [c for c in columns if c not in base]
+
+
+def inference_extract_kwargs(
+    contract: FeatureContract,
+    *,
+    enable_scaler: bool = False,
+    detect_drift: bool = False,
+) -> dict:
+    """推理期特征抽取的**唯一调用约定**（select_top / 方法 / 契约开关）。
+
+    历史问题：``select_top`` 在 21 个文件里各自拼装，训练/推理/评估对
+    ``honor_contract``、``detect_drift``、``enable_scaler`` 的默认取法不一致，
+    列顺序漂移可绕过契约单点。此处把推理期约定固化为一处，调用方只传契约。
+    """
+    return {
+        "select_top": contract.select_top,
+        "feature_selection_method": contract.feature_selection_method,
+        "honor_contract": True,
+        "detect_drift": detect_drift,
+        "enable_scaler": enable_scaler,
+    }
+
+
+def prepare_inference_frame(
+    df,
+    engineer,
+    *,
+    contract: FeatureContract | None = None,
+    fallback_config_loader: Callable[[], Mapping | None] | None = None,
+    fallback_error_select_top: int | None = 50,
+    fallback_method_default: str | None = "rfe",
+    missing_ratio_limit: float | None = None,
+    error_wrapper: Callable[[str], Exception] | None = None,
+    log_prefix: str = "[推理特征] ",
+    extract_overrides: Mapping | None = None,
+) -> InferenceFrame:
+    """推理期特征装配单点：解析契约 → 特征工程 → 契约对齐 → 计算特征列。
+
+    行为与历史调用方逐项等价（默认 ``detect_drift=False`` / ``enable_scaler=False`` /
+    ``honor_contract=True``）；差异只在「调用约定集中」，不改变任何数值。
+
+    Args:
+        df: 原始历史数据。
+        engineer: ``FeatureEngineer`` 实例。
+        contract: 已解析契约；None 时按版本优先/缓存兜底解析。
+        fallback_config_loader: 契约解析的缓存配置加载器（契约缺省时使用）。
+        fallback_error_select_top: 兜底配置读取异常时的 select_top。
+        fallback_method_default: 缓存配置缺方法时的默认值。
+        missing_ratio_limit: 缺失列占比上限；None 表示只告警（analyze 历史语义）。
+        error_wrapper: 契约断裂异常包装器（调用方保留既有异常类型，如 ModelError）。
+        log_prefix: 日志前缀。
+        extract_overrides: 覆盖 ``inference_extract_kwargs`` 个别键（如关闭漂移检测）。
+
+    Returns:
+        :class:`InferenceFrame`：对齐后的特征表、模型特征列、生效契约。
+    """
+    resolved = contract or resolve_contract_feature_cols(
+        fallback_config_loader=fallback_config_loader,
+        fallback_error_select_top=fallback_error_select_top,
+        fallback_method_default=fallback_method_default,
+        log_prefix=log_prefix,
+    )
+    kwargs = inference_extract_kwargs(resolved)
+    if extract_overrides:
+        kwargs.update(dict(extract_overrides))
+
+    frame = engineer.extract_all_features(df, **kwargs)
+    if resolved.use_version and resolved.feature_cols:
+        try:
+            frame = align_features_to_contract(
+                frame,
+                resolved.feature_cols,
+                missing_ratio_limit=missing_ratio_limit,
+                log_prefix=log_prefix,
+            )
+        except FeatureContractError as exc:
+            if error_wrapper is not None:
+                raise error_wrapper(str(exc)) from exc
+            raise
+    feature_cols = split_feature_columns(frame.columns)
+    logger.info("%s特征工程完成: %d 个特征", log_prefix, len(feature_cols))
+    return InferenceFrame(frame=frame, feature_cols=feature_cols, contract=resolved)
+
 
 
 def load_cached_feature_config(config_dirs: Sequence) -> dict | None:

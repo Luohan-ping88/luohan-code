@@ -1,0 +1,303 @@
+From 975951416a4d8c3445b2d01a026bc34b65e080c7 Mon Sep 17 00:00:00 2001
+From: PL5 Engineering Bot <engineering-bot@pl5.local>
+Date: Fri, 25 Dec 2026 23:33:03 +0800
+Subject: [PATCH 3/4] =?UTF-8?q?chore(ci):=20=E8=A6=86=E7=9B=96=E7=8E=87?=
+ =?UTF-8?q?=E9=97=A8=E7=A6=81=E5=A2=9E=E5=8A=A0=20per-file=20=E6=A3=98?=
+ =?UTF-8?q?=E8=BD=AE=E5=B9=B6=E6=94=B6=E6=95=9B=E5=AE=BD=E6=B3=9B=20except?=
+ =?UTF-8?q?=20=E5=9F=BA=E7=BA=BF?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+- coverage_gate 新增 per-file 只降不升档：coverage_per_file_baseline.json
+  首批登记 src/app/*（15 个文件，scope 可扩展）；任一文件回退即 FAIL，
+  避免「拆大文件/删代码」被全局总量掩盖
+- --snapshot 同时刷新全局与 per-file 基线（同一份报告、同一次测量）
+- 新增 4 条 per-file 回归测试（回退阻断/持平/报告缺文件仅告警/snapshot 只收 scope 内）
+- broad_except 基线 1845→1842（gate_v2 scipy 兜底 4 处收窄为 ImportError +
+  特征契约单点化净减），由 --update-baseline 重算
+---
+ scripts/lint/broad_except_baseline.json      |  4 +-
+ scripts/lint/coverage_gate.py                | 93 ++++++++++++++++++--
+ scripts/lint/coverage_per_file_baseline.json | 24 +++++
+ tests/unit/test_coverage_gate.py             | 59 ++++++++++++-
+ 4 files changed, 169 insertions(+), 11 deletions(-)
+ create mode 100644 scripts/lint/coverage_per_file_baseline.json
+
+diff --git a/scripts/lint/broad_except_baseline.json b/scripts/lint/broad_except_baseline.json
+index 2340968..eb87883 100644
+--- a/scripts/lint/broad_except_baseline.json
++++ b/scripts/lint/broad_except_baseline.json
+@@ -1,7 +1,7 @@
+ {
+-  "total": 1845,
++  "total": 1842,
+   "by_dir": {
+-    "src": 1284,
++    "src": 1281,
+     "monitor": 89,
+     "scripts": 472
+   },
+diff --git a/scripts/lint/coverage_gate.py b/scripts/lint/coverage_gate.py
+index 0cd1d98..5888d3f 100644
+--- a/scripts/lint/coverage_gate.py
++++ b/scripts/lint/coverage_gate.py
+@@ -8,6 +8,11 @@
+ - 覆盖率 **高于基线** → PASS 并提示 ``--snapshot``，把基线棘轮到新值（只升不降）；
+ - 80% 目标保留在基线文件 ``target_percent`` 字段中，供后续迭代对照。
+ 
++【2026-12-25 per-file 档】除全局总量外，``coverage_per_file_baseline.json`` 登记
++``src/app/*`` 的单文件基线（scope 字段可扩展）。任一登记文件低于其基线即 FAIL，
++从而把「拆大文件/删代码」造成的局部回退拦在 CI，而不是被全局总量掩盖。
++per-file 基线由 ``--snapshot`` 与全局基线一起刷新（同一份报告、同一次测量）。
++
+ 用法（CI）：
+     python -m pytest tests -q --cov=src --cov-report=term-missing --cov-report=json
+     python scripts/lint/coverage_gate.py --check
+@@ -18,10 +23,12 @@ from __future__ import annotations
+ import argparse
+ import json
+ import sys
++from datetime import date
+ from pathlib import Path
+ 
+ ROOT = Path(__file__).resolve().parents[2]
+ BASELINE_PATH = Path(__file__).with_name("coverage_baseline.json")
++PER_FILE_BASELINE_PATH = Path(__file__).with_name("coverage_per_file_baseline.json")
+ DEFAULT_REPORT = ROOT / "coverage.json"
+ 
+ # 浮点比较容差：覆盖率 JSON 为双精度，基线保留 2 位小数。
+@@ -32,44 +39,120 @@ def load_baseline() -> dict:
+     return json.loads(BASELINE_PATH.read_text(encoding="utf-8"))
+ 
+ 
++def load_per_file_baseline() -> dict | None:
++    """per-file 基线（可选）。缺失时只做全局棘轮，保持向后兼容。"""
++    if not PER_FILE_BASELINE_PATH.exists():
++        return None
++    return json.loads(PER_FILE_BASELINE_PATH.read_text(encoding="utf-8"))
++
++
+ def read_total_percent(report_path: Path) -> float:
+     """读取 pytest-cov JSON 报告的总覆盖率百分比。"""
+     data = json.loads(report_path.read_text(encoding="utf-8"))
+     return float(data["totals"]["percent_covered"])
+ 
+ 
++def _file_percent(data: dict, path: str) -> float | None:
++    """读取单文件覆盖率；报告未包含该文件（被删/未采集）时返回 None。"""
++    entry = (data.get("files") or {}).get(path)
++    if not entry:
++        return None
++    summary = entry.get("summary") or {}
++    if "percent_covered" in summary:
++        return float(summary["percent_covered"])
++    return None
++
++
++def check_per_file(report_path: Path, baseline: dict | None, data: dict) -> int:
++    """per-file 只降不升档：任一登记文件覆盖率低于其基线即失败。"""
++    if baseline is None:
++        print("[coverage_gate] per-file 基线缺失，跳过 per-file 棘轮（仅全局）")
++        return 0
++    files: dict[str, float] = baseline.get("files") or {}
++    if not files:
++        print("[coverage_gate] per-file 基线为空，跳过 per-file 棘轮")
++        return 0
++    regressions: list[str] = []
++    missing: list[str] = []
++    measured = 0
++    for path, floor in sorted(files.items()):
++        current = _file_percent(data, path)
++        if current is None:
++            missing.append(path)
++            continue
++        measured += 1
++        if current < float(floor) - _EPSILON:
++            regressions.append(f"{path}: {float(floor):.2f}% -> {current:.2f}%")
++    print(
++        f"[coverage_gate] per-file 基线 {len(files)} 个文件（scope={baseline.get('scope', 'n/a')}），"
++        f"实测 {measured} 个（报告未含 {len(missing)} 个）"
++    )
++    for path in missing:
++        print(f"[coverage_gate] WARN 报告未包含基线文件: {path}")
++    if regressions:
++        print("[coverage_gate] FAIL: 以下文件覆盖率回退（只降不升）:")
++        for line in regressions:
++            print(f"  - {line}")
++        return 1
++    print("[coverage_gate] PASS（per-file 未回退）")
++    return 0
++
++
+ def check(report_path: Path) -> int:
+     baseline = load_baseline()
++    data = json.loads(report_path.read_text(encoding="utf-8"))
+     floor = float(baseline["total_percent"])
+-    current = read_total_percent(report_path)
++    current = float(data["totals"]["percent_covered"])
+     target = baseline.get("target_percent", 80.0)
+     print(
+         f"[coverage_gate] current={current:.2f}% baseline={floor:.2f}% target={target:.2f}% "
+         f"(report={report_path})"
+     )
++    rc = 0
+     if current < floor - _EPSILON:
+         print(
+             f"[coverage_gate] FAIL: 覆盖率回退 {floor:.2f}% -> {current:.2f}%。"
+             "请为新代码补测试；若为删除冗余代码等正当下降，请 --snapshot 更新基线并在提交说明中给出理由。"
+         )
+-        return 1
+-    if current > floor + _EPSILON:
++        rc = 1
++    elif current > floor + _EPSILON:
+         print(
+             f"[coverage_gate] PASS（有提升）：请执行 --snapshot 将基线棘轮到 {current:.2f}%，防止回退。"
+         )
+     else:
+         print("[coverage_gate] PASS（未回退）")
+-    return 0
++    if check_per_file(report_path, load_per_file_baseline(), data) != 0:
++        rc = 1
++    return rc
+ 
+ 
+ def snapshot(report_path: Path) -> int:
+     baseline = load_baseline()
+-    current = read_total_percent(report_path)
++    data = json.loads(report_path.read_text(encoding="utf-8"))
++    current = float(data["totals"]["percent_covered"])
+     baseline["total_percent"] = round(current, 2)
+     BASELINE_PATH.write_text(
+         json.dumps(baseline, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
+     )
+     print(f"[coverage_gate] snapshot written: total_percent={baseline['total_percent']}")
++
++    per_file = load_per_file_baseline() or {
++        "scope": "src/app/",
++        "measured_by": "python -m pytest tests/unit --cov=src/app --cov-report=json",
++        "note": "per-file 棘轮：首批 src/app/*；只降不升。",
++    }
++    scope = str(per_file.get("scope", "src/app/"))
++    files = {
++        path: round(_file_percent(data, path) or 0.0, 2)
++        for path in (data.get("files") or {})
++        if path.startswith(scope)
++    }
++    per_file["files"] = dict(sorted(files.items()))
++    per_file["measured_at"] = date.today().isoformat()
++    PER_FILE_BASELINE_PATH.write_text(
++        json.dumps(per_file, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
++    )
++    print(f"[coverage_gate] per-file snapshot written: {len(files)} files (scope={scope})")
+     return 0
+ 
+ 
+diff --git a/scripts/lint/coverage_per_file_baseline.json b/scripts/lint/coverage_per_file_baseline.json
+new file mode 100644
+index 0000000..40287a2
+--- /dev/null
++++ b/scripts/lint/coverage_per_file_baseline.json
+@@ -0,0 +1,24 @@
++{
++  "scope": "src/app/",
++  "measured_at": "2026-12-25",
++  "measured_commit": "3d9dbc2",
++  "measured_by": "python -m pytest tests/unit --cov=src/app --cov-report=json (3835 passed / 20 skipped；32 failed 均为 7a78f72 既有环境失败)",
++  "note": "per-file 棘轮首批 src/app/*：只降不升。任一登记文件低于基线即 CI 阻断；新增文件在下一次 --snapshot 时纳入。",
++  "files": {
++    "src/app/__init__.py": 100.0,
++    "src/app/_scheduler_task_handlers.py": 25.16,
++    "src/app/_task_graph.py": 98.08,
++    "src/app/analyze_and_send.py": 17.38,
++    "src/app/auto_scheduler_v8.py": 18.78,
++    "src/app/email_sender.py": 33.04,
++    "src/app/scheduler/__init__.py": 100.0,
++    "src/app/scheduler/helpers.py": 89.66,
++    "src/app/scheduler/task_retry_mgr.py": 88.41,
++    "src/app/scheduler/win_task.py": 27.91,
++    "src/app/tasks/__init__.py": 100.0,
++    "src/app/tasks/feedback.py": 0.0,
++    "src/app/tasks/prediction.py": 6.03,
++    "src/app/tasks/reporting.py": 31.52,
++    "src/app/tasks/training.py": 0.0
++  }
++}
+diff --git a/tests/unit/test_coverage_gate.py b/tests/unit/test_coverage_gate.py
+index 2cc19bf..40e2d08 100644
+--- a/tests/unit/test_coverage_gate.py
++++ b/tests/unit/test_coverage_gate.py
+@@ -23,14 +23,21 @@ def env(tmp_path, monkeypatch):
+         json.dumps({"total_percent": 45.15, "target_percent": 80.0}), encoding="utf-8"
+     )
+     monkeypatch.setattr(coverage_gate, "BASELINE_PATH", baseline)
++    # per-file 基线默认不存在 → 只走全局棘轮，保证本文件用例彼此独立。
++    monkeypatch.setattr(
++        coverage_gate, "PER_FILE_BASELINE_PATH", tmp_path / "coverage_per_file_baseline.json"
++    )
+     return tmp_path, baseline
+ 
+ 
+-def _report(tmp_path: Path, percent: float) -> Path:
++def _report(tmp_path: Path, percent: float, files: dict | None = None) -> Path:
++    payload = {"totals": {"percent_covered": percent}}
++    if files is not None:
++        payload["files"] = {
++            path: {"summary": {"percent_covered": pct}} for path, pct in files.items()
++        }
+     report = tmp_path / "coverage.json"
+-    report.write_text(
+-        json.dumps({"totals": {"percent_covered": percent}}), encoding="utf-8"
+-    )
++    report.write_text(json.dumps(payload), encoding="utf-8")
+     return report
+ 
+ 
+@@ -66,3 +73,47 @@ def test_missing_report_is_error(env, tmp_path):
+         assert coverage_gate.main(["--check"]) == 2
+     finally:
+         monkeypatch.undo()
++
++
++# ── per-file 棘轮（2026-12-25）──────────────────────────────────────────
++def _per_file_env(tmp_path, monkeypatch, files: dict) -> Path:
++    baseline = tmp_path / "coverage_per_file_baseline.json"
++    baseline.write_text(
++        json.dumps({"scope": "src/app/", "files": files}), encoding="utf-8"
++    )
++    monkeypatch.setattr(coverage_gate, "PER_FILE_BASELINE_PATH", baseline)
++    return baseline
++
++
++def test_per_file_regression_is_blocked(env, tmp_path, monkeypatch, capsys):
++    tmp_path, _ = env
++    _per_file_env(tmp_path, monkeypatch, {"src/app/big.py": 60.0})
++    report = _report(tmp_path, 45.15, files={"src/app/big.py": 58.0})
++    assert coverage_gate.check(report) == 1
++    assert "per-file" in capsys.readouterr().out
++
++
++def test_per_file_without_regression_passes(env, tmp_path, monkeypatch):
++    tmp_path, _ = env
++    _per_file_env(tmp_path, monkeypatch, {"src/app/big.py": 60.0})
++    assert coverage_gate.check(_report(tmp_path, 45.15, files={"src/app/big.py": 60.4})) == 0
++
++
++def test_per_file_missing_from_report_only_warns(env, tmp_path, monkeypatch, capsys):
++    tmp_path, _ = env
++    _per_file_env(tmp_path, monkeypatch, {"src/app/removed.py": 60.0})
++    assert coverage_gate.check(_report(tmp_path, 45.15, files={"src/app/other.py": 10.0})) == 0
++    assert "WARN" in capsys.readouterr().out
++
++
++def test_snapshot_writes_per_file_scope(env, tmp_path, monkeypatch):
++    tmp_path, _ = env
++    baseline = _per_file_env(tmp_path, monkeypatch, {})
++    report = _report(
++        tmp_path,
++        45.15,
++        files={"src/app/a.py": 12.345, "src/core/b.py": 99.0},
++    )
++    assert coverage_gate.snapshot(report) == 0
++    payload = json.loads(baseline.read_text(encoding="utf-8"))
++    assert payload["files"] == {"src/app/a.py": 12.35}  # 只登记 scope 内文件

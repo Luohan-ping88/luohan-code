@@ -1,0 +1,24 @@
+== smoke 2026-12-25T23:33:39+08:00 HEAD=a296eee
+-- import main / scheduler / analyze / gate_v2
+imports OK; gate_v2.enabled= False
+-- pl5_daily --help
+usage: main.py [-h] {train,predict,analyze,schedule,status} ...
+
+PL5 V10.4 排列五智能预测系统
+-- main.py schedule --help
+usage: main.py schedule [-h] [--once]
+
+options:
+  -h, --help  show this help message and exit
+-- scheduler config validate
+[23:33:43] [INFO] 配置加载成功: /workspace/luohan-code-xn347qcp/config/scheduler_config_v8.json
+config keys= 49 email_send_time= 21:16
+-- task map + deps (production config)
+[23:33:45] [INFO] [task_map] 已注册 33 个任务, custom_tasks 共 16 步
+[23:33:45] [INFO] [学习产物] learning_artifact_sweep.enabled=true, 已挂主链末尾(交付之后, 只读)
+[23:33:45] [INFO] [锁箱] prospective_lockbox.enabled=true, 已挂主链(交付之后/OC 快照之前)
+[23:33:45] [INFO] [学习契约] learning_contract.enabled=true, 已挂主链末尾(全部证据产出后单点评估)
+[23:33:45] [INFO] [监督] supervisory_subsystem.enabled=true, 已挂主链(learning_contract 之后/OC 快照之前)
+[23:33:45] [INFO] [闭环监督] closed_loop_auto_action.enabled=true, 已挂主链(supervisor 之后/OC 快照之前, mode 由 config 决定)
+[23:33:45] [INFO] [可观测中心] observability_center_sweep.enabled=true, 已挂主链末尾(OC 快照 + system_health)
+registry= 33 chain= 22 deps= 22

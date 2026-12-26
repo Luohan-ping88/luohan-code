@@ -1,0 +1,100 @@
+{
+  "workstream": "W4_online_training",
+  "env": {
+    "python": "3.13.5",
+    "platform": "Linux-6.18.5-x86_64-with-glibc2.41",
+    "numpy": "2.5.3",
+    "seed": 20261225,
+    "cwd": "/workspace/luohan-code-6hnm6sly"
+  },
+  "n": 7794,
+  "protocol": {
+    "min_train": 2000,
+    "refit_every": 500,
+    "uniform_nll_per_position": 2.302585092994046,
+    "shuffle_seed": 20261225
+  },
+  "results": [
+    {
+      "model": "M1_markov_kt",
+      "n_oos": 5794,
+      "sum_delta_nll": 334.9820994426218,
+      "mean_delta_nll": 0.05781534336255122,
+      "sd_delta_nll": 0.32471779417974017,
+      "ci95_mean": [
+        0.04945421417555616,
+        0.06617647254954628
+      ],
+      "t_stat": 13.5527137794581,
+      "log_e_main": -334.9820994426218,
+      "e_main": 3.304628741137023e-146,
+      "log_e_harm": 334.9820994426218,
+      "e_harm": 3.026058532844238e+145,
+      "verdict": "FAIL_HARM",
+      "alpha_pass": 0.01,
+      "alpha_harm": 0.05
+    },
+    {
+      "model": "M2_logit_1hot",
+      "n_oos": 5794,
+      "sum_delta_nll": 1424.3407654215612,
+      "mean_delta_nll": 0.2458303012463861,
+      "sd_delta_nll": 0.7442813047291232,
+      "ci95_mean": [
+        0.22666586907837002,
+        0.26499473341440216
+      ],
+      "t_stat": 25.141289474554107,
+      "log_e_main": -1424.3407654215612,
+      "e_main": 0.0,
+      "log_e_harm": 1424.3407654215612,
+      "e_harm": 1.0142320547350045e+304,
+      "verdict": "FAIL_HARM",
+      "alpha_pass": 0.01,
+      "alpha_harm": 0.05
+    },
+    {
+      "model": "M1_shuffled_control",
+      "n_oos": 5794,
+      "sum_delta_nll": 288.6307471672005,
+      "mean_delta_nll": 0.04981545515484993,
+      "sd_delta_nll": 0.3277222675218119,
+      "ci95_mean": [
+        0.04137696405482697,
+        0.058253946254872895
+      ],
+      "t_stat": 11.570373994553409,
+      "log_e_main": -288.6307471672005,
+      "e_main": 4.459223064396238e-126,
+      "log_e_harm": 288.6307471672005,
+      "e_harm": 2.242543119191092e+125,
+      "verdict": "FAIL_HARM",
+      "alpha_pass": 0.01,
+      "alpha_harm": 0.05
+    },
+    {
+      "model": "M2_shuffled_control",
+      "n_oos": 5794,
+      "sum_delta_nll": 1445.1435693676053,
+      "mean_delta_nll": 0.24942070579351144,
+      "sd_delta_nll": 0.7249634111272169,
+      "ci95_mean": [
+        0.23075368832503215,
+        0.2680877232619907
+      ],
+      "t_stat": 26.18820072244074,
+      "log_e_main": -1445.1435693676053,
+      "e_main": 0.0,
+      "log_e_harm": 1445.1435693676053,
+      "e_harm": 1.0142320547350045e+304,
+      "verdict": "FAIL_HARM",
+      "alpha_pass": 0.01,
+      "alpha_harm": 0.05
+    }
+  ],
+  "conclusion": {
+    "any_pass": false,
+    "any_harm_fail": true,
+    "temporal_signal_evidence": false
+  }
+}

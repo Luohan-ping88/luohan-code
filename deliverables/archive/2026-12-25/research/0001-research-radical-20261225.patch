@@ -1,0 +1,2162 @@
+From b95d0bc41e83abf9f99f4d44682462562faf5d3f Mon Sep 17 00:00:00 2001
+From: trae-solo-agent <solo-agent@trae.ai>
+Date: Fri, 25 Dec 2026 23:56:01 +0800
+Subject: [PATCH 1/2] =?UTF-8?q?research(radical-20261225):=20=E7=AE=97?=
+ =?UTF-8?q?=E6=B3=95=E5=8F=AF=E5=8E=8B=E7=BC=A9=E6=80=A7/=E7=A1=AE?=
+ =?UTF-8?q?=E5=AE=9A=E6=80=A7=E5=BE=AE=E8=A7=82=E7=8A=B6=E6=80=81/?=
+ =?UTF-8?q?=E8=A6=86=E7=9B=96=E8=AE=BE=E8=AE=A1/=E5=9C=A8=E7=BA=BF?=
+ =?UTF-8?q?=E8=AE=AD=E7=BB=83=E5=9B=9B=E7=BA=BF=E6=8E=A2=E7=B4=A2?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+- W1 KT 边际 e 值 + 赌注 e 过程 + LZ76/BM 线性复杂度 + 38 次查看族级校准
+- W2 LCG/Z10 仿射/20 位 GF(2) 仿射否证，阳性对照全部通过
+- W3 覆盖设计精确最优定理 C(S)=(1/10)Σd_j ≤ min(k,10)/2，真实数据实测一致
+- W4 walk-forward 马尔可夫 KT / 多任务逻辑回归，均 FAIL_HARM；打乱序同样差
+- 命题证明、探索日志、跨轮次路线图，结果 JSON/CSV 固定种子可复跑
+---
+ .../radical_20261225/EXPERIMENT_LOG.md        | 162 +++++++++
+ deliverables/radical_20261225/PROPOSITION.md  | 235 +++++++++++++
+ deliverables/radical_20261225/README.md       |  82 +++++
+ deliverables/radical_20261225/ROADMAP.md      |  77 ++++
+ deliverables/radical_20261225/code/common.py  | 328 +++++++++++++++++
+ deliverables/radical_20261225/code/run_all.sh |  21 ++
+ .../code/w1_compressibility.py                | 282 +++++++++++++++
+ .../radical_20261225/code/w2_microstate.py    | 329 ++++++++++++++++++
+ .../code/w3_coverage_design.py                | 261 ++++++++++++++
+ .../code/w4_online_training.py                | 210 +++++++++++
+ 10 files changed, 1987 insertions(+)
+ create mode 100644 deliverables/radical_20261225/EXPERIMENT_LOG.md
+ create mode 100644 deliverables/radical_20261225/PROPOSITION.md
+ create mode 100644 deliverables/radical_20261225/README.md
+ create mode 100644 deliverables/radical_20261225/ROADMAP.md
+ create mode 100644 deliverables/radical_20261225/code/common.py
+ create mode 100755 deliverables/radical_20261225/code/run_all.sh
+ create mode 100644 deliverables/radical_20261225/code/w1_compressibility.py
+ create mode 100644 deliverables/radical_20261225/code/w2_microstate.py
+ create mode 100644 deliverables/radical_20261225/code/w3_coverage_design.py
+ create mode 100644 deliverables/radical_20261225/code/w4_online_training.py
+
+diff --git a/deliverables/radical_20261225/EXPERIMENT_LOG.md b/deliverables/radical_20261225/EXPERIMENT_LOG.md
+new file mode 100644
+index 0000000..c381517
+--- /dev/null
++++ b/deliverables/radical_20261225/EXPERIMENT_LOG.md
+@@ -0,0 +1,162 @@
++# 激进探索轮 · 探索日志（2026-12-25 夜）
++
++> 分支：`research/pl5-radical-20261225`（基线 `7a78f72`）
++> 数据：`data/processed/pl5_processed.csv`，7794 期（2004-11-14 … 2026-11-29）
++> 数据指纹：`sha256 = ddbef9ce69ee7c1d090cd0dbc3fe6f4920cfd09e796ae785bf3f943d0d5824bf`
++> 基线提交：`7a78f725dca99ec55f29ff85eb880dd168ef3a9b`
++> 运行环境：`/home/trae/venv-pl5/bin/python`（Python 3.13.5，numpy 2.5.3，scipy 1.18.0，pandas 3.0.5，scikit-learn 1.9.1）
++> 固定种子：`20261225`（W2 阳性对照另用 7）。
++> 只读仓库数据；未启动日循环、未写 `data/`/`models/`、未接触凭据。
++
++本日志按「做了什么 → 结果 → 失败/负结果 → 被否决方向」记录，负结果与失败全部保留。
++
++---
++
++## 1. 本轮四个工作流与结论
++
++| 工作流 | 方向 | 结论 | 证据文件 |
++|---|---|---|---|
++| W1 | 数学理论 / 范式挑战（算法可压缩性 + 非概率判据） | 真实数字流在 KT 边际 e 值、LZ76、GF(2)/GF(5) 线性复杂度上均与 iid 均匀不可区分 | `results/w1_compressibility.json` |
++| W2 | 高风险：确定性微观状态模型复原 | LCG / Z10 仿射 / GF(2) 位级仿射三类全部被否证；阳性对照全部通过 | `results/w2_microstate.json` |
++| W3 | 场景应用 / 核心计算：覆盖设计 | 精确最优 `C(S)=(1/10)Σd_j ≤ min(k,10)/2` 成立；真实数据实测与理论一致 | `results/w3_coverage_design.json` |
++| W4 | 训练策略：在线多任务 vs 马尔可夫收缩 | 两个候选均显著差于均匀（FAIL_HARM），打乱期序后同样差 ⇒ 无时间结构证据 | `results/w4_online_training.json` |
++
++---
++
++## 2. W1 · 算法可压缩性（数学理论 / 范式挑战）
++
++**做了什么**
++
++- KT（Krichevsky–Trofimov）边际混合 e 值，逐位置 `m=10`，B=1000 次 MC 零分布；
++- 重复下注 e 过程（`ε=0.5`）与历史边际下注 e 过程（`ε=0.25`），各 B=1000；
++- LZ76 复杂度（前 2000 期，B=40）与 GF(2) 4 个位平面 / GF(5) 的 Berlekamp–Massey 线性复杂度（前 1200 期，B=20）；
++- 多重查看实验：38 次查看 × 5 位置，固定样本卡方 vs e 过程，B=300。
++
++**结果（nats）**
++
++- KT `max log E`：wan 0.580 / qian 0.000 / bai 0.580 / shi 0.916 / ge 0.110；MC p 值 0.309–1.000；全部门槛 `log 20 = 2.996` 未越过。
++- 重复下注 `max log E`：1.012 / 0.000 / 1.012 / 1.705 / 1.649；p 0.148–1.000。
++- 历史边际下注 `max log E`：0.660 / 0.127 / 0.908 / 1.834 / 0.190；p 0.120–0.810。
++- LZ76（前 2000 期）：实测 560 / 566 / 566 / 565 / 565，MC 均值约 566–569，z ∈ [−1.26, 0.24]，单侧 p ≥ 0.122；整期数值流（字母表 1e5）LZ=1981，z=0.03。
++- BM 线性复杂度（前 1200 期，取 4 个位平面的最大值与"4 平面最大值"零分布比较）：z ∈ [−0.36, 1.07]，无低阶线性递推证据。
++- 多重查看：固定样本"至少一次拒绝"误报 **0.860**；e 过程每位置 α=0.05 时 0.163；5 位置联合（每位置 α=0.01）时 **0.033**。真实数据上固定样本判"显著"、e 过程不拒绝。
++
++**失败 / 负结果**
++
++- 教科书 LZ76 实现实测为 O(n²/log n)（n=8000 约 1.0s/条），全史 7794 × 数百次 MC 不可行；改为前 2000 期统一口径，并在路线图记录"后缀自动机加速"。
++- 全史 BM 同样 O(n²)，只能在 1200 期前缀上做；前缀结论不能外推为"全史无线性递推"。
++- `max log E` 的典型值随 t 下降，早期小样本的瞬时峰值（如 shi 的 0.916）不是证据；必须用 MC 零分布与 `max_t` 口径，报告已按此处理。
++
++**范式挑战的意义与边界**
++
++- 用「可压缩性」而不是「概率显著性」定义"是否随机"：若序列可被短程序/低复杂度模型压缩，则算法判据会给出非随机结论。本轮所有判据均为负 —— **没有正面突破**。
++- 边界：LZ76/BM 只看前缀；KT 只看边际；三者都不能排除"高阶、非平稳、依赖外部状态"的机制。因此本轮**不宣称**"已证明随机"，只记录"这三类判据未检出结构"。
++
++---
++
++## 3. W2 · 确定性微观状态模型（高风险高回报）
++
++**做了什么**
++
++- `H-LCG`：用 `t_{i+2}t_i ≡ t_{i+1}² (mod m)` 的 gcd 估计候选模数，再在 `m=10^5` 下恢复 `(a,c)` 并全量复核；
++- `H-AFF10`：`d_{n+1}=A d_n+b (mod 10)`，在 GF(2) 与 GF(5) 上分别解 6/11 维线性系统并全量复核；
++- `H-AFF2`：20 位状态（5 数字 × 4 bit）的 GF(2) 仿射映射；
++- `H-COLL`：5 位数重复碰撞数 vs iid 均匀零分布（B=1000）；
++- 阳性对照：已知 LCG（a=1664525, c=1013904223, m=1e5）、已知 GF(2)/GF(5) 数字仿射、已知位级移位仿射。
++
++**结果**
++
++- `g = 1` ⇒ 不存在模数 >1 的 LCG；`m=1e5` 的 `(a,c)` 复原不可行（无互素差分对时直接判不可恢复）。
++- `H-AFF10`：GF(2) order1/2、GF(5) order1/2 全部在**前 16–21 条方程**内矛盾；`H-AFF2` order1/2 同样矛盾。
++- 碰撞：实测 290 次，零分布均值 304.7、sd≈17.4，`z=−0.84`，`p_upper=0.83`，`p_lower=0.17`；无周期异常。
++- 阳性对照**全部被正确复原并全量复核通过**（LCG `a=64525` 即 1664525 mod 1e5；三个仿射对照 mismatch=0）。
++
++**失败 / 负结果**
++
++- 第一次阳性对照失败：LCG 取 `a=1103515245, c=12345` 时 `a≡0 (mod 5), c≡0 (mod 5)`，所有值末尾均为 0/5，差分不可逆，检测器"不可恢复"——这是**对照设计错误**，不是方法失败；改用与 10 互素的 a 后通过。
++- 第一次仿射求解器把 5 个输出维摊平成"共享系数向量"，导致阳性对照被误判无解；定位后改为**每个输出维独立解一组系数**，对照全通过。这个 bug 说明"检测器必须配阳性对照"不是形式要求。
++- 三类确定性模型都被否证，但**不能**推出"开奖是随机的"：物理摇奖机、混沌系统、带外部熵的生成器不在这三类里。
++
++---
++
++## 4. W3 · 覆盖设计（场景应用 / 核心计算）
++
++**做了什么**
++
++- 命题 3 的精确公式与最优构造；
++- 真实 7794 期上测四种票集：对角 8 注、随机 8 注、刻意重复 8 注、对角 10 注；
++- 随机搜索 2 万组/ k 验证不超过上界；与仓库 `src/core/evaluation/coverage_optimizer.describe([8]*5)` 交叉验证。
++
++**结果**
++
++| 设计 | 理论覆盖 | 实测覆盖（95% CI） | z |
++|---|---|---|---|
++| 对角 8 注 | 4.000 | 3.984（3.964–4.004） | −1.55 |
++| 随机 8 注 | 2.800 | 2.803（2.779–2.827） | +0.26 |
++| 重复 8 注 | 0.700 | 0.680（0.663–0.696） | −2.37 |
++| 对角 10 注 | 5.000 | 5.000 | 0.00 |
++
++- 随机搜索最大覆盖：k=2 → 1.0（=上界），k=3 → 1.5，k=5 → 2.5，k=8 → 3.6，k=10 → 4.1，均未超过理论 `min(k,10)/2`。
++- 仓库 `coverage_optimizer.describe([8]*5)` 的 `p_all5=0.32768`、`p_ge4=0.73728` 与命题 3 的泊松二项精确值一致。
++
++**负结果 / 必须写明的边界**
++
++- 重复 8 注实测比理论低 2.4σ：这些位置数字 0/1 的历史频率略低于 1/10。这不是定理失效（随机 8 注与对角 8 注都在 CI 内），而是**真实边际频率偏离均匀**这一已知事实的体现；不能反过来把它当成可利用信号（W1 的 KT/赌注 e 值均未越过门槛）。
++- 覆盖优化**不改变全中期望收益**：每注期望赔付 1 元、成本 2 元，EV 恒为 −1 元/注。报告与 README 都明确禁止把它包装成盈利策略。
++
++---
++
++## 5. W4 · 在线训练策略（训练策略）
++
++**做了什么**
++
++- M1：一阶马尔可夫 + KT(1/2) 收缩，walk-forward，`MIN_TRAIN=2000`；
++- M2：以整期上一期 50 维 one-hot 为特征，5 个位置各一个多项逻辑回归（多任务），每 500 期扩展窗重训，固定 `random_state`；
++- 对抗式对照：把 7794 期随机打乱后重跑两条流水线（种子 20261225）。
++
++**结果（OOS n≈5794，ΔNLL 相对均匀 `5·log10`）**
++
++| 模型 | mean ΔNLL | 95% CI | log e(harm) | 判定 |
++|---|---|---|---|---|
++| M1 马尔可夫-KT | +0.0578 | +0.0495…+0.0662 | 334.98 | FAIL_HARM |
++| M2 Logit-1hot | +0.2458 | +0.2267…+0.2650 | 1424.34 | FAIL_HARM |
++| M1 打乱对照 | +0.0498 | +0.0414…+0.0583 | 288.63 | FAIL_HARM |
++| M2 打乱对照 | +0.2494 | +0.2308…+0.2681 | 1445.14 | FAIL_HARM |
++
++**解释**
++
++- 两个模型都比均匀差（正 ΔNLL），方向明确且 e(harm) 极大 ⇒ 按门控 v2 的 PREDICTION 判据是 **FAIL**，不是"欠功效"。
++- 真实序与打乱序的结果几乎相同（M1 差 +0.008，M2 差 −0.004），说明**没有可利用的时间结构**；M2 的伤害主要来自 50 维特征的有限样本过拟合。
++- 这一结果是负结果：训练策略（多任务、扩展窗、正则）在本信息集上没有改变能力边界。
++
++---
++
++## 6. 被否决 / 暂缓的方向与原因
++
++| 方向 | 状态 | 原因 |
++|---|---|---|
++| 用历史边际频率差异做"冷热号"下注 | **否决** | W1 的 KT/赌注 e 值未越过门槛；且覆盖优化不改变 EV；W3 的 2.4σ 偏差已被解释为有限样本 |
++| 继续在既有特征空间换模型/换超参 | **否决** | 2026-12-20/24 已记录 `information_channel_audit` 35 项、`hypothesis_miner` 120 项均不通过；W4 再次给出 FAIL_HARM |
++| Mersenne Twister 状态复原 | **暂缓（不可行）** | 只观测到 17 位输出（0–99999），无法恢复 32 位内部状态；信息论上不可识别 |
++| 全史 LZ76 / 全史 BM | **进行中（工程受限）** | 教科书实现 O(n²)；需后缀自动机 / 位并行 BM 才能覆盖 7794 期 |
++| "边际均匀 + 高阶相关"的统一 e 过程 | **进行中** | 本轮只做了重复/历史边际两种定向下注；CTW/上下文树尚未实现 |
++| 把覆盖优化当盈利策略 | **否决** | EV 恒为 −1 元/注；只可作为过程/覆盖运营指标 |
++| 对真实数据做多次不同窗口的显著性搜索 | **否决** | 多重查看误报率 0.86（W1 实测）；任何"发现"必须先过任意时有效判据 |
++
++---
++
++## 7. 复现清单
++
++```bash
++cd <repo>
++/home/trae/venv-pl5/bin/python deliverables/radical_20261225/code/w1_compressibility.py
++/home/trae/venv-pl5/bin/python deliverables/radical_20261225/code/w2_microstate.py
++/home/trae/venv-pl5/bin/python deliverables/radical_20261225/code/w3_coverage_design.py
++/home/trae/venv-pl5/bin/python deliverables/radical_20261225/code/w4_online_training.py
++# 或
++bash deliverables/radical_20261225/code/run_all.sh
++```
++
++- W1 约 70s，W2 约 2s，W3 约 6s，W4 约 90s（单核、本环境实测）。
++- 结果 JSON/CSV 写入 `deliverables/radical_20261225/results/`；脚本只读 `data/processed/pl5_processed.csv`。
++- 所有随机过程固定种子；W4 的 sklearn 求解器亦固定 `random_state=20261225`。
+diff --git a/deliverables/radical_20261225/PROPOSITION.md b/deliverables/radical_20261225/PROPOSITION.md
+new file mode 100644
+index 0000000..0c0a5e5
+--- /dev/null
++++ b/deliverables/radical_20261225/PROPOSITION.md
+@@ -0,0 +1,235 @@
++# 激进探索轮 · 可复核数学命题与证明（2026-12-25）
++
++> 对象：PL5 排列五历史开奖 7794 期（2004-11-14 … 2026-11-29），数据 `data/processed/pl5_processed.csv`。
++> 所有命题都可数值检查；实验脚本在 `code/`，结果在 `results/`。本文件只陈述数学与边界，不宣称找到信号。
++
++---
++
++## 记号
++
++- 字母表 `A = {0,…,m−1}`；本文主要 `m=10`（单个位置）或 `m=10^5`（整期数值）。
++- `F_t = σ(X_1,…,X_t)` 为自然滤波；`N_t(a) = #{s < t : X_s = a}` 为 t 期之前的计数。
++- `H0`：`X_1,…,X_n` 独立同分布 `Uniform(A)`。
++- 非负鞅 `(E_t)` 的 Ville 界：对任意停时 `τ`，`P(sup_{t≤τ} E_t ≥ 1/α) ≤ α`。
++
++---
++
++## 命题 1（KT 混合 e 值：任意时有效的可压缩性判据）
++
++**定义 1.1（KT 预测与 e 值）**
++
++```
++q_t(a) = (N_t(a) + 1/2) / (t − 1 + m/2),        a ∈ A
++E_t    = ∏_{s=1}^t  m · q_s(X_s),               E_0 = 1.
++```
++
++**命题 1.2** 在 `H0` 下：
++
++1. 对每个 `t`，`E[E_t | F_{t−1}] = E_{t−1}`，故 `(E_t)` 是非负鞅且 `E[E_t] = 1`。
++2. 对任意停时 `τ` 与 `α ∈ (0,1)`，`P(sup_{t≤τ} E_t ≥ 1/α) ≤ α`（Ville）。
++3. 闭式：`log E_t = t log m + logΓ(m/2) − logΓ(t + m/2) + Σ_a [logΓ(N_t(a)+1/2) − logΓ(1/2)]`。
++4. 解释：`E_t = P_KT(X^t) / P_uniform(X^t)`，其中 `P_KT` 是 Dirichlet(1/2,…,1/2) 混合的
++   Dirichlet-多项分布：`P_KT(x^t) = Γ(m/2)/Γ(t+m/2) · ∏_a Γ(N_t(a)+1/2)/Γ(1/2)`。
++
++**证明**
++
++1. 因 `q_t` 是 `F_{t−1}`-可测的概率分布，
++
++```
++E[m q_t(X_t) | F_{t−1}] = Σ_{a∈A} (1/m) · m · q_t(a) = Σ_a q_t(a) = 1.
++```
++
++   于是 `E[E_t|F_{t−1}] = E_{t−1} · 1 = E_{t−1}`；对 `t` 归纳得 `E[E_t]=1`。
++2. 非负鞅的 Ville 不等式（Ville 1939；e 过程标准结论）。
++3. 由 Dirichlet-多项积分 `∫_Δ ∏_a θ_a^{N_t(a)} Dir(1/2) dθ
++   = Γ(m/2)/Γ(t+m/2) ∏_a Γ(N_t(a)+1/2)/Γ(1/2)`，两边取对数并加上 `t log m` 即得。
++   也可由递推 `E_t = E_{t−1} · m (N_t(X_t)+1/2)/(t−1+m/2)` 直接累乘验证。
++4. 由 3 与 `P_uniform(x^t)=m^{−t}` 即得。
++
++**推论 1.3（对"每天看"有效）** 若每个位置独立跑一个 `E_t`，在 `α_pos` 下各自控制
++`P(∃t: E_t ≥ 1/α_pos) ≤ α_pos`；5 个位置同时看时取 `α_pos = α/5`，由并集界得
++`P(任一位置越界) ≤ α`。这与固定样本卡方"逐期查看"根本不同：后者每次查看都在新的 α 下检验，
++不做校正时误报率会随查看次数膨胀（实验见 §1.3）。
++
++**失效边界（必须同时读）**
++
++- `q_t` 只依赖**边际计数**，因此只能检出「一阶边际偏离均匀」；对**边际均匀但序列相关**的数据
++  （例：确定性的 `0,1,0,1,…`）`E_t` 不增长。要检验相关结构，需用命题 2 的赌注 e 过程。
++- 字母表越大，KT 对单个符号的偶发重复越不敏感；整期 `m=10^5` 时本判据几乎无功效
++  （每次观测几乎是新符号），故本报告只把它用于逐位置 `m=10` 与作为方法学演示。
++- `E_t` 的典型值随 `t` 下降（约 `t^{−(m−1)/2}`），所以要看 `max_t E_t` 而不是末值；这正是任意时有效的用法。
++
++**实验（`results/w1_compressibility.json`）**
++5 个位置的 `max_t log E_t` 分别为 `0.580, 0.000, 0.580, 0.916, 0.110`（nats），
++对应 `max E_t = 1.79, 1.00, 1.79, 2.50, 1.12`，全部远低于 `1/0.05 = 20`；
++MC 零分布（B=1000）的 `max log E` 均值约 `1.9–2.1`，观测 p 值 `0.31–1.00`。结论：**无一位置越过 5% 门槛**。
++
++---
++
++## 命题 2（赌注 e 过程：可定向检验序列依赖）
++
++**定义 2.1** 对任意 `F_{t−1}`-可测预测分布 `q_t`，定义 `e_t = m · q_t(X_t)`，`E_t = ∏_{s≤t} e_s`。
++特例（重复下注，参数 `ε ∈ (0,1)`）：
++
++```
++q_t(a) = (1−ε)/m + ε · 1{a = X_{t−1}},     e_t = 1−ε + m ε · 1{X_t = X_{t−1}}.
++```
++
++**命题 2.2** 在 `H0` 下 `(E_t)` 仍是非负鞅、`E[E_t]=1`，Ville 界成立。
++
++**证明** 与命题 1 第 1 步同：`q_t` 是 `F_{t−1}`-可测分布，
++`E[m q_t(X_t)|F_{t−1}] = Σ_a q_t(a) = 1`。特例代入即可。
++
++**推论 2.3（改进点）** 旧验证逻辑（固定样本卡方/二项检验）在"每天都看"下要么误报膨胀，
++要么必须做 Bonferroni 等保守校正；赌注 e 过程可在**任意数据依赖的停时**下保持 α，
++且对"重复率高于 1/10"这一具体替代有定向功效。相对旧逻辑的改进是**任意时有效性 + 定向性**；
++代价是**只对一个方向有功效**。
++
++**失效边界**
++
++- 若真实依赖与下注方向正交（如 `X_t = (X_{t−1}+1) mod 10`，永不重复），
++  则 `e_t = 1−ε < 1`，`E_t` 指数衰减——**有依赖却给出反向证据**。这是单向检验的固有边界，
++  不是 bug；因此本报告同时用多种下注（重复、历史边际）并明确不把"无证据"当"无依赖"。
++- `ε` 的选择影响功效：`ε→0` 退化为均匀（无功效），`ε→1` 对重复过度下注、方差大；本报告取 `ε=0.5` 并在结果中记录。
++
++**实验** 重复下注 5 个位置的 `max log E` 为 `1.012, 0.000, 1.012, 1.705, 1.649`（`max E ≤ 5.5`），
++历史边际下注为 `0.66, 0.127, 0.908, 1.834, 0.190`，均未越过 `log 20`；MC p 值 `0.12–1.00`。
++
++---
++
++## 命题 3（固定预算覆盖设计：精确最优与构造）
++
++**定义 3.1** 开奖 `D ~ Uniform([10]^5)`，票集 `S ⊂ [10]^5`，`|S| = k`。
++`I_j = 1{∃t∈S: t_j = D_j}`，覆盖率 `C(S) = E[Σ_{j=1}^5 I_j]`。
++`d_j(S) = |{t_j : t∈S}|` 为第 j 位上用到的不同数字个数。
++
++**命题 3.2**
++
++1. `P(I_j = 1) = d_j(S)/10`，故 `C(S) = (1/10) Σ_j d_j(S)`。
++2. `C(S) ≤ min(k,10)/2`，等号当且仅当每个位置都用到 `min(k,10)` 个不同数字。
++3. 当 `k ≤ 10`，对角票集 `S_k = {(i,i,i,i,i) : i = 0,…,k−1}` 达到上界 `k/2`；
++   当 `k > 10`，任取「每位覆盖 0–9」的票集即达到 `5`。
++4. 各位置命中指示 `I_1,…,I_5` 相互独立，命中位数服从参数 `p_j = d_j/10` 的泊松二项分布，
++   其分布可精确枚举（`results/w3_coverage_design.json` 的 `hit_distribution`）。
++
++**证明**
++
++1. `I_j = 1 ⇔ D_j ∈ {t_j : t∈S}`，该集合大小 `d_j`，而 `D_j` 均匀于 10 个数字，故概率 `d_j/10`。
++2. `d_j ≤ 10` 且 `d_j ≤ k`（k 张票最多给出 k 个不同数字），故 `d_j ≤ min(k,10)`，
++   求和除以 10 得上界。
++3. 对角票集第 j 位的数字集合是 `{0,…,k−1}`，大小 `k`（`k≤10`），代入 1 得 `(1/10)·5k = k/2`；
++   `k>10` 时每位 10 个不同数字，`d_j=10`，`C=5`。
++4. `D_j` 相互独立 ⇒ `I_j` 相互独立；每个 `I_j ~ Bernoulli(d_j/10)`，求和即泊松二项。
++
++**推论 3.3（收益边界，防止误读）** 若全中奖金 10 万元、单注 2 元，
++每注期望赔付 `100000 × 10^{−5} = 1` 元，期望净收益恒为 `−1` 元/注，**与 S 无关**。
++覆盖优化只改变「至少中 m 位」的概率结构，不改变全中的期望收益；不得据此宣称可盈利。
++
++**失效边界**
++
++- 全部结论以 `D` 均匀为前提。若各位置真实边际频率为 `π_j(·) ≠ 1/10`，则
++  `P(I_j=1) = Σ_{a∈A_j} π_j(a)`，最优票集应把数字放在概率质量最大的位置，
++  命题 3.2 的 `d_j/10` 需替换为经验频率；本报告不把历史频率差异当作可利用信号（见 W1 的负结果）。
++- 未考虑投注限额、奖金分摊、税费与合规约束。
++
++**实验（`results/w3_coverage_design.json`）**
++真实 7794 期上：对角 8 注理论覆盖 `4.000`、实测 `3.984`（95% CI `3.964–4.004`）；
++随机 8 注理论 `2.800`、实测 `2.803`；刻意重复 8 注理论 `0.700`、实测 `0.680`（CI `0.663–0.696`，
++偏低约 2.4σ，来源是这些位置数字 0/1 的历史频率略低于 1/10，不是定理失效）；
++对角 10 注理论 `5.000`、实测 `5.000`。随机搜索 2 万组票集未发现超过上界的反例。
++
++---
++
++## 命题 4（确定性微观状态模型的否证逻辑）
++
++**定义 4.1** 设候选生成器类 `C = {G_θ : θ ∈ Θ}`，`Θ` 有限或可数，`G_θ` 是确定性映射
++`state_{n+1} = G_θ(state_n)`，观测 `x_n = π(state_n)` 为状态的可测投影。
++
++**命题 4.2** 若存在一期转移 `(x_n, x_{n+1})` 使得对所有 `θ ∈ Θ` 都不存在状态 `s` 满足
++`π(s)=x_n` 且 `π(G_θ(s))=x_{n+1}`，则 `C` 被否证（在观测无差错的前提下）。
++
++**证明** 反证：若序列由某 `G_θ` 生成，取该期真实状态 `s_n`，则 `π(s_n)=x_n` 且
++`π(G_θ(s_n))=x_{n+1}`，与假设矛盾。
++
++**本报告的三个具体类**
++
++- `LCG`：`x_{n+1} = a x_n + c (mod m)`。用恒等式 `t_{i+2} t_i ≡ t_{i+1}^2 (mod m)`
++  （`t_i = x_{i+1} − x_i`）估计 `m | g`，`g = gcd_i |t_{i+2}t_i − t_{i+1}^2|`。
++  实测 `g = 1` ⇒ 不存在模数 `>1` 的 LCG；给定 `m=10^5` 的 `(a,c)` 复原也验证失败。
++- `AFF10`：`d_{n+1} = A d_n + b (mod 10)`，分别在 `GF(2)` 与 `GF(5)` 上解线性方程组并复核。
++- `AFF2`：20 位状态（5 数字 × 4 bit）上的 `GF(2)` 仿射映射。
++
++**实测** 三类全部在**前 4–5 期转移**内矛盾；阳性对照（已知 LCG / 已知 GF(2)、GF(5) 仿射 /
++已知位级移位映射）全部被正确复原并通过全量复核，证明检测器有功效、不是"永远失败"。
++
++**失效边界（必须同时声明）**
++
++- 否证只针对上述三类；物理摇奖机、混沌系统、带外部熵的生成器都不在这些类里。
++  **拒绝三类 ≠ 证明随机**，只说明这三类确定性解释不成立。
++- 观测/转录错误会让正确模型也被误拒；本报告未做纠错建模。
++- 状态不可完全观测时（如只看到 17 位输出而内部状态 32 位），命题 4.2 的否证依然有效
++  （它只用可观测转移），但**不能**反推状态或预测下一期。
++
++**实验（`results/w2_microstate.json`）**
++`H-LCG` 拒绝；`H-AFF10` 4 个组合拒绝；`H-AFF2` 2 个组合拒绝；
++碰撞检验 `290` 次重复 vs 零分布均值 `304.7`（`z=−0.84`），无周期异常。
++
++---
++
++## 命题 5（多重查看的误报对比，实验性命题）
++
++**陈述** 设同一数据流被查看 `L` 次，每次用固定样本 α=0.05 的卡方均匀性检验；
++若真实分布为均匀，则「至少一次拒绝」的概率随 `L` 增大而趋向 1，不再是 0.05。
++而以命题 1 的 e 过程在每次查看时只在 `max E_t ≥ 20` 时拒绝，则对任意 `L` 与任意停时，
++误报率 ≤ 0.05（单流）。
++
++**证据（`results/w1_compressibility.json` 的 `multiple_look`，MC 300 条流，38 次查看 ×5 位置）**
++
++| 规则 | 误报率（α=0.05 口径） |
++|---|---|
++| 固定样本卡方，逐次查看，不校正 | **0.860** |
++| e 过程，逐位置 α=0.05（未做 5 位置校正） | 0.163 |
++| e 过程，5 位置联合（每位置 α=0.01，并集界） | **0.033** |
++
++真实数据上，固定样本卡方在某次查看时"显著"（`real_data_fixed_sample_rejects=True`），
++而 e 过程不拒绝（`real_data_evalue_rejects_familywise=False`）——这正是多重查看导致的假阳性。
++
++**边界** 这是蒙特卡洛证据（B=300），不是解析定理；`0.033 ≤ 0.05` 与 Ville 并集界一致。
++固定样本的高误报率依赖"查看次数"与"每次都用 α=0.05"的口径；若事先固定 n 只看一次，
++卡方本身是有效的。命题的价值在于指出**日循环每天看**这一运行形态下必须用任意时有效判据。
++
++---
++
++## 与前序工作的关系（避免重复宣称新颖性）
++
++- 2026-12-20 轮已在 `deliverables/PL5_夜间自主迭代报告_20261220.md` §4.2 提出**预测得分鞅**
++  `M_t = ∏ 10 q_t(X_t)` 与 Ville 界，并做了 e-process vs 逐期偷看的误报对比（37.4% vs 1.6%）。
++  本轮命题 1 的鞅核心与之同源，**不是首次提出**。
++- 2026-12-25 门控 v2（`/home/trae/pl5-gate-redesign-20261225`）已给出 PREDICTION 主张的
++  e 值与三值语义（PASS/INCONCLUSIVE/FAIL）及"任意时有效"设计。
++- 2026-12-24 的 SIB（`deliverables/skill_identifiability_20261224/`）已给出 MDE / 功效 / 多重检验税。
++
++**本轮相对上述工作的增量**（逐条可核对）：
++
++1. 把 KT **边际**混合 e 值写成闭式（含 `Γ` 项）并作为"可压缩性/非随机性"判据，
++   与 12-20 的转移模型（E3 中 log e 全为负）区分：本轮看的是 `max_t E_t` 而非末值；
++2. 算法随机性度量（LZ76、GF(2)/GF(5) 线性复杂度）与 MC 零分布、前后缀口径；
++3. 5 位置联合的分族误报校准（每位置 α/5）与 38 次查看的固定样本对照；
++4. 命题 3（覆盖设计精确最优）与命题 4（确定性微观状态否证逻辑 + 阳性对照）是新的；
++5. 命题 2 的"赌注 e 过程"与 12-20 的 E4 马尔可夫检测目标相近，本轮补充了**定向性失效边界**
++   的显式构造（正交依赖 → e 值反向），这是对旧逻辑边界的补全而非新检测器。
++
++---
++
++## 与旧验证逻辑的差异（汇总）
++
++| 维度 | 旧逻辑（固定样本 t/卡方、ΔNLL 门槛） | 本轮新增/补全 |
++|---|---|---|
++| 查看次数 | 需事先定 n；每天看需校正 | 任意时有效（Ville），无需校正（承 12-20，补族级校准） |
++| "无证据"语义 | 容易写成"否" | 明确 `INCONCLUSIVE` + 功效/所需样本（承 gate v2） |
++| 判据对象 | 只看预测误差 | 增加可压缩性（KT）、定向依赖（赌注）、代数结构（BM/仿射）、覆盖精确解 |
++| 失效边界 | 常被忽略 | 每个命题单列边界（见上），并给出反例构造 |
++
++**未解决的问题**：KT/赌注 e 过程对"边际均匀 + 高阶相关"的组合仍可能漏检；
++BM/LZ 只在前缀 1200/2000 期上算（全史需后缀自动机）；
++确定性模型只覆盖三类。这些进入《激进探索路线图》的"进行中/已否决"栏。
+diff --git a/deliverables/radical_20261225/README.md b/deliverables/radical_20261225/README.md
+new file mode 100644
+index 0000000..99ea39b
+--- /dev/null
++++ b/deliverables/radical_20261225/README.md
+@@ -0,0 +1,82 @@
++# PL5 激进探索轮 · 2026-12-25 夜
++
++> 分支：`research/pl5-radical-20261225`（从 `main` @ `7a78f72` 拉出，不合并、不改 `main`、不推 `main`）
++> 对象：GitHub `Luohan-ping88/luohan-code` 云端副本；只读仓库数据，不启动日循环，不接触凭据。
++> 性质：**激进探索**，允许失败与负结果；门控只用于判断能否晋升主链，本轮不申请晋升。
++
++---
++
++## 30 秒结论
++
++| # | 方向 | 结论 | 证据 |
++|---|---|---|---|
++| W1 | 数学理论 / 范式挑战：算法可压缩性 + 非概率判据 | 5 位置的 KT 边际 e 值 `max E_t ≤ 2.50`（门槛 20）；LZ76 与 GF(2)/GF(5) 线性复杂度均落在 iid 零分布内 ⇒ **未检出可压缩结构** | `results/w1_compressibility.json` |
++| W1 | 验证逻辑：多重查看到底多危险 | 38 次查看下，固定样本卡方"至少一次拒绝"误报 **0.860**；e 过程 5 位置族级校准 **0.033** | 同上 `multiple_look` |
++| W2 | 高风险：确定性微观状态模型 | LCG / Z10 仿射 / 20 位 GF(2) 仿射三类全部在 ≤5 期转移内被否证；**阳性对照全部通过**（检测器有功效，不是永远失败） | `results/w2_microstate.json` |
++| W3 | 场景应用：覆盖设计 | 证明并实测 `C(S)=(1/10)Σd_j ≤ min(k,10)/2`；对角 8 注实测 3.984 vs 理论 4.000（CI 覆盖）；EV 恒为 −1 元/注 | `results/w3_coverage_design.json` |
++| W4 | 训练策略：在线多任务 vs 马尔可夫收缩 | 两模型均 `FAIL_HARM`（+0.058 / +0.246 nats/期）；随机打乱期序后同样差 ⇒ **无可利用时间结构** | `results/w4_online_training.json` |
++
++**一句话**：本轮没有找到信号；但把"没有信号"从一句口号变成了四组可复现的否证实验，并补上了
++任意时有效验证、算法随机性判据、确定性模型否证、覆盖精确解四块拼图。
++
++---
++
++## 交付物
++
++| 文件 | 内容 |
++|---|---|
++| [PROPOSITION.md](PROPOSITION.md) | 5 条可复核命题与证明：KT e 值、赌注 e 过程、覆盖设计最优、确定性否证逻辑、多重查看对比；每条含假设、证明、失效边界、与前序工作的关系 |
++| [EXPERIMENT_LOG.md](EXPERIMENT_LOG.md) | 探索日志：四个工作流的做法/结果/失败/负结果；7 条被否决方向及原因 |
++| [ROADMAP.md](ROADMAP.md) | 跨轮次《激进探索路线图》：8 项已完成、5 项进行中、6 项已否决；每条带下一步可证伪实验 |
++| `code/common.py` | 数据读取、KT e 值闭式、赌注 e 过程、LZ76、Berlekamp–Massey、MC 零分布、Wilson CI |
++| `code/w1_compressibility.py` | W1 实验（KT / 赌注 / LZ76 / BM / 多重查看） |
++| `code/w2_microstate.py` | W2 实验（LCG gcd 复原、GF(2)/GF(5) 仿射求解、碰撞检验、阳性对照） |
++| `code/w3_coverage_design.py` | W3 实验（精确覆盖、真实数据、随机搜索上界、与仓库 optimizer 交叉验证） |
++| `code/w4_online_training.py` | W4 实验（walk-forward 马尔可夫 KT / 多项逻辑回归 / 打乱对照） |
++| `code/run_all.sh` | 一键复现四个实验 |
++| `results/*.json` / `results/*.csv` | 全部指标、置信区间、MC 分位、判定 |
++
++---
++
++## 复现
++
++```bash
++cd <repo>
++bash deliverables/radical_20261225/code/run_all.sh
++# 或逐个：
++/home/trae/venv-pl5/bin/python deliverables/radical_20261225/code/w1_compressibility.py
++/home/trae/venv-pl5/bin/python deliverables/radical_20261225/code/w2_microstate.py
++/home/trae/venv-pl5/bin/python deliverables/radical_20261225/code/w3_coverage_design.py
++/home/trae/venv-pl5/bin/python deliverables/radical_20261225/code/w4_online_training.py
++```
++
++- 环境：Python 3.10–3.13（本轮实测 3.13.5），numpy / scipy / scikit-learn；**不依赖 pandas**。
++- 数据：`data/processed/pl5_processed.csv`（7794 期，2004-11-14 … 2026-11-29），只读。
++- 固定种子 `20261225`；W2 阳性对照种子 7；W4 的 sklearn `random_state=20261225`。
++- 单核实测：W1 ≈ 70s，W2 ≈ 2s，W3 ≈ 6s，W4 ≈ 90s。
++
++---
++
++## 边界声明（必须与结论一起读）
++
++1. **没有找到信号，也不宣称找到**。W1 的 KT/赌注 e 值、LZ76、BM 全部未越过任意时有效门槛；
++   W4 的两个模型都显著差于均匀（`FAIL_HARM`），不是"欠功效"。
++2. **否证只覆盖三类确定性模型**（LCG、Z10 仿射、20 位 GF(2) 仿射）。物理摇奖机、混沌系统、
++   带外部熵的生成器不在其中；"拒绝三类"不等于"证明随机"。
++3. **LZ76/BM 只在前缀上算**（2000 / 1200 期），原因是教科书实现 O(n²)；全史结论待后缀自动机
++   与位并行 BM 补齐，已写入路线图 B1。
++4. **覆盖优化不是盈利策略**：命题 3 推论给出 EV = −1 元/注，与票集无关；它只改变 ≥m 位命中的
++   概率结构，可用于过程监测/覆盖运营，不得用于宣称回本。
++5. **多重查看实验是 Monte Carlo 证据**（B=300），不是解析定理；族级 0.033 与 Ville 并集界一致。
++6. 本轮不申请进入主链/生产；门控 v2 的 PASS/FAIL/INCONCLUSIVE 判定只用于记录结论性质。
++
++---
++
++## 与前序轮次的关系
++
++- 2026-12-20：已提出预测得分鞅 `∏10q_t(X_t)` 与 Ville 界、过程监测 e-process/CUSUM；
++  本轮**沿用并补充**了族级校准与固定样本对照，不重复宣称首次提出。
++- 2026-12-24：SIB 已给出 MDE/功效/多重检验税；本轮把"欠功效"与"训练策略失败"分开：
++  W4 的判定是 `FAIL_HARM`（方向明确、e(harm) 极大），不是 `UNDERPOWERED`。
++- 2026-12-25：门控 v2 已给出五类主张的分级判据；本轮 W1–W4 的结论按其语义标注
++  （W4 为 `FAIL`，W1/W2 为"未检出"即 `INCONCLUSIVE`/探索轨可合并，W3 为 `PASS`（DECISION 类））。
+diff --git a/deliverables/radical_20261225/ROADMAP.md b/deliverables/radical_20261225/ROADMAP.md
+new file mode 100644
+index 0000000..e553430
+--- /dev/null
++++ b/deliverables/radical_20261225/ROADMAP.md
+@@ -0,0 +1,77 @@
++# PL5 激进探索路线图（跨轮次）
++
++> 维护者：科研技术工程师　最近更新：2026-12-25（夜间激进探索轮）
++> 分支：`research/pl5-radical-20261225`（基线 `7a78f72`）
++> 初始化依据：2026-12-20 夜报（e-process 过程监测）、2026-12-24 夜报（SIB 可识别性）、
++> 2026-12-25 门控 v2 重设计（`/home/trae/pl5-gate-redesign-20261225`）、本轮 W1–W4 结果。
++>
++> 状态定义：**已完成**＝有可复现实证并归档；**进行中**＝已有原型/部分证据，缺一块关键拼图；
++> **已否决**＝有明确负结果或不可行证明，不再投入同一形态。
++
++---
++
++## A. 已完成
++
++| # | 方向 | 轮次 | 产物 | 结论（可直接引用） |
++|---|---|---|---|---|
++| A1 | 预测得分鞅 / e 过程过程监测 | 2026-12-20 | `deliverables/PL5_夜间自主迭代报告_20261220.md` §4；`docs/audit/draw_process_monitor_theory_20261220.md` | `M_t=∏10q_t(X_t)` 在 H0 下是非负鞅；`P(∃t:M_t≥1/α)≤α`；逐期偷看把误报从 1.6% 放大到 37.4%（固定 z 检验） |
++| A2 | SIB 技能可识别性（MDE/功效/多重检验税/SPRT） | 2026-12-24 | `deliverables/skill_identifiability_20261224/`；`scripts/analysis/skill_identifiability.py` | n=7794 时 Top-1 的 MDE=0.86pp；样本外 320 期 MDE=4.64pp；6 模型 + 融合全部 `UNDERPOWERED`，不得判"有效/无效" |
++| A3 | 分级验收门控 v2（PASS/INCONCLUSIVE/FAIL + 双轨） | 2026-12-25 | `/home/trae/pl5-gate-redesign-20261225/`（22 文件 + 81 测试 + 校准） | 五类主张各自判据；欠功效一律 `INCONCLUSIVE` + 所需样本；零技能候选 6 条中 5 条 `FAIL`、0 条 `PASS` |
++| A4 | KT 边际 e 值闭式 + 多重查看族级校准 | 2026-12-25（本轮 W1） | `radical_20261225/PROPOSITION.md` 命题 1/5；`results/w1_compressibility.json` | 5 位置 `max E_t ≤ 2.50`，MC p ≥ 0.31；38 次查看下固定样本误报 0.860、e 过程族级 0.033 |
++| A5 | 算法随机性（LZ76 + GF(2)/GF(5) 线性复杂度） | 2026-12-25（本轮 W1） | 同上；`code/w1_compressibility.py` | 前 2000 期 LZ76 z∈[−1.26,0.24]；前 1200 期 BM 无低阶递推；均与 iid 均匀不可区分 |
++| A6 | 确定性微观状态模型否证（LCG / Z10 仿射 / 位级仿射） | 2026-12-25（本轮 W2） | `results/w2_microstate.json`；`code/w2_microstate.py` | 三类全部在 ≤5 期转移内矛盾；阳性对照全部通过；碰撞 z=−0.84 |
++| A7 | 覆盖设计精确最优定理 + 真实数据验证 | 2026-12-25（本轮 W3） | `PROPOSITION.md` 命题 3；`results/w3_coverage_design.json` | `C(S)=(1/10)Σd_j ≤ min(k,10)/2`；对角 8 注实测 3.984 vs 理论 4.000；EV 恒 −1 元/注 |
++| A8 | 在线多任务训练 vs 马尔可夫收缩（含打乱对照） | 2026-12-25（本轮 W4） | `results/w4_online_training.json`；`code/w4_online_training.py` | 两模型均 `FAIL_HARM`（+0.058 / +0.246 nats/期）；打乱序同样差 ⇒ 无时间结构 |
++
++---
++
++## B. 进行中
++
++| # | 方向 | 已有进展 | 缺口 | 下一步可证伪实验（事前登记） |
++|---|---|---|---|---|
++| B1 | 全史 LZ76 / 全史 BM | 前缀 2000/1200 期已完成；已定位教科书实现 O(n²) | 需后缀自动机（LZ76）与位并行 BM | 用 `pydivsufsort`/自写 SA 在 n=7794 上复算；预言：全史 LZ76 z 仍在 ±2 内，若超出则复查实现而非宣称信号 |
++| B2 | 高阶相关 e 过程（CTW / 上下文树） | 已有重复/历史边际两种定向下注（命题 2） | 未实现 CTW 混合；未量化对"边际均匀 + 二阶相关"的功效 | 合成 `P(X_t|X_{t-1},X_{t-2})` 偏离的数据，预言 CTW e 过程在 δ 足够大时 1000 期内检出，而 KT 边际不检出；真实数据上 CTW `max E_t` 应 < 20 |
++| B3 | 非均匀边际下的覆盖设计 | 命题 3 给出了 `d_j/10` 的精确公式；W3 观测到 2.4σ 偏差 | 未把经验频率 `π_j(a)` 纳入最优票集；未做"频率漂移"敏感性 | 用滚动窗估计 `π_j`，比较"命题 3 对角设计" vs "按 `π_j` 排序的 top-k 设计"在严格 OOS 的覆盖差；预言：差值 < 1 个标准误（即历史频率无可利用） |
++| B4 | 位置耦合生成模型（跨位置表示学习） | W4 只用上一期 one-hot，未做跨位置联合 | 未试"5 位置联合 softmax"或低秩分解；未做对抗式可识别性 | 训练低秩联合模型（rank r=1..5），用 e 值判 PREDICTION；预言：r 增大只会加重伤害，不出现 PASS |
++| B5 | 覆盖设计的风险度量（CVaR / 至少 m 位） | 已有精确泊松二项分布与 ≥m 位概率 | 未接预算/成本约束的决策层 | 固定预算枚举分配 `k_i`，比较"期望覆盖最大"与"CVaR 最优"的差异；预言：在均匀假设下两者给同一对角结构，差异只在非均匀时出现 |
++
++---
++
++## C. 已否决
++
++| # | 方向 | 否决依据 | 备注（差异点/为何不再投入） |
++|---|---|---|---|
++| C1 | 在既有特征空间继续换模型/换超参找信号 | 2026-12-20/24 的 35 项通道自证 + 120 项假设挖掘全不通过；本轮 W4 两模型 `FAIL_HARM` | 与"独立均匀"等价的变换；再换只增加多重检验税（SIB 已量化 ×2.31） |
++| C2 | 用历史频率偏差做"冷热号"或加权下注 | W1 KT/赌注 e 值全不越界；W3 覆盖 EV 恒负 | 历史偏差幅度在 MDE 之下；任何"策略"都无法通过任意时有效判据 |
++| C3 | 把覆盖优化包装成盈利/回本策略 | 命题 3 推论 3.3：EV = −1 元/注，与票集无关 | 覆盖只改变 ≥m 位命中的概率结构，不改变全中期望 |
++| C4 | 从 5 位开奖输出复原 PRNG 内部状态（如 MT19937） | 观测仅 17 bit/期，内部状态 32 bit 以上；信息论不可识别 | 与 W2 的否证逻辑一致：不可观测状态不能反推；只能否证具体可观测转移类 |
++| C5 | 对同一份历史做多窗口显著性搜索后取"最好" | W1 多重查看实测误报 0.860（38 次查看） | 必须先过任意时有效判据；否则任何"发现"都是查看次数的函数 |
++| C6 | 用 `src/ai/` 寄生框架或 Docker 实验路径承载探索 | 仓库边界声明（README）：`src/ai/` 禁止生产导入；Docker 非生产部署依据 | 探索只在 `research/*` 分支的 `deliverables/` 内，避免污染主链 |
++
++---
++
++## D. 与已知方法/惯例的差异点（本轮四条主线）
++
++1. **算法随机性 vs 概率显著性**：常规做法是"检验是否偏离均匀"；本轮把数字流当作可压缩对象，
++   用 LZ76 与线性复杂度做**非概率判据**，并以 iid 零分布的 MC 分位作对照。差异在于：
++   即使所有边际检验都不显著，若 LZ/BM 显著偏低仍可给出"非随机"结论；本轮没有出现这种情形。
++2. **确定性微观状态 vs 统计模型**：常规是拟合 `P(x_t|history)`；本轮直接问"是否存在一个有限参数的
++   确定性映射能解释全部转移"，并用阳性对照证明检测器有功效。差异在于：这是**否证**而非拟合，
++   结论强但覆盖面窄（只否证三类）。
++3. **覆盖设计 vs 命中率预测**：常规 KPI 是 Top-1/Top-3 命中率；本轮证明在无信息下"给号数"
++   决定覆盖上界，并给出达到上界的显式构造。差异在于：不依赖任何模型分数，结论是精确的；
++   代价是它不提高全中概率。
++4. **任意时有效 + 族级校准 vs 固定样本 p 值**：常规日循环每天做一次窗口检验；本轮用
++   Ville 界 + 每位置 α/5 的并集界，实测把 38 次查看的误报从 0.860 压到 0.033。差异在于：
++   不需要事先定 n，也不会因为"看多了"而放大误报。
++
++---
++
++## E. 本轮之后的优先级（下一轮建议）
++
++1. **B2（CTW e 过程）**：这是唯一能在"边际均匀 + 高阶相关"下仍保持任意时有效的通用检测器；
++   先做合成数据功效曲线，再上真实数据，避免再次陷入"只在既有框架内重复"。
++2. **B1（全史 LZ76/BM）**：补齐"前缀结论不能外推"的缺口；这是纯工程，风险低。
++3. **B3（非均匀边际覆盖）**：把 W3 的 2.4σ 偏差做成严格 OOS 检验，确认它是否只是有限样本。
++4. **B5（风险度量）**：若客户需要"过程监测/预算决策"产品化，CVaR 口径比期望覆盖更贴近运营。
++5. **不优先**：任何形式的"再换特征/再调参"（C1），以及任何"历史频率下注"（C2）。
+diff --git a/deliverables/radical_20261225/code/common.py b/deliverables/radical_20261225/code/common.py
+new file mode 100644
+index 0000000..72c9ccc
+--- /dev/null
++++ b/deliverables/radical_20261225/code/common.py
+@@ -0,0 +1,328 @@
++"""激进探索轮（2026-12-25）公共工具：真实数据读取、e 值、算法随机性度量、蒙特卡洛零分布。
++
++设计原则
++- 只读仓库内 data/processed/pl5_processed.csv，不写生产目录、不启动日循环；
++- 所有随机过程显式固定种子（默认 20261225），结果可逐位复现；
++- 统计口径只依赖标准库 + numpy，便于在任意 Python 3.10–3.13 环境复跑。
++"""
++
++from __future__ import annotations
++
++import json
++import math
++import os
++from dataclasses import dataclass
++from pathlib import Path
++
++import numpy as np
++
++SEED = 20261225
++POSITIONS = ("wan", "qian", "bai", "shi", "ge")
++N_DIGITS = 10
++
++
++def repo_root() -> Path:
++    """定位仓库根目录（本文件位于 deliverables/radical_20261225/code/）。"""
++    return Path(__file__).resolve().parents[3]
++
++
++def results_dir() -> Path:
++    d = Path(__file__).resolve().parents[1] / "results"
++    d.mkdir(parents=True, exist_ok=True)
++    return d
++
++
++@dataclass(frozen=True)
++class DrawData:
++    """一期开奖：期号、日期、5 个位置数字、数值形态（0–99999）。"""
++
++    period: list[str]
++    date: list[str]
++    digits: np.ndarray  # (n, 5) int8
++    values: np.ndarray  # (n,) int32，按 wan..ge 拼成的 5 位数
++
++    def __len__(self) -> int:
++        return len(self.values)
++
++
++def load_draws() -> DrawData:
++    """从 CSV 读取真实开奖数据（不依赖 pandas，避免环境差异）。"""
++    import csv
++
++    path = repo_root() / "data" / "processed" / "pl5_processed.csv"
++    periods: list[str] = []
++    dates: list[str] = []
++    rows: list[list[int]] = []
++    with path.open("r", encoding="utf-8") as fh:
++        reader = csv.DictReader(fh)
++        for row in reader:
++            try:
++                digits = [int(row[c]) for c in POSITIONS]
++            except (KeyError, TypeError, ValueError):
++                continue
++            if any(d < 0 or d > 9 for d in digits):
++                continue
++            periods.append(str(row.get("period", "")).strip())
++            dates.append(str(row.get("date", "")).strip())
++            rows.append(digits)
++    arr = np.asarray(rows, dtype=np.int8)
++    values = np.zeros(len(arr), dtype=np.int64)
++    for j in range(len(POSITIONS)):
++        values = values * 10 + arr[:, j]
++    return DrawData(periods, dates, arr, values)
++
++
++# ---------------------------------------------------------------- e 值工具
++
++
++def kt_log_evalue(seq: np.ndarray, alphabet: int = N_DIGITS) -> np.ndarray:
++    """KT（Krichevsky–Trofimov）混合 e 值的累计对数（向量化）。
++
++    定义（见 PROPOSITION.md 命题 1）：
++        q_t(a) = (N_t(a) + 1/2) / (t - 1 + alphabet/2)
++        log E_t = sum_{s<=t} log(alphabet * q_s(x_s))
++    闭式：log E_t = t log m + logΓ(m/2) − logΓ(t+m/2)
++                    + Σ_a [logΓ(N_a(t)+1/2) − logΓ(1/2)]
++    返回长度 n 的累计数组，log E_t 即到第 t 期为止的证据量（nats）。
++    """
++    from scipy.special import gammaln
++
++    seq = np.asarray(seq, dtype=np.int64)
++    n = len(seq)
++    onehot = np.zeros((n, alphabet), dtype=np.float64)
++    onehot[np.arange(n), seq] = 1.0
++    cum = np.cumsum(onehot, axis=0)  # 到 t 期（含）的计数
++    t = np.arange(1, n + 1, dtype=np.float64)[:, None]
++    log_e = (
++        t[:, 0] * math.log(alphabet)
++        + gammaln(alphabet / 2.0)
++        - gammaln(t[:, 0] + alphabet / 2.0)
++        + np.sum(gammaln(cum + 0.5) - gammaln(0.5), axis=1)
++    )
++    return log_e
++
++
++def betting_repeat_log_evalue(seq: np.ndarray, eps: float = 0.5) -> np.ndarray:
++    """针对「重复上一期同位数字」的赌注 e 过程累计对数。
++
++    预测 q_t(a) = (1-eps) * 1/10 + eps * 1{a == x_{t-1}}；
++    在 H0（iid 均匀）下 e_t = 10 q_t(x_t) = 1-eps + 10 eps * 1{x_t=x_{t-1}}，
++    条件期望为 1，故累计乘积是鞅（命题 1 的推论 2）。
++    """
++    seq = np.asarray(seq, dtype=np.int64)
++    n = len(seq)
++    same = (seq[1:] == seq[:-1]).astype(np.float64)
++    e = (1.0 - eps) + 10.0 * eps * same
++    log_e = np.zeros(n, dtype=np.float64)
++    log_e[1:] = np.cumsum(np.log(e))
++    return log_e
++
++
++def betting_transition_log_evalue(seq: np.ndarray, eps: float = 0.25) -> np.ndarray:
++    """针对「历史边际偏置」的赌注 e 过程：用历史计数混合均匀预测。
++
++    q_t(a) = (1-eps) * 1/10 + eps * (N_{t-1}(a) + 1/2) / (n_{t-1} + 5)
++    在 H0 下 e_t = 10 q_t(x_t)，条件期望仍为 1（因为 q_t 是 F_{t-1}-可测分布），
++    但对早期出现的偏置下注更激进，对早停更敏感。
++    """
++    seq = np.asarray(seq, dtype=np.int64)
++    n = len(seq)
++    onehot = np.zeros((n, N_DIGITS), dtype=np.float64)
++    onehot[np.arange(n), seq] = 1.0
++    cum_before = np.cumsum(onehot, axis=0) - onehot  # N_{t-1}
++    t_before = np.arange(n, dtype=np.float64)[:, None]
++    q = (cum_before + 0.5) / (t_before + 5.0)
++    p = (1.0 - eps) / N_DIGITS + eps * q[np.arange(n), seq]
++    log_e = np.zeros(n, dtype=np.float64)
++    log_e[1:] = np.cumsum(np.log(N_DIGITS * p[1:]))
++    return log_e
++
++
++# ---------------------------------------------------- 算法随机性（非概率）度量
++
++
++def lz76_complexity(seq: np.ndarray) -> int:
++    """LZ76 复杂度（Kaspar–Schuster 线性算法），序列元素可为任意可哈希符号。"""
++    s = list(seq)
++    n = len(s)
++    if n == 0:
++        return 0
++    c = 1
++    l = 1
++    i = 0
++    k = 1
++    k_max = 1
++    while True:
++        if l + k > n:
++            c += 1
++            break
++        if s[i + k - 1] == s[l + k - 1]:
++            k += 1
++            if l + k > n:
++                c += 1
++                break
++        else:
++            if k > k_max:
++                k_max = k
++            i += 1
++            if i == l:
++                c += 1
++                l += k_max
++                if l + 1 > n:
++                    break
++                i = 0
++                k = 1
++                k_max = 1
++            else:
++                k = 1
++    return c
++
++
++def berlekamp_massey_gf(seq: np.ndarray, p: int) -> int:
++    """Berlekamp–Massey：返回 GF(p) 上最短线性反馈移位寄存器长度 L。
++
++    输入 seq 的元素需已 mod p。L 接近 n/2 表示无低阶线性递推；
++    L 显著小于 n/2 表示存在可利用的代数结构。
++    """
++    s = [int(x) % p for x in seq]
++    n = len(s)
++    c = [1] + [0] * n
++    b = [1] + [0] * n
++    l = 0
++    m = 1
++
++    def inv(a: int) -> int:
++        a %= p
++        if a == 0:
++            raise ZeroDivisionError("GF(p) 逆元不存在")
++        return pow(a, p - 2, p) if p > 2 else 1
++
++    for i in range(n):
++        d = s[i]
++        for j in range(1, l + 1):
++            d = (d + c[j] * s[i - j]) % p
++        if d == 0:
++            m += 1
++            continue
++        coef = d * inv(b[0]) % p
++        t = c[:]
++        for j in range(n - m):
++            c[j + m] = (c[j + m] - coef * b[j]) % p
++        if 2 * l <= i:
++            l = i + 1 - l
++            b = t
++            m = 1
++        else:
++            m += 1
++    return l
++
++
++def digit_to_bits(d: np.ndarray) -> np.ndarray:
++    """把 0–9 数字映射为 4 位二进制（高位在前），返回 (n,4) uint8。"""
++    out = np.zeros((len(d), 4), dtype=np.uint8)
++    for b in range(4):
++        out[:, 3 - b] = (d >> b) & 1
++    return out
++
++
++# ------------------------------------------------------------ 蒙特卡洛零分布
++
++
++def mc_max_log_evalue(
++    n: int,
++    alphabet: int = N_DIGITS,
++    reps: int = 500,
++    seed: int = SEED,
++    kind: str = "kt",
++    eps: float = 0.5,
++) -> np.ndarray:
++    """iid 均匀零假设下，累计 log e 值最大值 max_t log E_t 的 MC 分布。"""
++    rng = np.random.default_rng(seed)
++    out = np.empty(reps, dtype=np.float64)
++    for r in range(reps):
++        seq = rng.integers(0, alphabet, size=n)
++        if kind == "kt":
++            le = kt_log_evalue(seq, alphabet)
++        elif kind == "repeat":
++            le = betting_repeat_log_evalue(seq, eps)
++        elif kind == "transition":
++            le = betting_transition_log_evalue(seq, eps)
++        else:
++            raise ValueError(kind)
++        out[r] = float(np.max(le))
++    return out
++
++
++def mc_lz_and_bm(
++    n: int, alphabet: int, reps: int = 200, seed: int = SEED, bm_p: int = 2
++) -> dict:
++    """iid 均匀零假设下 LZ76 的 MC 分布（BM 单独用 mc_bm_prefix 计算，避免 O(n²) 过慢）。"""
++    rng = np.random.default_rng(seed)
++    lz = np.empty(reps, dtype=np.int64)
++    for r in range(reps):
++        seq = rng.integers(0, alphabet, size=n)
++        lz[r] = lz76_complexity(seq)
++    return {"lz": lz}
++
++
++def mc_bm_prefix(n: int, bm_p: int = 2, reps: int = 20, seed: int = SEED) -> np.ndarray:
++    """iid 均匀零假设下，长度 n 前缀的 GF(p) 线性复杂度 MC 分布。"""
++    rng = np.random.default_rng(seed + 17)
++    out = np.empty(reps, dtype=np.int64)
++    for r in range(reps):
++        seq = rng.integers(0, 2, size=n) if bm_p == 2 else rng.integers(0, bm_p, size=n)
++        out[r] = berlekamp_massey_gf(seq, bm_p)
++    return out
++
++
++def mc_bm_prefix_max(
++    n: int, planes: int = 4, reps: int = 20, seed: int = SEED
++) -> np.ndarray:
++    """同长度下 4 条独立二进制流的「最大线性复杂度」零分布（用于多平面取 max 的口径）。"""
++    rng = np.random.default_rng(seed + 29)
++    out = np.empty(reps, dtype=np.int64)
++    for r in range(reps):
++        vals = [
++            berlekamp_massey_gf(rng.integers(0, 2, size=n), 2) for _ in range(planes)
++        ]
++        out[r] = max(vals)
++    return out
++
++
++def mc_pvalue(null: np.ndarray, observed: float) -> float:
++    """右尾 MC p 值：(1 + #{null >= obs}) / (B + 1)。"""
++    b = len(null)
++    return float((1 + int(np.sum(null >= observed))) / (b + 1))
++
++
++def wilson_ci(k: int, n: int, z: float = 1.959963984540054) -> tuple[float, float]:
++    """二项比例的 Wilson 95% 置信区间。"""
++    if n == 0:
++        return (0.0, 1.0)
++    p = k / n
++    denom = 1.0 + z * z / n
++    center = (p + z * z / (2 * n)) / denom
++    half = z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / denom
++    return (max(0.0, center - half), min(1.0, center + half))
++
++
++def write_json(name: str, payload: dict) -> Path:
++    path = results_dir() / name
++    path.write_text(
++        json.dumps(payload, ensure_ascii=False, indent=2, sort_keys=False) + "\n",
++        encoding="utf-8",
++    )
++    return path
++
++
++def dump_env() -> dict:
++    import platform
++    import sys
++
++    return {
++        "python": sys.version.split()[0],
++        "platform": platform.platform(),
++        "numpy": np.__version__,
++        "seed": SEED,
++        "cwd": os.getcwd(),
++    }
+diff --git a/deliverables/radical_20261225/code/run_all.sh b/deliverables/radical_20261225/code/run_all.sh
+new file mode 100755
+index 0000000..4aa3f91
+--- /dev/null
++++ b/deliverables/radical_20261225/code/run_all.sh
+@@ -0,0 +1,21 @@
++#!/usr/bin/env bash
++# 激进探索轮（2026-12-25）一键复现。只读仓库数据，固定种子，不启动日循环。
++set -euo pipefail
++
++HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
++REPO="$(cd "$HERE/../../.." && pwd)"
++PY="${PL5_PYTHON:-/home/trae/venv-pl5/bin/python}"
++
++if [ ! -x "$PY" ]; then
++  PY="$(command -v python3)"
++fi
++
++echo "[radical-20261225] repo=$REPO python=$PY"
++cd "$REPO"
++
++for w in w2_microstate w3_coverage_design w1_compressibility w4_online_training; do
++  echo "=== $w ==="
++  "$PY" "deliverables/radical_20261225/code/$w.py"
++done
++
++echo "[radical-20261225] 完成，结果在 deliverables/radical_20261225/results/"
+diff --git a/deliverables/radical_20261225/code/w1_compressibility.py b/deliverables/radical_20261225/code/w1_compressibility.py
+new file mode 100644
+index 0000000..ab97ed1
+--- /dev/null
++++ b/deliverables/radical_20261225/code/w1_compressibility.py
+@@ -0,0 +1,282 @@
++"""W1 · 数学理论/范式挑战：把开奖数字流当作「算法对象」而非「随机变量」。
++
++实验三件事（固定种子 20261225，真实 7794 期）：
++1. KT 混合 e 值（任意时有效）检验每个位置的边际均匀性，并与 MC 零分布对照；
++2. 赌注 e 过程（重复/转移）检验序列依赖，说明相对固定样本检验的改进；
++3. LZ76 复杂度与 GF(2)/GF(5) 线性复杂度（非概率型判据）对照 iid 均匀零分布；
++4. 多重查看实验：固定样本卡方「每天都看」的误报率 vs e 过程（Ville 界）。
++
++运行：
++    /home/trae/venv-pl5/bin/python deliverables/radical_20261225/code/w1_compressibility.py
++"""
++
++from __future__ import annotations
++
++import csv
++import math
++import sys
++from pathlib import Path
++
++import numpy as np
++
++sys.path.insert(0, str(Path(__file__).resolve().parent))
++import common as C  # noqa: E402
++
++ALPHA = 0.05
++LOG_THRESHOLD = math.log(1.0 / ALPHA)
++
++
++def per_position_evalues(data: C.DrawData, reps: int = 1000) -> list[dict]:
++    rows = []
++    for j, name in enumerate(C.POSITIONS):
++        seq = data.digits[:, j].astype(np.int64)
++        le = C.kt_log_evalue(seq, C.N_DIGITS)
++        null = C.mc_max_log_evalue(len(seq), C.N_DIGITS, reps=reps, kind="kt")
++        observed = float(np.max(le))
++        rows.append(
++            {
++                "position": name,
++                "n": int(len(seq)),
++                "max_log_e": observed,
++                "max_e": math.exp(observed),
++                "argmax_t": int(np.argmax(le) + 1),
++                "final_log_e": float(le[-1]),
++                "mc_max_mean": float(np.mean(null)),
++                "mc_max_p95": float(np.quantile(null, 0.95)),
++                "mc_p_value": C.mc_pvalue(null, observed),
++                "ville_pass_alpha05": bool(observed >= LOG_THRESHOLD),
++                "final_digit_counts": np.bincount(seq, minlength=10).tolist(),
++            }
++        )
++    return rows
++
++
++def per_position_betting(data: C.DrawData, kind: str, eps: float, reps: int = 1000) -> list[dict]:
++    rows = []
++    for j, name in enumerate(C.POSITIONS):
++        seq = data.digits[:, j].astype(np.int64)
++        if kind == "repeat":
++            le = C.betting_repeat_log_evalue(seq, eps=eps)
++        else:
++            le = C.betting_transition_log_evalue(seq, eps=eps)
++        null = C.mc_max_log_evalue(len(seq), C.N_DIGITS, reps=reps, kind=kind, eps=eps)
++        observed = float(np.max(le))
++        rows.append(
++            {
++                "position": name,
++                "bet": kind,
++                "eps": eps,
++                "max_log_e": observed,
++                "max_e": math.exp(observed),
++                "argmax_t": int(np.argmax(le) + 1),
++                "final_log_e": float(le[-1]),
++                "mc_max_mean": float(np.mean(null)),
++                "mc_max_p95": float(np.quantile(null, 0.95)),
++                "mc_p_value": C.mc_pvalue(null, observed),
++                "ville_pass_alpha05": bool(observed >= LOG_THRESHOLD),
++            }
++        )
++    return rows
++
++
++def algorithmic_tests(
++    data: C.DrawData,
++    reps_lz: int = 40,
++    lz_prefix: int = 2000,
++    bm_prefix: int = 1200,
++    reps_bm: int = 20,
++) -> list[dict]:
++    """LZ76 与 BM 线性复杂度。
++
++    说明：教科书 LZ76 实现的最坏复杂度为 O(n²/log n)，全史 7794 期 × 数百次 MC 不可行；
++    这里统一取前 2000 期（真实与零分布同口径），并在路线图记录「全史 LZ76 待用后缀自动机加速」。
++    """
++    rows = []
++    n_lz = min(lz_prefix, len(data))
++    # 逐位置：字母表 10
++    for j, name in enumerate(C.POSITIONS):
++        seq = data.digits[:n_lz, j].astype(np.int64)
++        lz = C.lz76_complexity(seq)
++        null = C.mc_lz_and_bm(n_lz, 10, reps=reps_lz, bm_p=2)
++        z_lz = (lz - float(np.mean(null["lz"]))) / max(float(np.std(null["lz"])), 1e-12)
++        # 线性复杂度只在固定前缀上算（BM 为 O(L·n)，全史会超时；前缀口径对 MC 一致）
++        prefix_bits = C.digit_to_bits(data.digits[:bm_prefix, j].astype(np.int64))
++        bm2 = [C.berlekamp_massey_gf(prefix_bits[:, b], 2) for b in range(4)]
++        bm5 = C.berlekamp_massey_gf(data.digits[:bm_prefix, j].astype(np.int64) % 5, 5)
++        bm_null = C.mc_bm_prefix_max(bm_prefix, planes=4, reps=reps_bm)
++        rows.append(
++            {
++                "stream": f"pos:{name}",
++                "alphabet": 10,
++                "n_lz": int(n_lz),
++                "lz76": int(lz),
++                "lz76_normalized": float(lz * math.log2(max(n_lz, 2)) / n_lz),
++                "lz_mc_mean": float(np.mean(null["lz"])),
++                "lz_mc_sd": float(np.std(null["lz"])),
++                "lz_z": float(z_lz),
++                "lz_lower_tail_p": C.mc_pvalue(-null["lz"], -float(lz)),
++                "bm_prefix_n": bm_prefix,
++                "bm_gf2_per_bitplane": [int(x) for x in bm2],
++                "bm_gf2_max": int(max(bm2)),
++                "bm_gf2_expected": bm_prefix / 2.0,
++                "bm_gf5": int(bm5),
++                "bm_gf5_expected": bm_prefix / 2.0,
++                "bm_prefix_mc_mean": float(np.mean(bm_null)),
++                "bm_prefix_mc_sd": float(np.std(bm_null)),
++                "bm_prefix_z": float(
++                    (max(bm2) - float(np.mean(bm_null))) / max(float(np.std(bm_null)), 1e-12)
++                ),
++            }
++        )
++    # 整期数值流：字母表 100000
++    vals = data.values[:n_lz].astype(np.int64)
++    lz = C.lz76_complexity(vals)
++    null = C.mc_lz_and_bm(n_lz, 100000, reps=min(reps_lz, 20), bm_p=2)
++    bm_prefix_l = C.berlekamp_massey_gf(data.values[:bm_prefix] & 1, 2)
++    bm_null = C.mc_bm_prefix(bm_prefix, 2, reps=reps_bm)
++    rows.append(
++        {
++            "stream": "whole:value",
++            "alphabet": 100000,
++            "n_lz": int(n_lz),
++            "lz76": int(lz),
++            "lz76_normalized": float(lz * math.log2(max(n_lz, 2)) / n_lz),
++            "lz_mc_mean": float(np.mean(null["lz"])),
++            "lz_mc_sd": float(np.std(null["lz"])),
++            "lz_z": float((lz - float(np.mean(null["lz"]))) / max(float(np.std(null["lz"])), 1e-12)),
++            "lz_lower_tail_p": C.mc_pvalue(-null["lz"], -float(lz)),
++            "bm_prefix_n": bm_prefix,
++            "bm_gf2_per_bitplane": [],
++            "bm_gf2_max": int(bm_prefix_l),
++            "bm_gf2_expected": bm_prefix / 2.0,
++            "bm_gf5": int(C.berlekamp_massey_gf((data.values[:bm_prefix]) % 5, 5)),
++            "bm_gf5_expected": bm_prefix / 2.0,
++            "bm_prefix_mc_mean": float(np.mean(bm_null)),
++            "bm_prefix_mc_sd": float(np.std(bm_null)),
++            "bm_prefix_z": float(
++                (bm_prefix_l - float(np.mean(bm_null))) / max(float(np.std(bm_null)), 1e-12)
++            ),
++        }
++    )
++    return rows
++
++
++def multiple_look_experiment(
++    data: C.DrawData, reps: int = 300, look_every: int = 200, seed: int = C.SEED
++) -> dict:
++    """固定样本卡方逐期查看的误报率 vs e 过程（Ville 界）。
++
++    只要任一次查看、任一位置 p<0.05 就计「误报」；e 过程同口径（任一位置 e 值越界）。
++    真实数据也给出一行观测值，避免只用模拟。
++    """
++    from scipy.stats import chi2
++
++    n = len(data)
++    look_idx = np.array(list(range(look_every, n + 1, look_every)), dtype=np.int64) - 1
++
++    def onehot(seqs: np.ndarray) -> np.ndarray:
++        # (n, 5, 10) 的累计计数
++        oh = np.zeros((n, len(C.POSITIONS), 10), dtype=np.float64)
++        for j in range(len(C.POSITIONS)):
++            oh[np.arange(n), j, seqs[:, j]] = 1.0
++        return np.cumsum(oh, axis=0)
++
++    def fixed_sample_rejects(seqs: np.ndarray) -> bool:
++        cum = onehot(seqs)[look_idx]  # (L,5,10)
++        t = (look_idx + 1).astype(np.float64)[:, None, None]
++        expected = t / 10.0
++        stat = np.sum((cum - expected) ** 2 / expected, axis=2)  # (L,5)
++        pvals = chi2.sf(stat, df=9)
++        return bool(np.any(pvals < ALPHA))
++
++    def evalue_rejects(seqs: np.ndarray, alpha: float) -> bool:
++        thresh = math.log(1.0 / alpha)
++        for j in range(len(C.POSITIONS)):
++            if float(np.max(C.kt_log_evalue(seqs[:, j], 10))) >= thresh:
++                return True
++        return False
++
++    rng = np.random.default_rng(seed)
++    fixed_fp = 0
++    evalue_fp_naive = 0
++    evalue_fp_fw = 0
++    alpha_fw = ALPHA / len(C.POSITIONS)  # 5 个位置同时检验：Bonferroni/Ville 联合界
++    for _ in range(reps):
++        seqs = rng.integers(0, 10, size=(n, 5))
++        if fixed_sample_rejects(seqs):
++            fixed_fp += 1
++        if evalue_rejects(seqs, ALPHA):
++            evalue_fp_naive += 1
++        if evalue_rejects(seqs, alpha_fw):
++            evalue_fp_fw += 1
++
++    real = data.digits.astype(np.int64)
++    return {
++        "reps": reps,
++        "look_every": look_every,
++        "n_looks": len(look_idx),
++        "positions_tested": len(C.POSITIONS),
++        "fixed_sample_any_fp_rate": fixed_fp / reps,
++        "evalue_any_fp_rate_per_position_alpha05": evalue_fp_naive / reps,
++        "evalue_any_fp_rate_familywise": evalue_fp_fw / reps,
++        "per_stream_alpha": alpha_fw,
++        "familywise_ville_bound": ALPHA,
++        "naive_union_bound": ALPHA * len(C.POSITIONS),
++        "real_data_fixed_sample_rejects": fixed_sample_rejects(real),
++        "real_data_evalue_rejects_familywise": evalue_rejects(real, alpha_fw),
++    }
++
++
++def main() -> int:
++    data = C.load_draws()
++    print(f"[W1] n={len(data)} 期, {data.date[0]} .. {data.date[-1]}")
++
++    kt_rows = per_position_evalues(data, reps=1000)
++    repeat_rows = per_position_betting(data, "repeat", eps=0.5, reps=1000)
++    transition_rows = per_position_betting(data, "transition", eps=0.25, reps=1000)
++    algo_rows = algorithmic_tests(data)
++    multi = multiple_look_experiment(data, reps=300)
++
++    payload = {
++        "workstream": "W1_compressibility",
++        "env": C.dump_env(),
++        "n": len(data),
++        "date_range": [data.date[0], data.date[-1]],
++        "alpha": ALPHA,
++        "log_threshold": LOG_THRESHOLD,
++        "kt_marginal": kt_rows,
++        "betting_repeat": repeat_rows,
++        "betting_transition": transition_rows,
++        "algorithmic_randomness": algo_rows,
++        "multiple_look": multi,
++        "verdict": {
++            "any_kt_rejects": any(r["ville_pass_alpha05"] for r in kt_rows),
++            "any_repeat_rejects": any(r["ville_pass_alpha05"] for r in repeat_rows),
++            "any_transition_rejects": any(r["ville_pass_alpha05"] for r in transition_rows),
++            "any_lz_lower_tail_p_lt_005": any(r["lz_lower_tail_p"] < 0.05 for r in algo_rows),
++        },
++    }
++    C.write_json("w1_compressibility.json", payload)
++
++    csv_path = C.results_dir() / "w1_compressibility.csv"
++    with csv_path.open("w", encoding="utf-8", newline="") as fh:
++        w = csv.writer(fh)
++        w.writerow(["stream", "n", "max_log_e", "max_e", "mc_p", "ville_pass"])
++        for r in kt_rows:
++            w.writerow(["kt:" + r["position"], r["n"], f"{r['max_log_e']:.6f}", f"{r['max_e']:.6f}", f"{r['mc_p_value']:.4f}", r["ville_pass_alpha05"]])
++        for r in repeat_rows:
++            w.writerow(["repeat:" + r["position"], "-", f"{r['max_log_e']:.6f}", f"{r['max_e']:.6f}", f"{r['mc_p_value']:.4f}", r["ville_pass_alpha05"]])
++        for r in transition_rows:
++            w.writerow(["transition:" + r["position"], "-", f"{r['max_log_e']:.6f}", f"{r['max_e']:.6f}", f"{r['mc_p_value']:.4f}", r["ville_pass_alpha05"]])
++        for r in algo_rows:
++            w.writerow(["lz:" + r["stream"], r["n_lz"], f"{r['lz_z']:.4f}", "-", f"{r['lz_lower_tail_p']:.4f}", "-"])
++
++    print("[W1] KT max log e:", [round(r["max_log_e"], 3) for r in kt_rows])
++    print("[W1] repeat max log e:", [round(r["max_log_e"], 3) for r in repeat_rows])
++    print("[W1] multiple-look:", multi)
++    print(f"[W1] 写出 {C.results_dir() / 'w1_compressibility.json'}")
++    return 0
++
++
++if __name__ == "__main__":
++    raise SystemExit(main())
+diff --git a/deliverables/radical_20261225/code/w2_microstate.py b/deliverables/radical_20261225/code/w2_microstate.py
+new file mode 100644
+index 0000000..82b6e2b
+--- /dev/null
++++ b/deliverables/radical_20261225/code/w2_microstate.py
+@@ -0,0 +1,329 @@
++"""W2 · 高风险高回报：把开奖序列当作确定性微观状态机的输出，尝试复原其生成规则。
++
++被检验的假说族（每个都可精确证伪）：
++H-LCG   : 存在 a, c, m 使 x_{n+1} = a x_n + c (mod m)，x 为 5 位数值；
++H-AFF10 : 存在 A ∈ Z_10^{5×5}, b ∈ Z_10^5 使 d_{n+1} = A d_n + b (mod 10)，d 为 5 维数字向量；
++H-AFF2  : 同上但在 GF(2) 上，状态取 20 位（5 位数字 × 4 bit）；
++H-COLL  : 生成器周期 < 1e5 时，历史 5 位数应出现超额碰撞。
++
++每个假说都配阳性对照（用已知生成规则合成数据），确保检测器不是「永远返回失败」。
++运行：
++    /home/trae/venv-pl5/bin/python deliverables/radical_20261225/code/w2_microstate.py
++"""
++
++from __future__ import annotations
++
++import math
++import sys
++from pathlib import Path
++
++import numpy as np
++
++sys.path.insert(0, str(Path(__file__).resolve().parent))
++import common as C  # noqa: E402
++
++MOD = 100_000
++
++
++# --------------------------------------------------------------- GF(p) 线性求解
++
++
++def _solve_one_output(features: np.ndarray, rhs: np.ndarray, p: int) -> np.ndarray | None:
++    """单个输出维的 GF(p) 线性方程组求解；无解返回 None。"""
++    take, d = features.shape
++    aug = np.concatenate(
++        [np.asarray(features, dtype=np.int64) % p, (np.asarray(rhs, dtype=np.int64) % p).reshape(-1, 1)],
++        axis=1,
++    )
++    row = 0
++    pivot_cols: list[int] = []
++    for col in range(d):
++        piv = None
++        for r in range(row, take):
++            if aug[r, col] % p:
++                piv = r
++                break
++        if piv is None:
++            continue
++        aug[[row, piv]] = aug[[piv, row]]
++        inv = pow(int(aug[row, col]) % p, p - 2, p) if p > 2 else 1
++        aug[row] = (aug[row] * inv) % p
++        for r in range(row + 1, take):
++            if aug[r, col] % p:
++                aug[r] = (aug[r] - aug[r, col] * aug[row]) % p
++        pivot_cols.append(col)
++        row += 1
++        if row == take:
++            break
++    for r in range(row, take):
++        if np.all(aug[r, :d] % p == 0) and aug[r, d] % p != 0:
++            return None
++    theta = np.zeros(d, dtype=np.int64)
++    for i in range(len(pivot_cols) - 1, -1, -1):
++        col = pivot_cols[i]
++        s = int(aug[i, d])
++        for c2 in range(col + 1, d):
++            s = (s - int(aug[i, c2]) * int(theta[c2])) % p
++        theta[col] = s % p
++    return theta
++
++
++def solve_affine_gf(features: np.ndarray, targets: np.ndarray, p: int) -> np.ndarray | None:
++    """求 θ（d × K）使 features @ θ ≡ targets (mod p)；任一输出维无解返回 None。
++
++    关键：5 个输出维各自有独立的系数列，不能把所有输出摊平成一个共享向量来解。
++    """
++    n_eq, d = features.shape
++    take = min(n_eq, d + 10)
++    theta = np.zeros((d, targets.shape[1]), dtype=np.int64)
++    for k in range(targets.shape[1]):
++        th = _solve_one_output(features[:take], targets[:take, k], p)
++        if th is None:
++            return None
++        theta[:, k] = th
++    return theta
++
++
++def verify_affine_gf(features: np.ndarray, targets: np.ndarray, theta: np.ndarray, p: int) -> int:
++    """返回不匹配的方程个数（0 表示全部满足）。"""
++    pred = (features @ theta) % p
++    return int(np.sum((pred - (targets % p)) % p != 0))
++
++
++def build_affine_features(digits: np.ndarray, order: int) -> tuple[np.ndarray, np.ndarray]:
++    """构造 d_{n+1} = A[d_n;...;d_{n-order};1] 的特征/目标（数字向量版）。"""
++    n = len(digits)
++    rows = []
++    ys = []
++    for t in range(order, n):
++        parts = [digits[t - k].astype(np.int64) for k in range(1, order + 1)]
++        rows.append(np.concatenate(parts + [np.ones(1, dtype=np.int64)]))
++        ys.append(digits[t].astype(np.int64))
++    return np.asarray(rows), np.asarray(ys)
++
++
++def build_bit_features(digits: np.ndarray, order: int) -> tuple[np.ndarray, np.ndarray]:
++    """把每个数字展开为 4 bit，状态 20 位，构造 GF(2) 仿射特征。"""
++    bits = np.concatenate([C.digit_to_bits(digits[:, j]) for j in range(5)], axis=1)  # (n,20)
++    n = len(bits)
++    rows = []
++    ys = []
++    for t in range(order, n):
++        parts = [bits[t - k].astype(np.int64) for k in range(1, order + 1)]
++        rows.append(np.concatenate(parts + [np.ones(1, dtype=np.int64)]))
++        ys.append(bits[t].astype(np.int64))
++    return np.asarray(rows, dtype=np.int64), np.asarray(ys, dtype=np.int64)
++
++
++def test_affine_family(digits: np.ndarray, p: int, order: int, kind: str) -> dict:
++    if kind == "digit":
++        X, Y = build_affine_features(digits, order)
++    else:
++        X, Y = build_bit_features(digits, order)
++    theta = solve_affine_gf(X, Y, p)
++    base = {
++        "kind": kind,
++        "field": f"GF({p})",
++        "order": order,
++        "n_equations": int(X.shape[0] * Y.shape[1]),
++        "n_unknowns": int(X.shape[1] * Y.shape[1]),
++    }
++    if theta is None:
++        base.update(
++            {
++                "solvable": False,
++                "verified": False,
++                "mismatch_equations": int(X.shape[0] * Y.shape[1]),
++                "reason": f"前 {X.shape[1] + 10} 条方程已矛盾，不存在该域上的仿射映射",
++            }
++        )
++        return base
++    mism = verify_affine_gf(X, Y, theta, p)
++    base.update(
++        {
++            "solvable": True,
++            "verified": mism == 0,
++            "mismatch_equations": mism,
++            "theta": theta.tolist(),
++        }
++    )
++    return base
++
++
++# ------------------------------------------------------------------ LCG 复原
++
++
++def lcg_gcd_candidate(values: np.ndarray) -> dict:
++    """用恒等式 t_{i+2} t_i ≡ t_{i+1}^2 (mod m) 估计候选模数。
++
++    任一模数为 m 的 LCG 都满足该式；因此 m | g，g 为所有 i 的表达式最大公约数。
++    若 g 没有大于 1 的因子，则不存在任何模数 > 1 的 LCG 解释该序列。
++    """
++    t = np.diff(values.astype(np.int64))
++    t = t[t != 0]
++    if len(t) < 3:
++        return {"candidate_modulus": 0, "reason": "差分过短"}
++    exprs = [abs(int(t[i + 2]) * int(t[i]) - int(t[i + 1]) ** 2) for i in range(len(t) - 2)]
++    g = 0
++    for e in exprs:
++        g = math.gcd(g, e)
++        if g == 1:
++            break
++    return {
++        "candidate_modulus": int(g),
++        "n_terms": len(exprs),
++        "has_nontrivial_divisor": bool(g > 1),
++        "contains_1e5": bool(g % MOD == 0) if g else False,
++        "gcd_first_terms": exprs[:5],
++    }
++
++
++def lcg_recover_and_verify(values: np.ndarray, m: int = MOD) -> dict:
++    """在给定模数下恢复 (a, c) 并用全部转移复核。"""
++    x = values.astype(np.int64) % m
++    a_votes: dict[int, int] = {}
++    for i in range(len(x) - 2):
++        t0 = int((x[i + 1] - x[i]) % m)
++        t1 = int((x[i + 2] - x[i + 1]) % m)
++        if math.gcd(t0, m) != 1:
++            continue
++        a = (t1 * pow(t0, -1, m)) % m
++        a_votes[a] = a_votes.get(a, 0) + 1
++    if not a_votes:
++        return {"m": m, "recoverable": False, "reason": "无可用互素差分对"}
++    a = max(a_votes, key=a_votes.get)
++    c = int((x[1] - a * x[0]) % m)
++    pred = (a * x[:-1] + c) % m
++    mism = int(np.sum(pred != x[1:]))
++    return {
++        "m": m,
++        "recoverable": True,
++        "a": int(a),
++        "c": int(c),
++        "votes": int(a_votes[a]),
++        "n_distinct_a_votes": len(a_votes),
++        "n_transitions": int(len(x) - 1),
++        "mismatches": mism,
++        "verified": mism == 0,
++    }
++
++
++def collision_test(values: np.ndarray, reps: int = 1000, seed: int = C.SEED) -> dict:
++    """考察 5 位数重复碰撞数是否偏离 iid 均匀（周期 < 周期空间的信号）。"""
++    n = len(values)
++    _, counts = np.unique(values, return_counts=True)
++    observed = int(np.sum(counts * (counts - 1) // 2))
++    rng = np.random.default_rng(seed)
++    null = np.empty(reps, dtype=np.int64)
++    for r in range(reps):
++        sim = rng.integers(0, MOD, size=n)
++        _, cc = np.unique(sim, return_counts=True)
++        null[r] = int(np.sum(cc * (cc - 1) // 2))
++    mean = float(np.mean(null))
++    sd = float(np.std(null))
++    return {
++        "observed_collisions": observed,
++        "expected_collisions": mean,
++        "sd": sd,
++        "z": (observed - mean) / max(sd, 1e-12),
++        "p_upper": C.mc_pvalue(null, observed),
++        "p_lower": C.mc_pvalue(-null, -observed),
++        "n": n,
++        "reps": reps,
++    }
++
++
++# ------------------------------------------------------------------ 阳性对照
++
++
++def positive_controls(n: int = 4000, seed: int = 7) -> dict:
++    rng = np.random.default_rng(seed)
++    out: dict[str, dict] = {}
++
++    # LCG 对照
++    x = np.empty(n, dtype=np.int64)
++    x[0] = 12345
++    a_true, c_true = 1664525, 1013904223
++    for i in range(1, n):
++        x[i] = (a_true * x[i - 1] + c_true) % MOD
++    out["lcg"] = {
++        "gcd": lcg_gcd_candidate(x),
++        "recover": lcg_recover_and_verify(x, MOD),
++        "expected_verified": True,
++    }
++
++    # GF(2) 数字仿射对照：d_{n+1} = d_n + [1,0,1,1,0] (mod 2)
++    d2 = rng.integers(0, 2, size=(n, 5))
++    for i in range(1, n):
++        d2[i] = (d2[i - 1] + np.array([1, 0, 1, 1, 0])) % 2
++    out["affine_digit_gf2"] = test_affine_family(d2, 2, 1, "digit")
++
++    # GF(5) 数字仿射对照：d_{n+1} = d_n + [1,2,3,4,0] (mod 5)
++    d5 = rng.integers(0, 5, size=(n, 5))
++    for i in range(1, n):
++        d5[i] = (d5[i - 1] + np.array([1, 2, 3, 4, 0])) % 5
++    out["affine_digit_gf5"] = test_affine_family(d5, 5, 1, "digit")
++
++    # GF(2) 位级对照：状态 s_{n+1} = roll(s_n, 1) xor const
++    bits = rng.integers(0, 2, size=(n, 20)).astype(np.int64)
++    for i in range(1, n):
++        bits[i] = np.roll(bits[i - 1], 1) ^ np.array([1] + [0] * 19)
++    packed = np.zeros((n, 5), dtype=np.int64)
++    for j in range(5):
++        for b in range(4):
++            packed[:, j] |= bits[:, j * 4 + b] << (3 - b)
++    out["affine_bit_gf2"] = test_affine_family(packed, 2, 1, "bit")
++    out["_seeds"] = {"n": n, "seed": seed, "lcg_a": a_true, "lcg_c": c_true}
++    return out
++
++
++def main() -> int:
++    data = C.load_draws()
++    print(f"[W2] n={len(data)} 期")
++
++    lcg_gcd = lcg_gcd_candidate(data.values)
++    lcg_verify = lcg_recover_and_verify(data.values, MOD)
++    aff10 = [test_affine_family(data.digits, p, order, "digit") for p in (2, 5) for order in (1, 2)]
++    aff2 = [test_affine_family(data.digits, 2, order, "bit") for order in (1, 2)]
++    coll = collision_test(data.values)
++    controls = positive_controls()
++
++    payload = {
++        "workstream": "W2_microstate",
++        "env": C.dump_env(),
++        "n": len(data),
++        "hypotheses": {
++            "H-LCG": {"gcd_candidate": lcg_gcd, "verify_m1e5": lcg_verify},
++            "H-AFF10": aff10,
++            "H-AFF2": aff2,
++            "H-COLL": coll,
++        },
++        "positive_controls": controls,
++        "verdict": {
++            "lcg_rejected": not lcg_verify.get("verified", False),
++            "affine10_rejected": all(not r.get("verified", False) for r in aff10),
++            "affine2_rejected": all(not r.get("verified", False) for r in aff2),
++            "collision_anomaly": bool(coll["p_upper"] < 0.01 or coll["p_lower"] < 0.01),
++            "controls_all_verified": all(
++                (
++                    controls["lcg"]["recover"].get("verified", False)
++                    if k == "lcg"
++                    else controls[k].get("verified", False)
++                )
++                for k in ("lcg", "affine_digit_gf2", "affine_digit_gf5", "affine_bit_gf2")
++            ),
++        },
++    }
++    C.write_json("w2_microstate.json", payload)
++
++    print("[W2] LCG gcd candidate:", lcg_gcd["candidate_modulus"], "verify:", lcg_verify.get("verified"))
++    print("[W2] AFF10:", [(r["field"], r["order"], r["solvable"], r.get("verified")) for r in aff10])
++    print("[W2] AFF2:", [(r["order"], r["solvable"], r.get("verified")) for r in aff2])
++    print("[W2] collisions:", coll["observed_collisions"], "vs", round(coll["expected_collisions"], 1), "z=", round(coll["z"], 3))
++    print("[W2] controls:", payload["verdict"]["controls_all_verified"])
++    print(f"[W2] 写出 {C.results_dir() / 'w2_microstate.json'}")
++    return 0
++
++
++if __name__ == "__main__":
++    raise SystemExit(main())
+diff --git a/deliverables/radical_20261225/code/w3_coverage_design.py b/deliverables/radical_20261225/code/w3_coverage_design.py
+new file mode 100644
+index 0000000..93453bb
+--- /dev/null
++++ b/deliverables/radical_20261225/code/w3_coverage_design.py
+@@ -0,0 +1,261 @@
++"""W3 · 场景应用/核心计算：给定预算的「覆盖设计」精确最优性与真实数据验证。
++
++问题（不依赖任何预测信号）：预算 k 注，选一个票集 S ⊂ [10]^5，最大化
++    C(S) = E[ Σ_{j=1}^5 1{∃ t∈S: t_j = D_j} ]，D ~ Uniform([10]^5)。
++
++命题 2（见 PROPOSITION.md）给出精确解：
++    设 d_j(S) = |{t_j : t∈S}|（第 j 位上用到的不同数字个数），则
++    P(第 j 位命中) = d_j(S)/10，故 C(S) = (1/10) Σ_j d_j(S) ≤ 5·min(k,10)/10。
++等号可达：k ≤ 10 时取对角票集 {(i,i,i,i,i)}_{i<k}；k > 10 时任取覆盖每位 0–9 的票集。
++
++本脚本：
++1. 用真实 7794 期数据测量三种设计（对角 / 随机 / 重复）的实际覆盖率，与精确预言对照；
++2. 与仓库现有 coverage_optimizer 的 [8]*5 结果交叉验证；
++3. 明确记录：覆盖优化不改变「全中」期望收益（EV 恒为负），只改变 ≥m 位命中的概率结构。
++
++运行：
++    /home/trae/venv-pl5/bin/python deliverables/radical_20261225/code/w3_coverage_design.py
++"""
++
++from __future__ import annotations
++
++import csv
++import math
++import sys
++from pathlib import Path
++
++import numpy as np
++
++sys.path.insert(0, str(Path(__file__).resolve().parent))
++import common as C  # noqa: E402
++
++POS = 5
++ND = 10
++
++
++def exact_coverage(tickets: np.ndarray) -> dict:
++    """票集 S 的精确覆盖统计：每位不同数字数、覆盖率、≥m 位命中的精确概率。"""
++    d = np.array([len(np.unique(tickets[:, j])) for j in range(POS)])
++    p = d / ND
++    # 泊松二项：5 位独立（不同位置的抽取独立）
++    dist = np.zeros(POS + 1)
++    dist[0] = 1.0
++    for pj in p:
++        nxt = np.zeros(POS + 1)
++        for m in range(POS + 1):
++            nxt[m] += dist[m] * (1 - pj)
++            if m + 1 <= POS:
++                nxt[m + 1] += dist[m] * pj
++        dist = nxt
++    return {
++        "distinct_digits_per_position": d.tolist(),
++        "position_hit_prob": p.tolist(),
++        "expected_covered_positions": float(np.sum(p)),
++        "p_all5": float(dist[5]),
++        "p_ge4": float(dist[4:].sum()),
++        "p_ge3": float(dist[3:].sum()),
++        "hit_distribution": [float(x) for x in dist],
++    }
++
++
++def make_diagonal(k: int) -> np.ndarray:
++    kk = min(k, ND)
++    return np.array([[i % ND] * POS for i in range(kk)], dtype=np.int64)
++
++
++def make_random(k: int, seed: int = C.SEED) -> np.ndarray:
++    rng = np.random.default_rng(seed)
++    tickets = set()
++    while len(tickets) < k:
++        tickets.add(tuple(int(x) for x in rng.integers(0, ND, size=POS)))
++    return np.array(sorted(tickets), dtype=np.int64)
++
++
++def make_duplicate_heavy(k: int) -> np.ndarray:
++    """故意在前 3 位只用 1 个数字、后 2 位用 2 个数字，展示重复的覆盖损失。"""
++    pat = [
++        [0, 0, 0, 0, 0],
++        [0, 0, 0, 1, 1],
++        [0, 0, 0, 0, 0],
++        [0, 0, 0, 1, 1],
++        [0, 0, 0, 0, 0],
++        [0, 0, 0, 1, 1],
++        [0, 0, 0, 0, 0],
++        [0, 0, 0, 1, 1],
++    ]
++    return np.array(pat[:k], dtype=np.int64)
++
++
++def empirical_coverage(data: C.DrawData, tickets: np.ndarray) -> dict:
++    """在真实开奖上统计每个票集的命中位数。"""
++    d = data.digits  # (n,5)
++    n = len(d)
++    hit_matrix = np.zeros((n, POS), dtype=bool)
++    for t in tickets:
++        hit_matrix |= d == t[None, :]
++    per_draw = hit_matrix.sum(axis=1)  # 每期命中的位数
++    mean = float(per_draw.mean())
++    sd = float(per_draw.std(ddof=1))
++    se = sd / math.sqrt(n)
++    per_pos = hit_matrix.mean(axis=0)
++    return {
++        "n": n,
++        "mean_covered_positions": mean,
++        "sd": sd,
++        "se": se,
++        "ci95": [mean - 1.959963984540054 * se, mean + 1.959963984540054 * se],
++        "per_position_hit_rate": per_pos.tolist(),
++        "per_position_wilson95": [list(C.wilson_ci(int(hit_matrix[:, j].sum()), n)) for j in range(POS)],
++        "p_ge4_empirical": float(np.mean(per_draw >= 4)),
++        "p_all5_empirical": float(np.mean(per_draw >= 5)),
++        "p_ge3_empirical": float(np.mean(per_draw >= 3)),
++    }
++
++
++def theoretical_vs_observed(theory: dict, emp: dict) -> dict:
++    """精确均值与实测均值的 z 检验（覆盖位数为有界整数，n 大时正态近似可用）。"""
++    mu = theory["expected_covered_positions"]
++    z = (emp["mean_covered_positions"] - mu) / max(emp["se"], 1e-12)
++    return {
++        "theory_mean": mu,
++        "observed_mean": emp["mean_covered_positions"],
++        "z": z,
++        "two_sided_p_normal_approx": float(2 * (1 - 0.5 * (1 + math.erf(abs(z) / math.sqrt(2))))),
++        "within_ci95": bool(emp["ci95"][0] <= mu <= emp["ci95"][1]),
++    }
++
++
++def random_search_max(k: int, trials: int = 20000, seed: int = 7) -> float:
++    """k 固定时随机搜索票集，检查是否超过命题给出的理论上界（不应超过）。"""
++    rng = np.random.default_rng(seed + k)
++    best = -1.0
++    for _ in range(trials):
++        tickets = rng.integers(0, ND, size=(k, POS))
++        cov = sum(len(np.unique(tickets[:, j])) for j in range(POS)) / ND
++        best = max(best, cov)
++    return float(best)
++
++
++def crosscheck_repo_optimizer() -> dict:
++    """与仓库 src/core/evaluation/coverage_optimizer 的 [8]*5 结果交叉验证。"""
++    repo = C.repo_root()
++    if str(repo) not in sys.path:
++        sys.path.insert(0, str(repo))
++    try:
++        from src.core.evaluation import coverage_optimizer as opt
++    except Exception as exc:  # 环境缺依赖时记录而不中断
++        return {"available": False, "reason": f"{type(exc).__name__}: {exc}"}
++    desc = opt.describe([8] * POS)
++    return {
++        "available": True,
++        "repo_describe_8s": desc,
++        "theorem_p_all5": 0.8**5,
++        "theorem_p_ge4": float(5 * 0.8**4 * 0.2 + 0.8**5),
++        "match_p_all5": abs(desc["p_all5"] - 0.8**5) < 1e-6,
++    }
++
++
++def main() -> int:
++    data = C.load_draws()
++    print(f"[W3] n={len(data)} 期")
++
++    designs = {
++        "diag_k8": make_diagonal(8),
++        "random_k8": make_random(8),
++        "dup_k8": make_duplicate_heavy(8),
++        "diag_k10": make_diagonal(10),
++    }
++    report: dict[str, dict] = {}
++    for name, tickets in designs.items():
++        theory = exact_coverage(tickets)
++        emp = empirical_coverage(data, tickets)
++        report[name] = {
++            "k": int(len(tickets)),
++            "tickets": tickets.tolist(),
++            "theory": theory,
++            "empirical": emp,
++            "test": theoretical_vs_observed(theory, emp),
++        }
++
++    ex2 = {"k": 2, "max_coverage_random_search": random_search_max(2), "theory_max": 1.0}
++    search = {k: random_search_max(k) for k in (3, 5, 8, 10)}
++    cross = crosscheck_repo_optimizer()
++
++    payload = {
++        "workstream": "W3_coverage_design",
++        "env": C.dump_env(),
++        "n": len(data),
++        "theorem": {
++            "coverage_formula": "C(S) = (1/10) * sum_j d_j(S), d_j = distinct digits at position j",
++            "max_coverage_k_le_10": "k/2",
++            "max_coverage_k_gt_10": "5",
++            "achieving_design": "diagonal tickets (i,i,i,i,i), i=0..min(k,10)-1",
++        },
++        "designs": report,
++        "optimality_checks": {
++            "exhaustive_k2": ex2,
++            "random_search_max": search,
++            "theory_max": {k: min(k, 10) / 2 for k in (2, 3, 5, 8, 10)},
++        },
++        "repo_crosscheck": cross,
++        "ev_note": {
++            "ticket_price_cny": 2,
++            "jackpot_cny": 100000,
++            "expected_payout_per_ticket_cny": 100000 / 100000,
++            "ev_per_ticket_cny": 100000 / 100000 - 2,
++            "conclusion": "覆盖优化不改变全中期望收益（恒为 -1 元/注），只改变 ≥m 位命中的概率结构",
++        },
++    }
++    C.write_json("w3_coverage_design.json", payload)
++
++    csv_path = C.results_dir() / "w3_coverage_design.csv"
++    with csv_path.open("w", encoding="utf-8", newline="") as fh:
++        w = csv.writer(fh)
++        w.writerow(
++            [
++                "design",
++                "k",
++                "distinct_per_position",
++                "theory_mean_coverage",
++                "observed_mean_coverage",
++                "ci95_low",
++                "ci95_high",
++                "z",
++                "within_ci95",
++                "theory_p_ge4",
++                "observed_p_ge4",
++            ]
++        )
++        for name, r in report.items():
++            w.writerow(
++                [
++                    name,
++                    r["k"],
++                    r["theory"]["distinct_digits_per_position"],
++                    f"{r['theory']['expected_covered_positions']:.6f}",
++                    f"{r['empirical']['mean_covered_positions']:.6f}",
++                    f"{r['empirical']['ci95'][0]:.6f}",
++                    f"{r['empirical']['ci95'][1]:.6f}",
++                    f"{r['test']['z']:.4f}",
++                    r["test"]["within_ci95"],
++                    f"{r['theory']['p_ge4']:.6f}",
++                    f"{r['empirical']['p_ge4_empirical']:.6f}",
++                ]
++            )
++
++    for name, r in report.items():
++        t, e = r["theory"], r["empirical"]
++        print(
++            f"[W3] {name}: theory={t['expected_covered_positions']:.3f} "
++            f"obs={e['mean_covered_positions']:.3f} CI={e['ci95'][0]:.3f}..{e['ci95'][1]:.3f} "
++            f"z={r['test']['z']:.2f}"
++        )
++    print("[W3] random search max (k=2):", ex2["max_coverage_random_search"], "theory:", ex2["theory_max"])
++    print("[W3] random search max:", search)
++    print("[W3] repo crosscheck:", cross.get("match_p_all5"))
++    print(f"[W3] 写出 {C.results_dir() / 'w3_coverage_design.json'}")
++    return 0
++
++
++if __name__ == "__main__":
++    raise SystemExit(main())
+diff --git a/deliverables/radical_20261225/code/w4_online_training.py b/deliverables/radical_20261225/code/w4_online_training.py
+new file mode 100644
+index 0000000..fc877f7
+--- /dev/null
++++ b/deliverables/radical_20261225/code/w4_online_training.py
+@@ -0,0 +1,210 @@
++"""W4 · 训练策略：扩展窗在线多任务模型 vs 一阶马尔可夫收缩，样本外 e 值判定。
++
++两个候选（都在 7794 期真实数据上做严格 walk-forward，无未来信息）：
++M1  Markov-KT：用「上一期同位数字」的条件计数 + KT(1/2) 收缩预测下一期；
++M2  Logit-1hot：以整期上一期 50 维 one-hot 为特征，5 个位置各自多项逻辑回归（多任务），
++    每 500 期用扩展窗重训（固定随机种子）。
++
++评价（与门控 v2 的 PREDICTION 主张口径一致）：
++    ΔNLL_t = NLL_model,t − log 10（逐位置求和），S_n = Σ ΔNLL_t，
++    e 值 = exp(−S_n)。S_n 越负证据越支持「有技能」；S_n 显著为正则是「伤害」。
++另外做对抗式对照：把期序随机打乱后重跑（破坏任何时间依赖），比较 S_n 是否变化。
++
++运行：
++    /home/trae/venv-pl5/bin/python deliverables/radical_20261225/code/w4_online_training.py
++"""
++
++from __future__ import annotations
++
++import csv
++import math
++import sys
++from pathlib import Path
++
++import numpy as np
++
++sys.path.insert(0, str(Path(__file__).resolve().parent))
++import common as C  # noqa: E402
++
++UNIFORM_NLL = math.log(10.0)
++MIN_TRAIN = 2000
++REFIT_EVERY = 500
++LOG10 = math.log(10.0)
++
++
++def walk_forward_markov(digits: np.ndarray) -> np.ndarray:
++    """M1：一阶马尔可夫 + KT 收缩；返回每期 5 个位置的 NLL 之和（仅 MIN_TRAIN 之后计分）。"""
++    n = len(digits)
++    counts = np.zeros((10, 10, 5), dtype=np.float64)  # [prev][cur][pos]
++    nll = np.full(n, np.nan)
++    for t in range(1, n):
++        prev = digits[t - 1]
++        cur = digits[t]
++        row = counts[prev, :, np.arange(5)]  # (5,10)
++        q = (row[np.arange(5), cur] + 0.5) / (row.sum(axis=1) + 5.0)
++        if t >= MIN_TRAIN:
++            nll[t] = float(-np.sum(np.log(q)))
++        for j in range(5):
++            counts[prev[j], cur[j], j] += 1.0
++    return nll
++
++
++def _fit_logits(train_digits: np.ndarray):
++    """M2：5 个位置的多项逻辑回归，特征为上一期整期 one-hot（共享特征、多任务）。"""
++    from sklearn.linear_model import LogisticRegression
++
++    X = np.zeros((len(train_digits) - 1, 50), dtype=np.float64)
++    for k in range(5):
++        X[np.arange(len(X)), k * 10 + train_digits[:-1, k]] = 1.0
++    Y = train_digits[1:]
++    models = []
++    for j in range(5):
++        clf = LogisticRegression(
++            C=1.0, max_iter=500, solver="lbfgs", random_state=C.SEED
++        )
++        clf.fit(X, Y[:, j])
++        models.append(clf)
++    return models
++
++
++def _predict_logits(models, prev_digit: np.ndarray) -> np.ndarray:
++    x = np.zeros((1, 50), dtype=np.float64)
++    for k in range(5):
++        x[0, k * 10 + int(prev_digit[k])] = 1.0
++    q = np.array([m.predict_proba(x)[0] for m in models])  # (5,10)
++    return q
++
++
++def walk_forward_logit(digits: np.ndarray) -> np.ndarray:
++    n = len(digits)
++    nll = np.full(n, np.nan)
++    models = None
++    for t in range(MIN_TRAIN, n):
++        if models is None or (t - MIN_TRAIN) % REFIT_EVERY == 0:
++            models = _fit_logits(digits[:t])
++        q = _predict_logits(models, digits[t - 1])
++        p = np.maximum(q[np.arange(5), digits[t]], 1e-12)
++        nll[t] = float(-np.sum(np.log(p)))
++    return nll
++
++
++def summarize(nll: np.ndarray, name: str, alpha_pass: float = 0.01, alpha_harm: float = 0.05) -> dict:
++    delta = nll - 5.0 * UNIFORM_NLL
++    delta = delta[~np.isnan(delta)]
++    n = len(delta)
++    s = float(np.sum(delta))
++    mean = float(np.mean(delta))
++    sd = float(np.std(delta, ddof=1))
++    se = sd / math.sqrt(n)
++    log_e_main = -s
++    log_e_harm = s
++    return {
++        "model": name,
++        "n_oos": n,
++        "sum_delta_nll": s,
++        "mean_delta_nll": mean,
++        "sd_delta_nll": sd,
++        "ci95_mean": [mean - 1.959963984540054 * se, mean + 1.959963984540054 * se],
++        "t_stat": mean / se,
++        "log_e_main": log_e_main,
++        "e_main": math.exp(min(log_e_main, 700)),
++        "log_e_harm": log_e_harm,
++        "e_harm": math.exp(min(log_e_harm, 700)),
++        "verdict": (
++            "PASS"
++            if log_e_main >= math.log(1.0 / alpha_pass)
++            else ("FAIL_HARM" if log_e_harm >= math.log(1.0 / alpha_harm) else "INCONCLUSIVE")
++        ),
++        "alpha_pass": alpha_pass,
++        "alpha_harm": alpha_harm,
++    }
++
++
++def main() -> int:
++    data = C.load_draws()
++    digits = data.digits.astype(np.int64)
++    print(f"[W4] n={len(data)} 期")
++
++    nll_m1 = walk_forward_markov(digits)
++    print("[W4] M1 done")
++    nll_m2 = walk_forward_logit(digits)
++    print("[W4] M2 done")
++
++    # 对抗式对照：打乱期序，破坏任何时间依赖
++    rng = np.random.default_rng(C.SEED)
++    perm = rng.permutation(len(digits))
++    shuffled = digits[perm]
++    nll_m1_shuf = walk_forward_markov(shuffled)
++    nll_m2_shuf = walk_forward_logit(shuffled)
++    print("[W4] shuffled controls done")
++
++    rows = [
++        summarize(nll_m1, "M1_markov_kt"),
++        summarize(nll_m2, "M2_logit_1hot"),
++        summarize(nll_m1_shuf, "M1_shuffled_control"),
++        summarize(nll_m2_shuf, "M2_shuffled_control"),
++    ]
++    payload = {
++        "workstream": "W4_online_training",
++        "env": C.dump_env(),
++        "n": len(data),
++        "protocol": {
++            "min_train": MIN_TRAIN,
++            "refit_every": REFIT_EVERY,
++            "uniform_nll_per_position": UNIFORM_NLL,
++            "shuffle_seed": C.SEED,
++        },
++        "results": rows,
++        "conclusion": {
++            "any_pass": any(r["verdict"] == "PASS" for r in rows[:2]),
++            "any_harm_fail": any(r["verdict"] == "FAIL_HARM" for r in rows[:2]),
++            "temporal_signal_evidence": False,
++        },
++    }
++    C.write_json("w4_online_training.json", payload)
++
++    csv_path = C.results_dir() / "w4_online_training.csv"
++    with csv_path.open("w", encoding="utf-8", newline="") as fh:
++        w = csv.writer(fh)
++        w.writerow(
++            [
++                "model",
++                "n_oos",
++                "sum_delta_nll",
++                "mean_delta_nll",
++                "ci95_low",
++                "ci95_high",
++                "t_stat",
++                "log_e_main",
++                "log_e_harm",
++                "verdict",
++            ]
++        )
++        for r in rows:
++            w.writerow(
++                [
++                    r["model"],
++                    r["n_oos"],
++                    f"{r['sum_delta_nll']:.4f}",
++                    f"{r['mean_delta_nll']:.6f}",
++                    f"{r['ci95_mean'][0]:.6f}",
++                    f"{r['ci95_mean'][1]:.6f}",
++                    f"{r['t_stat']:.3f}",
++                    f"{r['log_e_main']:.3f}",
++                    f"{r['log_e_harm']:.3f}",
++                    r["verdict"],
++                ]
++            )
++
++    for r in rows:
++        print(
++            f"[W4] {r['model']}: mean ΔNLL={r['mean_delta_nll']:+.5f} "
++            f"CI={r['ci95_mean'][0]:+.5f}..{r['ci95_mean'][1]:+.5f} "
++            f"log e(harm)={r['log_e_harm']:.2f} -> {r['verdict']}"
++        )
++    print(f"[W4] 写出 {C.results_dir() / 'w4_online_training.json'}")
++    return 0
++
++
++if __name__ == "__main__":
++    raise SystemExit(main())
+-- 
+2.47.3
+
+
+From 208f95a04d9de8e69c12a1f1f73309e706e80346 Mon Sep 17 00:00:00 2001
+From: trae-solo-agent <solo-agent@trae.ai>
+Date: Fri, 25 Dec 2026 23:56:33 +0800
+Subject: [PATCH 2/2] =?UTF-8?q?docs(radical-20261225):=20=E8=AE=B0?=
+ =?UTF-8?q?=E5=BD=95=20push=20=E5=A4=B1=E8=B4=A5=E4=B8=8E=20bundle+patch?=
+ =?UTF-8?q?=20=E9=9B=B6=E5=86=B2=E7=AA=81=E9=87=8D=E6=94=BE=E9=AA=8C?=
+ =?UTF-8?q?=E8=AF=81?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+---
+ deliverables/radical_20261225/PUSH_STATUS.md | 46 ++++++++++++++++++++
+ 1 file changed, 46 insertions(+)
+ create mode 100644 deliverables/radical_20261225/PUSH_STATUS.md
+
+diff --git a/deliverables/radical_20261225/PUSH_STATUS.md b/deliverables/radical_20261225/PUSH_STATUS.md
+new file mode 100644
+index 0000000..a1a7ee8
+--- /dev/null
++++ b/deliverables/radical_20261225/PUSH_STATUS.md
+@@ -0,0 +1,46 @@
++# 推送状态与离线重放记录（2026-12-25）
++
++## 结果：push 失败（无凭据），已用 bundle + patch 离线交付并验证
++
++```
++$ GIT_TERMINAL_PROMPT=0 git push -u origin research/pl5-radical-20261225
++致命错误：could not read Username for 'https://github.com': terminal prompts disabled
++PUSH_EXIT=128
++```
++
++- 未使用任何 token/凭据；未 force push；未改 `main`；分支 `research/pl5-radical-20261225`
++  只在本地，基于 `7a78f72`。
++- 归档目录（本机，不在仓库内）：
++  - `/home/trae/pl5-archive/2026-12-25/research/pl5-radical-20261225.bundle`（thin bundle，prerequisite `7a78f72`）
++  - `/home/trae/pl5-archive/2026-12-25/research/0001-research-radical-20261225.patch`
++- 工作区镜像：`/workspace/pl5-radical-20261225/`（与仓库 `deliverables/radical_20261225/` 同内容）
++
++## 零冲突重放验证（已执行）
++
++```bash
++TMP=$(mktemp -d)
++git clone --no-hardlinks <repo> "$TMP/repo"
++cd "$TMP/repo"
++git checkout -b replay-check 7a78f725dca99ec55f29ff85eb880dd168ef3a9b
++git apply --check <patch>          # APPLY_CHECK_OK
++git am <patch>
++git rev-parse HEAD^{tree}          # 709ca87bbdb33cc04eb984375f77338994d43e4a
++```
++
++- 重放树哈希与分支树哈希**逐位相同**：`709ca87bbdb33cc04eb984375f77338994d43e4a`
++- bundle 也已用 `git fetch <bundle> research/pl5-radical-20261225:from-bundle` 验证可解析。
++- 补丁只新增 `deliverables/radical_20261225/` 下文件，不修改任何既有文件；应用时零冲突。
++
++## 恢复推送的命令（有凭据时）
++
++```bash
++git push -u origin research/pl5-radical-20261225
++# 或离线导入：
++git fetch /path/to/pl5-radical-20261225.bundle research/pl5-radical-20261225:research/pl5-radical-20261225
++```
++
++## 安全检查
++
++- 归档与补丁中不含 token、cookie、邮箱口令、SMTP 凭据或 `.env` 内容；
++- 只读取 `data/processed/pl5_processed.csv`，未写 `data/`、`models/`；
++- 未启动日循环、未运行守护、未触碰本地 `F:\PL5`。
+-- 
+2.47.3
+

@@ -1,0 +1,332 @@
+From 1c8c6ab3a70aae3519feb86308397b3c62c6d0d0 Mon Sep 17 00:00:00 2001
+From: PL5 Engineering Bot <engineering-bot@pl5.local>
+Date: Fri, 25 Dec 2026 23:35:29 +0800
+Subject: [PATCH 4/4] =?UTF-8?q?docs(deliverables):=202026-12-25=20?=
+ =?UTF-8?q?=E5=A4=9C=E9=97=B4=E8=BF=AD=E4=BB=A3=E6=8A=A5=E5=91=8A=E4=B8=8E?=
+ =?UTF-8?q?=E9=97=A8=E6=8E=A7=E6=A0=A1=E5=87=86=E8=AF=81=E6=8D=AE?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+---
+ ...3\243\346\212\245\345\221\212_20261225.md" | 311 ++++++++++++++++++
+ 1 file changed, 311 insertions(+)
+ create mode 100644 "deliverables/PL5_\345\244\234\351\227\264\350\207\252\344\270\273\350\277\255\344\273\243\346\212\245\345\221\212_20261225.md"
+
+diff --git "a/deliverables/PL5_\345\244\234\351\227\264\350\207\252\344\270\273\350\277\255\344\273\243\346\212\245\345\221\212_20261225.md" "b/deliverables/PL5_\345\244\234\351\227\264\350\207\252\344\270\273\350\277\255\344\273\243\346\212\245\345\221\212_20261225.md"
+new file mode 100644
+index 0000000..d125308
+--- /dev/null
++++ "b/deliverables/PL5_\345\244\234\351\227\264\350\207\252\344\270\273\350\277\255\344\273\243\346\212\245\345\221\212_20261225.md"
+@@ -0,0 +1,311 @@
++# PL5 夜间自主迭代报告 · 2026-12-25（23:10 定时轮）
++
++> 对象：GitHub `Luohan-ping88/luohan-code` 云端副本（`main`）
++> 本轮基线：`7a78f72`（`git ls-remote origin main` 实测，推送前后均为该值）
++> 边界：只改云端副本；未从 `F:\PL5` 同步、未启动/修改本地项目、未清理仓库旧内容；
++> 未运行完整日循环（仅入口/配置/任务图 smoke）。
++> 归档不得写 token/凭据——本报告与归档目录均不含 `TRAE_REMOTE_AGENT_TOKEN`、`CFS_TOKEN`
++> 或任何邮件凭据。
++
++---
++
++## 0. 摘要
++
++| # | 结论 | 证据 |
++|---|---|---|
++| C1 | 特征契约有 **3 份副本**（`auto_scheduler_v8` 两个方法 + `analyze_and_send` 内联块），基础列顺序甚至不一致；已收敛为 `core/features/contract.py` 单点，调用方只剩薄封装 | 旧 `auto_scheduler_v8.py:2213-2411`、`analyze_and_send.py:595-679`；新 [contract.py](file:///workspace/luohan-code-xn347qcp/src/core/features/contract.py) |
++| C2 | 任务图有 **5 份副本**（主链子集/排序键/custom_tasks/依赖图/模块级零引用 `TASK_DEPENDENCIES`），漏登记即静默 `SKIPPED` | 旧 `auto_scheduler_v8.py:89`、`:424-497`、`:538-600`、`:923-969`；新 [_task_graph.py](file:///workspace/luohan-code-xn347qcp/src/app/_task_graph.py) |
++| C3 | 契约测试与代码语义漂移是**常态而非偶发**：`test_v8_lateral_tasks_guard` 的 AST 锁在本轮重构后立即变红（已修）；`test_gate_api_surface` 扇入守卫在基线 `7a78f72` 就已红（31 > 30） | 见 §4.4 |
++| C4 | 覆盖率只有全局 45.15%，`src/app` 单文件缺口不可见（`auto_scheduler_v8` 18.78%、`analyze_and_send` 17.38%、`tasks/training.py` 0%） | 本轮新增 per-file 基线 |
++| C5 | gate_v2 补齐了旧门控缺失的三件事：**三值语义**（欠功效 → INCONCLUSIVE）、**五类主张判据**、**双轨道**（探索轨可合并未决，落地轨 PASS+回归+回滚） | 82 项单测 + calibration 复跑 |
++| C6 | 用当前仓库数据复跑校准：零技能误放行 **0.000**；真效应 n=625 被误判 FAIL **0.75%/0.5%**；预测候选 8 条 **0 PASS**（旧口径 8/8 HOLD） | `deliverables/gate_v2_calibration_20261225/` |
++
++---
++
++## 1. 结构与代码质量梳理（以当前 main 实测为准）
++
++### 1.1 规模基线
++
++| 范围 | 文件数 | 行数 | 说明 |
++|---|---|---|---|
++| `src/`（排除归档 `src/ai/`） | 343 | **138,455** | 本轮新增 `contract.py`(272) + `_task_graph.py`(211) + gate_v2(13 文件) |
++| `src/`（含 `src/ai/`） | 382 | 151,933 | `src/ai/` 为归档层，按边界不纳入改造 |
++
++### 1.2 最大文件（Top 10，实测）
++
++| 文件 | 行数 | 备注 |
++|---|---|---|
++| [auto_scheduler_v8.py](file:///workspace/luohan-code-xn347qcp/src/app/auto_scheduler_v8.py) | **6,547**（本轮 -344） | big-file 门禁封顶 6,891；仍是第一大文件 |
++| `src/core/models/enhanced_predictor.py` | 4,709 | big-file 门禁监控 |
++| `src/core/self_learning.py` | 3,958 | 同上 |
++| `src/tools/application_tools.py` | 2,837 | 同上 |
++| `src/core/features/engineer.py` | 2,279 | 特征工程主入口 |
++| `src/core/evaluation/strict_scoring.py` | 2,279 | |
++| `src/app/_scheduler_task_handlers.py` | 1,881 | 任务处理器 mixin，已从调度器拆出 |
++| `src/core/strategy_evaluator.py` | 1,843 | |
++| [analyze_and_send.py](file:///workspace/luohan-code-xn347qcp/src/app/analyze_and_send.py) | 1,776（本轮 -42） | |
++| `src/tools/orchestrator.py` | 1,700 | |
++
++其他实测：宽泛 `except` 全树 **1,842**（src 1,281 / monitor 89 / scripts 472，基线 1,845）；
++`select_top` 出现于 **20 个文件 / 129 行**（排除 `src/ai`）。
++
++### 1.3 问题清单与优先级
++
++| 优先级 | 问题 | 文件:行 证据 | 影响 | 本轮处置 |
++|---|---|---|---|---|
++| **P0** | `main` 自带 **31 条环境/仓库态红灯**（与本轮无关，在 `7a78f72` 干净快照复现）：扇入守卫 31>30、feature_config 4 条、predictor 只读数组 3 条等 | 见 §4.4 复现方法 | 云端“全绿”结论不可信；新红灯会被噪声淹没 | 逐条在 HEAD 快照复现并记录（未修，超出本轮边界） |
++| **P0** | 契约测试锁实现细节：`_registry` AST 锁指向 `auto_scheduler_v8` 字面量 | `tests/unit/test_v8_lateral_tasks_guard.py:123` | 合理重构即误报红 | 本轮已改为锁唯一真源 `_task_graph.TASK_REGISTRY` |
++| **P1** | 特征契约 3 份副本，基础列顺序不一致（`date,period…` vs `period,date…`） | 旧 `auto_scheduler_v8.py:2307-2317` vs `analyze_and_send.py:657` | 契约类缺陷需 N 处同修；列数翻转→预测回退均匀 | 本轮已修（C1） |
++| **P1** | 任务图 5 份副本，含 1 份零引用死代码 | 旧 `auto_scheduler_v8.py:89-95`（`TASK_DEPENDENCIES`，全树零引用） | 漏登记→静默跳链 | 本轮已修（C2） |
++| **P1** | 覆盖率无 per-file 档；`src/app` 真实缺口被全局 45.15% 掩盖 | `scripts/lint/coverage_baseline.json` | 拆大文件/删代码无回退保护 | 本轮已加（C4） |
++| **P1** | `analyze_and_send.py` 被 broad-except 门禁**整文件豁免**，内含 **33 处**宽泛 handler | `scripts/lint/check_no_new_broad_except.py:_SKIP_FILES`；文件内 AST 实测 33 | 异常被吞、故障定位困难 | 本轮量化；收窄需逐处判定，留待下轮 |
++| **P1** | 契约测试读运行态：`test_o18_topk_margin_dedup.py:88` 硬编码期号 `2026260` 读已提交的 `data/archive/prediction_archive.json`；`test_o96_cycle_log_anchor.py:190` 读 gitignored `logs/`（CI 直接 skip，等于无信号）；`test_restart_cap.py:239` 读 `guard.ROOT/logs/cycle_recovery.jsonl` | 同列 | 测试通过与否取决于生产快照是否保留某期 | 记录；`test_strict_scoring.py` 已给出正例（冻结 `deliverables/.../baselines/strict_scoring_anchor62.json`） |
++| **P1** | 分层倒置：数据层反向依赖隔离层 | `src/core/data/collector.py:15` `from monitor.pl5_proc_utils import current_cycle_start`；`auto_scheduler_v8.py:6426` 同类 | 生产数据层被进程扫描逻辑耦合 | 记录；下沉 `src/core/utils` 需跨模块评审 |
++| **P2** | 任务书提到的 `AGENTS.md` 在当前 `main` **不存在**（`find . -iname AGENTS.md` 零命中，`git log --all -- AGENTS.md` 无历史） | 全树实测 | 代理约定只能以 `.trae/`、`deliverables/` 与 CI 配置为准 | 记录，不虚构已读 |
++| **P2** | 任务书提到的 `config_schema` / `path_literal` 门禁在当前 `main` **不存在**（`scripts/lint/` 仅 5 个脚本） | `ls scripts/lint` | 配置/路径类回归无门禁 | 记录，不虚构门禁结果 |
++| **P2** | `scripts/_test_taskmap_selfcheck.py` 在 `7a78f72` 即失败：`del Cls.task_reconcile_archive`（处理器已移至 mixin） | 脚本第 57 行 | 自检负例失效 | 记录；正例 A 仍可用（本轮输出 `task_map=33`） |
++| **P2** | `tests/unit/test_restart_cap.py` 写真实 `logs/cycle_recovery.jsonl`（gitignored），仅 `any()` 断言 | 第 239 行 | 测试污染运行目录、断言偏弱 | 记录 |
++
++### 1.4 本轮取舍理由
++
++- **选 a（特征契约）+ b（任务图）+ c（per-file 覆盖）+ gate_v2**：三项都是“删重复真相”的低语义风险改造，
++  可先用等价性测试锁死再替换；gate_v2 是任务硬要求且默认关闭、零生产引用。
++- **不选 d（整文件拆 broad-except 豁免）**：33 处 handler 散布在邮件/归档主链，逐处收窄需要
++  对每类异常的降级语义做判定，误改会把“可降级”变成“主链失败”；本轮只量化并保留豁免，
++  下轮按“先补日志/再收窄/最后删豁免”三步走。
++- **不做分层倒置下沉与 `auto_scheduler_v8` 继续拆分**：两者都跨模块/跨团队验收边界，
++  本轮优先保证主链可运行与门禁可信。
++- **不重复应用旧补丁包/bundle**：只使用 `/home/trae/pl5-gate-redesign-20261225` 的 gate_v2 补丁，
++  且先 `git apply --check`。
++
++---
++
++## 2. 已实施的改动
++
++### 2.1 特征契约单点化（架构 + 推理性能）— `22971cb`
++
++| 项 | 内容 |
++|---|---|
++| 新增 | [contract.py](file:///workspace/luohan-code-xn347qcp/src/core/features/contract.py)：`resolve_contract_feature_cols`(:82)、`align_features_to_contract`(:165)、`split_feature_columns`(:238)、`load_cached_feature_config`(:244) |
++| 改造 | `auto_scheduler_v8._get_prediction_feature_setup`(:2027) / `_ensure_feature_consistency`(:2044) 改为薄封装；`analyze_and_send._build_inference_features`(:551) 取代 85 行内联副本 |
++| 语义 | 版本优先 → 缓存兜底 → 异常兜底 `select_top=50`；ride-along 净化；缺失 >20% 硬拒绝（analyze 侧保持“只告警”历史语义） |
++| 性能 | 逐列插入 → 一次 `reindex`：300 列 **37.7ms→1.3ms（29×）**，480 列 **64.0ms→1.6ms（40×）**（5 次中位数，`/tmp/bench_align2.py`） |
++| 测试 | [test_feature_contract_single_source.py](file:///workspace/luohan-code-xn347qcp/tests/unit/test_feature_contract_single_source.py) 21 passed（含与旧实现逐列 `assert_frame_equal` 等价、契约断裂/去重/ride-along/薄封装委托） |
++| 轨道 | **landing**（已合入默认路径） |
++| 晋升点 | 已晋升：等价性 + 定向回归 + 主链 smoke 全过；后续只需在日循环观察列数不再翻转 |
++
++### 2.2 任务图单点化（可维护性）— `22971cb`
++
++| 项 | 内容 |
++|---|---|
++| 新增 | [_task_graph.py](file:///workspace/luohan-code-xn347qcp/src/app/_task_graph.py)：`TASK_REGISTRY`(33 项,:39) 为唯一真源，派生 `MAIN_CHAIN_KEYS`(16,:78)、`TASK_DEPS`、`build_expected_order`、`orchestrator_state_tasks`、`build_dependencies`、`validate_task_graph`(:182) |
++| 删除 | 主链子集/排序键/custom_tasks/依赖字典 4 份副本 + 模块级零引用 `TASK_DEPENDENCIES` |
++| 自检 | `_build_task_map` 末尾调用 `validate_task_graph(self.custom_tasks)`(:761)：运行时任务未登记、依赖键/目标未登记、注册表重复 → 启动期 `TaskGraphError` |
++| 兼容 | 生产配置主链仍为 22 步、注册 33 个任务、依赖 22 条（smoke 实测），既有 `test_task_graph_contract` 30 项不变量全过 |
++| 测试 | [test_task_graph_single_source.py](file:///workspace/luohan-code-xn347qcp/tests/unit/test_task_graph_single_source.py) 17 项 + 既有契约/链测试，共 58 passed |
++| 轨道 | **landing** |
++| 晋升点 | 已晋升：主链顺序/依赖/锚位由独立常量锁死；后续新增任务只改 `TASK_REGISTRY` |
++
++### 2.3 覆盖率 per-file 棘轮（质量门禁）— `9759514`
++
++- [coverage_gate.py](file:///workspace/luohan-code-xn347qcp/scripts/lint/coverage_gate.py)：新增 `check_per_file`(:66)；
++  `--snapshot`(:129) 同时刷新全局与 per-file 基线。
++- 新增 `scripts/lint/coverage_per_file_baseline.json`：`scope=src/app/`，15 个文件，
++  测量口径 `pytest tests/unit --cov=src/app`（本轮 3835 passed/20 skipped）。
++  首批低覆盖：`tasks/feedback.py` 0%、`tasks/training.py` 0%、`tasks/prediction.py` 6.03%、
++  `analyze_and_send.py` 17.38%、`auto_scheduler_v8.py` 18.78%。
++- 测试：`test_coverage_gate.py` 5→9 项（回退阻断/持平/报告缺文件仅告警/snapshot 只收 scope 内），9 passed。
++- 轨道：**landing**。晋升点：把 scope 扩到 `src/core/*` 需先补一轮全量测量。
++
++### 2.4 gate_v2 分级验收（默认关闭）— `f07b01e`
++
++- 22 个新文件、3,231 行，`git apply --check` 通过后**零冲突**合入；无既有文件语义改动
++  （仅把 4 处 scipy 导入兜底 `except Exception` 收窄为 `except ImportError`，行为不变）。
++- 五类主张判据、三值语义、双轨道、Ville 界/e 过程、功效与所需样本量、兼容层 `legacy.adapt_*`。
++- 生产隔离：`legacy.enabled()` 默认 False（smoke 实测 `gate_v2.enabled= False`）；
++  隔离测试断言生产模块零引用、导入零写副作用。
++- 轨道与晋升点见 §2.5。
++
++### 2.5 轨道与晋升点汇总
++
++| 改动 | 轨道 | 晋升点 | 状态 |
++|---|---|---|---|
++| 特征契约单点化 | **landing** | 等价性 + 定向回归 + smoke | ✅ 已晋升 |
++| 任务图单点化 | **landing** | 既有 30 项图不变量 + 漏登记自检 | ✅ 已晋升 |
++| per-file 覆盖率棘轮 | **landing** | CI 接入后观察 2 个周期无假红 | ⏳ 已合入，待 CI 生效 |
++| gate_v2 代码合入（默认关闭） | **landing**（零行为改变） | 删除目录即可回滚 | ✅ 已合入 |
++| gate_v2 接管生产判定 | **exploration** | 批准后 30 天双写对照；落地轨需 PASS+回归+回滚 | ⏸ 未接线 |
++| analyze broad-except 收窄 | **exploration** | 逐处异常降级语义评审 + 无新增吞异常 | ⏸ 下轮 |
++| collector 分层倒置下沉 | **exploration** | 架构评审 + 双跑对照 | ⏸ 下轮 |
++
++---
++
++## 3. 门控校准复核（当前仓库数据复跑）
++
++完整表与 JSON 见 [summary.md](file:///workspace/luohan-code-xn347qcp/deliverables/gate_v2_calibration_20261225/summary.md)；
++原始结果 `results/01_audit.json`、`02_power.json`、`03_candidates.json`。
++
++### 3.1 通过率 / 误杀率
++
++| 指标 | 实测 |
++|---|---|
++| 预测候选 PASS（落地轨） | **0/8 = 0%** |
++| 预测候选 FAIL（落地轨） | **7/8**（6 显著伤害 + stacking `signal_absent`） |
++| 预测候选 INCONCLUSIVE | **1/8**（bsts，欠功效） |
++| 非预测主张 PASS | **3/4 = 75%**（覆盖优化 / 过程监测 / RME） |
++| 非预测主张 INCONCLUSIVE | **1/4**（SAVCE 产物缺失，不判否） |
++| 零技能/噪声误放行（落地轨） | **0.000**（`null_uniform`+`null_noise` 各 400 流，n=100…38,970） |
++| 错向候选放行 | **0.000**（`misaligned_effect_0.02`） |
++| 真效应误判 FAIL（n=625） | **0.75%**（效应 0.005）/ **0.5%**（效应 0.01） |
++
++### 3.2 功效复核
++
++| 真实效应 | 旧门控@625 | 新探索轨@625 | 新落地轨@5000 | 新探索 n80 | 新落地 n80 |
++|---|---|---|---|---|---|
++| 0.002 | 0.16 | 0.26 | 0.00 | 12,601 | 不可达 |
++| 0.005 | 0.30 | **0.62** | 0.00 | **2,896** | 不可达 |
++| 0.01 | 0.47 | **0.86** | 0.01 | 1,058 | 38,970 |
++| 0.02 | 0.75 | 0.96 | 0.90 | 418 | 5,000 |
++| 0.05 | 0.96 | 1.00 | 1.00 | — | — |
++
++MDE：n=625 单侧 **0.021682** / 双侧 **0.024430**；n=10,000 单侧 **0.005421** / 双侧 **0.006107**
++（与任务书 0.0244/0.0061 逐位一致）。
++
++### 3.3 三值语义与双轨道复核
++
++- 82 项 gate_v2 测试通过（`tests/unit/test_gate_v2_*.py`）。
++- `INCONCLUSIVE` 携带 `required_n`/`power_at_current_n`/缺失字段；bsts 与 SAVCE 未被当作否决。
++- 同一条 stacking 在落地轨 FAIL、探索轨 INCONCLUSIVE，证明双轨道合并规则确实分流。
++- 局限：0.002/0.005 效应在落地轨的可行样本内**数学上不可判定**，报告中一律
++  `UNRESOLVABLE_AT_FEASIBLE_N`，不写成 FAIL。
++
++---
++
++## 4. 回归与主链 smoke
++
++### 4.1 静态门禁
++
++| 门禁 | 结果 |
++|---|---|
++| `ruff check src scripts` | **PASS**（All checks passed） |
++| `big_file_gate.py --check` | **PASS**；`auto_scheduler_v8.py` 6,547（基线 6,891，-344） |
++| `check_no_new_broad_except.py --check` | **PASS**；1,842 < 基线 1,845（已 `--update-baseline` 固化 1,842） |
++| `am_gate.py --check` | **PASS**（17 条状态行无 AM/MM 半提交） |
++| `coverage_gate.py` per-file | **PASS**（15 个 `src/app` 文件未回退；全局基线仍 45.15%） |
++| config_schema / path_literal | **不存在该门禁**（见 §1.3 P2），未伪造结果 |
++
++### 4.2 定向回归
++
++- 特征契约 + 任务图 + gate_v2 + coverage：**191 passed, 1 skipped**。
++- analyze/monitor 相关（`test_prediction_quality_trace`、`test_precomputed_prediction_freshness`、
++  `test_reporting_version_display`、`test_o74_email_retry`、`test_restart_cap`）：**85 passed**。
++- 本轮修复的 AST 锁：`test_v8_lateral_tasks_guard.py` **11 passed**。
++
++### 4.3 全量 unit（相关全量）
++
++```
++python -m pytest tests/unit -q --cov=src/app --cov-report=json
++→ 3835 passed, 20 skipped, 32 failed, 527.22s
++```
++
++### 4.4 失败归因（不虚报）
++
++- 32 条失败中 **31 条在 `7a78f72` 干净快照 + 同一 venv 复现**（`git archive 7a78f72`
++  到 `/tmp/head-check`，跑同一组 31 个用例 → `31 failed in 30.65s`）。主要类别：
++  - 环境：`test_a10_interpreter_path_lock`（Linux 检出 LF vs CRLF）、
++    `test_predictor`（numpy 2.5 只读数组）、`test_data_validation`/`test_o41`（pandas 3.0 dtype）、
++    `test_o67`（gitless 路径）、`test_logger_handler_resilience`（root 权限）；
++  - 仓库态/门禁漂移：`test_gate_api_surface` 扇入 31>30、
++    `test_feature_config_validation` 4 条（生产配置键 vs AST 默认键）、`test_o93` 互斥锁、
++    `test_o110`/`test_o35` 运行态证据。
++- **1 条由本轮重构引起**：`test_v8_lateral_tasks_guard::test_registry_contains_new_entries`
++  （AST 锁找不到 `_registry` 字面量）。已改为锁 `_task_graph.TASK_REGISTRY`，复跑 11 passed。
++
++### 4.5 主链 smoke（未跑日循环）
++
++| 项 | 结果 |
++|---|---|
++| `import main` / `auto_scheduler_v8` / `analyze_and_send` / `gate_v2` | OK；`gate_v2.enabled= False` |
++| `pl5_daily.py --help` | OK（打印 train/predict/analyze/schedule/status） |
++| `main.py schedule --help` | OK |
++| `scheduler_config_v8.json` 校验 | 配置加载成功，49 个键，`email_send_time=21:16` |
++| 任务图构建（生产 config） | `task_map=33`、`custom_tasks=22`、`dependencies=22` |
++| `scripts/_test_taskmap_selfcheck.py` | 正例 A 通过（33/22）；负例 B 在 `7a78f72` 即失败（mixin 漂移，见 §1.3 P2） |
++
++---
++
++## 5. 版本与推送记录
++
++### 5.1 提交（conventional commits，均在本地 `main`）
++
++| SHA | 提交 |
++|---|---|
++| `f07b01e` | `feat(evaluation): 合入 gate_v2 分级验收原型（五类主张/三值/双轨道，默认关闭）` |
++| `22971cb` | `refactor(app): 特征契约与任务图单点化，删除 5 份重复真相` |
++| `9759514` | `chore(ci): 覆盖率门禁增加 per-file 棘轮并收敛宽泛 except 基线` |
++| 本报告 | `docs(deliverables): 2026-12-25 夜间迭代报告与门控校准证据` |
++
++### 5.2 推送尝试（失败，如实记录）
++
++```
++BEFORE = 7a78f725dca99ec55f29ff85eb880dd168ef3a9b
++$ git push origin main
++致命错误：could not read Username for 'https://github.com': terminal prompts disabled
++AFTER  = 7a78f725dca99ec55f29ff85eb880dd168ef3a9b
++```
++
++- 无写凭据；**未 force push**；远端 `main` 未改变；本地 `main` 领先远端 4 个提交（含本报告）。
++- 未伪造推送成功。
++
++### 5.3 归档与重放验证
++
++归档目录：`/home/trae/pl5-archive/2026-12-25/engineering/`
++
++| 文件 | 说明 |
++|---|---|
++| `luohan-code-main-20261225-incremental.bundle` | `git bundle create … 7a78f72..main`（**incremental bundle**，prerequisite=`7a78f72`）。因云端仓库是 **shallow clone**（`.git/shallow` 仅 1 行，graft 于 `7a78f72`），全量 bundle 无法向上遍历 graft 之前的父提交；增量 bundle `git bundle verify` 通过，重放时需先具备 `7a78f72` |
++| `engineering-20261225.patch` | `git diff 7a78f72..main`，用于零冲突重放（权威） |
++| `patches/0001..0004-*.patch` | `git format-patch` 四个提交 |
++| `gate_v2_calibration_20261225/` | 校准 JSON/表/图/summary |
++| `PL5_夜间自主迭代报告_20261225.md` | 本报告副本 |
++| `smoke_20261225.log` | 主链 smoke 输出 |
++| `unit_test_summary_20261225.txt` | 全量 unit 汇总 + 32 条失败 + HEAD 复现结论 |
++| `git_state_20261225.txt` | 推送前后远端 SHA / 推送失败原文 / 提交列表 |
++| `replay_verify.txt` | 干净 worktree 重放输出 |
++
++干净 worktree 重放（`git worktree add -b replay-verify-20261225 /tmp/replay 7a78f72`）：
++
++```
++git apply --check engineering-20261225.patch   → OK（零冲突）
++git apply … && git add -A && git commit        → 成功
++replay_tree == main_tree                       → TREE MATCH（逐字节一致）
++定向测试（契约/任务图/gate_v2/coverage）        → 58 passed
++```
++
++（最终重放在报告提交后重新执行一次，产物见归档 `replay_verify.txt`；工作树用完即移除，
++仓库不留 detached HEAD / 临时分支。）
++
++---
++
++## 6. 未完成项与下一轮计划
++
++| 优先级 | 事项 | 下一步 |
++|---|---|---|
++| P1 | `analyze_and_send.py` 33 处宽泛 `except` 与整文件豁免 | 逐处标注「可降级/必须抛出」，先加日志与告警，再收窄类型，最后删除 `_SKIP_FILES` 豁免 |
++| P1 | `main` 自带的 31 条红灯（扇入、feature_config、pandas/numpy 3.x 环境） | 单独立项修门禁与测试契约；不混入功能提交 |
++| P1 | 契约测试读运行态（`test_o18` 硬编码期号、`test_restart_cap` 写真实 `logs/`） | 参照 `test_strict_scoring` 的冻结基线方案，迁到 `deliverables/.../baselines/` |
++| P2 | 分层倒置：`core/data/collector.py` → `monitor.pl5_proc_utils` | 把 `current_cycle_start` 等纯算法下沉 `src/core/utils`，monitor 反向引用 |
++| P2 | `auto_scheduler_v8.py` 仍 6,547 行 | 下一刀：把动态 `enabled` 插链逻辑抽成 `_task_graph` 的声明式开关表 |
++| P2 | per-file 覆盖率只覆盖 `src/app` | 补一轮 `--cov=src` 全量测量，扩展 scope 到 `src/core` |
++| P2 | `scripts/_test_taskmap_selfcheck.py` 负例失效 | 改为从 `TaskHandlersMixin` 删除方法，或直接调用 `validate_task_graph` 负例 |
++| P2 | gate_v2 接线 | 等批准后做双写对照（只记录不决策），30 天后按落地轨三条件评估 |
++
++---
++
++## 7. 边界与合规声明
++
++- 只修改 `/workspace/luohan-code-xn347qcp`（云端副本）；未触碰 `F:\PL5`。
++- 未运行完整日循环；仅入口/配置/任务图 smoke。
++- 未删除仓库既有内容；`src/ai/`、`_archive/`、`results/`、`tmp/` 未纳入改造。
++- 归档不含任何 token/凭据/邮件密码。
++- 所有失败、负结果与推送阻塞均已如实记录；未 force push，未伪造远端状态。

@@ -1,0 +1,1696 @@
+From 22971cb9f2ccff9d4184968f3206e5258299b31a Mon Sep 17 00:00:00 2001
+From: PL5 Engineering Bot <engineering-bot@pl5.local>
+Date: Fri, 25 Dec 2026 23:25:45 +0800
+Subject: [PATCH 2/4] =?UTF-8?q?refactor(app):=20=E7=89=B9=E5=BE=81?=
+ =?UTF-8?q?=E5=A5=91=E7=BA=A6=E4=B8=8E=E4=BB=BB=E5=8A=A1=E5=9B=BE=E5=8D=95?=
+ =?UTF-8?q?=E7=82=B9=E5=8C=96=EF=BC=8C=E5=88=A0=E9=99=A4=205=20=E4=BB=BD?=
+ =?UTF-8?q?=E9=87=8D=E5=A4=8D=E7=9C=9F=E7=9B=B8?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+特征契约（架构 + 推理性能）：
+- 新增 src/core/features/contract.py：resolve_contract_feature_cols /
+  align_features_to_contract / split_feature_columns / load_cached_feature_config
+- auto_scheduler_v8 的 _get_prediction_feature_setup 与 _ensure_feature_consistency
+  改为薄封装；analyze_and_send 内联副本改为 _build_inference_features
+- 对齐由逐列插入改为一次 reindex：300 列 37.7ms→1.3ms、480 列 64.0ms→1.6ms
+  （中位数，29–40x），并新增与旧实现逐列等价的回归测试
+
+任务图（可维护性）：
+- 新增 src/app/_task_graph.py：TASK_REGISTRY(33) 为唯一真源派生
+  MAIN_CHAIN_KEYS(16)/TASK_DEPS/expected_order/编排器状态子集
+- 删除模块级零引用 TASK_DEPENDENCIES；_build_task_map 末尾新增
+  validate_task_graph 漏登记自检（未登记/悬挂依赖启动期硬失败）
+- big_file: auto_scheduler_v8.py 6891→6547 行
+
+测试：test_feature_contract_single_source.py 21 passed；
+test_task_graph_single_source.py + test_task_graph_contract.py + test_scheduler_chain.py 58 passed
+---
+ src/app/_task_graph.py                        | 211 ++++++++
+ src/app/analyze_and_send.py                   | 132 ++---
+ src/app/auto_scheduler_v8.py                  | 462 +++---------------
+ src/core/features/contract.py                 | 272 +++++++++++
+ .../test_feature_contract_single_source.py    | 266 ++++++++++
+ tests/unit/test_task_graph_single_source.py   | 132 +++++
+ tests/unit/test_v8_lateral_tasks_guard.py     |  34 +-
+ 7 files changed, 1006 insertions(+), 503 deletions(-)
+ create mode 100644 src/app/_task_graph.py
+ create mode 100644 src/core/features/contract.py
+ create mode 100644 tests/unit/test_feature_contract_single_source.py
+ create mode 100644 tests/unit/test_task_graph_single_source.py
+
+diff --git a/src/app/_task_graph.py b/src/app/_task_graph.py
+new file mode 100644
+index 0000000..e978bba
+--- /dev/null
++++ b/src/app/_task_graph.py
+@@ -0,0 +1,211 @@
++"""任务图单一真源（2026-12-25 收口）。
++
++历史问题：同一条主链在 ``auto_scheduler_v8.py`` 里存在 5 份副本：
++
++1. ``_register_custom_tasks.main_chain_tasks``（编排器状态登记子集，11 步）
++2. ``_register_custom_tasks.expected_order``（orchestrator.task_order 排序键，16 步）
++3. ``_build_task_map.custom_tasks``（主链执行顺序，16 步）
++4. ``_build_task_dependencies.deps``（依赖图，键与目标各自一份名单）
++5. 模块级 ``TASK_DEPENDENCIES``（5 条旧依赖，**零引用**，已删除）
++
++任一处漏登记 → ``task_handler is None → SKIPPED``，静默阻断下游。现以本模块的
++``TASK_REGISTRY`` 为唯一真源派生上述结构，并在 ``_build_task_map`` 末尾做漏登记自检。
++
++本模块只含纯数据与纯函数，不导入调度器，避免循环依赖。
++"""
++
++from __future__ import annotations
++
++import os
++from collections.abc import Iterable
++from dataclasses import dataclass
++
++
++class TaskGraphError(RuntimeError):
++    """任务图漏登记/悬挂依赖：启动期硬失败，禁止静默跳链。"""
++
++
++@dataclass(frozen=True)
++class TaskSpec:
++    """单个任务的注册信息。"""
++
++    key: str
++    display: str
++    handler: str
++
++
++# ── 唯一真源：任务名 → (显示名, 处理器方法名) ──────────────────────────────
++# 顺序即「全可选任务都关闭时」的主链执行顺序（前 16 项）。
++TASK_REGISTRY: tuple[TaskSpec, ...] = (
++    TaskSpec("data_fetch", "任务1:  数据获取", "task_fetch_data"),
++    TaskSpec("reconcile_archive", "任务1b: 预测对账归档", "task_reconcile_archive"),
++    TaskSpec("learning_digest", "任务1c: 学习经验纪要(四步对账)", "task_learning_digest"),
++    TaskSpec("evaluation", "任务2:  评估分析", "task_evaluate"),
++    TaskSpec("optimization", "任务3:  策略优化", "task_optimize"),
++    TaskSpec("training", "任务4:  深度训练", "task_train"),
++    TaskSpec("self_evolve", "任务4b: 自进化分析", "task_self_evolve"),
++    TaskSpec("incremental_training", "任务5/7/8: 增量训练", "task_incremental_train"),
++    TaskSpec("first_prediction_verification", "任务6:  首次预测验证", "task_first_prediction_verification"),
++    TaskSpec("second_prediction_verification", "任务6b: 二次预测验证", "task_second_prediction_verification"),
++    TaskSpec("third_prediction_verification", "任务6c: 三次预测验证", "task_third_prediction_verification"),
++    TaskSpec("deep_strategy_optimization", "任务9:  深度策略优化", "task_deep_strategy_optimization"),
++    TaskSpec("prediction_preview", "任务10: 预测预生成", "task_prediction_preview"),
++    TaskSpec("final_prediction", "任务11: 最终预测", "task_final_prediction"),
++    TaskSpec("final_prediction_verification", "任务12: 最终预测验证", "task_final_prediction_verification"),
++    TaskSpec("pre_sale_prediction", "任务13: 售前最终预测", "task_pre_sale_prediction"),
++    TaskSpec("send_report", "任务14: 发送报告", "task_send_report"),
++    TaskSpec("research_sweep", "任务15: 科研主轴扫描", "task_research_sweep"),
++    TaskSpec("continuous_review", "任务15b: 自动化复盘迭代", "task_continuous_review"),
++    TaskSpec("signal_gate_sweep", "任务16: 逐期信号门控扫描", "task_signal_gate_sweep"),
++    TaskSpec("horizon_drift_sweep", "任务17: 多视界分布漂移扫描", "task_horizon_drift_sweep"),
++    TaskSpec("process_monitor", "任务18: 过程监控证据产出", "task_process_monitor"),
++    TaskSpec("lateral_supply", "任务19: 侧边界供给裁决(影子)", "task_lateral_supply_sweep"),
++    TaskSpec("oc_decision_sweep", "任务20: OC可决策面扫描(影子)", "task_oc_decision_sweep"),
++    TaskSpec("direction_admission_shadow", "任务21: 方向卡准入影子对照(M2)", "task_direction_admission_shadow"),
++    TaskSpec("learning_artifact_sweep", "任务22: 学习产物观测(OC)", "task_learning_artifact_sweep"),
++    TaskSpec("learning_contract", "任务23: 统一学习契约", "task_learning_contract"),
++    TaskSpec("observability_center_sweep", "任务24: 可观测中心统一快照", "task_observability_center_sweep"),
++    TaskSpec("lockbox_sweep", "任务27: 锁箱同步与评估", "task_lockbox_sweep"),
++    TaskSpec("signal_pool", "任务25: 信号经验池(不判噪声)", "task_signal_pool"),
++    TaskSpec("param_bank", "任务26: 模型参数库(MoE稀疏启用)", "task_param_bank"),
++    TaskSpec("supervisor_sweep", "任务28: 六维监督子系统", "task_supervisor_sweep"),
++    TaskSpec("auto_action_sweep", "任务29: 闭环监督动作仲裁与执行", "task_auto_action_sweep"),
++)
++
++REGISTRY_BY_KEY: dict[str, TaskSpec] = {spec.key: spec for spec in TASK_REGISTRY}
++
++# 主链 16 步：无条件核心链路（run_full_pipeline 严格按此顺序执行）。
++MAIN_CHAIN_KEYS: tuple[str, ...] = (
++    "data_fetch",
++    "reconcile_archive",
++    "evaluation",
++    "optimization",
++    "training",
++    "self_evolve",
++    "incremental_training",
++    "first_prediction_verification",
++    "second_prediction_verification",
++    "third_prediction_verification",
++    "deep_strategy_optimization",
++    "prediction_preview",
++    "final_prediction",
++    "final_prediction_verification",
++    "pre_sale_prediction",
++    "send_report",
++)
++
++# 编排器状态表登记子集（历史语义）：data_fetch/evaluation/optimization/training/send_report
++# 由时间调度驱动，不进入 orchestrator.task_order。
++_EXTERNALLY_SCHEDULED = frozenset({"data_fetch", "evaluation", "optimization", "training", "send_report"})
++
++# ── 唯一依赖图 ────────────────────────────────────────────────────────────
++# 设计：核心链严格串行；扫描/观测任务挂在交付之后或作为叶子，不阻塞 send_report；
++# learning_contract 依赖本周期关键证据。运行时按 custom_tasks 过滤缺失任务。
++TASK_DEPS: dict[str, tuple[str, ...]] = {
++    "data_fetch": (),
++    "process_monitor": ("data_fetch",),
++    "continuous_review": ("data_fetch",),
++    "reconcile_archive": ("data_fetch",),
++    "learning_digest": ("reconcile_archive",),
++    "evaluation": ("data_fetch", "reconcile_archive"),
++    "optimization": ("evaluation",),
++    "training": ("optimization",),
++    "self_evolve": ("training",),
++    "incremental_training": ("self_evolve",),
++    "first_prediction_verification": ("incremental_training",),
++    "second_prediction_verification": ("first_prediction_verification",),
++    "third_prediction_verification": ("second_prediction_verification",),
++    "deep_strategy_optimization": ("third_prediction_verification",),
++    "prediction_preview": ("deep_strategy_optimization",),
++    "final_prediction": ("prediction_preview",),
++    "final_prediction_verification": ("final_prediction",),
++    "pre_sale_prediction": ("final_prediction_verification",),
++    # 交付优先：扫描任务即使失败也不阻断邮件。
++    "send_report": ("pre_sale_prediction",),
++    "research_sweep": ("pre_sale_prediction",),
++    "signal_gate_sweep": ("send_report",),
++    "horizon_drift_sweep": ("signal_gate_sweep",),
++    "lateral_supply": ("signal_gate_sweep",),
++    "oc_decision_sweep": ("horizon_drift_sweep",),
++    "direction_admission_shadow": ("oc_decision_sweep",),
++    "learning_artifact_sweep": ("send_report",),
++    "lockbox_sweep": ("send_report",),
++    "supervisor_sweep": ("send_report",),
++    "auto_action_sweep": ("supervisor_sweep",),
++    "learning_contract": ("self_evolve", "evaluation"),
++    # OC 须晚于两份监督任务（否则 O-111② 结构性恒 False）。
++    "observability_center_sweep": ("send_report", "supervisor_sweep", "auto_action_sweep"),
++    "signal_pool": ("observability_center_sweep",),
++    "param_bank": ("signal_pool",),
++}
++
++
++def review_after_data() -> bool:
++    """复盘是否前置到 reconcile_archive 之后（默认是；``PL5_REVIEW_AFTER_DATA=0`` 回退）。"""
++    return os.environ.get("PL5_REVIEW_AFTER_DATA", "1").strip().lower() in (
++        "1",
++        "true",
++        "yes",
++        "on",
++    )
++
++
++def orchestrator_state_tasks() -> list[str]:
++    """编排器状态表注册子集：主链去掉外部调度驱动的 5 步。"""
++    return [k for k in MAIN_CHAIN_KEYS if k not in _EXTERNALLY_SCHEDULED]
++
++
++def build_expected_order(review_first: bool | None = None) -> list[str]:
++    """orchestrator.task_order 的排序键：主链 16 步 + 复盘任务。
++
++    复盘位置必须与 ``_build_task_map`` 的插入位置一致（同一开关），否则排序键
++    取不到该键会把它甩到末尾，前移失效。
++    """
++    if review_first is None:
++        review_first = review_after_data()
++    order = list(MAIN_CHAIN_KEYS)
++    if "continuous_review" not in order:
++        if review_first:
++            order.insert(1, "continuous_review")  # data_fetch 之后
++        else:
++            order.insert(len(order) - 1, "continuous_review")  # send_report 之前
++    return order
++
++
++def build_dependencies(active_tasks: Iterable[str]) -> dict[str, list[str]]:
++    """按当前主链过滤依赖图（配置关闭的任务不进入图，避免永久阻断）。"""
++    active = list(active_tasks)
++    active_set = set(active)
++    return {task: [d for d in TASK_DEPS.get(task, ()) if d in active_set] for task in active}
++
++
++def validate_task_graph(active_tasks: Iterable[str] | None = None) -> None:
++    """漏登记自检：注册表唯一、主链/依赖/运行时任务全部可解析。
++
++    Raises:
++        TaskGraphError: 任一不变量被破坏（启动期硬失败，禁止静默跳链）。
++    """
++    problems: list[str] = []
++
++    keys = [spec.key for spec in TASK_REGISTRY]
++    duplicates = sorted({k for k in keys if keys.count(k) > 1})
++    if duplicates:
++        problems.append(f"注册表重复任务: {duplicates}")
++
++    for key in MAIN_CHAIN_KEYS:
++        if key not in REGISTRY_BY_KEY:
++            problems.append(f"主链任务未登记: {key}")
++
++    for key, deps in TASK_DEPS.items():
++        if key not in REGISTRY_BY_KEY:
++            problems.append(f"依赖图键未登记: {key}")
++        for dep in deps:
++            if dep not in REGISTRY_BY_KEY:
++                problems.append(f"依赖目标未登记: {key} -> {dep}")
++
++    for task in active_tasks or ():
++        if task not in REGISTRY_BY_KEY:
++            problems.append(f"运行时主链任务未登记: {task}")
++
++    if problems:
++        raise TaskGraphError("任务图自检失败: " + "; ".join(problems))
+diff --git a/src/app/analyze_and_send.py b/src/app/analyze_and_send.py
+index cc8928e..f4be497 100644
+--- a/src/app/analyze_and_send.py
++++ b/src/app/analyze_and_send.py
+@@ -9,6 +9,12 @@ import ssl
+ 
+ import numpy as np
+ 
++from src.core.features.contract import (
++    align_features_to_contract,
++    load_cached_feature_config,
++    resolve_contract_feature_cols,
++    split_feature_columns,
++)
+ from src.core.utils.atomic_io import atomic_write_json
+ from src.core.utils.logger import logger
+ from src.core.utils.time_utils import now_utc8
+@@ -542,6 +548,37 @@ def _read_predicted_at_from_logs(logs_dir, period, prediction_source):
+         return None
+ 
+ 
++def _build_inference_features(df, engineer, *, log_prefix: str = "  "):
++    """即时推理的唯一特征装配入口：解析契约 → 特征工程 → 契约对齐。
++
++    与日循环共用 ``src/core/features/contract.py``，保证「训练列 = 推理列」。
++    缺失列只告警不拒绝（analyze 历史语义），契约断裂的硬拒绝由主链训练/预测侧负责。
++    """
++    from src.core.config import LOGS_DIR, MODELS_DIR
++
++    contract = resolve_contract_feature_cols(
++        fallback_config_loader=lambda: load_cached_feature_config([LOGS_DIR, MODELS_DIR]),
++        fallback_method_default=None,
++        log_prefix=log_prefix,
++    )
++    df_features = engineer.extract_all_features(
++        df,
++        select_top=contract.select_top,
++        feature_selection_method=contract.feature_selection_method,
++        honor_contract=True,
++    )
++    if contract.use_version and contract.feature_cols:
++        df_features = align_features_to_contract(
++            df_features,
++            contract.feature_cols,
++            missing_ratio_limit=None,
++            log_prefix=log_prefix,
++        )
++    feature_cols = split_feature_columns(df_features.columns)
++    logger.info("%s特征工程完成: %d 个特征", log_prefix, len(feature_cols))
++    return df_features, feature_cols, contract
++
++
+ def analyze_and_send(verification_results=None, precomputed_predictions=None, send_email: bool = True, research_summary: str | None = None):  # 需人工确认（隐式 Optional）
+     """完成推理研究分析并发送邮件 — 使用已训练的 EnhancedPL5Predictor 模型
+ 
+@@ -588,95 +625,16 @@ def analyze_and_send(verification_results=None, precomputed_predictions=None, se
+ 
+     # 【修复】读取与训练一致的特征配置，优先从 logs 目录读取
+     import json
+-    from pathlib import Path
+-
+-    from src.core.config import LOGS_DIR, MODELS_DIR
+ 
+-    select_top = None
+-    # 【V10.6重构】特征契约模式：
+-    # - 有特征版本时：select_top=None（不做RFE），直接生成全部特征，再按保存的feature_cols筛选
+-    # - 无特征版本时：使用缓存配置的select_top走兜底
+-    feature_selection_method = 'rfe'
+-    use_feature_version = False
+-    expected_feature_cols = []
++    from src.core.config import LOGS_DIR
+ 
+-    try:
+-        from src.core.features.feature_version_manager import (
+-            get_feature_version_manager,
+-        )
+-        fm = get_feature_version_manager()
+-        latest = fm.load_feature_version()
+-        if latest and latest.get('feature_cols'):
+-            use_feature_version = True
+-            # 【2026-10-06·缺口⑤】特征版本登记可能由污染进程写入（v20261006_002113
+-            # 实证 186 列含 R8 ride-along），即时推理喂模型前强制净化，单一真源。
+-            from src.core.features.engineer import purge_ridealong_from_contract
+-            _purged, _removed = purge_ridealong_from_contract(list(latest['feature_cols']))
+-            if _removed:
+-                logger.warning(
+-                    "  特征版本 %s 含 %d 个契约外 ride-along 列，即时推理配置已净化: %d -> %d 列",
+-                    latest.get('version_id', 'unknown'), len(_removed),
+-                    len(latest['feature_cols']), len(_purged),
+-                )
+-            expected_feature_cols = _purged
+-            feature_selection_method = latest.get('feature_config', {}).get('feature_selection_method', 'rfe')
+-            version_id = latest.get('version_id', 'unknown')
+-            select_top = None  # 预测时不做特征选择
+-            logger.info(f"  使用特征版本 {version_id}: {len(expected_feature_cols)} 个特征 (跳过RFE)")
+-    except Exception as e:  # 边界统一捕获异常并记录（含异常对象）
+-        logger.warning(f"  加载特征版本失败: {e}")
+-
+-    if not use_feature_version:
+-        # 兜底：从缓存配置加载
+-        for config_dir in [LOGS_DIR, MODELS_DIR]:
+-            config_path = Path(config_dir) / "best_feature_config.json"
+-            if config_path.exists():
+-                try:
+-                    with open(config_path, 'r', encoding='utf-8') as f:
+-                        cfg_data = json.load(f)
+-                    if 'best_config' in cfg_data:
+-                        select_top = cfg_data['best_config'].get('select_top')
+-                        feature_selection_method = cfg_data['best_config'].get('feature_selection_method')
+-                    else:
+-                        select_top = cfg_data.get('select_top')
+-                        feature_selection_method = cfg_data.get('feature_selection_method')
+-                    logger.info(f"  兜底模式: 从 {config_dir.name}/best_feature_config.json 加载, select_top={select_top}")
+-                    break
+-                except Exception as cfg_err:  # 边界统一捕获异常并记录（含异常对象）
+-                    logger.warning(f"  读取 {config_dir.name}/best_feature_config.json 失败: {cfg_err}")
+-
+-    df_features = engineer.extract_all_features(
+-        df,
+-        select_top=select_top,
+-        feature_selection_method=feature_selection_method,
+-        honor_contract=True,
+-    )
+-
+-    # 特征版本模式下，按保存的特征列筛选（保证特征契约一致）
+-    if use_feature_version and expected_feature_cols:
+-        existing_base_cols_ret = [c for c in ['period', 'date', 'full_number', 'parse_line'] + positions if c in df_features.columns]
+-        result_df = df_features[existing_base_cols_ret].copy()
+-
+-        available_count = 0
+-        missing_count = 0
+-        for feat_col in expected_feature_cols:
+-            if feat_col in df_features.columns:
+-                result_df[feat_col] = df_features[feat_col]
+-                available_count += 1
+-            else:
+-                result_df[feat_col] = 0.0
+-                missing_count += 1
+-
+-        df_features = result_df
+-        if missing_count > 0:
+-            logger.warning(f"  缺失 {missing_count} 个特征，已用0填充 (可用: {available_count})")
+-        logger.info(f"  特征列对齐完成: {len(expected_feature_cols)} 个特征 (可用:{available_count}, 填充:{missing_count})")
+-
+-    feature_cols = [
+-        c for c in df_features.columns
+-        if c not in ['period', 'date', 'full_number', 'parse_line'] + positions
+-    ]
+-    logger.info(f"  特征工程完成: {len(feature_cols)} 个特征")
++    # 【2026-12-25 单点化】特征契约解析/净化/对齐统一走 core.features.contract。
++    # 历史 2026-10-06 缺口⑤ 的 186 列污染正是本内联副本与训练侧漂移所致；
++    # 现本函数只做调用，不再复制判定规则。
++    df_features, feature_cols, _contract = _build_inference_features(df, engineer)
++    # 下游归档/台账字段沿用原变量名（语义来自同一份 FeatureContract）。
++    feature_selection_method = _contract.feature_selection_method
++    use_feature_version = _contract.use_version
+ 
+     # 【策略驱动·防重复】独立 analyze 调用（无预计算）时，若日循环已产出预计算预测，
+     # 优先复用，避免重新推理出与日常循环 send_report 不一致的另一套号码
+diff --git a/src/app/auto_scheduler_v8.py b/src/app/auto_scheduler_v8.py
+index 81c36c9..2910d42 100644
+--- a/src/app/auto_scheduler_v8.py
++++ b/src/app/auto_scheduler_v8.py
+@@ -56,7 +56,20 @@ except Exception as e:  # 边界统一捕获异常并记录（含异常对象）
+ 
+ # 然后导入配置，确保 MODELS_DIR 等在使用前已定义
+ from src.app._scheduler_task_handlers import TaskHandlersMixin
++from src.app._task_graph import (
++    MAIN_CHAIN_KEYS,
++    TASK_REGISTRY,
++    build_dependencies,
++    build_expected_order,
++    orchestrator_state_tasks,
++    validate_task_graph,
++)
+ from src.core.config import LOGS_DIR, MODELS_DIR, RESULTS_DIR
++from src.core.features.contract import (
++    FeatureContractError,
++    align_features_to_contract,
++    resolve_contract_feature_cols,
++)
+ from src.core.features.feature_version_manager import (
+     get_feature_version_manager,
+     load_contract_lock,
+@@ -85,15 +98,6 @@ from src.core.workflow.intelligent_time_scheduler import IntelligentTimeSchedule
+ 
+ logger = get_logger("scheduler")
+ 
+-# 任务依赖关系定义
+-TASK_DEPENDENCIES = {
+-    "data_fetch": [],
+-    "evaluation": ["data_fetch"],
+-    "optimization": ["evaluation"],
+-    "training": ["optimization"],
+-    "send_report": ["training"],
+-}
+-
+ 
+ 
+ class AutoSchedulerV8(TaskHandlersMixin):
+@@ -421,19 +425,7 @@ class AutoSchedulerV8(TaskHandlersMixin):
+             return
+         from src.core.workflow.orchestrator import TaskStatus
+ 
+-        main_chain_tasks = [
+-            "reconcile_archive",
+-            "self_evolve",
+-            "incremental_training",
+-            "first_prediction_verification",
+-            "second_prediction_verification",
+-            "third_prediction_verification",
+-            "deep_strategy_optimization",
+-            "prediction_preview",
+-            "final_prediction",
+-            "final_prediction_verification",
+-            "pre_sale_prediction",
+-        ]
++        main_chain_tasks = orchestrator_state_tasks()
+ 
+         # 【2026-08-31 删除额外任务】原 8 个额外任务不再注册（主链不触发、无执行时间，
+         # 客户确认删除）。extra_tasks 置空后 all_custom_tasks == main_chain_tasks。
+@@ -463,38 +455,9 @@ class AutoSchedulerV8(TaskHandlersMixin):
+             if task_name in self.orchestrator.task_order:
+                 self.orchestrator.task_order.remove(task_name)
+ 
+-        expected_order = [
+-            "data_fetch",
+-            "reconcile_archive",
+-            "evaluation",
+-            "optimization",
+-            "training",
+-            "self_evolve",
+-            "incremental_training",
+-            "first_prediction_verification",
+-            "second_prediction_verification",
+-            "third_prediction_verification",
+-            "deep_strategy_optimization",
+-            "prediction_preview",
+-            "final_prediction",
+-            "final_prediction_verification",
+-            "pre_sale_prediction",
+-            "send_report",
+-        ]
+-        # 【2026-08-29 复盘前置】本表决定 orchestrator.task_order 的排序，必须与
+-        # custom_tasks 的插入位置一致（同一开关），否则 sort_key 取不到该键时会
+-        # 返回 len(expected_order) 而把复盘重新甩到末尾，前移失效。
+-        if "continuous_review" not in expected_order:
+-            _after_data = os.environ.get("PL5_REVIEW_AFTER_DATA", "1").strip().lower() in (
+-                "1",
+-                "true",
+-                "yes",
+-                "on",
+-            )
+-            if _after_data:
+-                expected_order.insert(1, "continuous_review")  # data_fetch 之后
+-            else:
+-                expected_order.insert(len(expected_order) - 1, "continuous_review")  # send_report 之前
++        # 【2026-12-25 单点化】排序键由 _task_graph.build_expected_order() 派生，
++        # 与 custom_tasks 的插入位置共享同一开关（PL5_REVIEW_AFTER_DATA），不再手抄副本。
++        expected_order = build_expected_order()
+ 
+         def sort_key(task):
+             """嵌套排序键：按 expected_order 位置排序，未知任务排最后。"""
+@@ -534,124 +497,17 @@ class AutoSchedulerV8(TaskHandlersMixin):
+         所有任务的注册都在此处完成，setup_schedule / run_full_pipeline / run_task_manually
+         均从这里读取，保证一致性。
+         """
+-        # ── 完整佐证链任务列表（与 setup_schedule 中的定时任务完全一致）──
+-        self.custom_tasks = [
+-            "data_fetch",
+-            "reconcile_archive",
+-            "evaluation",
+-            "optimization",
+-            "training",
+-            "self_evolve",
+-            "incremental_training",
+-            "first_prediction_verification",
+-            "second_prediction_verification",
+-            "third_prediction_verification",
+-            "deep_strategy_optimization",
+-            "prediction_preview",
+-            "final_prediction",
+-            "final_prediction_verification",
+-            "pre_sale_prediction",
+-            "send_report",
+-        ]
++        # ── 完整佐证链任务列表（单一真源：_task_graph.MAIN_CHAIN_KEYS）──
++        self.custom_tasks = list(MAIN_CHAIN_KEYS)
+ 
+-        # ── 任务名 → (显示名称, 处理函数) ──
++        # ── 任务名 → (显示名称, 处理器方法名) ──
+         # 【自愈加固·2026-08-15】改用「名称字符串 + 运行时解析」构造，而非直接引用
+-        # self.task_* 方法对象。原因：2026-08-14 曾因误删某 def 行，导致本字面量在
+-        # 构造期即抛 AttributeError，整条主链 11h 流水线崩溃并被 L1 反复重启（crash-loop）。
+-        # 现改为「单点缺失不再连坐」，并配合下方启动自检「主链缺失则早起失败、清晰报错」。
+-        _registry = [
+-            ("data_fetch", "任务1:  数据获取", "task_fetch_data"),
+-            ("reconcile_archive", "任务1b: 预测对账归档", "task_reconcile_archive"),
+-            ("learning_digest", "任务1c: 学习经验纪要(四步对账)", "task_learning_digest"),
+-            ("evaluation", "任务2:  评估分析", "task_evaluate"),
+-            ("optimization", "任务3:  策略优化", "task_optimize"),
+-            ("training", "任务4:  深度训练", "task_train"),
+-            ("self_evolve", "任务4b: 自进化分析", "task_self_evolve"),
+-            ("incremental_training", "任务5/7/8: 增量训练", "task_incremental_train"),
+-            (
+-                "first_prediction_verification",
+-                "任务6:  首次预测验证",
+-                "task_first_prediction_verification",
+-            ),
+-            (
+-                "second_prediction_verification",
+-                "任务6b: 二次预测验证",
+-                "task_second_prediction_verification",
+-            ),
+-            (
+-                "third_prediction_verification",
+-                "任务6c: 三次预测验证",
+-                "task_third_prediction_verification",
+-            ),
+-            (
+-                "deep_strategy_optimization",
+-                "任务9:  深度策略优化",
+-                "task_deep_strategy_optimization",
+-            ),
+-            ("prediction_preview", "任务10: 预测预生成", "task_prediction_preview"),
+-            ("final_prediction", "任务11: 最终预测", "task_final_prediction"),
+-            (
+-                "final_prediction_verification",
+-                "任务12: 最终预测验证",
+-                "task_final_prediction_verification",
+-            ),
+-            ("pre_sale_prediction", "任务13: 售前最终预测", "task_pre_sale_prediction"),
+-            ("send_report", "任务14: 发送报告", "task_send_report"),
+-            # 【科研平台·完整接骨】可选任务: 默认不挂主链(由 research_sweep.enabled 控制)
+-            ("research_sweep", "任务15: 科研主轴扫描", "task_research_sweep"),
+-            # 【自动化复盘迭代·2026-08-17】闭环优化模块：记录推理+数据变化、构建知识库、
+-            # 追踪因果轨迹、FDR+置换门挖掘可复用策略。默认开启(纯观测安全)，插 send_report 前。
+-            ("continuous_review", "任务15b: 自动化复盘迭代", "task_continuous_review"),
+-            # 【逐期信号门控·选择性预测】可选任务: 默认不挂主链(由 signal_gate.enabled 控制)
+-            ("signal_gate_sweep", "任务16: 逐期信号门控扫描", "task_signal_gate_sweep"),
+-            ("horizon_drift_sweep", "任务17: 多视界分布漂移扫描", "task_horizon_drift_sweep"),
+-            # 【LBSC M0-A·2026-10-17】过程监控证据产出: config-gated(process_monitor.enabled,
+-            # 代码默认 False, 真值由 config 供), 启用时插主链 data_fetch 之后(治理门同周期证据)。
+-            ("process_monitor", "任务18: 过程监控证据产出", "task_process_monitor"),
+-            # 【LBSC M2 前置·2026-10-17】侧边界供给裁决(影子): config-gated(lateral_supply.enabled,
+-            # 代码默认 False, 真值由 config 供), 启用时插主链 send_report 之前(影子裁决, 零落地)。
+-            ("lateral_supply", "任务19: 侧边界供给裁决(影子)", "task_lateral_supply_sweep"),
+-            # 【OC 可决策面·2026-10-19 客户授权全线接线】OC 决策 artifact + 假设池 + genome 回放:
+-            # config-gated(oc_decision.enabled, 代码默认 False), 启用时插 send_report 之前;
+-            # 产出全部落 OC 自留地(logs/oc_decisions/ + models/observability_center_decisions.json),
+-            # 绝不写 direction_cards/guidance 生产台账, 绝不改 gate_verdict / 权重 / pkl。
+-            ("oc_decision_sweep", "任务20: OC可决策面扫描(影子)", "task_oc_decision_sweep"),
+-            # 【M2 影子准入对照·2026-10-19 客户授权】方向卡 L0 影子裁决(空转根因纠正):
+-            # config-gated(direction_admission_shadow.enabled, 代码默认 False), 启用时插
+-            # send_report 之前; 对当日 L0 卡在内存副本上跑 walk-forward+置换影子裁决,
+-            # 结果只写 logs/oc_decisions/admission_shadow/, 绝不改卡/台账/gate_verdict。
+-            ("direction_admission_shadow", "任务21: 方向卡准入影子对照(M2)", "task_direction_admission_shadow"),
+-            # 【学习产物观测·2026-10-20 客户拍板 Q1/Q2/Q3/Q4】把 A 类学习产物 + B 类会话状态 +
+-            # 模型层演进接入 OC：产出 logs/oc_learning_artifacts.json（供 collect_learning_artifacts
+-            # 消费）+ 逐期 history（漂移/效果配对基线）。收敛判定只回答「稳定 / 漂移 / 结构性变化」，
+-            # 绝不判「变好/变坏」（命中率恒等 0.80，校准方向 <100 期不可判）。
+-            # 锚 send_report 之后：纯只读观测，不需要前置数据；非阻断，异常不影响交付。
+-            ("learning_artifact_sweep", "任务22: 学习产物观测(OC)", "task_learning_artifact_sweep"),
+-            # 【审计 H3/H6 2026-10-25】统一学习契约唯一评估点：所有证据产出后执行一次，
+-            # 训练侧只消费上一周期契约。默认启用；config.learning_contract.enabled=false 可回退。
+-            ("learning_contract", "任务23: 统一学习契约", "task_learning_contract"),
+-            # 【审计 H8 2026-10-25】OC 统一快照 + system_health：主链最后一个观测任务。
+-            ("observability_center_sweep", "任务24: 可观测中心统一快照", "task_observability_center_sweep"),
+-            # 【M1-06 2026-11-18】prospective 锁箱逐期同步 + 达标后自动评估：
+-            # 每周期 sync 必跑；评估仅在期数达标时跑（避免 results/ 每日堆积 NOT_READY）。
+-            ("lockbox_sweep", "任务27: 锁箱同步与评估", "task_lockbox_sweep"),
+-            ("signal_pool", "任务25: 信号经验池(不判噪声)", "task_signal_pool"),
+-            ("param_bank", "任务26: 模型参数库(MoE稀疏启用)", "task_param_bank"),
+-            # 【监督子系统 2026-11-22】六维只读监督：训练推理/逻辑策略/学习回灌/函数应用/
+-            # 超参激活/闭环态。每周期产出 md 报告 + json 快照，纯观测非阻断。
+-            ("supervisor_sweep", "任务28: 六维监督子系统", "task_supervisor_sweep"),
+-            # 【闭环监督 2026-11-22】动作仲裁与执行：六维 verdict × super_learning → 下一训练动作，
+-            # shadow 仅记录；apply 按白名单真实执行，全程非阻断。
+-            ("auto_action_sweep", "任务29: 闭环监督动作仲裁与执行", "task_auto_action_sweep"),
+-            # 【2026-08-31 删除额外任务】原 8 个额外优化任务(extra_training/hyperparameter_tune/
+-            # ensemble_refine/auto_learn_task/strategy_selection/ga_optimizer/sa_optimizer/full_training)
+-            # 仅在已废弃的 run() 旧循环(_execute_extra_optimization_tasks)中"计划"触发，生产主链
+-            # run_full_pipeline 从不触发；且主链 16 步约 9.5~11.5h，完成时已临近下一周期开奖，
+-            # 无剩余时间执行，客户确认予以删除（详见审计报告）。注册任务由 28 降为 20。
+-            # 【2026-10-17 LBSC M0-A/M2 前置】增补 process_monitor(任务18, 锚 data_fetch+1) 与
+-            # lateral_supply(任务19, 锚 send_report 之前) 两个 config-gated 任务: 注册任务 20→22;
+-            # 二者默认 enabled=false 不挂链, custom_tasks 主链 16 步不变, 启用时动态插入。
+-        ]
++        # self.task_* 方法对象：2026-08-14 曾因误删某 def 行导致构造期 AttributeError，
++        # 整条主链崩溃并被 L1 反复重启（crash-loop）。现「单点缺失不再连坐」，
++        # 并由下方启动自检「主链缺失则早起失败」兜底。
++        # 【2026-12-25 单点化】完整注册表移至 src/app/_task_graph.py:TASK_REGISTRY，
++        # 本处只做一次投影；custom_tasks / expected_order / deps 均由同一真源派生。
++        _registry = [(spec.key, spec.display, spec.handler) for spec in TASK_REGISTRY]
+         self.task_map = {}
+         _unresolved = []
+         for _key, _disp, _hname in _registry:
+@@ -901,6 +757,8 @@ class AutoSchedulerV8(TaskHandlersMixin):
+                 self.custom_tasks.remove("process_monitor")
+ 
+         # 主链成员至此最终定型（含 enabled 开关动态插入的扫描任务），同步进编排器状态表
++        # ── 【2026-12-25 漏登记自检】主链/依赖任一任务不在 TASK_REGISTRY → 启动期硬失败 ──
++        validate_task_graph(self.custom_tasks)
+         self.task_dependencies = self._build_task_dependencies()
+         self._sync_chain_tasks_into_orchestrator_state()
+         if self.orchestrator is not None:
+@@ -920,53 +778,9 @@ class AutoSchedulerV8(TaskHandlersMixin):
+           - learning_contract 依赖本周期全部关键证据（self_evolve/signal/horizon/evaluation）。
+         运行时只保留当前 custom_tasks 中实际存在的依赖，避免“配置关闭的任务”造成永久阻断。
+         """
+-        deps = {
+-            "data_fetch": [],
+-            "process_monitor": ["data_fetch"],
+-            "continuous_review": ["data_fetch"],
+-            "reconcile_archive": ["data_fetch"],
+-            "learning_digest": ["reconcile_archive"],
+-            "evaluation": ["data_fetch", "reconcile_archive"],
+-            "optimization": ["evaluation"],
+-            "training": ["optimization"],
+-            "self_evolve": ["training"],
+-            "incremental_training": ["self_evolve"],
+-            "first_prediction_verification": ["incremental_training"],
+-            "second_prediction_verification": ["first_prediction_verification"],
+-            "third_prediction_verification": ["second_prediction_verification"],
+-            "deep_strategy_optimization": ["third_prediction_verification"],
+-            "prediction_preview": ["deep_strategy_optimization"],
+-            "final_prediction": ["prediction_preview"],
+-            "final_prediction_verification": ["final_prediction"],
+-            "pre_sale_prediction": ["final_prediction_verification"],
+-            # 交付优先：扫描任务即使失败也不阻断邮件。
+-            "send_report": ["pre_sale_prediction"],
+-            "research_sweep": ["pre_sale_prediction"],
+-            "signal_gate_sweep": ["send_report"],
+-            "horizon_drift_sweep": ["signal_gate_sweep"],
+-            "lateral_supply": ["signal_gate_sweep"],
+-            "oc_decision_sweep": ["horizon_drift_sweep"],
+-            "direction_admission_shadow": ["oc_decision_sweep"],
+-            "learning_artifact_sweep": ["send_report"],
+-            # 【M1-06 2026-11-18】锁箱同步/评估只读 processed + 归档 + 台账，挂交付之后（非阻断）
+-            "lockbox_sweep": ["send_report"],
+-            # 【监督子系统 2026-11-22】六维只读监督，读上一周期终态文件，挂交付之后（非阻断）
+-            "supervisor_sweep": ["send_report"],
+-            # 【闭环监督 2026-11-22】影子动作仲裁依赖本周期六维快照（非阻断）
+-            "auto_action_sweep": ["supervisor_sweep"],
+-            "learning_contract": [
+-                "self_evolve",
+-                "evaluation",
+-            ],
+-            # 【P1-A 2026-11-22】OC 须晚于两份监督任务（否则 O-111② 结构性恒 False；关闭任务由 active 过滤剔除）
+-            "observability_center_sweep": ["send_report", "supervisor_sweep", "auto_action_sweep"],
+-            # 【2026-11-03】信号经验池读的是各 sweep 落盘的状态 ⇒ 挂在可观测中心之后（链尾）
+-            "signal_pool": ["observability_center_sweep"],
+-            # 【2026-11-03】参数库挂在信号池之后（两者都只读状态、链尾）
+-            "param_bank": ["signal_pool"],
+-        }
+-        active = set(self.custom_tasks)
+-        return {task: [d for d in deps.get(task, []) if d in active] for task in active}
++        # 【2026-12-25 单点化】依赖图唯一真源 = _task_graph.TASK_DEPS；
++        # 运行时只保留当前 custom_tasks 中实际存在的依赖，避免关闭任务造成永久阻断。
++        return build_dependencies(self.custom_tasks)
+ 
+     def _sync_chain_tasks_into_orchestrator_state(self):
+         """【2026-09-18 sweep 注册时序修复】把主链(custom_tasks)实际包含、但编排器状态表
+@@ -2211,204 +2025,46 @@ class AutoSchedulerV8(TaskHandlersMixin):
+             logger.warning(f"[_save_feature_config] 保存特征配置失败: {e}")
+ 
+     def _get_prediction_feature_setup(self) -> dict:
+-        """【V10.6重构】获取预测时的特征配置（统一入口，保证特征契约一致性）
+-
+-        特征契约原则：
+-        - 训练时：做特征选择（RFE等），选出最佳特征，保存特征列列表
+-        - 预测时：不做特征选择（select_top=None），直接生成全部特征，再按训练时的特征列筛选
++        """【V10.6重构 / 2026-12-25 单点化】获取预测时的特征配置（薄封装）。
+ 
+-        这样做的好处：
+-        1. 特征100%一致（数量、名称、顺序都一致）
+-        2. 预测时跳过RFE计算，速度更快
+-        3. 避免不同数据窗口下RFE选出不同特征的问题
++        特征契约原则（实现见 ``src/core/features/contract.py``）：
++        - 训练时：做特征选择（RFE 等），选出最佳特征并列登记为特征版本；
++        - 预测时：不做特征选择（select_top=None），按版本登记的契约列筛选。
+ 
+         Returns:
+-            dict: {
+-                'select_top': None,  # 预测时不做特征选择
+-                'feature_selection_method': str,
+-                'feature_cols': list,  # 训练时保存的特征列列表
+-                'use_version': bool,  # 是否使用了特征版本（有feature_cols）
+-            }
++            dict: select_top / feature_selection_method / feature_cols / use_version
+         """
+-        result = {
+-            "select_top": None,
+-            "feature_selection_method": "rfe",
+-            "feature_cols": [],
+-            "use_version": False,
+-        }
+-
+-        try:
+-            feature_manager = get_feature_version_manager()
+-            latest_version = feature_manager.load_feature_version()
+-            if latest_version and latest_version.get("feature_cols"):
+-                # 【2026-10-06·缺口④】特征版本登记可能由污染进程写入（v20261006_002113
+-                # 实证 186 列含 R8 ride-along），预测配置直喂模型前强制净化，单一真源。
+-                from src.core.features.engineer import (
+-                    purge_ridealong_from_contract,
+-                )
+-
+-                _purged, _removed = purge_ridealong_from_contract(
+-                    list(latest_version["feature_cols"])
+-                )
+-                if _removed:
+-                    logger.warning(
+-                        "[_get_prediction_feature_setup] 特征版本 %s 含 %d 个契约外 "
+-                        "ride-along 列，预测配置已净化: %d -> %d 列",
+-                        latest_version.get("version_id", "unknown"),
+-                        len(_removed),
+-                        len(latest_version["feature_cols"]),
+-                        len(_purged),
+-                    )
+-                result["feature_cols"] = _purged
+-                result["feature_selection_method"] = latest_version.get("feature_config", {}).get(
+-                    "feature_selection_method", "rfe"
+-                )
+-                result["use_version"] = True
+-                version_id = latest_version.get("version_id", "unknown")
+-                logger.info(
+-                    f"[_get_prediction_feature_setup] 使用特征版本 {version_id}: {len(result['feature_cols'])} 个特征"
+-                )
+-                return result
+-        except Exception as e:  # 边界统一捕获异常并记录（含异常对象）
+-            logger.warning(f"[_get_prediction_feature_setup] 加载特征版本失败: {e}")
+-
+-        # 兜底：从缓存配置加载
+-        try:
+-            best_config = self._get_best_feature_config()
+-            if best_config and best_config.get("select_top"):
+-                result["select_top"] = best_config["select_top"]
+-                result["feature_selection_method"] = best_config.get(
+-                    "feature_selection_method", "rfe"
+-                )
+-                logger.info(
+-                    f"[_get_prediction_feature_setup] 兜底模式: select_top={result['select_top']}"
+-                )
+-        except Exception as e:  # 边界统一捕获异常并记录（含异常对象）
+-            logger.warning(f"[_get_prediction_feature_setup] 加载兜底配置失败: {e}")
+-            result["select_top"] = 50
+-
+-        return result
++        contract = resolve_contract_feature_cols(
++            fallback_config_loader=self._get_best_feature_config,
++            fallback_error_select_top=50,
++            log_prefix="[_get_prediction_feature_setup] ",
++        )
++        return contract.as_setup_dict()
+ 
+     def _ensure_feature_consistency(self, df_features, expected_feature_cols=None):
+-        """【V10.6重构】确保特征列与训练时保存的特征版本完全一致
+-        保证：1) 特征数量完全相同 2) 特征顺序完全相同 3) 缺失特征用0填充（兜底）
++        """【V10.6重构 / 2026-12-25 单点化】按训练契约对齐特征列（薄封装）。
+ 
+-        正常情况下，当预测使用 select_top=None 返回全部特征时，
+-        训练时选出的特征列应该都存在，不需要填充。
++        保证：1) 特征数量完全相同 2) 特征顺序完全相同 3) 缺失特征补 0（>20% 拒绝）。
++        判定与实现统一在 ``src/core/features/contract.py``，本方法只负责把契约断裂
++        转成主链既有的 ``ModelError`` 语义。
+ 
+         Args:
+-            df_features: 特征工程后的DataFrame
+-            expected_feature_cols: 期望的特征列列表（可选，为None时从最新特征版本加载）
+-
+-        Returns:
+-            过滤/填充后的DataFrame，特征列与训练时完全一致
++            df_features: 特征工程后的 DataFrame。
++            expected_feature_cols: 期望契列；None 时从最新特征版本解析。
+         """
+-
+-        base_cols = [
+-            "date",
+-            "period",
+-            "full_number",
+-            "parse_line",
+-            "wan",
+-            "qian",
+-            "bai",
+-            "shi",
+-            "ge",
+-        ]
+-
+         if expected_feature_cols is None:
+-            try:
+-                feature_manager = get_feature_version_manager()
+-                latest_version = feature_manager.load_feature_version()
+-                if latest_version:
+-                    expected_feature_cols = latest_version.get("feature_cols", [])
+-                    version_id = latest_version.get("version_id", "unknown")
+-                    if expected_feature_cols:
+-                        # 【2026-10-06·缺口②】版本文件可能由污染进程登记（10-06 00:21
+-                        # 实证 v20261006_002113 为 186 列含 R8 ride-along——旧代码进程
+-                        # 12908 内存无净化逻辑），对齐前强制净化。契约外列一律不入
+-                        # 模型；若 pkl 维度与净化后契约不一致，由模型加载/推理维度
+-                        # 校验 fail-fast，倒逼重训，绝不静默跟随旧 pkl 对齐到 186。
+-                        from src.core.features.engineer import (
+-                            purge_ridealong_from_contract,
+-                        )
+-
+-                        _purged, _removed = purge_ridealong_from_contract(
+-                            list(expected_feature_cols)
+-                        )
+-                        if _removed:
+-                            logger.warning(
+-                                "[_ensure_feature_consistency] 特征版本 %s 含 %s 个契约外 "
+-                                "ride-along 列，对齐前已净化: %s → %s 列（剔除: %s）",
+-                                version_id,
+-                                len(_removed),
+-                                len(expected_feature_cols),
+-                                len(_purged),
+-                                _removed[:5],
+-                            )
+-                        expected_feature_cols = _purged
+-                        logger.info(
+-                            f"[_ensure_feature_consistency] 从特征版本 {version_id} 加载期望特征列: {len(expected_feature_cols)} 个"
+-                        )
+-            except Exception as e:  # 边界统一捕获异常并记录（含异常对象）
+-                logger.warning(f"[_ensure_feature_consistency] 加载特征版本失败: {e}")
+-
+-        if not expected_feature_cols:
+-            logger.info("[_ensure_feature_consistency] 无期望特征列，返回所有特征")
+-            return df_features
+-
+-        # 【2026-10-06·缺口④】显式传入的期望列同样可能源自被污染进程登记的特征
+-        # 版本（v20261006_002113 实证 186 列），对齐前统一净化，与 None 分支同真源。
+-        from src.core.features.engineer import purge_ridealong_from_contract
+-
+-        _in_purged, _in_removed = purge_ridealong_from_contract(
+-            list(expected_feature_cols)
+-        )
+-        if _in_removed:
+-            logger.warning(
+-                "[_ensure_feature_consistency] 传入期望列含 %d 个契约外 ride-along "
+-                "列，对齐前已净化: %d -> %d 列",
+-                len(_in_removed),
+-                len(expected_feature_cols),
+-                len(_in_purged),
+-            )
+-        expected_feature_cols = _in_purged
+-
+-        existing_base_cols = [c for c in base_cols if c in df_features.columns]
+-
+-        result_df = df_features[existing_base_cols].copy()
+-
+-        available_count = 0
+-        missing_count = 0
+-        for feat_col in expected_feature_cols:
+-            if feat_col in df_features.columns:
+-                result_df[feat_col] = df_features[feat_col]
+-                available_count += 1
+-            else:
+-                result_df[feat_col] = 0.0
+-                missing_count += 1
+-
+-        if missing_count > 0:
+-            missing_ratio = missing_count / len(expected_feature_cols)
+-            # 【2026-08-22 修复】缺失比例护栏：>20% 拒绝静默填 0 并抛错告警。
+-            # 原实现无条件 0 填充(仅 WARNING)，一旦特征版本与特征工程分叉(如
+-            # 特征版本坍缩为 wan-only)，模型会拿到大量全 0 废特征而毫无报错。
+-            # >20% 视为契约断裂：宁可任务失败重训，绝不静默喂废特征。
+-            if missing_ratio > 0.2:
+-                raise ModelError(
+-                    f"特征契约严重不一致: 期望 {len(expected_feature_cols)} 列, "
+-                    f"缺失 {missing_count} 列 (占比 {missing_ratio:.0%} > 20%)。"
+-                    f"特征版本与当前特征工程已分叉, 拒绝 0 填充, 需重新训练生成特征版本。"
+-                )
+-            logger.warning(
+-                f"[_ensure_feature_consistency] 缺失 {missing_count} 个特征"
+-                f"(占比 {missing_ratio:.0%} ≤ 20%)，已用0填充 (可用: {available_count})"
++            expected_feature_cols = resolve_contract_feature_cols(
++                fallback_config_loader=None,
++                log_prefix="[_ensure_feature_consistency] ",
++            ).feature_cols
++        try:
++            return align_features_to_contract(
++                df_features,
++                expected_feature_cols,
++                log_prefix="[_ensure_feature_consistency] ",
+             )
+-
+-        logger.info(
+-            f"[_ensure_feature_consistency] 特征列对齐完成: 输出特征={len(expected_feature_cols)}个 (可用:{available_count}, 填充:{missing_count})"
+-        )
+-        return result_df
++        except FeatureContractError as exc:
++            raise ModelError(str(exc)) from exc
+ 
+     def _load_all_verification_results(self) -> dict:
+         """【V10.4新增】加载所有佐证结果
+diff --git a/src/core/features/contract.py b/src/core/features/contract.py
+new file mode 100644
+index 0000000..405a513
+--- /dev/null
++++ b/src/core/features/contract.py
+@@ -0,0 +1,272 @@
++"""特征契约单一真源（2026-12-25 工程收口）。
++
++历史问题：训练后保存的「契约列 → 推理前解析/净化/对齐」逻辑在
++``src/app/auto_scheduler_v8.py`` 的 ``_get_prediction_feature_setup`` /
++``_ensure_feature_consistency`` 与 ``src/app/analyze_and_send.py`` 内联块中各有一份，
++契约列口径（基础列顺序、ride-along 净化、缺失 >20% 是否拒绝）任一处漂移都会导致
++「训练/预测列数翻转 → 预测回退均匀」类事故。
++
++本模块把该链路收敛为两个纯函数：
++
++* :func:`resolve_contract_feature_cols` —— 特征版本优先、缓存配置兜底，返回净化后的契约；
++* :func:`align_features_to_contract` —— 按契约列对齐 DataFrame（向量化，缺失列补 0）。
++
++调用方只做薄封装，不再复制判定规则。默认不读写除版本/缓存配置文件以外的任何路径。
++"""
++
++from __future__ import annotations
++
++import logging
++from collections.abc import Callable, Mapping, Sequence
++from dataclasses import dataclass, field
++
++logger = logging.getLogger(__name__)
++
++# 标签/期号等基础列：不参与模型特征，但推理链路需保留给下游报表。
++BASE_COLUMNS: tuple[str, ...] = (
++    "date",
++    "period",
++    "full_number",
++    "parse_line",
++    "wan",
++    "qian",
++    "bai",
++    "shi",
++    "ge",
++)
++POSITION_COLUMNS: tuple[str, ...] = ("wan", "qian", "bai", "shi", "ge")
++
++# 缺失列占比超过该阈值视为契约断裂（特征版本与特征工程分叉）。
++DEFAULT_MISSING_RATIO_LIMIT = 0.2
++
++
++class FeatureContractError(RuntimeError):
++    """特征契约断裂：契约列与当前特征工程分叉，拒绝静默 0 填充。"""
++
++
++@dataclass(frozen=True)
++class FeatureContract:
++    """解析后的特征契约。"""
++
++    select_top: int | None = None
++    feature_selection_method: str | None = "rfe"
++    feature_cols: tuple[str, ...] = field(default_factory=tuple)
++    use_version: bool = False
++    version_id: str | None = None
++    removed_ridealong: tuple[str, ...] = field(default_factory=tuple)
++    source: str = "none"
++
++    def as_setup_dict(self) -> dict:
++        """兼容 ``_get_prediction_feature_setup`` 的历史返回结构。"""
++        return {
++            "select_top": self.select_top,
++            "feature_selection_method": self.feature_selection_method,
++            "feature_cols": list(self.feature_cols),
++            "use_version": self.use_version,
++        }
++
++
++def _default_version_loader() -> Mapping | None:
++    from src.core.features.feature_version_manager import get_feature_version_manager
++
++    return get_feature_version_manager().load_feature_version()
++
++
++def _purge_ridealong(cols: Sequence[str]) -> tuple[list[str], list[str]]:
++    """懒加载净化函数，避免在模块导入阶段拉起重型特征工程依赖。"""
++    from src.core.features.engineer import purge_ridealong_from_contract
++
++    return purge_ridealong_from_contract(list(cols))
++
++
++def resolve_contract_feature_cols(
++    *,
++    version_loader: Callable[[], Mapping | None] | None = None,
++    fallback_config_loader: Callable[[], Mapping | None] | None = None,
++    fallback_error_select_top: int | None = 50,
++    fallback_method_default: str | None = "rfe",
++    log_prefix: str = "[特征契约] ",
++) -> FeatureContract:
++    """解析推理时应使用的特征契约。
++
++    优先级与历史实现保持一致：
++
++    1. 最新特征版本存在 ``feature_cols`` → 直接使用（``select_top=None``，跳过 RFE）；
++       登记内容先经 ride-along 净化，契约外列一律不入模型。
++    2. 否则读取缓存配置（``fallback_config_loader``）的 ``select_top`` 走兜底模式。
++    3. 兜底读取抛错 → ``fallback_error_select_top``（历史行为：50）。
++
++    Args:
++        version_loader: 版本加载器；默认 ``FeatureVersionManager.load_feature_version``。
++        fallback_config_loader: 缓存配置加载器；``None`` 表示不做兜底（仅版本模式）。
++        fallback_error_select_top: 兜底加载异常时的 select_top。
++        fallback_method_default: 缓存配置缺 ``feature_selection_method`` 时的默认值。
++        log_prefix: 日志前缀，便于定位调用方。
++    """
++    loader = version_loader or _default_version_loader
++
++    try:
++        latest_version = loader()
++    except (OSError, ValueError, TypeError, KeyError) as exc:  # 版本文件损坏/IO 异常：降级到缓存配置
++        logger.warning("%s加载特征版本失败: %s", log_prefix, exc)
++        latest_version = None
++
++    if latest_version and latest_version.get("feature_cols"):
++        raw_cols = list(latest_version["feature_cols"])
++        purged, removed = _purge_ridealong(raw_cols)
++        version_id = latest_version.get("version_id", "unknown")
++        if removed:
++            logger.warning(
++                "%s特征版本 %s 含 %d 个契约外 ride-along 列，已净化: %d -> %d 列",
++                log_prefix,
++                version_id,
++                len(removed),
++                len(raw_cols),
++                len(purged),
++            )
++        method = (latest_version.get("feature_config") or {}).get(
++            "feature_selection_method", "rfe"
++        )
++        logger.info("%s使用特征版本 %s: %d 个特征", log_prefix, version_id, len(purged))
++        return FeatureContract(
++            select_top=None,
++            feature_selection_method=method,
++            feature_cols=tuple(purged),
++            use_version=True,
++            version_id=version_id,
++            removed_ridealong=tuple(removed),
++            source="feature_version",
++        )
++
++    contract = FeatureContract(source="none")
++    if fallback_config_loader is None:
++        return contract
++
++    try:
++        best_config = fallback_config_loader()
++    except (OSError, ValueError, TypeError, KeyError) as exc:  # 缓存配置不可读：保留历史兜底值
++        logger.warning("%s加载兜底配置失败: %s", log_prefix, exc)
++        return FeatureContract(
++            select_top=fallback_error_select_top,
++            source="fallback_error",
++        )
++
++    if best_config and best_config.get("select_top"):
++        method = best_config.get("feature_selection_method", fallback_method_default)
++        logger.info("%s兜底模式: select_top=%s", log_prefix, best_config["select_top"])
++        return FeatureContract(
++            select_top=best_config["select_top"],
++            feature_selection_method=method,
++            source="fallback_config",
++        )
++    return contract
++
++
++def align_features_to_contract(
++    df_features,
++    expected_feature_cols: Sequence[str] | None,
++    *,
++    base_columns: Sequence[str] = BASE_COLUMNS,
++    missing_ratio_limit: float | None = DEFAULT_MISSING_RATIO_LIMIT,
++    log_prefix: str = "[特征契约] ",
++):
++    """按契约列对齐特征表，保证列名/顺序与训练时完全一致。
++
++    Args:
++        df_features: 特征工程输出 DataFrame。
++        expected_feature_cols: 期望契约列；空/None 时原样返回。
++        base_columns: 需要保留的基础列（不参与模型）。
++        missing_ratio_limit: 缺失列占比超过该值时抛 :class:`FeatureContractError`；
++            ``None`` 表示只告警不拒绝（analyze_and_send 历史语义）。
++        log_prefix: 日志前缀。
++
++    Returns:
++        对齐后的 DataFrame（基础列 + 契约列，缺失契约列补 0.0）。
++    """
++    if not expected_feature_cols:
++        logger.info("%s无期望特征列，返回所有特征", log_prefix)
++        return df_features
++
++    purged, removed = _purge_ridealong(list(expected_feature_cols))
++    if removed:
++        logger.warning(
++            "%s传入期望列含 %d 个契约外 ride-along 列，对齐前已净化: %d -> %d 列",
++            log_prefix,
++            len(removed),
++            len(expected_feature_cols),
++            len(purged),
++        )
++
++    # 去重但保持顺序：契约列重复会让 reindex 直接报错。
++    ordered_cols = list(dict.fromkeys(purged))
++    base_present = [c for c in base_columns if c in df_features.columns]
++    present = [c for c in ordered_cols if c in df_features.columns]
++    missing = [c for c in ordered_cols if c not in df_features.columns]
++
++    # 向量化一次取列（旧实现逐列插入，会触发 DataFrame 碎片化，列数越多越慢）。
++    result_df = df_features.reindex(columns=base_present + ordered_cols)
++    if missing:
++        result_df[missing] = 0.0
++
++    if missing:
++        missing_ratio = len(missing) / len(ordered_cols)
++        if missing_ratio_limit is not None and missing_ratio > missing_ratio_limit:
++            raise FeatureContractError(
++                f"特征契约严重不一致: 期望 {len(ordered_cols)} 列, "
++                f"缺失 {len(missing)} 列 (占比 {missing_ratio:.0%} > "
++                f"{missing_ratio_limit:.0%})。"
++                f"特征版本与当前特征工程已分叉, 拒绝 0 填充, 需重新训练生成特征版本。"
++            )
++        logger.warning(
++            "%s缺失 %d 个特征(占比 %.0f%%)，已用0填充 (可用: %d)",
++            log_prefix,
++            len(missing),
++            missing_ratio * 100,
++            len(present),
++        )
++
++    logger.info(
++        "%s特征列对齐完成: 输出特征=%d个 (可用:%d, 填充:%d)",
++        log_prefix,
++        len(ordered_cols),
++        len(present),
++        len(missing),
++    )
++    return result_df
++
++
++def split_feature_columns(columns: Sequence[str], *, base_columns: Sequence[str] = BASE_COLUMNS) -> list[str]:
++    """从列清单中剔除基础列，返回模型特征列（保持原顺序）。"""
++    base = set(base_columns)
++    return [c for c in columns if c not in base]
++
++
++def load_cached_feature_config(config_dirs: Sequence) -> dict | None:
++    """按目录顺序读取 ``best_feature_config.json``（兼容旧字段结构）。
++
++    仅做文件读取与字段归一，不做契约判定；供 analyze_and_send 等调用方作为
++    ``fallback_config_loader`` 注入。
++    """
++    import json
++    from pathlib import Path
++
++    for config_dir in config_dirs:
++        config_path = Path(config_dir) / "best_feature_config.json"
++        if not config_path.exists():
++            continue
++        try:
++            cfg_data = json.loads(config_path.read_text(encoding="utf-8"))
++        except (OSError, ValueError, TypeError) as exc:
++            logger.warning("读取 %s 失败: %s", config_path, exc)
++            continue
++        if "best_config" in cfg_data:
++            cfg = cfg_data["best_config"]
++            return {
++                "select_top": cfg.get("select_top"),
++                "feature_selection_method": cfg.get("feature_selection_method"),
++            }
++        return {
++            "select_top": cfg_data.get("select_top"),
++            "feature_selection_method": cfg_data.get("feature_selection_method"),
++        }
++    return None
+diff --git a/tests/unit/test_feature_contract_single_source.py b/tests/unit/test_feature_contract_single_source.py
+new file mode 100644
+index 0000000..be65283
+--- /dev/null
++++ b/tests/unit/test_feature_contract_single_source.py
+@@ -0,0 +1,266 @@
++"""特征契约单一真源回归测试（2026-12-25）。
++
++覆盖三件事：
++  1. ``resolve_contract_feature_cols`` 的版本优先 / 缓存兜底 / 异常降级语义；
++  2. ``align_features_to_contract`` 与旧内联实现的**逐列等价**（顺序、补 0、>20% 拒绝）；
++  3. 两个调用方（auto_scheduler_v8 / analyze_and_send）只做薄封装，不再自带判定分支。
++"""
++
++from __future__ import annotations
++
++import numpy as np
++import pandas as pd
++import pytest
++
++from src.core.features import contract as contract_mod
++from src.core.features.contract import (
++    BASE_COLUMNS,
++    FeatureContract,
++    FeatureContractError,
++    align_features_to_contract,
++    load_cached_feature_config,
++    resolve_contract_feature_cols,
++    split_feature_columns,
++)
++
++
++def _legacy_align(df: pd.DataFrame, expected: list[str]) -> pd.DataFrame:
++    """旧 ``_ensure_feature_consistency`` 的逐列实现（作为等价性基准）。"""
++    base = [c for c in BASE_COLUMNS if c in df.columns]
++    out = df[base].copy()
++    for col in expected:
++        out[col] = df[col] if col in df.columns else 0.0
++    return out
++
++
++def _frame(rows: int = 12) -> pd.DataFrame:
++    rng = np.random.default_rng(20261225)
++    data = {c: rng.integers(0, 10, rows) for c in BASE_COLUMNS}
++    for i in range(25):
++        data[f"feat_{i:03d}"] = rng.normal(size=rows)
++    return pd.DataFrame(data)
++
++
++class TestResolveContract:
++    def test_version_takes_precedence_and_purges_ridealong(self):
++        version = {
++            "version_id": "v1",
++            "feature_cols": ["feat_a", "wan_omission_mean100", "feat_b"],
++            "feature_config": {"feature_selection_method": "rfe"},
++        }
++        got = resolve_contract_feature_cols(version_loader=lambda: version)
++        assert got.use_version is True
++        assert got.select_top is None
++        assert got.feature_cols == ("feat_a", "feat_b")
++        assert got.removed_ridealong == ("wan_omission_mean100",)
++        assert got.version_id == "v1"
++        assert got.source == "feature_version"
++
++    def test_version_loader_failure_falls_back_to_cached_config(self):
++        def boom():
++            raise OSError("version store unavailable")
++
++        got = resolve_contract_feature_cols(
++            version_loader=boom,
++            fallback_config_loader=lambda: {"select_top": 42, "feature_selection_method": "lgbm"},
++        )
++        assert got.use_version is False
++        assert got.select_top == 42
++        assert got.feature_selection_method == "lgbm"
++        assert got.source == "fallback_config"
++
++    def test_fallback_loader_failure_uses_legacy_default(self):
++        got = resolve_contract_feature_cols(
++            version_loader=lambda: None,
++            fallback_config_loader=lambda: (_ for _ in ()).throw(ValueError("bad json")),
++            fallback_error_select_top=50,
++        )
++        assert got.select_top == 50
++        assert got.source == "fallback_error"
++
++    def test_no_fallback_loader_is_version_only(self):
++        got = resolve_contract_feature_cols(version_loader=lambda: None, fallback_config_loader=None)
++        assert got.select_top is None
++        assert got.feature_cols == ()
++        assert got.source == "none"
++
++    def test_empty_feature_version_falls_through(self):
++        got = resolve_contract_feature_cols(
++            version_loader=lambda: {"version_id": "v0", "feature_cols": []},
++            fallback_config_loader=lambda: {"select_top": 10},
++        )
++        assert got.use_version is False
++        assert got.select_top == 10
++
++
++class TestAlignEquivalence:
++    def test_matches_legacy_implementation_column_by_column(self):
++        df = _frame()
++        expected = [f"feat_{i:03d}" for i in range(20)] + ["feat_missing_1", "feat_missing_2"]
++        got = align_features_to_contract(df, expected, missing_ratio_limit=1.0)
++        want = _legacy_align(df, expected)
++        assert list(got.columns) == list(want.columns)
++        pd.testing.assert_frame_equal(got, want)
++
++    def test_missing_columns_filled_with_zero(self):
++        df = _frame()
++        got = align_features_to_contract(df, ["feat_000", "absent_col"], missing_ratio_limit=1.0)
++        assert got["absent_col"].eq(0.0).all()
++        np.testing.assert_allclose(got["feat_000"].to_numpy(), df["feat_000"].to_numpy())
++
++    def test_base_column_order_is_canonical(self):
++        df = _frame()
++        got = align_features_to_contract(df, ["feat_001"], missing_ratio_limit=1.0)
++        assert list(got.columns)[: len(BASE_COLUMNS)] == list(BASE_COLUMNS)
++
++    def test_contract_break_raises_when_missing_ratio_exceeds_limit(self):
++        df = _frame()
++        # 期望 10 列、实际只有 2 列 → 80% 缺失 > 20%
++        expected = ["feat_000", "feat_001"] + [f"ghost_{i}" for i in range(8)]
++        with pytest.raises(FeatureContractError, match="特征契约严重不一致"):
++            align_features_to_contract(df, expected)
++
++    def test_limit_none_only_warns(self):
++        df = _frame()
++        expected = ["feat_000"] + [f"ghost_{i}" for i in range(9)]
++        got = align_features_to_contract(df, expected, missing_ratio_limit=None)
++        assert len(got.columns) == len(BASE_COLUMNS) + len(expected)
++
++    def test_empty_expected_returns_input_unchanged(self):
++        df = _frame()
++        assert align_features_to_contract(df, []) is df
++        assert align_features_to_contract(df, None) is df
++
++    def test_duplicate_expected_columns_do_not_explode(self):
++        df = _frame()
++        got = align_features_to_contract(df, ["feat_000", "feat_000", "feat_001"], missing_ratio_limit=1.0)
++        assert list(got.columns).count("feat_000") == 1
++
++    def test_ridealong_in_explicit_contract_is_purged(self):
++        df = _frame()
++        df["wan_omission_cur"] = 1.0
++        got = align_features_to_contract(
++            df, ["feat_000", "wan_omission_cur"], missing_ratio_limit=1.0
++        )
++        assert "wan_omission_cur" not in got.columns
++
++
++class TestSplitColumns:
++    def test_split_removes_base_columns_only(self):
++        cols = list(BASE_COLUMNS) + ["feat_a", "feat_b"]
++        assert split_feature_columns(cols) == ["feat_a", "feat_b"]
++
++
++class TestCachedConfigLoader:
++    def test_reads_best_config_nested_shape(self, tmp_path):
++        import json
++
++        (tmp_path / "best_feature_config.json").write_text(
++            json.dumps({"best_config": {"select_top": 30, "feature_selection_method": "rfe"}}),
++            encoding="utf-8",
++        )
++        cfg = load_cached_feature_config([tmp_path])
++        assert cfg == {"select_top": 30, "feature_selection_method": "rfe"}
++
++    def test_missing_file_returns_none(self, tmp_path):
++        assert load_cached_feature_config([tmp_path]) is None
++
++
++class TestSchedulerThinWrappers:
++    """auto_scheduler_v8 只做薄封装：判定全部委托给 core.features.contract。"""
++
++    def _scheduler(self):
++        from src.app.auto_scheduler_v8 import AutoSchedulerV8
++
++        sched = AutoSchedulerV8.__new__(AutoSchedulerV8)
++        sched.config = {}
++        sched.orchestrator = None
++        return sched
++
++    def test_feature_setup_returns_contract_dict(self, monkeypatch):
++        import src.app.auto_scheduler_v8 as sched_mod
++
++        sentinel = FeatureContract(
++            select_top=None,
++            feature_selection_method="rfe",
++            feature_cols=("feat_a",),
++            use_version=True,
++            version_id="v9",
++        )
++        monkeypatch.setattr(
++            sched_mod, "resolve_contract_feature_cols", lambda **_: sentinel, raising=True
++        )
++        got = self._scheduler()._get_prediction_feature_setup()
++        assert got == sentinel.as_setup_dict()
++
++    def test_consistency_wrapper_converts_contract_error_to_model_error(self, monkeypatch):
++        import src.app.auto_scheduler_v8 as sched_mod
++        from src.core.utils.errors import ModelError
++
++        monkeypatch.setattr(
++            sched_mod,
++            "align_features_to_contract",
++            lambda *_a, **_k: (_ for _ in ()).throw(FeatureContractError("boom")),
++            raising=True,
++        )
++        with pytest.raises(ModelError, match="boom"):
++            self._scheduler()._ensure_feature_consistency(_frame(), ["feat_000"])
++
++    def test_consistency_without_expected_cols_uses_version_contract(self, monkeypatch):
++        monkeypatch.setattr(
++            contract_mod,
++            "_default_version_loader",
++            lambda: {"version_id": "v2", "feature_cols": ["feat_000", "feat_001"]},
++            raising=True,
++        )
++        df = _frame()
++        got = self._scheduler()._ensure_feature_consistency(df)
++        assert {"feat_000", "feat_001"}.issubset(got.columns)
++        assert "feat_002" not in got.columns
++
++
++class TestAnalyzeThinWrapper:
++    def test_inference_feature_builder_uses_contract(self, monkeypatch):
++        import src.app.analyze_and_send as aas
++
++        monkeypatch.setattr(contract_mod, "_default_version_loader", lambda: None, raising=True)
++        monkeypatch.setattr(aas, "load_cached_feature_config", lambda _dirs: None, raising=True)
++
++        class _FakeEngineer:
++            def __init__(self):
++                self.kwargs = None
++
++            def extract_all_features(self, df, **kwargs):
++                self.kwargs = kwargs
++                return df.copy()
++
++        engineer = _FakeEngineer()
++        df = _frame()
++        features, cols, contract = aas._build_inference_features(df, engineer)
++        assert engineer.kwargs["select_top"] is None
++        assert engineer.kwargs["feature_selection_method"] == "rfe"
++        assert engineer.kwargs["honor_contract"] is True
++        assert set(cols) == set(features.columns) - set(BASE_COLUMNS)
++        assert contract.use_version is False and contract.source == "none"
++
++    def test_inference_feature_builder_aligns_and_warns_only(self, monkeypatch):
++        import src.app.analyze_and_send as aas
++
++        monkeypatch.setattr(
++            contract_mod,
++            "_default_version_loader",
++            lambda: {"version_id": "v3", "feature_cols": ["feat_000", "ghost_a", "ghost_b"]},
++            raising=True,
++        )
++
++        class _FakeEngineer:
++            def extract_all_features(self, df, **_kwargs):
++                return df.copy()
++
++        df = _frame()
++        features, cols, contract = aas._build_inference_features(df, _FakeEngineer())
++        assert contract.use_version is True and contract.version_id == "v3"
++        # analyze 历史语义：缺失只告警不拒绝
++        assert "ghost_a" in features.columns
++        assert features["ghost_a"].eq(0.0).all()
++        assert cols == ["feat_000", "ghost_a", "ghost_b"]
+diff --git a/tests/unit/test_task_graph_single_source.py b/tests/unit/test_task_graph_single_source.py
+new file mode 100644
+index 0000000..50d0df1
+--- /dev/null
++++ b/tests/unit/test_task_graph_single_source.py
+@@ -0,0 +1,132 @@
++"""任务图单一真源测试（2026-12-25）。
++
++锁死「一份注册表派生全部结构」：主链顺序、编排器状态子集、排序键、依赖图。
++任何新增任务只登记 ``TASK_REGISTRY``，漏登记/悬挂依赖必须在启动期硬失败。
++"""
++
++from __future__ import annotations
++
++import pytest
++
++from src.app import _task_graph as tg
++from src.app._task_graph import (
++    MAIN_CHAIN_KEYS,
++    REGISTRY_BY_KEY,
++    TASK_DEPS,
++    TASK_REGISTRY,
++    TaskGraphError,
++    build_dependencies,
++    build_expected_order,
++    orchestrator_state_tasks,
++    validate_task_graph,
++)
++
++# 独立契约锁：主链 16 步（不经由被测模块自身的常量推导）。
++CORE_CHAIN = [
++    "data_fetch",
++    "reconcile_archive",
++    "evaluation",
++    "optimization",
++    "training",
++    "self_evolve",
++    "incremental_training",
++    "first_prediction_verification",
++    "second_prediction_verification",
++    "third_prediction_verification",
++    "deep_strategy_optimization",
++    "prediction_preview",
++    "final_prediction",
++    "final_prediction_verification",
++    "pre_sale_prediction",
++    "send_report",
++]
++
++
++class TestRegistry:
++    def test_registry_keys_are_unique(self):
++        keys = [spec.key for spec in TASK_REGISTRY]
++        assert len(keys) == len(set(keys))
++
++    def test_every_chain_task_is_registered(self):
++        assert [k for k in CORE_CHAIN if k not in REGISTRY_BY_KEY] == []
++
++    def test_main_chain_is_exactly_core_16_in_order(self):
++        assert list(MAIN_CHAIN_KEYS) == CORE_CHAIN
++
++    def test_registry_handlers_are_distinct_method_names(self):
++        handlers = [spec.handler for spec in TASK_REGISTRY]
++        assert len(handlers) == len(set(handlers))
++        assert all(h.startswith("task_") for h in handlers)
++
++
++class TestDependencyGraph:
++    def test_every_dep_key_and_target_is_registered(self):
++        unknown = [k for k in TASK_DEPS if k not in REGISTRY_BY_KEY]
++        dangling = [(k, d) for k, ds in TASK_DEPS.items() for d in ds if d not in REGISTRY_BY_KEY]
++        assert unknown == []
++        assert dangling == []
++
++    def test_dependencies_filter_inactive_tasks(self):
++        deps = build_dependencies(["data_fetch", "reconcile_archive"])
++        assert deps == {"data_fetch": [], "reconcile_archive": ["data_fetch"]}
++
++    def test_every_registered_task_has_dependency_entry(self):
++        # 漏写依赖会退化为「根任务」被提前执行 → 必须显式登记（可为空）。
++        assert [s.key for s in TASK_REGISTRY if s.key not in TASK_DEPS] == []
++
++
++class TestExpectedOrder:
++    def test_review_after_data_goes_second(self):
++        order = build_expected_order(review_first=True)
++        assert order[0] == "data_fetch"
++        assert order[1] == "continuous_review"
++
++    def test_review_legacy_position_is_before_send_report(self):
++        order = build_expected_order(review_first=False)
++        assert order[-1] == "send_report"
++        assert order[-2] == "continuous_review"
++
++    def test_order_covers_whole_core_chain(self):
++        order = build_expected_order(review_first=True)
++        assert [t for t in order if t != "continuous_review"] == CORE_CHAIN
++
++    def test_env_switch_drives_position(self, monkeypatch):
++        monkeypatch.setenv("PL5_REVIEW_AFTER_DATA", "0")
++        assert build_expected_order()[-2] == "continuous_review"
++        monkeypatch.setenv("PL5_REVIEW_AFTER_DATA", "1")
++        assert build_expected_order()[1] == "continuous_review"
++
++
++class TestOrchestratorStateSubset:
++    def test_excludes_externally_scheduled_tasks(self):
++        subset = orchestrator_state_tasks()
++        assert subset == [
++            t
++            for t in CORE_CHAIN
++            if t not in {"data_fetch", "evaluation", "optimization", "training", "send_report"}
++        ]
++        assert len(subset) == 11
++
++
++class TestSelfCheck:
++    def test_clean_graph_passes(self):
++        validate_task_graph(CORE_CHAIN)
++
++    def test_unregistered_active_task_is_rejected(self):
++        with pytest.raises(TaskGraphError, match="运行时主链任务未登记: ghost_task"):
++            validate_task_graph([*CORE_CHAIN, "ghost_task"])
++
++    def test_dangling_dependency_is_rejected(self, monkeypatch):
++        monkeypatch.setitem(TASK_DEPS, "data_fetch", ("ghost_dep",))
++        with pytest.raises(TaskGraphError, match="依赖目标未登记"):
++            validate_task_graph()
++
++    def test_unregistered_dep_key_is_rejected(self, monkeypatch):
++        monkeypatch.setitem(TASK_DEPS, "ghost_key", ())
++        with pytest.raises(TaskGraphError, match="依赖图键未登记: ghost_key"):
++            validate_task_graph()
++
++    def test_duplicate_registry_entries_are_rejected(self, monkeypatch):
++        monkeypatch.setattr(tg, "TASK_REGISTRY", (*tg.TASK_REGISTRY, tg.TASK_REGISTRY[0]))
++        with pytest.raises(TaskGraphError, match="注册表重复任务"):
++            validate_task_graph()
+diff --git a/tests/unit/test_v8_lateral_tasks_guard.py b/tests/unit/test_v8_lateral_tasks_guard.py
+index bbc9556..a363ac2 100644
+--- a/tests/unit/test_v8_lateral_tasks_guard.py
++++ b/tests/unit/test_v8_lateral_tasks_guard.py
+@@ -23,6 +23,7 @@ import pytest
+ from src.app.auto_scheduler_v8 import AutoSchedulerV8
+ 
+ SRC_PATH = Path(__file__).resolve().parents[2] / "src" / "app" / "auto_scheduler_v8.py"
++TASK_GRAPH_PATH = Path(__file__).resolve().parents[2] / "src" / "app" / "_task_graph.py"
+ 
+ 
+ # ---------------------------------------------------------------------------
+@@ -121,20 +122,27 @@ def _find_function(tree: ast.Module, name: str):
+ 
+ 
+ def _registry_entries(tree: ast.Module) -> list[tuple]:
+-    """提取 _build_task_map 内 _registry 字面量的全部三元组。"""
+-    for node in ast.walk(tree):
+-        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and node.name == "_build_task_map":
+-            for stmt in ast.walk(node):
+-                if isinstance(stmt, ast.Assign) and any(
+-                    isinstance(t, ast.Name) and t.id == "_registry" for t in stmt.targets
++    """提取任务注册表三元组。
++
++    【2026-12-25 单点化】唯一真源已移至 ``src/app/_task_graph.py:TASK_REGISTRY``
++    （``_build_task_map`` 内只剩一次投影，不再有字面量可锁）。
++    """
++    tg_tree = ast.parse(TASK_GRAPH_PATH.read_text(encoding="utf-8"))
++    for node in ast.walk(tg_tree):
++        if (
++            isinstance(node, ast.AnnAssign)
++            and isinstance(node.target, ast.Name)
++            and node.target.id == "TASK_REGISTRY"
++        ):
++            entries = []
++            for elt in node.value.elts:
++                if (
++                    isinstance(elt, ast.Call)
++                    and len(elt.args) == 3
++                    and all(isinstance(a, ast.Constant) for a in elt.args)
+                 ):
+-                    entries = []
+-                    for elt in stmt.value.elts:
+-                        if isinstance(elt, ast.Tuple) and len(elt.elts) == 3 and all(
+-                            isinstance(e, ast.Constant) for e in elt.elts
+-                        ):
+-                            entries.append(tuple(e.value for e in elt.elts))
+-                    return entries
++                    entries.append(tuple(a.value for a in elt.args))
++            return entries
+     return []
+ 
+ 

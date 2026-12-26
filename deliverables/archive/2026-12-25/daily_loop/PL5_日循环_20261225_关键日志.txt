@@ -1,0 +1,445 @@
+PL5 日循环 2026-12-25 夜间轮 · 关键日志（脱敏）
+生成时间: 2026-12-26T04:35:54+08:00
+仓库基点: 7a78f725dca99ec55f29ff85eb880dd168ef3a9b  origin/main: 7a78f725dca99ec55f29ff85eb880dd168ef3a9b
+运行环境: Python 3.13.5 | pandas/numpy/sklearn: 3.0.5 2.5.3 1.9.1
+说明: 本文件仅含运行取证；不含任何 token/邮箱/授权码。
+
+################ 一、第 1 次启动（23:16:02 → 01:16:5x，被运维 SIGTERM 中断） ################
+=== PL5_DAILY_START 2026-12-25T23:16:02+08:00 ===
+SHA: 7a78f725dca99ec55f29ff85eb880dd168ef3a9b
+[23:16:02] [INFO] ============================================================
+[23:16:02] [INFO] PL5 V10.4 自动调度器
+[23:16:02] [INFO] ============================================================
+[23:16:06] [INFO] 配置加载成功: /workspace/luohan-code-yigqeej2/config/scheduler_config_v8.json
+[23:16:06] [INFO] [effective_config] hash=267f40b31a9942f1 conflicts=3 warnings=4
+[23:16:06] [INFO] 智能工作流配置加载成功: /workspace/luohan-code-yigqeej2/config/workflow_config.json
+[23:16:06] [INFO] [WorkflowOrchestrator] 任务时间表已构建: 14 个任务
+[23:16:06] [INFO]   training: 01:31:00
+[23:16:06] [INFO]   incremental_training: 09:01:00
+[23:16:06] [INFO]   first_prediction_verification: 11:01:00
+[23:16:06] [INFO]   second_prediction_verification: 14:01:00
+[23:16:06] [INFO]   third_prediction_verification: 16:01:00
+[23:16:06] [INFO]   deep_strategy_optimization: 17:01:00
+[23:16:06] [INFO]   prediction_preview: 18:01:00
+[23:16:06] [INFO]   final_prediction: 19:01:00
+[23:16:06] [INFO]   final_prediction_verification: 20:01:00
+[23:16:06] [INFO]   pre_sale_prediction: 21:01:00
+[23:16:06] [INFO]   send_report: 21:16:00
+[23:16:06] [INFO]   data_fetch: 23:16:00
+[23:16:06] [INFO]   evaluation: 23:16:00
+[23:16:06] [INFO]   optimization: 23:46:00
+[23:16:06] [INFO] [任务链] 主链任务顺序: ['data_fetch', 'reconcile_archive', 'evaluation', 'optimization', 'training', 'self_evolve', 'incremental_training', 'first_prediction_verification', 'second_prediction_v
+[23:16:06] [INFO] 智能工作流编排器初始化成功（启用智能依赖编排）
+[23:16:06] [INFO] 智能时间调度器初始化成功
+[23:16:06] [INFO] [智能时间调度] 策略: normal
+[23:16:06] [INFO] [智能时间调度] 距离开奖: 22:08:53.307667
+[23:16:06] [INFO] [task_map] 已注册 33 个任务, custom_tasks 共 16 步
+[23:16:06] [INFO] [科研扫描] research_sweep.enabled=true, 已插入主链(send_report 之前)
+[23:16:06] [INFO] [信号门控] signal_gate.enabled=true, 已挂主链(send_report 之后)
+[23:16:06] [INFO] [分布漂移] horizon_drift.enabled=true, 已挂主链(send_report 之后)
+[23:16:06] [INFO] [OC] oc_decision.enabled=true, 已挂主链(send_report 之后, 影子)
+[23:16:06] [INFO] [M2影子] direction_admission_shadow.enabled=true, 已挂主链(send_report 之后)
+[23:16:06] [INFO] [学习产物] learning_artifact_sweep.enabled=true, 已挂主链末尾(交付之后, 只读)
+[23:16:06] [INFO] [锁箱] prospective_lockbox.enabled=true, 已挂主链(交付之后/OC 快照之前)
+[23:16:06] [INFO] [学习契约] learning_contract.enabled=true, 已挂主链末尾(全部证据产出后单点评估)
+[23:16:06] [INFO] [监督] supervisory_subsystem.enabled=true, 已挂主链(learning_contract 之后/OC 快照之前)
+[23:16:06] [INFO] [闭环监督] closed_loop_auto_action.enabled=true, 已挂主链(supervisor 之后/OC 快照之前, mode 由 config 决定)
+[23:16:06] [INFO] [可观测中心] observability_center_sweep.enabled=true, 已挂主链末尾(OC 快照 + system_health)
+[23:16:06] [INFO] [自动化复盘] continuous_review.enabled=true, 已插入主链(reconcile_archive 之后)
+[23:16:06] [INFO] [过程监控] process_monitor.enabled=true, 已插入主链(data_fetch 之后)——治理门同周期证据(M0-A)
+[23:16:06] [INFO] [task_map] 已补登记主链任务到工作流状态表: process_monitor
+[23:16:06] [INFO] [task_map] 已补登记主链任务到工作流状态表: continuous_review
+[23:16:06] [INFO] [task_map] 已补登记主链任务到工作流状态表: research_sweep
+[23:16:06] [INFO] [task_map] 已补登记主链任务到工作流状态表: signal_gate_sweep
+[23:16:06] [INFO] [task_map] 已补登记主链任务到工作流状态表: horizon_drift_sweep
+[23:16:06] [INFO] [task_map] 已补登记主链任务到工作流状态表: oc_decision_sweep
+[23:16:06] [INFO] [task_map] 已补登记主链任务到工作流状态表: direction_admission_shadow
+[23:16:06] [INFO] [task_map] 已补登记主链任务到工作流状态表: learning_artifact_sweep
+[23:16:06] [INFO] [task_map] 已补登记主链任务到工作流状态表: lockbox_sweep
+[23:16:06] [INFO] [task_map] 已补登记主链任务到工作流状态表: learning_contract
+[23:16:06] [INFO] [task_map] 已补登记主链任务到工作流状态表: supervisor_sweep
+[23:16:06] [INFO] [task_map] 已补登记主链任务到工作流状态表: auto_action_sweep
+[23:16:06] [INFO] [task_map] 已补登记主链任务到工作流状态表: observability_center_sweep
+[23:16:06] [INFO] [WorkflowOrchestrator] active_tasks 已登记: 29 项 ['data_fetch', 'process_monitor', 'reconcile_archive', 'continuous_review', 'evaluation', 'optimization', 'training', 'self_evolve', 'incremental_tr
+[23:16:06] [INFO] 调度器已初始化
+[23:16:06] [INFO] 执行单次完整流程 (run_full_pipeline)...
+[23:16:06] [INFO] 
+================================================================================
+
+---- 第 1 次运行：任务完成与采集结果 ----
+64:[23:16:06] [INFO] 执行任务: data_fetch
+84:2026-12-25 23:16:14,314 - src.core.data.collector - INFO - 解析完成: 成功 7820 条, 失败 0 条, 最终 7820 条
+95:[23:16:14] [INFO] ✓ 数据获取完成: 7820 条记录
+96:[23:16:14] [INFO] ✓ 最新期号: 2026345
+101:[23:16:14] [INFO] [WorkflowOrchestrator] 任务已完成: data_fetch
+104:[23:16:14] [INFO] [OPERATION_SUCCESS] TASK_SCHEDULE | duration=8081.24ms | result={'task': 'data_fetch', 'status': 'SUCCESS', 'retries': 0}
+109:[23:16:15] [INFO] 执行任务: process_monitor
+120:[23:16:21] [INFO] [WorkflowOrchestrator] 任务已完成: process_monitor
+123:[23:16:21] [INFO] [OPERATION_SUCCESS] TASK_SCHEDULE | duration=6375.58ms | result={'task': 'process_monitor', 'status': 'SUCCESS', 'retries': 0}
+124:[23:16:21] [INFO] 执行任务: reconcile_archive
+135:[23:16:22] [WARNING] [稳定性审计] 万位 bsts 排名已连续 11 期完全不变
+136:[23:16:22] [WARNING] [稳定性审计] 十位 bsts 排名已连续 54 期完全不变
+138:[23:16:22] [WARNING]   [稳定性审计] alerts=2 top8_repeat=[] constant_models=['wan:bsts', 'shi:bsts']
+139:[23:16:22] [INFO] [replay_gate] 覆盖率 1.0000 PASS（30/30）
+140:[23:16:22] [INFO]   [F2-2 replay_gate] verdict=PASS coverage=1.0 missing=[]
+141:[23:16:23] [INFO] [calibration] 拟合完成: 5/5 位置, 96 期训练样本
+142:[23:16:23] [WARNING] [calibration] 期级 Top8 连乘过度自信 0.1614（预测 0.3906 vs 实际 0.2292，n=96）；消费方应改用 cal_top8_min_pos
+145:[23:16:23] [INFO] [WorkflowOrchestrator] 任务已完成: reconcile_archive
+148:[23:16:23] [INFO] [OPERATION_SUCCESS] TASK_SCHEDULE | duration=1222.46ms | result={'task': 'reconcile_archive', 'status': 'SUCCESS', 'retries': 0}
+149:[23:16:23] [INFO] 执行任务: continuous_review
+171:[23:16:49] [INFO] [WorkflowOrchestrator] 任务已完成: continuous_review
+174:[23:16:49] [INFO] [OPERATION_SUCCESS] TASK_SCHEDULE | duration=26376.37ms | result={'task': 'continuous_review', 'status': 'SUCCESS', 'retries': 0}
+175:[23:16:49] [INFO] 执行任务: evaluation
+11304:[23:47:09] [INFO] [WorkflowOrchestrator] 任务已完成: evaluation
+11307:[23:47:09] [INFO] [OPERATION_SUCCESS] TASK_SCHEDULE | duration=1820281.78ms | result={'task': 'evaluation', 'status': 'SUCCESS', 'retries': 0}
+11308:[23:47:09] [INFO] 执行任务: optimization
+16195:[23:50:50] [INFO] [WorkflowOrchestrator] 任务已完成: optimization
+16198:[23:50:50] [INFO] [OPERATION_SUCCESS] TASK_SCHEDULE | duration=220376.38ms | result={'task': 'optimization', 'status': 'SUCCESS', 'retries': 0}
+16199:[23:50:50] [INFO] 执行任务: training
+16211:[23:50:50] [INFO]   最新期号: 2026345
+16227:2026-12-25 23:50:50,545 - src.core.data.collector - INFO - 解析完成: 成功 7820 条, 失败 0 条, 最终 7820 条
+
+---- 第 1 次运行：中断前尾部（SIGTERM 前最后输出） ----
+  warnings.warn('resource_tracker: %s: %r' % (name, e))
+/home/trae/venv-pl5/lib/python3.13/site-packages/joblib/externals/loky/backend/resource_tracker.py:468: UserWarning: resource_tracker: /tmp/joblib_memmapping_folder_16232_2da9f13e16b44ec6a275fdf2010f2092_beb7468e53b94f41
+  warnings.warn('resource_tracker: %s: %r' % (name, e))
+/home/trae/venv-pl5/lib/python3.13/site-packages/joblib/externals/loky/backend/resource_tracker.py:468: UserWarning: resource_tracker: /tmp/joblib_memmapping_folder_16232_64bfea00de2d4555bdbc102726240ae5_de5202e2345c46d7
+  warnings.warn('resource_tracker: %s: %r' % (name, e))
+---- 第 1 次运行：包装器退出码 ----
+wrapper exit=143 (SIGTERM, 由运维 kill 触发；非程序崩溃)
+
+################ 二、第 2 次启动（安全重启 01:17:33 → 04:30:46，EXIT_CODE=0） ################
+=== PL5_DAILY_RUN2_START 2026-12-26T01:17:33+08:00 ===
+SHA: 7a78f725dca99ec55f29ff85eb880dd168ef3a9b
+[01:17:33] [INFO] ============================================================
+[01:17:33] [INFO] PL5 V10.4 自动调度器
+[01:17:33] [INFO] ============================================================
+[01:17:37] [INFO] 配置加载成功: /workspace/luohan-code-yigqeej2/config/scheduler_config_v8.json
+[01:17:37] [INFO] [effective_config] hash=261d5cd229c4b0c9 conflicts=3 warnings=4
+[01:17:37] [INFO] 智能工作流配置加载成功: /workspace/luohan-code-yigqeej2/config/workflow_config.json
+[01:17:37] [INFO] [WorkflowOrchestrator] 任务时间表已构建: 14 个任务
+[01:17:37] [INFO]   training: 01:31:00
+[01:17:37] [INFO]   incremental_training: 09:01:00
+[01:17:37] [INFO]   first_prediction_verification: 11:01:00
+
+---- 续跑判定 ----
+24:[01:17:37] [INFO] [WorkflowOrchestrator] 从 JSON 加载工作流状态: logs/workflow_state.json
+52:[01:17:37] [INFO] [续跑] 检测到上一轮已完成 6/29 个任务，将从第一个未完成任务续跑（data_fetch 始终重跑）: ['data_fetch', 'process_monitor', 'reconcile_archive', 'continuous_review', 'e
+55:[01:17:37] [INFO] [续跑] 任务 process_monitor 本周期已由智能依赖编排回调链完成，主链跳过不重跑
+56:[01:17:37] [INFO] [续跑] 任务 reconcile_archive 本周期已由智能依赖编排回调链完成，主链跳过不重跑
+57:[01:17:37] [INFO] [续跑] 任务 continuous_review 本周期已由智能依赖编排回调链完成，主链跳过不重跑
+58:[01:17:37] [INFO] [续跑] 任务 evaluation 本周期已由智能依赖编排回调链完成，主链跳过不重跑
+59:[01:17:37] [INFO] [续跑] 任务 optimization 本周期已由智能依赖编排回调链完成，主链跳过不重跑
+
+---- 第 2 次运行：逐任务开始/完成 ----
+53:[01:17:37] [INFO] 执行任务: data_fetch
+60:[01:17:37] [INFO] 执行任务: training
+176362:[03:35:29] [INFO] [WorkflowOrchestrator] 任务已完成: training
+176368:[03:35:29] [INFO] 执行任务: self_evolve
+176434:[03:35:57] [INFO] [WorkflowOrchestrator] 任务已完成: self_evolve
+176439:[03:35:57] [INFO] 执行任务: incremental_training
+176858:[03:36:06] [INFO] [WorkflowOrchestrator] 任务已完成: incremental_training
+176862:[03:36:06] [INFO] 执行任务: first_prediction_verification
+182901:[03:49:28] [INFO] [WorkflowOrchestrator] 任务已完成: first_prediction_verification
+182905:[03:49:28] [INFO] 执行任务: second_prediction_verification
+187968:[04:01:53] [INFO] [WorkflowOrchestrator] 任务已完成: second_prediction_verification
+187972:[04:01:53] [INFO] 执行任务: third_prediction_verification
+194652:[04:14:48] [INFO] [WorkflowOrchestrator] 任务已完成: third_prediction_verification
+194656:[04:14:48] [INFO] 执行任务: deep_strategy_optimization
+209266:[04:28:39] [INFO] [WorkflowOrchestrator] 任务已完成: deep_strategy_optimization
+209270:[04:28:40] [INFO] 执行任务: prediction_preview
+213309:[04:29:18] [INFO] [WorkflowOrchestrator] 任务已完成: prediction_preview
+213313:[04:29:18] [INFO] 执行任务: final_prediction
+213443:[04:29:31] [INFO] [WorkflowOrchestrator] 任务已完成: final_prediction
+213447:[04:29:31] [INFO] 执行任务: final_prediction_verification
+213540:[04:29:44] [INFO] [WorkflowOrchestrator] 任务已完成: final_prediction_verification
+213544:[04:29:44] [INFO] 执行任务: pre_sale_prediction
+213633:[04:29:56] [INFO] [WorkflowOrchestrator] 任务已完成: pre_sale_prediction
+213637:[04:29:56] [INFO] 执行任务: research_sweep
+213663:[04:29:58] [INFO] [WorkflowOrchestrator] 任务已完成: research_sweep
+213667:[04:29:58] [INFO] 执行任务: send_report
+213795:[04:30:02] [INFO] [WorkflowOrchestrator] 任务已完成: send_report
+213800:[04:30:10] [INFO] 执行任务: signal_gate_sweep
+213817:[04:30:11] [INFO] [WorkflowOrchestrator] 任务已完成: signal_gate_sweep
+213819:[04:30:11] [INFO] 执行任务: horizon_drift_sweep
+213830:[04:30:19] [INFO] [WorkflowOrchestrator] 任务已完成: horizon_drift_sweep
+213832:[04:30:19] [INFO] 执行任务: oc_decision_sweep
+213844:[04:30:20] [INFO] [WorkflowOrchestrator] 任务已完成: oc_decision_sweep
+213846:[04:30:20] [INFO] 执行任务: direction_admission_shadow
+213857:[04:30:20] [INFO] [WorkflowOrchestrator] 任务已完成: direction_admission_shadow
+213859:[04:30:21] [INFO] 执行任务: learning_artifact_sweep
+213874:[04:30:40] [INFO] [WorkflowOrchestrator] 任务已完成: learning_artifact_sweep
+213877:[04:30:40] [INFO] 执行任务: lockbox_sweep
+213894:[04:30:44] [INFO] [WorkflowOrchestrator] 任务已完成: lockbox_sweep
+213897:[04:30:44] [INFO] 执行任务: learning_contract
+213909:[04:30:44] [INFO] [WorkflowOrchestrator] 任务已完成: learning_contract
+213911:[04:30:45] [INFO] 执行任务: supervisor_sweep
+213926:[04:30:45] [INFO] [WorkflowOrchestrator] 任务已完成: supervisor_sweep
+213929:[04:30:45] [INFO] 执行任务: auto_action_sweep
+213943:[04:30:45] [INFO] [WorkflowOrchestrator] 任务已完成: auto_action_sweep
+213946:[04:30:45] [INFO] 执行任务: observability_center_sweep
+213963:[04:30:45] [INFO] [WorkflowOrchestrator] 任务已完成: observability_center_sweep
+
+---- 第 2 次运行：各任务耗时（TASK_SCHEDULE 结构化日志） ----
+duration=8272300.32ms | result={'task': 'training', 'status': 'SUCCESS', 'retries': 0}
+duration=27370.36ms | result={'task': 'self_evolve', 'status': 'SUCCESS', 'retries': 0}
+duration=8669.06ms | result={'task': 'incremental_training', 'status': 'SUCCESS', 'retries': 0}
+duration=802286.88ms | result={'task': 'first_prediction_verification', 'status': 'SUCCESS', 'retries': 0}
+duration=745435.84ms | result={'task': 'second_prediction_verification', 'status': 'SUCCESS', 'retries': 0}
+duration=774771.89ms | result={'task': 'third_prediction_verification', 'status': 'SUCCESS', 'retries': 0}
+duration=831227.89ms | result={'task': 'deep_strategy_optimization', 'status': 'SUCCESS', 'retries': 0}
+duration=38868.40ms | result={'task': 'prediction_preview', 'status': 'SUCCESS', 'retries': 0}
+duration=12694.83ms | result={'task': 'final_prediction', 'status': 'SUCCESS', 'retries': 0}
+duration=12390.09ms | result={'task': 'final_prediction_verification', 'status': 'SUCCESS', 'retries': 0}
+duration=12581.10ms | result={'task': 'pre_sale_prediction', 'status': 'SUCCESS', 'retries': 0}
+duration=2086.06ms | result={'task': 'research_sweep', 'status': 'SUCCESS', 'retries': 0}
+duration=11431.00ms | result={'task': 'send_report', 'status': 'SUCCESS', 'retries': 0}
+duration=1165.61ms | result={'task': 'signal_gate_sweep', 'status': 'SUCCESS', 'retries': 0}
+duration=7839.38ms | result={'task': 'horizon_drift_sweep', 'status': 'SUCCESS', 'retries': 0}
+duration=1434.70ms | result={'task': 'oc_decision_sweep', 'status': 'SUCCESS', 'retries': 0}
+duration=32.93ms | result={'task': 'direction_admission_shadow', 'status': 'SUCCESS', 'retries': 0}
+duration=19651.24ms | result={'task': 'learning_artifact_sweep', 'status': 'SUCCESS', 'retries': 0}
+duration=4113.79ms | result={'task': 'lockbox_sweep', 'status': 'SUCCESS', 'retries': 0}
+duration=79.78ms | result={'task': 'learning_contract', 'status': 'SUCCESS', 'retries': 0}
+duration=197.39ms | result={'task': 'supervisor_sweep', 'status': 'SUCCESS', 'retries': 0}
+duration=185.65ms | result={'task': 'auto_action_sweep', 'status': 'SUCCESS', 'retries': 0}
+duration=436.34ms | result={'task': 'observability_center_sweep', 'status': 'SUCCESS', 'retries': 0}
+duration=11588357.29ms | result={'total_tasks': 29, 'success_count': 29, 'total_executed': 29, 'duration_seconds': 11588.36, 'task_results': {'data_fetch': 'SKIPPED:completed_by_other_executor', 'proc
+
+---- 数据采集与对账 ----
+74:[01:17:44] [INFO]   最新期号: 2026345
+91:2026-12-26 01:17:45,146 - src.core.data.collector - INFO - 解析完成: 成功 7820 条, 失败 0 条, 最终 7820 条
+92:2026-12-26 01:17:45,147 - src.core.data.collector - INFO - 从网络获取数据成功: 7820 条记录
+176451:[03:35:57] [INFO]   最新期号: 2026345
+182817:[03:49:16] [INFO]   原始数据: 7820 条，最新期号: 2026345
+187892:[04:01:41] [INFO]   原始数据: 7820 条，最新期号: 2026345
+194567:[04:14:36] [INFO]   原始数据: 7820 条，最新期号: 2026345
+213676:[04:29:58] [INFO]   最新期号: 2026345
+213698:[04:29:59] [INFO]   成功加载 7820 条历史记录 (最新期号: 2026345)
+
+---- 训练（任务4）关键节点 ----
+103:[01:17:45] [INFO] 验证特征组合: baseline_rfe_50 (特征组=baseline, rfe选前50)
+3305:[01:31:31] [INFO] 特征组合 baseline_rfe_50 验证完成，准确率: 0.7900
+3306:[01:31:31] [INFO] 验证特征组合: baseline_rfe_100 (特征组=baseline, rfe选前100)
+7126:[01:45:22] [INFO] 特征组合 baseline_rfe_100 验证完成，准确率: 0.7600
+7127:[01:45:22] [INFO] 验证特征组合: info_chaos_rfe_50 (特征组=info_chaos, rfe选前50)
+10320:[01:59:13] [INFO] 特征组合 info_chaos_rfe_50 验证完成，准确率: 0.8400
+10321:[01:59:13] [INFO] 验证特征组合: info_chaos_rfe_100 (特征组=info_chaos, rfe选前100)
+14143:[02:13:03] [INFO] 特征组合 info_chaos_rfe_100 验证完成，准确率: 0.7700
+14144:[02:13:03] [INFO] 验证特征组合: vol_causality_rfe_50 (特征组=vol_causality, rfe选前50)
+17336:[02:26:54] [INFO] 特征组合 vol_causality_rfe_50 验证完成，准确率: 0.8000
+17337:[02:26:54] [INFO] 验证特征组合: vol_causality_rfe_100 (特征组=vol_causality, rfe选前100)
+21159:[02:40:40] [INFO] 特征组合 vol_causality_rfe_100 验证完成，准确率: 0.7500
+21160:[02:40:40] [INFO] 验证特征组合: cross_rfe_50 (特征组=cross, rfe选前50)
+24353:[02:54:24] [INFO] 特征组合 cross_rfe_50 验证完成，准确率: 0.7900
+24354:[02:54:24] [INFO] 验证特征组合: cross_rfe_100 (特征组=cross, rfe选前100)
+28176:[03:08:17] [INFO] 特征组合 cross_rfe_100 验证完成，准确率: 0.7800
+28231:[03:10:10] [INFO] [HPO] 缓存过期 (26天>0天)，将重新优化
+28232:[03:10:10] [INFO] [HPO] 无有效缓存，运行超参数优化（时间预算 15min）...
+28233:[03:10:10] [INFO] [HPO] 以历史最优超参为搜索中心(累积精炼): {'n_estimators': 150, 'max_depth': 4, 'learning_rate': 0.08, 'reg_alpha': 0.7, 'reg_lambda': 0.686, 'min_child_weight'
+39453:[LightGBM] [Warning] No further splits with positive gain, best gain: -inf[03:10:15] [INFO] [HPO] 迭代 1/10 均值=0.0998 标准差=0.0033 复杂度=1032.0 最佳均值=0.0998 params={'n_estim
+46934:[LightGBM] [Warning] No further splits with positive gain, best gain: -inf[03:10:19] [INFO] [HPO] 迭代 2/10 均值=0.1014 标准差=0.0043 复杂度=691.7 最佳均值=0.1014 params={'n_estima
+54415:[LightGBM] [Warning] No further splits with positive gain, best gain: -inf[03:10:22] [INFO] [HPO] 迭代 3/10 均值=0.0986 标准差=0.0054 复杂度=662.0 最佳均值=0.1014 params={'n_estima
+69486:[LightGBM] [Warning] No further splits with positive gain, best gain: -inf[03:10:28] [INFO] [HPO] 迭代 4/10 均值=0.0986 标准差=0.0049 复杂度=989.7 最佳均值=0.1014 params={'n_estima
+84447:[LightGBM] [Warning] No further splits with positive gain, best gain: -inf[03:10:35] [INFO] [HPO] 迭代 5/10 均值=0.1001 标准差=0.0050 复杂度=1403.4 最佳均值=0.1014 params={'n_estim
+99408:[LightGBM] [Warning] No further splits with positive gain, best gain: -inf[03:10:42] [INFO] [HPO] 迭代 6/10 均值=0.0996 标准差=0.0043 复杂度=1391.7 最佳均值=0.1014 params={'n_estim
+114479:[LightGBM] [Warning] No further splits with positive gain, best gain: -inf[03:10:47] [INFO] [HPO] 迭代 7/10 均值=0.0992 标准差=0.0054 复杂度=966.0 最佳均值=0.1014 params={'n_estim
+125700:[LightGBM] [Warning] No further splits with positive gain, best gain: -inf[03:10:51] [INFO] [HPO] 迭代 8/10 均值=0.0997 标准差=0.0059 复杂度=736.5 最佳均值=0.1014 params={'n_estim
+140661:[LightGBM] [Warning] No further splits with positive gain, best gain: -inf[03:10:57] [INFO] [HPO] 迭代 9/10 均值=0.0996 标准差=0.0052 复杂度=991.4 最佳均值=0.1014 params={'n_estim
+151992:[LightGBM] [Warning] No further splits with positive gain, best gain: -inf[03:11:01] [INFO] [HPO] 迭代 10/10 均值=0.0988 标准差=0.0054 复杂度=793.4 最佳均值=0.1014 params={'n_esti
+151993:[03:11:01] [INFO] [HPO] 无可学信号(最高cv=0.1014<阈值0.1022, 选择地板=0.1013), 采用静态中位正则锚点(拆除棘轮)
+
+---- 三次佐证 / 深度策略 / 最终预测 ----
+194668:[04:14:48] [INFO] [深度策略优化] 使用配置测试窗口: [15, 25, 35]
+194669:[04:14:48] [INFO] [深度策略优化] 测试窗口: 15期 (进度: 26%)
+195994:[04:14:56] [INFO] 对最佳策略 default 进行深入评估
+197085:   Top-8命中率(仅展示, 零假设期望恒 0.80): 0.8000
+197087:[04:15:03] [INFO] [心跳] 深度策略优化 测试窗口 15期 完成 (1/3), 最佳策略=default
+197088:[04:15:03] [INFO] [深度策略优化] 测试窗口: 25期 (进度: 53%)
+199246:[04:15:18] [INFO] 对最佳策略 default 进行深入评估
+201037:   Top-8命中率(仅展示, 零假设期望恒 0.80): 0.7680
+201039:[04:15:30] [INFO] [心跳] 深度策略优化 测试窗口 25期 完成 (2/3), 最佳策略=default
+201040:[04:15:30] [INFO] [深度策略优化] 测试窗口: 35期 (进度: 80%)
+206764:[04:28:24] [INFO] 对最佳策略 default 进行深入评估
+209255:   Top-8命中率(仅展示, 零假设期望恒 0.80): 0.7886
+209257:[04:28:39] [INFO] [心跳] 深度策略优化 测试窗口 35期 完成 (3/3), 最佳策略=default
+209260:🏆 深度优化完成（跨窗口稳健选择），最佳策略: default, 跨窗口均值得分: 0.7855, 一致胜出窗口数: 3, 稳健: True, 差值稳健: True
+209263:[04:28:39] [INFO] [深度策略优化] 完成 (进度: 100%)
+209264:[04:28:39] [INFO] ✓ 深度策略优化完成（四次佐证）
+211444:[04:28:54] [INFO] 对最佳策略 default 进行深入评估
+213216:[04:29:06] [INFO]   当前最佳策略: default
+213318:[04:29:18] [INFO] [最终预测] 开始执行 (进度: 0%)
+213382:[04:29:31] [INFO] [最终预测] 已加载模型 (基于历史数据，截止期号: 2026345，预测目标期: 2026346，特征: 49个)
+213439:[04:29:31] [INFO] [最终预测] 完成 (进度: 100%)
+213623:[04:29:56] [INFO] ✓ 售前最终预测完成
+213750:[04:30:01] [INFO]   报告已保存: /workspace/luohan-code-yigqeej2/results/prediction_2026346_report.txt
+213751:[04:30:01] [INFO]   HTML报告已保存: /workspace/luohan-code-yigqeej2/results/prediction_2026346_report.html
+213791:[04:30:02] [INFO] [OPERATION_SUCCESS] EMAIL_SEND | duration=3164.10ms | result={'prediction_period': '2026346', 'model_version': 'V10.4', 'send_result': {'period': '2026346', 'predictions': {'w
+
+---- 降级与告警（全部 ERROR 行 + 关键 WARNING） ----
+[03:11:01] [ERROR] [OPERATION_FAILURE] MODEL_LOAD | duration=0.00ms | error={'error_type': 'ModelLoadError', 'message': 'Model file not found: /workspace/luohan-code-yigqeej2/models/enhanced_predictor_v10.pkl', 'severity': 'medium', 'timestamp': '2026-12-26T03
+[04:30:01] [ERROR]   [F-06] 邮件凭据无效(占位符或空缺)，已阻断发送。请通过环境变量或 gitignored 的 config/email_config.prod.json 提供真实凭据。
+
+112:[01:17:47] [WARNING] [特征版本] 版本文件不存在: /workspace/luohan-code-yigqeej2/models/feature_versions/latest.json
+2917:[01:31:29] [WARNING] [freshness] 拒绝消费陈旧状态 logs/regime_state.json: missing (age=None h, period=None)
+2921:[01:31:29] [WARNING] [短窗突变] state 已陈旧(626.1h > 36.0h, generated_at=2026-11-29T23:27:09.341830+08:00)，本轮不参与混合
+2943:[01:31:30] [WARNING] [freshness] 拒绝消费陈旧状态 logs/regime_state.json: missing (age=None h, period=None)
+2947:[01:31:30] [WARNING] [短窗突变] state 已陈旧(626.1h > 36.0h, generated_at=2026-11-29T23:27:09.341830+08:00)，本轮不参与混合
+2963:[01:31:30] [WARNING] [freshness] 拒绝消费陈旧状态 logs/regime_state.json: missing (age=None h, period=None)
+2967:[01:31:30] [WARNING] [短窗突变] state 已陈旧(626.1h > 36.0h, generated_at=2026-11-29T23:27:09.341830+08:00)，本轮不参与混合
+2982:[01:31:30] [WARNING] [freshness] 拒绝消费陈旧状态 logs/regime_state.json: missing (age=None h, period=None)
+2986:[01:31:30] [WARNING] [短窗突变] state 已陈旧(626.1h > 36.0h, generated_at=2026-11-29T23:27:09.341830+08:00)，本轮不参与混合
+3001:[01:31:30] [WARNING] [freshness] 拒绝消费陈旧状态 logs/regime_state.json: missing (age=None h, period=None)
+3005:[01:31:30] [WARNING] [短窗突变] state 已陈旧(626.1h > 36.0h, generated_at=2026-11-29T23:27:09.341830+08:00)，本轮不参与混合
+3021:[01:31:30] [WARNING] [freshness] 拒绝消费陈旧状态 logs/regime_state.json: missing (age=None h, period=None)
+3025:[01:31:30] [WARNING] [短窗突变] state 已陈旧(626.1h > 36.0h, generated_at=2026-11-29T23:27:09.341830+08:00)，本轮不参与混合
+3040:[01:31:30] [WARNING] [freshness] 拒绝消费陈旧状态 logs/regime_state.json: missing (age=None h, period=None)
+3044:[01:31:30] [WARNING] [短窗突变] state 已陈旧(626.1h > 36.0h, generated_at=2026-11-29T23:27:09.341830+08:00)，本轮不参与混合
+3059:[01:31:30] [WARNING] [freshness] 拒绝消费陈旧状态 logs/regime_state.json: missing (age=None h, period=None)
+3063:[01:31:30] [WARNING] [短窗突变] state 已陈旧(626.1h > 36.0h, generated_at=2026-11-29T23:27:09.341830+08:00)，本轮不参与混合
+3078:[01:31:30] [WARNING] [freshness] 拒绝消费陈旧状态 logs/regime_state.json: missing (age=None h, period=None)
+3082:[01:31:30] [WARNING] [短窗突变] state 已陈旧(626.1h > 36.0h, generated_at=2026-11-29T23:27:09.341830+08:00)，本轮不参与混合
+3097:[01:31:30] [WARNING] [freshness] 拒绝消费陈旧状态 logs/regime_state.json: missing (age=None h, period=None)
+3101:[01:31:30] [WARNING] [短窗突变] state 已陈旧(626.1h > 36.0h, generated_at=2026-11-29T23:27:09.341830+08:00)，本轮不参与混合
+3116:[01:31:30] [WARNING] [freshness] 拒绝消费陈旧状态 logs/regime_state.json: missing (age=None h, period=None)
+3120:[01:31:30] [WARNING] [短窗突变] state 已陈旧(626.1h > 36.0h, generated_at=2026-11-29T23:27:09.341830+08:00)，本轮不参与混合
+3135:[01:31:30] [WARNING] [freshness] 拒绝消费陈旧状态 logs/regime_state.json: missing (age=None h, period=None)
+3139:[01:31:30] [WARNING] [短窗突变] state 已陈旧(626.1h > 36.0h, generated_at=2026-11-29T23:27:09.341830+08:00)，本轮不参与混合
+
+---- 周期终态 ----
+41:[01:17:37] [INFO] [可观测中心] observability_center_sweep.enabled=true, 已挂主链末尾(OC 快照 + system_health)
+213958:[04:30:45] [INFO] [system_health] overall=degraded critical=[] degraded=['alerts_unhealthy', 'data_quality_unhealthy']
+213970:[04:30:45] [INFO] 完整流程执行完毕: 29/29 完成, 耗时 11588.4s（主链执行 23 / 复用回调链结果 6 / 未执行(槽位超时) 0 / 失败 0 / 依赖阻断 0）
+214001:[04:30:46] [INFO] [WorkflowOrchestrator] finalize_cycle: status=completed completed=29/29 pending_or_failed=[]
+214002:[04:30:46] [INFO] 单次流程执行成功
+
+---- 包装器收尾 ----
+=== PL5_DAILY_RUN2_END 2026-12-26T04:30:46+08:00 EXIT_CODE=0 ===
+
+################ 三、状态文件快照 ################
+--- logs/scheduler_v8_status.json ---
+{
+  "last_run": "2026-12-26T01:17:37.607806+08:00",
+  "next_run": null,
+  "current_task": "可观测中心",
+  "learning_progress": 100,
+  "task_chain": [
+    "data_fetch",
+    "process_monitor",
+    "reconcile_archive",
+    "continuous_review",
+    "evaluation",
+    "optimization",
+    "training",
+    "self_evolve",
+    "incremental_training",
+    "first_prediction_verification",
+    "second_prediction_verification",
+    "third_prediction_verification",
+    "deep_strategy_optimization",
+    "prediction_preview",
+    "final_prediction",
+    "final_prediction_verification",
+    "pre_sale_prediction",
+    "research_sweep",
+    "send_report",
+    "signal_gate_sweep",
+    "horizon_drift_sweep",
+    "oc_decision_sweep",
+    "direction_admission_shadow",
+    "learning_artifact_sweep",
+    "lockbox_sweep",
+    "learning_contract",
+    "supervisor_sweep",
+    "auto_action_sweep",
+    "observability_center_sweep"
+  ],
+  "last_successful_run": "2026-12-26T04:30:45.976282+08:00",
+  "last_blocked_tasks": [],
+  "last_self_evolve": "2026-12-26T03:35:57.323353+08:00",
+  "last_run_at": "2026-12-26T04:30:45.976257+08:00",
+  "last_run_success": true,
+  "last_run_success_count": 29,
+  "last_run_total": 29,
+  "last_failed_tasks": [],
+  "last_timeout_tasks": []
+}
+--- logs/cycle_timing.json ---
+{
+  "cycle": "2026-12-26",
+  "generated_at": "2026-12-26T04:30:45.966122+08:00",
+  "total_sec": 11588.4,
+  "tasks": {
+    "data_fetch": 0.0,
+    "process_monitor": 0.0,
+    "reconcile_archive": 0.0,
+    "continuous_review": 0.0,
+    "evaluation": 0.0,
+    "optimization": 0.0,
+    "training": 8272.3,
+    "self_evolve": 27.4,
+    "incremental_training": 8.7,
+    "first_prediction_verification": 802.3,
+    "second_prediction_verification": 745.5,
+    "third_prediction_verification": 774.8,
+    "deep_strategy_optimization": 831.3,
+    "prediction_preview": 38.9,
+    "final_prediction": 12.7,
+    "final_prediction_verification": 12.4,
+    "pre_sale_prediction": 12.6,
+    "research_sweep": 2.1,
+    "send_report": 11.5,
+    "signal_gate_sweep": 1.2,
+    "horizon_drift_sweep": 7.9,
+    "oc_decision_sweep": 1.5,
+    "direction_admission_shadow": 0.1,
+    "learning_artifact_sweep": 19.7,
+    "lockbox_sweep": 4.2,
+    "learning_contract": 0.1,
+    "supervisor_sweep": 0.2,
+    "auto_action_sweep": 0.2,
+    "observability_center_sweep": 0.5
+  }
+}
+--- models/data_version.json ---
+{
+  "version": "20261226.011745",
+  "last_update": "2026-12-26T01:17:45.575259+08:00",
+  "record_count": 7820,
+  "latest_period": "2026345",
+  "data_hash": "a409acdbef9bc222",
+  "source": "lecai",
+  "columns": [
+    "period",
+    "date",
+    "wan",
+    "qian",
+    "bai",
+    "shi",
+    "ge",
+    "full_number",
+    "parse_line"
+  ]
+}
+--- data/quality/cross_validation_report.json（双源一致性） ---
+{
+  "schema_version": "1.0",
+  "generated_at": "2026-12-26T01:17:45+08:00",
+  "n_primary": 7820,
+  "n_secondary": 7820,
+  "n_matched": 7820,
+  "n_mismatch": 0,
+  "mismatch": [],
+  "n_primary_only": 0,
+  "primary_only": [],
+  "n_secondary_only": 0,
+  "secondary_only": []
+}
+################ 四、产物与资源 ################
+-rw-r--r-- 1 trae trae    4371 12月 26 04:30 data/archive/reports/prediction_2026346.html
+-rw-r--r-- 1 trae trae 6895297 12月 26 03:23 models/enhanced_predictor_v10.pkl
+-rw-r--r-- 1 trae trae     191 12月 26 03:35 models/feature_versions/history.json
+-rw-r--r-- 1 trae trae   12540 12月 26 04:30 results/prediction_2026346_report.txt
+运行锁: ls: cannot access 'logs/.scheduler_run_lock': 没有那个文件或目录
+日志规模: system.log 45058 行; run1 37352 行; run2 214023 行
+宿主: 5 vCPU / 10070 MB；主进程峰值 RSS 观测 ≈1.97 GB（第1次运行 evaluation 阶段）

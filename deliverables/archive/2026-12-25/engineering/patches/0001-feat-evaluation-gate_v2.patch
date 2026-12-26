@@ -1,0 +1,3738 @@
+From f07b01ef12cc18eae9b513670bcc1d649efd6cad Mon Sep 17 00:00:00 2001
+From: PL5 Engineering Bot <engineering-bot@pl5.local>
+Date: Fri, 25 Dec 2026 23:25:41 +0800
+Subject: [PATCH 1/4] =?UTF-8?q?feat(evaluation):=20=E5=90=88=E5=85=A5=20ga?=
+ =?UTF-8?q?te=5Fv2=20=E5=88=86=E7=BA=A7=E9=AA=8C=E6=94=B6=E5=8E=9F?=
+ =?UTF-8?q?=E5=9E=8B=EF=BC=88=E4=BA=94=E7=B1=BB=E4=B8=BB=E5=BC=A0/?=
+ =?UTF-8?q?=E4=B8=89=E5=80=BC/=E5=8F=8C=E8=BD=A8=E9=81=93=EF=BC=8C?=
+ =?UTF-8?q?=E9=BB=98=E8=AE=A4=E5=85=B3=E9=97=AD=EF=BC=89?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+- 来源：/home/trae/pl5-gate-redesign-20261225 的 0001-feat-gate-v2-tiered-acceptance.patch
+- git apply --check 通过，零冲突合入；22 个新文件，无既有文件语义改动
+- 生产隔离：legacy.enabled() 仅在 PL5_GATE_V2 为真时启用，默认 False；
+  隔离测试断言生产模块零引用、导入零写副作用
+- 4 处 scipy 导入兜底 except Exception 收窄为 ImportError（行为不变）
+- 按当前仓库数据复跑 calibration：82 项单测通过；零技能误放行 0.000；
+  真效应 n=625 误判 FAIL 0.75%/0.5%；预测候选 8 条 0 PASS（详见
+  deliverables/gate_v2_calibration_20261225/summary.md）
+---
+ .../figures/power_effect_0.005.svg            |  63 ++++
+ .../figures/power_effect_0.01.svg             |  63 ++++
+ .../gate_v2_calibration_20261225/summary.md   |  90 +++++
+ .../tables/candidates.md                      |  10 +
+ .../tables/claim_types.md                     |   6 +
+ .../tables/mde.md                             |  11 +
+ .../tables/power.md                           |   7 +
+ src/core/evaluation/gate_v2/__init__.py       |  82 +++++
+ .../evaluation/gate_v2/claims/__init__.py     |   7 +
+ .../evaluation/gate_v2/claims/decision.py     | 209 ++++++++++++
+ .../evaluation/gate_v2/claims/engineering.py  | 192 +++++++++++
+ .../evaluation/gate_v2/claims/prediction.py   | 205 ++++++++++++
+ .../evaluation/gate_v2/claims/structural.py   | 245 ++++++++++++++
+ src/core/evaluation/gate_v2/claims/theory.py  | 226 +++++++++++++
+ src/core/evaluation/gate_v2/evalue.py         | 316 ++++++++++++++++++
+ src/core/evaluation/gate_v2/evidence.py       | 157 +++++++++
+ src/core/evaluation/gate_v2/legacy.py         | 111 ++++++
+ src/core/evaluation/gate_v2/power.py          | 203 +++++++++++
+ src/core/evaluation/gate_v2/router.py         | 135 ++++++++
+ src/core/evaluation/gate_v2/taxonomy.py       | 280 ++++++++++++++++
+ tests/unit/test_gate_v2_decision.py           |  74 ++++
+ tests/unit/test_gate_v2_engineering.py        |  73 ++++
+ tests/unit/test_gate_v2_evalue.py             | 133 ++++++++
+ tests/unit/test_gate_v2_isolation.py          |  72 ++++
+ tests/unit/test_gate_v2_power.py              |  95 ++++++
+ tests/unit/test_gate_v2_prediction.py         | 107 ++++++
+ tests/unit/test_gate_v2_structural.py         |  88 +++++
+ tests/unit/test_gate_v2_theory.py             | 108 ++++++
+ tests/unit/test_gate_v2_tracks.py             | 113 +++++++
+ 29 files changed, 3481 insertions(+)
+ create mode 100644 deliverables/gate_v2_calibration_20261225/figures/power_effect_0.005.svg
+ create mode 100644 deliverables/gate_v2_calibration_20261225/figures/power_effect_0.01.svg
+ create mode 100644 deliverables/gate_v2_calibration_20261225/summary.md
+ create mode 100644 deliverables/gate_v2_calibration_20261225/tables/candidates.md
+ create mode 100644 deliverables/gate_v2_calibration_20261225/tables/claim_types.md
+ create mode 100644 deliverables/gate_v2_calibration_20261225/tables/mde.md
+ create mode 100644 deliverables/gate_v2_calibration_20261225/tables/power.md
+ create mode 100644 src/core/evaluation/gate_v2/__init__.py
+ create mode 100644 src/core/evaluation/gate_v2/claims/__init__.py
+ create mode 100644 src/core/evaluation/gate_v2/claims/decision.py
+ create mode 100644 src/core/evaluation/gate_v2/claims/engineering.py
+ create mode 100644 src/core/evaluation/gate_v2/claims/prediction.py
+ create mode 100644 src/core/evaluation/gate_v2/claims/structural.py
+ create mode 100644 src/core/evaluation/gate_v2/claims/theory.py
+ create mode 100644 src/core/evaluation/gate_v2/evalue.py
+ create mode 100644 src/core/evaluation/gate_v2/evidence.py
+ create mode 100644 src/core/evaluation/gate_v2/legacy.py
+ create mode 100644 src/core/evaluation/gate_v2/power.py
+ create mode 100644 src/core/evaluation/gate_v2/router.py
+ create mode 100644 src/core/evaluation/gate_v2/taxonomy.py
+ create mode 100644 tests/unit/test_gate_v2_decision.py
+ create mode 100644 tests/unit/test_gate_v2_engineering.py
+ create mode 100644 tests/unit/test_gate_v2_evalue.py
+ create mode 100644 tests/unit/test_gate_v2_isolation.py
+ create mode 100644 tests/unit/test_gate_v2_power.py
+ create mode 100644 tests/unit/test_gate_v2_prediction.py
+ create mode 100644 tests/unit/test_gate_v2_structural.py
+ create mode 100644 tests/unit/test_gate_v2_theory.py
+ create mode 100644 tests/unit/test_gate_v2_tracks.py
+
+diff --git a/deliverables/gate_v2_calibration_20261225/figures/power_effect_0.005.svg b/deliverables/gate_v2_calibration_20261225/figures/power_effect_0.005.svg
+new file mode 100644
+index 0000000..22a652e
+--- /dev/null
++++ b/deliverables/gate_v2_calibration_20261225/figures/power_effect_0.005.svg
+@@ -0,0 +1,63 @@
++<svg xmlns="http://www.w3.org/2000/svg" width="760" height="420" viewBox="0 0 760 420" font-family="sans-serif">
++<rect width="760" height="420" fill="white"/>
++<text x="70" y="26" font-size="15" font-weight="bold">功效：真实效应 0.005 nats/样本</text>
++<line x1="70" y1="365.0" x2="560" y2="365.0" stroke="#e5e7eb"/>
++<text x="60" y="369.0" font-size="11" text-anchor="end" fill="#374151">0.0</text>
++<line x1="70" y1="302.0" x2="560" y2="302.0" stroke="#e5e7eb"/>
++<text x="60" y="306.0" font-size="11" text-anchor="end" fill="#374151">0.2</text>
++<line x1="70" y1="239.0" x2="560" y2="239.0" stroke="#e5e7eb"/>
++<text x="60" y="243.0" font-size="11" text-anchor="end" fill="#374151">0.4</text>
++<line x1="70" y1="176.0" x2="560" y2="176.0" stroke="#e5e7eb"/>
++<text x="60" y="180.0" font-size="11" text-anchor="end" fill="#374151">0.6</text>
++<line x1="70" y1="113.0" x2="560" y2="113.0" stroke="#e5e7eb"/>
++<text x="60" y="117.0" font-size="11" text-anchor="end" fill="#374151">0.8</text>
++<line x1="70" y1="50.0" x2="560" y2="50.0" stroke="#e5e7eb"/>
++<text x="60" y="54.0" font-size="11" text-anchor="end" fill="#374151">1.0</text>
++<text x="70.0" y="383" font-size="10" text-anchor="middle" fill="#374151">100</text>
++<text x="160.2" y="383" font-size="10" text-anchor="middle" fill="#374151">300</text>
++<text x="220.5" y="383" font-size="10" text-anchor="middle" fill="#374151">625</text>
++<text x="277.5" y="383" font-size="10" text-anchor="middle" fill="#374151">1250</text>
++<text x="334.4" y="383" font-size="10" text-anchor="middle" fill="#374151">2500</text>
++<text x="391.3" y="383" font-size="10" text-anchor="middle" fill="#374151">5000</text>
++<text x="448.3" y="383" font-size="10" text-anchor="middle" fill="#374151">10000</text>
++<text x="505.2" y="383" font-size="10" text-anchor="middle" fill="#374151">20000</text>
++<text x="560.0" y="383" font-size="10" text-anchor="middle" fill="#374151">38970</text>
++<text x="568" y="408" font-size="11" fill="#6b7280">n（位置-期样本）</text>
++<text x="16" y="40" font-size="11" fill="#6b7280">通过率</text>
++<polyline fill="none" stroke="#9ca3af" stroke-width="2.2" points="70.0,326.4 160.2,295.7 220.5,269.7 277.5,191.8 334.4,118.5 391.3,65.8 448.3,50.8 505.2,50.0 560.0,50.0"/>
++<circle cx="70.0" cy="326.4" r="2.6" fill="#9ca3af"/>
++<circle cx="160.2" cy="295.7" r="2.6" fill="#9ca3af"/>
++<circle cx="220.5" cy="269.7" r="2.6" fill="#9ca3af"/>
++<circle cx="277.5" cy="191.8" r="2.6" fill="#9ca3af"/>
++<circle cx="334.4" cy="118.5" r="2.6" fill="#9ca3af"/>
++<circle cx="391.3" cy="65.8" r="2.6" fill="#9ca3af"/>
++<circle cx="448.3" cy="50.8" r="2.6" fill="#9ca3af"/>
++<circle cx="505.2" cy="50.0" r="2.6" fill="#9ca3af"/>
++<circle cx="560.0" cy="50.0" r="2.6" fill="#9ca3af"/>
++<line x1="570" y1="50" x2="592" y2="50" stroke="#9ca3af" stroke-width="2.2"/>
++<text x="598" y="54" font-size="11" fill="#111827">旧门控 ACCEPT</text>
++<polyline fill="none" stroke="#2563eb" stroke-width="2.2" points="70.0,342.2 160.2,242.9 220.5,170.5 277.5,91.7 334.4,59.4 391.3,50.8 448.3,50.0 505.2,50.0 560.0,50.0"/>
++<circle cx="70.0" cy="342.2" r="2.6" fill="#2563eb"/>
++<circle cx="160.2" cy="242.9" r="2.6" fill="#2563eb"/>
++<circle cx="220.5" cy="170.5" r="2.6" fill="#2563eb"/>
++<circle cx="277.5" cy="91.7" r="2.6" fill="#2563eb"/>
++<circle cx="334.4" cy="59.4" r="2.6" fill="#2563eb"/>
++<circle cx="391.3" cy="50.8" r="2.6" fill="#2563eb"/>
++<circle cx="448.3" cy="50.0" r="2.6" fill="#2563eb"/>
++<circle cx="505.2" cy="50.0" r="2.6" fill="#2563eb"/>
++<circle cx="560.0" cy="50.0" r="2.6" fill="#2563eb"/>
++<line x1="570" y1="68" x2="592" y2="68" stroke="#2563eb" stroke-width="2.2"/>
++<text x="598" y="72" font-size="11" fill="#111827">新·探索轨 PASS</text>
++<polyline fill="none" stroke="#059669" stroke-width="2.2" points="70.0,365.0 160.2,365.0 220.5,365.0 277.5,365.0 334.4,365.0 391.3,365.0 448.3,365.0 505.2,365.0 560.0,365.0"/>
++<circle cx="70.0" cy="365.0" r="2.6" fill="#059669"/>
++<circle cx="160.2" cy="365.0" r="2.6" fill="#059669"/>
++<circle cx="220.5" cy="365.0" r="2.6" fill="#059669"/>
++<circle cx="277.5" cy="365.0" r="2.6" fill="#059669"/>
++<circle cx="334.4" cy="365.0" r="2.6" fill="#059669"/>
++<circle cx="391.3" cy="365.0" r="2.6" fill="#059669"/>
++<circle cx="448.3" cy="365.0" r="2.6" fill="#059669"/>
++<circle cx="505.2" cy="365.0" r="2.6" fill="#059669"/>
++<circle cx="560.0" cy="365.0" r="2.6" fill="#059669"/>
++<line x1="570" y1="86" x2="592" y2="86" stroke="#059669" stroke-width="2.2"/>
++<text x="598" y="90" font-size="11" fill="#111827">新·落地轨 PASS</text>
++</svg>
+\ No newline at end of file
+diff --git a/deliverables/gate_v2_calibration_20261225/figures/power_effect_0.01.svg b/deliverables/gate_v2_calibration_20261225/figures/power_effect_0.01.svg
+new file mode 100644
+index 0000000..6862838
+--- /dev/null
++++ b/deliverables/gate_v2_calibration_20261225/figures/power_effect_0.01.svg
+@@ -0,0 +1,63 @@
++<svg xmlns="http://www.w3.org/2000/svg" width="760" height="420" viewBox="0 0 760 420" font-family="sans-serif">
++<rect width="760" height="420" fill="white"/>
++<text x="70" y="26" font-size="15" font-weight="bold">功效：真实效应 0.01 nats/样本</text>
++<line x1="70" y1="365.0" x2="560" y2="365.0" stroke="#e5e7eb"/>
++<text x="60" y="369.0" font-size="11" text-anchor="end" fill="#374151">0.0</text>
++<line x1="70" y1="302.0" x2="560" y2="302.0" stroke="#e5e7eb"/>
++<text x="60" y="306.0" font-size="11" text-anchor="end" fill="#374151">0.2</text>
++<line x1="70" y1="239.0" x2="560" y2="239.0" stroke="#e5e7eb"/>
++<text x="60" y="243.0" font-size="11" text-anchor="end" fill="#374151">0.4</text>
++<line x1="70" y1="176.0" x2="560" y2="176.0" stroke="#e5e7eb"/>
++<text x="60" y="180.0" font-size="11" text-anchor="end" fill="#374151">0.6</text>
++<line x1="70" y1="113.0" x2="560" y2="113.0" stroke="#e5e7eb"/>
++<text x="60" y="117.0" font-size="11" text-anchor="end" fill="#374151">0.8</text>
++<line x1="70" y1="50.0" x2="560" y2="50.0" stroke="#e5e7eb"/>
++<text x="60" y="54.0" font-size="11" text-anchor="end" fill="#374151">1.0</text>
++<text x="70.0" y="383" font-size="10" text-anchor="middle" fill="#374151">100</text>
++<text x="160.2" y="383" font-size="10" text-anchor="middle" fill="#374151">300</text>
++<text x="220.5" y="383" font-size="10" text-anchor="middle" fill="#374151">625</text>
++<text x="277.5" y="383" font-size="10" text-anchor="middle" fill="#374151">1250</text>
++<text x="334.4" y="383" font-size="10" text-anchor="middle" fill="#374151">2500</text>
++<text x="391.3" y="383" font-size="10" text-anchor="middle" fill="#374151">5000</text>
++<text x="448.3" y="383" font-size="10" text-anchor="middle" fill="#374151">10000</text>
++<text x="505.2" y="383" font-size="10" text-anchor="middle" fill="#374151">20000</text>
++<text x="560.0" y="383" font-size="10" text-anchor="middle" fill="#374151">38970</text>
++<text x="568" y="408" font-size="11" fill="#6b7280">n（位置-期样本）</text>
++<text x="16" y="40" font-size="11" fill="#6b7280">通过率</text>
++<polyline fill="none" stroke="#9ca3af" stroke-width="2.2" points="70.0,325.6 160.2,270.5 220.5,216.2 277.5,122.4 334.4,61.8 391.3,50.0 448.3,50.0 505.2,50.0 560.0,50.0"/>
++<circle cx="70.0" cy="325.6" r="2.6" fill="#9ca3af"/>
++<circle cx="160.2" cy="270.5" r="2.6" fill="#9ca3af"/>
++<circle cx="220.5" cy="216.2" r="2.6" fill="#9ca3af"/>
++<circle cx="277.5" cy="122.4" r="2.6" fill="#9ca3af"/>
++<circle cx="334.4" cy="61.8" r="2.6" fill="#9ca3af"/>
++<circle cx="391.3" cy="50.0" r="2.6" fill="#9ca3af"/>
++<circle cx="448.3" cy="50.0" r="2.6" fill="#9ca3af"/>
++<circle cx="505.2" cy="50.0" r="2.6" fill="#9ca3af"/>
++<circle cx="560.0" cy="50.0" r="2.6" fill="#9ca3af"/>
++<line x1="570" y1="50" x2="592" y2="50" stroke="#9ca3af" stroke-width="2.2"/>
++<text x="598" y="54" font-size="11" fill="#111827">旧门控 ACCEPT</text>
++<polyline fill="none" stroke="#2563eb" stroke-width="2.2" points="70.0,299.6 160.2,171.3 220.5,94.1 277.5,63.4 334.4,50.8 391.3,50.0 448.3,50.0 505.2,50.0 560.0,50.0"/>
++<circle cx="70.0" cy="299.6" r="2.6" fill="#2563eb"/>
++<circle cx="160.2" cy="171.3" r="2.6" fill="#2563eb"/>
++<circle cx="220.5" cy="94.1" r="2.6" fill="#2563eb"/>
++<circle cx="277.5" cy="63.4" r="2.6" fill="#2563eb"/>
++<circle cx="334.4" cy="50.8" r="2.6" fill="#2563eb"/>
++<circle cx="391.3" cy="50.0" r="2.6" fill="#2563eb"/>
++<circle cx="448.3" cy="50.0" r="2.6" fill="#2563eb"/>
++<circle cx="505.2" cy="50.0" r="2.6" fill="#2563eb"/>
++<circle cx="560.0" cy="50.0" r="2.6" fill="#2563eb"/>
++<line x1="570" y1="68" x2="592" y2="68" stroke="#2563eb" stroke-width="2.2"/>
++<text x="598" y="72" font-size="11" fill="#111827">新·探索轨 PASS</text>
++<polyline fill="none" stroke="#059669" stroke-width="2.2" points="70.0,365.0 160.2,365.0 220.5,365.0 277.5,365.0 334.4,365.0 391.3,363.4 448.3,347.7 505.2,249.2 560.0,70.5"/>
++<circle cx="70.0" cy="365.0" r="2.6" fill="#059669"/>
++<circle cx="160.2" cy="365.0" r="2.6" fill="#059669"/>
++<circle cx="220.5" cy="365.0" r="2.6" fill="#059669"/>
++<circle cx="277.5" cy="365.0" r="2.6" fill="#059669"/>
++<circle cx="334.4" cy="365.0" r="2.6" fill="#059669"/>
++<circle cx="391.3" cy="363.4" r="2.6" fill="#059669"/>
++<circle cx="448.3" cy="347.7" r="2.6" fill="#059669"/>
++<circle cx="505.2" cy="249.2" r="2.6" fill="#059669"/>
++<circle cx="560.0" cy="70.5" r="2.6" fill="#059669"/>
++<line x1="570" y1="86" x2="592" y2="86" stroke="#059669" stroke-width="2.2"/>
++<text x="598" y="90" font-size="11" fill="#111827">新·落地轨 PASS</text>
++</svg>
+\ No newline at end of file
+diff --git a/deliverables/gate_v2_calibration_20261225/summary.md b/deliverables/gate_v2_calibration_20261225/summary.md
+new file mode 100644
+index 0000000..1020413
+--- /dev/null
++++ b/deliverables/gate_v2_calibration_20261225/summary.md
+@@ -0,0 +1,90 @@
++# gate_v2 校准复核（2026-12-25 夜间轮，按当前 main 复跑）
++
++- 代码来源：`patches/0001-feat-gate-v2-tiered-acceptance.patch`（22 个新文件），
++  `git apply --check` 通过后零冲突合入 main（commit 见报告）。
++- 复跑命令（只读仓库，不启动日循环、不写 data/models）：
++  ```bash
++  export PL5_REPO=/workspace/luohan-code-xn347qcp
++  export CALIB_OUT=<本目录>/results
++  python calibration/scripts/01_audit_incumbent.py
++  python calibration/scripts/02_synthetic_power.py
++  python calibration/scripts/03_replay_candidates.py
++  # 04_assets 需在 results 同级目录运行（脚本硬编码 ROOT/results）
++  ```
++- 结果文件：`results/01_audit.json`、`results/02_power.json`、`results/03_candidates.json`；
++  表与图：`tables/*.md`、`figures/*.svg`。
++
++## 1. 通过率 / 误杀率（本轮实测）
++
++| 指标 | 数值 | 口径 |
++|---|---|---|
++| 预测类候选 PASS 率（落地轨） | **0/8 = 0%** | 8 个历史候选，ΔNLL 均值全部 ≥ 0 |
++| 预测类候选 FAIL 率（落地轨） | **7/8 = 87.5%** | 6 个显著伤害 + stacking 判定 `signal_absent` |
++| 预测类候选 INCONCLUSIVE（落地轨） | **1/8 = 12.5%** | bsts（欠功效，非否决） |
++| 非预测类主张 PASS 率 | **3/4 = 75%** | 覆盖优化 / 过程监测 / RME |
++| 非预测类主张 INCONCLUSIVE | **1/4 = 25%** | SAVCE（产物缺失，不得据此判否） |
++| 零技能/噪声误放行率（落地轨） | **0.000**（n=100…38,970） | `null_uniform` + `null_noise` 各 400 流 |
++| 真效应被误判 FAIL 率（落地轨，n=625） | **0.75%**（效应 0.005）/ **0.5%**（效应 0.01） | 其余为 INCONCLUSIVE，非 FAIL |
++| 错向候选放行率 | **0.000** | `misaligned_effect_0.02` 全 n |
++| 旧门控同数据结论 | 8/8 HOLD（无 FAIL 能力） | `old_verdict` 字段 |
++
++> 「误杀」定义为：真实存在声明效应（aligned）却被落地轨判 FAIL。实测 ≤0.75%，
++> 且随 n 增大归零；欠功效一律落到 INCONCLUSIVE，符合设计文档 §3.1 判定优先级。
++
++## 2. 功效复核表（`tables/power.md`，400 条模拟流）
++
++| 真实效应 | 旧门控 n=625 | n=2500 | n=10000 | 新探索轨 n=625 | 新落地轨 n=5000 |
++|---|---|---|---|---|---|
++| 0.002 | 0.16 | 0.45 | 0.91 | 0.26 | 0.00 |
++| 0.005 | 0.30 | 0.78 | 1.00 | **0.62** | 0.00 |
++| 0.01 | 0.47 | 0.96 | 1.00 | **0.86** | 0.01 |
++| 0.02 | 0.75 | 0.99 | 1.00 | 0.96 | 0.90 |
++| 0.05 | 0.96 | 1.00 | 1.00 | 1.00 | 1.00 |
++
++所需样本量（解析解，`results/02_power.json:required_n`）：
++
++| 效应 | 旧固定样本 n80 | 新落地 n80 | 新探索 n80 | 可判定性 |
++|---|---|---|---|---|
++| 0.002 | 10,000 | 不可达 | 12,601 | 落地轨在可行样本内不可判定 |
++| 0.005 | 5,000 | **不可达** | **2,896** | 落地轨 UNRESOLVABLE，探索轨可达 |
++| 0.01 | 2,500 | 38,970 | 1,058 | 落地轨需接近全史样本 |
++| 0.02 | 1,250 | 5,000 | 418 | 落地轨可达 |
++
++**晋升点（本轮明确写下）**：探索轨在 n≈2,896 可对 0.005 效应达到 80% 功效；
++落地轨若要接受 0.005，需要 ~39k 位置-期（≈全史 7,794 期 × 5 位），
++在此之前一律 `INCONCLUSIVE / UNRESOLVABLE_AT_FEASIBLE_N`，不得写成 FAIL。
++
++## 3. MDE 复核（`tables/mde.md`）
++
++| n | MDE 单侧 | MDE 双侧 |
++|---|---|---|
++| 625 | 0.021682 | 0.024430 |
++| 10,000 | 0.005421 | 0.006107 |
++| 38,970 | 0.002746 | 0.003094 |
++
++与设计文档/任务书的 0.0244（n=625）与 0.0061（n=10000）逐位一致，说明当前仓库数据
++（`data/archive/prediction_archive.json`，n=480，sd=0.217978）与原型校准同源。
++
++## 4. 三值语义与双轨道复核
++
++- `tests/unit/test_gate_v2_*.py` = **82 passed**（当前仓库、Python 3.13 venv）。
++- 三值：每个候选都返回 `PASS/INCONCLUSIVE/FAIL` 之一；bsts 与 SAVCE 均为
++  `INCONCLUSIVE` 且带 `required_n`/缺失字段，未被当成否定。
++- 双轨道：同一条候选在落地轨 FAIL、探索轨可能 INCONCLUSIVE（如 stacking），
++  合并规则由 `router.merge_decision` 单点实现；探索轨 `INCONCLUSIVE` 可合并（带标记），
++  落地轨必须 `PASS + 回归 + 回滚`。
++- 五类判据：预测（e 值）、结构（复现/特异性/消融）、工程（TOST 等价）、决策（精确枚举/效用）、
++  理论（恒等式 + MC 界 + 独立复现）均有独立测试与负对照。
++
++## 5. 生产隔离（opt-in）复核
++
++- `legacy.enabled()` 仅在 `PL5_GATE_V2` / `PL5_GATE_V2_ENABLED` 为真值时返回 True，默认 False。
++- `tests/unit/test_gate_v2_isolation.py` 断言：生产模块不 import `gate_v2`、导入无写副作用。
++- 本轮未接主链；回滚 = 删除 `src/core/evaluation/gate_v2/` 与其测试。
++
++## 6. 局限（如实记录）
++
++- 校准 02/03 使用仓库内已提交的归档快照；真实日循环新增数据后，数值会小幅移动，结论方向不变。
++- 落地轨对 0.002/0.005 效应在可行样本内不可判定是**数学事实**，不是实现缺陷。
++- 03 中 stacking 的 `signal_absent` 由非劣/缺席判据触发（CI 上界不含声明效应），
++  与「显著伤害」是两种不同的合法 FAIL 理由。
+diff --git a/deliverables/gate_v2_calibration_20261225/tables/candidates.md b/deliverables/gate_v2_calibration_20261225/tables/candidates.md
+new file mode 100644
+index 0000000..56c5fc8
+--- /dev/null
++++ b/deliverables/gate_v2_calibration_20261225/tables/candidates.md
+@@ -0,0 +1,10 @@
++| 候选 | n | ΔNLL 均值 | 旧判定 | 新落地判定 | 新理由 |
++|---|---|---|---|---|---|
++| stacking | 530 | +0.0038 | HOLD | FAIL | signal_absent |
++| hmm | 530 | +0.0330 | HOLD | FAIL | significant_harm, inferior |
++| copula | 530 | +0.0273 | HOLD | FAIL | significant_harm, inferior |
++| bsts | 530 | +0.0004 | HOLD | INCONCLUSIVE | evidence_insufficient, underpowered |
++| mamba | 530 | +0.0185 | HOLD | FAIL | significant_harm, inferior |
++| itransformer | 530 | +0.4322 | HOLD | FAIL | significant_harm, inferior |
++| ensemble | 530 | +0.0286 | HOLD | FAIL | significant_harm, inferior |
++| archive_fused_p_model | 480 | +0.0198 | HOLD | FAIL | significant_harm, inferior |
+diff --git a/deliverables/gate_v2_calibration_20261225/tables/claim_types.md b/deliverables/gate_v2_calibration_20261225/tables/claim_types.md
+new file mode 100644
+index 0000000..6d8eb3a
+--- /dev/null
++++ b/deliverables/gate_v2_calibration_20261225/tables/claim_types.md
+@@ -0,0 +1,6 @@
++| 候选 | 主张类型 | 旧判定 | 新判定 | 理由 |
++|---|---|---|---|---|
++| 覆盖优化 | decision | INSUFFICIENT/HOLD | PASS | exact_verification_ok, budget_respected, utility_positive, utility_non_inferior |
++| 过程监测 | theory | HOLD | PASS | identity_verified, independent_replication_ok |
++| RME | theory | INSUFFICIENT/HOLD | PASS | identity_verified, independent_replication_ok |
++| SAVCE | structural | HOLD | INCONCLUSIVE | evidence_artifact_missing, evidence_insufficient |
+diff --git a/deliverables/gate_v2_calibration_20261225/tables/mde.md b/deliverables/gate_v2_calibration_20261225/tables/mde.md
+new file mode 100644
+index 0000000..fb896dd
+--- /dev/null
++++ b/deliverables/gate_v2_calibration_20261225/tables/mde.md
+@@ -0,0 +1,11 @@
++| n | MDE 单侧 | MDE 双侧 | 等价热号概率倍数 |
++|---|---|---|---|
++| 100 | 0.054205 | 0.061075 | ×1.95 |
++| 300 | 0.031295 | 0.035261 | ×1.83 |
++| 625 | 0.021682 | 0.02443 | ×1.68 |
++| 1250 | 0.015332 | 0.017274 | ×1.56 |
++| 2500 | 0.010841 | 0.012215 | ×1.47 |
++| 5000 | 0.007666 | 0.008637 | ×1.39 |
++| 10000 | 0.005421 | 0.006107 | ×1.33 |
++| 20000 | 0.003833 | 0.004319 | ×1.27 |
++| 38970 | 0.002746 | 0.003094 | ×1.23 |
+diff --git a/deliverables/gate_v2_calibration_20261225/tables/power.md b/deliverables/gate_v2_calibration_20261225/tables/power.md
+new file mode 100644
+index 0000000..79bcbbd
+--- /dev/null
++++ b/deliverables/gate_v2_calibration_20261225/tables/power.md
+@@ -0,0 +1,7 @@
++| 真实效应 | 旧门控 n=625 | n=2500 | n=10000 | 新探索轨 n=625 | 新落地轨 n=5000 |
++|---|---|---|---|---|---|
++| 0.002 | 0.16 | 0.45 | 0.91 | 0.26 | 0.00 |
++| 0.005 | 0.30 | 0.78 | 1.00 | 0.62 | 0.00 |
++| 0.01 | 0.47 | 0.96 | 1.00 | 0.86 | 0.01 |
++| 0.02 | 0.75 | 0.99 | 1.00 | 0.96 | 0.90 |
++| 0.05 | 0.96 | 1.00 | 1.00 | 1.00 | 1.00 |
+diff --git a/src/core/evaluation/gate_v2/__init__.py b/src/core/evaluation/gate_v2/__init__.py
+new file mode 100644
+index 0000000..0415c15
+--- /dev/null
++++ b/src/core/evaluation/gate_v2/__init__.py
+@@ -0,0 +1,82 @@
++"""门控 v2：按主张类型分级验收 + 三值判定 + 证据累积（原型，默认关闭）。
++
++## 一句话
++
++旧门控只有一把尺子（「样本外 ΔNLL 显著为负」）和一个二元结论（ACCEPT / HOLD）。
++本包把它拆成 **5 类主张 × 2 条轨道 × 3 种判定**，并让"证据不足"成为可以跨轮累积的
++一等状态，而不是变相的否决。
++
++## 入口
++
++```python
++from src.core.evaluation.gate_v2 import ClaimSpec, ClaimType, Track, evaluate, merge_decision
++
++claim = ClaimSpec(claim_id="c1", claim_type=ClaimType.PREDICTION, track=Track.LAND,
++                  mme=0.005, reproducible=True, rollback_ready=True)
++decision = evaluate(claim, {"n": 2400, "delta_sum": -14.0})
++merge = merge_decision(claim, decision, {"regression_passed": True})
++```
++
++## 兼容与回滚
++
++* 生产链路**不 import 本包**；``PL5_GATE_V2`` 默认未设置 ⇒ ``legacy.enabled()`` 为 False。
++* ``legacy.adapt_proper_scoring`` 只做只读翻译，供看板/审计对照使用。
++* 合并补丁后若要彻底回滚：删除 ``src/core/evaluation/gate_v2/`` 目录与对应测试即可，
++  因为没有任何生产模块引用它。
++
++## 子模块
++
++| 模块 | 作用 |
++|---|---|
++| ``taxonomy`` | 主张类型、轨道、三态、阈值表、``Decision`` |
++| ``evalue`` | e 过程（模型 e 值 / betting 混合 / RME）、e-BH、流级 α 分配 |
++| ``power`` | MDE、功效、所需样本量、可解释效应换算 |
++| ``evidence`` | 证据累加器与 append-only 台账 |
++| ``claims/*`` | 五类主张各自的判据 |
++| ``router`` | 分派与轨道合并规则 |
++| ``legacy`` | 旧判定 → 新三态的只读适配 |
++"""
++
++from __future__ import annotations
++
++from .claims import decision as decision_claims
++from .claims import engineering as engineering_claims
++from .claims import prediction as prediction_claims
++from .claims import structural as structural_claims
++from .claims import theory as theory_claims
++from .evidence import EvidenceAccumulator, Ledger
++from .legacy import adapt_proper_scoring, adapt_regime, enabled
++from .router import evaluate, merge_decision
++from .taxonomy import (
++    ClaimSpec,
++    ClaimType,
++    Decision,
++    ReasonCode,
++    Thresholds,
++    Track,
++    Verdict,
++)
++
++__version__ = "2.0.0-proto"
++
++__all__ = [
++    "ClaimSpec",
++    "ClaimType",
++    "Decision",
++    "EvidenceAccumulator",
++    "Ledger",
++    "ReasonCode",
++    "Thresholds",
++    "Track",
++    "Verdict",
++    "adapt_proper_scoring",
++    "adapt_regime",
++    "decision_claims",
++    "enabled",
++    "engineering_claims",
++    "evaluate",
++    "merge_decision",
++    "prediction_claims",
++    "structural_claims",
++    "theory_claims",
++]
+diff --git a/src/core/evaluation/gate_v2/claims/__init__.py b/src/core/evaluation/gate_v2/claims/__init__.py
+new file mode 100644
+index 0000000..5255482
+--- /dev/null
++++ b/src/core/evaluation/gate_v2/claims/__init__.py
+@@ -0,0 +1,7 @@
++"""五类主张的判据实现（每类一个模块，互不共享"显著性"口径）。"""
++
++from __future__ import annotations
++
++from . import decision, engineering, prediction, structural, theory
++
++__all__ = ["decision", "engineering", "prediction", "structural", "theory"]
+diff --git a/src/core/evaluation/gate_v2/claims/decision.py b/src/core/evaluation/gate_v2/claims/decision.py
+new file mode 100644
+index 0000000..daa48ad
+--- /dev/null
++++ b/src/core/evaluation/gate_v2/claims/decision.py
+@@ -0,0 +1,209 @@
++"""决策场景主张（DECISION）：预算-覆盖、风险-成本下的期望效用。
++
++## 为什么这类主张必须脱离"猜中率显著性"
++
++"给定预算，最大化至少命中 m 位的概率"是**组合设计问题**：在无信息条件下每位独立
++均匀，命中概率只由"该位给几个号"决定，可以**精确枚举**（``6^5 = 7776`` 种分配），
++根本不需要统计检验。用 ΔNLL 门去量它，答案永远是"没有预测增益"——但它在运营上
++确实创造了价值（同样的钱买到更高的中奖覆盖），只是价值不体现在"猜得更准"。
++
++## 判据（精确性优先，统计性其次）
++
++1. **精确验证**：主张里的每个概率/组合数必须与精确计算一致（容差 ``1e-9``）。
++   这是硬约束：算错就是错，没有"显著"的余地。
++2. **预算可行**：``used ≤ limit``。硬约束。
++3. **期望效用**：配对（同期）效用差的单侧下界。
++   * 落地轨：下界 > 0（在声明成本模型下确实更优）；
++   * 探索轨：下界 ≥ −margin（不劣即可）。
++4. **风险约束**：CVaR（α=5% 尾部条件期望）不破声明底线。
++"""
++
++from __future__ import annotations
++
++import math
++from typing import Any, Sequence
++
++from ..taxonomy import (
++    ClaimSpec,
++    Decision,
++    Thresholds,
++    Track,
++    Verdict,
++    make_decision,
++)
++from ..taxonomy import (
++    ReasonCode as R,
++)
++
++
++def cvar(values: Sequence[float], alpha: float = 0.05) -> float | None:
++    """经验 CVaR（最差 ``alpha`` 分位条件均值，越小越危险）。"""
++    vals = sorted(float(x) for x in values)
++    if not vals:
++        return None
++    k = max(int(math.ceil(float(alpha) * len(vals))), 1)
++    return float(sum(vals[:k]) / k)
++
++
++def paired_utility_stats(
++    baseline: Sequence[float], candidate: Sequence[float]
++) -> dict[str, Any]:
++    """配对效用差的均值、se 与单侧 95% 下界（``-inf`` 表示样本不足）。"""
++    b = [float(x) for x in baseline]
++    c = [float(x) for x in candidate]
++    if len(b) != len(c) or len(b) < 2:
++        return {"n": min(len(b), len(c)), "mean": None, "se": None, "lower": None}
++    diffs = [ci - bi for bi, ci in zip(b, c)]
++    n = len(diffs)
++    mean = sum(diffs) / n
++    var = sum((d - mean) ** 2 for d in diffs) / (n - 1)
++    se = math.sqrt(var / n)
++    try:
++        from scipy import stats  # type: ignore
++
++        z = float(stats.t.ppf(0.95, n - 1))
++    except ImportError:  # scipy 缺失 → 退回正态分位（更保守）
++        z = 1.6448536269514722
++    return {
++        "n": n,
++        "mean": round(mean, 10),
++        "se": round(se, 10),
++        "lower": round(mean - z * se, 10),
++        "upper": round(mean + z * se, 10),
++    }
++
++
++def evaluate(claim: ClaimSpec, evidence: dict[str, Any], th: Thresholds) -> Decision:
++    """裁决一条决策场景主张。"""
++    track = Track(claim.track_value())
++    checks: dict[str, Any] = {}
++    stats: dict[str, Any] = {}
++    reasons: list[str] = []
++
++    # —— 1. 精确验证（硬约束）
++    exact = evidence.get("exact") or []
++    exact_ok = True
++    if exact:
++        for item in exact:
++            tol = float(item.get("tol", th.theory_abs_tol))
++            diff = abs(float(item.get("claimed")) - float(item.get("computed")))
++            ok = diff <= tol
++            stats.setdefault("exact", []).append(
++                {"name": item.get("name"), "claimed": item.get("claimed"),
++                 "computed": item.get("computed"), "abs_diff": diff, "ok": ok}
++            )
++            exact_ok = exact_ok and ok
++        checks["exact_verification"] = exact_ok
++        reasons.append(R.EXACT_VERIFICATION_OK if exact_ok else R.EXACT_VERIFICATION_FAILED)
++
++    # —— 2. 预算可行性（硬约束）
++    budget = evidence.get("budget")
++    if isinstance(budget, dict):
++        limit = float(budget.get("limit") or 0)
++        used = float(budget.get("used") or 0)
++        ok = bool(limit > 0 and used <= limit)
++        checks["budget"] = ok
++        stats["budget"] = {"limit": limit, "used": used}
++        reasons.append(R.BUDGET_RESPECTED if ok else R.BUDGET_VIOLATED)
++
++    # —— 3. 期望效用
++    util = evidence.get("utility") or {}
++    utility_ok = None
++    n_util = int(util.get("n") or 0)
++    if util.get("baseline") and util.get("candidate"):
++        st = paired_utility_stats(util["baseline"], util["candidate"])
++        stats["utility"] = st
++        n_util = int(st.get("n") or 0)
++        lower = st.get("lower")
++        if lower is not None:
++            if track is Track.LAND:
++                utility_ok = bool(lower > float(th.decision_utility_margin))
++                reasons.append(R.UTILITY_POSITIVE if utility_ok else R.UTILITY_NEGATIVE)
++            else:
++                utility_ok = bool(lower >= -abs(float(th.decision_utility_margin)))
++                reasons.append(
++                    R.UTILITY_POSITIVE if (st.get("mean") or 0) > 0 else R.UTILITY_NON_INFERIOR
++                )
++            checks["utility"] = utility_ok
++    elif util.get("mean") is not None and util.get("se") is not None:
++        mean = float(util["mean"])
++        se = float(util["se"])
++        try:
++            from scipy import stats as _s  # type: ignore
++
++            z = float(_s.t.ppf(0.95, max(int(util.get("n", 2)) - 1, 1)))
++        except ImportError:  # scipy 缺失 → 退回正态分位（更保守）
++            z = 1.6448536269514722
++        lower = mean - z * se
++        stats["utility"] = {"mean": mean, "se": se, "lower": round(lower, 10),
++                            "n": int(util.get("n") or 0)}
++        n_util = int(util.get("n") or 0)
++        utility_ok = bool(lower > 0) if track is Track.LAND else bool(lower >= -abs(
++            float(th.decision_utility_margin)))
++        checks["utility"] = utility_ok
++        reasons.append(R.UTILITY_POSITIVE if utility_ok else R.UTILITY_NEGATIVE)
++
++    # —— 4. 风险约束（CVaR）
++    risk = evidence.get("risk")
++    if isinstance(risk, dict) and risk.get("values"):
++        cv = cvar(risk["values"], float(risk.get("alpha", th.decision_cvar_alpha)))
++        floor = float(risk.get("floor", -math.inf))
++        ok = bool(cv is not None and cv >= floor)
++        checks["cvar"] = ok
++        stats["cvar"] = {"value": round(cv, 10) if cv is not None else None, "floor": floor}
++        if not ok:
++            reasons.append(R.CVAR_BREACH)
++
++    # —— 判定
++    if checks.get("exact_verification") is False:
++        return make_decision(
++            claim, Verdict.FAIL, reasons, checks=checks, stats=stats,
++            next_action="精确计算不一致：修实现或改主张，不接受近似含糊",
++        )
++    if checks.get("budget") is False:
++        return make_decision(
++            claim, Verdict.FAIL, reasons, checks=checks, stats=stats,
++            next_action="超预算：该分配不可执行",
++        )
++    if checks.get("cvar") is False:
++        return make_decision(
++            claim, Verdict.FAIL, reasons, checks=checks, stats=stats,
++            next_action="尾部风险破界：降低注数或改分配",
++        )
++    if checks.get("utility") is False and (stats.get("utility") or {}).get("lower") is not None \
++            and (stats["utility"]["upper"] < 0):
++        return make_decision(
++            claim, Verdict.FAIL, reasons, checks=checks, stats=stats,
++            next_action="效用显著为负：换回基线策略",
++        )
++
++    exact_required = bool(exact)
++    if (not exact_required or checks.get("exact_verification") is True) \
++            and checks.get("budget", True) is True and checks.get("utility") is True \
++            and checks.get("cvar", True) is True:
++        return make_decision(
++            claim, Verdict.PASS,
++            list(dict.fromkeys(reasons + [R.UTILITY_NON_INFERIOR])),
++            checks=checks, stats=stats,
++            next_action="决策主张成立：可按该分配上线（仍需回滚开关）",
++        )
++
++    needed = None
++    if n_util and (stats.get("utility") or {}).get("se"):
++        se = float(stats["utility"]["se"])
++        sd = se * math.sqrt(n_util)
++        target = abs(float(th.decision_utility_margin)) or 1e-6
++        needed = int(math.ceil((1.645514 * sd / target) ** 2)) if sd > 0 else None
++    return make_decision(
++        claim, Verdict.INCONCLUSIVE,
++        list(dict.fromkeys(reasons + [R.EVIDENCE_INSUFFICIENT])),
++        checks=checks, stats=stats, required_n=needed,
++        next_action=(
++            "精确性/预算已成立，但效用证据不足：继续累积同期配对结果"
++            if checks.get("utility") is None or checks.get("utility") is False else
++            "补齐精确验证与预算约束后重评"
++        ),
++    )
++
++
++__all__ = ["cvar", "evaluate", "paired_utility_stats"]
+diff --git a/src/core/evaluation/gate_v2/claims/engineering.py b/src/core/evaluation/gate_v2/claims/engineering.py
+new file mode 100644
+index 0000000..7ffa92f
+--- /dev/null
++++ b/src/core/evaluation/gate_v2/claims/engineering.py
+@@ -0,0 +1,192 @@
++"""工程性能主张（ENGINEERING）：延迟、内存、稳定性、可复现。
++
++## 为什么"显著更负的 ΔNLL"在这里是错的口径
++
++工程主张问的是**等价性**：新实现不会比旧实现慢/占更多内存/更不稳定。这本质是一个
++**非劣检验**（TOST），而不是"是否显著更好"。用 ΔNLL 门去量工程改动，只会得到一个
++与问题无关的答案：工程改动本来就不该改变预测分布。
++
++## 判据（硬约束 + 统计等价性）
++
++| 项 | 类型 | 判据 |
++|---|---|---|
++| 确定性 | 硬约束 | 同种子 N 次运行输出摘要必须唯一（``unique_outputs == 1``） |
++| 稳定性 | 硬约束 | 观测周期内失败次数为 0，且周期数 ≥ 下限 |
++| 可复现 | 硬约束 | 产物摘要与声明一致 |
++| 延迟 | TOST | 配对对数比值的 90% CI 完全落在 ``±margin`` 内 |
++| 内存 | TOST | 同上 |
++
++判定规则：
++* 任一硬约束违反 → ``FAIL``（工程问题无需统计推断，直接可观测）；
++* TOST 双侧 CI 落在容差内 → ``PASS``；
++* CI 越界且方向为退化 → ``FAIL_LATENCY_REGRESSED`` / ``FAIL_MEMORY_REGRESSED``；
++* CI 太宽（配对样本不足或方差过大）→ ``INCONCLUSIVE`` + 所需配对数。
++"""
++
++from __future__ import annotations
++
++import math
++from typing import Any, Sequence
++
++from ..taxonomy import (
++    ClaimSpec,
++    Decision,
++    Thresholds,
++    Verdict,
++    make_decision,
++)
++from ..taxonomy import (
++    ReasonCode as R,
++)
++
++
++def _t_crit(df: int, alpha_two_sided: float = 0.10) -> float:
++    """TOST 用的双侧临界值（默认 90% CI ⇒ 两个单侧各 5%）。"""
++    try:
++        from scipy import stats  # type: ignore
++
++        return float(stats.t.ppf(1.0 - alpha_two_sided / 2.0, max(int(df), 1)))
++    except ImportError:  # scipy 缺失 → 正态近似（仅影响保守度）
++        return 1.6448536269514722
++
++
++def tost_log_ratio(
++    baseline: Sequence[float],
++    candidate: Sequence[float],
++    margin: float,
++) -> dict[str, Any]:
++    """配对对数比值的 TOST：返回 ``{n, mean, se, lo, hi, equivalent, direction}``。"""
++    b = [float(x) for x in baseline]
++    c = [float(x) for x in candidate]
++    if len(b) != len(c) or len(b) < 2:
++        raise ValueError(f"配对样本须等长且 ≥2: {len(b)} vs {len(c)}")
++    diffs = [math.log(max(ci, 1e-12)) - math.log(max(bi, 1e-12)) for bi, ci in zip(b, c)]
++    n = len(diffs)
++    mean = sum(diffs) / n
++    var = sum((d - mean) ** 2 for d in diffs) / (n - 1)
++    se = math.sqrt(var / n)
++    half = _t_crit(n - 1) * se
++    lo, hi = mean - half, mean + half
++    equivalent = bool(hi <= margin and lo >= -margin)
++    direction = "regressed" if lo > margin else ("improved" if hi < -margin else "flat")
++    # 达到 TOST 结论所需配对数（按当前 se 缩放）
++    n_needed = None
++    if se > 0 and abs(mean) < margin:
++        # 需要 half_width ≈ (margin - |mean|) ⇒ n' = n*(half/half_target)²
++        target_half = max(margin - abs(mean), 1e-9)
++        n_needed = int(math.ceil(n * (half / target_half) ** 2))
++    return {
++        "n": n,
++        "mean_log_ratio": round(mean, 8),
++        "se": round(se, 8),
++        "ci90": [round(lo, 6), round(hi, 6)],
++        "margin": margin,
++        "equivalent": equivalent,
++        "direction": direction,
++        "n_needed": n_needed,
++    }
++
++
++def evaluate(claim: ClaimSpec, evidence: dict[str, Any], th: Thresholds) -> Decision:
++    """裁决一条工程性能主张。"""
++    checks: dict[str, Any] = {}
++    reasons: list[str] = []
++    stats: dict[str, Any] = {"margin_log_ratio": th.eng_log_margin}
++    hard_fail = False
++
++    det = evidence.get("determinism") or {}
++    if det:
++        runs = int(det.get("n_runs") or 0)
++        uniq = int(det.get("unique_outputs") or 0)
++        ok = bool(runs >= th.eng_n_runs_for_determinism and uniq == 1)
++        checks["determinism"] = ok
++        stats["determinism"] = {"n_runs": runs, "unique_outputs": uniq}
++        if not ok:
++            hard_fail = True
++            reasons.append(R.NONDETERMINISTIC)
++
++    stab = evidence.get("stability") or {}
++    if stab:
++        cycles = int(stab.get("cycles") or 0)
++        failures = int(stab.get("failures") or 0)
++        ok = bool(cycles >= 1 and failures == 0)
++        checks["stability"] = ok
++        stats["stability"] = {"cycles": cycles, "failures": failures}
++        if not ok:
++            hard_fail = True
++            reasons.append(R.UNSTABLE)
++
++    repro = evidence.get("reproducibility")
++    if isinstance(repro, dict):
++        ok = bool(repro.get("digest_match"))
++        checks["reproducibility"] = ok
++        if not ok:
++            hard_fail = True
++            reasons.append(R.NOT_REPRODUCIBLE)
++
++    for metric, code_ok, code_bad, key in (
++        ("latency", R.LATENCY_WITHIN_TOLERANCE, R.LATENCY_REGRESSED, "lat"),
++        ("memory", R.MEMORY_WITHIN_TOLERANCE, R.MEMORY_REGRESSED, "mem"),
++    ):
++        block = evidence.get(metric)
++        if not isinstance(block, dict):
++            checks[metric] = None
++            continue
++        base = block.get("baseline")
++        cand = block.get("candidate")
++        if not base or not cand:
++            checks[metric] = None
++            continue
++        out = tost_log_ratio(base, cand, th.eng_log_margin)
++        stats[metric] = out
++        checks[metric] = out["equivalent"]
++        if out["equivalent"]:
++            reasons.append(code_ok)
++        elif out["direction"] == "regressed":
++            reasons.append(code_bad)
++        else:
++            reasons.append(R.UNDERPOWERED)
++        # 记录配对样本是否达到下限
++        checks[f"{metric}_enough_pairs"] = out["n"] >= th.eng_min_pairs
++
++    if hard_fail:
++        return make_decision(
++            claim, Verdict.FAIL, reasons, checks=checks, stats=stats,
++            next_action="先修工程缺陷（确定性/稳定性/可复现），再谈性能对比",
++        )
++
++    regressed = any(
++        (checks.get(m) is False and (stats.get(m) or {}).get("direction") == "regressed")
++        for m in ("latency", "memory")
++    )
++    if regressed:
++        return make_decision(
++            claim, Verdict.FAIL, reasons, checks=checks, stats=stats,
++            next_action="存在可观测的性能退化：优化或回滚，不得以「预测更准」抵偿",
++        )
++
++    measured = [m for m in ("latency", "memory") if checks.get(m) is not None]
++    if measured and all(checks[m] is True for m in measured):
++        return make_decision(
++            claim, Verdict.PASS, reasons or [R.NON_INFERIOR],
++            checks=checks, stats=stats,
++            next_action="工程等价成立：可进入探索轨合并",
++        )
++
++    needed = [
++        (stats.get(m) or {}).get("n_needed") for m in measured
++        if (stats.get(m) or {}).get("n_needed")
++    ]
++    return make_decision(
++        claim, Verdict.INCONCLUSIVE,
++        list(dict.fromkeys(reasons + [R.EVIDENCE_INSUFFICIENT, R.UNDERPOWERED])),
++        checks=checks, stats=stats,
++        required_n=max(needed) if needed else None,
++        next_action=(
++            f"补配对基线（当前 {measured} 的 CI 宽于容差；建议 ≥{max(needed) if needed else th.eng_min_pairs} 对）"
++            if measured else "提供 latency/memory 的配对基线样本后重评"
++        ),
++    )
++
++
++__all__ = ["evaluate", "tost_log_ratio"]
+diff --git a/src/core/evaluation/gate_v2/claims/prediction.py b/src/core/evaluation/gate_v2/claims/prediction.py
+new file mode 100644
+index 0000000..536cff8
+--- /dev/null
++++ b/src/core/evaluation/gate_v2/claims/prediction.py
+@@ -0,0 +1,205 @@
++"""预测边际主张（PREDICTION）：唯一允许用「ΔNLL 显著为负」裁决的主张类型。
++
++## 判据（按轨道分开，全部任意时有效）
++
++记 ``Δ_t = NLL(模型) − NLL(均匀)``，``S_n = Σ_t Δ_t``，``X_t = −Δ_t``。
++
++| 判据 | 统计量 | 通过条件 |
++|---|---|---|
++| 主证据 | 模型 e 值 ``exp(−S_n) = ∏ 10·q_t(y_t)`` | ``log ≥ log(1/α_track)`` |
++| 伤害（硬失败） | 反向 e 值 ``exp(+S_n)`` | 未跨过 ``log(1/α_harm)`` 才可继续 |
++| 达到 MME（落地 PASS） | 检验 ``H0: E[Δ] ≥ −MME`` 的 e 值 | **跨过**门槛 ⇒ 有证据效应强于 MME |
++| 弱于 MME（落地 FAIL） | 检验 ``H0: E[Δ] ≤ −MME`` 的 e 值 | **跨过**门槛 ⇒ 有证据效应弱于 MME |
++| 非劣（探索） | 检验 ``H0: E[Δ] ≥ +ni_margin`` 的 e 值 | 跨过门槛 ⇒ 未比基线差出容差 |
++| 窗口一致（落地） | 各窗口 ``S^{(w)} < 0`` | 全部为负 |
++
++## 与旧口径的三处实质差异
++
++1. **不再用固定样本 t 检验**。日循环每期都看，固定样本口径的误报率会膨胀；e 过程
++   的 Ville 界对"随时看"成立，不需要事先定 n，也不需要校正查看次数。
++2. **把"没显著"拆成三件事**：证据还不够（``INCONCLUSIVE`` + 所需样本量）、证据显示
++   效应达不到 MME（``FAIL_SIGNAL_ABSENT``，带 α 控制）、证据显示比基线更差
++   （``FAIL_SIGNIFICANT_HARM``）。旧口径把前两者都写成 ``HOLD``。
++3. **不可判定性显式化**：若达到 80% 功效所需样本量超过可达预算
++   （``FEASIBLE_SAMPLES``），判 ``INCONCLUSIVE`` 并置
++   ``UNRESOLVABLE_AT_FEASIBLE_N``——**停止在没有希望的假设上反复花算力**，
++   而不是每期重跑同一个欠功效检验。
++"""
++
++from __future__ import annotations
++
++import math
++from typing import Any
++
++from .. import evalue as ev
++from .. import power as pw
++from ..taxonomy import (
++    ClaimSpec,
++    Decision,
++    Thresholds,
++    Track,
++    Verdict,
++    make_decision,
++)
++from ..taxonomy import (
++    ReasonCode as R,
++)
++
++#: 可达样本上限：仓库现有全部历史 7794 期 × 5 位 ≈ 38,970 个位置-期。
++#: 超过它的功效需求视为"在可达数据规模内不可判定"，不再鼓励重复试验。
++FEASIBLE_SAMPLES = 39_000
++
++
++def _sigma_of(evidence: dict, th: Thresholds) -> float:
++    """优先用证据自带 σ，其次用一阶/二阶矩，最后回落到校准常数。"""
++    for key in ("sigma", "sigma_delta_nll"):
++        val = evidence.get(key)
++        try:
++            if val is not None and float(val) > 0:
++                return float(val)
++        except (TypeError, ValueError):
++            pass
++    if evidence.get("delta_sq_sum") is not None and evidence.get("n"):
++        s = pw.sigma_from_moments(int(evidence["n"]), float(evidence.get("delta_sum", 0.0)),
++                                  float(evidence["delta_sq_sum"]))
++        if s:
++            return s
++    if evidence.get("deltas"):
++        s = pw.sigma_from_deltas(evidence["deltas"])
++        if s:
++            return s
++    return float(th.sigma_delta_nll)
++
++
++def evaluate(claim: ClaimSpec, evidence: dict[str, Any], th: Thresholds) -> Decision:
++    """裁决一条预测边际主张。``evidence`` 必填 ``n`` 与 ``delta_sum``。"""
++    track = Track(claim.track_value())
++    alpha = th.for_track(track)
++    n = int(evidence.get("n") or 0)
++    delta_sum = float(evidence.get("delta_sum") or 0.0)
++    stats: dict[str, Any] = {"n": n, "delta_sum": round(delta_sum, 8), "alpha": alpha}
++
++    if n <= 0:
++        return make_decision(
++            claim, Verdict.INCONCLUSIVE,
++            [R.EVIDENCE_INSUFFICIENT, R.UNDERPOWERED],
++            stats=stats, next_action="积累逐样本 ΔNLL 后重评",
++            note="没有可用样本：不裁决（不等于否）",
++        )
++
++    mme = float(claim.mme if claim.mme is not None else th.mme_prediction)
++    sigma = _sigma_of(evidence, th)
++    mean = delta_sum / n
++    log_e_main = ev.log_evalue_from_delta_sum(delta_sum)
++    log_e_harm = ev.log_harm_evalue(delta_sum)
++    log_e_land = ev.log_ville_threshold(th.alpha_land)
++    log_e_track = ev.log_ville_threshold(alpha)
++    # 落地边界 θ* = −MME：一条主张要么被证明"效应强于 MME"（PASS），要么被证明
++    # "弱于 MME"（FAIL），中间是 INCONCLUSIVE。两个方向都用同一 ε 门槛，互为镜像。
++    log_e_at_least_mme = ev.log_evalue_mu_at_least(-mme, delta_sum, n, sigma)
++    log_e_below_mme = ev.log_evalue_mu_at_most(-mme, delta_sum, n, sigma)
++    log_e_ni = ev.log_evalue_mu_at_least(th.ni_margin, delta_sum, n, sigma)
++    log_e_harm_thr = ev.log_ville_threshold(th.alpha_harm)
++
++    if evidence.get("deltas"):
++        clipped, _ = ev.clipped_sum(evidence["deltas"], th.clip_c)
++        stats["log_e_betting"] = round(ev.log_evalue_betting_mixture(
++            clipped, n, th.clip_c, th.bet_grid), 6)
++
++    required_n = pw.n_required_eprocess(mme, sigma, alpha, th.target_power)
++    required_n_decision = int(math.ceil(
++        th.design_factor * ev.n_required_subgaussian(mme, sigma, th.alpha_land, th.target_power)
++    ))
++    power_now = pw.power_eprocess(n, mme, sigma, alpha)
++    stats.update(
++        {
++            "delta_nll_mean": round(mean, 8),
++            "sigma": round(sigma, 6),
++            "mme": mme,
++            "log_e_main": round(log_e_main, 6),
++            "log_e_threshold": round(log_e_track, 6),
++            "log_e_harm": round(log_e_harm, 6),
++            "log_e_at_least_mme": round(log_e_at_least_mme, 6),
++            "log_e_below_mme": round(log_e_below_mme, 6),
++            "log_e_non_inferior": round(log_e_ni, 6),
++            "mde_fixed_at_n": round(pw.mde_fixed(n, sigma), 6),
++            "n_required_pass": required_n,
++            "n_required_decision": required_n_decision,
++            "required_periods": int(math.ceil(required_n / 5.0)),
++            "feasible": bool(required_n <= FEASIBLE_SAMPLES),
++            "decision_feasible": bool(required_n_decision <= FEASIBLE_SAMPLES),
++            "power_at_current_n": round(float(power_now), 4),
++        }
++    )
++
++    windows = evidence.get("windows") or []
++    win_ok = bool(windows) and all(float(w.get("delta_sum", 0.0)) < 0.0 for w in windows)
++    checks = {
++        "evidence_crossed": bool(log_e_main >= log_e_track),
++        "harm_significant": bool(log_e_harm >= log_e_harm_thr),
++        "proven_effect_at_least_mme": bool(log_e_at_least_mme >= log_e_land),
++        "proven_effect_below_mme": bool(log_e_below_mme >= log_e_land),
++        "non_inferior": bool(log_e_ni >= log_e_track),
++        "windows_consistent": win_ok,
++        "reproducible": bool(claim.reproducible),
++    }
++
++    # 1) 伤害是硬失败：比均匀更差的证据一旦成立，任何轨道都不放行
++    if checks["harm_significant"]:
++        return make_decision(
++            claim, Verdict.FAIL,
++            [R.SIGNIFICANT_HARM, R.INFERIOR],
++            checks=checks, stats=stats, power=power_now,
++            next_action="收回影响力并回到均匀/确定性轮转；先查实现缺陷再谈创新",
++        )
++
++    if track is Track.LAND:
++        window_req = max(int(th.min_windows_land), 1)
++        has_windows = len(windows) >= window_req
++        if (checks["evidence_crossed"] and checks["proven_effect_at_least_mme"]
++                and (checks["windows_consistent"] or not has_windows)):
++            return make_decision(
++                claim, Verdict.PASS,
++                [R.EVIDENCE_SUFFICIENT, R.EVIDENCE_ANYTIME_VALID]
++                + ([R.OOS_REPLICATED] if win_ok else []),
++                checks=checks, stats=stats, power=power_now,
++                next_action="可进入落地评审（仍需回归与回滚演练）",
++            )
++        if checks["proven_effect_below_mme"]:
++            return make_decision(
++                claim, Verdict.FAIL,
++                [R.SIGNAL_ABSENT],
++                checks=checks, stats=stats, power=power_now,
++                next_action="证据显示效应弱于声明 MME：不做生产投放；若要救活须换机制/换信息源",
++                note=f"已达 α={th.alpha_land} 证据显示效应弱于 MME={mme}",
++            )
++    else:  # 探索轨：只要正证据 + 非劣即可；不因"没信号"判 FAIL
++        if checks["evidence_crossed"] and mean < 0.0:
++            return make_decision(
++                claim, Verdict.PASS,
++                [R.EVIDENCE_SUFFICIENT, R.EVIDENCE_ANYTIME_VALID],
++                checks=checks, stats=stats, power=power_now,
++                next_action="允许以开关默认关闭的形式合并（探索轨）；准备落地轨复验",
++            )
++
++    reasons = [R.EVIDENCE_INSUFFICIENT, R.UNDERPOWERED]
++    if not stats["decision_feasible"]:
++        reasons.append(R.UNRESOLVABLE_AT_FEASIBLE_N)
++    return make_decision(
++        claim, Verdict.INCONCLUSIVE, reasons, checks=checks, stats=stats,
++        required_n=required_n if stats["feasible"] else None, power=power_now,
++        next_action=(
++            f"再积累 ~{max(required_n - n, 0)} 个位置-期（约 "
++            f"{math.ceil(max(required_n - n, 0) / 5.0)} 期）后复评正证据；"
++            f"要判定是否达到 MME={mme} 另需 {stats['n_required_decision']} 个位置-期"
++            if stats["feasible"] else
++            "该效应在可达数据规模内不可判定：改为降低方差/换更强设计，停止重复同一检验"
++        ),
++        note=(
++            "未达功效 ⇒ INCONCLUSIVE（不得读作否）；"
++            f"MME={mme}，当前 MDE={stats['mde_fixed_at_n']}"
++        ),
++    )
++
++
++__all__ = ["FEASIBLE_SAMPLES", "evaluate"]
+diff --git a/src/core/evaluation/gate_v2/claims/structural.py b/src/core/evaluation/gate_v2/claims/structural.py
+new file mode 100644
+index 0000000..502f20c
+--- /dev/null
++++ b/src/core/evaluation/gate_v2/claims/structural.py
+@@ -0,0 +1,245 @@
++"""结构与机制主张（STRUCTURAL）：某机制导致某现象。
++
++## 为什么不能用 ΔNLL 显著性裁决
++
++"换球之后某位数字偏热"、"某种日历结构造成转移依赖"这类主张，其核心是**因果/机制
++陈述**，不是"我的分布更准"。对它做 ΔNLL 检验只会问"能不能预测得更准"，而机制可能
++只在特定子样本、特定方向成立（例如只在换球后 200 期内），全样本平均效应接近 0。
++用一把全样本 ΔNLL 尺子去量，必然把真实机制与噪声一起判掉。
++
++## 判据（四条，缺一不可；每条都可单独证伪）
++
++1. **样本外复现**：主张必须在**未参与发现**的数据段上独立复现（方向一致且证据跨过
++   门槛）。发现段与复现段必须分离，这是防"事后挑选"的最低要求。
++2. **特异性 / 不变性**：把机制标签打乱（置换零分布）后，同一统计量不应检出。
++   若打乱标签也能检出 ⇒ 该统计量对"机制"不敏感，主张的特异性被证伪。
++3. **消融必要性**：去掉机制（消融）后效应应当消失。若去掉机制效应仍在，说明真正
++   起作用的不是所声称的机制（可能是混杂、泄漏或管线假象）。
++4. **剂量-反应（可选，若主张声明单调）**：机制强度递增时效应应单调递增。
++
++判定与旧口径的差异：**没有一条依赖"全样本 ΔNLL 显著"**；每一条都是可独立复现的
++实验设计结论。任何一条因样本不足而无法判定 → ``INCONCLUSIVE``，并给出所需样本量。
++"""
++
++from __future__ import annotations
++
++import math
++from typing import Any
++
++from .. import evalue as ev
++from .. import power as pw
++from ..taxonomy import (
++    ClaimSpec,
++    Decision,
++    Thresholds,
++    Track,
++    Verdict,
++    make_decision,
++)
++from ..taxonomy import (
++    ReasonCode as R,
++)
++
++
++def _kendall_tau(xs: list[float], ys: list[float]) -> float:
++    """Kendall τ-a（不需要 scipy；n 小，O(n²) 足够）。"""
++    n = len(xs)
++    if n < 2 or len(ys) != n:
++        return 0.0
++    conc = disc = 0
++    for i in range(n):
++        for j in range(i + 1, n):
++            s = (xs[i] - xs[j]) * (ys[i] - ys[j])
++            if s > 0:
++                conc += 1
++            elif s < 0:
++                disc += 1
++    total = n * (n - 1) / 2.0
++    return float((conc - disc) / total) if total else 0.0
++
++
++def _seg(seg: Any) -> tuple[int, float] | None:
++    if not isinstance(seg, dict):
++        return None
++    try:
++        n = int(seg.get("n") or 0)
++        s = float(seg.get("delta_sum"))
++    except (TypeError, ValueError):
++        return None
++    if n <= 0 or not math.isfinite(s):
++        return None
++    return n, s
++
++
++def evaluate(claim: ClaimSpec, evidence: dict[str, Any], th: Thresholds) -> Decision:
++    """裁决一条结构与机制主张（四条判据 + 三态）。"""
++    track = Track(claim.track_value())
++    alpha = th.for_track(track)
++    log_thr = ev.log_ville_threshold(alpha)
++    stats: dict[str, Any] = {"alpha": alpha}
++    checks: dict[str, Any] = {}
++    reasons: list[str] = []
++
++    if evidence.get("evidence_artifact") is False or (
++        "evidence_artifact" not in evidence and evidence.get("artifact_required") is True
++    ):
++        return make_decision(
++            claim, Verdict.INCONCLUSIVE,
++            [R.EVIDENCE_ARTIFACT_MISSING, R.EVIDENCE_INSUFFICIENT],
++            stats=stats, next_action="补齐可复现的实验产物（脚本/种子/输出）后重评",
++            note="没有可复现的实验产物时，任何「结论」都不构成证据，但也不能据此判失败",
++        )
++
++    declared = float(claim.declared_effect if claim.declared_effect is not None
++                     else th.mme_prediction)
++    sigma = float(evidence.get("sigma") or th.sigma_delta_nll)
++
++    # —— 1. 样本外复现
++    rep = _seg(evidence.get("replication"))
++    disc = _seg(evidence.get("discovery"))
++    replicated = False
++    if rep is None:
++        reasons.append(R.EVIDENCE_INSUFFICIENT)
++        checks["replication"] = None
++    else:
++        n_rep, s_rep = rep
++        log_e = -s_rep
++        replicated = bool(log_e >= log_thr and s_rep < 0)
++        checks["replication"] = replicated
++        stats.update(
++            {
++                "replication_n": n_rep,
++                "replication_delta_nll": round(s_rep / n_rep, 8),
++                "replication_log_e": round(log_e, 6),
++                "replication_threshold": round(log_thr, 6),
++            }
++        )
++        if disc is not None:
++            n_d, s_d = disc
++            stats["discovery_delta_nll"] = round(s_d / n_d, 8)
++            stats["discovery_replication_sign_match"] = bool(s_d < 0 and s_rep < 0)
++            checks["sign_match"] = bool(s_d < 0 and s_rep < 0)
++        if not replicated:
++            n_req = pw.n_required_eprocess(declared, sigma, alpha, th.target_power)
++            stats["n_required_replication"] = n_req
++            checks["adequately_designed"] = bool(n_rep >= n_req)
++            reasons.append(R.UNDERPOWERED if n_rep < n_req else R.OOS_NOT_REPLICATED)
++
++    # —— 2. 特异性（置换零分布）
++    spec = evidence.get("specificity")
++    spec_ok = None
++    if isinstance(spec, dict):
++        null_max = spec.get("null_log_e_max")
++        if null_max is None and spec.get("permuted_delta_sums"):
++            null_max = max(-float(s) for s in spec["permuted_delta_sums"])
++        if null_max is not None:
++            spec_ok = bool(float(null_max) < ev.log_ville_threshold(th.alpha_specificity))
++            checks["specificity"] = spec_ok
++            stats["specificity_null_log_e_max"] = round(float(null_max), 6)
++            stats["n_nulls"] = spec.get("n_nulls")
++            if not spec_ok:
++                reasons.append(R.SPECIFICITY_BROKEN)
++    if spec_ok is None:
++        checks["specificity"] = None
++
++    # —— 3. 消融必要性
++    abl = evidence.get("ablation")
++    necessity_ok = None
++    if isinstance(abl, dict):
++        w = _seg(abl.get("with"))
++        w_o = _seg(abl.get("without"))
++        min_gap = float(abl.get("min_gap", max(declared * 0.5, 1e-6)))
++        if w is not None and w_o is not None:
++            eff_w = -w[1] / w[0]
++            eff_wo = -w_o[1] / w_o[0]
++            gap = eff_w - eff_wo
++            necessity_ok = bool(gap >= min_gap)
++            checks["necessity"] = necessity_ok
++            stats.update(
++                {
++                    "effect_with_mechanism": round(eff_w, 8),
++                    "effect_without_mechanism": round(eff_wo, 8),
++                    "ablation_gap": round(gap, 8),
++                    "ablation_min_gap": min_gap,
++                }
++            )
++            if not necessity_ok:
++                n_req = pw.n_required_eprocess(max(min_gap, declared), sigma, alpha,
++                                               th.target_power)
++                checks["ablation_adequately_powered"] = bool(
++                    min(w[0], w_o[0]) >= n_req / 2
++                )
++                reasons.append(
++                    R.NECESSITY_BROKEN if checks["ablation_adequately_powered"]
++                    else R.UNDERPOWERED
++                )
++    if necessity_ok is None:
++        checks["necessity"] = None
++
++    # —— 4. 剂量-反应（仅当主张声明要求）
++    dose = evidence.get("dose_response")
++    dose_ok = None
++    dose_required = bool((claim.payload or {}).get("require_dose_response", False))
++    if isinstance(dose, dict):
++        levels = [float(x) for x in (dose.get("levels") or [])]
++        effects = [float(x) for x in (dose.get("effects") or [])]
++        min_tau = float(dose.get("min_kendall", 0.7))
++        if len(levels) >= 3 and len(levels) == len(effects):
++            tau = _kendall_tau(levels, effects)
++            dose_ok = bool(tau >= min_tau)
++            checks["dose_response"] = dose_ok
++            stats.update({"dose_kendall_tau": round(tau, 4), "dose_min_tau": min_tau})
++            if not dose_ok and dose_required:
++                reasons.append(R.DOSE_RESPONSE_FLAT)
++    if dose_ok is None:
++        checks["dose_response"] = None
++
++    checks["reproducible"] = bool(claim.reproducible)
++    stats["track"] = track.value
++
++    # —— 判定
++    hard_fail = checks.get("specificity") is False or checks.get("necessity") is False
++    if hard_fail or (dose_required and checks.get("dose_response") is False):
++        return make_decision(
++            claim, Verdict.FAIL, reasons or [R.EVIDENCE_INSUFFICIENT],
++            checks=checks, stats=stats, power=None,
++            next_action=(
++                "特异性被证伪：换统计量或重新定义机制标签"
++                if checks.get("specificity") is False else
++                "机制非必要：检查混杂/泄漏，或把主张改写为「相关」而非「机制」"
++                if checks.get("necessity") is False else
++                "剂量-反应不单调：主张的机制强度定义可疑"
++            ),
++        )
++    replication_failed_with_power = (
++        checks.get("replication") is False and checks.get("adequately_designed") is True
++    )
++    if replication_failed_with_power:
++        return make_decision(
++            claim, Verdict.FAIL, reasons, checks=checks, stats=stats,
++            next_action="设计已足功效仍未复现：主张不成立（可保留为历史负结果）",
++        )
++    if replicated and spec_ok is True and necessity_ok is True and (
++        not dose_required or dose_ok is True
++    ):
++        return make_decision(
++            claim, Verdict.PASS,
++            [R.OOS_REPLICATED, R.SPECIFICITY_OK, R.NECESSITY_OK]
++            + ([R.DOSE_RESPONSE_MONOTONE] if dose_ok else []),
++            checks=checks, stats=stats,
++            next_action="机制主张成立：可进入探索轨合并，落地需独立复现轮次",
++        )
++
++    pending = [k for k, v in checks.items() if v is None]
++    n_req = pw.n_required_eprocess(declared, sigma, alpha, th.target_power)
++    return make_decision(
++        claim, Verdict.INCONCLUSIVE,
++        list(dict.fromkeys(reasons + [R.EVIDENCE_INSUFFICIENT])),
++        checks=checks, stats=stats,
++        required_n=n_req,
++        next_action=f"补齐判据 {pending}（复现段约需 {n_req} 个位置-期）后重评",
++        note="四条判据未全部成立前不下否结论",
++    )
++
++
++__all__ = ["evaluate"]
+diff --git a/src/core/evaluation/gate_v2/claims/theory.py b/src/core/evaluation/gate_v2/claims/theory.py
+new file mode 100644
+index 0000000..f3e8f38
+--- /dev/null
++++ b/src/core/evaluation/gate_v2/claims/theory.py
+@@ -0,0 +1,226 @@
++"""理论主张（THEORY）：证明检查 + 可证伪预言 + 独立复现。
++
++## 为什么理论主张需要自己的判据
++
++"e 过程的误报率 ≤ α"、"重启混合的延迟是 O(log T)"、"定向轮转不制造伪结构"——
++这些是**数学陈述**，不是统计假设。用 ΔNLL 门去量它们，等于用体温计测电压。
++
++## 判据（三层，全部可机检）
++
++1. **恒等式/不等式检查**：主张里写出的每条可数值验证的关系（鞅性质 ``E[M]=1``、
++   先验归一 ``Σπ_s = 1``、递推等价于定义式、界 ``P ≤ α``）必须与计算值一致。
++   * 数值恒等式：绝对误差 ≤ ``1e-9``；
++   * 蒙特卡洛验证的界：实测值须满足声明的不等式（如误报率 ≤ α + 3σ_MC）。
++2. **可证伪预言**：主张必须附带至少一条**事前登记**的预言（度量 + 方向 + 阈值），
++   并给出检验结果。预言被否证且功效足够 ⇒ ``FAIL``；功效不足 ⇒ ``INCONCLUSIVE``。
++3. **独立复现**：另一份实现/脚本在声明容差内复现关键数字（相对误差 ≤ ``1e-6``）。
++
++``payload`` 中登记 ``pre_registered=True`` 才承认该预言是"事前"的；没有登记标记的
++预言只作为"事后观察"，不计入通过条件（防 p-hacking）。
++"""
++
++from __future__ import annotations
++
++from typing import Any
++
++from .. import evalue as ev
++from .. import power as pw
++from ..taxonomy import (
++    ClaimSpec,
++    Decision,
++    Thresholds,
++    Track,
++    Verdict,
++    make_decision,
++)
++from ..taxonomy import (
++    ReasonCode as R,
++)
++
++
++def _check_identities(items: list[dict], tol: float, stats: dict) -> bool | None:
++    if not items:
++        return None
++    ok_all = True
++    rows = []
++    for it in items:
++        claimed = float(it.get("claimed"))
++        computed = float(it.get("computed"))
++        rel = it.get("rel_tol")
++        abs_diff = abs(claimed - computed)
++        if rel is not None:
++            denom = max(abs(claimed), abs(computed), 1e-12)
++            ok = (abs_diff / denom) <= float(rel)
++            rows.append({"name": it.get("name"), "rel_diff": abs_diff / denom, "ok": ok})
++        else:
++            ok = abs_diff <= float(it.get("tol", tol))
++            rows.append({"name": it.get("name"), "abs_diff": abs_diff, "ok": ok})
++        ok_all = ok_all and ok
++    stats["identities"] = rows
++    return ok_all
++
++
++def evaluate(claim: ClaimSpec, evidence: dict[str, Any], th: Thresholds) -> Decision:
++    """裁决一条理论主张。"""
++    track = Track(claim.track_value())
++    alpha = th.for_track(track)
++    checks: dict[str, Any] = {}
++    stats: dict[str, Any] = {"alpha": alpha}
++    reasons: list[str] = []
++
++    ident = _check_identities(evidence.get("identities") or [], th.theory_abs_tol, stats)
++    checks["identities"] = ident
++    if ident is True:
++        reasons.append(R.IDENTITY_VERIFIED)
++    elif ident is False:
++        reasons.append(R.IDENTITY_VIOLATED)
++
++    # 独立复现
++    rep_items = evidence.get("independent_replication") or []
++    rep_ok = None
++    if rep_items:
++        rep_ok = True
++        rows = []
++        for it in rep_items:
++            reported = float(it.get("reported"))
++            reproduced = float(it.get("reproduced"))
++            rel_tol = float(it.get("rel_tol", th.theory_rel_tol))
++            denom = max(abs(reported), 1e-12)
++            diff = abs(reported - reproduced) / denom
++            ok = diff <= rel_tol
++            rows.append({"name": it.get("name"), "rel_diff": diff, "ok": ok})
++            rep_ok = rep_ok and ok
++        stats["independent_replication"] = rows
++        checks["independent_replication"] = rep_ok
++        reasons.append(R.INDEPENDENT_REPLICATION_OK if rep_ok
++                       else R.INDEPENDENT_REPLICATION_FAILED)
++
++    # 可证伪预言
++    preds = evidence.get("predictions") or []
++    confirmed = 0
++    refuted_powered = 0
++    underpowered = 0
++    pred_rows = []
++    for p in preds:
++        pre = bool(p.get("pre_registered"))
++        n = int(p.get("n") or 0)
++        ds = p.get("delta_sum")
++        mme = float(p.get("mme", claim.mme if claim.mme is not None else th.mme_prediction))
++        sigma = float(p.get("sigma") or th.sigma_delta_nll)
++        row: dict[str, Any] = {"name": p.get("name"), "pre_registered": pre, "n": n}
++        if ds is not None and n > 0:
++            log_e = -float(ds)
++            crossed = bool(log_e >= ev.log_ville_threshold(alpha) and float(ds) < 0)
++            n_req = pw.n_required_eprocess(mme, sigma, alpha, th.target_power)
++            row.update(
++                {
++                    "log_e": round(log_e, 6),
++                    "crossed": crossed,
++                    "n_required": n_req,
++                    "adequately_powered": bool(n >= n_req),
++                }
++            )
++            if crossed:
++                row["status"] = "confirmed"
++                if pre:
++                    confirmed += 1
++            elif n >= n_req:
++                row["status"] = "refuted"
++                refuted_powered += 1
++            else:
++                row["status"] = "underpowered"
++                underpowered += 1
++        else:
++            row["status"] = "no_data"
++            underpowered += 1
++        pred_rows.append(row)
++    if pred_rows:
++        stats["predictions"] = pred_rows
++        checks["prediction_confirmed"] = confirmed > 0
++        checks["prediction_refuted_with_power"] = refuted_powered > 0
++
++    # 蒙特卡洛验证的界（如"误报率 ≤ α"、"延迟 ≤ 上界"）
++    mc_items = evidence.get("mc_bounds") or []
++    mc_ok = None
++    if mc_items:
++        mc_ok = True
++        rows = []
++        for it in mc_items:
++            observed = float(it.get("observed"))
++            bound = float(it.get("bound"))
++            direction = str(it.get("direction", "<="))
++            se = float(it.get("se") or 0.0)
++            margin = 3.0 * se
++            if direction == "<=":
++                ok = observed + margin <= bound
++                violated = observed - margin > bound
++            else:
++                ok = observed - margin >= bound
++                violated = observed + margin < bound
++            status = "ok" if ok else ("violated" if violated else "inconclusive")
++            rows.append({"name": it.get("name"), "observed": observed, "bound": bound,
++                         "mc_margin": round(margin, 6), "status": status})
++            mc_ok = mc_ok and ok
++        stats["mc_bounds"] = rows
++        checks["mc_bounds"] = mc_ok
++        checks["mc_bounds_inconclusive"] = any(r["status"] == "inconclusive" for r in rows)
++        if any(r["status"] == "violated" for r in rows):
++            checks["mc_bounds_violated"] = True
++        reasons.append(R.IDENTITY_VERIFIED if mc_ok else R.IDENTITY_VIOLATED)
++
++    # —— 判定
++    if ident is False or checks.get("mc_bounds_violated"):
++        return make_decision(
++            claim, Verdict.FAIL, reasons, checks=checks, stats=stats,
++            next_action="声明的恒等式/界被数值反例推翻：修正理论或修正实现",
++        )
++    if rep_ok is False:
++        return make_decision(
++            claim, Verdict.FAIL, reasons, checks=checks, stats=stats,
++            next_action="独立复现失败：先查产物版本/种子/精度，再谈理论成立",
++        )
++    if refuted_powered > 0:
++        return make_decision(
++            claim, Verdict.FAIL, reasons + [R.PREDICTION_REFUTED],
++            checks=checks, stats=stats,
++            next_action="事前登记的可证伪预言在足功效下被否证：理论作废（保留负结果）",
++        )
++
++    need_prediction = bool((claim.payload or {}).get("require_prediction", True))
++    positive = (ident is not None) or (mc_ok is not None) or (rep_ok is not None) or confirmed > 0
++    prediction_ok = bool(confirmed > 0 or not need_prediction)
++    if (ident is not False) and (rep_ok is not False) and checks.get("mc_bounds") is not False \
++            and prediction_ok and positive:
++        return make_decision(
++            claim, Verdict.PASS,
++            list(dict.fromkeys(reasons + ([R.PREDICTION_CONFIRMED] if confirmed else []))),
++            checks=checks, stats=stats,
++            next_action="理论主张成立：可合并（探索轨）；影响生产判定时需先落地为专题实验",
++        )
++
++    reason_list = [R.EVIDENCE_INSUFFICIENT]
++    if ident is None:
++        reason_list.append(R.EVIDENCE_INSUFFICIENT)
++    if underpowered or checks.get("mc_bounds_inconclusive"):
++        reason_list.append(R.UNDERPOWERED)
++    if not preds:
++        reason_list.append(R.NO_DECLARED_EFFECT)
++    if checks.get("mc_bounds") is None and mc_items:
++        reason_list.append(R.UNDERPOWERED)
++    n_req = None
++    if pred_rows:
++        n_req = max(int(r.get("n_required") or 0) for r in pred_rows) or None
++    return make_decision(
++        claim, Verdict.INCONCLUSIVE,
++        list(dict.fromkeys(reason_list)), checks=checks, stats=stats,
++        required_n=n_req,
++        next_action=(
++            "补齐事前登记的可证伪预言并跑到足样本；或补独立复现"
++            if (ident is not False and rep_ok is not False) else
++            "补恒等式检查与可复现产物"
++        ),
++        note="理论主张不因缺少统计显著性被否定；但也不能只靠断言成立",
++    )
++
++
++__all__ = ["evaluate"]
+diff --git a/src/core/evaluation/gate_v2/evalue.py b/src/core/evaluation/gate_v2/evalue.py
+new file mode 100644
+index 0000000..01958c3
+--- /dev/null
++++ b/src/core/evaluation/gate_v2/evalue.py
+@@ -0,0 +1,316 @@
++"""e 值原语：任意时有效（anytime-valid）的证据机器，供门控 v2 复用。
++
++## 为什么门控必须换成 e 过程
++
++日循环**每期都看一次** ΔNLL。固定样本 t 检验要求"样本量事先定死、只看一次"，一旦
++每晚都看，零假设下的误报率会随查看次数膨胀（校准报告实测：n=300 内逐期查看，名义
++α=0.05 的经验误报率约 0.22–0.30）。这是"每晚修一次、明天又回退"的制度性来源之一。
++
++Ville 不等式给出的替代物是 **e 过程**：若非负过程 ``(E_t)`` 满足
++``E[E_t | F_{t-1}] ≤ 1`` 且 ``E_0 = 1``，则对任意停时 τ 与任意 α∈(0,1)：
++
++    P_{H0}(∃t: E_t ≥ 1/α) ≤ α
++
++即"随时看都成立"，不需要事先固定 n，也不需要校正查看次数。
++
++## 三种构造（都在本模块内自证/实现）
++
++1. **模型 e 值（精确，无调参）**：若 ``q_t`` 是 ``F_{t-1}``-可测的 10 维分布，
++   则 ``e_t = 10·q_t(y_t)`` 满足 ``E_{H0}[e_t|F_{t-1}] = Σ_y (1/10)·10·q_t(y) = 1``，
++   于是 ``M_n = ∏ e_t = exp(−Σ ΔNLL_t)`` 是检验鞅。
++   **门控只需累加已有的 ΔNLL 和**——这就是与生产 ``proper_scoring_gate`` 的接口。
++2. **裁剪 Hoeffding + betting 混合（稳健）**：把 ΔNLL 裁剪到 ``[-c, c]`` 后
++   ``log M_n(λ) = −λ·Σd̃ − n·λ²c²/8``，对 λ 网格取平均仍是检验鞅（凸组合）。
++   优点是不依赖模型分布形状；代价是 ``log|Λ|`` 的固定损失与 c 的保守性。
++3. **重启混合 e 过程（RME）**：``M_t = L_t·(M_{t-1} + π_t)``，``π_t = 1/(t(t+1))``，
++   把"从第 s 期重启"的所有 e 过程做几何先验混合，解决变点晚到时单 e 过程赤字
++   累积、检出延迟随 T 线性恶化的问题（命题 R1–R3，见既有 RME 理论文档）。
++
++## 多重检验
++
++* ``ebh_reject``：e-BH（Vovk–Wang / Wang–Ramdas），在任意相依下控制 FDR；
++* ``stream_alpha``：流级 α 分配 ``α_t = α/m_t · 6/(π²t²)``，对整条流（含无穷多期）
++  给出 FWER ≤ α（并集界 + ``Σt^{-2} = π²/6``）。**这是"每天挖一批假设"的正确口径**，
++  也是现行 ``hypothesis_miner`` 用 BH 逐期校正所缺的那一层。
++
++纯函数、无 I/O、无全局状态；只依赖 ``math`` 与 ``numpy``。
++"""
++
++from __future__ import annotations
++
++import math
++from typing import Iterable, Sequence
++
++import numpy as np
++
++_EPS = 1e-300
++
++
++# ──────────────────────────────────────────────────────────────
++#  1. 模型 e 值（精确）
++# ──────────────────────────────────────────────────────────────
++def log_evalue_from_delta_sum(delta_sum: float) -> float:
++    """``log M_n = −Σ ΔNLL``；ΔNLL = NLL(模型) − NLL(均匀)。"""
++    return -float(delta_sum)
++
++
++def evalue_from_delta_sum(delta_sum: float) -> float:
++    """``M_n = exp(−ΣΔNLL)``；无信息时 ``E[M_n] = 1``，有信息时指数增长。"""
++    return float(math.exp(min(-float(delta_sum), 700.0)))
++
++
++def log_ville_threshold(alpha: float) -> float:
++    """Ville 拒绝门槛 ``log(1/α)``。"""
++    if not 0.0 < float(alpha) < 1.0:
++        raise ValueError(f"alpha 必须 ∈ (0,1): {alpha}")
++    return float(math.log(1.0 / float(alpha)))
++
++
++def ville_crossed(log_e: float, alpha: float) -> bool:
++    """``E ≥ 1/α`` 是否成立（对数域比较，避免上溢）。"""
++    return float(log_e) >= log_ville_threshold(alpha)
++
++
++# ──────────────────────────────────────────────────────────────
++#  2. 裁剪 Hoeffding + betting 混合
++# ──────────────────────────────────────────────────────────────
++def clip_delta(value: float, c: float) -> float:
++    """把单个 ΔNLL 裁剪到 ``[-c, c]``。"""
++    c = abs(float(c))
++    return float(min(max(float(value), -c), c))
++
++
++def clipped_sum(deltas: Iterable[float], c: float) -> tuple[float, int]:
++    """裁剪后的一阶和与样本数（供台账只存两标量的形式使用）。"""
++    total = 0.0
++    n = 0
++    for d in deltas:
++        if d is None or not math.isfinite(float(d)):
++            continue
++        total += clip_delta(d, c)
++        n += 1
++    return float(total), int(n)
++
++
++def log_evalue_fixed(delta_sum_clipped: float, n: int, lam: float, c: float) -> float:
++    """固定 λ 的裁剪 Hoeffding 对数 e 值：``−λΣd̃ − n·λ²c²/8``。"""
++    lam = float(lam)
++    c = abs(float(c))
++    return -lam * float(delta_sum_clipped) - float(n) * lam * lam * c * c / 8.0
++
++
++def log_evalue_betting_mixture(
++    delta_sum_clipped: float,
++    n: int,
++    c: float,
++    grid: Sequence[float] = (0.5, 1.0, 2.0, 4.0),
++) -> float:
++    """λ 网格上的均匀混合（命题 3）：对数和减 ``log|Λ|``。"""
++    lams = [float(x) for x in grid if float(x) > 0.0]
++    if not lams or int(n) <= 0:
++        return 0.0
++    logs = np.array([log_evalue_fixed(delta_sum_clipped, n, lam, c) for lam in lams], dtype=float)
++    m = float(logs.max())
++    return float(m + math.log(float(np.exp(logs - m).mean())))
++
++
++# ──────────────────────────────────────────────────────────────
++#  3. 重启混合 e 过程（RME）
++# ──────────────────────────────────────────────────────────────
++def restart_prior_log(t: int) -> float:
++    """几何混合先验 ``π_t = 1/(t(t+1))`` 的对数。"""
++    t = int(t)
++    if t < 1:
++        raise ValueError(f"t 必须 ≥ 1: {t}")
++    return -math.log(float(t) * float(t + 1))
++
++
++def log_rme_update(log_m_prev: float, log_l: float, t: int) -> float:
++    """命题 R1 的 O(1) 递推：``log M_t = log L_t + logaddexp(log M_{t-1}, log π_t)``。"""
++    pi = restart_prior_log(t)
++    if log_m_prev is None:
++        log_m_prev = -math.inf
++    return float(log_l + float(np.logaddexp(float(log_m_prev), pi)))
++
++
++def log_rme_augmented(log_m: float, t: int) -> float:
++    """``M̃_t = M_t + 1/(t+1)``（补尾部质量，起点归 1，命题 R2）。"""
++    if log_m is None:
++        return -math.inf
++    tail = 1.0 / (int(t) + 1.0)
++    return float(np.logaddexp(float(log_m), math.log(tail)))
++
++
++def kt_log_increment(counts: np.ndarray, digit: int) -> float:
++    """KT/Dirichlet(1/2) 可预测似然比增量（只用已观测计数，保证可预测性）。
++
++    ``q̂(b) = (N(b)+1/2)/(n+5)``，``L = q̂(digit)/0.1``。
++    """
++    arr = np.asarray(counts, dtype=float).ravel()
++    if arr.size != 10:
++        raise ValueError(f"counts 必须是 10 维: {arr.shape}")
++    n = float(arr.sum())
++    q = (float(arr[int(digit)]) + 0.5) / (n + 5.0)
++    return float(math.log(max(q, _EPS) / 0.1))
++
++
++# ──────────────────────────────────────────────────────────────
++#  4. 多重检验与流级 α 分配
++# ──────────────────────────────────────────────────────────────
++def ebh_reject(evalues: Sequence[float], alpha: float) -> list[bool]:
++    """e-BH：降序取 ``k̂ = max{k: e_(k) ≥ m/(αk)}``，拒绝前 k̂ 个。"""
++    ev = [float(x) for x in evalues]
++    m = len(ev)
++    if m == 0:
++        return []
++    if not 0.0 < float(alpha) < 1.0:
++        raise ValueError(f"alpha 必须 ∈ (0,1): {alpha}")
++    order = sorted(range(m), key=lambda i: ev[i], reverse=True)
++    k_hat = 0
++    for rank, idx in enumerate(order, start=1):
++        if ev[idx] >= m / (float(alpha) * rank):
++            k_hat = rank
++    reject = [False] * m
++    for idx in order[:k_hat]:
++        reject[idx] = True
++    return reject
++
++
++def stream_alpha(t: int, m_t: int, alpha: float) -> float:
++    """流级 α 分配：``α_t = α/m_t · 6/(π²t²)``（``Σ_t α_t = α``）。"""
++    t = int(t)
++    m_t = int(m_t)
++    if t < 1 or m_t < 1:
++        raise ValueError(f"t 与 m_t 必须 ≥ 1: t={t}, m_t={m_t}")
++    return float(alpha) / float(m_t) * 6.0 / (math.pi ** 2 * float(t) ** 2)
++
++
++def stream_threshold(t: int, m_t: int, alpha: float) -> float:
++    """流级门槛 ``log(1/α_t)``（第 t 期、当期检验 m_t 个假设）。"""
++    return log_ville_threshold(stream_alpha(t, m_t, alpha))
++
++
++# ──────────────────────────────────────────────────────────────
++#  5. 反向（伤害）证据
++# ──────────────────────────────────────────────────────────────
++def log_harm_evalue(delta_sum: float) -> float:
++    """反向 e 值 ``exp(+ΣΔNLL)``：检验 H1「模型分布劣于均匀」。"""
++    return float(min(float(delta_sum), 700.0))
++
++
++def harm_detected(delta_sum: float, alpha_harm: float) -> bool:
++    """是否存在显著的"比均匀更差"证据（可据此判 FAIL）。"""
++    return log_harm_evalue(delta_sum) >= log_ville_threshold(alpha_harm)
++
++
++# ──────────────────────────────────────────────────────────────
++#  6. 「效应至少/至多多少」的任意时有效检验（等效性与不合格判定的正确工具）
++# ──────────────────────────────────────────────────────────────
++def _gap_lambdas(sigma: float, gap_grid: Sequence[float]) -> list[float]:
++    """把「效应间隙网格」换算成 betting 系数 ``λ_j = gap_j / σ²``。
++
++    最优 ``λ* = (θ0−μ)/σ²``，所以网格必须铺在**绝对间隙**上（nats/样本），而不是
++    固定的无量纲倍数。把网格铺错（例如 ``κ/σ²`` 且 ``κ`` 取 0.25–2）会让 λ 比最优值
++    大两个数量级，Hoeffding/亚高斯惩罚项直接吃掉全部漂移——这正是校准报告 §4.3
++    记录的"看似更稳、实际零功效"陷阱。
++    """
++    s2 = float(sigma) ** 2
++    return [float(g) / s2 for g in gap_grid if float(g) > 0.0]
++
++
++def log_evalue_mu_at_least(
++    theta0: float,
++    delta_sum: float,
++    n: int,
++    sigma: float,
++    gap_grid: Sequence[float] = (0.001, 0.002, 0.005, 0.01, 0.02),
++) -> float:
++    """检验 ``H0: E[Δ] ≥ θ0`` 的亚高斯混合 e 值（拒绝 ⇒ 效应比 θ0 更好）。
++
++    ``Δ_t − θ0`` 若为 σ-亚高斯（实测 σ≈0.2185，见校准报告的峰度/尾部检查），则对
++    ``λ>0`` 有 ``E[exp(−λ(Δ−θ0))] ≤ exp(λ²σ²/2)``，故
++    ``log e_n(λ) = −λ(S_n − nθ0) − nλ²σ²/2`` 是检验鞅；对 λ 网格取平均仍有效。
++
++    典型用途：非劣检验（``θ0 = +ni_margin``，跨门槛 ⇒ 候选没有差出容差）。
++    """
++    n = int(n)
++    if n <= 0 or float(sigma) <= 0:
++        return 0.0
++    s2 = float(sigma) ** 2
++    lams = _gap_lambdas(sigma, gap_grid)
++    if not lams:
++        return 0.0
++    logs = [-(lam * (float(delta_sum) - n * float(theta0))) - n * lam * lam * s2 / 2.0
++            for lam in lams]
++    arr = np.asarray(logs, dtype=float)
++    m = float(arr.max())
++    return float(m + math.log(float(np.exp(arr - m).mean())))
++
++
++def log_evalue_mu_at_most(
++    theta0: float,
++    delta_sum: float,
++    n: int,
++    sigma: float,
++    gap_grid: Sequence[float] = (0.001, 0.002, 0.005, 0.01, 0.02),
++) -> float:
++    """检验 ``H0: E[Δ] ≤ θ0`` 的亚高斯混合 e 值（拒绝 ⇒ 效应弱于 θ0）。
++
++    取 ``θ0 = −MME`` 时，跨过门槛就是「效应达不到最小有意义效应」的合法证据
++    （这才是落地轨 ``FAIL_SIGNAL_ABSENT`` 的依据，而不是"没显著"）。
++    """
++    n = int(n)
++    if n <= 0 or float(sigma) <= 0:
++        return 0.0
++    s2 = float(sigma) ** 2
++    lams = _gap_lambdas(sigma, gap_grid)
++    if not lams:
++        return 0.0
++    logs = [lam * (float(delta_sum) - n * float(theta0)) - n * lam * lam * s2 / 2.0
++            for lam in lams]
++    arr = np.asarray(logs, dtype=float)
++    m = float(arr.max())
++    return float(m + math.log(float(np.exp(arr - m).mean())))
++
++
++def n_required_subgaussian(gap: float, sigma: float, alpha: float,
++                           power: float = 0.8, n_grid: int = 5) -> int:
++    """亚高斯混合 e 过程在真实间隙 ``gap`` 下达到目标功效的样本量（保守近似）。
++
++    漂移 ``gap²/(2σ²)``，有效门槛 ``log(1/α) + log(n_grid)``（网格混合的固定损失）；
++    正态近似下功效 0.8 的解为 ``u = z_p + √(z_p² + 2L')``、``n = σ²u²/gap²``。
++    校准脚本会用蒙特卡洛逐点复核（本式是规划口径，不是判定口径）。
++    """
++    if float(gap) <= 0 or float(sigma) <= 0:
++        return 10**12
++    from scipy import stats  # type: ignore
++
++    zp = float(stats.norm.ppf(float(power)))
++    s2 = float(sigma) ** 2
++    big_l = math.log(1.0 / float(alpha)) + math.log(max(int(n_grid), 1))
++    u = zp + math.sqrt(zp * zp + 2.0 * big_l)
++    return int(math.ceil(s2 * u * u / (float(gap) ** 2)))
++
++
++__all__ = [
++    "clip_delta",
++    "clipped_sum",
++    "ebh_reject",
++    "evalue_from_delta_sum",
++    "harm_detected",
++    "kt_log_increment",
++    "log_evalue_betting_mixture",
++    "log_evalue_fixed",
++    "log_evalue_from_delta_sum",
++    "log_evalue_mu_at_least",
++    "log_evalue_mu_at_most",
++    "log_harm_evalue",
++    "log_rme_augmented",
++    "log_rme_update",
++    "log_ville_threshold",
++    "n_required_subgaussian",
++    "restart_prior_log",
++    "stream_alpha",
++    "stream_threshold",
++    "ville_crossed",
++]
+diff --git a/src/core/evaluation/gate_v2/evidence.py b/src/core/evaluation/gate_v2/evidence.py
+new file mode 100644
+index 0000000..9411adb
+--- /dev/null
++++ b/src/core/evaluation/gate_v2/evidence.py
+@@ -0,0 +1,157 @@
++"""证据累积：把「一次判定」变成「跨轮次的状态机」。
++
++## 为什么需要它
++
++旧门控每次运行都是**无状态**的：``proper_scoring_gate.summarize`` 只吃当次窗口的
++``(n, ΣΔ, ΣΔ²)``，``regime_policy`` 的状态要调用方自己传。于是"证据不足"这个结论
++无法跨轮累积，每晚都从同一个欠功效的点重新开始，永远不会走到能判定的样本量。
++
++本模块提供两件东西：
++
++* ``EvidenceAccumulator``：把逐期/逐位置样本累加成 ``(n, ΣΔ, ΣΔ²)``，并能按窗口
++  切分（供落地轨的"窗口一致"检查）；纯内存、可序列化、可合并（跨进程续跑）。
++* ``Ledger``：append-only JSONL 台账，记录每次 ``Decision``。``open_items()`` 返回
++  仍处于 ``INCONCLUSIVE`` 的主张及其所需样本量——这就是"证据累积"的落地形式：
++  下一次只需把新样本喂进去，而不是重新发明一套检验。
++
++O-8 纪律：所有写入路径由调用方显式给出（默认不落到 ``data/`` 或 ``models/``）。
++"""
++
++from __future__ import annotations
++
++import json
++import math
++from dataclasses import dataclass, field
++from pathlib import Path
++from typing import Any, Iterable
++
++SCHEMA_VERSION = 2
++
++
++@dataclass
++class EvidenceAccumulator:
++    """逐样本 ΔNLL 的累加器（与 ``proper_scoring_gate`` 的矩口径逐位一致）。"""
++
++    n: int = 0
++    delta_sum: float = 0.0
++    delta_sq_sum: float = 0.0
++    windows: list[dict[str, float]] = field(default_factory=list)
++    _current: dict[str, float] | None = None
++
++    def add(self, delta: float | None) -> None:
++        """累加一个样本；``None``/非有限值跳过（不补 0，避免污染均值）。"""
++        if delta is None:
++            return
++        d = float(delta)
++        if not math.isfinite(d):
++            return
++        self.n += 1
++        self.delta_sum += d
++        self.delta_sq_sum += d * d
++        if self._current is not None:
++            self._current["n"] += 1
++            self._current["delta_sum"] += d
++
++    def add_many(self, deltas: Iterable[float | None]) -> None:
++        for d in deltas:
++            self.add(d)
++
++    def begin_window(self) -> None:
++        """开始一个新窗口（用于落地轨的窗口一致性检查）。"""
++        self._current = {"n": 0.0, "delta_sum": 0.0}
++
++    def end_window(self) -> None:
++        """结束当前窗口；样本数为 0 的窗口不记录。"""
++        if self._current is not None and self._current["n"] > 0:
++            self.windows.append(dict(self._current))
++        self._current = None
++
++    def merge(self, other: EvidenceAccumulator) -> EvidenceAccumulator:
++        """合并另一个累加器（跨进程续跑）。"""
++        self.n += int(other.n)
++        self.delta_sum += float(other.delta_sum)
++        self.delta_sq_sum += float(other.delta_sq_sum)
++        self.windows.extend(dict(w) for w in other.windows)
++        return self
++
++    def to_evidence(self, **extra: Any) -> dict[str, Any]:
++        """转成各判据模块可直接消费的 ``evidence`` 字典。"""
++        out: dict[str, Any] = {
++            "n": int(self.n),
++            "delta_sum": float(self.delta_sum),
++            "delta_sq_sum": float(self.delta_sq_sum),
++        }
++        if self.windows:
++            out["windows"] = [dict(w) for w in self.windows]
++        out.update(extra)
++        return out
++
++    def to_dict(self) -> dict[str, Any]:
++        return {
++            "n": int(self.n),
++            "delta_sum": float(self.delta_sum),
++            "delta_sq_sum": float(self.delta_sq_sum),
++            "windows": [dict(w) for w in self.windows],
++        }
++
++    @classmethod
++    def from_dict(cls, raw: dict[str, Any]) -> EvidenceAccumulator:
++        return cls(
++            n=int(raw.get("n") or 0),
++            delta_sum=float(raw.get("delta_sum") or 0.0),
++            delta_sq_sum=float(raw.get("delta_sq_sum") or 0.0),
++            windows=[dict(w) for w in (raw.get("windows") or [])],
++        )
++
++
++class Ledger:
++    """append-only 判定台账（JSONL）。只做 I/O，不做判定。"""
++
++    def __init__(self, path: str | Path) -> None:
++        self.path = Path(path)
++
++    def append(self, record: dict[str, Any]) -> dict[str, Any]:
++        """追加一条记录（自动补 ``schema``）。返回写入的完整记录。"""
++        row = {"schema": SCHEMA_VERSION, **record}
++        self.path.parent.mkdir(parents=True, exist_ok=True)
++        with self.path.open("a", encoding="utf-8") as fh:
++            fh.write(json.dumps(row, ensure_ascii=False) + "\n")
++        return row
++
++    def append_decision(self, decision: Any, **extra: Any) -> dict[str, Any]:
++        """写入一个 ``Decision``（或其 ``to_dict()`` 结果）。"""
++        payload = decision.to_dict() if hasattr(decision, "to_dict") else dict(decision)
++        return self.append({**payload, **extra})
++
++    def load(self) -> list[dict[str, Any]]:
++        if not self.path.exists():
++            return []
++        rows = []
++        for line in self.path.read_text(encoding="utf-8").splitlines():
++            line = line.strip()
++            if not line:
++                continue
++            try:
++                rows.append(json.loads(line))
++            except json.JSONDecodeError:
++                continue
++        return rows
++
++    def open_items(self) -> list[dict[str, Any]]:
++        """仍未判定的主张：取其最后一次判定为 ``INCONCLUSIVE`` 的记录。"""
++        last: dict[str, dict[str, Any]] = {}
++        for row in self.load():
++            cid = row.get("claim_id")
++            if cid:
++                last[str(cid)] = row
++        return [r for r in last.values() if str(r.get("verdict")) == "INCONCLUSIVE"]
++
++    def latest(self, claim_id: str) -> dict[str, Any] | None:
++        out = None
++        for row in self.load():
++            if row.get("claim_id") == claim_id:
++                out = row
++        return out
++
++
++__all__ = ["EvidenceAccumulator", "Ledger", "SCHEMA_VERSION"]
+diff --git a/src/core/evaluation/gate_v2/legacy.py b/src/core/evaluation/gate_v2/legacy.py
+new file mode 100644
+index 0000000..8d59c06
+--- /dev/null
++++ b/src/core/evaluation/gate_v2/legacy.py
+@@ -0,0 +1,111 @@
++"""兼容层：把旧门控的裁决读成新三态，**不改变任何生产行为**。
++
++## 原则
++
++* 本模块**只读**环境变量与旧判定字典，不写任何文件、不 import 生产链路；
++* 默认关闭（``PL5_GATE_V2`` 未设置或为 0 时 ``enabled()`` 返回 False），
++  因此合并补丁后主链行为与合并前逐位一致；
++* 映射是**信息保真**的：旧 ``HOLD`` 在新口径下通常是 ``INCONCLUSIVE``（可能是因为
++  欠功效），而不是 ``FAIL``——这正是"不让欠功效检验否定创新"的最小落地方式。
++"""
++
++from __future__ import annotations
++
++import math
++import os
++from typing import Any
++
++from . import evalue as ev
++from . import power as pw
++from .taxonomy import ReasonCode as R
++from .taxonomy import Thresholds
++
++_ENV_KEYS = ("PL5_GATE_V2", "PL5_GATE_V2_ENABLED")
++
++
++def enabled(env: dict[str, str] | None = None) -> bool:
++    """门控 v2 是否启用（默认 False）。"""
++    source = os.environ if env is None else env
++    for key in _ENV_KEYS:
++        val = str(source.get(key, "")).strip().lower()
++        if val in {"1", "true", "yes", "on"}:
++            return True
++        if val in {"0", "false", "no", "off"}:
++            return False
++    return False
++
++
++def adapt_proper_scoring(
++    block: dict[str, Any] | None,
++    thresholds: Thresholds | None = None,
++) -> dict[str, Any]:
++    """把 ``proper_scoring_gate.summarize`` 的结论翻成新三态 + 解释。
++
++    输入是旧 block（含 ``verdict`` / ``delta_nll`` / ``n`` / ``p_value``）。
++    输出：``{verdict, reasons, e_value, mde, required_n, underpowered, note}``。
++    """
++    th = thresholds or Thresholds()
++    blk = block if isinstance(block, dict) else {}
++    old = str(blk.get("verdict") or "INSUFFICIENT").upper()
++    n = int(blk.get("n") or 0)
++    delta = blk.get("delta_nll")
++    try:
++        delta = float(delta) if delta is not None else None
++    except (TypeError, ValueError):
++        delta = None
++
++    out: dict[str, Any] = {"legacy_verdict": old, "n": n, "delta_nll": delta}
++    if delta is None or n <= 0:
++        out.update({"verdict": "INCONCLUSIVE", "reasons": [R.EVIDENCE_INSUFFICIENT],
++                    "required_n": None, "underpowered": True,
++                    "note": "旧口径 INSUFFICIENT：新口径同样是「证据不足」，不是失败"})
++        return out
++
++    delta_sum = delta * n
++    log_e = ev.log_evalue_from_delta_sum(delta_sum)
++    mde = pw.mde_fixed(n, th.sigma_delta_nll)
++    required_n = pw.n_required_eprocess(th.mme_prediction, th.sigma_delta_nll,
++                                        th.alpha_land, th.target_power)
++    underpowered = bool(n < required_n)
++    out.update(
++        {
++            "e_value": round(math.exp(min(log_e, 700.0)), 6),
++            "log_e": round(log_e, 6),
++            "mde_fixed": round(mde, 6),
++            "required_n": required_n if underpowered else 0,
++            "underpowered": underpowered,
++        }
++    )
++    if old == "ACCEPT":
++        out.update({"verdict": "PASS", "reasons": [R.EVIDENCE_SUFFICIENT],
++                    "note": "旧 ACCEPT 已包含正证据：新口径同样 PASS"})
++    elif ev.harm_detected(delta_sum, th.alpha_harm):
++        out.update({"verdict": "FAIL", "reasons": [R.SIGNIFICANT_HARM],
++                    "note": "旧 HOLD 但存在显著劣于均匀的证据：新口径升为 FAIL"})
++    else:
++        out.update(
++            {
++                "verdict": "INCONCLUSIVE",
++                "reasons": [R.UNDERPOWERED if underpowered else R.EVIDENCE_INSUFFICIENT],
++                "note": (
++                    f"旧 HOLD 的真实含义是「证据不足」：当前 MDE≈{mde:.4f} nats/样本，"
++                    f"要判别 MME={th.mme_prediction} 约需 {required_n} 个位置-期"
++                    if underpowered else "旧 HOLD：已达功效但仍无正证据，可视为弱负结果（非 FAIL）"
++                ),
++            }
++        )
++    return out
++
++
++def adapt_regime(state: str) -> str:
++    """把 ``regime_policy`` 的四态读成新三态（保持信息，不改变任何调用点）。"""
++    s = str(state).upper()
++    return {
++        "FIT": "PASS",
++        "SHED": "FAIL",
++        "HOLD": "INCONCLUSIVE",
++        "COLLECT": "INCONCLUSIVE",
++    }.get(s, "INCONCLUSIVE")
++
++
++__all__ = ["adapt_proper_scoring", "adapt_regime", "enabled"]
+diff --git a/src/core/evaluation/gate_v2/power.py b/src/core/evaluation/gate_v2/power.py
+new file mode 100644
+index 0000000..058b543
+--- /dev/null
++++ b/src/core/evaluation/gate_v2/power.py
+@@ -0,0 +1,203 @@
++"""功效与可识别性：把「ΔNLL 显著为负」翻译成「在当前样本量下能看见多大的效应」。
++
++## 为什么门控必须先算功效
++
++一个检验的结论只有两种合法解释：
++* **有效应**（拒绝了零假设）——与样本量无关；
++* **没看见效应**——可以是「真没有」，也可以是「样本不够」。这两种情况必须分开，
++  否则就会把「检验没力气」当成「创新不成立」。
++
++本模块给出三条互相对应的量，全部针对逐样本配对差 ``Δ = NLL(模型) − NLL(均匀)``：
++
++1. **固定样本最小可检出效应（MDE）**
++   ``δ_min(n) = (z_{1−α} + z_{power})·σ/√n``
++   只有 ``|E[Δ]| ≥ δ_min(n)`` 时，"显著为负"这件事才有名义功效。
++2. **固定样本功效** ``power(n, δ) = Φ(δ√n/σ − z_{1−α})``（精确版用非中心 t）。
++3. **e 过程功效**（门控 v2 的判定口径）
++   ``power_e(n, δ) = Φ((δ·n − log(1/α)) / (σ√n))``，
++   由 ``P(M_n ≥ 1/α) = P(ΣΔ ≤ −log(1/α))`` 得到；
++   反解 ``n_req = ((z_{power}·σ + √(z_{power}²σ² + 4δ·L)) / (2δ))²``，``L = log(1/α)``。
++
++实测（``σ = 0.2185``，真实归档 480 个位置-期）：``n=625`` 时固定样本 MDE =
++**0.0244**，``n=10000`` 时 **0.0061**；而 e 过程在 ``δ=0.005``、``α=0.05`` 时只需
++**≈ 2400** 个位置-期（约 480 期）就达到 80% 功效。两者差 4–5 倍，来源是固定样本
++检验把方差估计与"只看一次"的代价都算进去了。
++
++## 边界（必须写明）
++
++* 公式用正态近似；``Δ`` 重尾（模型过度自信导致单点巨大正 Δ）时近似失效，
++  校准报告里对重尾场景一律用蒙特卡洛复核。
++* e 过程功效式假设 ``q_t`` 与真分布"对齐"（``E[log e_t] = KL(p‖u) − KL(p‖q)``）；
++  模型错位（把概率加在错数字上）时漂移为负，此时**任何**门控都不该放行——
++  这不是功效问题，是方向错误，判 ``FAIL`` 或 ``INCONCLUSIVE`` 由证据决定。
++"""
++
++from __future__ import annotations
++
++import math
++from typing import Iterable, Sequence
++
++import numpy as np
++
++_EPS = 1e-12
++
++
++def _z(p: float) -> float:
++    """标准正态分位数（避免强依赖 scipy 的轻量实现用 ppf）。"""
++    from scipy import stats  # type: ignore
++
++    return float(stats.norm.ppf(float(p)))
++
++
++def sigma_from_deltas(deltas: Iterable[float]) -> float | None:
++    """由逐样本 ΔNLL 估计标准差（``ddof=1``）；样本 < 2 → ``None``。"""
++    vals = [float(x) for x in deltas if x is not None and math.isfinite(float(x))]
++    if len(vals) < 2:
++        return None
++    return float(np.std(np.asarray(vals, dtype=float), ddof=1))
++
++
++def sigma_from_moments(n: int, delta_sum: float, delta_sq_sum: float) -> float | None:
++    """由「一阶/二阶和」估计 σ（与 ``proper_scoring_gate.summarize`` 同口径）。"""
++    n = int(n or 0)
++    if n < 2:
++        return None
++    mean = float(delta_sum) / n
++    var = max(float(delta_sq_sum) / n - mean * mean, 0.0) * n / (n - 1.0)
++    return float(math.sqrt(var))
++
++
++def mde_fixed(n: int, sigma: float, alpha: float = 0.05, power: float = 0.8) -> float:
++    """固定样本 MDE（单侧）。``n ≤ 0`` → ``inf``。"""
++    if int(n) <= 0 or float(sigma) <= 0:
++        return math.inf
++    return float((_z(1.0 - alpha) + _z(power)) * float(sigma) / math.sqrt(int(n)))
++
++
++def n_required_fixed(effect: float, sigma: float, alpha: float = 0.05,
++                     power: float = 0.8) -> int:
++    """固定样本检验达到目标功效所需样本量（``effect ≤ 0`` → ``inf`` 的整数上界）。"""
++    if float(effect) <= 0 or float(sigma) <= 0:
++        return 10**12
++    n = ((_z(1.0 - alpha) + _z(power)) * float(sigma) / float(effect)) ** 2
++    return int(math.ceil(n))
++
++
++def power_fixed(n: int, effect: float, sigma: float, alpha: float = 0.05) -> float:
++    """固定样本单侧 t 检验功效（非中心 t 精确版，scipy 缺失时退回正态）。"""
++    if int(n) < 2 or float(sigma) <= 0:
++        return 0.0
++    n = int(n)
++    t_crit = -_z(1.0 - alpha)
++    # 效应定义为"改进量"（E[Δ] = −effect）；检验拒绝域为 T ≤ −t_crit，
++    # 故非中心参数取负：ncp = −effect·√n/σ。
++    nc = -float(effect) * math.sqrt(n) / float(sigma)
++    try:
++        from scipy import stats  # type: ignore
++
++        return float(stats.nct.cdf(t_crit, df=n - 1, nc=nc))
++    except ImportError:  # scipy 不可用 → 正态近似，不影响三态语义
++        z = float(effect) * math.sqrt(n) / float(sigma) - _z(1.0 - alpha)
++        return float(0.5 * math.erfc(-z / math.sqrt(2.0)))
++
++
++def power_eprocess(n: int, effect: float, sigma: float, alpha: float = 0.05) -> float:
++    """e 过程（``M_n = exp(−ΣΔ)``）在 n 处的功效。"""
++    n = int(n)
++    if n <= 0 or float(sigma) <= 0:
++        return 0.0
++    threshold = math.log(1.0 / float(alpha))
++    z = (float(effect) * n - threshold) / (float(sigma) * math.sqrt(n))
++    return float(0.5 * math.erfc(-z / math.sqrt(2.0)))
++
++
++def n_required_eprocess(effect: float, sigma: float, alpha: float = 0.05,
++                        power: float = 0.8) -> int:
++    """e 过程达到目标功效所需样本量；``effect ≤ 0`` 时返回 ``10**12``（不可达）。"""
++    if float(effect) <= 0 or float(sigma) <= 0:
++        return 10**12
++    d = float(effect)
++    zp = _z(power)
++    ss = float(sigma) ** 2
++    big_l = math.log(1.0 / float(alpha))
++    disc = zp * zp * ss + 4.0 * d * big_l
++    u = (zp * float(sigma) + math.sqrt(disc)) / (2.0 * d)
++    return int(math.ceil(u * u))
++
++
++def power_curve(
++    ns: Sequence[int],
++    effect: float,
++    sigma: float,
++    alpha: float = 0.05,
++    mode: str = "eprocess",
++) -> list[dict]:
++    """一组样本量上的功效曲线（``mode``: ``eprocess`` / ``fixed``）。"""
++    out = []
++    for n in ns:
++        p = (power_eprocess(n, effect, sigma, alpha) if mode == "eprocess"
++             else power_fixed(n, effect, sigma, alpha))
++        out.append({"n": int(n), "effect": float(effect), "power": round(float(p), 6)})
++    return out
++
++
++def effect_from_kl(kind: str = "digit_boost", param: float = 0.0) -> float:
++    """把可解释的机制强度换算成 KL 增益（nats/样本）。
++
++    * ``digit_boost``：某一位数字概率乘 ``(1+param)``、其余等比例压缩；
++      ``param=0.5``（该数字 15% vs 其余 9.44%）→ KL ≈ 0.0122 nats。
++    * ``logit_tilt``：``p(j) ∝ exp(param·s_j)``，``s_j`` 为 ±1 的符号向量
++      （均分两组，``param=0.2`` → KL ≈ 0.0100 nats）。
++    """
++    if kind == "digit_boost":
++        eps = float(param)
++        hi = (1.0 + eps) / 10.0
++        lo = (1.0 - eps / 9.0) / 10.0
++        kl = hi * math.log(hi / 0.1) + 9.0 * lo * math.log(lo / 0.1)
++        return float(max(kl, 0.0))
++    if kind == "logit_tilt":
++        a = float(param)
++        hi = math.exp(a) / (5.0 * math.exp(a) + 5.0 * math.exp(-a))
++        lo = math.exp(-a) / (5.0 * math.exp(a) + 5.0 * math.exp(-a))
++        kl = 5.0 * hi * math.log(hi / 0.1) + 5.0 * lo * math.log(lo / 0.1)
++        return float(max(kl, 0.0))
++    raise ValueError(f"未知的效应换算类型: {kind}")
++
++
++def required_n_table(
++    effects: Sequence[float],
++    sigma: float,
++    alpha_land: float = 0.01,
++    alpha_explore: float = 0.10,
++    power: float = 0.8,
++) -> list[dict]:
++    """给一组效应量，输出「固定样本 / e 过程（探索轨）/ e 过程（落地轨）」样本量与缩短比。"""
++    rows = []
++    for d in effects:
++        n_fix = n_required_fixed(d, sigma, alpha=0.05, power=power)
++        n_expl = n_required_eprocess(d, sigma, alpha=alpha_explore, power=power)
++        n_land = n_required_eprocess(d, sigma, alpha=alpha_land, power=power)
++        rows.append(
++            {
++                "effect": round(float(d), 6),
++                "n_fixed_alpha05": n_fix,
++                "n_eprocess_explore": n_expl,
++                "n_eprocess_land": n_land,
++                "speedup_vs_fixed": round(float(n_fix) / float(n_land), 3) if n_land else None,
++            }
++        )
++    return rows
++
++
++__all__ = [
++    "effect_from_kl",
++    "mde_fixed",
++    "n_required_eprocess",
++    "n_required_fixed",
++    "power_curve",
++    "power_eprocess",
++    "power_fixed",
++    "required_n_table",
++    "sigma_from_deltas",
++    "sigma_from_moments",
++]
+diff --git a/src/core/evaluation/gate_v2/router.py b/src/core/evaluation/gate_v2/router.py
+new file mode 100644
+index 0000000..8f9054e
+--- /dev/null
++++ b/src/core/evaluation/gate_v2/router.py
+@@ -0,0 +1,135 @@
++"""门控 v2 路由：按主张类型分派判据，并按轨道给出是否可合并。
++
++## 两条轨道（这是"探索不再被落地门卡死"的机制）
++
++| | 探索轨 EXPLORE | 落地轨 LAND |
++|---|---|---|
++| 目标 | 允许失败、允许重构 | 影响生产默认行为 |
++| 合并条件 | 可复现 + 非劣 + 可回滚（``FAIL`` 除外） | ``PASS`` + 可复现 + 回归通过 + 回滚演练 |
++| 显著性 | ``α=0.10`` | ``α=0.01`` |
++| 未达功效 | ``INCONCLUSIVE``（可合并，带标记） | ``INCONCLUSIVE``（不可合并） |
++
++关键点：``INCONCLUSIVE`` 在探索轨**不阻塞合并**——这正是任务要求的「不得用未达功效
++的检验否定创新」。它只保证三件事：新分支可复现、不比在任者更差、能一键回滚。
++落地轨则由 ``PASS`` + 回归 + 回滚三重条件把关，噪声依然进不了生产。
++"""
++
++from __future__ import annotations
++
++from typing import Any
++
++from .claims import decision as decision_claim
++from .claims import engineering as engineering_claim
++from .claims import prediction as prediction_claim
++from .claims import structural as structural_claim
++from .claims import theory as theory_claim
++from .taxonomy import (
++    ClaimSpec,
++    ClaimType,
++    Decision,
++    Thresholds,
++    Track,
++    Verdict,
++)
++from .taxonomy import (
++    ReasonCode as R,
++)
++
++_EVALUATORS = {
++    ClaimType.PREDICTION.value: prediction_claim.evaluate,
++    ClaimType.STRUCTURAL.value: structural_claim.evaluate,
++    ClaimType.ENGINEERING.value: engineering_claim.evaluate,
++    ClaimType.DECISION.value: decision_claim.evaluate,
++    ClaimType.THEORY.value: theory_claim.evaluate,
++}
++
++
++def evaluate(
++    claim: ClaimSpec,
++    evidence: dict[str, Any],
++    thresholds: Thresholds | None = None,
++) -> Decision:
++    """按主张类型分派判定。未知类型 → ``INCONCLUSIVE``（不猜、也不否）。"""
++    th = thresholds or Thresholds()
++    fn = _EVALUATORS.get(claim.claim_type_value())
++    if fn is None:
++        from .taxonomy import make_decision
++
++        return make_decision(
++            claim, Verdict.INCONCLUSIVE, [R.EVIDENCE_INSUFFICIENT],
++            note=f"未知主张类型 {claim.claim_type_value()!r}：先登记判据再裁决",
++        )
++    return fn(claim, evidence, th)
++
++
++def merge_decision(
++    claim: ClaimSpec,
++    decision: Decision,
++    context: dict[str, Any] | None = None,
++) -> dict[str, Any]:
++    """按轨道判断"能否合并"。返回 ``{allowed, track, blocked_by, actions}``。
++
++    ``context`` 可含：``reproducible`` / ``non_inferior`` / ``rollback_ready`` /
++    ``regression_passed``。缺省值取 ``claim`` 上登记的标志（缺省为 False，宁可拦住）。
++    """
++    ctx = context or {}
++    track = Track(claim.track_value())
++    reproducible = bool(ctx.get("reproducible", claim.reproducible))
++    rollback_ready = bool(ctx.get("rollback_ready", claim.rollback_ready))
++    non_inferior = bool(ctx.get("non_inferior", decision.checks.get("non_inferior", True)))
++    regression_passed = bool(ctx.get("regression_passed", False))
++
++    blocked: list[str] = []
++    actions: list[str] = []
++
++    if decision.failed:
++        blocked.append(decision.verdict)
++        actions.append("按判定理由修实现或改主张；FAIL 不得合并")
++
++    if track is Track.EXPLORE:
++        if not reproducible:
++            blocked.append(R.NOT_REPRODUCIBLE)
++            actions.append("补齐脚本/种子/产物摘要，使他人可复现")
++        if not non_inferior:
++            blocked.append(R.INFERIOR)
++            actions.append("先回到非劣（ΔNLL 不超过非劣边界）再合并")
++        if not rollback_ready:
++            blocked.append(R.ROLLBACK_MISSING)
++            actions.append("提供默认关闭开关与回滚步骤")
++        allowed = not blocked
++        return {
++            "allowed": allowed,
++            "track": track.value,
++            "verdict": decision.verdict,
++            "blocked_by": blocked,
++            "actions": actions,
++            "note": (
++                "探索轨：可复现 + 非劣 + 可回滚即可合并；INCONCLUSIVE 不阻塞（但须标记为未决）"
++                if allowed else "探索轨合并条件未满足"
++            ),
++        }
++
++    # LAND
++    if not decision.passed:
++        blocked.append(decision.verdict)
++        actions.append("落地轨要求 PASS；INCONCLUSIVE 一律等待证据")
++    if not reproducible:
++        blocked.append(R.NOT_REPRODUCIBLE)
++        actions.append("落地前必须可复现")
++    if not rollback_ready:
++        blocked.append(R.ROLLBACK_MISSING)
++        actions.append("落地前必须有回滚演练记录")
++    if not regression_passed:
++        blocked.append("regression_pending")
++        actions.append("跑完回归套件（含 O-8 生产写入隔离）")
++    return {
++        "allowed": not blocked,
++        "track": track.value,
++        "verdict": decision.verdict,
++        "blocked_by": blocked,
++        "actions": actions,
++        "note": "落地轨：PASS + 可复现 + 回归 + 回滚，四者同时满足才允许改默认行为",
++    }
++
++
++__all__ = ["evaluate", "merge_decision"]
+diff --git a/src/core/evaluation/gate_v2/taxonomy.py b/src/core/evaluation/gate_v2/taxonomy.py
+new file mode 100644
+index 0000000..cccec99
+--- /dev/null
++++ b/src/core/evaluation/gate_v2/taxonomy.py
+@@ -0,0 +1,280 @@
++"""门控 v2 主张分类学：把「一个 ΔNLL 门槛」拆成「5 类主张 × 2 条轨道」的验收契约。
++
++## 要解决的问题（结构性）
++
++现行门控（``proper_scoring_gate`` / ``regime_policy`` / ``information_channel_audit`` /
++``hypothesis_miner`` / ``strategy_evaluator`` / ``optimization_gate``）共用同一把尺子：
++「样本外 ΔNLL 显著为负」。这条尺子对**预测边际**类主张是恰当的，但对另外四类主张
++根本不适用：
++
++* **结构与机制**主张（"某机制导致某现象"）的真伪由「样本外复现 + 特异性/不变性 +
++  消融必要性」决定，ΔNLL 只是其中一个可选度量；
++* **工程性能**主张（延迟/内存/稳定性/可复现）是**等价性**问题，用 TOST 或硬约束判定，
++  检验显著为负才是错的口径；
++* **决策场景**主张（预算-覆盖、风险-成本）是**期望效用/组合可行性**问题，可由精确
++  枚举验证，与「猜中率显著性」无关；
++* **理论**主张由「证明检查 + 可证伪预言 + 独立复现」决定。
++
++同一把尺子还会制造第二个错误：把「样本量不足、检验功效不够」当成「创新不成立」。
++``n=625`` 时 ΔNLL 的最小可检出效应约 ``0.0244`` nats/样本，而真实可期的机制性效应
++常在 ``0.002–0.01`` 量级——此时**任何**正确创新都会被判 HOLD。
++
++## 本模块的定义
++
++* ``ClaimType``：五类主张，各自有独立的证据模式与判据集；
++* ``Track``：``EXPLORE``（可复现 + 非劣 + 可回滚即可合并）与 ``LAND``（更严格）；
++* ``Verdict``：三值 ``PASS`` / ``INCONCLUSIVE`` / ``FAIL``。**功效不足一律
++  ``INCONCLUSIVE``，不得写成 ``FAIL``**；
++* ``Decision``：判定结果 + 逐项检查明细 + 所需样本量 + 当前功效，可序列化留痕。
++
++纯数据结构与常量，无 I/O、无随机性、无第三方依赖。
++"""
++
++from __future__ import annotations
++
++from dataclasses import asdict, dataclass, field, replace
++from enum import Enum
++from typing import Any
++
++
++class ClaimType(str, Enum):
++    """主张类型：决定用哪一套判据（而不是决定阈值松紧）。"""
++
++    PREDICTION = "prediction"      # 预测边际：分布比基线更准
++    STRUCTURAL = "structural"      # 结构与机制：某机制导致某现象
++    ENGINEERING = "engineering"    # 工程性能：延迟/内存/稳定性/可复现
++    DECISION = "decision"          # 决策场景：预算-覆盖、风险-成本下的期望效用
++    THEORY = "theory"              # 理论：证明检查 + 可证伪预言 + 独立复现
++
++
++class Track(str, Enum):
++    """轨道：探索轨允许失败与重构，只要求可复现、非劣、可回滚。"""
++
++    EXPLORE = "explore"
++    LAND = "land"
++
++
++class Verdict(str, Enum):
++    """三值判定。``INCONCLUSIVE`` 是一等公民：它表示「证据还不够」，不是「否」。"""
++
++    PASS = "PASS"
++    INCONCLUSIVE = "INCONCLUSIVE"
++    FAIL = "FAIL"
++
++
++class ReasonCode:
++    """判定理由码（稳定字符串，便于统计与看板聚合）。"""
++
++    # —— 通用
++    EVIDENCE_SUFFICIENT = "evidence_sufficient"
++    EVIDENCE_ANYTIME_VALID = "evidence_anytime_valid"
++    EVIDENCE_INSUFFICIENT = "evidence_insufficient"
++    UNDERPOWERED = "underpowered"                  # 样本量不足以分辨声明效应
++    UNRESOLVABLE_AT_FEASIBLE_N = "unresolvable_at_feasible_n"  # 可达数据规模内无法判定
++    NO_DECLARED_EFFECT = "no_declared_effect"      # 未声明最小有意义效应
++    SIGNIFICANT_HARM = "significant_harm"          # 反向证据显著（比基线更差）
++    SIGNAL_ABSENT = "signal_absent"                # 功效足够但仍无效应
++    REPRODUCIBLE = "reproducible"
++    NOT_REPRODUCIBLE = "not_reproducible"
++    NON_INFERIOR = "non_inferior"
++    INFERIOR = "inferior"
++    ROLLBACK_READY = "rollback_ready"
++    ROLLBACK_MISSING = "rollback_missing"
++    EVIDENCE_ARTIFACT_MISSING = "evidence_artifact_missing"
++
++    # —— 结构与机制
++    OOS_REPLICATED = "oos_replicated"
++    OOS_NOT_REPLICATED = "oos_not_replicated"
++    SPECIFICITY_OK = "specificity_ok"
++    SPECIFICITY_BROKEN = "specificity_broken"      # 打乱机制标签后仍"检出" ⇒ 非特异
++    NECESSITY_OK = "necessity_ok"
++    NECESSITY_BROKEN = "necessity_broken"          # 去掉机制后效应仍在 ⇒ 机制非必要
++    DOSE_RESPONSE_MONOTONE = "dose_response_monotone"
++    DOSE_RESPONSE_FLAT = "dose_response_flat"
++
++    # —— 工程
++    LATENCY_WITHIN_TOLERANCE = "latency_within_tolerance"
++    LATENCY_REGRESSED = "latency_regressed"
++    MEMORY_WITHIN_TOLERANCE = "memory_within_tolerance"
++    MEMORY_REGRESSED = "memory_regressed"
++    NONDETERMINISTIC = "nondeterministic"
++    UNSTABLE = "unstable"
++
++    # —— 决策
++    EXACT_VERIFICATION_OK = "exact_verification_ok"
++    EXACT_VERIFICATION_FAILED = "exact_verification_failed"
++    BUDGET_RESPECTED = "budget_respected"
++    BUDGET_VIOLATED = "budget_violated"
++    UTILITY_POSITIVE = "utility_positive"
++    UTILITY_NON_INFERIOR = "utility_non_inferior"
++    UTILITY_NEGATIVE = "utility_negative"
++    CVAR_BREACH = "cvar_breach"
++
++    # —— 理论
++    IDENTITY_VERIFIED = "identity_verified"
++    IDENTITY_VIOLATED = "identity_violated"
++    PREDICTION_CONFIRMED = "prediction_confirmed"
++    PREDICTION_REFUTED = "prediction_refuted"
++    INDEPENDENT_REPLICATION_OK = "independent_replication_ok"
++    INDEPENDENT_REPLICATION_FAILED = "independent_replication_failed"
++
++
++@dataclass(frozen=True)
++class Thresholds:
++    """统一阈值表（按主张类型分开，彼此不共享一个"显著性水平"）。
++
++    所有阈值都可被调用方覆盖；默认值来自本轮校准（见 CALIBRATION 报告），不是拍脑袋：
++
++    * ``alpha_land=0.01`` / ``alpha_explore=0.10``：e 过程门槛 ``1/alpha``；
++    * ``sigma_delta_nll=0.2185``：真实归档 480 个位置-期样本实测的 ΔNLL 标准差；
++    * ``mme_prediction=0.005``：nats/样本量级的最小有意义效应（≈ 把真数字概率抬高
++      约 12%，KL 增益 0.005 nats）；低于它的效应在排五单机数据规模内不具运营价值；
++    * ``ni_margin=0.005``：探索轨非劣边界（ΔNLL 点估计不得超过 +0.005）；
++    * ``clip_c=1.0`` / ``bet_grid``：ΔNLL 裁剪常数与 betting 混合网格。裁到 1.0 而不是
++      先前的 8.0，是因为实测 |ΔNLL| 的 99.9% 分位 < 1；用 8.0 会让 Hoeffding 惩罚
++      项大 64 倍，直接抹掉全部功效（见校准报告 §4.3）；
++    * 工程：对数比值容差 10%（延迟/内存），配对样本下限 20；
++    * 决策：效用差的单侧下界须 > 0（落地）/ ≥ -margin（探索），CVaR 5% 不破界；
++    * 理论：数值恒等式容差 1e-9，独立复现相对容差 1e-6。
++    """
++
++    alpha_land: float = 0.01
++    alpha_explore: float = 0.10
++    alpha_harm: float = 0.05
++    alpha_specificity: float = 0.05
++    target_power: float = 0.80
++    sigma_delta_nll: float = 0.2185
++    mme_prediction: float = 0.005
++    ni_margin: float = 0.005
++    min_effect_land: float = 0.005
++    clip_c: float = 1.0
++    bet_grid: tuple[float, ...] = (0.5, 1.0, 2.0, 4.0)
++    min_windows_land: int = 2
++    #: 亚高斯规划公式的实测修正系数：校准显示经验所需样本量是解析式的 2–4 倍
++    #: （混合惩罚 + ΔNLL 右偏），取 4 作保守规划，避免"按解析值攒样本永远差一点"。
++    design_factor: float = 4.0
++    # 工程
++    eng_log_margin: float = 0.10
++    eng_min_pairs: int = 20
++    eng_n_runs_for_determinism: int = 3
++    # 决策
++    decision_utility_margin: float = 0.0
++    decision_cvar_alpha: float = 0.05
++    decision_min_periods: int = 30
++    # 理论
++    theory_abs_tol: float = 1e-9
++    theory_rel_tol: float = 1e-6
++
++    def for_track(self, track: Track | str) -> float:
++        """该轨道对应的 e 过程显著性水平。"""
++        return self.alpha_explore if str(track) in {Track.EXPLORE, "explore"} else self.alpha_land
++
++    def with_overrides(self, **kwargs: Any) -> Thresholds:
++        """返回覆盖后的新阈值对象（frozen，不做原地修改）。"""
++        return replace(self, **kwargs)
++
++    def as_dict(self) -> dict[str, Any]:
++        d = asdict(self)
++        d["bet_grid"] = list(self.bet_grid)
++        return d
++
++
++@dataclass
++class ClaimSpec:
++    """一条待裁决主张。``payload`` 放主张特有的声明（机制名、成本模型、预言等）。"""
++
++    claim_id: str
++    claim_type: ClaimType | str
++    track: Track | str = Track.EXPLORE
++    mme: float | None = None                 # 声明的最小有意义效应（如 nats/样本）
++    declared_effect: float | None = None     # 主张方声称的效应量（须先声明，禁事后挑）
++    rollback_ready: bool = False
++    reproducible: bool = False
++    window_count: int = 1
++    payload: dict[str, Any] = field(default_factory=dict)
++
++    def claim_type_value(self) -> str:
++        return self.claim_type.value if isinstance(self.claim_type, ClaimType) else str(self.claim_type)
++
++    def track_value(self) -> str:
++        return self.track.value if isinstance(self.track, Track) else str(self.track)
++
++    def to_dict(self) -> dict[str, Any]:
++        d = asdict(self)
++        d["claim_type"] = self.claim_type_value()
++        d["track"] = self.track_value()
++        return d
++
++
++@dataclass
++class Decision:
++    """一次裁决的完整结果：三值判定 + 理由码 + 逐项检查 + 功效/样本量诊断。"""
++
++    claim_id: str
++    claim_type: str
++    track: str
++    verdict: str
++    reasons: list[str] = field(default_factory=list)
++    checks: dict[str, Any] = field(default_factory=dict)
++    stats: dict[str, Any] = field(default_factory=dict)
++    required_n: int | None = None
++    power_at_current_n: float | None = None
++    next_action: str = ""
++    note: str = ""
++
++    def to_dict(self) -> dict[str, Any]:
++        return asdict(self)
++
++    @property
++    def passed(self) -> bool:
++        return self.verdict == Verdict.PASS.value
++
++    @property
++    def inconclusive(self) -> bool:
++        return self.verdict == Verdict.INCONCLUSIVE.value
++
++    @property
++    def failed(self) -> bool:
++        return self.verdict == Verdict.FAIL.value
++
++    def has(self, code: str) -> bool:
++        return code in self.reasons
++
++
++def make_decision(
++    claim: ClaimSpec,
++    verdict: Verdict,
++    reasons: list[str],
++    checks: dict[str, Any] | None = None,
++    stats: dict[str, Any] | None = None,
++    required_n: int | None = None,
++    power: float | None = None,
++    next_action: str = "",
++    note: str = "",
++) -> Decision:
++    """构造 ``Decision`` 的唯一入口（保证字段口径一致）。"""
++    return Decision(
++        claim_id=claim.claim_id,
++        claim_type=claim.claim_type_value(),
++        track=claim.track_value(),
++        verdict=Verdict(verdict).value,
++        reasons=list(dict.fromkeys(reasons)),
++        checks=checks or {},
++        stats=stats or {},
++        required_n=required_n,
++        power_at_current_n=power,
++        next_action=next_action,
++        note=note,
++    )
++
++
++__all__ = [
++    "ClaimSpec",
++    "ClaimType",
++    "Decision",
++    "ReasonCode",
++    "Thresholds",
++    "Track",
++    "Verdict",
++    "make_decision",
++]
+diff --git a/tests/unit/test_gate_v2_decision.py b/tests/unit/test_gate_v2_decision.py
+new file mode 100644
+index 0000000..ddceb58
+--- /dev/null
++++ b/tests/unit/test_gate_v2_decision.py
+@@ -0,0 +1,74 @@
++"""gate_v2 决策场景判据：精确验证优先，效用其次。"""
++
++from __future__ import annotations
++
++from src.core.evaluation.gate_v2 import ClaimSpec, ClaimType, Thresholds, Track, evaluate
++from src.core.evaluation.gate_v2.claims.decision import cvar
++from src.core.evaluation.gate_v2.taxonomy import ReasonCode as R
++
++TH = Thresholds()
++
++
++def _claim(**kw):
++    base = {"claim_id": "d", "claim_type": ClaimType.DECISION, "track": Track.LAND}
++    base.update(kw)
++    return ClaimSpec(**base)
++
++
++def _coverage_evidence(**over):
++    ev = {
++        "exact": [
++            {"name": "p_all5_k8", "claimed": 0.8 ** 5, "computed": 0.8 ** 5},
++            {"name": "p_all5_5_10s", "claimed": 0.5, "computed": 0.5 * 1.0 ** 4},
++        ],
++        "budget": {"limit": 50000, "used": 32768},
++        "utility": {"baseline": [1.0] * 40, "candidate": [1.2] * 40},
++        "risk": {"values": [0.6] * 40, "floor": 0.2, "alpha": 0.05},
++    }
++    ev.update(over)
++    return ev
++
++
++def test_exact_coverage_claim_passes_without_any_delta_nll():
++    d = evaluate(_claim(), _coverage_evidence(), TH)
++    assert d.verdict == "PASS", d.stats
++    assert R.EXACT_VERIFICATION_OK in d.reasons
++
++
++def test_wrong_arithmetic_is_hard_failure():
++    ev = _coverage_evidence(exact=[{"name": "p_all5", "claimed": 0.40, "computed": 0.32768}])
++    d = evaluate(_claim(), ev, TH)
++    assert d.verdict == "FAIL"
++    assert R.EXACT_VERIFICATION_FAILED in d.reasons
++
++
++def test_budget_overflow_fails():
++    d = evaluate(_claim(), _coverage_evidence(budget={"limit": 30000, "used": 32768}), TH)
++    assert d.verdict == "FAIL"
++    assert R.BUDGET_VIOLATED in d.reasons
++
++
++def test_negative_utility_fails():
++    ev = _coverage_evidence(utility={"baseline": [1.0] * 40, "candidate": [0.5] * 40})
++    d = evaluate(_claim(), ev, TH)
++    assert d.verdict == "FAIL"
++    assert R.UTILITY_NEGATIVE in d.reasons
++
++
++def test_cvar_breach_fails():
++    ev = _coverage_evidence(risk={"values": [-3.0] + [1.0] * 39, "floor": 0.0, "alpha": 0.05})
++    d = evaluate(_claim(), ev, TH)
++    assert d.verdict == "FAIL"
++    assert R.CVAR_BREACH in d.reasons
++
++
++def test_insufficient_utility_is_inconclusive():
++    ev = _coverage_evidence(utility={"baseline": [1.0, 0.9, 1.1, 1.0],
++                                     "candidate": [1.0, 1.2, 0.9, 1.3]})
++    d = evaluate(_claim(), ev, TH)
++    assert d.verdict in {"INCONCLUSIVE", "FAIL"}
++
++
++def test_cvar_definition():
++    assert cvar([1, 2, 3, 4, 5, 6, 7, 8, 9, 10], 0.2) == 1.5
++    assert cvar([], 0.05) is None
+diff --git a/tests/unit/test_gate_v2_engineering.py b/tests/unit/test_gate_v2_engineering.py
+new file mode 100644
+index 0000000..9176546
+--- /dev/null
++++ b/tests/unit/test_gate_v2_engineering.py
+@@ -0,0 +1,73 @@
++"""gate_v2 工程判据：硬约束 + TOST 等价性。"""
++
++from __future__ import annotations
++
++import random
++
++from src.core.evaluation.gate_v2 import ClaimSpec, ClaimType, Thresholds, Track, evaluate
++from src.core.evaluation.gate_v2.claims.engineering import tost_log_ratio
++from src.core.evaluation.gate_v2.taxonomy import ReasonCode as R
++
++TH = Thresholds()
++
++
++def _claim(**kw):
++    base = {"claim_id": "e", "claim_type": ClaimType.ENGINEERING, "track": Track.EXPLORE}
++    base.update(kw)
++    return ClaimSpec(**base)
++
++
++def _series(ratio: float, n: int = 30, sd: float = 0.01, seed: int = 3):
++    rng = random.Random(seed)
++    base = [1.0 + rng.gauss(0, sd) for _ in range(n)]
++    return base, [b * ratio for b in base]
++
++
++def test_all_good_passes():
++    b, c = _series(1.02)
++    ev = {"latency": {"baseline": b, "candidate": c},
++          "memory": {"baseline": b, "candidate": c},
++          "determinism": {"n_runs": 5, "unique_outputs": 1},
++          "stability": {"cycles": 30, "failures": 0},
++          "reproducibility": {"digest_match": True}}
++    d = evaluate(_claim(), ev, TH)
++    assert d.verdict == "PASS", d.stats
++
++
++def test_nondeterminism_is_hard_failure():
++    b, c = _series(1.0)
++    ev = {"latency": {"baseline": b, "candidate": c},
++          "determinism": {"n_runs": 5, "unique_outputs": 3}}
++    d = evaluate(_claim(), ev, TH)
++    assert d.verdict == "FAIL"
++    assert R.NONDETERMINISTIC in d.reasons
++
++
++def test_latency_regression_fails():
++    b, c = _series(1.5)  # +50% 延迟，远超 10% 容差
++    d = evaluate(_claim(), {"latency": {"baseline": b, "candidate": c}}, TH)
++    assert d.verdict == "FAIL"
++    assert R.LATENCY_REGRESSED in d.reasons
++
++
++def test_tost_equivariance_and_direction():
++    rng = random.Random(1)
++    base = [1.0 + rng.gauss(0, 0.01) for _ in range(50)]
++    same = tost_log_ratio(base, [x * 1.01 for x in base], 0.10)
++    bad = tost_log_ratio(base, [x * 1.40 for x in base], 0.10)
++    assert same["equivalent"] is True
++    assert bad["equivalent"] is False and bad["direction"] == "regressed"
++
++
++def test_underpowered_engineering_is_inconclusive():
++    rng = random.Random(2)
++    base = [1.0 + rng.gauss(0, 0.25) for _ in range(4)]  # 只有 4 对，方差巨大
++    cand = [x * 1.01 * (1.0 + rng.gauss(0, 0.20)) for x in base]
++    d = evaluate(_claim(), {"latency": {"baseline": base, "candidate": cand}}, TH)
++    assert d.verdict == "INCONCLUSIVE"
++    assert R.UNDERPOWERED in d.reasons
++
++
++def test_missing_metrics_are_inconclusive_not_pass():
++    d = evaluate(_claim(), {}, TH)
++    assert d.verdict == "INCONCLUSIVE"
+diff --git a/tests/unit/test_gate_v2_evalue.py b/tests/unit/test_gate_v2_evalue.py
+new file mode 100644
+index 0000000..68c4c21
+--- /dev/null
++++ b/tests/unit/test_gate_v2_evalue.py
+@@ -0,0 +1,133 @@
++"""gate_v2.evalue：任意时有效性、多重检验、RME 递推的数值校验。
++
++纪律：全部为纯数值断言，随机部分固定种子；不写 data/ models/ logs/。
++"""
++
++from __future__ import annotations
++
++import math
++
++import numpy as np
++
++from src.core.evaluation.gate_v2 import evalue as ev
++
++
++def test_log_evalue_from_delta_sum_signs():
++    # 无信息 ΣΔ=0 → M=1；优于均匀（ΣΔ<0）→ M>1
++    assert abs(ev.log_evalue_from_delta_sum(0.0)) < 1e-12
++    assert ev.evalue_from_delta_sum(-10.0) > 1.0
++    assert ev.evalue_from_delta_sum(+10.0) < 1.0
++
++
++def test_ville_threshold_and_crossing():
++    thr = ev.log_ville_threshold(0.05)
++    assert abs(thr - math.log(20.0)) < 1e-12
++    assert ev.ville_crossed(thr + 1e-9, 0.05) is True
++    assert ev.ville_crossed(thr - 1e-9, 0.05) is False
++
++
++def test_ville_false_positive_rate_under_null():
++    """任意时有效性：H0 下"任何时刻跨门槛"的比例必须 ≤ α（蒙特卡洛）。
++
++    这里用模型 e 值的最坏情形：q 与 y 独立（q 随机），逐期查看是否跨门槛。
++    """
++    rng = np.random.default_rng(20261225)
++    alpha = 0.10
++    streams, horizon = 3000, 200
++    hits = 0
++    for _ in range(streams):
++        log_m = 0.0
++        crossed = False
++        for _t in range(horizon):
++            q = rng.dirichlet(np.ones(10))
++            y = int(rng.integers(0, 10))
++            log_m += math.log(10.0 * q[y])
++            if log_m >= ev.log_ville_threshold(alpha):
++                crossed = True
++                break
++        hits += int(crossed)
++    rate = hits / streams
++    # 二项抽样误差 3σ 上界（α=0.10, 3000 次 → σ≈0.0055）
++    assert rate <= alpha + 0.02, f"经验误报率 {rate:.4f} 超出 Ville 界"
++
++
++def test_fixed_sample_t_test_inflates_error_when_peeking():
++    """对照组：固定样本 t 检验在逐期查看下误报率显著大于 α。"""
++    rng = np.random.default_rng(7)
++    n_sim, horizon = 800, 120
++    hits = 0
++    for _ in range(n_sim):
++        x = rng.normal(0.0, 1.0, size=horizon)
++        mean = np.cumsum(x) / np.arange(1, horizon + 1)
++        se = np.array([x[:k + 1].std(ddof=1) / math.sqrt(k + 1) for k in range(horizon)])
++        with np.errstate(divide="ignore", invalid="ignore"):
++            t = mean / se
++        hits += int(np.nanmin(t) <= -1.6448536269514722)
++    assert hits / n_sim > 0.15, "逐期查看下固定样本检验应当明显膨胀（对照组校准失效）"
++
++
++def test_clipped_sum_and_betting_mixture_are_monotone():
++    deltas = [-0.2] * 100
++    total, n = ev.clipped_sum(deltas, 0.5)
++    assert n == 100 and abs(total + 20.0) < 1e-9
++    lo = ev.log_evalue_betting_mixture(total, n, 0.5)
++    hi = ev.log_evalue_betting_mixture(total * 2, n * 2, 0.5)
++    assert hi > lo
++
++
++def test_ebh_reject_controls_obvious_cases():
++    # 一个极大 e 值 + 若干 1.0 → 只拒绝第一个（m/(α·1) = 4/0.05 = 80）
++    assert ev.ebh_reject([100.0, 1.0, 1.0, 1.0], 0.05) == [True, False, False, False]
++    # 全 1.0 → 不拒绝
++    assert ev.ebh_reject([1.0] * 5, 0.05) == [False] * 5
++
++
++def test_stream_alpha_sums_to_alpha_over_hypotheses():
++    alpha = 0.05
++    m = 10
++    total = sum(ev.stream_alpha(t, m, alpha) for t in range(1, 200000))
++    # 每个假设分到的是 α/m；整条流上全部 m 个假设合计 ≤ α
++    assert abs(total - alpha / m) < 1e-4
++    assert m * total <= alpha + 1e-6
++    assert ev.stream_alpha(1, 10, alpha) > ev.stream_alpha(2, 10, alpha)
++
++
++def test_rme_recurrence_matches_definition():
++    """命题 R1：M_t = L_t(M_{t-1} + π_t) 与逐分量求和的定义式一致。"""
++    rng = np.random.default_rng(11)
++    logs = [float(rng.normal(0.02, 0.3)) for _ in range(60)]
++    log_m = -math.inf
++    for t, ll in enumerate(logs, start=1):
++        log_m = ev.log_rme_update(log_m, ll, t)
++    # 定义式：Σ_s π_s · ∏_{u=s..T} L_u（对数域 logsumexp）
++    comps = []
++    for s in range(1, len(logs) + 1):
++        comps.append(ev.restart_prior_log(s) + sum(logs[s - 1:]))
++    arr = np.array(comps)
++    m = float(arr.max())
++    expected = m + math.log(float(np.exp(arr - m).sum()))
++    assert abs(log_m - expected) < 1e-10
++
++
++def test_rme_prior_normalizes_and_augmented_starts_at_one():
++    tail = sum(math.exp(ev.restart_prior_log(t)) for t in range(1, 200001))
++    assert abs(tail - (1.0 - 1.0 / 200001.0)) < 1e-9
++    # M_0 = 0 ⇒ M̃_0 = 1/(0+1) = 1
++    assert abs(ev.log_rme_augmented(-math.inf, 0) - 0.0) < 1e-12
++
++
++def test_bar_evalue_is_null_calibrated():
++    """H0 边界（E[Δ]=θ0）下，"效应弱于 θ0"的 e 值不应系统性跨门槛。"""
++    rng = np.random.default_rng(99)
++    n, theta0, sigma, alpha = 500, 0.0, 0.2185, 0.01
++    hits = 0
++    for _ in range(2000):
++        d = rng.normal(theta0, sigma, size=n)
++        log_e = ev.log_evalue_mu_at_most(theta0, float(d.sum()), n, sigma)
++        hits += int(log_e >= ev.log_ville_threshold(alpha))
++    assert hits / 2000 <= alpha + 0.02
++
++
++def test_harm_detection_needs_positive_sum():
++    assert ev.harm_detected(-50.0, 0.05) is False
++    assert ev.harm_detected(50.0, 0.05) is True
+diff --git a/tests/unit/test_gate_v2_isolation.py b/tests/unit/test_gate_v2_isolation.py
+new file mode 100644
+index 0000000..e4997c6
+--- /dev/null
++++ b/tests/unit/test_gate_v2_isolation.py
+@@ -0,0 +1,72 @@
++"""隔离性/默认行为不变：门控 v2 不得被生产链路引用，也不得改变主链。
++
++这是"不推送远端、不改主链默认行为"的机器可检证明：
++
++1. ``src/`` 下除 ``gate_v2`` 自身外，没有任何模块 import 它；
++2. 生产门控模块（proper_scoring_gate / regime_policy / ...）的公开裁决口径不变
++   （行为对照由既有测试保证；此处锁住"零引用"这一结构事实）；
++3. ``gate_v2`` 的开关默认关闭。
++"""
++
++from __future__ import annotations
++
++import ast
++import os
++from pathlib import Path
++
++REPO = Path(__file__).resolve().parents[2]
++GATE_DIR = REPO / "src" / "core" / "evaluation" / "gate_v2"
++
++
++def _iter_src_files():
++    for path in (REPO / "src").rglob("*.py"):
++        if GATE_DIR in path.parents:
++            continue
++        yield path
++
++
++def test_no_production_module_imports_gate_v2():
++    offenders = []
++    for path in _iter_src_files():
++        text = path.read_text(encoding="utf-8", errors="ignore")
++        if "gate_v2" not in text:
++            continue
++        try:
++            tree = ast.parse(text)
++        except SyntaxError:
++            continue
++        for node in ast.walk(tree):
++            if isinstance(node, ast.ImportFrom) and node.module and "gate_v2" in node.module:
++                offenders.append(str(path.relative_to(REPO)))
++            elif isinstance(node, ast.Import):
++                for alias in node.names:
++                    if "gate_v2" in alias.name:
++                        offenders.append(str(path.relative_to(REPO)))
++    assert not offenders, f"生产链路引用了 gate_v2: {offenders}"
++
++
++def test_gate_v2_switch_is_off_by_default():
++    # 清理环境变量后再判断，避免开发机上的临时设置影响断言
++    old = {k: os.environ.pop(k, None) for k in ("PL5_GATE_V2", "PL5_GATE_V2_ENABLED")}
++    try:
++        from src.core.evaluation.gate_v2 import enabled
++
++        assert enabled() is False
++    finally:
++        for k, v in old.items():
++            if v is not None:
++                os.environ[k] = v
++
++
++def test_gate_v2_has_no_write_side_effects_on_import(tmp_path):
++    """导入本包不应创建任何文件（台账路径必须由调用方显式给出）。"""
++    import importlib
++    import sys
++
++    mods = [m for m in sys.modules if m.startswith("src.core.evaluation.gate_v2")]
++    for m in mods:
++        del sys.modules[m]
++    before = {p for p in REPO.rglob("*") if p.is_file()}
++    importlib.import_module("src.core.evaluation.gate_v2")
++    after = {p for p in REPO.rglob("*") if p.is_file()}
++    assert after == before
+diff --git a/tests/unit/test_gate_v2_power.py b/tests/unit/test_gate_v2_power.py
+new file mode 100644
+index 0000000..7d5ec4a
+--- /dev/null
++++ b/tests/unit/test_gate_v2_power.py
+@@ -0,0 +1,95 @@
++"""gate_v2.power：MDE / 功效 / 所需样本量的一致性。"""
++
++from __future__ import annotations
++
++import math
++
++import pytest
++
++from src.core.evaluation.gate_v2 import power as pw
++
++SIGMA = 0.2185
++
++
++def test_mde_matches_hand_computed_value():
++    # (z_0.95 + z_0.80)·σ/√n = (1.6449+0.8416)*0.2185/25 ≈ 0.02172
++    got = pw.mde_fixed(625, SIGMA)
++    assert abs(got - (1.6448536269514722 + 0.8416212335729143) * SIGMA / 25.0) < 1e-9
++    assert 0.021 < got < 0.023
++
++
++def test_mde_shrinks_as_sqrt_n():
++    a, b = pw.mde_fixed(625, SIGMA), pw.mde_fixed(10000, SIGMA)
++    assert abs(a / b - 4.0) < 1e-9
++
++
++def test_power_fixed_matches_monte_carlo():
++    """固定样本单侧 t 检验功效与蒙特卡洛一致（校对非中心参数符号）。"""
++    import numpy as np
++
++    rng = np.random.default_rng(20261225)
++    n, effect, sims = 625, 0.005, 3000
++    deltas = rng.normal(-effect, SIGMA, size=(sims, n))
++    mean = deltas.mean(axis=1)
++    se = deltas.std(axis=1, ddof=1) / math.sqrt(n)
++    t = mean / se
++    mc = float((t <= -1.6448536269514722).mean())
++    analytic = pw.power_fixed(n, effect, SIGMA, 0.05)
++    assert abs(mc - analytic) < 0.03, (mc, analytic)
++
++
++def test_n_required_fixed_inverts_mde():
++    n = pw.n_required_fixed(0.01, SIGMA)
++    assert pw.mde_fixed(n, SIGMA) <= 0.01
++    assert pw.mde_fixed(n - 1, SIGMA) > 0.01
++
++
++def test_eprocess_required_n_reaches_target_power():
++    effect = 0.005
++    n = pw.n_required_eprocess(effect, SIGMA, alpha=0.05, power=0.8)
++    p = pw.power_eprocess(n, effect, SIGMA, alpha=0.05)
++    assert 0.78 <= p <= 0.85, p
++    assert pw.power_eprocess(n - 1, effect, SIGMA, alpha=0.05) < 0.80
++
++
++def test_eprocess_is_more_sample_efficient_than_fixed_n():
++    effect = 0.005
++    n_fix = pw.n_required_fixed(effect, SIGMA, alpha=0.05, power=0.8)
++    n_seq = pw.n_required_eprocess(effect, SIGMA, alpha=0.05, power=0.8)
++    assert n_seq < n_fix / 3.0, (n_fix, n_seq)
++
++
++@pytest.mark.parametrize("effect", [0.002, 0.005, 0.01, 0.02, 0.05])
++def test_power_monotone_in_effect_and_n(effect):
++    assert pw.power_eprocess(5000, effect, SIGMA) <= pw.power_eprocess(5000, effect * 1.5, SIGMA)
++    assert pw.power_eprocess(1000, effect, SIGMA) <= pw.power_eprocess(4000, effect, SIGMA)
++
++
++def test_degenerate_inputs_are_handled():
++    assert pw.mde_fixed(0, SIGMA) == math.inf
++    assert pw.n_required_fixed(0.0, SIGMA) >= 10**12
++    assert pw.power_eprocess(0, 0.01, SIGMA) == 0.0
++    assert pw.n_required_eprocess(-1.0, SIGMA) >= 10**12
++
++
++def test_effect_from_kl_calibration_points():
++    # 单个数字概率 +50%（0.15 vs 其余 0.0944）→ KL ≈ 0.0122 nats
++    assert abs(pw.effect_from_kl("digit_boost", 0.5) - 0.01217) < 5e-4
++    # 平均分布的对数倾斜参数 0.2 → 约 0.01 nats 量级
++    assert 0.005 < pw.effect_from_kl("logit_tilt", 0.2) < 0.02
++    with pytest.raises(ValueError):
++        pw.effect_from_kl("unknown", 1.0)
++
++
++def test_sigma_from_moments_matches_sequence():
++    vals = [-0.2, 0.1, 0.05, -0.3, 0.2]
++    s1 = pw.sigma_from_deltas(vals)
++    s2 = pw.sigma_from_moments(len(vals), sum(vals), sum(v * v for v in vals))
++    assert abs(s1 - s2) < 1e-12
++
++
++def test_required_n_table_shape():
++    rows = pw.required_n_table([0.005, 0.02], SIGMA)
++    assert len(rows) == 2
++    assert rows[0]["n_fixed_alpha05"] > rows[1]["n_fixed_alpha05"]
++    assert rows[0]["speedup_vs_fixed"] > 1.0
+diff --git a/tests/unit/test_gate_v2_prediction.py b/tests/unit/test_gate_v2_prediction.py
+new file mode 100644
+index 0000000..72f303f
+--- /dev/null
++++ b/tests/unit/test_gate_v2_prediction.py
+@@ -0,0 +1,107 @@
++"""gate_v2 预测边际判据：三态语义、功效门槛、任何不通过都不等于否。"""
++
++from __future__ import annotations
++
++import pytest
++
++from src.core.evaluation.gate_v2 import ClaimSpec, ClaimType, Thresholds, Track, evaluate
++from src.core.evaluation.gate_v2.claims import prediction as pred
++from src.core.evaluation.gate_v2.taxonomy import ReasonCode as R
++
++TH = Thresholds()
++
++
++def _claim(track=Track.EXPLORE, **kw):
++    base = {"claim_id": "p", "claim_type": ClaimType.PREDICTION, "track": track}
++    base.update(kw)
++    return ClaimSpec(**base)
++
++
++def test_empty_evidence_is_inconclusive_not_fail():
++    d = evaluate(_claim(), {"n": 0, "delta_sum": 0.0}, TH)
++    assert d.verdict == "INCONCLUSIVE"
++    assert R.EVIDENCE_INSUFFICIENT in d.reasons
++
++
++def test_null_noise_is_never_promoted():
++    # 纯噪声：ΔNLL 均值 ≈ 0（略正），n=2400
++    d = evaluate(_claim(Track.LAND), {"n": 2400, "delta_sum": 0.5}, TH)
++    assert d.verdict != "PASS"
++    assert R.SIGNIFICANT_HARM not in d.reasons
++
++
++def test_true_signal_passes_on_both_tracks():
++    # 探索轨：效应 -0.006 nats/样本（比 MME 稍强），n=2900
++    ev = {"n": 2900, "delta_sum": -0.006 * 2900}
++    assert evaluate(_claim(Track.EXPLORE), ev, TH).verdict == "PASS"
++    # 落地轨：需要证明"效应强于 MME"，效应用 0.02（4×MME）+ 2 万样本
++    ev_land = {"n": 20000, "delta_sum": -0.02 * 20000}
++    d_land = evaluate(_claim(Track.LAND), ev_land, TH)
++    assert d_land.verdict == "PASS", (d_land.verdict, d_land.reasons, d_land.stats)
++
++
++def test_harm_is_hard_failure():
++    d = evaluate(_claim(), {"n": 800, "delta_sum": 60.0}, TH)
++    assert d.verdict == "FAIL"
++    assert R.SIGNIFICANT_HARM in d.reasons
++
++
++def test_land_requires_declared_effect_size():
++    # e 值足够（n 大 + 小负效应），但点估计未达 MME → 不得 PASS
++    ev = {"n": 30000, "delta_sum": -0.0015 * 30000}
++    d = evaluate(_claim(Track.LAND, mme=0.005), ev, TH)
++    assert d.verdict != "PASS"
++
++
++def test_land_fails_when_absence_is_established():
++    # 效应 ≈ -0.0005，样本足够大 ⇒ 合法判定"达不到 MME"
++    ev = {"n": 60000, "delta_sum": -0.0005 * 60000}
++    d = evaluate(_claim(Track.LAND, mme=0.005), ev, TH)
++    assert d.verdict == "FAIL"
++    assert R.SIGNAL_ABSENT in d.reasons
++
++
++def test_underpowered_gives_required_n_and_periods():
++    d = evaluate(_claim(Track.LAND), {"n": 625, "delta_sum": -1.0}, TH)
++    assert d.verdict == "INCONCLUSIVE"
++    assert R.UNDERPOWERED in d.reasons
++    assert d.stats["n_required_pass"] > 625
++    assert d.stats["required_periods"] > 0
++
++
++def test_unresolvable_effect_is_flagged_not_retried():
++    # 极小 MME（1e-4）在现有数据规模内不可判定 → 标 UNRESOLVABLE
++    d = evaluate(_claim(Track.LAND, mme=1e-4), {"n": 5000, "delta_sum": -1.0}, TH)
++    assert d.verdict == "INCONCLUSIVE"
++    assert R.UNRESOLVABLE_AT_FEASIBLE_N in d.reasons
++
++
++def test_window_consistency_required_for_land():
++    ev = {
++        "n": 4000,
++        "delta_sum": -0.006 * 4000,
++        "windows": [{"n": 2000, "delta_sum": -0.006 * 2000},
++                    {"n": 2000, "delta_sum": +0.001 * 2000}],
++    }
++    d = evaluate(_claim(Track.LAND), ev, TH)
++    assert d.verdict != "PASS", "窗口方向不一致时落地轨不得 PASS"
++
++
++def test_required_n_is_close_to_eprocess_theory():
++    need = pred.pw.n_required_eprocess(0.005, TH.sigma_delta_nll, TH.alpha_land, 0.8)
++    assert 2000 < need < 4000
++    assert pred.FEASIBLE_SAMPLES >= 38970
++
++
++@pytest.mark.parametrize("effect", [0.02, 0.05])
++def test_power_at_declared_effect_reaches_land_pass(effect):
++    n = 20000
++    d = evaluate(_claim(Track.LAND, mme=0.005), {"n": n, "delta_sum": -effect * n}, TH)
++    assert d.verdict == "PASS"
++
++
++def test_effect_at_boundary_does_not_pass_land():
++    # 真实效应恰好等于 MME：e 检验在边界上漂移为零，不得声称"强于 MME"
++    ev = {"n": 20000, "delta_sum": -TH.mme_prediction * 20000}
++    d = evaluate(_claim(Track.LAND, mme=TH.mme_prediction), ev, TH)
++    assert d.verdict != "PASS"
+diff --git a/tests/unit/test_gate_v2_structural.py b/tests/unit/test_gate_v2_structural.py
+new file mode 100644
+index 0000000..ab7142a
+--- /dev/null
++++ b/tests/unit/test_gate_v2_structural.py
+@@ -0,0 +1,88 @@
++"""gate_v2 结构与机制判据：四条判据各自可单独证伪。"""
++
++from __future__ import annotations
++
++from src.core.evaluation.gate_v2 import ClaimSpec, ClaimType, Thresholds, Track, evaluate
++from src.core.evaluation.gate_v2.taxonomy import ReasonCode as R
++
++TH = Thresholds()
++
++
++def _claim(**kw):
++    base = {"claim_id": "s", "claim_type": ClaimType.STRUCTURAL, "track": Track.LAND,
++            "declared_effect": 0.01, "reproducible": True}
++    base.update(kw)
++    return ClaimSpec(**base)
++
++
++def _good(**over):
++    ev = {
++        "discovery": {"n": 2400, "delta_sum": -30.0},
++        "replication": {"n": 2400, "delta_sum": -28.0},
++        "specificity": {"null_log_e_max": 1.0, "n_nulls": 200},
++        "ablation": {"with": {"n": 2400, "delta_sum": -30.0},
++                     "without": {"n": 2400, "delta_sum": -0.5}, "min_gap": 0.005},
++        "dose_response": {"levels": [1, 2, 3, 4], "effects": [0.002, 0.005, 0.009, 0.013]},
++        "evidence_artifact": True,
++    }
++    ev.update(over)
++    return ev
++
++
++def test_all_four_criteria_pass():
++    d = evaluate(_claim(), _good(), TH)
++    assert d.verdict == "PASS"
++    assert R.OOS_REPLICATED in d.reasons
++    assert R.SPECIFICITY_OK in d.reasons
++    assert R.NECESSITY_OK in d.reasons
++
++
++def test_specificity_break_is_failure_without_needing_delta_nll():
++    d = evaluate(_claim(), _good(specificity={"null_log_e_max": 9.0, "n_nulls": 200}), TH)
++    assert d.verdict == "FAIL"
++    assert R.SPECIFICITY_BROKEN in d.reasons
++
++
++def test_ablation_shows_mechanism_not_necessary():
++    ev = _good(ablation={"with": {"n": 2400, "delta_sum": -30.0},
++                         "without": {"n": 2400, "delta_sum": -29.0}, "min_gap": 0.005})
++    d = evaluate(_claim(), ev, TH)
++    assert d.verdict == "FAIL"
++    assert R.NECESSITY_BROKEN in d.reasons
++
++
++def test_missing_replication_is_inconclusive_with_required_n():
++    ev = _good()
++    ev.pop("replication")
++    d = evaluate(_claim(), ev, TH)
++    assert d.verdict == "INCONCLUSIVE"
++    assert d.required_n and d.required_n > 0
++
++
++def test_replication_failure_with_adequate_design_is_failure():
++    ev = _good(replication={"n": 40000, "delta_sum": +2.0})
++    d = evaluate(_claim(), ev, TH)
++    assert d.verdict == "FAIL"
++    assert R.OOS_NOT_REPLICATED in d.reasons
++
++
++def test_replication_failure_without_power_stays_inconclusive():
++    ev = _good(replication={"n": 200, "delta_sum": +1.0})
++    d = evaluate(_claim(), ev, TH)
++    assert d.verdict == "INCONCLUSIVE"
++    assert R.UNDERPOWERED in d.reasons
++
++
++def test_missing_artifact_never_becomes_failure():
++    d = evaluate(_claim(), _good(evidence_artifact=False), TH)
++    assert d.verdict == "INCONCLUSIVE"
++    assert R.EVIDENCE_ARTIFACT_MISSING in d.reasons
++
++
++def test_dose_response_required_only_when_declared():
++    ev = _good(dose_response={"levels": [1, 2, 3, 4], "effects": [0.01, 0.004, 0.006, 0.002]})
++    d_loose = evaluate(_claim(), ev, TH)
++    assert d_loose.verdict == "PASS"  # 未声明要求时不因此否决
++    d_strict = evaluate(_claim(payload={"require_dose_response": True}), ev, TH)
++    assert d_strict.verdict == "FAIL"
++    assert R.DOSE_RESPONSE_FLAT in d_strict.reasons
+diff --git a/tests/unit/test_gate_v2_theory.py b/tests/unit/test_gate_v2_theory.py
+new file mode 100644
+index 0000000..e418fa0
+--- /dev/null
++++ b/tests/unit/test_gate_v2_theory.py
+@@ -0,0 +1,108 @@
++"""gate_v2 理论判据：恒等式检查 + 可证伪预言 + 独立复现。"""
++
++from __future__ import annotations
++
++from src.core.evaluation.gate_v2 import ClaimSpec, ClaimType, Thresholds, Track, evaluate
++from src.core.evaluation.gate_v2.taxonomy import ReasonCode as R
++
++TH = Thresholds()
++
++
++def _claim(**kw):
++    base = {"claim_id": "t", "claim_type": ClaimType.THEORY, "track": Track.EXPLORE}
++    base.update(kw)
++    return ClaimSpec(**base)
++
++
++def _good(**over):
++    ev = {
++        "identities": [
++            {"name": "martingale_mean", "claimed": 1.0, "computed": 1.0, "tol": 1e-9},
++            {"name": "prior_mass", "claimed": 1.0, "computed": 0.999995, "tol": 1e-5},
++        ],
++        "predictions": [
++            {"name": "fpr<=alpha", "pre_registered": True, "n": 6000, "delta_sum": -40.0,
++             "mme": 0.005},
++        ],
++        "independent_replication": [
++            {"name": "median_delay", "reported": 420.0, "reproduced": 420.0000003},
++        ],
++    }
++    ev.update(over)
++    return ev
++
++
++def test_theory_passes_with_identity_prediction_and_replication():
++    d = evaluate(_claim(), _good(), TH)
++    assert d.verdict == "PASS", d.stats.get("predictions")
++    assert R.IDENTITY_VERIFIED in d.reasons
++    assert R.PREDICTION_CONFIRMED in d.reasons
++
++
++def test_identity_violation_is_failure():
++    ev = _good(identities=[{"name": "sum_pi", "claimed": 1.0, "computed": 0.98, "tol": 1e-9}])
++    d = evaluate(_claim(), ev, TH)
++    assert d.verdict == "FAIL"
++    assert R.IDENTITY_VIOLATED in d.reasons
++
++
++def test_replication_mismatch_is_failure():
++    ev = _good(independent_replication=[{"name": "delay", "reported": 420.0,
++                                         "reproduced": 500.0}])
++    d = evaluate(_claim(), ev, TH)
++    assert d.verdict == "FAIL"
++    assert R.INDEPENDENT_REPLICATION_FAILED in d.reasons
++
++
++def test_refuted_prediction_needs_power():
++    # 足样本 + 反向证据 → FAIL
++    ev = _good(predictions=[{"name": "should_hold", "pre_registered": True, "n": 60000,
++                             "delta_sum": +30.0, "mme": 0.005}])
++    d = evaluate(_claim(), ev, TH)
++    assert d.verdict == "FAIL"
++    assert R.PREDICTION_REFUTED in d.reasons
++
++
++def test_underpowered_prediction_is_inconclusive():
++    ev = _good(predictions=[{"name": "tiny", "pre_registered": True, "n": 100,
++                             "delta_sum": +0.2, "mme": 0.005}])
++    d = evaluate(_claim(), ev, TH)
++    assert d.verdict == "INCONCLUSIVE"
++    assert R.UNDERPOWERED in d.reasons
++
++
++def test_unregistered_prediction_does_not_count():
++    ev = _good(predictions=[{"name": "post_hoc", "pre_registered": False, "n": 6000,
++                             "delta_sum": -40.0, "mme": 0.005}])
++    d = evaluate(_claim(), ev, TH)
++    assert d.verdict == "INCONCLUSIVE"
++
++
++def test_no_predictions_is_inconclusive_not_pass():
++    ev = _good()
++    ev.pop("predictions")
++    d = evaluate(_claim(), ev, TH)
++    assert d.verdict == "INCONCLUSIVE"
++
++
++def test_mc_bound_holds_supports_pass():
++    ev = _good(mc_bounds=[{"name": "fpr<=alpha", "observed": 0.031, "bound": 0.05,
++                           "direction": "<=", "se": 0.002}])
++    d = evaluate(_claim(), ev, TH)
++    assert d.verdict == "PASS"
++    assert d.stats["mc_bounds"][0]["status"] == "ok"
++
++
++def test_mc_bound_violated_is_failure():
++    ev = _good(mc_bounds=[{"name": "fpr<=alpha", "observed": 0.09, "bound": 0.05,
++                           "direction": "<=", "se": 0.002}])
++    d = evaluate(_claim(), ev, TH)
++    assert d.verdict == "FAIL"
++    assert d.stats["mc_bounds"][0]["status"] == "violated"
++
++
++def test_mc_bound_within_error_is_inconclusive_not_fail():
++    ev = _good(mc_bounds=[{"name": "fpr<=alpha", "observed": 0.049, "bound": 0.05,
++                           "direction": "<=", "se": 0.01}])
++    d = evaluate(_claim(), ev, TH)
++    assert d.verdict == "INCONCLUSIVE"
+diff --git a/tests/unit/test_gate_v2_tracks.py b/tests/unit/test_gate_v2_tracks.py
+new file mode 100644
+index 0000000..7aa1fbc
+--- /dev/null
++++ b/tests/unit/test_gate_v2_tracks.py
+@@ -0,0 +1,113 @@
++"""gate_v2 轨道规则与兼容层：探索合并宽松、落地严格、默认关闭。"""
++
++from __future__ import annotations
++
++from src.core.evaluation.gate_v2 import (
++    ClaimSpec,
++    ClaimType,
++    Ledger,
++    Thresholds,
++    Track,
++    adapt_proper_scoring,
++    adapt_regime,
++    enabled,
++    evaluate,
++    merge_decision,
++)
++from src.core.evaluation.gate_v2.evidence import EvidenceAccumulator
++from src.core.evaluation.gate_v2.taxonomy import ReasonCode as R
++
++TH = Thresholds()
++
++
++def _explore_claim(**kw):
++    base = {"claim_id": "x", "claim_type": ClaimType.PREDICTION, "track": Track.EXPLORE,
++            "reproducible": True, "rollback_ready": True}
++    base.update(kw)
++    return ClaimSpec(**base)
++
++
++def test_explore_merges_inconclusive_when_reproducible_non_inferior_rollbackable():
++    claim = _explore_claim()
++    d = evaluate(claim, {"n": 600, "delta_sum": 0.3}, TH)
++    assert d.verdict == "INCONCLUSIVE"
++    merged = merge_decision(claim, d, {"non_inferior": True})
++    assert merged["allowed"] is True, merged
++
++
++def test_explore_blocks_when_not_rollbackable():
++    claim = _explore_claim(rollback_ready=False)
++    d = evaluate(claim, {"n": 600, "delta_sum": 0.3}, TH)
++    merged = merge_decision(claim, d)
++    assert merged["allowed"] is False
++    assert R.ROLLBACK_MISSING in merged["blocked_by"]
++
++
++def test_explore_never_merges_failures():
++    claim = _explore_claim()
++    d = evaluate(claim, {"n": 800, "delta_sum": 80.0}, TH)  # 显著更差
++    merged = merge_decision(claim, d, {"non_inferior": True})
++    assert d.verdict == "FAIL"
++    assert merged["allowed"] is False
++
++
++def test_land_requires_pass_plus_regression_plus_rollback():
++    claim = ClaimSpec(claim_id="l", claim_type=ClaimType.PREDICTION, track=Track.LAND,
++                      mme=0.005, reproducible=True, rollback_ready=True)
++    d = evaluate(claim, {"n": 20000, "delta_sum": -0.02 * 20000}, TH)
++    assert d.verdict == "PASS"
++    assert merge_decision(claim, d, {"regression_passed": True})["allowed"] is True
++    assert merge_decision(claim, d, {"regression_passed": False})["allowed"] is False
++
++
++def test_land_blocks_inconclusive():
++    claim = ClaimSpec(claim_id="l2", claim_type=ClaimType.PREDICTION, track=Track.LAND,
++                      mme=0.005, reproducible=True, rollback_ready=True)
++    d = evaluate(claim, {"n": 600, "delta_sum": -1.0}, TH)
++    merged = merge_decision(claim, d, {"regression_passed": True})
++    assert merged["allowed"] is False
++
++
++def test_gate_v2_is_disabled_by_default():
++    assert enabled({}) is False
++    assert enabled({"PL5_GATE_V2": "1"}) is True
++    assert enabled({"PL5_GATE_V2": "off"}) is False
++
++
++def test_legacy_hold_maps_to_inconclusive_with_required_n():
++    out = adapt_proper_scoring({"verdict": "HOLD", "delta_nll": 0.0005, "n": 500}, TH)
++    assert out["verdict"] == "INCONCLUSIVE"
++    assert out["underpowered"] is True
++    assert out["required_n"] and out["required_n"] > 500
++    assert R.UNDERPOWERED in out["reasons"]
++
++
++def test_legacy_accept_and_harm_mapping():
++    assert adapt_proper_scoring({"verdict": "ACCEPT", "delta_nll": -0.02, "n": 500})["verdict"] \
++        == "PASS"
++    assert adapt_proper_scoring({"verdict": "HOLD", "delta_nll": 0.05, "n": 2000})["verdict"] \
++        == "FAIL"
++    assert adapt_regime("FIT") == "PASS"
++    assert adapt_regime("SHED") == "FAIL"
++    assert adapt_regime("COLLECT") == "INCONCLUSIVE"
++
++
++def test_evidence_accumulator_and_ledger_roundtrip(tmp_path):
++    acc = EvidenceAccumulator()
++    acc.begin_window()
++    acc.add_many([-0.2, 0.1, -0.3, None, float("nan")])
++    acc.end_window()
++    acc.add(-0.1)
++    assert acc.n == 4
++    assert abs(acc.delta_sum + 0.5) < 1e-12
++    ev = acc.to_evidence(mme=0.005)
++    assert ev["n"] == 4 and len(ev["windows"]) == 1
++
++    ledger = Ledger(tmp_path / "gate_v2.jsonl")
++    claim = _explore_claim()
++    d = evaluate(claim, ev, TH)
++    ledger.append_decision(d)
++    assert ledger.latest("x")["verdict"] == d.verdict
++    open_items = ledger.open_items()
++    assert [r["claim_id"] for r in open_items] == ["x"]
++    assert open_items[0]["required_n"]

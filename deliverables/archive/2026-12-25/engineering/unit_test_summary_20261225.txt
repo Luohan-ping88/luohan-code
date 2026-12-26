@@ -1,0 +1,37 @@
+== unit summary
+==== 32 failed, 3835 passed, 20 skipped, 172 warnings in 527.22s (0:08:47) =====
+== failed list (32)
+tests/unit/test_a10_interpreter_path_lock.py::test_start_bat_is_crlf_encoded
+tests/unit/test_data_validation.py::TestDataCleaner::test_ensure_types
+tests/unit/test_feature_config_validation.py::TestDefaultKeysFromAst::test_default_keys_match_production_config
+tests/unit/test_feature_config_validation.py::TestNoConfigEnableSet::test_default_config_has_21_groups
+tests/unit/test_feature_config_validation.py::TestNoConfigEnableSet::test_no_config_path_equals_legacy_16
+tests/unit/test_feature_config_validation.py::TestRealConfig::test_production_config_is_valid
+tests/unit/test_fixes_b6_b7_version.py::TestProcessIdentityNoMisKill::test_identify_pl5_module_entry
+tests/unit/test_gate_api_surface.py::TestFanInGuard::test_fan_in_not_growing
+tests/unit/test_logger_handler_resilience.py::test_root_logger_warns_when_log_file_unwritable
+tests/unit/test_o110_evidence_age_regression.py::test_deadzone_does_not_shrink_below_floor_semantics
+tests/unit/test_o110_evidence_age_regression.py::test_deadzone_refreshes_updated_at_and_keeps_weights
+tests/unit/test_o35_decision_impact_gate.py::test_baseline_update_writes_and_records_dw
+tests/unit/test_o35_decision_impact_gate.py::test_deadzone_skips_weight_change
+tests/unit/test_o35_decision_impact_gate.py::test_negative_floor_falls_back_to_default
+tests/unit/test_o35_decision_impact_gate.py::test_rollback_floor_zero_always_writes
+tests/unit/test_o37_logger_namespace.py::test_no_drift
+tests/unit/test_o41_nan_guard_subchannel_dup_safe.py::test_t5_timedelta_dtype_parity_with_old_select_dtypes
+tests/unit/test_o56_process_monitor_status_tag.py::test_meta_keys_still_excluded
+tests/unit/test_o56_process_monitor_status_tag.py::test_new_non_dict_key_does_not_crash
+tests/unit/test_o56_process_monitor_status_tag.py::test_pos_flags_excludes_status_tag
+tests/unit/test_o56_process_monitor_status_tag.py::test_process_monitor_injects_status_tag
+tests/unit/test_o67_git_resolver.py::test_a_resolver_survives_gitless_path
+tests/unit/test_o67_git_resolver.py::test_b_health_check_reports_real_state_under_gitless_path
+tests/unit/test_o93_audit_duplicate_guard.py::test_c10b_mutex_released_after_exit
+tests/unit/test_o93_audit_duplicate_guard.py::test_c10_mutex_contention_returns_dedicated_rc
+tests/unit/test_o93_audit_duplicate_guard.py::test_c14_env_killswitch_still_reaches_inline
+tests/unit/test_predictor.py::TestCopulaModel::test_copula_fit
+tests/unit/test_predictor.py::TestCopulaModel::test_copula_predict
+tests/unit/test_predictor.py::TestPL5Predictor::test_predictor_fit
+tests/unit/test_predictor.py::TestPL5Predictor::test_predictor_predict
+tests/unit/test_predictor.py::TestPL5Predictor::test_predictor_save_and_load_models
+tests/unit/test_v8_lateral_tasks_guard.py::TestLayer3AstLock::test_registry_contains_new_entries
+== HEAD reproduction of 31 non-refactor failures
+============================= 31 failed in 30.65s ==============================

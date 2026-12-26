@@ -1,0 +1,8 @@
+== replay 2026-12-25T23:37:06+08:00
+base=7a78f725dca99ec55f29ff85eb880dd168ef3a9b
+apply --check OK (zero conflict)
+replay_tree=939239fed919231b2f5efd51a23a6fef0c40f812
+main_tree=939239fed919231b2f5efd51a23a6fef0c40f812
+TREE MATCH
+-- targeted tests in replay
+[33m======================= [32m58 passed[0m, [33m[1m2 warnings[0m[33m in 11.69s[0m[33m ========================[0m

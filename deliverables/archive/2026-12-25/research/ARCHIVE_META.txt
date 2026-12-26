@@ -1,0 +1,10 @@
+branch=research/pl5-radical-20261225
+commit=208f95a04d9de8e69c12a1f1f73309e706e80346
+base=7a78f725dca99ec55f29ff85eb880dd168ef3a9b
+data_sha256=ddbef9ce69ee7c1d090cd0dbc3fe6f4920cfd09e796ae785bf3f943d0d5824bf
+data_rows=7794
+python=3.13.5
+archived_at=2026-12-25T23:56:44+08:00
+push=FAILED_no_credentials
+replay_tree=f54a1819b47cdcc07f3059f43354737ea91dda53
+note=no credentials/tokens included; repo data read-only; no daily cycle started

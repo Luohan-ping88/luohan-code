@@ -1,0 +1,9 @@
+== git state 2026-12-25T23:37:22+08:00
+remote_main_before=7a78f725dca99ec55f29ff85eb880dd168ef3a9b
+remote_main_after=7a78f725dca99ec55f29ff85eb880dd168ef3a9b
+push: FAILED (fatal: could not read Username for https://github.com: terminal prompts disabled)
+local_head=1c8c6ab3a70aae3519feb86308397b3c62c6d0d0
+1c8c6ab docs(deliverables): 2026-12-25 夜间迭代报告与门控校准证据
+9759514 chore(ci): 覆盖率门禁增加 per-file 棘轮并收敛宽泛 except 基线
+22971cb refactor(app): 特征契约与任务图单点化，删除 5 份重复真相
+f07b01e feat(evaluation): 合入 gate_v2 分级验收原型（五类主张/三值/双轨道，默认关闭）

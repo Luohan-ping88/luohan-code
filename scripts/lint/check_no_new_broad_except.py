@@ -38,8 +38,10 @@ _SKIP_DIRS = {
     ".workbuddy", ".github", "_archive", "backups", "node_modules",
     "__pycache__",
 }
-# Files explicitly exempted from the gate (F-06: leave email chain untouched).
-_SKIP_FILES = {"analyze_and_send.py"}
+# 2026-12-27：analyze_and_send.py 的永久豁免已删除。该文件原有 35 处宽泛 handler
+# 已按「先加日志→再收窄类型→最后删豁免」收敛为 1 处（邮件发送最后兜底，已注明
+# 保留理由与监控口径），现与全树同口径计数。
+_SKIP_FILES: set[str] = set()
 
 _BLIND_BASES = {"Exception", "BaseException"}
 

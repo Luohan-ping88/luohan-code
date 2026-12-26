@@ -1,0 +1,25 @@
+# 预测归档取证（2026-12-26 夜间轮）
+
+归档文件: data/archive/prediction_archive.json
+归档期数: 246；期号范围: 2026070 → 2026347
+本轮新增期号: 2026347 (source=precomputed_reuse, predicted_at=2026-12-27T03:34:28.691813+08:00)
+
+## 2026347 各位 Top-3
+  wan: top_k=[5, 2, 8]  p=[0.1027, 0.1025, 0.1025]
+  qian: top_k=[7, 8, 4]  p=[0.1029, 0.1026, 0.1023]
+  bai: top_k=[2, 4, 3]  p=[0.1028, 0.1021, 0.102]
+  shi: top_k=[4, 2, 7]  p=[0.1022, 0.1019, 0.1013]
+  ge: top_k=[3, 4, 1]  p=[0.1026, 0.1018, 0.1012]
+
+selected_strategy: None
+verification_consistency: {"overall": 1.0, "positions": {"wan": 1.0, "qian": 1.0, "bai": 1.0, "shi": 1.0, "ge": 1.0}, "verification_count": 3}
+feature_config: {"select_top": null, "feature_selection_method": "contract_aligned", "feature_cols": ["wan_gv_swing_high_8", "wan_gv_nearest_level_8", "wan_gv_near_level_8", "wan_gv_norm_pos_in_band_8", "wan_gv_nearest_level_13", "wan_gv_near_level_13", "wan_gv_band_overflow_13", "wan_gv_near_level_21", "wan_cube", "wan_sqrt", "wan_log", "wan_qian_product", "wan_qian_ratio", "wan_shi_ratio", "wan_ge_ratio", "cntr
+model_info.weights: {"model_version": "V10.4", "ensemble_method": "weighted_average", "feature_count": 90, "feature_selection_method": "contract_aligned", "strategy_driven": false}
+
+## 归档/报告产物
+  data/archive/prediction_archive.json  size=1881106  mtime=2026-12-27 03:34:58
+  logs/final_prediction.json  size=70005  mtime=2026-12-27 03:34:28
+  data/archive/reports/prediction_2026347.html  size=4370  mtime=2026-12-27 03:34:58
+  data/archive/reports/email_2026347.html  size=32450  mtime=2026-12-27 03:34:58
+  results/prediction_2026347_report.txt  size=12458  mtime=2026-12-27 03:34:58
+  results/prediction_2026347_report.html  size=32450  mtime=2026-12-27 03:34:58

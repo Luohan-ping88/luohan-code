@@ -1,0 +1,23 @@
+# 环境与基线（2026-12-26 夜间轮）
+
+仓库根目录: /workspace/luohan-code-odomzsw8
+HEAD: 259c69af86c8f39607149fb75451d460337258ac  (docs(sync): 更新文档总索引为全量 577 文件)
+当前分支: refs/heads/trae/agent-6f9d4ec1919d2c28（非 detached HEAD）
+SYSTEM_VERSION: V10.4（src/__init__.py __version__=10.4.0）
+
+## 运行时
+解释器: Python 3.13.5（项目声明 3.10–3.12，CI 固定 3.12；本沙箱仅有 3.13.5）
+虚拟环境: /home/trae/pl5-run/venv（仓库外，未写入 repo）
+依赖: requirements.txt；其中 uvicorn==0.45.0 在当前索引不可得，实装 0.44.0（仅 FastAPI Web 侧使用，日循环不加载）；缺 pyyaml，已补装 6.0.3
+关键版本: numpy 2.4.4 / pandas 2.3.3 / scikit-learn 1.8.0 / lightgbm 4.6.0 / hmmlearn 0.3.3 / joblib 1.5.3
+.env: 不存在（未创建、未注入任何凭据）
+
+## data/ 与 models/ 初始状态（冷启动核对）
+结论：非全空。仓库自带 435 个文件（data 386 / models 49），但没有任何已训练模型产物。
+  - data/raw/pl5_history.txt: 7793 行，最新期号 2026319（2026-11-29）
+  - models/: 49 个 JSON 状态文件（self_learning/observability/prediction_history 等），无 .pkl/.txt 模型
+  - 缺失: models/enhanced_predictor_v10.pkl（首次加载报 ModelLoadError）、models/feature_versions/latest.json、logs/data_quality.json
+
+## 上游数据源探测（https://data.17500.cn/pl5_asc.txt）
+  Chrome UA: HTTP 200, 367036 bytes, 7820 行, 最新 2026346 (2026-12-26)
+  空 UA    : HTTP 200, 367036 bytes（本沙箱未复现 429；代码默认 UA 为 Chrome/120，见 src/core/data/collector.py:343）

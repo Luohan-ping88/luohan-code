@@ -1,0 +1,35 @@
+# 任务链与时间线（来源 logs/system.log / logs/workflow_state.json，脱敏）
+
+## 任务级 OPERATION_SUCCESS/DEP-GATE/失败事件
+2026-12-26 23:20:28 | INFO     | src.core.utils.errors | [OPERATION_SUCCESS] TASK_SCHEDULE | duration=12069.17ms | result={'task': 'data_fetch', 'status': 'SUCCESS', 'retries': 0}
+2026-12-26 23:29:40 | INFO     | src.core.utils.errors | [OPERATION_SUCCESS] TASK_SCHEDULE | duration=6324.66ms | result={'task': 'process_monitor', 'status': 'SUCCESS', 'retries': 0}
+2026-12-26 23:29:49 | INFO     | src.core.utils.errors | [OPERATION_SUCCESS] TASK_SCHEDULE | duration=9616.74ms | result={'task': 'reconcile_archive', 'status': 'SUCCESS', 'retries': 0}
+2026-12-26 23:30:09 | INFO     | src.core.utils.errors | [OPERATION_SUCCESS] TASK_SCHEDULE | duration=19562.70ms | result={'task': 'continuous_review', 'status': 'SUCCESS', 'retries': 0}
+2026-12-27 00:02:12 | INFO     | src.core.utils.errors | [OPERATION_SUCCESS] TASK_SCHEDULE | duration=1922791.85ms | result={'task': 'evaluation', 'status': 'SUCCESS', 'retries': 0}
+2026-12-27 00:06:23 | INFO     | src.core.utils.errors | [OPERATION_SUCCESS] TASK_SCHEDULE | duration=251564.02ms | result={'task': 'optimization', 'status': 'SUCCESS', 'retries': 0}
+2026-12-27 02:37:26 | INFO     | src.core.utils.errors | [OPERATION_SUCCESS] TASK_SCHEDULE | duration=9062213.44ms | result={'task': 'training', 'status': 'SUCCESS', 'retries': 0}
+2026-12-27 02:37:57 | INFO     | src.core.utils.errors | [OPERATION_SUCCESS] TASK_SCHEDULE | duration=30948.18ms | result={'task': 'self_evolve', 'status': 'SUCCESS', 'retries': 0}
+2026-12-27 02:38:07 | INFO     | src.core.utils.errors | [OPERATION_SUCCESS] TASK_SCHEDULE | duration=10116.16ms | result={'task': 'incremental_training', 'status': 'SUCCESS', 'retries': 0}
+2026-12-27 02:52:35 | INFO     | src.core.utils.errors | [OPERATION_SUCCESS] TASK_SCHEDULE | duration=868213.23ms | result={'task': 'first_prediction_verification', 'status': 'SUCCESS', 'retries': 0}
+2026-12-27 03:05:30 | INFO     | src.core.utils.errors | [OPERATION_SUCCESS] TASK_SCHEDULE | duration=775245.19ms | result={'task': 'second_prediction_verification', 'status': 'SUCCESS', 'retries': 0}
+2026-12-27 03:18:58 | INFO     | src.core.utils.errors | [OPERATION_SUCCESS] TASK_SCHEDULE | duration=807608.42ms | result={'task': 'third_prediction_verification', 'status': 'SUCCESS', 'retries': 0}
+2026-12-27 03:33:32 | INFO     | src.core.utils.errors | [OPERATION_SUCCESS] TASK_SCHEDULE | duration=873594.43ms | result={'task': 'deep_strategy_optimization', 'status': 'SUCCESS', 'retries': 0}
+2026-12-27 03:34:16 | INFO     | src.core.utils.errors | [OPERATION_SUCCESS] TASK_SCHEDULE | duration=44662.96ms | result={'task': 'prediction_preview', 'status': 'SUCCESS', 'retries': 0}
+2026-12-27 03:34:28 | INFO     | src.core.utils.errors | [OPERATION_SUCCESS] TASK_SCHEDULE | duration=12007.99ms | result={'task': 'final_prediction', 'status': 'SUCCESS', 'retries': 0}
+2026-12-27 03:34:40 | INFO     | src.core.utils.errors | [OPERATION_SUCCESS] TASK_SCHEDULE | duration=11655.26ms | result={'task': 'final_prediction_verification', 'status': 'SUCCESS', 'retries': 0}
+2026-12-27 03:34:52 | INFO     | src.core.utils.errors | [OPERATION_SUCCESS] TASK_SCHEDULE | duration=11635.60ms | result={'task': 'pre_sale_prediction', 'status': 'SUCCESS', 'retries': 0}
+2026-12-27 03:34:54 | INFO     | src.core.utils.errors | [OPERATION_SUCCESS] TASK_SCHEDULE | duration=2048.65ms | result={'task': 'research_sweep', 'status': 'SUCCESS', 'retries': 0}
+2026-12-27 03:35:06 | INFO     | src.core.utils.errors | [OPERATION_SUCCESS] TASK_SCHEDULE | duration=12477.26ms | result={'task': 'send_report', 'status': 'SUCCESS', 'retries': 0}
+2026-12-27 03:35:08 | INFO     | src.core.utils.errors | [OPERATION_SUCCESS] TASK_SCHEDULE | duration=1274.95ms | result={'task': 'signal_gate_sweep', 'status': 'SUCCESS', 'retries': 0}
+2026-12-27 03:35:08 | INFO     | src.core.utils.errors | [OPERATION_SUCCESS] TASK_SCHEDULE | duration=75.68ms | result={'task': 'horizon_drift_sweep', 'status': 'SUCCESS', 'retries': 0}
+2026-12-27 03:35:08 | ERROR    | scheduler            | [DEP-GATE] 任务 oc_decision_sweep 被阻断：上游未成功 ['horizon_drift_sweep']；标记 BLOCKED，不再执行下游
+2026-12-27 03:35:08 | ERROR    | scheduler            | [DEP-GATE] 任务 direction_admission_shadow 被阻断：上游未成功 ['oc_decision_sweep']；标记 BLOCKED，不再执行下游
+2026-12-27 03:35:25 | INFO     | src.core.utils.errors | [OPERATION_SUCCESS] TASK_SCHEDULE | duration=16733.80ms | result={'task': 'learning_artifact_sweep', 'status': 'SUCCESS', 'retries': 0}
+2026-12-27 03:35:30 | INFO     | src.core.utils.errors | [OPERATION_SUCCESS] TASK_SCHEDULE | duration=5554.35ms | result={'task': 'lockbox_sweep', 'status': 'SUCCESS', 'retries': 0}
+2026-12-27 03:35:30 | INFO     | src.core.utils.errors | [OPERATION_SUCCESS] TASK_SCHEDULE | duration=110.44ms | result={'task': 'learning_contract', 'status': 'SUCCESS', 'retries': 0}
+2026-12-27 03:35:31 | INFO     | src.core.utils.errors | [OPERATION_SUCCESS] TASK_SCHEDULE | duration=364.78ms | result={'task': 'supervisor_sweep', 'status': 'SUCCESS', 'retries': 0}
+2026-12-27 03:35:31 | INFO     | src.core.utils.errors | [OPERATION_SUCCESS] TASK_SCHEDULE | duration=215.84ms | result={'task': 'auto_action_sweep', 'status': 'SUCCESS', 'retries': 0}
+2026-12-27 03:35:32 | INFO     | src.core.utils.errors | [OPERATION_SUCCESS] TASK_SCHEDULE | duration=505.69ms | result={'task': 'observability_center_sweep', 'status': 'SUCCESS', 'retries': 0}
+2026-12-27 03:35:32 | INFO     | src.core.utils.errors | [OPERATION_SUCCESS] TASK_SCHEDULE | duration=14758420.64ms | result={'total_tasks': 29, 'success_count': 26, 'total_executed': 29, 'duration_seconds': 14758.42, 'task_results': {'data_fetch': 'SKIPPED:completed_by_other_executor', 'process_monitor': 'SUCCESS', 'reconcile_archive': 'SUCCESS', 'continuous_review': 'SUCCESS', 'evaluation': 'SUCCESS', 'optimization': 'SUCCESS', 'training': 'SUCCESS', 'self_evolve': 'SUCCESS', 'incremental_training': 'SUCCESS', 'first_prediction_verification': 'SUCCESS', 'second_prediction_verification': 'SUCCESS', 'third_prediction_verification': 'SUCCESS', 'deep_strategy_optimization': 'SUCCESS', 'prediction_preview': 'SUCCESS', 'final_prediction': 'SUCCESS', 'final_prediction_verification': 'SUCCESS', 'pre_sale_prediction': 'SUCCESS', 'research_sweep': 'SUCCESS', 'send_report': 'SUCCESS', 'signal_gate_sweep': 'SUCCESS', 'horizon_drift_sweep': 'FAILED', 'oc_decision_sweep': 'BLOCKED', 'direction_admission_shadow': 'BLOCKED', 'learning_artifact_sweep': 'SUCCESS', 'lockbox_sweep': 'SUCCESS', 'learning_contract': 'SUCCESS', 'supervisor_sweep': 'SUCCESS', 'auto_action_sweep': 'SUCCESS', 'observability_center_sweep': 'SUCCESS'}}
+2026-12-27 03:35:32 | INFO     | main                 | [WorkflowOrchestrator] finalize_cycle: status=failed completed=26/29 pending_or_failed=['horizon_drift_sweep', 'oc_decision_sweep', 'direction_admission_shadow']
+2026-12-27 03:35:32 | INFO     | main                 | 单次流程执行失败

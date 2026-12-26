@@ -8,7 +8,25 @@
 # （start.bat 等生产入口在 Linux/CI 检出后曾变成 LF，A10 回归锁因此恒红）。
 *.bat   text eol=crlf
 docs/** text eol=lf
-deliverables/** text eol=lf
+deliverables/** text=auto eol=lf
+
+# 二进制文件不做行尾归一化（字体/表格/数据库/压缩包/模型等）
+*.ttf binary
+*.otf binary
+*.woff binary
+*.woff2 binary
+*.xlsx binary
+*.xls binary
+*.db binary
+*.zip binary
+*.bundle binary
+*.pkl binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.pdf binary
 
 # 归档原件（含 *.bundle 二进制、CRLF 读数）必须逐字节原样入库，
 # 故对 archive/ 关闭行尾归一化，避免 bundle 被 CRLF→LF 破坏。

@@ -26,11 +26,12 @@
 | 4 | `deliverables/gate_v2_redesign_20261225/` | gate_v2 重设计包（`docs/` + `calibration/` + `patches/` + `prototype/` + `README.md`） | `/home/trae/pl5-gate-redesign-20261225`，排除 `__pycache__/`、`*.pyc` | 43 | 402,981 | **本分支新增** |
 | 5 | `deliverables/pl5_closeout_20261226/` | 2026-12-26 夜间轮次闭环材料（闭环报告、已知问题、复算说明、gate_v2 影子证据、分支盘点、复算脚本） | 仓库基线 `bb6cb69`（归档子集，源 `/home/trae/pl5-closeout-20261226`） | 11 | 209,511 | 已在基线（本次未改动） |
 | 6 | `deliverables/archive/2026-12-25/` | 2026-12-25 归档原件（`daily_loop/` 2、`engineering/` 22、`research/` 21） | `/home/trae/pl5-archive/2026-12-25`，原样复制、内容零改动 | 45 | 1,054,536 | **本分支新增** |
-| 7 | `deliverables/supervisory/` | 监督哨兵记录 `supervisor_2026112x.md` | 基线已有 8 份；**另有 26 份将由本地分支补入** | 8（+26 待补） | 40,845 | 部分待补 |
-| 8 | `deliverables/snapshot/` | 系统快照（结构化运行状态） | **由本地分支补入**，云端基线暂无该目录 | 0（待补） | 0 | 待补 |
+| 7 | `deliverables/supervisory/` | 监督哨兵记录 `supervisor_2026112x.md` | 基线 8 份 + 本地分支补入 26 份（20261201–20261226） | 34 | 178,508 | 已补 |
+| 8 | `deliverables/pl5_snapshot_20261226/` | 20261226 生产快照清单（manifest + README；compact zip 在 `snapshots/20261226` 分支） | 本地分支补入；源 `F:\cloud\pl5-snapshots\snapshot_20261226_1732` | 2 | 11,873 | 已补 |
+| 9 | `deliverables/` 其他 | toolkit-2026-10-25（23）、software-company（10）、pl5-quality-report-20261108（7）、skill_identifiability_20261224（2）、根文件（17） | 仓库基线 `bb6cb69` | 59 | 4,809,690 | 已在基线（本次未改动） |
 
-合计可见文件数（不含待补项）：**490 个**，**7,867,059 字节**。
-其中本次新增：**89 个文件**（`gate_v2_redesign_20261225` 43 + `archive/2026-12-25` 45 + 本索引 1）。
+全量合计：**577 个文件**，**12,826,285 字节**（docs 142 + deliverables 435）。
+其中本次新增：**117 个文件**（`gate_v2_redesign_20261225` 43 + `archive/2026-12-25` 45 + 本索引 1 + `supervisory` 26 + `pl5_snapshot_20261226` 2）。
 
 ## 三、分项说明
 
@@ -86,15 +87,15 @@ candidates 四张表）与 `figures/`（power_effect 曲线 SVG ×2）。
 的 `results/`、`*.log` 规则。为满足"45 份原样保留、不修改内容"的要求，本次按归档用途强制入库，
 文件内容与源目录逐字节一致。
 
-### 7. `deliverables/supervisory/`（现有 8 份，另 26 份待补）
+### 7. `deliverables/supervisory/`（34 份，178,508 字节，已补）
 
-监督哨兵按日生成的 `supervisor_20261122.md` ~ `supervisor_20261129.md`（8 份）已在基线中。
-另有 **26 份监督记录将由本地分支补入**，本次云端同步不含其内容，补入后应在此更新计数。
+监督哨兵按日生成的 `supervisor_20261122.md` ~ `supervisor_20261226.md`（34 份）已全部入库：基线 8 份 + 本地分支补入 26 份（20261201–20261226）。
+补入的 26 份与生产侧同名文件逐字节一致，已通过 SHA256 核对。
 
-### 8. `deliverables/snapshot/`（待补）
+### 8. `deliverables/pl5_snapshot_20261226/`（2 份，11,873 字节，已补）
 
-系统快照（结构化运行状态）在云端基线中不存在，**将由本地分支补入**。本节先占位登记，
-便于本地补入后无需改动索引结构。
+`deliverables/pl5_snapshot_20261226/` 包含 `manifest.json` 与 `README.md`：记录 20261226 生产快照的 period 2026345、pkl SHA256、full 归档路径与 compact zip 哈希；compact zip 本体在独立分支 `snapshots/20261226`（不进入 main，避免 3 MB 二进制反复膨胀）。
+该目录为本次本地分支补入后新增，索引已同步更新。
 
 ## 四、校验与边界
 

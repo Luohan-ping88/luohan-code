@@ -224,23 +224,41 @@ def _pin_restart_gates(monkeypatch, launched, alive=None):
     monkeypatch.setattr("src.core.monitoring.alert_center.raise_alert", lambda *a, **k: None)
 
 
-def test_guard_escalates_when_launched_process_never_appears(cap_path, monkeypatch):
+BASELINE_DIR = (
+    Path(__file__).resolve().parents[2]
+    / "deliverables"
+    / "quality_closure_20261227"
+    / "baselines"
+)
+ESCALATION_BASELINE = BASELINE_DIR / "restart_cap_escalation.json"
+
+
+def test_guard_escalates_when_launched_process_never_appears(cap_path, tmp_path, monkeypatch):
     """【2026-12-24 闭环】拉起后进程始终不存在 -> 不得记成重启成功，必须 ESCALATED。
 
     历史缺陷：原实现「bump -> _launch -> 打一行 restarted」不判活，进程启动即崩
     （缺依赖 / 契约列缺失）也会被当成已重启，随后每个 tick 继续判 missing 烧配额。
+
+    【2026-12-27 冻结基线】原用例读/写仓库 ``logs/cycle_recovery.jsonl``（运行态），
+    换机器后是否命中取决于历史台账；现把 ``guard.ROOT`` 重定向到 ``tmp_path``，
+    只比对本次新写入的记录与 ``baselines/restart_cap_escalation.json`` 的冻结期望。
     """
     launched = []
     _pin_restart_gates(monkeypatch, launched)  # find_pipeline_pid 恒 None
+    monkeypatch.setattr(guard, "ROOT", tmp_path)  # 台账/诊断全部落在 tmp_path
 
     guard._maybe_restart("never-appears")
 
     assert len(launched) == 1
-    ledger = guard.ROOT / "logs" / "cycle_recovery.jsonl"
+    ledger = tmp_path / "logs" / "cycle_recovery.jsonl"
     lines = [json.loads(x) for x in ledger.read_text(encoding="utf-8").splitlines() if x.strip()]
+    expected = json.loads(ESCALATION_BASELINE.read_text(encoding="utf-8"))
+    hits = [x for x in lines if x.get("status") == expected["expected"]["status"]]
+    assert hits, f"未写 ESCALATED 台账: {lines}"
     assert any(
-        x.get("status") == "ESCALATED" and x.get("code") == "attempts_exhausted" for x in lines
-    )
+        x.get("code") == expected["expected"]["code"] for x in hits
+    ), f"ESCALATED code 不符: {hits}"
+    assert set(expected["required_keys"]).issubset(hits[-1].keys())
 
 
 def test_guard_overrides_exhausted_cap_and_restarts(cap_path, monkeypatch):

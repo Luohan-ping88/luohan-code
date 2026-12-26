@@ -1,0 +1,9 @@
+{
+  "note": "test_restart_cap 冻结基线：拉起后进程始终不存在时，闭环终态必须是 ESCALATED/attempts_exhausted。测试只比对 tmp_path 内新写入的台账记录，不再读取仓库 logs/ 运行态。",
+  "source": "monitor/pl5_guard.py::_maybe_restart -> monitor.cycle_recovery.run",
+  "expected": {
+    "status": "ESCALATED",
+    "code": "attempts_exhausted"
+  },
+  "required_keys": ["ts", "status", "code", "attempts"]
+}

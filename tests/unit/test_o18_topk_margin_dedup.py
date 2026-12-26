@@ -23,6 +23,9 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
 SRC = ROOT / "src" / "core" / "models" / "enhanced_predictor.py"
+# 【2026-12-27 冻结基线】不再读运行态 data/archive/prediction_archive.json（生产快照
+# 是否保留某期决定测试成败）；改为读随仓库提交的冻结基线，换机器可复现。
+FROZEN = ROOT / "deliverables" / "quality_closure_20261227" / "baselines" / "o18_fused_probs.json"
 
 _START = "                            _o15_thin = _o15_margin < 1e-3"
 _END_ANCHOR = "_O15_MARGIN_SUPPRESSED[0],"
@@ -85,9 +88,10 @@ def prod_globals():
 
 
 def _real_fused(period: str = "2026260"):
-    archive = json.loads((ROOT / "data" / "archive" / "prediction_archive.json").read_text(encoding="utf-8"))
-    preds = archive[period]["predictions"]
-    return {p: preds[p]["fused_probs"] for p in ("wan", "qian", "bai", "shi", "ge")}
+    """读取冻结基线（原读 data/archive/prediction_archive.json 的运行态快照）。"""
+    baseline = json.loads(FROZEN.read_text(encoding="utf-8"))
+    preds = baseline[period]
+    return {p: preds[p] for p in ("wan", "qian", "bai", "shi", "ge")}
 
 
 def test_source_uses_module_level_state():

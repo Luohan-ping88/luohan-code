@@ -47,8 +47,9 @@ def hit_distribution(k: Sequence[int]) -> np.ndarray:
             if dist[j] == 0:
                 continue
             nxt[j] += dist[j] * (1.0 - p)
-            if j + 1 <= POSITIONS:
-                nxt[j + 1] += dist[j] * p
+            # 非零 dist[j] 只可能出现在 j ≤ 已完成位置数 ≤ POSITIONS-1，
+            # 故 j+1 恒在数组范围内（原 `if j + 1 <= POSITIONS` 是恒真分支）。
+            nxt[j + 1] += dist[j] * p
         dist = nxt
     return dist
 
@@ -65,6 +66,65 @@ def coverage_at_least(k: Sequence[int], m: int) -> float:
     """至少命中 m 位的概率。"""
     dist = hit_distribution(k)
     return float(dist[int(m) :].sum())
+
+
+def lower_cvar(k: Sequence[int], alpha: float = 0.05) -> float:
+    """下尾 CVaR：最差 ``alpha`` 概率质量内的**期望命中位数**（越大越稳健）。
+
+    定义（离散分布的标准下尾 CVaR）：令 ``H ~ hit_distribution(k)``，
+    ``q = min{j : P(H ≤ j) ≥ alpha}``，尾部质量 ``w = P(H ≤ q)``，
+    返回 ``E[H | H ≤ q] = Σ_{i≤q} i·P(H=i) / w``。
+
+    为什么需要它：:func:`coverage_at_least` 只看单个阈值 m 的尾概率，
+    两个分配可能在此交叉（A 的高位尾更好、B 的低位尾更好）。CVaR 用一个
+    标量给出「最坏 alpha 情形下平均能中几位」，是风险层的可比较指标。
+
+    Args:
+        k: 5 个位置各给几个号（0–10）。
+        alpha: 下尾概率质量，``(0, 1]``；``alpha=1`` 时退化为期望命中位数。
+
+    Raises:
+        ValueError: ``alpha`` 越界或 ``k`` 非法（由 :func:`hit_distribution` 校验）。
+    """
+    a = float(alpha)
+    if not 0.0 < a <= 1.0:
+        raise ValueError(f"alpha 必须位于 (0, 1]: {alpha}")
+    dist = hit_distribution(k)
+    cdf = np.cumsum(dist)
+    # q = 最小的 j，使 P(H ≤ j) ≥ alpha
+    q = int(np.searchsorted(cdf, a, side="left"))
+    q = min(q, POSITIONS)
+    tail_mass = float(cdf[q])
+    if tail_mass <= 0.0:  # 理论上不可达：cdf 单调且 cdf[-1]=1
+        return 0.0
+    idx = np.arange(POSITIONS + 1)
+    return float(np.dot(idx[: q + 1], dist[: q + 1]) / tail_mass)
+
+
+def dominates(k_a: Sequence[int], k_b: Sequence[int], *, tol: float = 1e-12) -> bool:
+    """一阶随机占优：分配 A 的命中位数分布**不劣于** B，且至少一处严格更优。
+
+    等价判据：对每个阈值 ``m ∈ {1..5}``，``P(H_A ≥ m) ≥ P(H_B ≥ m)``。
+    只要有一个阈值反向即返回 ``False``；所有阈值相等（分布相同）也返回
+    ``False``（占优按严格语义，避免「自己占优自己」的误用）。
+
+    Args:
+        k_a: 分配 A（5 个位置的给号数）。
+        k_b: 分配 B（5 个位置的给号数）。
+        tol: 浮点容差，概率差在该范围内视为相等。
+
+    Returns:
+        bool: A 是否严格一阶随机占优于 B。
+    """
+    da = hit_distribution(k_a)
+    db = hit_distribution(k_b)
+    # survival[m-1] = P(H ≥ m)，m = 1..POSITIONS
+    surv_a = 1.0 - np.cumsum(da)[:-1]
+    surv_b = 1.0 - np.cumsum(db)[:-1]
+    if np.any(surv_a < surv_b - tol):
+        return False
+    return bool(np.any(surv_a > surv_b + tol))
+
 
 
 def describe(k: Sequence[int]) -> dict:
@@ -137,7 +197,9 @@ __all__ = [
     "combo_count",
     "coverage_at_least",
     "describe",
+    "dominates",
     "frontier",
     "hit_distribution",
+    "lower_cvar",
     "optimize",
 ]

@@ -51,35 +51,24 @@ assert not missing, f"主链缺失: {missing}"
 assert len(inst.task_map) >= 20, f"注册数异常: {len(inst.task_map)}"
 print(f"[OK] A) 全部主链处理器解析成功: task_map={len(inst.task_map)} custom_tasks={len(main)}")
 
-# ── B) 误删主链 def → 早起失败 ──
-inst2 = make_stub()
-# 模拟 2026-08-14 事故：task_reconcile_archive 的 def 被删（方法在类上，须从类删）
-del Cls.task_reconcile_archive
-# 【2026-10-08 复检修复·O-50】负例必然让 _build_task_map() 走模块级 logger
-# （auto_scheduler_v8.py:L80 `get_logger("scheduler")`）打出 2 条 ERROR 到
-# logs/system.log —— 与「主链 def 真被误删」的告警**完全同形**，导致每日复检第 4 条
-# 错误扫描必然误报一次。判定逻辑一字不改，仅在负例期间把该 logger 抬到 CRITICAL
-# 屏蔽预期告警，结束后恢复；正例(A)的解析结果不受影响。
-# 注：直接 `logging.getLogger("scheduler")` 取到的是**另一个**空 logger（真实名是
-# `PL5.scheduler`，get_logger() 统一加 PL5. 前缀，见 src/core/utils/logger.py:L167）
-# → 屏蔽不生效（本轮首版踩此坑：实测 system.log 仍多 2 行 ERROR）。此处直接复用
-# 被测模块的 logger 对象，既准确又不新增命名空间字面量（O-37/O-39 扫描项）。
-_sched_log = getattr(mod, "logger", None)
-if _sched_log is None:  # 兜底：模块无 logger 属性时退回「模块名」logger（非字面量）
-    _sched_log = logging.getLogger(mod.__name__)
-_prev_level = _sched_log.level
-_sched_log.setLevel(logging.CRITICAL)
+# ── B) 任务图负例 → 早起失败 ──
+# 【2026-12-27 收口】原负例通过 `del Cls.task_reconcile_archive` 依赖「处理器方法名」
+# 字面量：方法一旦移入 mixin / 更名，负例就不再产生信号。现改为直接构造任务图负例
+# —— 传入一个注册表中不存在的运行时任务，必须由 `validate_task_graph` 抛
+# TaskGraphError（与「处理器漏登记」等价的启动期硬失败语义）。
+from src.app._task_graph import TaskGraphError, validate_task_graph  # noqa: E402
+
+validate_task_graph()  # 正例：当前注册表/主链/依赖自洽
+print("[OK] B0) validate_task_graph 正例通过")
+
 try:
-    try:
-        inst2._build_task_map()
-        print("[FAIL] B) 误删主链 def 未触发早起失败 —— 漏洞仍在!")
-        sys.exit(1)
-    except RuntimeError as e:
-        print(f"[OK] B) 误删主链 def → 早起失败(清晰报错): {str(e)[:80]}...")
-    except AttributeError as e:
-        print(f"[FAIL] B) 仍抛 AttributeError 崩溃循环: {e}")
-        sys.exit(1)
-finally:
-    _sched_log.setLevel(_prev_level)
+    validate_task_graph(["__removed_handler__"])
+    print("[FAIL] B) 未登记的任务未触发早起失败 —— 漏洞仍在!")
+    sys.exit(1)
+except TaskGraphError as e:
+    print(f"[OK] B) 任务图负例 → 早起失败(清晰报错): {str(e)[:80]}...")
+except AttributeError as e:
+    print(f"[FAIL] B) 仍抛 AttributeError 崩溃循环: {e}")
+    sys.exit(1)
 
 print("ALL_SELFCHECK_PASS")

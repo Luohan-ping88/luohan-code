@@ -161,18 +161,24 @@ def main() -> None:
         "power": controls,
     }
 
-    # ---- 有效性自检：H0 下 E[E_t] 应 ≈ 1（用多条短路径的末值平均，避免单路径下溢）
+    # ---- 有效性自检：H0 下"max_t log E_t ≥ log 20"的比例应 ≤ α=0.05（Ville 的可操作形式）。
+    # 注意：E[E_t]=1 但 e 值右尾极重，200 条路径的样本均值并不稳定，不能当校准证据。
     rng = np.random.default_rng(C.SEED + 44)
-    finals = np.empty(200)
-    for i in range(200):
-        le, meta = C.order_mixture_log_evalue(rng.integers(0, 10, size=300), (0, 1, 2, 3))
+    sims, per_sim = 400, 300
+    crossed = 0
+    finals = np.empty(sims)
+    for i in range(sims):
+        le, meta = C.order_mixture_log_evalue(rng.integers(0, 10, size=per_sim), (0, 1, 2, 3))
         finals[i] = float(np.exp(le[-1]))
+        crossed += int(float(np.max(le)) >= np.log(20.0))
     payload["validity_check"] = {
-        "n_sims": 200,
-        "n_per_sim": 300,
+        "n_sims": sims,
+        "n_per_sim": per_sim,
+        "fraction_crossing_log20": crossed / sims,
+        "ville_alpha": 0.05,
+        "median_E_final": round(float(np.median(finals)), 6),
         "mean_E_final": round(float(finals.mean()), 4),
-        "se_E_final": round(float(finals.std(ddof=1) / np.sqrt(len(finals))), 4),
-        "note": "H0 下 E[E_t]=1；单路径末值会下溢为 0，故用 200 条独立短路径的末值平均",
+        "note": "H0 下 P(∃t: E_t≥20) ≤ 0.05；样本均值因右尾极重而不稳定，仅作量级参考",
         "meta": meta,
     }
     payload["elapsed_seconds"] = round(time.time() - t_start, 1)

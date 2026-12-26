@@ -1,0 +1,2409 @@
+{
+  "generated_at": "2026-12-26",
+  "repo": "/workspace/luohan-code-5p08g7lh",
+  "data_source": {
+    "prediction_archive": "data/archive/prediction_archive.json",
+    "raw_model_scores": "data/archive/raw_model_scores.jsonl",
+    "periods": 96,
+    "position_samples_archive": 480,
+    "position_samples_models": 530
+  },
+  "zero_drift": {
+    "ok": true,
+    "evaluation_result_sha_before": "81968d67b184dbb95c27e40ec4d0a5c38f151b365ca396192295c1f3335717ff",
+    "evaluation_result_sha_after": "81968d67b184dbb95c27e40ec4d0a5c38f151b365ca396192295c1f3335717ff",
+    "legacy_blocks_sha_before": "05f560bb6d159d420aa949085479ab12caae9ce70abe92f887993f5df632e250",
+    "legacy_blocks_sha_after": "05f560bb6d159d420aa949085479ab12caae9ce70abe92f887993f5df632e250",
+    "off_mode_records": 0,
+    "off_mode_file_written": false
+  },
+  "shadow_writes": {
+    "evaluation_records": 9,
+    "prediction_records": 9,
+    "jsonl_lines": 18
+  },
+  "legacy_vs_gate_v2": {
+    "HOLD -> FAIL": 12,
+    "HOLD -> INCONCLUSIVE": 4,
+    "INSUFFICIENT -> INCONCLUSIVE": 2
+  },
+  "divergence_reasons": {
+    "agree_insufficient": 2,
+    "v2_has_power_to_reject": 12,
+    "v2_underpowered_not_hold": 4
+  },
+  "traceability_sample": {
+    "applied": false,
+    "claim_id": "evaluation:stacking",
+    "context": {
+      "best_strategy": "archive_fused_p_model",
+      "source": "auto_scheduler_v8",
+      "strategy": "stacking",
+      "task": "evaluation",
+      "test_window": 96
+    },
+    "decision_authority": "legacy",
+    "divergence": {
+      "agree": false,
+      "code": "v2_underpowered_not_hold",
+      "detail": "旧 HOLD 混合了欠功效；新口径明确为证据不足"
+    },
+    "evidence": {
+      "delta_sum": 2.01771,
+      "n": 530
+    },
+    "gate_v2": {
+      "checks": {
+        "evidence_crossed": false,
+        "harm_significant": false,
+        "non_inferior": false,
+        "proven_effect_at_least_mme": false,
+        "proven_effect_below_mme": false,
+        "reproducible": false,
+        "windows_consistent": false
+      },
+      "claim_id": "evaluation:stacking",
+      "claim_type": "prediction",
+      "next_action": "再积累 ~2373 个位置-期（约 475 期）后复评正证据；要判定是否达到 MME=0.005 另需 152372 个位置-期",
+      "note": "未达功效 ⇒ INCONCLUSIVE（不得读作否）；MME=0.005，当前 MDE=0.023599",
+      "power_at_current_n": 0.34875544764333455,
+      "reasons": [
+        "evidence_insufficient",
+        "underpowered",
+        "unresolvable_at_feasible_n"
+      ],
+      "required_n": 2903,
+      "stats": {
+        "alpha": 0.01,
+        "decision_feasible": false,
+        "delta_nll_mean": 0.003807,
+        "delta_sum": 2.01771,
+        "feasible": true,
+        "log_e_at_least_mme": -0.704676,
+        "log_e_below_mme": 0.18204,
+        "log_e_harm": 2.01771,
+        "log_e_main": -2.01771,
+        "log_e_non_inferior": -0.290653,
+        "log_e_threshold": 4.60517,
+        "mde_fixed_at_n": 0.023599,
+        "mme": 0.005,
+        "n": 530,
+        "n_required_decision": 152372,
+        "n_required_pass": 2903,
+        "power_at_current_n": 0.3488,
+        "required_periods": 581,
+        "sigma": 0.2185
+      },
+      "track": "land",
+      "verdict": "INCONCLUSIVE"
+    },
+    "gate_v2_explore": {
+      "checks": {
+        "evidence_crossed": false,
+        "harm_significant": false,
+        "non_inferior": false,
+        "proven_effect_at_least_mme": false,
+        "proven_effect_below_mme": false,
+        "reproducible": false,
+        "windows_consistent": false
+      },
+      "claim_id": "evaluation:stacking",
+      "claim_type": "prediction",
+      "next_action": "再积累 ~2373 个位置-期（约 475 期）后复评正证据；要判定是否达到 MME=0.005 另需 152372 个位置-期",
+      "note": "未达功效 ⇒ INCONCLUSIVE（不得读作否）；MME=0.005，当前 MDE=0.023599",
+      "power_at_current_n": 0.34875544764333455,
+      "reasons": [
+        "evidence_insufficient",
+        "underpowered",
+        "unresolvable_at_feasible_n"
+      ],
+      "required_n": 2903,
+      "stats": {
+        "alpha": 0.01,
+        "decision_feasible": false,
+        "delta_nll_mean": 0.003807,
+        "delta_sum": 2.01771,
+        "feasible": true,
+        "log_e_at_least_mme": -0.704676,
+        "log_e_below_mme": 0.18204,
+        "log_e_harm": 2.01771,
+        "log_e_main": -2.01771,
+        "log_e_non_inferior": -0.290653,
+        "log_e_threshold": 4.60517,
+        "mde_fixed_at_n": 0.023599,
+        "mme": 0.005,
+        "n": 530,
+        "n_required_decision": 152372,
+        "n_required_pass": 2903,
+        "power_at_current_n": 0.3488,
+        "required_periods": 581,
+        "sigma": 0.2185
+      },
+      "track": "explore",
+      "verdict": "INCONCLUSIVE"
+    },
+    "legacy": {
+      "n": 530,
+      "raw": {
+        "alpha": 0.05,
+        "delta_nll": 0.003807,
+        "logloss": 2.306392,
+        "min_samples": 30,
+        "n": 530,
+        "p_value": 0.5,
+        "p_worse": 0.01178,
+        "se": 0.001677,
+        "t": 2.2708,
+        "verdict": "HOLD"
+      },
+      "verdict": "HOLD"
+    },
+    "schema": "gate_v2.shadow.v1",
+    "scope": "evaluation",
+    "track": "land",
+    "ts": "2026-12-26T13:13:04"
+  },
+  "records": [
+    {
+      "applied": false,
+      "claim_id": "evaluation:stacking",
+      "context": {
+        "best_strategy": "archive_fused_p_model",
+        "source": "auto_scheduler_v8",
+        "strategy": "stacking",
+        "task": "evaluation",
+        "test_window": 96
+      },
+      "decision_authority": "legacy",
+      "divergence": {
+        "agree": false,
+        "code": "v2_underpowered_not_hold",
+        "detail": "旧 HOLD 混合了欠功效；新口径明确为证据不足"
+      },
+      "evidence": {
+        "delta_sum": 2.01771,
+        "n": 530
+      },
+      "gate_v2": {
+        "checks": {
+          "evidence_crossed": false,
+          "harm_significant": false,
+          "non_inferior": false,
+          "proven_effect_at_least_mme": false,
+          "proven_effect_below_mme": false,
+          "reproducible": false,
+          "windows_consistent": false
+        },
+        "claim_id": "evaluation:stacking",
+        "claim_type": "prediction",
+        "next_action": "再积累 ~2373 个位置-期（约 475 期）后复评正证据；要判定是否达到 MME=0.005 另需 152372 个位置-期",
+        "note": "未达功效 ⇒ INCONCLUSIVE（不得读作否）；MME=0.005，当前 MDE=0.023599",
+        "power_at_current_n": 0.34875544764333455,
+        "reasons": [
+          "evidence_insufficient",
+          "underpowered",
+          "unresolvable_at_feasible_n"
+        ],
+        "required_n": 2903,
+        "stats": {
+          "alpha": 0.01,
+          "decision_feasible": false,
+          "delta_nll_mean": 0.003807,
+          "delta_sum": 2.01771,
+          "feasible": true,
+          "log_e_at_least_mme": -0.704676,
+          "log_e_below_mme": 0.18204,
+          "log_e_harm": 2.01771,
+          "log_e_main": -2.01771,
+          "log_e_non_inferior": -0.290653,
+          "log_e_threshold": 4.60517,
+          "mde_fixed_at_n": 0.023599,
+          "mme": 0.005,
+          "n": 530,
+          "n_required_decision": 152372,
+          "n_required_pass": 2903,
+          "power_at_current_n": 0.3488,
+          "required_periods": 581,
+          "sigma": 0.2185
+        },
+        "track": "land",
+        "verdict": "INCONCLUSIVE"
+      },
+      "gate_v2_explore": {
+        "checks": {
+          "evidence_crossed": false,
+          "harm_significant": false,
+          "non_inferior": false,
+          "proven_effect_at_least_mme": false,
+          "proven_effect_below_mme": false,
+          "reproducible": false,
+          "windows_consistent": false
+        },
+        "claim_id": "evaluation:stacking",
+        "claim_type": "prediction",
+        "next_action": "再积累 ~2373 个位置-期（约 475 期）后复评正证据；要判定是否达到 MME=0.005 另需 152372 个位置-期",
+        "note": "未达功效 ⇒ INCONCLUSIVE（不得读作否）；MME=0.005，当前 MDE=0.023599",
+        "power_at_current_n": 0.34875544764333455,
+        "reasons": [
+          "evidence_insufficient",
+          "underpowered",
+          "unresolvable_at_feasible_n"
+        ],
+        "required_n": 2903,
+        "stats": {
+          "alpha": 0.01,
+          "decision_feasible": false,
+          "delta_nll_mean": 0.003807,
+          "delta_sum": 2.01771,
+          "feasible": true,
+          "log_e_at_least_mme": -0.704676,
+          "log_e_below_mme": 0.18204,
+          "log_e_harm": 2.01771,
+          "log_e_main": -2.01771,
+          "log_e_non_inferior": -0.290653,
+          "log_e_threshold": 4.60517,
+          "mde_fixed_at_n": 0.023599,
+          "mme": 0.005,
+          "n": 530,
+          "n_required_decision": 152372,
+          "n_required_pass": 2903,
+          "power_at_current_n": 0.3488,
+          "required_periods": 581,
+          "sigma": 0.2185
+        },
+        "track": "explore",
+        "verdict": "INCONCLUSIVE"
+      },
+      "legacy": {
+        "n": 530,
+        "raw": {
+          "alpha": 0.05,
+          "delta_nll": 0.003807,
+          "logloss": 2.306392,
+          "min_samples": 30,
+          "n": 530,
+          "p_value": 0.5,
+          "p_worse": 0.01178,
+          "se": 0.001677,
+          "t": 2.2708,
+          "verdict": "HOLD"
+        },
+        "verdict": "HOLD"
+      },
+      "schema": "gate_v2.shadow.v1",
+      "scope": "evaluation",
+      "track": "land",
+      "ts": "2026-12-26T13:13:04"
+    },
+    {
+      "applied": false,
+      "claim_id": "evaluation:hmm",
+      "context": {
+        "best_strategy": "archive_fused_p_model",
+        "source": "auto_scheduler_v8",
+        "strategy": "hmm",
+        "task": "evaluation",
+        "test_window": 96
+      },
+      "decision_authority": "legacy",
+      "divergence": {
+        "agree": false,
+        "code": "v2_has_power_to_reject",
+        "detail": "旧 HOLD 无否决能力；新口径在足够功效下判 FAIL"
+      },
+      "evidence": {
+        "delta_sum": 17.46509,
+        "n": 530
+      },
+      "gate_v2": {
+        "checks": {
+          "evidence_crossed": false,
+          "harm_significant": true,
+          "non_inferior": false,
+          "proven_effect_at_least_mme": false,
+          "proven_effect_below_mme": true,
+          "reproducible": false,
+          "windows_consistent": false
+        },
+        "claim_id": "evaluation:hmm",
+        "claim_type": "prediction",
+        "next_action": "收回影响力并回到均匀/确定性轮转；先查实现缺陷再谈创新",
+        "note": "",
+        "power_at_current_n": 0.34875544764333455,
+        "reasons": [
+          "significant_harm",
+          "inferior"
+        ],
+        "required_n": null,
+        "stats": {
+          "alpha": 0.01,
+          "decision_feasible": false,
+          "delta_nll_mean": 0.032953,
+          "delta_sum": 17.46509,
+          "feasible": true,
+          "log_e_at_least_mme": -1.437117,
+          "log_e_below_mme": 4.692426,
+          "log_e_harm": 17.46509,
+          "log_e_main": -17.46509,
+          "log_e_non_inferior": -1.227299,
+          "log_e_threshold": 4.60517,
+          "mde_fixed_at_n": 0.023599,
+          "mme": 0.005,
+          "n": 530,
+          "n_required_decision": 152372,
+          "n_required_pass": 2903,
+          "power_at_current_n": 0.3488,
+          "required_periods": 581,
+          "sigma": 0.2185
+        },
+        "track": "land",
+        "verdict": "FAIL"
+      },
+      "gate_v2_explore": {
+        "checks": {
+          "evidence_crossed": false,
+          "harm_significant": true,
+          "non_inferior": false,
+          "proven_effect_at_least_mme": false,
+          "proven_effect_below_mme": true,
+          "reproducible": false,
+          "windows_consistent": false
+        },
+        "claim_id": "evaluation:hmm",
+        "claim_type": "prediction",
+        "next_action": "收回影响力并回到均匀/确定性轮转；先查实现缺陷再谈创新",
+        "note": "",
+        "power_at_current_n": 0.34875544764333455,
+        "reasons": [
+          "significant_harm",
+          "inferior"
+        ],
+        "required_n": null,
+        "stats": {
+          "alpha": 0.01,
+          "decision_feasible": false,
+          "delta_nll_mean": 0.032953,
+          "delta_sum": 17.46509,
+          "feasible": true,
+          "log_e_at_least_mme": -1.437117,
+          "log_e_below_mme": 4.692426,
+          "log_e_harm": 17.46509,
+          "log_e_main": -17.46509,
+          "log_e_non_inferior": -1.227299,
+          "log_e_threshold": 4.60517,
+          "mde_fixed_at_n": 0.023599,
+          "mme": 0.005,
+          "n": 530,
+          "n_required_decision": 152372,
+          "n_required_pass": 2903,
+          "power_at_current_n": 0.3488,
+          "required_periods": 581,
+          "sigma": 0.2185
+        },
+        "track": "explore",
+        "verdict": "FAIL"
+      },
+      "legacy": {
+        "n": 530,
+        "raw": {
+          "alpha": 0.05,
+          "delta_nll": 0.032953,
+          "logloss": 2.335538,
+          "min_samples": 30,
+          "n": 530,
+          "p_value": 0.5,
+          "p_worse": 0.003689,
+          "se": 0.012251,
+          "t": 2.6897,
+          "verdict": "HOLD"
+        },
+        "verdict": "HOLD"
+      },
+      "schema": "gate_v2.shadow.v1",
+      "scope": "evaluation",
+      "track": "land",
+      "ts": "2026-12-26T13:13:04"
+    },
+    {
+      "applied": false,
+      "claim_id": "evaluation:copula",
+      "context": {
+        "best_strategy": "archive_fused_p_model",
+        "source": "auto_scheduler_v8",
+        "strategy": "copula",
+        "task": "evaluation",
+        "test_window": 96
+      },
+      "decision_authority": "legacy",
+      "divergence": {
+        "agree": false,
+        "code": "v2_has_power_to_reject",
+        "detail": "旧 HOLD 无否决能力；新口径在足够功效下判 FAIL"
+      },
+      "evidence": {
+        "delta_sum": 14.478010000000001,
+        "n": 530
+      },
+      "gate_v2": {
+        "checks": {
+          "evidence_crossed": false,
+          "harm_significant": true,
+          "non_inferior": false,
+          "proven_effect_at_least_mme": false,
+          "proven_effect_below_mme": false,
+          "reproducible": false,
+          "windows_consistent": false
+        },
+        "claim_id": "evaluation:copula",
+        "claim_type": "prediction",
+        "next_action": "收回影响力并回到均匀/确定性轮转；先查实现缺陷再谈创新",
+        "note": "",
+        "power_at_current_n": 0.34875544764333455,
+        "reasons": [
+          "significant_harm",
+          "inferior"
+        ],
+        "required_n": null,
+        "stats": {
+          "alpha": 0.01,
+          "decision_feasible": false,
+          "delta_nll_mean": 0.027317,
+          "delta_sum": 14.47801,
+          "feasible": true,
+          "log_e_at_least_mme": -1.32226,
+          "log_e_below_mme": 3.533895,
+          "log_e_harm": 14.47801,
+          "log_e_main": -14.47801,
+          "log_e_non_inferior": -1.094644,
+          "log_e_threshold": 4.60517,
+          "mde_fixed_at_n": 0.023599,
+          "mme": 0.005,
+          "n": 530,
+          "n_required_decision": 152372,
+          "n_required_pass": 2903,
+          "power_at_current_n": 0.3488,
+          "required_periods": 581,
+          "sigma": 0.2185
+        },
+        "track": "land",
+        "verdict": "FAIL"
+      },
+      "gate_v2_explore": {
+        "checks": {
+          "evidence_crossed": false,
+          "harm_significant": true,
+          "non_inferior": false,
+          "proven_effect_at_least_mme": false,
+          "proven_effect_below_mme": false,
+          "reproducible": false,
+          "windows_consistent": false
+        },
+        "claim_id": "evaluation:copula",
+        "claim_type": "prediction",
+        "next_action": "收回影响力并回到均匀/确定性轮转；先查实现缺陷再谈创新",
+        "note": "",
+        "power_at_current_n": 0.34875544764333455,
+        "reasons": [
+          "significant_harm",
+          "inferior"
+        ],
+        "required_n": null,
+        "stats": {
+          "alpha": 0.01,
+          "decision_feasible": false,
+          "delta_nll_mean": 0.027317,
+          "delta_sum": 14.47801,
+          "feasible": true,
+          "log_e_at_least_mme": -1.32226,
+          "log_e_below_mme": 3.533895,
+          "log_e_harm": 14.47801,
+          "log_e_main": -14.47801,
+          "log_e_non_inferior": -1.094644,
+          "log_e_threshold": 4.60517,
+          "mde_fixed_at_n": 0.023599,
+          "mme": 0.005,
+          "n": 530,
+          "n_required_decision": 152372,
+          "n_required_pass": 2903,
+          "power_at_current_n": 0.3488,
+          "required_periods": 581,
+          "sigma": 0.2185
+        },
+        "track": "explore",
+        "verdict": "FAIL"
+      },
+      "legacy": {
+        "n": 530,
+        "raw": {
+          "alpha": 0.05,
+          "delta_nll": 0.027317,
+          "logloss": 2.329902,
+          "min_samples": 30,
+          "n": 530,
+          "p_value": 0.5,
+          "p_worse": 0.00022,
+          "se": 0.007724,
+          "t": 3.5368,
+          "verdict": "HOLD"
+        },
+        "verdict": "HOLD"
+      },
+      "schema": "gate_v2.shadow.v1",
+      "scope": "evaluation",
+      "track": "land",
+      "ts": "2026-12-26T13:13:04"
+    },
+    {
+      "applied": false,
+      "claim_id": "evaluation:bsts",
+      "context": {
+        "best_strategy": "archive_fused_p_model",
+        "source": "auto_scheduler_v8",
+        "strategy": "bsts",
+        "task": "evaluation",
+        "test_window": 96
+      },
+      "decision_authority": "legacy",
+      "divergence": {
+        "agree": false,
+        "code": "v2_underpowered_not_hold",
+        "detail": "旧 HOLD 混合了欠功效；新口径明确为证据不足"
+      },
+      "evidence": {
+        "delta_sum": 0.2067,
+        "n": 530
+      },
+      "gate_v2": {
+        "checks": {
+          "evidence_crossed": false,
+          "harm_significant": false,
+          "non_inferior": false,
+          "proven_effect_at_least_mme": false,
+          "proven_effect_below_mme": false,
+          "reproducible": false,
+          "windows_consistent": false
+        },
+        "claim_id": "evaluation:bsts",
+        "claim_type": "prediction",
+        "next_action": "再积累 ~2373 个位置-期（约 475 期）后复评正证据；要判定是否达到 MME=0.005 另需 152372 个位置-期",
+        "note": "未达功效 ⇒ INCONCLUSIVE（不得读作否）；MME=0.005，当前 MDE=0.023599",
+        "power_at_current_n": 0.34875544764333455,
+        "reasons": [
+          "evidence_insufficient",
+          "underpowered",
+          "unresolvable_at_feasible_n"
+        ],
+        "required_n": 2903,
+        "stats": {
+          "alpha": 0.01,
+          "decision_feasible": false,
+          "delta_nll_mean": 0.00039,
+          "delta_sum": 0.2067,
+          "feasible": true,
+          "log_e_at_least_mme": -0.580475,
+          "log_e_below_mme": -0.054303,
+          "log_e_harm": 0.2067,
+          "log_e_main": -0.2067,
+          "log_e_non_inferior": -0.10221,
+          "log_e_threshold": 4.60517,
+          "mde_fixed_at_n": 0.023599,
+          "mme": 0.005,
+          "n": 530,
+          "n_required_decision": 152372,
+          "n_required_pass": 2903,
+          "power_at_current_n": 0.3488,
+          "required_periods": 581,
+          "sigma": 0.2185
+        },
+        "track": "land",
+        "verdict": "INCONCLUSIVE"
+      },
+      "gate_v2_explore": {
+        "checks": {
+          "evidence_crossed": false,
+          "harm_significant": false,
+          "non_inferior": false,
+          "proven_effect_at_least_mme": false,
+          "proven_effect_below_mme": false,
+          "reproducible": false,
+          "windows_consistent": false
+        },
+        "claim_id": "evaluation:bsts",
+        "claim_type": "prediction",
+        "next_action": "再积累 ~2373 个位置-期（约 475 期）后复评正证据；要判定是否达到 MME=0.005 另需 152372 个位置-期",
+        "note": "未达功效 ⇒ INCONCLUSIVE（不得读作否）；MME=0.005，当前 MDE=0.023599",
+        "power_at_current_n": 0.34875544764333455,
+        "reasons": [
+          "evidence_insufficient",
+          "underpowered",
+          "unresolvable_at_feasible_n"
+        ],
+        "required_n": 2903,
+        "stats": {
+          "alpha": 0.01,
+          "decision_feasible": false,
+          "delta_nll_mean": 0.00039,
+          "delta_sum": 0.2067,
+          "feasible": true,
+          "log_e_at_least_mme": -0.580475,
+          "log_e_below_mme": -0.054303,
+          "log_e_harm": 0.2067,
+          "log_e_main": -0.2067,
+          "log_e_non_inferior": -0.10221,
+          "log_e_threshold": 4.60517,
+          "mde_fixed_at_n": 0.023599,
+          "mme": 0.005,
+          "n": 530,
+          "n_required_decision": 152372,
+          "n_required_pass": 2903,
+          "power_at_current_n": 0.3488,
+          "required_periods": 581,
+          "sigma": 0.2185
+        },
+        "track": "explore",
+        "verdict": "INCONCLUSIVE"
+      },
+      "legacy": {
+        "n": 530,
+        "raw": {
+          "alpha": 0.05,
+          "delta_nll": 0.00039,
+          "logloss": 2.302975,
+          "min_samples": 30,
+          "n": 530,
+          "p_value": 0.5,
+          "p_worse": 0.460588,
+          "se": 0.003942,
+          "t": 0.099,
+          "verdict": "HOLD"
+        },
+        "verdict": "HOLD"
+      },
+      "schema": "gate_v2.shadow.v1",
+      "scope": "evaluation",
+      "track": "land",
+      "ts": "2026-12-26T13:13:04"
+    },
+    {
+      "applied": false,
+      "claim_id": "evaluation:mamba",
+      "context": {
+        "best_strategy": "archive_fused_p_model",
+        "source": "auto_scheduler_v8",
+        "strategy": "mamba",
+        "task": "evaluation",
+        "test_window": 96
+      },
+      "decision_authority": "legacy",
+      "divergence": {
+        "agree": false,
+        "code": "v2_has_power_to_reject",
+        "detail": "旧 HOLD 无否决能力；新口径在足够功效下判 FAIL"
+      },
+      "evidence": {
+        "delta_sum": 9.78857,
+        "n": 530
+      },
+      "gate_v2": {
+        "checks": {
+          "evidence_crossed": false,
+          "harm_significant": true,
+          "non_inferior": false,
+          "proven_effect_at_least_mme": false,
+          "proven_effect_below_mme": false,
+          "reproducible": false,
+          "windows_consistent": false
+        },
+        "claim_id": "evaluation:mamba",
+        "claim_type": "prediction",
+        "next_action": "收回影响力并回到均匀/确定性轮转；先查实现缺陷再谈创新",
+        "note": "",
+        "power_at_current_n": 0.34875544764333455,
+        "reasons": [
+          "significant_harm",
+          "inferior"
+        ],
+        "required_n": null,
+        "stats": {
+          "alpha": 0.01,
+          "decision_feasible": false,
+          "delta_nll_mean": 0.018469,
+          "delta_sum": 9.78857,
+          "feasible": true,
+          "log_e_at_least_mme": -1.122822,
+          "log_e_below_mme": 1.911165,
+          "log_e_harm": 9.78857,
+          "log_e_main": -9.78857,
+          "log_e_non_inferior": -0.854305,
+          "log_e_threshold": 4.60517,
+          "mde_fixed_at_n": 0.023599,
+          "mme": 0.005,
+          "n": 530,
+          "n_required_decision": 152372,
+          "n_required_pass": 2903,
+          "power_at_current_n": 0.3488,
+          "required_periods": 581,
+          "sigma": 0.2185
+        },
+        "track": "land",
+        "verdict": "FAIL"
+      },
+      "gate_v2_explore": {
+        "checks": {
+          "evidence_crossed": false,
+          "harm_significant": true,
+          "non_inferior": false,
+          "proven_effect_at_least_mme": false,
+          "proven_effect_below_mme": false,
+          "reproducible": false,
+          "windows_consistent": false
+        },
+        "claim_id": "evaluation:mamba",
+        "claim_type": "prediction",
+        "next_action": "收回影响力并回到均匀/确定性轮转；先查实现缺陷再谈创新",
+        "note": "",
+        "power_at_current_n": 0.34875544764333455,
+        "reasons": [
+          "significant_harm",
+          "inferior"
+        ],
+        "required_n": null,
+        "stats": {
+          "alpha": 0.01,
+          "decision_feasible": false,
+          "delta_nll_mean": 0.018469,
+          "delta_sum": 9.78857,
+          "feasible": true,
+          "log_e_at_least_mme": -1.122822,
+          "log_e_below_mme": 1.911165,
+          "log_e_harm": 9.78857,
+          "log_e_main": -9.78857,
+          "log_e_non_inferior": -0.854305,
+          "log_e_threshold": 4.60517,
+          "mde_fixed_at_n": 0.023599,
+          "mme": 0.005,
+          "n": 530,
+          "n_required_decision": 152372,
+          "n_required_pass": 2903,
+          "power_at_current_n": 0.3488,
+          "required_periods": 581,
+          "sigma": 0.2185
+        },
+        "track": "explore",
+        "verdict": "FAIL"
+      },
+      "legacy": {
+        "n": 530,
+        "raw": {
+          "alpha": 0.05,
+          "delta_nll": 0.018469,
+          "logloss": 2.321054,
+          "min_samples": 30,
+          "n": 530,
+          "p_value": 0.5,
+          "p_worse": 0.0022,
+          "se": 0.006457,
+          "t": 2.8602,
+          "verdict": "HOLD"
+        },
+        "verdict": "HOLD"
+      },
+      "schema": "gate_v2.shadow.v1",
+      "scope": "evaluation",
+      "track": "land",
+      "ts": "2026-12-26T13:13:04"
+    },
+    {
+      "applied": false,
+      "claim_id": "evaluation:itransformer",
+      "context": {
+        "best_strategy": "archive_fused_p_model",
+        "source": "auto_scheduler_v8",
+        "strategy": "itransformer",
+        "task": "evaluation",
+        "test_window": 96
+      },
+      "decision_authority": "legacy",
+      "divergence": {
+        "agree": false,
+        "code": "v2_has_power_to_reject",
+        "detail": "旧 HOLD 无否决能力；新口径在足够功效下判 FAIL"
+      },
+      "evidence": {
+        "delta_sum": 229.08508,
+        "n": 530
+      },
+      "gate_v2": {
+        "checks": {
+          "evidence_crossed": false,
+          "harm_significant": true,
+          "non_inferior": false,
+          "proven_effect_at_least_mme": false,
+          "proven_effect_below_mme": true,
+          "reproducible": false,
+          "windows_consistent": false
+        },
+        "claim_id": "evaluation:itransformer",
+        "claim_type": "prediction",
+        "next_action": "收回影响力并回到均匀/确定性轮转；先查实现缺陷再谈创新",
+        "note": "",
+        "power_at_current_n": 0.34875544764333455,
+        "reasons": [
+          "significant_harm",
+          "inferior"
+        ],
+        "required_n": null,
+        "stats": {
+          "alpha": 0.01,
+          "decision_feasible": false,
+          "delta_nll_mean": 0.432236,
+          "delta_sum": 229.08508,
+          "feasible": true,
+          "log_e_at_least_mme": -6.461227,
+          "log_e_below_mme": 93.247876,
+          "log_e_harm": 229.08508,
+          "log_e_main": -229.08508,
+          "log_e_non_inferior": -6.349321,
+          "log_e_threshold": 4.60517,
+          "mde_fixed_at_n": 0.023599,
+          "mme": 0.005,
+          "n": 530,
+          "n_required_decision": 152372,
+          "n_required_pass": 2903,
+          "power_at_current_n": 0.3488,
+          "required_periods": 581,
+          "sigma": 0.2185
+        },
+        "track": "land",
+        "verdict": "FAIL"
+      },
+      "gate_v2_explore": {
+        "checks": {
+          "evidence_crossed": false,
+          "harm_significant": true,
+          "non_inferior": false,
+          "proven_effect_at_least_mme": false,
+          "proven_effect_below_mme": true,
+          "reproducible": false,
+          "windows_consistent": false
+        },
+        "claim_id": "evaluation:itransformer",
+        "claim_type": "prediction",
+        "next_action": "收回影响力并回到均匀/确定性轮转；先查实现缺陷再谈创新",
+        "note": "",
+        "power_at_current_n": 0.34875544764333455,
+        "reasons": [
+          "significant_harm",
+          "inferior"
+        ],
+        "required_n": null,
+        "stats": {
+          "alpha": 0.01,
+          "decision_feasible": false,
+          "delta_nll_mean": 0.432236,
+          "delta_sum": 229.08508,
+          "feasible": true,
+          "log_e_at_least_mme": -6.461227,
+          "log_e_below_mme": 93.247876,
+          "log_e_harm": 229.08508,
+          "log_e_main": -229.08508,
+          "log_e_non_inferior": -6.349321,
+          "log_e_threshold": 4.60517,
+          "mde_fixed_at_n": 0.023599,
+          "mme": 0.005,
+          "n": 530,
+          "n_required_decision": 152372,
+          "n_required_pass": 2903,
+          "power_at_current_n": 0.3488,
+          "required_periods": 581,
+          "sigma": 0.2185
+        },
+        "track": "explore",
+        "verdict": "FAIL"
+      },
+      "legacy": {
+        "n": 530,
+        "raw": {
+          "alpha": 0.05,
+          "delta_nll": 0.432236,
+          "logloss": 2.734821,
+          "min_samples": 30,
+          "n": 530,
+          "p_value": 0.5,
+          "p_worse": 0.0,
+          "se": 0.048641,
+          "t": 8.8863,
+          "verdict": "HOLD"
+        },
+        "verdict": "HOLD"
+      },
+      "schema": "gate_v2.shadow.v1",
+      "scope": "evaluation",
+      "track": "land",
+      "ts": "2026-12-26T13:13:04"
+    },
+    {
+      "applied": false,
+      "claim_id": "evaluation:ensemble",
+      "context": {
+        "best_strategy": "archive_fused_p_model",
+        "source": "auto_scheduler_v8",
+        "strategy": "ensemble",
+        "task": "evaluation",
+        "test_window": 96
+      },
+      "decision_authority": "legacy",
+      "divergence": {
+        "agree": false,
+        "code": "v2_has_power_to_reject",
+        "detail": "旧 HOLD 无否决能力；新口径在足够功效下判 FAIL"
+      },
+      "evidence": {
+        "delta_sum": 15.153229999999999,
+        "n": 530
+      },
+      "gate_v2": {
+        "checks": {
+          "evidence_crossed": false,
+          "harm_significant": true,
+          "non_inferior": false,
+          "proven_effect_at_least_mme": false,
+          "proven_effect_below_mme": false,
+          "reproducible": false,
+          "windows_consistent": false
+        },
+        "claim_id": "evaluation:ensemble",
+        "claim_type": "prediction",
+        "next_action": "收回影响力并回到均匀/确定性轮转；先查实现缺陷再谈创新",
+        "note": "",
+        "power_at_current_n": 0.34875544764333455,
+        "reasons": [
+          "significant_harm",
+          "inferior"
+        ],
+        "required_n": null,
+        "stats": {
+          "alpha": 0.01,
+          "decision_feasible": false,
+          "delta_nll_mean": 0.028591,
+          "delta_sum": 15.15323,
+          "feasible": true,
+          "log_e_at_least_mme": -1.348924,
+          "log_e_below_mme": 3.789996,
+          "log_e_harm": 15.15323,
+          "log_e_main": -15.15323,
+          "log_e_non_inferior": -1.125771,
+          "log_e_threshold": 4.60517,
+          "mde_fixed_at_n": 0.023599,
+          "mme": 0.005,
+          "n": 530,
+          "n_required_decision": 152372,
+          "n_required_pass": 2903,
+          "power_at_current_n": 0.3488,
+          "required_periods": 581,
+          "sigma": 0.2185
+        },
+        "track": "land",
+        "verdict": "FAIL"
+      },
+      "gate_v2_explore": {
+        "checks": {
+          "evidence_crossed": false,
+          "harm_significant": true,
+          "non_inferior": false,
+          "proven_effect_at_least_mme": false,
+          "proven_effect_below_mme": false,
+          "reproducible": false,
+          "windows_consistent": false
+        },
+        "claim_id": "evaluation:ensemble",
+        "claim_type": "prediction",
+        "next_action": "收回影响力并回到均匀/确定性轮转；先查实现缺陷再谈创新",
+        "note": "",
+        "power_at_current_n": 0.34875544764333455,
+        "reasons": [
+          "significant_harm",
+          "inferior"
+        ],
+        "required_n": null,
+        "stats": {
+          "alpha": 0.01,
+          "decision_feasible": false,
+          "delta_nll_mean": 0.028591,
+          "delta_sum": 15.15323,
+          "feasible": true,
+          "log_e_at_least_mme": -1.348924,
+          "log_e_below_mme": 3.789996,
+          "log_e_harm": 15.15323,
+          "log_e_main": -15.15323,
+          "log_e_non_inferior": -1.125771,
+          "log_e_threshold": 4.60517,
+          "mde_fixed_at_n": 0.023599,
+          "mme": 0.005,
+          "n": 530,
+          "n_required_decision": 152372,
+          "n_required_pass": 2903,
+          "power_at_current_n": 0.3488,
+          "required_periods": 581,
+          "sigma": 0.2185
+        },
+        "track": "explore",
+        "verdict": "FAIL"
+      },
+      "legacy": {
+        "n": 530,
+        "raw": {
+          "alpha": 0.05,
+          "delta_nll": 0.028591,
+          "logloss": 2.331176,
+          "min_samples": 30,
+          "n": 530,
+          "p_value": 0.5,
+          "p_worse": 0.006096,
+          "se": 0.011367,
+          "t": 2.5152,
+          "verdict": "HOLD"
+        },
+        "verdict": "HOLD"
+      },
+      "schema": "gate_v2.shadow.v1",
+      "scope": "evaluation",
+      "track": "land",
+      "ts": "2026-12-26T13:13:04"
+    },
+    {
+      "applied": false,
+      "claim_id": "evaluation:archive_fused_p_model",
+      "context": {
+        "best_strategy": "archive_fused_p_model",
+        "source": "auto_scheduler_v8",
+        "strategy": "archive_fused_p_model",
+        "task": "evaluation",
+        "test_window": 96
+      },
+      "decision_authority": "legacy",
+      "divergence": {
+        "agree": false,
+        "code": "v2_has_power_to_reject",
+        "detail": "旧 HOLD 无否决能力；新口径在足够功效下判 FAIL"
+      },
+      "evidence": {
+        "delta_sum": 2219.99712,
+        "n": 480
+      },
+      "gate_v2": {
+        "checks": {
+          "evidence_crossed": false,
+          "harm_significant": true,
+          "non_inferior": false,
+          "proven_effect_at_least_mme": false,
+          "proven_effect_below_mme": true,
+          "reproducible": false,
+          "windows_consistent": false
+        },
+        "claim_id": "evaluation:archive_fused_p_model",
+        "claim_type": "prediction",
+        "next_action": "收回影响力并回到均匀/确定性轮转；先查实现缺陷再谈创新",
+        "note": "",
+        "power_at_current_n": 0.32252525588299596,
+        "reasons": [
+          "significant_harm",
+          "inferior"
+        ],
+        "required_n": null,
+        "stats": {
+          "alpha": 0.01,
+          "decision_feasible": false,
+          "delta_nll_mean": 4.624994,
+          "delta_sum": 2219.99712,
+          "feasible": true,
+          "log_e_at_least_mme": -48.164368,
+          "log_e_below_mme": 927.37783,
+          "log_e_harm": 700.0,
+          "log_e_main": -2219.99712,
+          "log_e_non_inferior": -48.063828,
+          "log_e_threshold": 4.60517,
+          "mde_fixed_at_n": 0.024798,
+          "mme": 0.005,
+          "n": 480,
+          "n_required_decision": 152372,
+          "n_required_pass": 2903,
+          "power_at_current_n": 0.3225,
+          "required_periods": 581,
+          "sigma": 0.2185
+        },
+        "track": "land",
+        "verdict": "FAIL"
+      },
+      "gate_v2_explore": {
+        "checks": {
+          "evidence_crossed": false,
+          "harm_significant": true,
+          "non_inferior": false,
+          "proven_effect_at_least_mme": false,
+          "proven_effect_below_mme": true,
+          "reproducible": false,
+          "windows_consistent": false
+        },
+        "claim_id": "evaluation:archive_fused_p_model",
+        "claim_type": "prediction",
+        "next_action": "收回影响力并回到均匀/确定性轮转；先查实现缺陷再谈创新",
+        "note": "",
+        "power_at_current_n": 0.32252525588299596,
+        "reasons": [
+          "significant_harm",
+          "inferior"
+        ],
+        "required_n": null,
+        "stats": {
+          "alpha": 0.01,
+          "decision_feasible": false,
+          "delta_nll_mean": 4.624994,
+          "delta_sum": 2219.99712,
+          "feasible": true,
+          "log_e_at_least_mme": -48.164368,
+          "log_e_below_mme": 927.37783,
+          "log_e_harm": 700.0,
+          "log_e_main": -2219.99712,
+          "log_e_non_inferior": -48.063828,
+          "log_e_threshold": 4.60517,
+          "mde_fixed_at_n": 0.024798,
+          "mme": 0.005,
+          "n": 480,
+          "n_required_decision": 152372,
+          "n_required_pass": 2903,
+          "power_at_current_n": 0.3225,
+          "required_periods": 581,
+          "sigma": 0.2185
+        },
+        "track": "explore",
+        "verdict": "FAIL"
+      },
+      "legacy": {
+        "n": 480,
+        "raw": {
+          "alpha": 0.05,
+          "delta_nll": 4.624994,
+          "logloss": 6.927579,
+          "min_samples": 30,
+          "n": 480,
+          "p_value": 0.5,
+          "p_worse": 0.0,
+          "se": 0.009949,
+          "t": 464.8559,
+          "verdict": "HOLD"
+        },
+        "verdict": "HOLD"
+      },
+      "schema": "gate_v2.shadow.v1",
+      "scope": "evaluation",
+      "track": "land",
+      "ts": "2026-12-26T13:13:04"
+    },
+    {
+      "applied": false,
+      "claim_id": "evaluation:empty_evidence",
+      "context": {
+        "best_strategy": "archive_fused_p_model",
+        "source": "auto_scheduler_v8",
+        "strategy": "empty_evidence",
+        "task": "evaluation",
+        "test_window": 96
+      },
+      "decision_authority": "legacy",
+      "divergence": {
+        "agree": true,
+        "code": "agree_insufficient",
+        "detail": "两侧都表示样本不足"
+      },
+      "evidence": {
+        "n": 0
+      },
+      "gate_v2": {
+        "checks": {},
+        "claim_id": "evaluation:empty_evidence",
+        "claim_type": "prediction",
+        "next_action": "积累逐样本 ΔNLL 后重评",
+        "note": "没有可用样本：不裁决（不等于否）",
+        "power_at_current_n": null,
+        "reasons": [
+          "evidence_insufficient",
+          "underpowered"
+        ],
+        "required_n": null,
+        "stats": {
+          "alpha": 0.01,
+          "delta_sum": 0.0,
+          "n": 0
+        },
+        "track": "land",
+        "verdict": "INCONCLUSIVE"
+      },
+      "gate_v2_explore": {
+        "checks": {},
+        "claim_id": "evaluation:empty_evidence",
+        "claim_type": "prediction",
+        "next_action": "积累逐样本 ΔNLL 后重评",
+        "note": "没有可用样本：不裁决（不等于否）",
+        "power_at_current_n": null,
+        "reasons": [
+          "evidence_insufficient",
+          "underpowered"
+        ],
+        "required_n": null,
+        "stats": {
+          "alpha": 0.01,
+          "delta_sum": 0.0,
+          "n": 0
+        },
+        "track": "explore",
+        "verdict": "INCONCLUSIVE"
+      },
+      "legacy": {
+        "n": 0,
+        "raw": {
+          "alpha": 0.05,
+          "delta_nll": null,
+          "logloss": null,
+          "min_samples": 30,
+          "n": 0,
+          "p_value": 1.0,
+          "p_worse": 1.0,
+          "se": null,
+          "t": 0.0,
+          "verdict": "INSUFFICIENT"
+        },
+        "verdict": "INSUFFICIENT"
+      },
+      "schema": "gate_v2.shadow.v1",
+      "scope": "evaluation",
+      "track": "land",
+      "ts": "2026-12-26T13:13:04"
+    },
+    {
+      "applied": false,
+      "claim_id": "prediction:stacking",
+      "context": {
+        "best_strategy": "archive_fused_p_model",
+        "round": "首次佐证",
+        "source": "auto_scheduler_v8",
+        "strategy": "stacking",
+        "task": "first_prediction_verification",
+        "test_window": 96
+      },
+      "decision_authority": "legacy",
+      "divergence": {
+        "agree": false,
+        "code": "v2_underpowered_not_hold",
+        "detail": "旧 HOLD 混合了欠功效；新口径明确为证据不足"
+      },
+      "evidence": {
+        "delta_sum": 2.01771,
+        "n": 530
+      },
+      "gate_v2": {
+        "checks": {
+          "evidence_crossed": false,
+          "harm_significant": false,
+          "non_inferior": false,
+          "proven_effect_at_least_mme": false,
+          "proven_effect_below_mme": false,
+          "reproducible": false,
+          "windows_consistent": false
+        },
+        "claim_id": "prediction:stacking",
+        "claim_type": "prediction",
+        "next_action": "再积累 ~2373 个位置-期（约 475 期）后复评正证据；要判定是否达到 MME=0.005 另需 152372 个位置-期",
+        "note": "未达功效 ⇒ INCONCLUSIVE（不得读作否）；MME=0.005，当前 MDE=0.023599",
+        "power_at_current_n": 0.34875544764333455,
+        "reasons": [
+          "evidence_insufficient",
+          "underpowered",
+          "unresolvable_at_feasible_n"
+        ],
+        "required_n": 2903,
+        "stats": {
+          "alpha": 0.01,
+          "decision_feasible": false,
+          "delta_nll_mean": 0.003807,
+          "delta_sum": 2.01771,
+          "feasible": true,
+          "log_e_at_least_mme": -0.704676,
+          "log_e_below_mme": 0.18204,
+          "log_e_harm": 2.01771,
+          "log_e_main": -2.01771,
+          "log_e_non_inferior": -0.290653,
+          "log_e_threshold": 4.60517,
+          "mde_fixed_at_n": 0.023599,
+          "mme": 0.005,
+          "n": 530,
+          "n_required_decision": 152372,
+          "n_required_pass": 2903,
+          "power_at_current_n": 0.3488,
+          "required_periods": 581,
+          "sigma": 0.2185
+        },
+        "track": "land",
+        "verdict": "INCONCLUSIVE"
+      },
+      "gate_v2_explore": {
+        "checks": {
+          "evidence_crossed": false,
+          "harm_significant": false,
+          "non_inferior": false,
+          "proven_effect_at_least_mme": false,
+          "proven_effect_below_mme": false,
+          "reproducible": false,
+          "windows_consistent": false
+        },
+        "claim_id": "prediction:stacking",
+        "claim_type": "prediction",
+        "next_action": "再积累 ~2373 个位置-期（约 475 期）后复评正证据；要判定是否达到 MME=0.005 另需 152372 个位置-期",
+        "note": "未达功效 ⇒ INCONCLUSIVE（不得读作否）；MME=0.005，当前 MDE=0.023599",
+        "power_at_current_n": 0.34875544764333455,
+        "reasons": [
+          "evidence_insufficient",
+          "underpowered",
+          "unresolvable_at_feasible_n"
+        ],
+        "required_n": 2903,
+        "stats": {
+          "alpha": 0.01,
+          "decision_feasible": false,
+          "delta_nll_mean": 0.003807,
+          "delta_sum": 2.01771,
+          "feasible": true,
+          "log_e_at_least_mme": -0.704676,
+          "log_e_below_mme": 0.18204,
+          "log_e_harm": 2.01771,
+          "log_e_main": -2.01771,
+          "log_e_non_inferior": -0.290653,
+          "log_e_threshold": 4.60517,
+          "mde_fixed_at_n": 0.023599,
+          "mme": 0.005,
+          "n": 530,
+          "n_required_decision": 152372,
+          "n_required_pass": 2903,
+          "power_at_current_n": 0.3488,
+          "required_periods": 581,
+          "sigma": 0.2185
+        },
+        "track": "explore",
+        "verdict": "INCONCLUSIVE"
+      },
+      "legacy": {
+        "n": 530,
+        "raw": {
+          "alpha": 0.05,
+          "delta_nll": 0.003807,
+          "logloss": 2.306392,
+          "min_samples": 30,
+          "n": 530,
+          "p_value": 0.5,
+          "p_worse": 0.01178,
+          "se": 0.001677,
+          "t": 2.2708,
+          "verdict": "HOLD"
+        },
+        "verdict": "HOLD"
+      },
+      "schema": "gate_v2.shadow.v1",
+      "scope": "prediction",
+      "track": "land",
+      "ts": "2026-12-26T13:13:04"
+    },
+    {
+      "applied": false,
+      "claim_id": "prediction:hmm",
+      "context": {
+        "best_strategy": "archive_fused_p_model",
+        "round": "首次佐证",
+        "source": "auto_scheduler_v8",
+        "strategy": "hmm",
+        "task": "first_prediction_verification",
+        "test_window": 96
+      },
+      "decision_authority": "legacy",
+      "divergence": {
+        "agree": false,
+        "code": "v2_has_power_to_reject",
+        "detail": "旧 HOLD 无否决能力；新口径在足够功效下判 FAIL"
+      },
+      "evidence": {
+        "delta_sum": 17.46509,
+        "n": 530
+      },
+      "gate_v2": {
+        "checks": {
+          "evidence_crossed": false,
+          "harm_significant": true,
+          "non_inferior": false,
+          "proven_effect_at_least_mme": false,
+          "proven_effect_below_mme": true,
+          "reproducible": false,
+          "windows_consistent": false
+        },
+        "claim_id": "prediction:hmm",
+        "claim_type": "prediction",
+        "next_action": "收回影响力并回到均匀/确定性轮转；先查实现缺陷再谈创新",
+        "note": "",
+        "power_at_current_n": 0.34875544764333455,
+        "reasons": [
+          "significant_harm",
+          "inferior"
+        ],
+        "required_n": null,
+        "stats": {
+          "alpha": 0.01,
+          "decision_feasible": false,
+          "delta_nll_mean": 0.032953,
+          "delta_sum": 17.46509,
+          "feasible": true,
+          "log_e_at_least_mme": -1.437117,
+          "log_e_below_mme": 4.692426,
+          "log_e_harm": 17.46509,
+          "log_e_main": -17.46509,
+          "log_e_non_inferior": -1.227299,
+          "log_e_threshold": 4.60517,
+          "mde_fixed_at_n": 0.023599,
+          "mme": 0.005,
+          "n": 530,
+          "n_required_decision": 152372,
+          "n_required_pass": 2903,
+          "power_at_current_n": 0.3488,
+          "required_periods": 581,
+          "sigma": 0.2185
+        },
+        "track": "land",
+        "verdict": "FAIL"
+      },
+      "gate_v2_explore": {
+        "checks": {
+          "evidence_crossed": false,
+          "harm_significant": true,
+          "non_inferior": false,
+          "proven_effect_at_least_mme": false,
+          "proven_effect_below_mme": true,
+          "reproducible": false,
+          "windows_consistent": false
+        },
+        "claim_id": "prediction:hmm",
+        "claim_type": "prediction",
+        "next_action": "收回影响力并回到均匀/确定性轮转；先查实现缺陷再谈创新",
+        "note": "",
+        "power_at_current_n": 0.34875544764333455,
+        "reasons": [
+          "significant_harm",
+          "inferior"
+        ],
+        "required_n": null,
+        "stats": {
+          "alpha": 0.01,
+          "decision_feasible": false,
+          "delta_nll_mean": 0.032953,
+          "delta_sum": 17.46509,
+          "feasible": true,
+          "log_e_at_least_mme": -1.437117,
+          "log_e_below_mme": 4.692426,
+          "log_e_harm": 17.46509,
+          "log_e_main": -17.46509,
+          "log_e_non_inferior": -1.227299,
+          "log_e_threshold": 4.60517,
+          "mde_fixed_at_n": 0.023599,
+          "mme": 0.005,
+          "n": 530,
+          "n_required_decision": 152372,
+          "n_required_pass": 2903,
+          "power_at_current_n": 0.3488,
+          "required_periods": 581,
+          "sigma": 0.2185
+        },
+        "track": "explore",
+        "verdict": "FAIL"
+      },
+      "legacy": {
+        "n": 530,
+        "raw": {
+          "alpha": 0.05,
+          "delta_nll": 0.032953,
+          "logloss": 2.335538,
+          "min_samples": 30,
+          "n": 530,
+          "p_value": 0.5,
+          "p_worse": 0.003689,
+          "se": 0.012251,
+          "t": 2.6897,
+          "verdict": "HOLD"
+        },
+        "verdict": "HOLD"
+      },
+      "schema": "gate_v2.shadow.v1",
+      "scope": "prediction",
+      "track": "land",
+      "ts": "2026-12-26T13:13:04"
+    },
+    {
+      "applied": false,
+      "claim_id": "prediction:copula",
+      "context": {
+        "best_strategy": "archive_fused_p_model",
+        "round": "首次佐证",
+        "source": "auto_scheduler_v8",
+        "strategy": "copula",
+        "task": "first_prediction_verification",
+        "test_window": 96
+      },
+      "decision_authority": "legacy",
+      "divergence": {
+        "agree": false,
+        "code": "v2_has_power_to_reject",
+        "detail": "旧 HOLD 无否决能力；新口径在足够功效下判 FAIL"
+      },
+      "evidence": {
+        "delta_sum": 14.478010000000001,
+        "n": 530
+      },
+      "gate_v2": {
+        "checks": {
+          "evidence_crossed": false,
+          "harm_significant": true,
+          "non_inferior": false,
+          "proven_effect_at_least_mme": false,
+          "proven_effect_below_mme": false,
+          "reproducible": false,
+          "windows_consistent": false
+        },
+        "claim_id": "prediction:copula",
+        "claim_type": "prediction",
+        "next_action": "收回影响力并回到均匀/确定性轮转；先查实现缺陷再谈创新",
+        "note": "",
+        "power_at_current_n": 0.34875544764333455,
+        "reasons": [
+          "significant_harm",
+          "inferior"
+        ],
+        "required_n": null,
+        "stats": {
+          "alpha": 0.01,
+          "decision_feasible": false,
+          "delta_nll_mean": 0.027317,
+          "delta_sum": 14.47801,
+          "feasible": true,
+          "log_e_at_least_mme": -1.32226,
+          "log_e_below_mme": 3.533895,
+          "log_e_harm": 14.47801,
+          "log_e_main": -14.47801,
+          "log_e_non_inferior": -1.094644,
+          "log_e_threshold": 4.60517,
+          "mde_fixed_at_n": 0.023599,
+          "mme": 0.005,
+          "n": 530,
+          "n_required_decision": 152372,
+          "n_required_pass": 2903,
+          "power_at_current_n": 0.3488,
+          "required_periods": 581,
+          "sigma": 0.2185
+        },
+        "track": "land",
+        "verdict": "FAIL"
+      },
+      "gate_v2_explore": {
+        "checks": {
+          "evidence_crossed": false,
+          "harm_significant": true,
+          "non_inferior": false,
+          "proven_effect_at_least_mme": false,
+          "proven_effect_below_mme": false,
+          "reproducible": false,
+          "windows_consistent": false
+        },
+        "claim_id": "prediction:copula",
+        "claim_type": "prediction",
+        "next_action": "收回影响力并回到均匀/确定性轮转；先查实现缺陷再谈创新",
+        "note": "",
+        "power_at_current_n": 0.34875544764333455,
+        "reasons": [
+          "significant_harm",
+          "inferior"
+        ],
+        "required_n": null,
+        "stats": {
+          "alpha": 0.01,
+          "decision_feasible": false,
+          "delta_nll_mean": 0.027317,
+          "delta_sum": 14.47801,
+          "feasible": true,
+          "log_e_at_least_mme": -1.32226,
+          "log_e_below_mme": 3.533895,
+          "log_e_harm": 14.47801,
+          "log_e_main": -14.47801,
+          "log_e_non_inferior": -1.094644,
+          "log_e_threshold": 4.60517,
+          "mde_fixed_at_n": 0.023599,
+          "mme": 0.005,
+          "n": 530,
+          "n_required_decision": 152372,
+          "n_required_pass": 2903,
+          "power_at_current_n": 0.3488,
+          "required_periods": 581,
+          "sigma": 0.2185
+        },
+        "track": "explore",
+        "verdict": "FAIL"
+      },
+      "legacy": {
+        "n": 530,
+        "raw": {
+          "alpha": 0.05,
+          "delta_nll": 0.027317,
+          "logloss": 2.329902,
+          "min_samples": 30,
+          "n": 530,
+          "p_value": 0.5,
+          "p_worse": 0.00022,
+          "se": 0.007724,
+          "t": 3.5368,
+          "verdict": "HOLD"
+        },
+        "verdict": "HOLD"
+      },
+      "schema": "gate_v2.shadow.v1",
+      "scope": "prediction",
+      "track": "land",
+      "ts": "2026-12-26T13:13:04"
+    },
+    {
+      "applied": false,
+      "claim_id": "prediction:bsts",
+      "context": {
+        "best_strategy": "archive_fused_p_model",
+        "round": "首次佐证",
+        "source": "auto_scheduler_v8",
+        "strategy": "bsts",
+        "task": "first_prediction_verification",
+        "test_window": 96
+      },
+      "decision_authority": "legacy",
+      "divergence": {
+        "agree": false,
+        "code": "v2_underpowered_not_hold",
+        "detail": "旧 HOLD 混合了欠功效；新口径明确为证据不足"
+      },
+      "evidence": {
+        "delta_sum": 0.2067,
+        "n": 530
+      },
+      "gate_v2": {
+        "checks": {
+          "evidence_crossed": false,
+          "harm_significant": false,
+          "non_inferior": false,
+          "proven_effect_at_least_mme": false,
+          "proven_effect_below_mme": false,
+          "reproducible": false,
+          "windows_consistent": false
+        },
+        "claim_id": "prediction:bsts",
+        "claim_type": "prediction",
+        "next_action": "再积累 ~2373 个位置-期（约 475 期）后复评正证据；要判定是否达到 MME=0.005 另需 152372 个位置-期",
+        "note": "未达功效 ⇒ INCONCLUSIVE（不得读作否）；MME=0.005，当前 MDE=0.023599",
+        "power_at_current_n": 0.34875544764333455,
+        "reasons": [
+          "evidence_insufficient",
+          "underpowered",
+          "unresolvable_at_feasible_n"
+        ],
+        "required_n": 2903,
+        "stats": {
+          "alpha": 0.01,
+          "decision_feasible": false,
+          "delta_nll_mean": 0.00039,
+          "delta_sum": 0.2067,
+          "feasible": true,
+          "log_e_at_least_mme": -0.580475,
+          "log_e_below_mme": -0.054303,
+          "log_e_harm": 0.2067,
+          "log_e_main": -0.2067,
+          "log_e_non_inferior": -0.10221,
+          "log_e_threshold": 4.60517,
+          "mde_fixed_at_n": 0.023599,
+          "mme": 0.005,
+          "n": 530,
+          "n_required_decision": 152372,
+          "n_required_pass": 2903,
+          "power_at_current_n": 0.3488,
+          "required_periods": 581,
+          "sigma": 0.2185
+        },
+        "track": "land",
+        "verdict": "INCONCLUSIVE"
+      },
+      "gate_v2_explore": {
+        "checks": {
+          "evidence_crossed": false,
+          "harm_significant": false,
+          "non_inferior": false,
+          "proven_effect_at_least_mme": false,
+          "proven_effect_below_mme": false,
+          "reproducible": false,
+          "windows_consistent": false
+        },
+        "claim_id": "prediction:bsts",
+        "claim_type": "prediction",
+        "next_action": "再积累 ~2373 个位置-期（约 475 期）后复评正证据；要判定是否达到 MME=0.005 另需 152372 个位置-期",
+        "note": "未达功效 ⇒ INCONCLUSIVE（不得读作否）；MME=0.005，当前 MDE=0.023599",
+        "power_at_current_n": 0.34875544764333455,
+        "reasons": [
+          "evidence_insufficient",
+          "underpowered",
+          "unresolvable_at_feasible_n"
+        ],
+        "required_n": 2903,
+        "stats": {
+          "alpha": 0.01,
+          "decision_feasible": false,
+          "delta_nll_mean": 0.00039,
+          "delta_sum": 0.2067,
+          "feasible": true,
+          "log_e_at_least_mme": -0.580475,
+          "log_e_below_mme": -0.054303,
+          "log_e_harm": 0.2067,
+          "log_e_main": -0.2067,
+          "log_e_non_inferior": -0.10221,
+          "log_e_threshold": 4.60517,
+          "mde_fixed_at_n": 0.023599,
+          "mme": 0.005,
+          "n": 530,
+          "n_required_decision": 152372,
+          "n_required_pass": 2903,
+          "power_at_current_n": 0.3488,
+          "required_periods": 581,
+          "sigma": 0.2185
+        },
+        "track": "explore",
+        "verdict": "INCONCLUSIVE"
+      },
+      "legacy": {
+        "n": 530,
+        "raw": {
+          "alpha": 0.05,
+          "delta_nll": 0.00039,
+          "logloss": 2.302975,
+          "min_samples": 30,
+          "n": 530,
+          "p_value": 0.5,
+          "p_worse": 0.460588,
+          "se": 0.003942,
+          "t": 0.099,
+          "verdict": "HOLD"
+        },
+        "verdict": "HOLD"
+      },
+      "schema": "gate_v2.shadow.v1",
+      "scope": "prediction",
+      "track": "land",
+      "ts": "2026-12-26T13:13:04"
+    },
+    {
+      "applied": false,
+      "claim_id": "prediction:mamba",
+      "context": {
+        "best_strategy": "archive_fused_p_model",
+        "round": "首次佐证",
+        "source": "auto_scheduler_v8",
+        "strategy": "mamba",
+        "task": "first_prediction_verification",
+        "test_window": 96
+      },
+      "decision_authority": "legacy",
+      "divergence": {
+        "agree": false,
+        "code": "v2_has_power_to_reject",
+        "detail": "旧 HOLD 无否决能力；新口径在足够功效下判 FAIL"
+      },
+      "evidence": {
+        "delta_sum": 9.78857,
+        "n": 530
+      },
+      "gate_v2": {
+        "checks": {
+          "evidence_crossed": false,
+          "harm_significant": true,
+          "non_inferior": false,
+          "proven_effect_at_least_mme": false,
+          "proven_effect_below_mme": false,
+          "reproducible": false,
+          "windows_consistent": false
+        },
+        "claim_id": "prediction:mamba",
+        "claim_type": "prediction",
+        "next_action": "收回影响力并回到均匀/确定性轮转；先查实现缺陷再谈创新",
+        "note": "",
+        "power_at_current_n": 0.34875544764333455,
+        "reasons": [
+          "significant_harm",
+          "inferior"
+        ],
+        "required_n": null,
+        "stats": {
+          "alpha": 0.01,
+          "decision_feasible": false,
+          "delta_nll_mean": 0.018469,
+          "delta_sum": 9.78857,
+          "feasible": true,
+          "log_e_at_least_mme": -1.122822,
+          "log_e_below_mme": 1.911165,
+          "log_e_harm": 9.78857,
+          "log_e_main": -9.78857,
+          "log_e_non_inferior": -0.854305,
+          "log_e_threshold": 4.60517,
+          "mde_fixed_at_n": 0.023599,
+          "mme": 0.005,
+          "n": 530,
+          "n_required_decision": 152372,
+          "n_required_pass": 2903,
+          "power_at_current_n": 0.3488,
+          "required_periods": 581,
+          "sigma": 0.2185
+        },
+        "track": "land",
+        "verdict": "FAIL"
+      },
+      "gate_v2_explore": {
+        "checks": {
+          "evidence_crossed": false,
+          "harm_significant": true,
+          "non_inferior": false,
+          "proven_effect_at_least_mme": false,
+          "proven_effect_below_mme": false,
+          "reproducible": false,
+          "windows_consistent": false
+        },
+        "claim_id": "prediction:mamba",
+        "claim_type": "prediction",
+        "next_action": "收回影响力并回到均匀/确定性轮转；先查实现缺陷再谈创新",
+        "note": "",
+        "power_at_current_n": 0.34875544764333455,
+        "reasons": [
+          "significant_harm",
+          "inferior"
+        ],
+        "required_n": null,
+        "stats": {
+          "alpha": 0.01,
+          "decision_feasible": false,
+          "delta_nll_mean": 0.018469,
+          "delta_sum": 9.78857,
+          "feasible": true,
+          "log_e_at_least_mme": -1.122822,
+          "log_e_below_mme": 1.911165,
+          "log_e_harm": 9.78857,
+          "log_e_main": -9.78857,
+          "log_e_non_inferior": -0.854305,
+          "log_e_threshold": 4.60517,
+          "mde_fixed_at_n": 0.023599,
+          "mme": 0.005,
+          "n": 530,
+          "n_required_decision": 152372,
+          "n_required_pass": 2903,
+          "power_at_current_n": 0.3488,
+          "required_periods": 581,
+          "sigma": 0.2185
+        },
+        "track": "explore",
+        "verdict": "FAIL"
+      },
+      "legacy": {
+        "n": 530,
+        "raw": {
+          "alpha": 0.05,
+          "delta_nll": 0.018469,
+          "logloss": 2.321054,
+          "min_samples": 30,
+          "n": 530,
+          "p_value": 0.5,
+          "p_worse": 0.0022,
+          "se": 0.006457,
+          "t": 2.8602,
+          "verdict": "HOLD"
+        },
+        "verdict": "HOLD"
+      },
+      "schema": "gate_v2.shadow.v1",
+      "scope": "prediction",
+      "track": "land",
+      "ts": "2026-12-26T13:13:04"
+    },
+    {
+      "applied": false,
+      "claim_id": "prediction:itransformer",
+      "context": {
+        "best_strategy": "archive_fused_p_model",
+        "round": "首次佐证",
+        "source": "auto_scheduler_v8",
+        "strategy": "itransformer",
+        "task": "first_prediction_verification",
+        "test_window": 96
+      },
+      "decision_authority": "legacy",
+      "divergence": {
+        "agree": false,
+        "code": "v2_has_power_to_reject",
+        "detail": "旧 HOLD 无否决能力；新口径在足够功效下判 FAIL"
+      },
+      "evidence": {
+        "delta_sum": 229.08508,
+        "n": 530
+      },
+      "gate_v2": {
+        "checks": {
+          "evidence_crossed": false,
+          "harm_significant": true,
+          "non_inferior": false,
+          "proven_effect_at_least_mme": false,
+          "proven_effect_below_mme": true,
+          "reproducible": false,
+          "windows_consistent": false
+        },
+        "claim_id": "prediction:itransformer",
+        "claim_type": "prediction",
+        "next_action": "收回影响力并回到均匀/确定性轮转；先查实现缺陷再谈创新",
+        "note": "",
+        "power_at_current_n": 0.34875544764333455,
+        "reasons": [
+          "significant_harm",
+          "inferior"
+        ],
+        "required_n": null,
+        "stats": {
+          "alpha": 0.01,
+          "decision_feasible": false,
+          "delta_nll_mean": 0.432236,
+          "delta_sum": 229.08508,
+          "feasible": true,
+          "log_e_at_least_mme": -6.461227,
+          "log_e_below_mme": 93.247876,
+          "log_e_harm": 229.08508,
+          "log_e_main": -229.08508,
+          "log_e_non_inferior": -6.349321,
+          "log_e_threshold": 4.60517,
+          "mde_fixed_at_n": 0.023599,
+          "mme": 0.005,
+          "n": 530,
+          "n_required_decision": 152372,
+          "n_required_pass": 2903,
+          "power_at_current_n": 0.3488,
+          "required_periods": 581,
+          "sigma": 0.2185
+        },
+        "track": "land",
+        "verdict": "FAIL"
+      },
+      "gate_v2_explore": {
+        "checks": {
+          "evidence_crossed": false,
+          "harm_significant": true,
+          "non_inferior": false,
+          "proven_effect_at_least_mme": false,
+          "proven_effect_below_mme": true,
+          "reproducible": false,
+          "windows_consistent": false
+        },
+        "claim_id": "prediction:itransformer",
+        "claim_type": "prediction",
+        "next_action": "收回影响力并回到均匀/确定性轮转；先查实现缺陷再谈创新",
+        "note": "",
+        "power_at_current_n": 0.34875544764333455,
+        "reasons": [
+          "significant_harm",
+          "inferior"
+        ],
+        "required_n": null,
+        "stats": {
+          "alpha": 0.01,
+          "decision_feasible": false,
+          "delta_nll_mean": 0.432236,
+          "delta_sum": 229.08508,
+          "feasible": true,
+          "log_e_at_least_mme": -6.461227,
+          "log_e_below_mme": 93.247876,
+          "log_e_harm": 229.08508,
+          "log_e_main": -229.08508,
+          "log_e_non_inferior": -6.349321,
+          "log_e_threshold": 4.60517,
+          "mde_fixed_at_n": 0.023599,
+          "mme": 0.005,
+          "n": 530,
+          "n_required_decision": 152372,
+          "n_required_pass": 2903,
+          "power_at_current_n": 0.3488,
+          "required_periods": 581,
+          "sigma": 0.2185
+        },
+        "track": "explore",
+        "verdict": "FAIL"
+      },
+      "legacy": {
+        "n": 530,
+        "raw": {
+          "alpha": 0.05,
+          "delta_nll": 0.432236,
+          "logloss": 2.734821,
+          "min_samples": 30,
+          "n": 530,
+          "p_value": 0.5,
+          "p_worse": 0.0,
+          "se": 0.048641,
+          "t": 8.8863,
+          "verdict": "HOLD"
+        },
+        "verdict": "HOLD"
+      },
+      "schema": "gate_v2.shadow.v1",
+      "scope": "prediction",
+      "track": "land",
+      "ts": "2026-12-26T13:13:04"
+    },
+    {
+      "applied": false,
+      "claim_id": "prediction:ensemble",
+      "context": {
+        "best_strategy": "archive_fused_p_model",
+        "round": "首次佐证",
+        "source": "auto_scheduler_v8",
+        "strategy": "ensemble",
+        "task": "first_prediction_verification",
+        "test_window": 96
+      },
+      "decision_authority": "legacy",
+      "divergence": {
+        "agree": false,
+        "code": "v2_has_power_to_reject",
+        "detail": "旧 HOLD 无否决能力；新口径在足够功效下判 FAIL"
+      },
+      "evidence": {
+        "delta_sum": 15.153229999999999,
+        "n": 530
+      },
+      "gate_v2": {
+        "checks": {
+          "evidence_crossed": false,
+          "harm_significant": true,
+          "non_inferior": false,
+          "proven_effect_at_least_mme": false,
+          "proven_effect_below_mme": false,
+          "reproducible": false,
+          "windows_consistent": false
+        },
+        "claim_id": "prediction:ensemble",
+        "claim_type": "prediction",
+        "next_action": "收回影响力并回到均匀/确定性轮转；先查实现缺陷再谈创新",
+        "note": "",
+        "power_at_current_n": 0.34875544764333455,
+        "reasons": [
+          "significant_harm",
+          "inferior"
+        ],
+        "required_n": null,
+        "stats": {
+          "alpha": 0.01,
+          "decision_feasible": false,
+          "delta_nll_mean": 0.028591,
+          "delta_sum": 15.15323,
+          "feasible": true,
+          "log_e_at_least_mme": -1.348924,
+          "log_e_below_mme": 3.789996,
+          "log_e_harm": 15.15323,
+          "log_e_main": -15.15323,
+          "log_e_non_inferior": -1.125771,
+          "log_e_threshold": 4.60517,
+          "mde_fixed_at_n": 0.023599,
+          "mme": 0.005,
+          "n": 530,
+          "n_required_decision": 152372,
+          "n_required_pass": 2903,
+          "power_at_current_n": 0.3488,
+          "required_periods": 581,
+          "sigma": 0.2185
+        },
+        "track": "land",
+        "verdict": "FAIL"
+      },
+      "gate_v2_explore": {
+        "checks": {
+          "evidence_crossed": false,
+          "harm_significant": true,
+          "non_inferior": false,
+          "proven_effect_at_least_mme": false,
+          "proven_effect_below_mme": false,
+          "reproducible": false,
+          "windows_consistent": false
+        },
+        "claim_id": "prediction:ensemble",
+        "claim_type": "prediction",
+        "next_action": "收回影响力并回到均匀/确定性轮转；先查实现缺陷再谈创新",
+        "note": "",
+        "power_at_current_n": 0.34875544764333455,
+        "reasons": [
+          "significant_harm",
+          "inferior"
+        ],
+        "required_n": null,
+        "stats": {
+          "alpha": 0.01,
+          "decision_feasible": false,
+          "delta_nll_mean": 0.028591,
+          "delta_sum": 15.15323,
+          "feasible": true,
+          "log_e_at_least_mme": -1.348924,
+          "log_e_below_mme": 3.789996,
+          "log_e_harm": 15.15323,
+          "log_e_main": -15.15323,
+          "log_e_non_inferior": -1.125771,
+          "log_e_threshold": 4.60517,
+          "mde_fixed_at_n": 0.023599,
+          "mme": 0.005,
+          "n": 530,
+          "n_required_decision": 152372,
+          "n_required_pass": 2903,
+          "power_at_current_n": 0.3488,
+          "required_periods": 581,
+          "sigma": 0.2185
+        },
+        "track": "explore",
+        "verdict": "FAIL"
+      },
+      "legacy": {
+        "n": 530,
+        "raw": {
+          "alpha": 0.05,
+          "delta_nll": 0.028591,
+          "logloss": 2.331176,
+          "min_samples": 30,
+          "n": 530,
+          "p_value": 0.5,
+          "p_worse": 0.006096,
+          "se": 0.011367,
+          "t": 2.5152,
+          "verdict": "HOLD"
+        },
+        "verdict": "HOLD"
+      },
+      "schema": "gate_v2.shadow.v1",
+      "scope": "prediction",
+      "track": "land",
+      "ts": "2026-12-26T13:13:04"
+    },
+    {
+      "applied": false,
+      "claim_id": "prediction:archive_fused_p_model",
+      "context": {
+        "best_strategy": "archive_fused_p_model",
+        "round": "首次佐证",
+        "source": "auto_scheduler_v8",
+        "strategy": "archive_fused_p_model",
+        "task": "first_prediction_verification",
+        "test_window": 96
+      },
+      "decision_authority": "legacy",
+      "divergence": {
+        "agree": false,
+        "code": "v2_has_power_to_reject",
+        "detail": "旧 HOLD 无否决能力；新口径在足够功效下判 FAIL"
+      },
+      "evidence": {
+        "delta_sum": 2219.99712,
+        "n": 480
+      },
+      "gate_v2": {
+        "checks": {
+          "evidence_crossed": false,
+          "harm_significant": true,
+          "non_inferior": false,
+          "proven_effect_at_least_mme": false,
+          "proven_effect_below_mme": true,
+          "reproducible": false,
+          "windows_consistent": false
+        },
+        "claim_id": "prediction:archive_fused_p_model",
+        "claim_type": "prediction",
+        "next_action": "收回影响力并回到均匀/确定性轮转；先查实现缺陷再谈创新",
+        "note": "",
+        "power_at_current_n": 0.32252525588299596,
+        "reasons": [
+          "significant_harm",
+          "inferior"
+        ],
+        "required_n": null,
+        "stats": {
+          "alpha": 0.01,
+          "decision_feasible": false,
+          "delta_nll_mean": 4.624994,
+          "delta_sum": 2219.99712,
+          "feasible": true,
+          "log_e_at_least_mme": -48.164368,
+          "log_e_below_mme": 927.37783,
+          "log_e_harm": 700.0,
+          "log_e_main": -2219.99712,
+          "log_e_non_inferior": -48.063828,
+          "log_e_threshold": 4.60517,
+          "mde_fixed_at_n": 0.024798,
+          "mme": 0.005,
+          "n": 480,
+          "n_required_decision": 152372,
+          "n_required_pass": 2903,
+          "power_at_current_n": 0.3225,
+          "required_periods": 581,
+          "sigma": 0.2185
+        },
+        "track": "land",
+        "verdict": "FAIL"
+      },
+      "gate_v2_explore": {
+        "checks": {
+          "evidence_crossed": false,
+          "harm_significant": true,
+          "non_inferior": false,
+          "proven_effect_at_least_mme": false,
+          "proven_effect_below_mme": true,
+          "reproducible": false,
+          "windows_consistent": false
+        },
+        "claim_id": "prediction:archive_fused_p_model",
+        "claim_type": "prediction",
+        "next_action": "收回影响力并回到均匀/确定性轮转；先查实现缺陷再谈创新",
+        "note": "",
+        "power_at_current_n": 0.32252525588299596,
+        "reasons": [
+          "significant_harm",
+          "inferior"
+        ],
+        "required_n": null,
+        "stats": {
+          "alpha": 0.01,
+          "decision_feasible": false,
+          "delta_nll_mean": 4.624994,
+          "delta_sum": 2219.99712,
+          "feasible": true,
+          "log_e_at_least_mme": -48.164368,
+          "log_e_below_mme": 927.37783,
+          "log_e_harm": 700.0,
+          "log_e_main": -2219.99712,
+          "log_e_non_inferior": -48.063828,
+          "log_e_threshold": 4.60517,
+          "mde_fixed_at_n": 0.024798,
+          "mme": 0.005,
+          "n": 480,
+          "n_required_decision": 152372,
+          "n_required_pass": 2903,
+          "power_at_current_n": 0.3225,
+          "required_periods": 581,
+          "sigma": 0.2185
+        },
+        "track": "explore",
+        "verdict": "FAIL"
+      },
+      "legacy": {
+        "n": 480,
+        "raw": {
+          "alpha": 0.05,
+          "delta_nll": 4.624994,
+          "logloss": 6.927579,
+          "min_samples": 30,
+          "n": 480,
+          "p_value": 0.5,
+          "p_worse": 0.0,
+          "se": 0.009949,
+          "t": 464.8559,
+          "verdict": "HOLD"
+        },
+        "verdict": "HOLD"
+      },
+      "schema": "gate_v2.shadow.v1",
+      "scope": "prediction",
+      "track": "land",
+      "ts": "2026-12-26T13:13:04"
+    },
+    {
+      "applied": false,
+      "claim_id": "prediction:empty_evidence",
+      "context": {
+        "best_strategy": "archive_fused_p_model",
+        "round": "首次佐证",
+        "source": "auto_scheduler_v8",
+        "strategy": "empty_evidence",
+        "task": "first_prediction_verification",
+        "test_window": 96
+      },
+      "decision_authority": "legacy",
+      "divergence": {
+        "agree": true,
+        "code": "agree_insufficient",
+        "detail": "两侧都表示样本不足"
+      },
+      "evidence": {
+        "n": 0
+      },
+      "gate_v2": {
+        "checks": {},
+        "claim_id": "prediction:empty_evidence",
+        "claim_type": "prediction",
+        "next_action": "积累逐样本 ΔNLL 后重评",
+        "note": "没有可用样本：不裁决（不等于否）",
+        "power_at_current_n": null,
+        "reasons": [
+          "evidence_insufficient",
+          "underpowered"
+        ],
+        "required_n": null,
+        "stats": {
+          "alpha": 0.01,
+          "delta_sum": 0.0,
+          "n": 0
+        },
+        "track": "land",
+        "verdict": "INCONCLUSIVE"
+      },
+      "gate_v2_explore": {
+        "checks": {},
+        "claim_id": "prediction:empty_evidence",
+        "claim_type": "prediction",
+        "next_action": "积累逐样本 ΔNLL 后重评",
+        "note": "没有可用样本：不裁决（不等于否）",
+        "power_at_current_n": null,
+        "reasons": [
+          "evidence_insufficient",
+          "underpowered"
+        ],
+        "required_n": null,
+        "stats": {
+          "alpha": 0.01,
+          "delta_sum": 0.0,
+          "n": 0
+        },
+        "track": "explore",
+        "verdict": "INCONCLUSIVE"
+      },
+      "legacy": {
+        "n": 0,
+        "raw": {
+          "alpha": 0.05,
+          "delta_nll": null,
+          "logloss": null,
+          "min_samples": 30,
+          "n": 0,
+          "p_value": 1.0,
+          "p_worse": 1.0,
+          "se": null,
+          "t": 0.0,
+          "verdict": "INSUFFICIENT"
+        },
+        "verdict": "INSUFFICIENT"
+      },
+      "schema": "gate_v2.shadow.v1",
+      "scope": "prediction",
+      "track": "land",
+      "ts": "2026-12-26T13:13:04"
+    }
+  ]
+}

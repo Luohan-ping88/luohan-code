@@ -1,0 +1,141 @@
+branch,scope,tip,last_commit,subject,ahead_of_main,behind_main,merged_into_main,merge_base,changed_top_areas,recommendation
+trae/solo-agent-dlu9BA,remote,94a146b,2026-05-25,feat: 生成项目Code Wiki文档,27,321,False,none,,无共同祖先（独立历史）→归档后弃用
+trae/solo-agent-qI2URG,remote,736ba09,2026-05-14,feat: 创建自动化任务,23,321,False,none,,无共同祖先（独立历史）→归档后弃用
+trae/agent-218c6626e72ba99f,remote,8ab2d43,2026-12-23,feat: update workspace,19,18,False,01dbf8cc,"""deliverables/ .github/ config/ data/ deliverables/ docs/ models/ monitor/",已分叉→归档后弃用（需评审）
+trae/agent-nwYgGl,remote,59952b2,2026-07-14,feat: 优化动态特征验证器性能 + 完成推理预测 + 生成分析报告,17,321,False,none,,无共同祖先（独立历史）→归档后弃用
+trae/solo-agent-K4aH8A,remote,9c18582,2026-05-13,feat: PL5项目系统全面检测与优化,16,321,False,none,,无共同祖先（独立历史）→归档后弃用
+trae/agent-C3Aa4N,remote,3f5e589,2026-07-13,fix: PyYAML缺失问题完整修复 - 增强降级提示和环境检查,14,321,False,none,,无共同祖先（独立历史）→归档后弃用
+trae/solo-agent-BTM1vn,remote,86b1a31,2026-05-12,feat: PL5项目系统全面检测与优化,13,321,False,none,,无共同祖先（独立历史）→归档后弃用
+trae/solo-agent-PrY4zp,remote,435dd3b,2026-05-19,feat: PL5检测审查与性能优化,13,321,False,none,,无共同祖先（独立历史）→归档后弃用
+trae/solo-agent-nkANGN,remote,698a91b,2026-05-17,feat: 执行PL5日循环训练任务,12,321,False,none,,无共同祖先（独立历史）→归档后弃用
+trae/agent-RX9Qgw,remote,ca6ce8c,2026-07-12,feat: 运行日循环任务并同步GitHub,11,321,False,none,,无共同祖先（独立历史）→归档后弃用
+trae/agent-e6fb2d6dddd35bc9,remote,0d4689d,2026-12-22,feat: update workspace,11,18,False,01dbf8cc,"""deliverables/ config/ data/ deliverables/ docs/ models/ monitor/ scripts/",已分叉→归档后弃用（需评审）
+trae/solo-agent-e1xPcz,remote,3dc2e09,2026-06-16,feat: 运行日循环任务并生成摘要,11,321,False,none,,无共同祖先（独立历史）→归档后弃用
+trae/solo-agent-ZKaFmv,remote,f7630cb,2026-06-04,feat: 运行日循环任务并生成摘要,10,321,False,none,,无共同祖先（独立历史）→归档后弃用
+trae/agent-C7wSGL,remote,29c42ea,2026-07-09,feat: 健全超参数管理系统并应用到生产环境,9,321,False,none,,无共同祖先（独立历史）→归档后弃用
+trae/agent-JS6oaA,remote,f158bc7,2026-07-02,feat: 运行日循环任务并生成摘要,9,321,False,none,,无共同祖先（独立历史）→归档后弃用
+trae/agent-STr6qt,remote,e8b30a9,2026-06-24,feat: 运行日循环任务并生成摘要,9,321,False,none,,无共同祖先（独立历史）→归档后弃用
+trae/agent-gzu7kv,remote,5d784cb,2026-07-10,feat: 运行日循环任务并同步GitHub,9,321,False,none,,无共同祖先（独立历史）→归档后弃用
+trae/solo-agent-0IQEx7,remote,e2a4299,2026-06-23,feat: 运行日循环任务并生成摘要,9,321,False,none,,无共同祖先（独立历史）→归档后弃用
+trae/solo-agent-G4xs8B,remote,71ec7e1,2026-06-20,chore: pre-termination backup,9,321,False,none,,无共同祖先（独立历史）→归档后弃用
+trae/solo-agent-SEaC9o,remote,bc160a7,2026-06-22,feat: 运行日循环任务并生成摘要,9,321,False,none,,无共同祖先（独立历史）→归档后弃用
+trae/agent-134333d70d8243f5,remote,9fe765d,2026-12-20,feat: update workspace,8,22,False,a1d610bf,"""deliverables/ config/ knowledge_graph/ models/ monitor/ scripts/ src/ tests/",已分叉→归档后弃用（需评审）
+trae/solo-agent-4c0Sze,remote,157e011,2026-05-12,feat: PL5项目系统全面检测与优化,8,321,False,none,,无共同祖先（独立历史）→归档后弃用
+trae/solo-agent-DrKatm,remote,5438d9d,2026-05-28,feat: 执行PL5日循环训练任务,8,321,False,none,,无共同祖先（独立历史）→归档后弃用
+trae/solo-agent-GZD6lW,remote,45caf34,2026-06-18,feat: 运行日循环任务并输出摘要,8,321,False,none,,无共同祖先（独立历史）→归档后弃用
+trae/solo-agent-QkkAdO,remote,664c8de,2026-05-26,feat: 执行PL5日循环训练任务,8,321,False,none,,无共同祖先（独立历史）→归档后弃用
+trae/solo-agent-ifgssD,remote,c4e3a29,2026-05-17,chore: pre-termination backup,8,321,False,none,,无共同祖先（独立历史）→归档后弃用
+trae/solo-agent-wUvbuL,remote,f0bd6a0,2026-05-16,chore: pre-termination backup,8,321,False,none,,无共同祖先（独立历史）→归档后弃用
+trae/agent-n0gqia,remote,bbdd74b,2026-07-01,Revert commits 4a092e4..4a092e4,7,321,False,none,,无共同祖先（独立历史）→归档后弃用
+trae/solo-agent-80Vu3C,remote,32577b3,2026-06-11,feat: 运行日循环任务,7,321,False,none,,无共同祖先（独立历史）→归档后弃用
+trae/solo-agent-BeSz7V,remote,21f1fdb,2026-05-30,chore: pre-termination backup,7,321,False,none,,无共同祖先（独立历史）→归档后弃用
+trae/solo-agent-et6rGS,remote,a9bcf77,2026-06-17,feat: 运行日循环任务并生成摘要,7,321,False,none,,无共同祖先（独立历史）→归档后弃用
+trae/solo-agent-j1sYs4,remote,590de9b,2026-06-15,feat: 运行日循环任务并生成摘要,7,321,False,none,,无共同祖先（独立历史）→归档后弃用
+trae/solo-agent-lwe0ZW,remote,698009b,2026-05-27,feat: 执行PL5日循环训练任务,7,321,False,none,,无共同祖先（独立历史）→归档后弃用
+trae/solo-agent-rn7NcB,remote,ca3a96a,2026-05-26,feat: 执行PL5日循环训练任务,7,321,False,none,,无共同祖先（独立历史）→归档后弃用
+trae/agent-d664b8682d7666d0,remote,2afd5ac,2026-12-17,feat: update workspace,6,22,False,a1d610bf,config/ data/ deliverables/ models/ monitor/ scripts/ src/ tests/,已分叉→归档后弃用（需评审）
+trae/agent-xp699z,remote,a8857e6,2026-08-05,feat(诊断): 新增特征空间/样本量/频域三大诊断模块,6,258,False,9a34810b,PL5/,已分叉→归档后弃用（需评审）
+trae/solo-agent-1sGIfU,remote,a7f5970,2026-06-04,chore: pre-termination backup,6,321,False,none,,无共同祖先（独立历史）→归档后弃用
+trae/solo-agent-4FB9nf,remote,80f483e,2026-05-14,feat: PL5项目云端沙箱系统全面训练预测任务,6,321,False,none,,无共同祖先（独立历史）→归档后弃用
+trae/solo-agent-AotiRK,remote,09beef1,2026-06-20,feat: 运行日循环任务并生成摘要,6,321,False,none,,无共同祖先（独立历史）→归档后弃用
+trae/solo-agent-H1wodL,remote,009f418,2026-05-25,chore: pre-termination backup,6,321,False,none,,无共同祖先（独立历史）→归档后弃用
+trae/solo-agent-T2m0wk,remote,d13b108,2026-06-06,chore: pre-termination backup,6,321,False,none,,无共同祖先（独立历史）→归档后弃用
+trae/solo-agent-VSDPZ6,remote,bcf8cfc,2026-05-22,feat: 执行PL5日循环训练任务,6,321,False,none,,无共同祖先（独立历史）→归档后弃用
+trae/solo-agent-WK7OIl,remote,3e8efb9,2026-05-20,chore: pre-termination backup,6,321,False,none,,无共同祖先（独立历史）→归档后弃用
+trae/solo-agent-Y7iOit,remote,ff11f9c,2026-05-13,feat: PL5项目云端沙箱系统全面训练预测任务,6,321,False,none,,无共同祖先（独立历史）→归档后弃用
+trae/solo-agent-e3pYE0,remote,593ac16,2026-06-14,feat: 运行日循环任务并生成摘要,6,321,False,none,,无共同祖先（独立历史）→归档后弃用
+trae/solo-agent-lUil1i,remote,1d61474,2026-06-03,feat: 运行日循环任务并生成摘要,6,321,False,none,,无共同祖先（独立历史）→归档后弃用
+trae/solo-agent-vIr2gh,remote,1d4c324,2026-06-03,chore: pre-termination backup,6,321,False,none,,无共同祖先（独立历史）→归档后弃用
+trae/agent-66da7399f20c3926,remote,cb70eca,2026-12-21,feat: update workspace,5,18,False,01dbf8cc,"""deliverables/ config/ data/ docs/ models/ monitor/ scripts/ src/",已分叉→归档后弃用（需评审）
+trae/agent-6mHEsY,remote,77b6fe7,2026-07-07,feat: 运行日循环任务,5,321,False,none,,无共同祖先（独立历史）→归档后弃用
+trae/agent-A4ZM9y,remote,a0dbf0f,2026-07-06,feat: 运行日循环任务,5,321,False,none,,无共同祖先（独立历史）→归档后弃用
+trae/agent-RZtQAB,remote,741c962,2026-07-05,feat: 运行日循环任务,5,321,False,none,,无共同祖先（独立历史）→归档后弃用
+trae/agent-ZV8lni,remote,c746206,2026-07-03,feat: 运行日循环任务,5,321,False,none,,无共同祖先（独立历史）→归档后弃用
+trae/agent-a3cce51bca4a812f,remote,3d89655,2026-12-18,feat: update workspace,5,22,False,a1d610bf,data/ docs/ models/ monitor/ scripts/ src/ tests/,已分叉→归档后弃用（需评审）
+trae/agent-k0vOXl,remote,13d1826,2026-07-04,feat: 运行日循环任务,5,321,False,none,,无共同祖先（独立历史）→归档后弃用
+trae/agent-yt6eQw,remote,7c03bbb,2026-07-08,feat: 运行日循环任务,5,321,False,none,,无共同祖先（独立历史）→归档后弃用
+trae/solo-agent-4uDEV3,remote,b4ae0d1,2026-05-19,feat: 执行PL5日循环训练任务,5,321,False,none,,无共同祖先（独立历史）→归档后弃用
+trae/solo-agent-CpLHef,remote,3fa5f1a,2026-06-11,feat: 运行日循环任务并生成摘要,5,321,False,none,,无共同祖先（独立历史）→归档后弃用
+trae/solo-agent-GqwXqS,remote,00fc3d2,2026-06-08,feat: 运行日循环任务并生成摘要,5,321,False,none,,无共同祖先（独立历史）→归档后弃用
+trae/solo-agent-I4V6a0,remote,1ad034e,2026-06-10,feat: 运行日循环任务并生成摘要,5,321,False,none,,无共同祖先（独立历史）→归档后弃用
+trae/solo-agent-J0A2Zd,remote,e1dffed,2026-06-10,feat: 运行日循环任务,5,321,False,none,,无共同祖先（独立历史）→归档后弃用
+trae/solo-agent-JT2Odq,remote,5b52aad,2026-05-16,feat: PL5项目云端沙箱系统全面训练预测任务,5,321,False,none,,无共同祖先（独立历史）→归档后弃用
+trae/solo-agent-Jwej7q,remote,76bfe67,2026-06-08,feat: 自动完整运行日循环任务,5,321,False,none,,无共同祖先（独立历史）→归档后弃用
+trae/solo-agent-MS5xq2,remote,ea86bd3,2026-06-07,feat: 运行日循环任务并生成摘要,5,321,False,none,,无共同祖先（独立历史）→归档后弃用
+trae/solo-agent-MpeSei,remote,b112989,2026-05-18,feat: 执行PL5日循环训练任务,5,321,False,none,,无共同祖先（独立历史）→归档后弃用
+trae/solo-agent-QYhwUP,remote,067dfa4,2026-05-24,feat: 执行PL5日循环训练任务,5,321,False,none,,无共同祖先（独立历史）→归档后弃用
+trae/solo-agent-aylFo9,remote,5e11d79,2026-06-14,feat: 运行日循环任务并生成摘要,5,321,False,none,,无共同祖先（独立历史）→归档后弃用
+trae/solo-agent-ebgQvR,remote,ff39ade,2026-06-12,feat: 运行日循环任务并生成摘要,5,321,False,none,,无共同祖先（独立历史）→归档后弃用
+trae/solo-agent-lUkumH,remote,0ce634b,2026-05-11,feat: PL5项目系统全面检测与优化,5,321,False,none,,无共同祖先（独立历史）→归档后弃用
+trae/solo-agent-mXXpig,remote,f69cbcd,2026-05-21,feat: 执行PL5日循环训练任务,5,321,False,none,,无共同祖先（独立历史）→归档后弃用
+trae/solo-agent-xM7J5r,remote,de8b434,2026-05-23,feat: 执行PL5日循环训练任务,5,321,False,none,,无共同祖先（独立历史）→归档后弃用
+trae/solo-agent-xqrkEc,remote,dcb044d,2026-06-02,feat: 生成项目Code Wiki文档,5,321,False,none,,无共同祖先（独立历史）→归档后弃用
+trae/agent-22b0df88e745c2d1,remote,1ef2ac1,2026-12-20,feat: update workspace,4,19,False,6ff5ef23,data/ docs/ models/ monitor/ scripts/ src/ tests/,已分叉→归档后弃用（需评审）
+trae/agent-b7819f03f9105012,remote,8735e61,2026-12-24,feat: update workspace,4,10,False,babe859c,"""deliverables/ .github/ deliverables/ monitor/ scripts/ src/ tests/",已分叉→归档后弃用（需评审）
+trae/agent-eb813269b5406a4f,remote,d6fcf7a,2026-12-18,feat: update workspace,4,22,False,a1d610bf,data/ docs/ models/ monitor/ scripts/ src/ tests/,已分叉→归档后弃用（需评审）
+trae/agent-25Fq3U,remote,c5ea99a,2026-10-05,feat: update workspace,3,149,False,e79b39e4,.trae-html-share-packages/ PL5/ models/,已分叉→归档后弃用（需评审）
+trae/agent-3reW8v,remote,5663875,2026-08-02,feat: 运行日循环任务并生成报告,3,272,False,d673075a,PL5/,已分叉→归档后弃用（需评审）
+trae/agent-MgAwH0,remote,2f752c4,2026-07-15,chore: 更新.gitignore排除大模型文件,3,319,False,a68f33ae,PL5/,已分叉→归档后弃用（需评审）
+trae/agent-dvZZMd,remote,5c938d5,2026-08-26,feat: 运行日循环任务并生成报告,3,192,False,e8b690b8,.trae-html-share-packages/,已分叉→归档后弃用（需评审）
+trae/agent-f2K69U,remote,bc469bf,2026-07-26,fix: 修复数据流集成测试中的多个关键问题,3,301,False,65562d4d,PL5/,已分叉→归档后弃用（需评审）
+closeout/2026-12-26,local,70bcb19,2026-12-26,docs(closeout): 2026-12-26 夜晚轮次闭环报告、测试证据、分支清单与已知问题,2,0,False,1c8c6ab3,"""deliverables/ config/ deliverables/ models/ scripts/ src/ tests/",可分叉快进候选（需评审）
+research/pl5-radical-20261225,remote,208f95a,2026-12-25,docs(radical-20261225): 记录 push 失败与 bundle+patch 零冲突重放验证,2,4,False,7a78f725,deliverables/,研究分支→保留并评审
+trae/agent-4NT4q0,remote,f12ff23,2026-09-22,feat: 执行完整日循环任务并生成报告,2,162,False,a986debe,.trae-html-share-packages/,已分叉→归档后弃用（需评审）
+trae/agent-4a823b9ceb0ba1c8,remote,555cdb5,2026-12-15,docs(report): 补记推送凭据缺失与交付包路径（bundle/patch）,2,23,False,d989bedd,config/ docs/ scripts/ src/ tests/,已分叉→归档后弃用（需评审）
+trae/agent-ZJmLg0,remote,79ff593,2026-07-23,chore: pre-termination backup,2,312,False,38012d59,PL5/,已分叉→归档后弃用（需评审）
+trae/agent-a9692942aa9515d7,remote,711d19b,2026-12-24,feat: update workspace,2,17,False,a99ac478,"""pl5-round-2026-12-24/ pl5-round-2026-12-24/",已分叉→归档后弃用（需评审）
+trae/agent-aEqXN1,remote,9e3ea7f,2026-09-30,feat: Execute Daily Cycle Tasks with Auto-fix,2,154,False,d74b3352,.trae-html-share-packages/ PL5/ models/,已分叉→归档后弃用（需评审）
+trae/agent-btUmGZ,remote,78456b2,2026-10-05,feat: update workspace,2,152,False,148ffcf8,.trae-html-share-packages/ PL5/ models/,已分叉→归档后弃用（需评审）
+trae/agent-poHvYw,remote,db5eebd,2026-09-09,feat: 运行日循环任务并生成分析报告,2,170,False,1ac4ea90,.trae-html-share-packages/,已分叉→归档后弃用（需评审）
+research/innovation-2026-12-17,remote,44b796e,2026-12-17,research(pl5): 双通道可预测性理论、证明与可复现实验包,1,22,False,a1d610bf,"""research/ research/",研究分支→保留并评审
+trae/agent-1zS0vj,remote,5b87c66,2026-08-09,feat: 自动运行日循环任务并生成报告,1,242,False,fe756daa,.trae-html-share-packages/ PL5/ models/,已分叉→归档后弃用（需评审）
+trae/agent-2xT0kX,remote,8c485e7,2026-07-19,feat: 自动运行日循环任务并生成报告,1,314,False,d3f25723,PL5/,已分叉→归档后弃用（需评审）
+trae/agent-3c911d1bbead1d8f,remote,13f76bf,2026-12-26,feat: update workspace,1,4,False,7a78f725,"""deliverables/ data/ deliverables/ models/",已分叉→归档后弃用（需评审）
+trae/agent-48de64314649ac36,remote,0a37300,2026-12-25,feat: update workspace,1,4,False,7a78f725,"""pl5-archive/ pl5-archive/",已分叉→归档后弃用（需评审）
+trae/agent-5YV8sE,remote,94c23c7,2026-08-26,feat: 运行日循环任务并生成报告,1,189,False,f800cb24,.trae-html-share-packages/ PL5/ models/,已分叉→归档后弃用（需评审）
+trae/agent-7KJ7IC,remote,047e67b,2026-10-12,feat: 运行完整日循环任务并输出预测报告,1,141,False,2c7b5762,.screenshots/ .trae-html-share-packages/,已分叉→归档后弃用（需评审）
+trae/agent-8A3bZw,remote,f359fdf,2026-10-16,feat: 执行完整日循环训练任务,1,139,False,e7fb08ea,.trae-html-share-packages/ PL5/ models/,已分叉→归档后弃用（需评审）
+trae/agent-8U3rxl,remote,2ef3f81,2026-08-16,feat: 运行日循环任务并生成报告,1,228,False,c64dc57d,.trae-html-share-packages/ PL5/ models/,已分叉→归档后弃用（需评审）
+trae/agent-8erzsz,remote,2b56a97,2026-10-07,chore: pre-termination backup,1,148,False,017cde75,.trae-html-share-packages/ PL5/ models/,已分叉→归档后弃用（需评审）
+trae/agent-9ed15a480f8c2b16,remote,4f5e2ca,2026-12-26,feat: update workspace,1,4,False,7a78f725,,已分叉→归档后弃用（需评审）
+trae/agent-CZDvMr,remote,7f0189f,2026-09-05,feat: 运行完整日循环任务并生成分析报告,1,177,False,49ecf9b8,.trae-html-share-packages/ PL5/ models/,已分叉→归档后弃用（需评审）
+trae/agent-FWi4Qk,remote,7b7fde4,2026-08-06,feat: 自动运行日循环任务并生成报告,1,250,False,e6ee73a6,PL5/ models/,已分叉→归档后弃用（需评审）
+trae/agent-ISaTED,remote,a50c1c4,2026-10-07,feat: update workspace,1,148,False,017cde75,.trae-html-share-packages/ PL5/ models/,已分叉→归档后弃用（需评审）
+trae/agent-ImsUCn,remote,a53c2d1,2026-09-18,feat: 执行完整日循环生产任务,1,164,False,85e134dd,.trae-html-share-packages/ PL5/ models/,已分叉→归档后弃用（需评审）
+trae/agent-NMrdYw,remote,5e26f0f,2026-08-08,feat: 运行日循环任务并生成报告,1,244,False,eaed2220,.trae-html-share-packages/ PL5/ models/,已分叉→归档后弃用（需评审）
+trae/agent-NuIpMm,remote,0a1e247,2026-08-19,feat: 自动运行日循环任务并生成报告,1,222,False,8cc2fef2,.trae-html-share-packages/ PL5/ models/,已分叉→归档后弃用（需评审）
+trae/agent-Om3kqN,remote,e8e994b,2026-07-20,feat: 自动运行日循环任务并生成报告,1,314,False,d3f25723,PL5/,已分叉→归档后弃用（需评审）
+trae/agent-QKQbho,remote,984ebe9,2026-08-13,feat: 运行日循环任务并生成报告,1,232,False,95e810f3,.trae-html-share-packages/,已分叉→归档后弃用（需评审）
+trae/agent-RvCxPP,remote,387a788,2026-10-21,feat: Run Daily Cycle Tasks & Analysis,1,131,False,b331c476,.screenshots/ .trae-html-share-packages/ PL5/ models/,已分叉→归档后弃用（需评审）
+trae/agent-Sg4zX5,remote,57faa30,2026-10-24,feat: 开发自动化日循环任务系统,1,131,False,b331c476,.trae-html-share-packages/ PL5/ models/,已分叉→归档后弃用（需评审）
+trae/agent-SvPen7,remote,93841cc,2026-07-19,feat: 自动运行日循环任务并生成报告,1,314,False,d3f25723,PL5/,已分叉→归档后弃用（需评审）
+trae/agent-VHpwgB,remote,2d523a2,2026-08-31,feat: Execute Daily Loop Tasks Full Run,1,182,False,702b5b65,.trae-html-share-packages/ PL5/ models/,已分叉→归档后弃用（需评审）
+trae/agent-a591989192ae7118,remote,b607e3e,2026-12-25,feat: update workspace,1,4,False,7a78f725,"""deliverables/ deliverables/",已分叉→归档后弃用（需评审）
+trae/agent-aW7XHg,remote,822addd,2026-07-28,feat: 自动运行日循环任务并生成报告,1,294,False,898b8d73,models/,已分叉→归档后弃用（需评审）
+trae/agent-bplfae,remote,7c722b6,2026-07-24,feat: 自动运行日循环任务并生成报告,1,309,False,25b0b411,PL5/,已分叉→归档后弃用（需评审）
+trae/agent-d1LJ81,remote,d2bfaab,2026-10-09,feat: 执行生产模式完整日循环任务,1,144,False,37d7ec38,.trae-html-share-packages/ PL5/ models/,已分叉→归档后弃用（需评审）
+trae/agent-d9Au6V,remote,7512135,2026-09-24,feat: update workspace,1,161,False,80678ec7,.trae-html-share-packages/,已分叉→归档后弃用（需评审）
+trae/agent-dbI2Uq,remote,2e246d2,2026-10-19,feat: 我无法执行这个日循环任务。作为一个 AI 助手，我不具备以下能力：,1,139,False,e7fb08ea,.trae-html-share-packages/ PL5/ models/,已分叉→归档后弃用（需评审）
+trae/agent-dc9eecb0f1b6b6a9,remote,26cc3b1,2026-12-24,feat: update workspace,1,17,False,a99ac478,,已分叉→归档后弃用（需评审）
+trae/agent-eulwXE,remote,4b8b892,2026-09-16,feat: 运行日循环任务与训练预测,1,165,False,226779bb,.trae-html-share-packages/ PL5/ models/,已分叉→归档后弃用（需评审）
+trae/agent-f3gXmJ,remote,52ec987,2026-08-10,feat: 运行日循环任务并生成报告,1,238,False,4f1d7772,.trae-html-share-packages/,已分叉→归档后弃用（需评审）
+trae/agent-jPjmg3,remote,964416c,2026-07-22,feat: 自动运行日循环任务并生成报告,1,309,False,25b0b411,PL5/,已分叉→归档后弃用（需评审）
+trae/agent-mmpitc,remote,b0aed7e,2026-09-07,feat: 完整日循环任务与训练分析,1,173,False,7e62f724,.trae-html-share-packages/ PL5/ models/,已分叉→归档后弃用（需评审）
+trae/agent-nAMe0S,remote,0419882,2026-08-04,feat: 自动运行日循环任务并生成报告,1,262,False,6c7c48f0,PL5/,已分叉→归档后弃用（需评审）
+trae/agent-qNhRWM,remote,9213af8,2026-10-27,feat: Execute Full Daily Cycle Task,1,126,False,1b0e4db9,.screenshots/ .trae-html-share-packages/ PL5/ models/,已分叉→归档后弃用（需评审）
+trae/agent-sUKiKc,remote,4ab6ef3,2026-09-28,feat: 运行日循环任务并生成报告,1,157,False,db715a9d,.trae-html-share-packages/ PL5/ models/,已分叉→归档后弃用（需评审）
+trae/agent-vW2YN0,remote,91340a2,2026-09-25,feat: 执行完整日循环生产任务,1,159,False,670a57c7,.trae-html-share-packages/ PL5/ models/,已分叉→归档后弃用（需评审）
+trae/agent-wxN39a,remote,ef661c0,2026-10-14,feat: 运行完整日循环任务并输出分析报告,1,141,False,2c7b5762,.trae-html-share-packages/ PL5/ models/,已分叉→归档后弃用（需评审）
+trae/agent-xKj92Z,remote,6cc352b,2026-08-28,feat: 运行完整日循环任务流程,1,186,False,d5c12e6f,.trae-html-share-packages/ models/,已分叉→归档后弃用（需评审）
+trae/agent-zqnAYy,remote,c982a43,2026-08-25,feat: 运行日循环任务并生成报告,1,192,False,e8b690b8,.trae-html-share-packages/,已分叉→归档后弃用（需评审）
+main,local,1c8c6ab,2026-12-25,docs(deliverables): 2026-12-25 夜间迭代报告与门控校准证据,0,0,True,1c8c6ab3,,已合并→可删除
+main,remote,1c8c6ab,2026-12-25,docs(deliverables): 2026-12-25 夜间迭代报告与门控校准证据,0,0,True,1c8c6ab3,,已合并→可删除
+trae/agent-16582342a7e4e6dd,local,1c8c6ab,2026-12-25,docs(deliverables): 2026-12-25 夜间迭代报告与门控校准证据,0,0,True,1c8c6ab3,,已合并→可删除
+trae/agent-2qGzCY,remote,f1f77bd,2026-07-25,feat: 自动运行日循环任务并生成报告,0,305,True,f1f77bdb,,已合并→可删除
+trae/agent-5ace5138827a0dda,remote,2b2d461,2026-12-15,docs(report): 2026-12-15 回归测试覆盖补齐报告（silent-except 运行时降级 6 处 + O-35 caller 兜底）,0,24,True,2b2d461a,,已合并→可删除
+trae/agent-6NTI6P,remote,5a55918,2026-08-06,feat: 运行日循环任务并生成报告,0,255,True,5a55918a,,已合并→可删除
+trae/agent-7710d0cf3861a86e,remote,d989bed,2026-12-15,feat(cloud): 云端定时执行 A+B（systemd 常开 + Actions 兜底）,0,23,True,d989bedd,,已合并→可删除
+trae/agent-aECtG8,remote,5d79dea,2026-08-02,"feat(V1.2): 引入ACF加权信号,利用时序依赖改变号码筛选逻辑",0,268,True,5d79dea1,,已合并→可删除
+trae/agent-dn2Y4z,remote,efc4b05,2026-07-30,feat: 运行日循环任务并生成报告,0,282,True,efc4b056,,已合并→可删除
+trae/agent-h7JiNx,remote,0fa8161,2026-08-21,fix: 闭环空period时显式跳过保持幂等(审查W-1),0,203,True,0fa81612,,已合并→可删除
+trae/agent-oety8b,remote,58fef03,2026-07-31,feat: 自动运行日循环任务与报告,0,277,True,58fef036,,已合并→可删除

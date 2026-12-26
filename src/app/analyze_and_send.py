@@ -415,12 +415,14 @@ def _normalize_predicted_at(value):
                 return None
             try:
                 parsed = _dt.fromisoformat(text.replace("Z", "+00:00"))
-            except Exception:
+            except Exception:  # 步骤1：先补留痕（下一步再收窄类型）
+                logger.debug("[归档] predicted_at 时间串解析失败(按不可用处理): %r", text)
                 return None
             if parsed.tzinfo is not None:
                 return text  # 带时区：保留原始字符串
             return parsed.isoformat(timespec="seconds")
-    except Exception:  # 任何异常都不得影响归档/邮件主链
+    except Exception:  # 步骤1：任何异常都不得影响归档/邮件主链，先补留痕
+        logger.debug("[归档] predicted_at 归一化异常(忽略): %r", value)
         return None
     return None
 
@@ -509,7 +511,8 @@ def _read_predicted_at_from_logs(logs_dir, period, prediction_source):
             return None
         try:
             period_int = int(period)
-        except Exception:
+        except Exception:  # 步骤1：先补留痕（下一步再收窄类型）
+            logger.debug("[归档] period 非数字(忽略回读): %r", period)
             return None
 
         import json as _json
@@ -1270,7 +1273,8 @@ Kendall's tau: {analysis_data['copula']['max_tau']:.4f}
             _now = time.time()
             try:
                 _lock = json.loads(_email_lock_path.read_text(encoding='utf-8'))
-            except Exception:  # 边界统一捕获全部异常（兜底）
+            except Exception:  # 步骤1：先补留痕（下一步再收窄类型）
+                logger.debug("[去重] 锁文件解析失败(按无锁处理): %s", _email_lock_path)
                 _lock = {}
             _same_period = _lock.get('period') == period
             _ts = _lock.get('ts')
@@ -1415,7 +1419,8 @@ Kendall's tau: {analysis_data['copula']['max_tau']:.4f}
             for _ln in _ob_tail:
                 try:
                     _o = json.loads(_ln)
-                except Exception:
+                except Exception:  # 步骤1：先补留痕（下一步再收窄类型）
+                    logger.debug("[校正建议·报告] 观察台账行解析失败(跳过): %.120r", _ln)
                     continue
                 _oc = _o.get('category')
                 if _oc == 'process_integrity':
@@ -1691,7 +1696,8 @@ Kendall's tau: {analysis_data['copula']['max_tau']:.4f}
                 # 【修复 2026-08-19】原 next(iter(_cb.values())) 只取第一个策略名、丢上下文；
                 # 改落盘完整 context_best {context: strategy}，保留真实归因信息
                 _live_strategy = _cb if _cb else None
-        except Exception:  # 边界统一捕获全部异常（兜底）
+        except Exception:  # 步骤1：先补留痕（下一步再收窄类型）
+            logger.debug("[归档] 读取策略适配器状态失败(忽略): %s", _adp)
             _live_strategy = None
         # 【修复 2026-08-19】model_info 此前未传 → 归档 model_info 恒空(0/148)。
         # 落盘模型运行时配置(集成方法/特征数/特征选择方式/是否策略驱动)

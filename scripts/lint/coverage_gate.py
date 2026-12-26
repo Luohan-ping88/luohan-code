@@ -221,7 +221,20 @@ def snapshot(report_path: Path) -> int:
         json.dumps(baseline, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
     )
     print(f"[coverage_gate] snapshot written: total_percent={baseline['total_percent']}")
+    return _snapshot_per_file(data)
 
+
+def snapshot_per_file(report_path: Path) -> int:
+    """只刷新 per-file 基线，不改全局 total_percent。
+
+    用于「按 scoped 报告扩 per-file scope」的场景：全局基线仍由 CI 的
+    ``--cov=src`` 全量报告维护，避免用局部 scope 的总量覆盖全局棘轮。
+    """
+    data = json.loads(report_path.read_text(encoding="utf-8"))
+    return _snapshot_per_file(data)
+
+
+def _snapshot_per_file(data: dict) -> int:
     per_file = load_per_file_baseline() or {
         "scope": "src/app/",
         "scopes": ["src/app/"],
@@ -268,6 +281,11 @@ def main(argv: list[str] | None = None) -> int:
     group.add_argument("--check", action="store_true", help="回退即失败")
     group.add_argument("--snapshot", action="store_true", help="把基线更新为当前值")
     group.add_argument(
+        "--snapshot-per-file",
+        action="store_true",
+        help="只刷新 per-file 基线（不改全局 total_percent）",
+    )
+    group.add_argument(
         "--verify-provenance",
         action="store_true",
         help="核对基线 commit/tree 是否可在当前克隆复现（浅克隆返回 3）",
@@ -278,6 +296,11 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     if args.verify_provenance:
         return verify_provenance()
+    if args.snapshot_per_file:
+        if not args.report.exists():
+            print(f"[coverage_gate] FAIL: 覆盖率报告不存在: {args.report}")
+            return 2
+        return snapshot_per_file(args.report)
     if not args.report.exists():
         print(f"[coverage_gate] FAIL: 覆盖率报告不存在: {args.report}")
         return 2

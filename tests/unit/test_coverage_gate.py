@@ -180,6 +180,37 @@ def test_snapshot_supports_multiple_scopes(env, tmp_path, monkeypatch):
     )
 
 
+def test_snapshot_per_file_does_not_touch_global_baseline(env, tmp_path, monkeypatch):
+    tmp_path, global_baseline = env
+    per_file = tmp_path / "coverage_per_file_baseline.json"
+    per_file.write_text(
+        json.dumps({"scopes": ["src/app/", "src/core/evaluation/"], "files": {}}),
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(coverage_gate, "PER_FILE_BASELINE_PATH", per_file)
+    monkeypatch.setattr(
+        coverage_gate,
+        "collect_provenance",
+        lambda: {
+            "measured_commit": "c",
+            "measured_tree_sha": "t",
+            "ci_run_url": None,
+            "is_shallow": True,
+        },
+    )
+    report = _report(
+        tmp_path,
+        12.0,
+        files={"src/core/evaluation/a.py": 33.0},
+    )
+    assert coverage_gate.snapshot_per_file(report) == 0
+    # 全局基线保持 45.15，不被局部 scope 的总量覆盖
+    assert json.loads(global_baseline.read_text(encoding="utf-8"))["total_percent"] == 45.15
+    payload = json.loads(per_file.read_text(encoding="utf-8"))
+    assert payload["files"] == {"src/core/evaluation/a.py": 33.0}
+    assert payload["measured_commit"] == "c"
+
+
 def test_verify_provenance_shallow_reports_commands(tmp_path, monkeypatch, capsys):
     (tmp_path / ".git").mkdir()
     (tmp_path / ".git" / "shallow").write_text("abc\n", encoding="utf-8")

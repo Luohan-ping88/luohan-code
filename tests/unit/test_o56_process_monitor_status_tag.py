@@ -24,10 +24,11 @@ from pathlib import Path
 
 import pytest
 
-sys.path.insert(0, "F:/PL5")
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT))
 
-DAILY_CHECK = Path("F:/PL5/scripts/daily_check.py")
-PROC_MON = Path("F:/PL5/src/core/monitoring/process_monitor.py")
+DAILY_CHECK = ROOT / "scripts" / "daily_check.py"
+PROC_MON = ROOT / "src" / "core" / "monitoring" / "process_monitor.py"
 
 # 真实结构：五位置 verdict + 三个元数据 dict 键 + 一个 str 型 status_tag
 KL_SAMPLE = {

@@ -170,11 +170,12 @@ class TestNoConfigEnableSet:
         "volatility_range",
     }
 
-    def test_default_config_has_21_groups(self):
+    def test_default_config_group_count_matches_production(self):
+        """代码默认集组数 = 生产配置组数 = 22（含候选组 pl5_morphology，默认关闭）。"""
         from src.core.features.engineer import FeatureConfig
 
-        assert len(FeatureConfig.DEFAULT_CONFIG) == 21, (
-            "DEFAULT_CONFIG 组数应等于 feature_config_v9.json 的 21 组（结构不变量）"
+        assert len(FeatureConfig.DEFAULT_CONFIG) == 22, (
+            "DEFAULT_CONFIG 组数应等于 feature_config_v9.json 的 22 组（结构不变量）"
         )
 
     def test_no_config_path_equals_legacy_16(self):

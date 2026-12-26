@@ -16,11 +16,12 @@
 
 from __future__ import annotations
 
-import logging
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
 
-logger = logging.getLogger(__name__)
+from src.core.utils.logger import get_logger
+
+logger = get_logger(__name__)
 
 # 标签/期号等基础列：不参与模型特征，但推理链路需保留给下游报表。
 BASE_COLUMNS: tuple[str, ...] = (

@@ -1966,18 +1966,12 @@ class FeatureEngineerV9:
         # extract_all_features 失败。实证：2026-10-07 00:03:57 self_evolve 特征重建
         # 因此崩溃 → feature_cols=[] → 自进化整轮 FAILED(空转)，而外层仍报 SUCCESS。
         # 按位置(iloc)计算掩码与写回：天然兼容重名列，且无重名列时与旧逻辑逐位等价。
-        # 【等价性·dtype 口径】旧实现用 `select_dtypes(include=[np.number])`，其选中集合
-        # 为 {数值} ∪ {timedelta64} 且**不含 bool**（实测 pandas 2.3.3）。故此处谓词
-        # 写作 `(numeric or timedelta64) and not bool`，与主道(上方)的
-        # `numeric and not bool` 有意不同，目的就是与旧副道口径**逐列一致**。
-        # 若两个 dtype 都不存在，两者结果相同。
-        _num_pos2 = np.flatnonzero(
-            [
-                (pd.api.types.is_numeric_dtype(t) or pd.api.types.is_timedelta64_dtype(t))
-                and not pd.api.types.is_bool_dtype(t)
-                for t in result_df.dtypes
-            ]
-        )
+        # 【等价性·dtype 口径】旧实现用 `select_dtypes(include=[np.number])`；其选中集合
+        # 随 pandas 版本变化（2.x 含 timedelta64，3.0 不含）。手写谓词会把版本差异固化成
+        # 缺陷（pandas 3.0 对 timedelta64 列 fillna(0) 直接 TypeError）。故用同一条
+        # select_dtypes 结果反推 dtype 集合再按位置取列：逐版本等价且兼容重名列。
+        _num_dtypes2 = set(result_df.select_dtypes(include=[np.number]).dtypes)
+        _num_pos2 = np.flatnonzero([dt in _num_dtypes2 for dt in result_df.dtypes])
         if len(_num_pos2) > 0:
             _num2 = result_df.iloc[:, _num_pos2]
             if _num2.isna().any().any():
@@ -1987,10 +1981,13 @@ class FeatureEngineerV9:
                 _part_pos2 = np.flatnonzero(_any_nan2 & ~_all_nan2)
                 if len(_part_pos2) > 0:
                     _n2 = int(_na2.iloc[:, _part_pos2].to_numpy().sum())
-                    # 用 iloc 按位置写回, 规避重名列下 df[cols]=... 的语义歧义
-                    result_df.iloc[:, _num_pos2[_part_pos2]] = (
-                        _num2.iloc[:, _part_pos2].fillna(0).to_numpy()
-                    )
+                    # isetitem 按位置写回（重名列安全）；dtype 上卷时按 object 写回。
+                    _filled2 = _num2.iloc[:, _part_pos2].fillna(0)
+                    for _k2, _pos2 in enumerate(_num_pos2[_part_pos2]):
+                        _new2 = _filled2.iloc[:, _k2]
+                        _same_dtype = _new2.dtype == result_df.iloc[:, int(_pos2)].dtype
+                        result_df.isetitem(int(_pos2), _new2.to_numpy() if _same_dtype
+                                           else _new2.to_numpy(dtype=object))
                     logger.info(
                         f"[NaN护栏·副道] 注入期边界NaN已填0: 共 {_n2} 处 ({len(_part_pos2)} 列)"
                     )

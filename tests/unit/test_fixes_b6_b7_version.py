@@ -10,6 +10,7 @@ B6 / B7 / B8 / 版本号 / PID 进程识别 回归测试
 """
 
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -228,8 +229,16 @@ class TestProcessIdentityNoMisKill:
                "src.app.auto_scheduler_v8"]
         assert identify_pl5_process(cmd, "python.exe", str(PROJECT_ROOT)) is True
         # 模块方式但解释器路径与 cwd 均非本项目 -> 不得误判
-        foreign = [r"C:\other\venv\python.exe", "-m", "src.app.auto_scheduler_v8"]
-        assert identify_pl5_process(foreign, "python.exe", r"C:\other") is False
+        # 【2026-12-26】外项目基线按平台构造：POSIX 上的 "C:\\other" 是**相对路径**，
+        # 会被解析成 <repo>/C:\other 从而落进 PROJECT_ROOT，属测试自身不可移植。
+        if os.name == "nt":
+            foreign_root = r"C:\other"
+            foreign_py = r"C:\other\venv\python.exe"
+        else:
+            foreign_root = "/tmp/pl5-foreign-project"
+            foreign_py = "/tmp/pl5-foreign-project/venv/bin/python"
+        foreign = [foreign_py, "-m", "src.app.auto_scheduler_v8"]
+        assert identify_pl5_process(foreign, "python.exe", foreign_root) is False
 
     @pytest.mark.unit
     def test_reject_foreign_process_with_substring(self):

@@ -174,9 +174,12 @@ class TestDataCleaner:
         cleaned_data = DataCleaner.clean_dataset(mixed_type_data, validation_result)
 
         # 检查数据类型是否被正确转换
-        assert (
-            cleaned_data["period"].dtype == object or cleaned_data["period"].dtype.name == "object"
-        )
+        # 【2026-12-26 pandas 3.0】对象列默认推断为 StringDtype（name='str'），
+        # 语义仍是「非数值的字符串列」；断言放宽到 object/str 两种字符串 dtype。
+        assert cleaned_data["period"].dtype == object or cleaned_data["period"].dtype.name in {
+            "object",
+            "str",
+        }
         assert cleaned_data["wan"].dtype in [np.int32, np.int64]
         assert cleaned_data["qian"].dtype in [np.int32, np.int64]
 

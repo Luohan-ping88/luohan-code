@@ -728,13 +728,16 @@ class FeatureConfig:
     # 【2026-11-14】无配置路径（use_config=False）的历史兼容排除集。
     # 该路径历史上等价于「DEFAULT_CONFIG 全键启用」，而上面补全的 5 组是 enabled=False
     # 的「静默缺组」修补；若随 keys() 一并启用，会改变特征集并新增 TF 依赖。
-    # 仅此 5 组，且只影响 use_config=False；配置路径按 enabled 标记走，不受影响。
+    # 【2026-12-26】新增 pl5_morphology（候选组，须过 walk-forward 三门才可启用）同样
+    # 排除：否则 use_config=False 路径会把它静默启用，特征列数随之变化。
+    # 仅影响 use_config=False；配置路径按 enabled 标记走，不受影响。
     NO_CONFIG_EXCLUDED: frozenset[str] = frozenset({
         "time_series",
         "statistical",
         "nonlinear",
         "pattern_recognition",
         "deep_learning",
+        "pl5_morphology",
     })
 
     def __init__(self, config_path: Path | None = None):  # 需人工确认（隐式 Optional）

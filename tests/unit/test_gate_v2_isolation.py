@@ -1,11 +1,11 @@
-"""隔离性/默认行为不变：门控 v2 不得被生产链路引用，也不得改变主链。
+"""隔离性/默认行为不变：门控 v2 只能经影子桥接进入主链，且不得改变主链。
 
-这是"不推送远端、不改主链默认行为"的机器可检证明：
+这是"默认不改变现有输出"的机器可检证明：
 
-1. ``src/`` 下除 ``gate_v2`` 自身外，没有任何模块 import 它；
-2. 生产门控模块（proper_scoring_gate / regime_policy / ...）的公开裁决口径不变
-   （行为对照由既有测试保证；此处锁住"零引用"这一结构事实）；
-3. ``gate_v2`` 的开关默认关闭。
+1. ``src/`` 下除 ``gate_v2`` 自身外，只有白名单模块可以 import
+   ``gate_v2.shadow``（影子双写桥），且**不得**直接 import 判据/路由子模块；
+2. 白名单里的 import 必须发生在函数体内（惰性导入），模块导入期不得拉起 gate_v2；
+3. ``gate_v2`` 的裁决开关默认关闭，影子开关默认 ``shadow``（只记录不决策）。
 """
 
 from __future__ import annotations
@@ -17,6 +17,12 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[2]
 GATE_DIR = REPO / "src" / "core" / "evaluation" / "gate_v2"
 
+#: 允许引用 ``gate_v2.shadow`` 的生产模块（影子双写的唯一入口）
+SHADOW_CALLSITES = {
+    "src/app/auto_scheduler_v8.py",
+}
+SHADOW_MODULE = "src.core.evaluation.gate_v2.shadow"
+
 
 def _iter_src_files():
     for path in (REPO / "src").rglob("*.py"):
@@ -25,7 +31,20 @@ def _iter_src_files():
         yield path
 
 
-def test_no_production_module_imports_gate_v2():
+def _gate_v2_imports(tree: ast.AST):
+    """产出 (node, 完整导入名)。``from X import y`` 记录为 ``X.y``。"""
+    for node in ast.walk(tree):
+        if isinstance(node, ast.ImportFrom) and node.module and "gate_v2" in node.module:
+            for alias in node.names or [None]:
+                full = f"{node.module}.{alias.name}" if alias is not None else node.module
+                yield node, full
+        elif isinstance(node, ast.Import):
+            for alias in node.names:
+                if "gate_v2" in alias.name:
+                    yield node, alias.name
+
+
+def test_only_allowlisted_modules_reference_gate_v2():
     offenders = []
     for path in _iter_src_files():
         text = path.read_text(encoding="utf-8", errors="ignore")
@@ -35,14 +54,26 @@ def test_no_production_module_imports_gate_v2():
             tree = ast.parse(text)
         except SyntaxError:
             continue
-        for node in ast.walk(tree):
-            if isinstance(node, ast.ImportFrom) and node.module and "gate_v2" in node.module:
-                offenders.append(str(path.relative_to(REPO)))
-            elif isinstance(node, ast.Import):
-                for alias in node.names:
-                    if "gate_v2" in alias.name:
-                        offenders.append(str(path.relative_to(REPO)))
-    assert not offenders, f"生产链路引用了 gate_v2: {offenders}"
+        rel = str(path.relative_to(REPO)).replace(os.sep, "/")
+        for _node, module in _gate_v2_imports(tree):
+            if rel not in SHADOW_CALLSITES:
+                offenders.append(f"{rel} -> {module}")
+            elif module != SHADOW_MODULE:
+                offenders.append(f"{rel} -> {module}（只允许影子桥，不允许直连判据）")
+    assert not offenders, f"生产链路越界引用 gate_v2: {offenders}"
+
+
+def test_shadow_import_is_lazy_not_module_level():
+    """影子桥必须惰性导入：模块导入期不得拉起 gate_v2（避免导入副作用与启动耦合）。"""
+    for rel in SHADOW_CALLSITES:
+        path = REPO / rel
+        tree = ast.parse(path.read_text(encoding="utf-8"))
+        for node in tree.body:  # 只看模块顶层，函数体内导入属惰性导入
+            if not isinstance(node, ast.Import | ast.ImportFrom):
+                continue
+            for _imp, module in _gate_v2_imports(node):
+                raise AssertionError(f"{rel} 在模块顶层导入了 {module}，应改为函数内惰性导入")
+
 
 
 def test_gate_v2_switch_is_off_by_default():

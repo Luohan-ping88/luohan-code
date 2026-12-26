@@ -53,6 +53,11 @@ _MODEL_PROBS_LEDGER_SANDBOX = tempfile.mkdtemp(prefix="pl5_model_probs_ledger_")
 os.environ["PL5_MODEL_PROBS_LEDGER"] = "0"
 os.environ["PL5_MODEL_PROBS_LEDGER_DIR"] = _MODEL_PROBS_LEDGER_SANDBOX
 
+# 【2026-12-26】gate_v2 影子双写默认 shadow，会在评估/预测主链写
+# logs/gate_v2_shadow.jsonl。测试期强设 off（⛔ 不用 setdefault），避免用例互相
+# 串味与向生产 logs/ 追加；需要验证双写行为的用例自行 delenv 并重定向到 tmp_path。
+os.environ["PL5_GATE_V2_SHADOW"] = "off"
+
 # ═══════════════════════════════════════════════════════════════
 # 【2026-10-14 修复 / 2026-11-30 收口】收集期生产写入：
 # tests/test_feature_engineering.py 不是测试文件，而是无断言的遗留独立脚本

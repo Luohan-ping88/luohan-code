@@ -291,11 +291,57 @@ def _import_proc_utils():
     return pl5_proc_utils
 
 
+def _acquire_os_lock(fh) -> str | None:
+    """对已打开的文件句柄取**非阻塞**独占锁，返回后端名；占用/不可用返回 None。
+
+    Windows 走 ``msvcrt.locking``（生产计划任务环境，行为与旧实现一致）；
+    POSIX（云端副本 / CI）走 ``fcntl.flock`` —— 旧实现只 import msvcrt，
+    在 Linux 上必然 ImportError ⇒ 恒判「已被占用」⇒ 审计在 POSIX 上永远拿不到锁，
+    与「不可判定即放行」的 fail-open 纪律相反（2026-12-26 实测 c10/c10b/c14 红）。
+    """
+    try:
+        import msvcrt
+    except ImportError:
+        msvcrt = None
+    if msvcrt is not None:
+        try:
+            fh.seek(0)
+            msvcrt.locking(fh.fileno(), msvcrt.LK_NBLCK, 1)
+            return "msvcrt"
+        except OSError:
+            return None
+    try:
+        import fcntl
+    except ImportError:
+        return None
+    try:
+        fcntl.flock(fh.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+        return "fcntl"
+    except OSError:
+        return None
+
+
+def _release_os_lock(fh, backend: str | None) -> None:
+    """释放 ``_acquire_os_lock`` 取的锁；任何异常都不外抛（进程退出时 OS 也会释放）。"""
+    try:
+        if backend == "msvcrt":
+            import msvcrt
+
+            fh.seek(0)
+            msvcrt.locking(fh.fileno(), msvcrt.LK_UNLCK, 1)
+        elif backend == "fcntl":
+            import fcntl
+
+            fcntl.flock(fh.fileno(), fcntl.LOCK_UN)
+    except Exception:
+        pass
+
+
 @contextlib.contextmanager
 def run_mutex(path=None):
     """进程级互斥（主防线）：同一时刻只允许一个 wrapper 推进审计。
 
-    用「文件存在 + 首字节区域 msvcrt 强制排他锁」，不用「文件存在即锁」
+    用「文件存在 + 首字节区域强制排他锁」，不用「文件存在即锁」
     —— 后者在进程被强杀后必然留下陈文件，变成永久互斥（同类 fail-open）。
     排他锁由 OS 在进程死亡时自动释放，无残留风险。
     拿不到锁文件（IO 异常）时**不阻塞**（按 acquired=True 放行）。
@@ -309,11 +355,8 @@ def run_mutex(path=None):
               file=sys.stderr)
         yield True
         return
-    try:
-        import msvcrt
-
-        msvcrt.locking(fh.fileno(), msvcrt.LK_NBLCK, 1)
-    except Exception:
+    _backend = _acquire_os_lock(fh)
+    if _backend is None:
         # 已锁定（另一实例在跑）或平台不支持字节锁
         try:
             fh.close()
@@ -324,13 +367,7 @@ def run_mutex(path=None):
     try:
         yield True
     finally:
-        try:
-            import msvcrt
-
-            fh.seek(0)
-            msvcrt.locking(fh.fileno(), msvcrt.LK_UNLCK, 1)
-        except Exception:
-            pass
+        _release_os_lock(fh, _backend)
         try:
             fh.close()
         except Exception:

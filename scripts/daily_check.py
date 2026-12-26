@@ -124,6 +124,12 @@ def _resolve_git() -> str:
             _cand = Path(_base) / _rel
             if _cand.is_file():
                 return str(_cand)
+    # [2026-12-26 POSIX 兜底] 云端/CI 与 Linux 宿主的 PATH 同样可能被裁剪
+    # （如仅剩 Windows 风格目录）。补标准绝对位，避免解析器在 POSIX 上
+    # 退回字面量 "git" 而让 O-67 的失真在 Linux 侧重演。
+    for _cand in ("/usr/bin/git", "/usr/local/bin/git", "/bin/git"):
+        if Path(_cand).is_file():
+            return _cand
     return "git"
 
 

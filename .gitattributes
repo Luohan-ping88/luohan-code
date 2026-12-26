@@ -3,3 +3,7 @@
 *.sh    text eol=lf
 *.timer text eol=lf
 *.service text eol=lf
+
+# Windows 批处理必须 CRLF 检出：cmd 对 LF-only 行尾会错位解析
+# （start.bat 等生产入口在 Linux/CI 检出后曾变成 LF，A10 回归锁因此恒红）。
+*.bat   text eol=crlf

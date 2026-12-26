@@ -1,0 +1,12 @@
+{
+  "schema": "gate_v2.shadow.config.v1",
+  "mode": "shadow",
+  "output": "logs/gate_v2_shadow.jsonl",
+  "max_records_per_run": 200,
+  "track": "land",
+  "note": [
+    "mode: off（零写入）| shadow（只记录，默认）| enforce（预留，当前仍是只记录）",
+    "环境变量 PL5_GATE_V2_SHADOW 优先于本文件；显式函数参数优先于环境变量。",
+    "影子模式只新增 logs/gate_v2_shadow.jsonl，不改变预测/评估的任何既有输出。"
+  ]
+}

@@ -1621,6 +1621,14 @@ class AutoSchedulerV8(TaskHandlersMixin):
             report = evaluator.get_strategy_comparison_report(evaluation_result)
             logger.info(f"\n{report}")
 
+            # 【2026-12-26 gate_v2 影子双写·评估链】只记录旧裁决与 gate_v2 裁决的
+            # 对照与分歧原因，不改变 should_retrain/decision 等任何既有输出。
+            self._emit_gate_v2_shadow(
+                evaluation_result,
+                scope="evaluation",
+                extra_context={"task": task_name},
+            )
+
             final_elapsed = (now_utc8() - start_time).total_seconds() / 3600
             logger.info(f"  评估完成，耗时: {final_elapsed:.2f} 小时")
 
@@ -5259,6 +5267,14 @@ class AutoSchedulerV8(TaskHandlersMixin):
             else:
                 logger.info("  最佳策略: 未知")
 
+            # 【2026-12-26 gate_v2 影子双写·预测链】同一份评估证据同时记录旧裁决与
+            # gate_v2 裁决；只写 logs/gate_v2_shadow.jsonl，不改预测产物与策略选择。
+            self._emit_gate_v2_shadow(
+                evaluation_result,
+                scope="prediction",
+                extra_context={"round": round_name, "task": task_name},
+            )
+
             # 2. 加载原始数据（使用 update_data 确保最新数据）
             collector = PL5DataCollector()
             data = collector.load_processed_data()
@@ -5424,6 +5440,32 @@ class AutoSchedulerV8(TaskHandlersMixin):
                 task_name, "FAILED", start_time, now_utc8(), error_msg
             )
             return False
+
+    def _emit_gate_v2_shadow(
+        self,
+        evaluation_result: dict,
+        scope: str,
+        extra_context: dict | None = None,
+    ) -> list:
+        """gate_v2 影子双写（预测链/评估链共用入口）：**只记录，不决策**。
+
+        同一份 ``proper_scoring`` 证据分别写旧裁决与 gate_v2 裁决、所需样本量与分歧
+        原因，落到 ``logs/gate_v2_shadow.jsonl``；返回值与既有产物逐位不变。
+        任何异常都在此处吞掉并告警，绝不影响日循环主链。
+        """
+        try:
+            from src.core.evaluation.gate_v2 import shadow as gate_v2_shadow
+
+            context = {"task": scope, "source": "auto_scheduler_v8"}
+            context.update(extra_context or {})
+            return gate_v2_shadow.record_evaluation_result(
+                evaluation_result or {},
+                scope=scope,
+                context=context,
+            )
+        except Exception as exc:  # 边界统一捕获：影子记录失败不得影响主链
+            logger.warning(f"[gate_v2_shadow] 影子双写失败(非致命): {type(exc).__name__}: {exc}")
+            return []
 
     def _compute_verification_consensus(self) -> None:
         """【2026-09-02 优化】三次佐证跨轮一致性（基于**排名**的稳健性元预测）。

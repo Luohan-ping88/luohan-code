@@ -93,7 +93,7 @@ class MultivariateCopula:
             reg_matrix = eigenvectors @ np.diag(eigenvalues) @ eigenvectors.T
 
             reg_matrix = (reg_matrix + reg_matrix.T) / 2
-        except Exception as e:  # 边界统一捕获异常并记录（含异常对象）
+        except (np.linalg.LinAlgError, ValueError) as e:
             logger.warning(f"[Copula] 矩阵正则化失败: {e}, 使用单位矩阵")
             n = len(matrix)
             reg_matrix = np.eye(n) * 0.1

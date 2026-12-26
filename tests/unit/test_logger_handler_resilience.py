@@ -261,9 +261,15 @@ def test_root_logger_warns_when_log_file_unwritable(tmp_path: Path) -> None:
         f"实测 rc={proc.returncode}\nstdout={stdout!r}\nstderr={stderr!r}"
     )
     # ③ 告警必须带原异常信息（含 Errno），否则无法判断是「目录占位」还是「句柄占用」
-    assert "Errno 13" in combined or "PermissionError" in combined, (
-        f"告警未带原始异常信息，排障不可用: {combined!r}"
-    )
+    # 【2026-12-26】Windows 上 open(目录,'a') 抛 PermissionError[Errno 13]；POSIX 上
+    # 同一复现手法抛 IsADirectoryError[Errno 21]。两者都属「sink 不可写」，断言按
+    # 平台把两种可观测文本都接受，避免 Linux/CI 恒红。
+    assert (
+        "Errno 13" in combined
+        or "PermissionError" in combined
+        or "Errno 21" in combined
+        or "IsADirectoryError" in combined
+    ), f"告警未带原始异常信息，排障不可用: {combined!r}"
 
     # ④ 不挂坏 handler：PL5 上必须**没有任何** FileHandler（sink_writable=False 生效）
     marker = "_PROBE_PL5_FILE_HANDLERS="

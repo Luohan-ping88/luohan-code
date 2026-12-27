@@ -1,0 +1,1869 @@
+{
+  "workflow": "W2 p-adic Hensel linear-recurrence refutation (B6)",
+  "env": {
+    "python": "3.13.5",
+    "platform": "Linux-6.18.5-x86_64-with-glibc2.41",
+    "numpy": "2.5.3",
+    "seed": 20261227,
+    "data_sha256": "095b02eca021171a38ced518a7ee4948757e604f9c5d1b50cd97d16c11144b1f"
+  },
+  "n_draws": 7822,
+  "period_range": [
+    "2004001",
+    "2026347"
+  ],
+  "targets": {
+    "p": [
+      2,
+      5
+    ],
+    "e": 5,
+    "mod": [
+      32,
+      3125
+    ],
+    "max_order": 3
+  },
+  "real": {
+    "positions": {
+      "wan": {
+        "mod_2^5": {
+          "k=0": {
+            "solvable_mod_p": false,
+            "solvable_mod_pe": false,
+            "levels": [
+              {
+                "e": 1,
+                "mod": 2,
+                "n_solutions": 0
+              },
+              {
+                "e": 2,
+                "mod": 4,
+                "n_solutions": 0
+              },
+              {
+                "e": 3,
+                "mod": 8,
+                "n_solutions": 0
+              },
+              {
+                "e": 4,
+                "mod": 16,
+                "n_solutions": 0
+              },
+              {
+                "e": 5,
+                "mod": 32,
+                "n_solutions": 0
+              }
+            ],
+            "n_solutions_final": 0,
+            "rank_mod_p": null
+          },
+          "k=1": {
+            "solvable_mod_p": false,
+            "solvable_mod_pe": false,
+            "levels": [
+              {
+                "e": 1,
+                "mod": 2,
+                "n_solutions": 0
+              },
+              {
+                "e": 2,
+                "mod": 4,
+                "n_solutions": 0
+              },
+              {
+                "e": 3,
+                "mod": 8,
+                "n_solutions": 0
+              },
+              {
+                "e": 4,
+                "mod": 16,
+                "n_solutions": 0
+              },
+              {
+                "e": 5,
+                "mod": 32,
+                "n_solutions": 0
+              }
+            ],
+            "n_solutions_final": 0,
+            "rank_mod_p": null
+          },
+          "k=2": {
+            "solvable_mod_p": false,
+            "solvable_mod_pe": false,
+            "levels": [
+              {
+                "e": 1,
+                "mod": 2,
+                "n_solutions": 0
+              },
+              {
+                "e": 2,
+                "mod": 4,
+                "n_solutions": 0
+              },
+              {
+                "e": 3,
+                "mod": 8,
+                "n_solutions": 0
+              },
+              {
+                "e": 4,
+                "mod": 16,
+                "n_solutions": 0
+              },
+              {
+                "e": 5,
+                "mod": 32,
+                "n_solutions": 0
+              }
+            ],
+            "n_solutions_final": 0,
+            "rank_mod_p": null
+          },
+          "k=3": {
+            "solvable_mod_p": false,
+            "solvable_mod_pe": false,
+            "levels": [
+              {
+                "e": 1,
+                "mod": 2,
+                "n_solutions": 0
+              },
+              {
+                "e": 2,
+                "mod": 4,
+                "n_solutions": 0
+              },
+              {
+                "e": 3,
+                "mod": 8,
+                "n_solutions": 0
+              },
+              {
+                "e": 4,
+                "mod": 16,
+                "n_solutions": 0
+              },
+              {
+                "e": 5,
+                "mod": 32,
+                "n_solutions": 0
+              }
+            ],
+            "n_solutions_final": 0,
+            "rank_mod_p": null
+          }
+        },
+        "mod_5^5": {
+          "k=0": {
+            "solvable_mod_p": false,
+            "solvable_mod_pe": false,
+            "levels": [
+              {
+                "e": 1,
+                "mod": 5,
+                "n_solutions": 0
+              },
+              {
+                "e": 2,
+                "mod": 25,
+                "n_solutions": 0
+              },
+              {
+                "e": 3,
+                "mod": 125,
+                "n_solutions": 0
+              },
+              {
+                "e": 4,
+                "mod": 625,
+                "n_solutions": 0
+              },
+              {
+                "e": 5,
+                "mod": 3125,
+                "n_solutions": 0
+              }
+            ],
+            "n_solutions_final": 0,
+            "rank_mod_p": null
+          },
+          "k=1": {
+            "solvable_mod_p": false,
+            "solvable_mod_pe": false,
+            "levels": [
+              {
+                "e": 1,
+                "mod": 5,
+                "n_solutions": 0
+              },
+              {
+                "e": 2,
+                "mod": 25,
+                "n_solutions": 0
+              },
+              {
+                "e": 3,
+                "mod": 125,
+                "n_solutions": 0
+              },
+              {
+                "e": 4,
+                "mod": 625,
+                "n_solutions": 0
+              },
+              {
+                "e": 5,
+                "mod": 3125,
+                "n_solutions": 0
+              }
+            ],
+            "n_solutions_final": 0,
+            "rank_mod_p": null
+          },
+          "k=2": {
+            "solvable_mod_p": false,
+            "solvable_mod_pe": false,
+            "levels": [
+              {
+                "e": 1,
+                "mod": 5,
+                "n_solutions": 0
+              },
+              {
+                "e": 2,
+                "mod": 25,
+                "n_solutions": 0
+              },
+              {
+                "e": 3,
+                "mod": 125,
+                "n_solutions": 0
+              },
+              {
+                "e": 4,
+                "mod": 625,
+                "n_solutions": 0
+              },
+              {
+                "e": 5,
+                "mod": 3125,
+                "n_solutions": 0
+              }
+            ],
+            "n_solutions_final": 0,
+            "rank_mod_p": null
+          },
+          "k=3": {
+            "solvable_mod_p": false,
+            "solvable_mod_pe": false,
+            "levels": [
+              {
+                "e": 1,
+                "mod": 5,
+                "n_solutions": 0
+              },
+              {
+                "e": 2,
+                "mod": 25,
+                "n_solutions": 0
+              },
+              {
+                "e": 3,
+                "mod": 125,
+                "n_solutions": 0
+              },
+              {
+                "e": 4,
+                "mod": 625,
+                "n_solutions": 0
+              },
+              {
+                "e": 5,
+                "mod": 3125,
+                "n_solutions": 0
+              }
+            ],
+            "n_solutions_final": 0,
+            "rank_mod_p": null
+          }
+        }
+      },
+      "qian": {
+        "mod_2^5": {
+          "k=0": {
+            "solvable_mod_p": false,
+            "solvable_mod_pe": false,
+            "levels": [
+              {
+                "e": 1,
+                "mod": 2,
+                "n_solutions": 0
+              },
+              {
+                "e": 2,
+                "mod": 4,
+                "n_solutions": 0
+              },
+              {
+                "e": 3,
+                "mod": 8,
+                "n_solutions": 0
+              },
+              {
+                "e": 4,
+                "mod": 16,
+                "n_solutions": 0
+              },
+              {
+                "e": 5,
+                "mod": 32,
+                "n_solutions": 0
+              }
+            ],
+            "n_solutions_final": 0,
+            "rank_mod_p": null
+          },
+          "k=1": {
+            "solvable_mod_p": false,
+            "solvable_mod_pe": false,
+            "levels": [
+              {
+                "e": 1,
+                "mod": 2,
+                "n_solutions": 0
+              },
+              {
+                "e": 2,
+                "mod": 4,
+                "n_solutions": 0
+              },
+              {
+                "e": 3,
+                "mod": 8,
+                "n_solutions": 0
+              },
+              {
+                "e": 4,
+                "mod": 16,
+                "n_solutions": 0
+              },
+              {
+                "e": 5,
+                "mod": 32,
+                "n_solutions": 0
+              }
+            ],
+            "n_solutions_final": 0,
+            "rank_mod_p": null
+          },
+          "k=2": {
+            "solvable_mod_p": false,
+            "solvable_mod_pe": false,
+            "levels": [
+              {
+                "e": 1,
+                "mod": 2,
+                "n_solutions": 0
+              },
+              {
+                "e": 2,
+                "mod": 4,
+                "n_solutions": 0
+              },
+              {
+                "e": 3,
+                "mod": 8,
+                "n_solutions": 0
+              },
+              {
+                "e": 4,
+                "mod": 16,
+                "n_solutions": 0
+              },
+              {
+                "e": 5,
+                "mod": 32,
+                "n_solutions": 0
+              }
+            ],
+            "n_solutions_final": 0,
+            "rank_mod_p": null
+          },
+          "k=3": {
+            "solvable_mod_p": false,
+            "solvable_mod_pe": false,
+            "levels": [
+              {
+                "e": 1,
+                "mod": 2,
+                "n_solutions": 0
+              },
+              {
+                "e": 2,
+                "mod": 4,
+                "n_solutions": 0
+              },
+              {
+                "e": 3,
+                "mod": 8,
+                "n_solutions": 0
+              },
+              {
+                "e": 4,
+                "mod": 16,
+                "n_solutions": 0
+              },
+              {
+                "e": 5,
+                "mod": 32,
+                "n_solutions": 0
+              }
+            ],
+            "n_solutions_final": 0,
+            "rank_mod_p": null
+          }
+        },
+        "mod_5^5": {
+          "k=0": {
+            "solvable_mod_p": false,
+            "solvable_mod_pe": false,
+            "levels": [
+              {
+                "e": 1,
+                "mod": 5,
+                "n_solutions": 0
+              },
+              {
+                "e": 2,
+                "mod": 25,
+                "n_solutions": 0
+              },
+              {
+                "e": 3,
+                "mod": 125,
+                "n_solutions": 0
+              },
+              {
+                "e": 4,
+                "mod": 625,
+                "n_solutions": 0
+              },
+              {
+                "e": 5,
+                "mod": 3125,
+                "n_solutions": 0
+              }
+            ],
+            "n_solutions_final": 0,
+            "rank_mod_p": null
+          },
+          "k=1": {
+            "solvable_mod_p": false,
+            "solvable_mod_pe": false,
+            "levels": [
+              {
+                "e": 1,
+                "mod": 5,
+                "n_solutions": 0
+              },
+              {
+                "e": 2,
+                "mod": 25,
+                "n_solutions": 0
+              },
+              {
+                "e": 3,
+                "mod": 125,
+                "n_solutions": 0
+              },
+              {
+                "e": 4,
+                "mod": 625,
+                "n_solutions": 0
+              },
+              {
+                "e": 5,
+                "mod": 3125,
+                "n_solutions": 0
+              }
+            ],
+            "n_solutions_final": 0,
+            "rank_mod_p": null
+          },
+          "k=2": {
+            "solvable_mod_p": false,
+            "solvable_mod_pe": false,
+            "levels": [
+              {
+                "e": 1,
+                "mod": 5,
+                "n_solutions": 0
+              },
+              {
+                "e": 2,
+                "mod": 25,
+                "n_solutions": 0
+              },
+              {
+                "e": 3,
+                "mod": 125,
+                "n_solutions": 0
+              },
+              {
+                "e": 4,
+                "mod": 625,
+                "n_solutions": 0
+              },
+              {
+                "e": 5,
+                "mod": 3125,
+                "n_solutions": 0
+              }
+            ],
+            "n_solutions_final": 0,
+            "rank_mod_p": null
+          },
+          "k=3": {
+            "solvable_mod_p": false,
+            "solvable_mod_pe": false,
+            "levels": [
+              {
+                "e": 1,
+                "mod": 5,
+                "n_solutions": 0
+              },
+              {
+                "e": 2,
+                "mod": 25,
+                "n_solutions": 0
+              },
+              {
+                "e": 3,
+                "mod": 125,
+                "n_solutions": 0
+              },
+              {
+                "e": 4,
+                "mod": 625,
+                "n_solutions": 0
+              },
+              {
+                "e": 5,
+                "mod": 3125,
+                "n_solutions": 0
+              }
+            ],
+            "n_solutions_final": 0,
+            "rank_mod_p": null
+          }
+        }
+      },
+      "bai": {
+        "mod_2^5": {
+          "k=0": {
+            "solvable_mod_p": false,
+            "solvable_mod_pe": false,
+            "levels": [
+              {
+                "e": 1,
+                "mod": 2,
+                "n_solutions": 0
+              },
+              {
+                "e": 2,
+                "mod": 4,
+                "n_solutions": 0
+              },
+              {
+                "e": 3,
+                "mod": 8,
+                "n_solutions": 0
+              },
+              {
+                "e": 4,
+                "mod": 16,
+                "n_solutions": 0
+              },
+              {
+                "e": 5,
+                "mod": 32,
+                "n_solutions": 0
+              }
+            ],
+            "n_solutions_final": 0,
+            "rank_mod_p": null
+          },
+          "k=1": {
+            "solvable_mod_p": false,
+            "solvable_mod_pe": false,
+            "levels": [
+              {
+                "e": 1,
+                "mod": 2,
+                "n_solutions": 0
+              },
+              {
+                "e": 2,
+                "mod": 4,
+                "n_solutions": 0
+              },
+              {
+                "e": 3,
+                "mod": 8,
+                "n_solutions": 0
+              },
+              {
+                "e": 4,
+                "mod": 16,
+                "n_solutions": 0
+              },
+              {
+                "e": 5,
+                "mod": 32,
+                "n_solutions": 0
+              }
+            ],
+            "n_solutions_final": 0,
+            "rank_mod_p": null
+          },
+          "k=2": {
+            "solvable_mod_p": false,
+            "solvable_mod_pe": false,
+            "levels": [
+              {
+                "e": 1,
+                "mod": 2,
+                "n_solutions": 0
+              },
+              {
+                "e": 2,
+                "mod": 4,
+                "n_solutions": 0
+              },
+              {
+                "e": 3,
+                "mod": 8,
+                "n_solutions": 0
+              },
+              {
+                "e": 4,
+                "mod": 16,
+                "n_solutions": 0
+              },
+              {
+                "e": 5,
+                "mod": 32,
+                "n_solutions": 0
+              }
+            ],
+            "n_solutions_final": 0,
+            "rank_mod_p": null
+          },
+          "k=3": {
+            "solvable_mod_p": false,
+            "solvable_mod_pe": false,
+            "levels": [
+              {
+                "e": 1,
+                "mod": 2,
+                "n_solutions": 0
+              },
+              {
+                "e": 2,
+                "mod": 4,
+                "n_solutions": 0
+              },
+              {
+                "e": 3,
+                "mod": 8,
+                "n_solutions": 0
+              },
+              {
+                "e": 4,
+                "mod": 16,
+                "n_solutions": 0
+              },
+              {
+                "e": 5,
+                "mod": 32,
+                "n_solutions": 0
+              }
+            ],
+            "n_solutions_final": 0,
+            "rank_mod_p": null
+          }
+        },
+        "mod_5^5": {
+          "k=0": {
+            "solvable_mod_p": false,
+            "solvable_mod_pe": false,
+            "levels": [
+              {
+                "e": 1,
+                "mod": 5,
+                "n_solutions": 0
+              },
+              {
+                "e": 2,
+                "mod": 25,
+                "n_solutions": 0
+              },
+              {
+                "e": 3,
+                "mod": 125,
+                "n_solutions": 0
+              },
+              {
+                "e": 4,
+                "mod": 625,
+                "n_solutions": 0
+              },
+              {
+                "e": 5,
+                "mod": 3125,
+                "n_solutions": 0
+              }
+            ],
+            "n_solutions_final": 0,
+            "rank_mod_p": null
+          },
+          "k=1": {
+            "solvable_mod_p": false,
+            "solvable_mod_pe": false,
+            "levels": [
+              {
+                "e": 1,
+                "mod": 5,
+                "n_solutions": 0
+              },
+              {
+                "e": 2,
+                "mod": 25,
+                "n_solutions": 0
+              },
+              {
+                "e": 3,
+                "mod": 125,
+                "n_solutions": 0
+              },
+              {
+                "e": 4,
+                "mod": 625,
+                "n_solutions": 0
+              },
+              {
+                "e": 5,
+                "mod": 3125,
+                "n_solutions": 0
+              }
+            ],
+            "n_solutions_final": 0,
+            "rank_mod_p": null
+          },
+          "k=2": {
+            "solvable_mod_p": false,
+            "solvable_mod_pe": false,
+            "levels": [
+              {
+                "e": 1,
+                "mod": 5,
+                "n_solutions": 0
+              },
+              {
+                "e": 2,
+                "mod": 25,
+                "n_solutions": 0
+              },
+              {
+                "e": 3,
+                "mod": 125,
+                "n_solutions": 0
+              },
+              {
+                "e": 4,
+                "mod": 625,
+                "n_solutions": 0
+              },
+              {
+                "e": 5,
+                "mod": 3125,
+                "n_solutions": 0
+              }
+            ],
+            "n_solutions_final": 0,
+            "rank_mod_p": null
+          },
+          "k=3": {
+            "solvable_mod_p": false,
+            "solvable_mod_pe": false,
+            "levels": [
+              {
+                "e": 1,
+                "mod": 5,
+                "n_solutions": 0
+              },
+              {
+                "e": 2,
+                "mod": 25,
+                "n_solutions": 0
+              },
+              {
+                "e": 3,
+                "mod": 125,
+                "n_solutions": 0
+              },
+              {
+                "e": 4,
+                "mod": 625,
+                "n_solutions": 0
+              },
+              {
+                "e": 5,
+                "mod": 3125,
+                "n_solutions": 0
+              }
+            ],
+            "n_solutions_final": 0,
+            "rank_mod_p": null
+          }
+        }
+      },
+      "shi": {
+        "mod_2^5": {
+          "k=0": {
+            "solvable_mod_p": false,
+            "solvable_mod_pe": false,
+            "levels": [
+              {
+                "e": 1,
+                "mod": 2,
+                "n_solutions": 0
+              },
+              {
+                "e": 2,
+                "mod": 4,
+                "n_solutions": 0
+              },
+              {
+                "e": 3,
+                "mod": 8,
+                "n_solutions": 0
+              },
+              {
+                "e": 4,
+                "mod": 16,
+                "n_solutions": 0
+              },
+              {
+                "e": 5,
+                "mod": 32,
+                "n_solutions": 0
+              }
+            ],
+            "n_solutions_final": 0,
+            "rank_mod_p": null
+          },
+          "k=1": {
+            "solvable_mod_p": false,
+            "solvable_mod_pe": false,
+            "levels": [
+              {
+                "e": 1,
+                "mod": 2,
+                "n_solutions": 0
+              },
+              {
+                "e": 2,
+                "mod": 4,
+                "n_solutions": 0
+              },
+              {
+                "e": 3,
+                "mod": 8,
+                "n_solutions": 0
+              },
+              {
+                "e": 4,
+                "mod": 16,
+                "n_solutions": 0
+              },
+              {
+                "e": 5,
+                "mod": 32,
+                "n_solutions": 0
+              }
+            ],
+            "n_solutions_final": 0,
+            "rank_mod_p": null
+          },
+          "k=2": {
+            "solvable_mod_p": false,
+            "solvable_mod_pe": false,
+            "levels": [
+              {
+                "e": 1,
+                "mod": 2,
+                "n_solutions": 0
+              },
+              {
+                "e": 2,
+                "mod": 4,
+                "n_solutions": 0
+              },
+              {
+                "e": 3,
+                "mod": 8,
+                "n_solutions": 0
+              },
+              {
+                "e": 4,
+                "mod": 16,
+                "n_solutions": 0
+              },
+              {
+                "e": 5,
+                "mod": 32,
+                "n_solutions": 0
+              }
+            ],
+            "n_solutions_final": 0,
+            "rank_mod_p": null
+          },
+          "k=3": {
+            "solvable_mod_p": false,
+            "solvable_mod_pe": false,
+            "levels": [
+              {
+                "e": 1,
+                "mod": 2,
+                "n_solutions": 0
+              },
+              {
+                "e": 2,
+                "mod": 4,
+                "n_solutions": 0
+              },
+              {
+                "e": 3,
+                "mod": 8,
+                "n_solutions": 0
+              },
+              {
+                "e": 4,
+                "mod": 16,
+                "n_solutions": 0
+              },
+              {
+                "e": 5,
+                "mod": 32,
+                "n_solutions": 0
+              }
+            ],
+            "n_solutions_final": 0,
+            "rank_mod_p": null
+          }
+        },
+        "mod_5^5": {
+          "k=0": {
+            "solvable_mod_p": false,
+            "solvable_mod_pe": false,
+            "levels": [
+              {
+                "e": 1,
+                "mod": 5,
+                "n_solutions": 0
+              },
+              {
+                "e": 2,
+                "mod": 25,
+                "n_solutions": 0
+              },
+              {
+                "e": 3,
+                "mod": 125,
+                "n_solutions": 0
+              },
+              {
+                "e": 4,
+                "mod": 625,
+                "n_solutions": 0
+              },
+              {
+                "e": 5,
+                "mod": 3125,
+                "n_solutions": 0
+              }
+            ],
+            "n_solutions_final": 0,
+            "rank_mod_p": null
+          },
+          "k=1": {
+            "solvable_mod_p": false,
+            "solvable_mod_pe": false,
+            "levels": [
+              {
+                "e": 1,
+                "mod": 5,
+                "n_solutions": 0
+              },
+              {
+                "e": 2,
+                "mod": 25,
+                "n_solutions": 0
+              },
+              {
+                "e": 3,
+                "mod": 125,
+                "n_solutions": 0
+              },
+              {
+                "e": 4,
+                "mod": 625,
+                "n_solutions": 0
+              },
+              {
+                "e": 5,
+                "mod": 3125,
+                "n_solutions": 0
+              }
+            ],
+            "n_solutions_final": 0,
+            "rank_mod_p": null
+          },
+          "k=2": {
+            "solvable_mod_p": false,
+            "solvable_mod_pe": false,
+            "levels": [
+              {
+                "e": 1,
+                "mod": 5,
+                "n_solutions": 0
+              },
+              {
+                "e": 2,
+                "mod": 25,
+                "n_solutions": 0
+              },
+              {
+                "e": 3,
+                "mod": 125,
+                "n_solutions": 0
+              },
+              {
+                "e": 4,
+                "mod": 625,
+                "n_solutions": 0
+              },
+              {
+                "e": 5,
+                "mod": 3125,
+                "n_solutions": 0
+              }
+            ],
+            "n_solutions_final": 0,
+            "rank_mod_p": null
+          },
+          "k=3": {
+            "solvable_mod_p": false,
+            "solvable_mod_pe": false,
+            "levels": [
+              {
+                "e": 1,
+                "mod": 5,
+                "n_solutions": 0
+              },
+              {
+                "e": 2,
+                "mod": 25,
+                "n_solutions": 0
+              },
+              {
+                "e": 3,
+                "mod": 125,
+                "n_solutions": 0
+              },
+              {
+                "e": 4,
+                "mod": 625,
+                "n_solutions": 0
+              },
+              {
+                "e": 5,
+                "mod": 3125,
+                "n_solutions": 0
+              }
+            ],
+            "n_solutions_final": 0,
+            "rank_mod_p": null
+          }
+        }
+      },
+      "ge": {
+        "mod_2^5": {
+          "k=0": {
+            "solvable_mod_p": false,
+            "solvable_mod_pe": false,
+            "levels": [
+              {
+                "e": 1,
+                "mod": 2,
+                "n_solutions": 0
+              },
+              {
+                "e": 2,
+                "mod": 4,
+                "n_solutions": 0
+              },
+              {
+                "e": 3,
+                "mod": 8,
+                "n_solutions": 0
+              },
+              {
+                "e": 4,
+                "mod": 16,
+                "n_solutions": 0
+              },
+              {
+                "e": 5,
+                "mod": 32,
+                "n_solutions": 0
+              }
+            ],
+            "n_solutions_final": 0,
+            "rank_mod_p": null
+          },
+          "k=1": {
+            "solvable_mod_p": false,
+            "solvable_mod_pe": false,
+            "levels": [
+              {
+                "e": 1,
+                "mod": 2,
+                "n_solutions": 0
+              },
+              {
+                "e": 2,
+                "mod": 4,
+                "n_solutions": 0
+              },
+              {
+                "e": 3,
+                "mod": 8,
+                "n_solutions": 0
+              },
+              {
+                "e": 4,
+                "mod": 16,
+                "n_solutions": 0
+              },
+              {
+                "e": 5,
+                "mod": 32,
+                "n_solutions": 0
+              }
+            ],
+            "n_solutions_final": 0,
+            "rank_mod_p": null
+          },
+          "k=2": {
+            "solvable_mod_p": false,
+            "solvable_mod_pe": false,
+            "levels": [
+              {
+                "e": 1,
+                "mod": 2,
+                "n_solutions": 0
+              },
+              {
+                "e": 2,
+                "mod": 4,
+                "n_solutions": 0
+              },
+              {
+                "e": 3,
+                "mod": 8,
+                "n_solutions": 0
+              },
+              {
+                "e": 4,
+                "mod": 16,
+                "n_solutions": 0
+              },
+              {
+                "e": 5,
+                "mod": 32,
+                "n_solutions": 0
+              }
+            ],
+            "n_solutions_final": 0,
+            "rank_mod_p": null
+          },
+          "k=3": {
+            "solvable_mod_p": false,
+            "solvable_mod_pe": false,
+            "levels": [
+              {
+                "e": 1,
+                "mod": 2,
+                "n_solutions": 0
+              },
+              {
+                "e": 2,
+                "mod": 4,
+                "n_solutions": 0
+              },
+              {
+                "e": 3,
+                "mod": 8,
+                "n_solutions": 0
+              },
+              {
+                "e": 4,
+                "mod": 16,
+                "n_solutions": 0
+              },
+              {
+                "e": 5,
+                "mod": 32,
+                "n_solutions": 0
+              }
+            ],
+            "n_solutions_final": 0,
+            "rank_mod_p": null
+          }
+        },
+        "mod_5^5": {
+          "k=0": {
+            "solvable_mod_p": false,
+            "solvable_mod_pe": false,
+            "levels": [
+              {
+                "e": 1,
+                "mod": 5,
+                "n_solutions": 0
+              },
+              {
+                "e": 2,
+                "mod": 25,
+                "n_solutions": 0
+              },
+              {
+                "e": 3,
+                "mod": 125,
+                "n_solutions": 0
+              },
+              {
+                "e": 4,
+                "mod": 625,
+                "n_solutions": 0
+              },
+              {
+                "e": 5,
+                "mod": 3125,
+                "n_solutions": 0
+              }
+            ],
+            "n_solutions_final": 0,
+            "rank_mod_p": null
+          },
+          "k=1": {
+            "solvable_mod_p": false,
+            "solvable_mod_pe": false,
+            "levels": [
+              {
+                "e": 1,
+                "mod": 5,
+                "n_solutions": 0
+              },
+              {
+                "e": 2,
+                "mod": 25,
+                "n_solutions": 0
+              },
+              {
+                "e": 3,
+                "mod": 125,
+                "n_solutions": 0
+              },
+              {
+                "e": 4,
+                "mod": 625,
+                "n_solutions": 0
+              },
+              {
+                "e": 5,
+                "mod": 3125,
+                "n_solutions": 0
+              }
+            ],
+            "n_solutions_final": 0,
+            "rank_mod_p": null
+          },
+          "k=2": {
+            "solvable_mod_p": false,
+            "solvable_mod_pe": false,
+            "levels": [
+              {
+                "e": 1,
+                "mod": 5,
+                "n_solutions": 0
+              },
+              {
+                "e": 2,
+                "mod": 25,
+                "n_solutions": 0
+              },
+              {
+                "e": 3,
+                "mod": 125,
+                "n_solutions": 0
+              },
+              {
+                "e": 4,
+                "mod": 625,
+                "n_solutions": 0
+              },
+              {
+                "e": 5,
+                "mod": 3125,
+                "n_solutions": 0
+              }
+            ],
+            "n_solutions_final": 0,
+            "rank_mod_p": null
+          },
+          "k=3": {
+            "solvable_mod_p": false,
+            "solvable_mod_pe": false,
+            "levels": [
+              {
+                "e": 1,
+                "mod": 5,
+                "n_solutions": 0
+              },
+              {
+                "e": 2,
+                "mod": 25,
+                "n_solutions": 0
+              },
+              {
+                "e": 3,
+                "mod": 125,
+                "n_solutions": 0
+              },
+              {
+                "e": 4,
+                "mod": 625,
+                "n_solutions": 0
+              },
+              {
+                "e": 5,
+                "mod": 3125,
+                "n_solutions": 0
+              }
+            ],
+            "n_solutions_final": 0,
+            "rank_mod_p": null
+          }
+        }
+      }
+    },
+    "integer_value": {
+      "mod_2^5": {
+        "k=0": {
+          "solvable_mod_p": false,
+          "solvable_mod_pe": false,
+          "levels": [
+            {
+              "e": 1,
+              "mod": 2,
+              "n_solutions": 0
+            },
+            {
+              "e": 2,
+              "mod": 4,
+              "n_solutions": 0
+            },
+            {
+              "e": 3,
+              "mod": 8,
+              "n_solutions": 0
+            },
+            {
+              "e": 4,
+              "mod": 16,
+              "n_solutions": 0
+            },
+            {
+              "e": 5,
+              "mod": 32,
+              "n_solutions": 0
+            }
+          ],
+          "n_solutions_final": 0,
+          "rank_mod_p": null
+        },
+        "k=1": {
+          "solvable_mod_p": false,
+          "solvable_mod_pe": false,
+          "levels": [
+            {
+              "e": 1,
+              "mod": 2,
+              "n_solutions": 0
+            },
+            {
+              "e": 2,
+              "mod": 4,
+              "n_solutions": 0
+            },
+            {
+              "e": 3,
+              "mod": 8,
+              "n_solutions": 0
+            },
+            {
+              "e": 4,
+              "mod": 16,
+              "n_solutions": 0
+            },
+            {
+              "e": 5,
+              "mod": 32,
+              "n_solutions": 0
+            }
+          ],
+          "n_solutions_final": 0,
+          "rank_mod_p": null
+        },
+        "k=2": {
+          "solvable_mod_p": false,
+          "solvable_mod_pe": false,
+          "levels": [
+            {
+              "e": 1,
+              "mod": 2,
+              "n_solutions": 0
+            },
+            {
+              "e": 2,
+              "mod": 4,
+              "n_solutions": 0
+            },
+            {
+              "e": 3,
+              "mod": 8,
+              "n_solutions": 0
+            },
+            {
+              "e": 4,
+              "mod": 16,
+              "n_solutions": 0
+            },
+            {
+              "e": 5,
+              "mod": 32,
+              "n_solutions": 0
+            }
+          ],
+          "n_solutions_final": 0,
+          "rank_mod_p": null
+        },
+        "k=3": {
+          "solvable_mod_p": false,
+          "solvable_mod_pe": false,
+          "levels": [
+            {
+              "e": 1,
+              "mod": 2,
+              "n_solutions": 0
+            },
+            {
+              "e": 2,
+              "mod": 4,
+              "n_solutions": 0
+            },
+            {
+              "e": 3,
+              "mod": 8,
+              "n_solutions": 0
+            },
+            {
+              "e": 4,
+              "mod": 16,
+              "n_solutions": 0
+            },
+            {
+              "e": 5,
+              "mod": 32,
+              "n_solutions": 0
+            }
+          ],
+          "n_solutions_final": 0,
+          "rank_mod_p": null
+        }
+      },
+      "mod_5^5": {
+        "k=0": {
+          "solvable_mod_p": false,
+          "solvable_mod_pe": false,
+          "levels": [
+            {
+              "e": 1,
+              "mod": 5,
+              "n_solutions": 0
+            },
+            {
+              "e": 2,
+              "mod": 25,
+              "n_solutions": 0
+            },
+            {
+              "e": 3,
+              "mod": 125,
+              "n_solutions": 0
+            },
+            {
+              "e": 4,
+              "mod": 625,
+              "n_solutions": 0
+            },
+            {
+              "e": 5,
+              "mod": 3125,
+              "n_solutions": 0
+            }
+          ],
+          "n_solutions_final": 0,
+          "rank_mod_p": null
+        },
+        "k=1": {
+          "solvable_mod_p": false,
+          "solvable_mod_pe": false,
+          "levels": [
+            {
+              "e": 1,
+              "mod": 5,
+              "n_solutions": 0
+            },
+            {
+              "e": 2,
+              "mod": 25,
+              "n_solutions": 0
+            },
+            {
+              "e": 3,
+              "mod": 125,
+              "n_solutions": 0
+            },
+            {
+              "e": 4,
+              "mod": 625,
+              "n_solutions": 0
+            },
+            {
+              "e": 5,
+              "mod": 3125,
+              "n_solutions": 0
+            }
+          ],
+          "n_solutions_final": 0,
+          "rank_mod_p": null
+        },
+        "k=2": {
+          "solvable_mod_p": false,
+          "solvable_mod_pe": false,
+          "levels": [
+            {
+              "e": 1,
+              "mod": 5,
+              "n_solutions": 0
+            },
+            {
+              "e": 2,
+              "mod": 25,
+              "n_solutions": 0
+            },
+            {
+              "e": 3,
+              "mod": 125,
+              "n_solutions": 0
+            },
+            {
+              "e": 4,
+              "mod": 625,
+              "n_solutions": 0
+            },
+            {
+              "e": 5,
+              "mod": 3125,
+              "n_solutions": 0
+            }
+          ],
+          "n_solutions_final": 0,
+          "rank_mod_p": null
+        },
+        "k=3": {
+          "solvable_mod_p": false,
+          "solvable_mod_pe": false,
+          "levels": [
+            {
+              "e": 1,
+              "mod": 5,
+              "n_solutions": 0
+            },
+            {
+              "e": 2,
+              "mod": 25,
+              "n_solutions": 0
+            },
+            {
+              "e": 3,
+              "mod": 125,
+              "n_solutions": 0
+            },
+            {
+              "e": 4,
+              "mod": 625,
+              "n_solutions": 0
+            },
+            {
+              "e": 5,
+              "mod": 3125,
+              "n_solutions": 0
+            }
+          ],
+          "n_solutions_final": 0,
+          "rank_mod_p": null
+        }
+      }
+    }
+  },
+  "controls": {
+    "affine_order2_mod32": {
+      "true_theta": [
+        7,
+        3,
+        5
+      ],
+      "true_theta_in_solution_set": true,
+      "solvable_mod_pe": true,
+      "n_solutions_final": 1,
+      "levels": [
+        {
+          "e": 1,
+          "mod": 2,
+          "n_solutions": 1
+        },
+        {
+          "e": 2,
+          "mod": 4,
+          "n_solutions": 1
+        },
+        {
+          "e": 3,
+          "mod": 8,
+          "n_solutions": 1
+        },
+        {
+          "e": 4,
+          "mod": 16,
+          "n_solutions": 1
+        },
+        {
+          "e": 5,
+          "mod": 32,
+          "n_solutions": 1
+        }
+      ]
+    },
+    "affine_order3_mod32": {
+      "true_theta": [
+        7,
+        3,
+        5,
+        1
+      ],
+      "true_theta_in_solution_set": true,
+      "solvable_mod_pe": true,
+      "n_solutions_final": 1,
+      "levels": [
+        {
+          "e": 1,
+          "mod": 2,
+          "n_solutions": 1
+        },
+        {
+          "e": 2,
+          "mod": 4,
+          "n_solutions": 1
+        },
+        {
+          "e": 3,
+          "mod": 8,
+          "n_solutions": 1
+        },
+        {
+          "e": 4,
+          "mod": 16,
+          "n_solutions": 1
+        },
+        {
+          "e": 5,
+          "mod": 32,
+          "n_solutions": 1
+        }
+      ]
+    },
+    "affine_order2_mod3125": {
+      "true_theta": [
+        41,
+        17,
+        23
+      ],
+      "true_theta_in_solution_set": true,
+      "solvable_mod_pe": true,
+      "n_solutions_final": 1,
+      "levels": [
+        {
+          "e": 1,
+          "mod": 5,
+          "n_solutions": 1
+        },
+        {
+          "e": 2,
+          "mod": 25,
+          "n_solutions": 1
+        },
+        {
+          "e": 3,
+          "mod": 125,
+          "n_solutions": 1
+        },
+        {
+          "e": 4,
+          "mod": 625,
+          "n_solutions": 1
+        },
+        {
+          "e": 5,
+          "mod": 3125,
+          "n_solutions": 1
+        }
+      ]
+    },
+    "affine_order3_mod3125": {
+      "true_theta": [
+        41,
+        17,
+        23,
+        5
+      ],
+      "true_theta_in_solution_set": true,
+      "solvable_mod_pe": true,
+      "n_solutions_final": 25,
+      "levels": [
+        {
+          "e": 1,
+          "mod": 5,
+          "n_solutions": 25
+        },
+        {
+          "e": 2,
+          "mod": 25,
+          "n_solutions": 25
+        },
+        {
+          "e": 3,
+          "mod": 125,
+          "n_solutions": 25
+        },
+        {
+          "e": 4,
+          "mod": 625,
+          "n_solutions": 25
+        },
+        {
+          "e": 5,
+          "mod": 3125,
+          "n_solutions": 25
+        }
+      ]
+    },
+    "order3_seq_tested_at_order2": {
+      "solvable_mod_pe": false,
+      "levels": [
+        {
+          "e": 1,
+          "mod": 2,
+          "n_solutions": 0
+        },
+        {
+          "e": 2,
+          "mod": 4,
+          "n_solutions": 0
+        },
+        {
+          "e": 3,
+          "mod": 8,
+          "n_solutions": 0
+        },
+        {
+          "e": 4,
+          "mod": 16,
+          "n_solutions": 0
+        },
+        {
+          "e": 5,
+          "mod": 32,
+          "n_solutions": 0
+        }
+      ]
+    },
+    "order4_seq_tested_at_order3": {
+      "solvable_mod_pe": false,
+      "levels": [
+        {
+          "e": 1,
+          "mod": 2,
+          "n_solutions": 0
+        },
+        {
+          "e": 2,
+          "mod": 4,
+          "n_solutions": 0
+        },
+        {
+          "e": 3,
+          "mod": 8,
+          "n_solutions": 0
+        },
+        {
+          "e": 4,
+          "mod": 16,
+          "n_solutions": 0
+        },
+        {
+          "e": 5,
+          "mod": 32,
+          "n_solutions": 0
+        }
+      ]
+    }
+  },
+  "summary": {
+    "any_affine_recurrence_k_le_3_mod_32_or_3125": false,
+    "verdict": "REFUTED_ALL_k_le_3",
+    "note": "不可解在 mod p 层即已否证（无需提升到 p^5）；阳性对照证明求解器可识别真递推"
+  },
+  "elapsed_s": 0.85
+}

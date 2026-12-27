@@ -1,0 +1,168 @@
+{
+  "P13": {
+    "tree_weight_sum_depth1": 1.0,
+    "tree_weight_sum_depth2": 1.0,
+    "tree_weight_sum_depth3": 1.0,
+    "full_depth2_internal_nodes": 11,
+    "full_depth2_prior_penalty_nats": 7.6246,
+    "full_depth3_internal_nodes": 111,
+    "full_depth3_prior_penalty_nats": 76.9393,
+    "predictive_norm_err": 3.885780586188048e-15,
+    "online_vs_exact_log_pw_diff": 1.1368683772161603e-12
+  },
+  "P14": {
+    "affine_order2_mod32": {
+      "solvable_mod_pe": true,
+      "level_counts": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "constant_across_levels": true
+    },
+    "affine_order3_mod32": {
+      "solvable_mod_pe": true,
+      "level_counts": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "constant_across_levels": true
+    },
+    "affine_order2_mod3125": {
+      "solvable_mod_pe": true,
+      "level_counts": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "constant_across_levels": true
+    },
+    "affine_order3_mod3125": {
+      "solvable_mod_pe": true,
+      "level_counts": [
+        25,
+        25,
+        25,
+        25,
+        25
+      ],
+      "constant_across_levels": true
+    },
+    "order3_seq_tested_at_order2": {
+      "solvable_mod_pe": false,
+      "level_counts": [],
+      "constant_across_levels": true
+    },
+    "order4_seq_tested_at_order3": {
+      "solvable_mod_pe": false,
+      "level_counts": [],
+      "constant_across_levels": true
+    }
+  },
+  "P15": {
+    "n": 7822,
+    "k0_neg_log_lik": 18042.6248,
+    "n_log_m": 18010.8206,
+    "redundancy_nats": 31.8042,
+    "leading_term_half_m_minus_1_log_n": 40.3411,
+    "ratio_redundancy_to_leading": 0.7884,
+    "jensen_example": {
+      "q": [
+        0.9,
+        0.011111111111111112,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "avg_log_q": -4.060365,
+      "log_uniform": -2.302585,
+      "less_than_uniform": true
+    }
+  },
+  "P16": {
+    "top_pi_design_k3": [
+      [
+        7,
+        5,
+        0
+      ],
+      [
+        2,
+        5,
+        0
+      ],
+      [
+        5,
+        6,
+        0
+      ],
+      [
+        6,
+        7,
+        5
+      ],
+      [
+        2,
+        7,
+        4
+      ]
+    ],
+    "expected_hits_by_design": 3.543708847183,
+    "expected_hits_by_sorted_top3": 3.543708847183,
+    "abs_diff": 0.0
+  },
+  "P17": {
+    "kl_table": {
+      "0.02": {
+        "delta": 0.02,
+        "p_shifted": 0.118,
+        "p_other": 0.098,
+        "kl_to_uniform": 0.001712,
+        "kl_to_half_mixture": 0.000407,
+        "kl_to_quarter_mixture": 0.000939
+      },
+      "0.05": {
+        "delta": 0.05,
+        "p_shifted": 0.145,
+        "p_other": 0.095,
+        "kl_to_uniform": 0.010021,
+        "kl_to_half_mixture": 0.002241,
+        "kl_to_quarter_mixture": 0.005317
+      },
+      "0.1": {
+        "delta": 0.1,
+        "p_shifted": 0.19,
+        "p_other": 0.09,
+        "kl_to_uniform": 0.03661,
+        "kl_to_half_mixture": 0.007561,
+        "kl_to_quarter_mixture": 0.018559
+      },
+      "0.2": {
+        "delta": 0.2,
+        "p_shifted": 0.28,
+        "p_other": 0.08,
+        "kl_to_uniform": 0.12763,
+        "kl_to_half_mixture": 0.023771,
+        "kl_to_quarter_mixture": 0.060523
+      }
+    },
+    "observed_growth_delta_0.2_second_half": 0.056508,
+    "theory_quarter_mixture_delta_0.2": 0.060523,
+    "theory_half_mixture_delta_0.2": 0.023771,
+    "n5000_total_kl_delta_0.05": 50.11,
+    "order2_kt_redundancy_estimate": 1760.4,
+    "weak_signal_detectable": false
+  }
+}

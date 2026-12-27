@@ -1,0 +1,21 @@
+collected_at=2026-12-28 03:24:07 +0800
+branch=main
+HEAD=8926eb6d262933ae05ec17f54cd75b9d9c63ea02
+origin_main_local=8926eb6d262933ae05ec17f54cd75b9d9c63ea02
+8926eb6 merge(nightly): calibration raw results
+8701bd7 chore(nightly): force-add gate_v2 calibration raw results (2026-12-27)
+9f681a7 merge(research): results JSON evidence
+31f0f81 research(pl5): force-add results JSON (ignored by results/ rule, archived as evidence)
+af9351b merge(research): proposition verification
+0c0544e research(pl5): add proposition numeric verification (theory_checks.json)
+7ff70bf merge(research): 2026-12-27 radical exploration deliverables
+56f62e0 feat(evaluation): non-uniform coverage optimizer API + gate_v2 round evidence (2026-12-27)
+92e8dc3 research(pl5): 2026-12-27 W1-W5 CTW/Hensel/weak-signal/MDL-adversarial/coverage-OOS
+3cb8d96 fix(docs): 校正 DOCS_INDEX 总量为 24,915,994，刷新其他行
+--- branches ---
+* main                          8926eb6 [origin/main] merge(nightly): calibration raw results
+  nightly/20261227              8701bd7 chore(nightly): force-add gate_v2 calibration raw results (2026-12-27)
+  research/pl5-radical-20261227 31f0f81 research(pl5): force-add results JSON (ignored by results/ rule, archived as evidence)
+  trae/agent-488fccaf2e3d6185   3cb8d96 fix(docs): 校正 DOCS_INDEX 总量为 24,915,994，刷新其他行
+--- status ---
+ M "deliverables/nightly_20261227/PL5_\350\264\250\351\207\217\346\242\263\347\220\206\344\270\216\346\224\271\350\277\233\345\273\272\350\256\256_20261227.md"

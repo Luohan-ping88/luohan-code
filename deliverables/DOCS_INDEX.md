@@ -33,10 +33,13 @@
 | 9 | `deliverables/` 其他 | toolkit-2026-10-25（23）、software-company（10）、pl5-quality-report-20261108（7）、skill_identifiability_20261224（2）、根文件（17） | 仓库基线 `bb6cb69` | 59 | 4,813,169 | 已在基线（本次未改动） |
 | 10 | `deliverables/archive/2026-12-26/` | 2026-12-26 夜间轮归档原件（`daily_loop/` 11、`engineering/` 20、`research/` 20，含 `ARCHIVE_META.txt`） | `/home/trae/pl5-archive/2026-12-26`，原样复制、内容零改动 | 52 | 12,065,744 | 本次新增 |
 | 11 | `deliverables/quality_closure_20261227/` | 2026-12-27 质量闭合执行包（执行报告 + 冻结基线） | 本分支 `quality/closure-20261227` 产出 | 3 | 20,486 | **本分支新增** |
+| 12 | `deliverables/radical_20261227/` | 2026-12-27 夜间激进探索（W1–W5 代码/数据/结果/命题/实验日志/路线图） | `research/pl5-radical-20261227` 产出 | 21 | 767,507 | **本轮新增** |
+| 13 | `deliverables/nightly_20261227/` | 2026-12-27 夜间自主迭代（主报告、质量梳理、门控决策/证据/台账、校准摘要与原始读数、脚本） | `nightly/20261227` 产出 | 10 | 313,400 | **本轮新增** |
+| 14 | `deliverables/archive/2026-12-27/` | 2026-12-27 归档副本（`research/` 21、`engineering/` 20、`daily_loop/` 9；原始 30 MB 日志仅存共享归档） | `/home/trae/pl5-archive/2026-12-27` 子集复制 | 50 | 3,517,941 | **本轮新增** |
 
-全量合计：**632 个文件**，**24,915,994** 字节（docs 142 + deliverables 490）。
-其中本次新增：**172 个文件**（`gate_v2_redesign_20261225` 43 + `archive/2026-12-25` 45 + 本索引 1 + `supervisory` 26 + `pl5_snapshot_20261226` 2 + `archive/2026-12-26` 52 + `quality_closure_20261227` 3）。
-另有 `quality/closure-20261227` 分支新增的 **3 个文件 / 20,486 字节**（质量闭合执行报告 + 2 份冻结基线），见第 11 项。
+全量合计：**714 个文件**，**29,526,276** 字节（docs 142 + deliverables 572）。
+其中本次（2026-12-27 夜间轮）新增：**81 个文件 / 4,598,848 字节**（`radical_20261227` 21 + `nightly_20261227` 10 + `archive/2026-12-27` 50，另含本索引刷新）。
+历史累计新增（至 2026-12-26 轮）：172 个文件（`gate_v2_redesign_20261225` 43 + `archive/2026-12-25` 45 + 本索引 1 + `supervisory` 26 + `pl5_snapshot_20261226` 2 + `archive/2026-12-26` 52 + `quality_closure_20261227` 3）。
 
 ## 三、分项说明
 
@@ -131,3 +134,31 @@ candidates 四张表）与 `figures/`（power_effect 曲线 SVG ×2）。
 - 本次仅新增文件与 `.gitattributes` 两行；未删除任何既有文件，未改动既有文档正文，未触碰 `main`。
 - `quality/closure-20261227` 分支的闭合包为本地实测生成，未合并 `main`；覆盖率 provenance 的浅克隆限制见执行报告第 4 节。
 - 日期戳文档遵循"不回写"约定：后续如有结论变化，新增文档说明，不回改归档原件。
+
+### 12. `deliverables/radical_20261227/`（21 份，本轮新增）
+
+2026-12-27 夜间激进探索交付包（探索轨，分支 `research/pl5-radical-20261227`，基线 `3cb8d96`）：
+
+- `docs/`：`PROPOSITION_20261227.md`（命题 13–17 形式化定义、证明、可检验预言、失效边界）、`EXPERIMENT_LOG_20261227.md`（W1–W5 实测、失败与负结果、事前登记判定）、`ROADMAP.md`（跨轮次路线图：A1–A18 / B2″·B4·B9·B10 / C1–C13）；
+- `code/`：`common.py`、`prep_data.py`、`w1_ctw.py`、`w2_padic_hensel.py`、`w3_weak_signal.py`、`w4_mdl_adversarial.py`、`w5_coverage_oos.py`、`verify_propositions.py`、`run_all.sh`；
+- `data/`：`pl5_asc_20261227.txt`（原始抓取 7822 期至 2026347）、`pl5_draws.csv`、`data_manifest.json`（与仓库 processed 重叠 7794 期逐位一致）；
+- `results/`：`w1_ctw.json`、`w2_padic_hensel.json`、`w3_weak_signal.json`、`w4_mdl_adversarial.json`、`w5_coverage_oos.json`、`theory_checks.json`（`results/` 命中仓库 `.gitignore`，按归档证据强制入库）。
+
+### 13. `deliverables/nightly_20261227/`（10 份，本轮新增）
+
+2026-12-27 夜间自主迭代（落地轨，分支 `nightly/20261227`）：
+
+- `PL5_夜间自主迭代报告_20261227.md`（本轮主报告）、`PL5_质量梳理与改进建议_20261227.md`（问题→影响→建议→优先级，附文件路径）；
+- `gate_decision_20261227.json`、`gate_evidence_20261227.json`、`gate_ledger_20261227.jsonl`（7 条主张：6 PASS / 1 INCONCLUSIVE / 0 FAIL；通过率 85.7%）；
+- `gate_v2_calibration_20261227/summary.md` + `results/{01_audit,02_power,03_candidates}.json`（校准复核：σ=0.217978，MDE@625=0.021682/0.024430，真效应误杀 ≤1.5%，逐期偷看 0.48 vs e 过程 0.00）；
+- `scripts/run_gate_v2_round.py`（可复现门控裁决与校准汇总）。
+
+### 14. `deliverables/archive/2026-12-27/`（50 份，本轮新增）
+
+`/home/trae/pl5-archive/2026-12-27/` 的仓库副本子集：`research/`（21 份全量）、`engineering/`（20 份：主报告、质量梳理、门控决策/证据/台账、校准包、补丁 `research-20261227.patch`/`nightly-20261227.patch` 与 `patches-*`、`git_state`、`unit_test_summary`）、`daily_loop/`（9 份：运行报告、结构化留证 00–08、`key_log_extract.txt`）。
+
+说明：完整脱敏运行日志 `01_cycle_log_desensitized.txt`（261,195 行，22.1 MB）与系统日志快照 `09_system_log_snapshot.txt`（42,329 行，7.7 MB）仅保存在共享归档 `/home/trae/pl5-archive/2026-12-27/daily_loop/`；`PUSH_RESULT_20261227.md`（含推送后远端 main SHA）与 `ARCHIVE_META.txt`（逐文件 SHA256）同样在共享归档中。日循环实跑摘要：29/29 completed、退出码 0、耗时 14,915 s、预测 2026348 已归档、邮件 F-06 熔断未外发、健康 degraded（无 critical，SLO 67.5）、`gate_v2_shadow.jsonl` 24 条、`data_quality.json` 缺失。
+
+### 15. 本轮代码改动（`main`）
+
+`src/core/evaluation/coverage_optimizer.py` 新增非均匀边际覆盖 API（`hit_distribution_nonuniform`、`expected_hits_nonuniform`、`lower_cvar_nonuniform`、`top_pi_design`、`dominates_nonuniform`，+114 行，纯增量）；新增 `tests/unit/test_coverage_nonuniform.py`（9 项测试）。gate_v2 `C1-ENG-COV-NU`（ENGINEERING / LAND）PASS 后合入 `main`；回滚 `git revert` 即可。定向测试 165 passed，`big_file_gate` PASS，`broad_except` 1843==基线，`ruff` 通过。

@@ -1,0 +1,13 @@
+== date: 2026-12-28 03:24:06 +0800 ==
+== pytest: coverage_nonuniform + coverage_optimizer + gate_v2 + draw_process_monitor + tasks_entry_smoke ==
+0.17s call     tests/unit/test_gate_v2_isolation.py::test_only_allowlisted_modules_reference_gate_v2
+0.16s call     tests/unit/test_draw_process_monitor.py::TestFalseAlarm::test_h0_fpr_within_alpha
+0.12s call     tests/unit/test_draw_process_monitor.py::TestFalseAlarm::test_cusum_threshold_gives_expected_arl
+[33m======================= [32m165 passed[0m, [33m[1m2 warnings[0m[33m in 18.09s[0m[33m =======================[0m
+== ruff ==
+All checks passed!
+== big_file_gate ==
+
+[big_file_gate] PASS (no growth, no new giants)
+== broad_except ==
+OK: 宽泛 except 总数 1843 == 基线（无回退）

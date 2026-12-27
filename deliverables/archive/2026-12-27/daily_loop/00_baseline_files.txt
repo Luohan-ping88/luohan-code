@@ -1,0 +1,28 @@
+collected_at=2026-12-28T03:23:14
+run_meta=start=2026-12-27T23:13:51+0800
+exit_code=exit_code=0 duration=14915
+repo=/home/trae/pl5-run-20261227/repo
+HEAD=3cb8d96159a746af3380bcd21ee366fab6cca04b
+symbolic_ref=refs/heads/main
+dirty_entries=35
+dirty_top20:
+ M data/archive/fusion_trace.jsonl
+ M data/archive/prediction_archive.json
+ M data/archive/raw_model_scores.jsonl
+ M data/processed/pl5_processed.csv
+ M data/quality/cross_validation_report.json
+ M data/raw/backups/pl5_backup.csv
+ M data/raw/pl5_history.txt
+ M models/adaptive_lr_state.json
+ M models/alert_state.json
+ M models/auto_action_state.json
+ M models/auto_action_verify_state.json
+ M models/best_feature_config.json
+ M models/best_hyperparams.json
+ M models/calibration_matrix.json
+ M models/data_version.json
+ M models/direction_arbiter_state.json
+ M models/drift_history.json
+ M models/evaluation_feedback.json
+ M models/feature_gate_state.json
+ M models/horizon_drift_state.json

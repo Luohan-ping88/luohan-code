@@ -9,4 +9,5 @@ PY="${PY:-/home/trae/venv-pl5/bin/python}"
 "$PY" w3_weak_signal.py
 "$PY" w4_mdl_adversarial.py
 "$PY" w5_coverage_oos.py
-echo "done: results/ 下 5 个 JSON"
+"$PY" verify_propositions.py
+echo "done: results/ 下 6 个 JSON"

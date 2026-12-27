@@ -1,0 +1,555 @@
+{
+  "prediction_candidates": {
+    "rows": [
+      {
+        "candidate": "stacking",
+        "n": 530,
+        "delta_nll_mean": 0.003807,
+        "t": 2.271,
+        "old_verdict": "HOLD",
+        "old_p_value": 0.5,
+        "old_p_worse": 0.01178,
+        "old_regime_state": "SHED",
+        "new_land_verdict": "FAIL",
+        "new_land_reasons": [
+          "signal_absent"
+        ],
+        "new_explore_verdict": "INCONCLUSIVE",
+        "new_log_e_main": -2.017832,
+        "new_n_required_decision": 4756
+      },
+      {
+        "candidate": "hmm",
+        "n": 530,
+        "delta_nll_mean": 0.032953,
+        "t": 2.69,
+        "old_verdict": "HOLD",
+        "old_p_value": 0.5,
+        "old_p_worse": 0.003689,
+        "old_regime_state": "SHED",
+        "new_land_verdict": "FAIL",
+        "new_land_reasons": [
+          "significant_harm",
+          "inferior"
+        ],
+        "new_explore_verdict": "FAIL",
+        "new_log_e_main": -17.464922,
+        "new_n_required_decision": 253892
+      },
+      {
+        "candidate": "copula",
+        "n": 530,
+        "delta_nll_mean": 0.027317,
+        "t": 3.537,
+        "old_verdict": "HOLD",
+        "old_p_value": 0.5,
+        "old_p_worse": 0.00022,
+        "old_regime_state": "SHED",
+        "new_land_verdict": "FAIL",
+        "new_land_reasons": [
+          "significant_harm",
+          "inferior"
+        ],
+        "new_explore_verdict": "FAIL",
+        "new_log_e_main": -14.477964,
+        "new_n_required_decision": 100904
+      },
+      {
+        "candidate": "bsts",
+        "n": 530,
+        "delta_nll_mean": 0.00039,
+        "t": 0.099,
+        "old_verdict": "HOLD",
+        "old_p_value": 0.5,
+        "old_p_worse": 0.460588,
+        "old_regime_state": "HOLD",
+        "new_land_verdict": "INCONCLUSIVE",
+        "new_land_reasons": [
+          "evidence_insufficient",
+          "underpowered"
+        ],
+        "new_explore_verdict": "INCONCLUSIVE",
+        "new_log_e_main": -0.206815,
+        "new_n_required_decision": 26280
+      },
+      {
+        "candidate": "mamba",
+        "n": 530,
+        "delta_nll_mean": 0.018469,
+        "t": 2.86,
+        "old_verdict": "HOLD",
+        "old_p_value": 0.5,
+        "old_p_worse": 0.0022,
+        "old_regime_state": "SHED",
+        "new_land_verdict": "FAIL",
+        "new_land_reasons": [
+          "significant_harm",
+          "inferior"
+        ],
+        "new_explore_verdict": "FAIL",
+        "new_log_e_main": -9.788646,
+        "new_n_required_decision": 70528
+      },
+      {
+        "candidate": "itransformer",
+        "n": 530,
+        "delta_nll_mean": 0.432236,
+        "t": 8.886,
+        "old_verdict": "HOLD",
+        "old_p_value": 0.5,
+        "old_p_worse": 0.0,
+        "old_regime_state": "SHED",
+        "new_land_verdict": "FAIL",
+        "new_land_reasons": [
+          "significant_harm",
+          "inferior"
+        ],
+        "new_explore_verdict": "FAIL",
+        "new_log_e_main": -229.084945,
+        "new_n_required_decision": 4001980
+      },
+      {
+        "candidate": "ensemble",
+        "n": 530,
+        "delta_nll_mean": 0.028591,
+        "t": 2.515,
+        "old_verdict": "HOLD",
+        "old_p_value": 0.5,
+        "old_p_worse": 0.006096,
+        "old_regime_state": "SHED",
+        "new_land_verdict": "FAIL",
+        "new_land_reasons": [
+          "significant_harm",
+          "inferior"
+        ],
+        "new_explore_verdict": "FAIL",
+        "new_log_e_main": -15.153138,
+        "new_n_required_decision": 218564
+      },
+      {
+        "candidate": "archive_fused_p_model",
+        "n": 480,
+        "delta_nll_mean": 0.019824,
+        "old_verdict": "HOLD",
+        "old_p_value": 0.5,
+        "new_land_verdict": "FAIL",
+        "new_land_reasons": [
+          "significant_harm",
+          "inferior"
+        ],
+        "new_explore_verdict": "FAIL",
+        "new_log_e_main": -9.515326
+      }
+    ]
+  },
+  "coverage_optimizer": {
+    "claim": {
+      "claim_id": "coverage_opt_50k",
+      "claim_type": "decision",
+      "track": "land",
+      "mme": null,
+      "declared_effect": null,
+      "rollback_ready": true,
+      "reproducible": true,
+      "window_count": 1,
+      "payload": {}
+    },
+    "evidence": {
+      "exact": [
+        {
+          "name": "p_ge4_optimal",
+          "claimed": 1.0,
+          "computed": 1.0
+        },
+        {
+          "name": "p_all5_optimal",
+          "claimed": 0.5,
+          "computed": 0.5
+        },
+        {
+          "name": "p_all5_baseline_8s",
+          "claimed": 0.32768,
+          "computed": 0.3276800000000001
+        }
+      ],
+      "budget": {
+        "limit": 50000,
+        "used": 50000
+      },
+      "utility": {
+        "baseline": [
+          0.94208,
+          0.94208,
+          0.94208,
+          0.94208,
+          0.94208,
+          0.94208,
+          0.94208,
+          0.94208,
+          0.94208,
+          0.94208,
+          0.94208,
+          0.94208,
+          0.94208,
+          0.94208,
+          0.94208,
+          0.94208,
+          0.94208,
+          0.94208,
+          0.94208,
+          0.94208,
+          0.94208,
+          0.94208,
+          0.94208,
+          0.94208,
+          0.94208,
+          0.94208,
+          0.94208,
+          0.94208,
+          0.94208,
+          0.94208,
+          0.94208,
+          0.94208,
+          0.94208,
+          0.94208,
+          0.94208,
+          0.94208,
+          0.94208,
+          0.94208,
+          0.94208,
+          0.94208
+        ],
+        "candidate": [
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    "decision": {
+      "claim_id": "coverage_opt_50k",
+      "claim_type": "decision",
+      "track": "land",
+      "verdict": "PASS",
+      "reasons": [
+        "exact_verification_ok",
+        "budget_respected",
+        "utility_positive",
+        "utility_non_inferior"
+      ],
+      "checks": {
+        "exact_verification": true,
+        "budget": true,
+        "utility": true
+      },
+      "stats": {
+        "exact": [
+          {
+            "name": "p_ge4_optimal",
+            "claimed": 1.0,
+            "computed": 1.0,
+            "abs_diff": 0.0,
+            "ok": true
+          },
+          {
+            "name": "p_all5_optimal",
+            "claimed": 0.5,
+            "computed": 0.5,
+            "abs_diff": 0.0,
+            "ok": true
+          },
+          {
+            "name": "p_all5_baseline_8s",
+            "claimed": 0.32768,
+            "computed": 0.3276800000000001,
+            "abs_diff": 5.551115123125783e-17,
+            "ok": true
+          }
+        ],
+        "budget": {
+          "limit": 50000.0,
+          "used": 50000.0
+        },
+        "utility": {
+          "n": 40,
+          "mean": 0.05792,
+          "se": 0.0,
+          "lower": 0.05792,
+          "upper": 0.05792
+        }
+      },
+      "required_n": null,
+      "power_at_current_n": null,
+      "next_action": "决策主张成立：可按该分配上线（仍需回滚开关）",
+      "note": ""
+    },
+    "old_gate_equivalent": {
+      "verdict": "INSUFFICIENT/HOLD",
+      "why": "旧门控只有 ΔNLL 口径；覆盖优化不改变预测分布 ⇒ ΔNLL=0 ⇒ 永远 HOLD"
+    },
+    "allocation": {
+      "k": [
+        5,
+        10,
+        10,
+        10,
+        10
+      ],
+      "combos": 50000,
+      "p_all5": 0.5,
+      "p_ge4": 1.0,
+      "budget_used": 1.0
+    },
+    "baseline_8s": {
+      "k": [
+        8,
+        8,
+        8,
+        8,
+        8
+      ],
+      "combos": 32768,
+      "p_all5": 0.32768,
+      "p_ge4": 0.73728,
+      "p_ge3": 0.94208
+    }
+  },
+  "process_monitor": {
+    "replication": {
+      "detect_rate_seed_a": 0.9525,
+      "detect_rate_seed_b": 0.9575
+    },
+    "sim": {
+      "streams_h0": 2000,
+      "horizon": 1200,
+      "h0_alarm_rate": 0.0,
+      "wilson_ci": [
+        0.0,
+        0.0019
+      ],
+      "alt_streams": 400,
+      "delta": 0.1,
+      "change_at": 400,
+      "detect_rate": 0.9525,
+      "median_delay": 782.0,
+      "detect_rate_seed_b": 0.9575,
+      "median_delay_seed_b": 787.0
+    },
+    "decision": {
+      "claim_id": "draw_process_monitor",
+      "claim_type": "theory",
+      "track": "explore",
+      "verdict": "PASS",
+      "reasons": [
+        "identity_verified",
+        "independent_replication_ok"
+      ],
+      "checks": {
+        "identities": true,
+        "independent_replication": true,
+        "mc_bounds": true,
+        "mc_bounds_inconclusive": false
+      },
+      "stats": {
+        "alpha": 0.01,
+        "identities": [
+          {
+            "name": "Ville_threshold_log20",
+            "abs_diff": 0.0,
+            "ok": true
+          }
+        ],
+        "independent_replication": [
+          {
+            "name": "detect_rate_second_seed",
+            "rel_diff": 0.005249343832021002,
+            "ok": true
+          }
+        ],
+        "mc_bounds": [
+          {
+            "name": "fpr<=alpha",
+            "observed": 0.0,
+            "bound": 0.05,
+            "mc_margin": 3e-06,
+            "status": "ok"
+          },
+          {
+            "name": "detect_rate>=0.5",
+            "observed": 0.9525,
+            "bound": 0.5,
+            "mc_margin": 0.031905,
+            "status": "ok"
+          }
+        ]
+      },
+      "required_n": null,
+      "power_at_current_n": null,
+      "next_action": "理论主张成立：可合并（探索轨）；影响生产判定时需先落地为专题实验",
+      "note": ""
+    },
+    "old_gate_equivalent": {
+      "verdict": "HOLD",
+      "why": "探测器不产生预测分布 ⇒ ΔNLL≈0 ⇒ 旧门控无话可说；而它的真实主张是'误报率 ≤ α 且能检出'，属于理论/工程口径"
+    }
+  },
+  "rme": {
+    "replication": {
+      "detect_rate_seed_a": 1.0,
+      "detect_rate_seed_b": 0.9933
+    },
+    "sim": {
+      "T": 1000,
+      "delta": 0.1,
+      "streams": 300,
+      "horizon": 1200,
+      "plain": {
+        "detect_rate": 0.6833,
+        "median_delay": 980.0,
+        "null_fpr": 0.037
+      },
+      "rme": {
+        "detect_rate": 1.0,
+        "median_delay": 619.0,
+        "null_fpr": 0.03333
+      },
+      "rme_seed_b": {
+        "detect_rate": 0.9933,
+        "median_delay": 630.0
+      }
+    },
+    "identity_abs_diff": 8.881784197001252e-16,
+    "decision": {
+      "claim_id": "rme_restart_mixture",
+      "claim_type": "theory",
+      "track": "explore",
+      "verdict": "PASS",
+      "reasons": [
+        "identity_verified",
+        "independent_replication_ok"
+      ],
+      "checks": {
+        "identities": true,
+        "independent_replication": true,
+        "mc_bounds": true,
+        "mc_bounds_inconclusive": false
+      },
+      "stats": {
+        "alpha": 0.01,
+        "identities": [
+          {
+            "name": "rme_recurrence_equals_definition",
+            "abs_diff": 8.881784197001252e-16,
+            "ok": true
+          },
+          {
+            "name": "prior_total_mass",
+            "abs_diff": 4.99997500014171e-06,
+            "ok": true
+          }
+        ],
+        "independent_replication": [
+          {
+            "name": "rme_detect_rate_second_seed",
+            "rel_diff": 0.006700000000000039,
+            "ok": true
+          }
+        ],
+        "mc_bounds": [
+          {
+            "name": "rme_fpr<=alpha",
+            "observed": 0.03333,
+            "bound": 0.05,
+            "mc_margin": 0.009831,
+            "status": "ok"
+          },
+          {
+            "name": "rme_detect_ge_plain",
+            "observed": 1.0,
+            "bound": 0.6833,
+            "mc_margin": 6e-06,
+            "status": "ok"
+          }
+        ]
+      },
+      "required_n": null,
+      "power_at_current_n": null,
+      "next_action": "理论主张成立：可合并（探索轨）；影响生产判定时需先落地为专题实验",
+      "note": ""
+    },
+    "old_gate_equivalent": {
+      "verdict": "INSUFFICIENT/HOLD",
+      "why": "RME 是停止时刻口径的探测器，不产出预测分布；旧门控只有 ACCEPT/HOLD 两态，无法表达'误报率达标 + 检出更快'这类结论"
+    }
+  },
+  "savce": {
+    "decision": {
+      "claim_id": "savce",
+      "claim_type": "structural",
+      "track": "explore",
+      "verdict": "INCONCLUSIVE",
+      "reasons": [
+        "evidence_artifact_missing",
+        "evidence_insufficient"
+      ],
+      "checks": {},
+      "stats": {
+        "alpha": 0.01
+      },
+      "required_n": null,
+      "power_at_current_n": null,
+      "next_action": "补齐可复现的实验产物（脚本/种子/输出）后重评",
+      "note": "没有可复现的实验产物时，任何「结论」都不构成证据，但也不能据此判失败"
+    },
+    "artifact_search": {
+      "grep": [
+        "SAVCE",
+        "savce"
+      ],
+      "scope": "仓库全树 + /home/trae 历史轮次目录",
+      "hits": 0,
+      "conclusion": "本轮任务环境内不存在 SAVCE 的任何代码/文档/台账产物"
+    },
+    "old_gate_equivalent": {
+      "verdict": "HOLD",
+      "why": "旧门控把'无足够 ΔNLL 证据'记为 HOLD；新口径区分'证据缺失(产物不存在)'与'证据不支持'，前者只能是 INCONCLUSIVE"
+    }
+  }
+}

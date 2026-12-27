@@ -32,11 +32,11 @@
 | 8 | `deliverables/pl5_snapshot_20261226/` | 20261226 生产快照清单（manifest + README；compact zip 在 `snapshots/20261226` 分支） | 本地分支补入；源 `F:\cloud\pl5-snapshots\snapshot_20261226_1732` | 2 | 11,873 | 已补 |
 | 9 | `deliverables/` 其他 | toolkit-2026-10-25（23）、software-company（10）、pl5-quality-report-20261108（7）、skill_identifiability_20261224（2）、根文件（17） | 仓库基线 `bb6cb69` | 59 | 4,809,690 | 已在基线（本次未改动） |
 | 10 | `deliverables/archive/2026-12-26/` | 2026-12-26 夜间轮归档原件（`daily_loop/` 11、`engineering/` 20、`research/` 20，含 `ARCHIVE_META.txt`） | `/home/trae/pl5-archive/2026-12-26`，原样复制、内容零改动 | 52 | 12,065,744 | 本次新增 |
-| 11 | `deliverables/quality_closure_20261227/` | 2026-12-27 质量闭合执行包（执行报告 + 冻结基线） | 本分支 `quality/closure-20261227` 产出 | 3 | 20,079 | **本分支新增** |
+| 11 | `deliverables/quality_closure_20261227/` | 2026-12-27 质量闭合执行包（执行报告 + 冻结基线） | 本分支 `quality/closure-20261227` 产出 | 3 | 20,486 | **本分支新增** |
 
-全量合计：**629 个文件**，**24,892,029 字节**（docs 142 + deliverables 487）。
-其中本次新增：**169 个文件**（`gate_v2_redesign_20261225` 43 + `archive/2026-12-25` 45 + 本索引 1 + `supervisory` 26 + `pl5_snapshot_20261226` 2 + `archive/2026-12-26` 52）。
-另有 `quality/closure-20261227` 分支新增的 **3 个文件 / 20,079 字节**（质量闭合执行报告 + 2 份冻结基线），见第 11 项。
+全量合计：**632 个文件**，**24,915,995** 字节（docs 142 + deliverables 490）。
+其中本次新增：**172 个文件**（`gate_v2_redesign_20261225` 43 + `archive/2026-12-25` 45 + 本索引 1 + `supervisory` 26 + `pl5_snapshot_20261226` 2 + `archive/2026-12-26` 52 + `quality_closure_20261227` 3）。
+另有 `quality/closure-20261227` 分支新增的 **3 个文件 / 20,486 字节**（质量闭合执行报告 + 2 份冻结基线），见第 11 项。
 
 ## 三、分项说明
 
@@ -115,7 +115,7 @@ candidates 四张表）与 `figures/`（power_effect 曲线 SVG ×2）。
 
 完整原件保存在共享归档路径 `/home/trae/pl5-archive/2026-12-26/`，本目录为逐字节复制（`diff -r` 一致）。
 
-### 10. `deliverables/quality_closure_20261227/`（3 份，20,079 字节，本分支新增）
+### 10. `deliverables/quality_closure_20261227/`（3 份，20,486 字节，本分支新增）
 
 2026-12-27 质量闭合执行包，对应 `quality/closure-20261227` 分支（自 `main=13123b5` 拉出）：
 

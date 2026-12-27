@@ -1,0 +1,276 @@
+{
+  "workflow": "W3 weak-signal power + sparse-prior e-process (B7)",
+  "env": {
+    "python": "3.13.5",
+    "platform": "Linux-6.18.5-x86_64-with-glibc2.41",
+    "numpy": "2.5.3",
+    "seed": 20261227,
+    "data_sha256": "095b02eca021171a38ced518a7ee4948757e604f9c5d1b50cd97d16c11144b1f"
+  },
+  "n_draws": 7822,
+  "threshold_log20": 2.995732273553991,
+  "methods": [
+    "marginal_kt",
+    "order_mix_0_3",
+    "sparse_pi0p5",
+    "sparse_pi0p8"
+  ],
+  "null": {
+    "marginal_kt": {
+      "mean": 0.5813,
+      "sd": 0.8225,
+      "q95": 2.2365
+    },
+    "order_mix_0_3": {
+      "mean": 0.7062,
+      "sd": 0.8096,
+      "q95": 2.3842
+    },
+    "sparse_pi0p5": {
+      "mean": 0.7457,
+      "sd": 0.8386,
+      "q95": 2.5062
+    },
+    "sparse_pi0p8": {
+      "mean": 0.6613,
+      "sd": 0.821,
+      "q95": 2.4861
+    }
+  },
+  "real": {
+    "wan": {
+      "marginal_kt": {
+        "max_log_e": 0.5798,
+        "mc_p": 0.4380165289256198,
+        "reject_5pct": false
+      },
+      "order_mix_0_3": {
+        "max_log_e": 1.5787,
+        "mc_p": 0.11570247933884298,
+        "reject_5pct": false
+      },
+      "sparse_pi0p5": {
+        "max_log_e": 0.7776,
+        "mc_p": 0.3884297520661157,
+        "reject_5pct": false
+      },
+      "sparse_pi0p8": {
+        "max_log_e": 0.8876,
+        "mc_p": 0.2892561983471074,
+        "reject_5pct": false
+      }
+    },
+    "qian": {
+      "marginal_kt": {
+        "max_log_e": 0.0,
+        "mc_p": 1.0,
+        "reject_5pct": false
+      },
+      "order_mix_0_3": {
+        "max_log_e": 0.0,
+        "mc_p": 1.0,
+        "reject_5pct": false
+      },
+      "sparse_pi0p5": {
+        "max_log_e": 0.2986,
+        "mc_p": 0.5867768595041323,
+        "reject_5pct": false
+      },
+      "sparse_pi0p8": {
+        "max_log_e": 0.3592,
+        "mc_p": 0.512396694214876,
+        "reject_5pct": false
+      }
+    },
+    "bai": {
+      "marginal_kt": {
+        "max_log_e": 0.5798,
+        "mc_p": 0.4380165289256198,
+        "reject_5pct": false
+      },
+      "order_mix_0_3": {
+        "max_log_e": 0.2088,
+        "mc_p": 0.6942148760330579,
+        "reject_5pct": false
+      },
+      "sparse_pi0p5": {
+        "max_log_e": 0.4097,
+        "mc_p": 0.5206611570247934,
+        "reject_5pct": false
+      },
+      "sparse_pi0p8": {
+        "max_log_e": 0.2101,
+        "mc_p": 0.5785123966942148,
+        "reject_5pct": false
+      }
+    },
+    "shi": {
+      "marginal_kt": {
+        "max_log_e": 0.9163,
+        "mc_p": 0.2975206611570248,
+        "reject_5pct": false
+      },
+      "order_mix_0_3": {
+        "max_log_e": 0.4825,
+        "mc_p": 0.48760330578512395,
+        "reject_5pct": false
+      },
+      "sparse_pi0p5": {
+        "max_log_e": 0.0,
+        "mc_p": 1.0,
+        "reject_5pct": false
+      },
+      "sparse_pi0p8": {
+        "max_log_e": 0.0,
+        "mc_p": 1.0,
+        "reject_5pct": false
+      }
+    },
+    "ge": {
+      "marginal_kt": {
+        "max_log_e": 0.1098,
+        "mc_p": 0.5785123966942148,
+        "reject_5pct": false
+      },
+      "order_mix_0_3": {
+        "max_log_e": 1.2583,
+        "mc_p": 0.18181818181818182,
+        "reject_5pct": false
+      },
+      "sparse_pi0p5": {
+        "max_log_e": 1.1192,
+        "mc_p": 0.256198347107438,
+        "reject_5pct": false
+      },
+      "sparse_pi0p8": {
+        "max_log_e": 1.5769,
+        "mc_p": 0.15702479338842976,
+        "reject_5pct": false
+      }
+    }
+  },
+  "preregistered_B7": {
+    "setting": "n=5000, delta=0.05, reps=100, threshold log 20",
+    "power": {
+      "marginal_kt": 0.05,
+      "order_mix_0_3": 0.01,
+      "sparse_pi0p5": 0.03,
+      "sparse_pi0p8": 0.06
+    },
+    "mean_max_log_e": {
+      "marginal_kt": 0.7038,
+      "order_mix_0_3": 0.6806,
+      "sparse_pi0p5": 0.7478,
+      "sparse_pi0p8": 0.712
+    },
+    "prediction": "order_mix_0_3 power >= 0.8 and marginal_kt <= 0.1",
+    "verdict": "REFUTED"
+  },
+  "power_curves": {
+    "1000": {
+      "reps": 100,
+      "power": {
+        "0.0": {
+          "marginal_kt": 0.04,
+          "order_mix_0_3": 0.01,
+          "sparse_pi0p5": 0.03,
+          "sparse_pi0p8": 0.04
+        },
+        "0.02": {
+          "marginal_kt": 0.03,
+          "order_mix_0_3": 0.03,
+          "sparse_pi0p5": 0.03,
+          "sparse_pi0p8": 0.03
+        },
+        "0.05": {
+          "marginal_kt": 0.04,
+          "order_mix_0_3": 0.08,
+          "sparse_pi0p5": 0.1,
+          "sparse_pi0p8": 0.08
+        },
+        "0.1": {
+          "marginal_kt": 0.03,
+          "order_mix_0_3": 0.06,
+          "sparse_pi0p5": 0.12,
+          "sparse_pi0p8": 0.11
+        },
+        "0.2": {
+          "marginal_kt": 0.02,
+          "order_mix_0_3": 0.65,
+          "sparse_pi0p5": 0.95,
+          "sparse_pi0p8": 0.43
+        }
+      }
+    },
+    "5000": {
+      "reps": 60,
+      "power": {
+        "0.0": {
+          "marginal_kt": 0.0667,
+          "order_mix_0_3": 0.0,
+          "sparse_pi0p5": 0.0333,
+          "sparse_pi0p8": 0.05
+        },
+        "0.02": {
+          "marginal_kt": 0.0167,
+          "order_mix_0_3": 0.0333,
+          "sparse_pi0p5": 0.0667,
+          "sparse_pi0p8": 0.0833
+        },
+        "0.05": {
+          "marginal_kt": 0.0167,
+          "order_mix_0_3": 0.0167,
+          "sparse_pi0p5": 0.0333,
+          "sparse_pi0p8": 0.0333
+        },
+        "0.1": {
+          "marginal_kt": 0.05,
+          "order_mix_0_3": 0.0833,
+          "sparse_pi0p5": 0.1167,
+          "sparse_pi0p8": 0.0833
+        },
+        "0.2": {
+          "marginal_kt": 0.0667,
+          "order_mix_0_3": 1.0,
+          "sparse_pi0p5": 1.0,
+          "sparse_pi0p8": 1.0
+        }
+      }
+    }
+  },
+  "growth_and_sample_size": {
+    "0.02": {
+      "mean_log_growth_per_step_full": -0.025981,
+      "sd_full": 0.002918,
+      "mean_log_growth_per_step_second_half": -0.023524,
+      "sd_second_half": 0.004303,
+      "required_n_approx_from_second_half": null,
+      "note": "全程均值在 δ≤0.1 为负：高阶上下文的 KT 冗余在 n=5000 尚未被弱信号 KL 增益覆盖"
+    },
+    "0.05": {
+      "mean_log_growth_per_step_full": -0.021325,
+      "sd_full": 0.002692,
+      "mean_log_growth_per_step_second_half": -0.018796,
+      "sd_second_half": 0.004747,
+      "required_n_approx_from_second_half": null,
+      "note": "全程均值在 δ≤0.1 为负：高阶上下文的 KT 冗余在 n=5000 尚未被弱信号 KL 增益覆盖"
+    },
+    "0.1": {
+      "mean_log_growth_per_step_full": -0.009807,
+      "sd_full": 0.003606,
+      "mean_log_growth_per_step_second_half": -0.00364,
+      "sd_second_half": 0.005949,
+      "required_n_approx_from_second_half": null,
+      "note": "全程均值在 δ≤0.1 为负：高阶上下文的 KT 冗余在 n=5000 尚未被弱信号 KL 增益覆盖"
+    },
+    "0.2": {
+      "mean_log_growth_per_step_full": 0.04154,
+      "sd_full": 0.004369,
+      "mean_log_growth_per_step_second_half": 0.056508,
+      "sd_second_half": 0.00688,
+      "required_n_approx_from_second_half": 54,
+      "note": "全程均值在 δ≤0.1 为负：高阶上下文的 KT 冗余在 n=5000 尚未被弱信号 KL 增益覆盖"
+    }
+  },
+  "elapsed_s": 91.96
+}

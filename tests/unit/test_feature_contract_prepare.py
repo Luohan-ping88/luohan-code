@@ -131,6 +131,25 @@ def test_prepare_wraps_contract_error_for_caller_semantics():
         )
 
 
+def test_prepare_reraises_contract_error_without_wrapper():
+    """不传 error_wrapper 时必须原样抛 FeatureContractError，禁止被吞成默认特征。"""
+    frame = _base_frame().drop(columns=["f_a", "f_b"])
+    engineer = _RecordingEngineer(frame)
+    contract = ct.FeatureContract(
+        feature_cols=("f_a", "f_b", "f_c", "f_d", "f_e"),
+        use_version=True,
+    )
+
+    with pytest.raises(ct.FeatureContractError):
+        ct.prepare_inference_frame(
+            pd.DataFrame({"period": [1]}),
+            engineer,
+            contract=contract,
+            missing_ratio_limit=0.2,
+            log_prefix="[t] ",
+        )
+
+
 def test_prepare_resolves_fallback_contract():
     engineer = _RecordingEngineer(_base_frame())
     prepared = ct.prepare_inference_frame(

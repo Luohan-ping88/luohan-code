@@ -165,6 +165,37 @@ class TestCachedConfigLoader:
     def test_missing_file_returns_none(self, tmp_path):
         assert load_cached_feature_config([tmp_path]) is None
 
+    def test_flat_shape_is_normalized(self, tmp_path):
+        """旧版缓存是扁平结构（无 best_config 包裹），必须同样归一，不得回落默认阈值。"""
+        import json
+
+        (tmp_path / "best_feature_config.json").write_text(
+            json.dumps({"select_top": 12, "feature_selection_method": "lasso"}),
+            encoding="utf-8",
+        )
+        cfg = load_cached_feature_config([tmp_path])
+        assert cfg == {"select_top": 12, "feature_selection_method": "lasso"}
+
+    def test_corrupt_file_is_skipped_for_next_dir(self, tmp_path, caplog):
+        """坏 JSON 只能告警并继续找下一个目录；静默放弃会退回默认 select_top。"""
+        import json
+
+        bad = tmp_path / "bad"
+        good = tmp_path / "good"
+        bad.mkdir()
+        good.mkdir()
+        (bad / "best_feature_config.json").write_text("{not-json", encoding="utf-8")
+        (good / "best_feature_config.json").write_text(
+            json.dumps({"best_config": {"select_top": 20, "feature_selection_method": "rfe"}}),
+            encoding="utf-8",
+        )
+
+        with caplog.at_level("WARNING"):
+            cfg = load_cached_feature_config([bad, good])
+
+        assert cfg == {"select_top": 20, "feature_selection_method": "rfe"}
+        assert "失败" in caplog.text
+
 
 class TestSchedulerThinWrappers:
     """auto_scheduler_v8 只做薄封装：判定全部委托给 core.features.contract。"""

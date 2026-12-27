@@ -71,6 +71,7 @@ from src.core.features.contract import (
     FeatureContractError,
     align_features_to_contract,
     prepare_inference_frame,
+    prepare_training_frame,
     resolve_contract_feature_cols,
 )
 from src.core.features.feature_version_manager import (
@@ -2656,12 +2657,15 @@ class AutoSchedulerV8(TaskHandlersMixin):
 
             self.log_status("增量训练", "特征工程", 30)
             engineer = FeatureEngineer()
-            df_features = engineer.extract_all_features(
+            # 【阶段 2·训练特征装配单点】抽取约定统一由 contract.prepare_training_frame 给出
+            _tf = prepare_training_frame(
                 df,
+                engineer,
                 select_top=best_config["select_top"],
                 feature_selection_method=best_config["feature_selection_method"],
                 honor_contract=True,
             )
+            df_features = _tf.frame
 
             # 【V10.6修复】确保特征列与深度训练时保存的特征版本完全一致
             df_features = self._ensure_feature_consistency(df_features)
@@ -2937,28 +2941,15 @@ class AutoSchedulerV8(TaskHandlersMixin):
 
             best_config = self._get_best_feature_config(force_validate=False)
             engineer = FeatureEngineer()
-            df_features = engineer.extract_all_features(
+            # 【阶段 2·训练特征装配单点】抽取约定统一由 contract.prepare_training_frame 给出
+            _tf = prepare_training_frame(
                 df,
+                engineer,
                 select_top=best_config.get("select_top"),
                 feature_selection_method=best_config.get("feature_selection_method"),
                 honor_contract=True,
             )
-            feature_cols = [
-                c
-                for c in df_features.columns
-                if c
-                not in [
-                    "date",
-                    "period",
-                    "full_number",
-                    "parse_line",
-                    "wan",
-                    "qian",
-                    "bai",
-                    "shi",
-                    "ge",
-                ]
-            ]
+            df_features, feature_cols = _tf.frame, _tf.feature_cols
             out = run_hyperparameter_optimization(
                 df_features, feature_cols, time_budget_min=15, n_iterations=10, persist=True
             )

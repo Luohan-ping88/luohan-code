@@ -3,9 +3,6 @@
 V10.0: Stacking+HMM+Copula+BSTS+Mamba+iTransformer + 贝叶斯不确定性量化
 """
 import os
-import smtplib
-import socket
-import ssl
 
 import numpy as np
 
@@ -17,7 +14,12 @@ from src.core.utils.atomic_io import atomic_write_json
 from src.core.utils.logger import logger
 from src.core.utils.time_utils import now_utc8
 
-from .email_sender import EmailSender, generate_html_report
+from .email_sender import (
+    EmailAuthError,
+    EmailSender,
+    EmailSendError,
+    generate_html_report,
+)
 
 
 def _send_report_deadline_hm() -> tuple[int, int]:
@@ -1554,37 +1556,37 @@ Kendall's tau: {analysis_data['copula']['max_tau']:.4f}
             logger.info(f"  邮件发送成功: {recipient_email}")
             email_sent = True
             break
-        except smtplib.SMTPAuthenticationError as auth_err:
+        except EmailAuthError as auth_err:
             logger.error(f"  SMTP认证失败（账号或授权码错误），不再重试: {auth_err}")
             break
-        # O-74: ssl.SSLError 是 OSError 子类、**不是** SMTPException 子类。
-        # 2026-10-13 实测 send_report 首轮抛 [SSL: WRONG_VERSION_NUMBER]（对端瞬时非TLS响应），
-        # 旧代码落入下方通用 except Exception 直接 break ⇒ 内层 3 次重试形同虚设，
-        # 全靠 WorkflowOrchestrator 外层重试兜底。此处并入重试分支，语义与 SMTPException 一致。
-        #
-        # O-74-D（2026-10-14 补全）：同类瞬时故障不止 SSL——socket.gaierror（DNS 瞬时失败）、
-        # TimeoutError / ConnectionError（含 Reset/Refused/Aborted）**同样**是 OSError 族、
-        # 同样不是 SMTPException 子类，10-13 只补了 ssl.SSLError ⇒ 其余仍会落进通用 except
-        # 直接 break，**同一根因的丢信风险原样保留**。此处显式全部并入。
-        # 刻意**不含** FileNotFoundError / PermissionError 等非瞬时 OSError 子类 —— 对
-        # 配置/附件类错误做 3 次重试只会白白拖长 50s，无收益。
-        # 注意顺序：SMTPAuthenticationError 分支在前（它是 SMTPException 子类），不受影响。
-        except (
-            smtplib.SMTPException,
-            ssl.SSLError,
-            socket.gaierror,
-            TimeoutError,
-            ConnectionError,
-        ) as smtp_err:
-            if attempt < max_retries - 1:
+        # 【2026-12-27 邮件异常体系】底层 smtplib/ssl/socket 异常已由 email_sender
+        # 统一翻译为 EmailSendError 子类并给出 ``retryable``：
+        #   - connection（SSL 握手/DNS/连接重置）、timeout、protocol（SMTP 4xx/5xx、
+        #     服务器断开）→ 瞬时，走满 max_retries（5/15/30s）；
+        #   - recipient（收件人/发件人被拒）、unknown（含 FileNotFoundError 等
+        #     非瞬时 OSError）→ 重试无收益，1 次即退出。
+        # 迁移前该分支是 `except (SMTPException, SSLError, gaierror, TimeoutError,
+        # ConnectionError)` + 最后一道宽泛 `except Exception`；族边界靠记忆维护
+        # （O-74 丢信事故根因）。现改为按分类属性决策，未知异常也有明确归属。
+        except EmailSendError as send_err:
+            if send_err.retryable and attempt < max_retries - 1:
                 delay = retry_delays[attempt] if attempt < len(retry_delays) else 30
-                logger.warning(f"  SMTP/SSL错误第{attempt+1}次，{delay}秒后重试: {smtp_err}")
+                logger.warning(
+                    f"  邮件发送{send_err.category}类错误第{attempt+1}次，{delay}秒后重试: {send_err}"
+                )
                 time.sleep(delay)
+            elif send_err.retryable:
+                logger.error(
+                    f"  邮件发送{send_err.category}类错误，已达最大重试次数: {send_err}",
+                    exc_info=True,
+                )
             else:
-                logger.error(f"  SMTP发送失败，已达最大重试次数: {smtp_err}")
-        except Exception as e:  # 【保留宽泛·已评估】邮件发送最后一道兜底：未知异常必须终止本轮发送但不能拖垮报告/归档主链；已 ERROR+堆栈留痕，监控 email_sent/email_attempted 与 logs/system.log
-            logger.error(f"  邮件发送异常: {e!s}", exc_info=True)
-            break
+                # 收件人/未知类：不再重试，但必须 ERROR + 堆栈留痕
+                # （监控口径：email_sent/email_attempted 与 logs/system.log）
+                logger.error(
+                    f"  邮件发送失败({send_err.category})，不再重试: {send_err!s}", exc_info=True
+                )
+                break
 
     # 【去重·落盘】仅在真正发送成功后标记 status=sent（修复：原实现在发送前就写锁，
     # 若发送失败仍误判已发，会导致合法重发被 6h 窗口拦截而丢信）。

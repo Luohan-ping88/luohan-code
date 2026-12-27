@@ -295,14 +295,21 @@ if __name__ == "__main__":
         print("数据不可用")
         raise SystemExit(2)
     eng = FeatureEngineer(enable_parallel=False)
-    feats = eng.extract_all_features(
-        data, select_top=None, feature_selection_method="rfe",
-        detect_drift=False, enable_scaler=False, honor_contract=True,
+    # 【阶段 2·训练特征装配单点】原为直调 extract_all_features（参数与默认口径一致）
+    from src.core.features.contract import prepare_training_frame
+
+    _tf = prepare_training_frame(
+        data,
+        eng,
+        select_top=None,
+        feature_selection_method="rfe",
+        detect_drift=False,
+        enable_scaler=False,
+        honor_contract=True,
+        base_columns=("period", "date", "full_number", "parse_line") + tuple(POSITIONS),
+        log_prefix="[特征组门] ",
     )
-    fcols = [
-        c for c in feats.columns
-        if c not in ("period", "date", "full_number", "parse_line") + POSITIONS
-    ]
+    feats, fcols = _tf.frame, _tf.feature_cols
     state = run_gate(feats, fcols)
     ok = save_state(state)
     print(f"守门完成: {state['n_groups']} 组 × 位置, {state['n_tests']} 项检验, state 落盘={ok}")

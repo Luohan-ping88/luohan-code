@@ -88,6 +88,15 @@ class InferenceFrame:
     contract: FeatureContract
 
 
+@dataclass(frozen=True)
+class TrainingFrame:
+    """训练/策略评估期特征装配结果：特征表 + 模型特征列。"""
+
+    frame: object
+    feature_cols: list[str]
+    use_contract: bool
+
+
 
 def _default_version_loader() -> Mapping | None:
     from src.core.features.feature_version_manager import get_feature_version_manager
@@ -347,6 +356,96 @@ def prepare_inference_frame(
     feature_cols = split_feature_columns(frame.columns)
     logger.info("%s特征工程完成: %d 个特征", log_prefix, len(feature_cols))
     return InferenceFrame(frame=frame, feature_cols=feature_cols, contract=resolved)
+
+
+def training_extract_kwargs(
+    *,
+    select_top: int | None = None,
+    feature_selection_method: str | None = "rfe",
+    honor_contract: bool = True,
+    detect_drift: bool = False,
+    enable_scaler: bool = False,
+) -> dict:
+    """训练/策略评估期特征抽取的**唯一调用约定**。
+
+    历史问题（阶段 2）：训练链在 ``tasks/training.py``、``auto_scheduler_v8``、
+    ``strategy_evaluator``、``dynamic_validator`` 各自拼装 ``extract_all_features``
+    的关键字参数，``honor_contract`` / ``detect_drift`` / ``enable_scaler`` 的取法
+    不一致，列顺序漂移可绕开契约单点。此处与 :func:`inference_extract_kwargs`
+    对称，把训练侧约定固化为一处；参数逐项与迁移前调用一致，不改数值。
+    """
+    return {
+        "select_top": select_top,
+        "feature_selection_method": feature_selection_method,
+        "honor_contract": honor_contract,
+        "detect_drift": detect_drift,
+        "enable_scaler": enable_scaler,
+    }
+
+
+def prepare_training_frame(
+    df,
+    engineer,
+    *,
+    select_top: int | None = None,
+    feature_selection_method: str | None = "rfe",
+    honor_contract: bool = True,
+    detect_drift: bool = False,
+    enable_scaler: bool = False,
+    use_contract: bool = False,
+    aligner: Callable[[object], object] | None = None,
+    feature_cols_resolver: Callable[[object], list[str]] | None = None,
+    base_columns: Sequence[str] = BASE_COLUMNS,
+    log_prefix: str = "[训练特征] ",
+) -> TrainingFrame:
+    """训练/策略评估期特征装配单点：特征工程 →（可选）契约对齐 → 计算特征列。
+
+    行为与迁移前的各处直调逐项等价：抽取参数由 :func:`training_extract_kwargs`
+    给出；``aligner`` 用于契约模式下调用方既有的「按模型 feature_cols 对齐」；
+    ``feature_cols_resolver`` 用于契约模式下直接采用模型登记的列清单。
+
+    Args:
+        df: 原始历史数据。
+        engineer: ``FeatureEngineer`` 实例。
+        select_top: 传给特征工程的 select_top；契约模式传 None（全量后对齐）。
+        feature_selection_method: 特征选择方法。
+        honor_contract: 是否遵守契约（训练链历史为 True）。
+        detect_drift: 是否检测漂移（训练链历史为 False）。
+        enable_scaler: 是否启用缩放（训练链历史为 False）。
+        use_contract: 迁移前的「契约模式」判定结果，仅用于结果标记与日志。
+        aligner: 契约对齐回调（如 ``StrategyEvaluator._align_features_to_model``）。
+        feature_cols_resolver: 契约模式下取特征列的回调；None 时按列排除基础列。
+        base_columns: 非特征基础列。
+        log_prefix: 日志前缀。
+
+    Returns:
+        :class:`TrainingFrame`：特征表、模型特征列、契约模式标记。
+    """
+    kwargs = training_extract_kwargs(
+        select_top=select_top,
+        feature_selection_method=feature_selection_method,
+        honor_contract=honor_contract,
+        detect_drift=detect_drift,
+        enable_scaler=enable_scaler,
+    )
+    frame = engineer.extract_all_features(df, **kwargs)
+    if use_contract and aligner is not None:
+        frame = aligner(frame)
+    if feature_cols_resolver is not None and use_contract:
+        feature_cols = list(feature_cols_resolver(frame))
+    else:
+        feature_cols = split_feature_columns(frame.columns, base_columns=base_columns)
+    logger.info(
+        "%s特征工程完成: %d 行 × %d 特征列 (契约模式=%s, select_top=%s, method=%s)",
+        log_prefix,
+        len(frame),
+        len(feature_cols),
+        use_contract,
+        select_top,
+        feature_selection_method,
+    )
+    return TrainingFrame(frame=frame, feature_cols=feature_cols, use_contract=use_contract)
+
 
 
 

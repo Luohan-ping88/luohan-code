@@ -26,6 +26,7 @@ from src.core.config import DATA_DIR, MODELS_DIR
 from src.core.data.collector import PL5DataCollector
 from src.core.evaluation import proper_scoring_gate as _psg
 from src.core.evaluation import regime_policy as _regime
+from src.core.features.contract import prepare_training_frame
 from src.core.features.engineer import FeatureEngineer
 from src.core.models.enhanced_predictor import EnhancedPL5Predictor
 from src.core.utils.atomic_io import atomic_write_json
@@ -263,18 +264,27 @@ class StrategyEvaluator:
                 return self.predictor.is_trained
 
             if use_contract:
-                df_features = self.engineer.extract_all_features(
-                    df_train, select_top=None, feature_selection_method="rfe"
+                _tf = prepare_training_frame(
+                    df_train,
+                    self.engineer,
+                    select_top=None,
+                    feature_selection_method="rfe",
+                    use_contract=True,
+                    aligner=self._align_features_to_model,
+                    feature_cols_resolver=lambda _f: list(self.prediction_feature_cols),
+                    log_prefix="[R2 重训练] ",
                 )
-                df_features = self._align_features_to_model(df_features)
-                feature_cols = self.prediction_feature_cols
             else:
-                select_top = self.feature_config.get("select_top")
-                method = self.feature_config.get("feature_selection_method", "rfe")
-                df_features = self.engineer.extract_all_features(
-                    df_train, select_top=select_top, feature_selection_method=method
+                _tf = prepare_training_frame(
+                    df_train,
+                    self.engineer,
+                    select_top=self.feature_config.get("select_top"),
+                    feature_selection_method=self.feature_config.get(
+                        "feature_selection_method", "rfe"
+                    ),
+                    log_prefix="[R2 重训练] ",
                 )
-                feature_cols = [c for c in df_features.columns if c not in NON_FEATURE_COLS]
+            df_features, feature_cols = _tf.frame, _tf.feature_cols
 
             # fit 需要位置目标列（wan/qian/...）；确保特征矩阵保留它们
             for p in POSITION_NAMES:
@@ -604,18 +614,27 @@ class StrategyEvaluator:
         try:
             use_contract = self._ensure_prediction_features()
             if use_contract:
-                df_features = self.engineer.extract_all_features(
-                    df_train, select_top=None, feature_selection_method="rfe"
+                _tf = prepare_training_frame(
+                    df_train,
+                    self.engineer,
+                    select_top=None,
+                    feature_selection_method="rfe",
+                    use_contract=True,
+                    aligner=self._align_features_to_model,
+                    feature_cols_resolver=lambda _f: list(self.prediction_feature_cols),
+                    log_prefix="[前缀特征] ",
                 )
-                df_features = self._align_features_to_model(df_features)
-                feature_cols = list(self.prediction_feature_cols)
             else:
-                select_top = self.feature_config.get("select_top")
-                method = self.feature_config.get("feature_selection_method", "rfe")
-                df_features = self.engineer.extract_all_features(
-                    df_train, select_top=select_top, feature_selection_method=method
+                _tf = prepare_training_frame(
+                    df_train,
+                    self.engineer,
+                    select_top=self.feature_config.get("select_top"),
+                    feature_selection_method=self.feature_config.get(
+                        "feature_selection_method", "rfe"
+                    ),
+                    log_prefix="[前缀特征] ",
                 )
-                feature_cols = [c for c in df_features.columns if c not in NON_FEATURE_COLS]
+            df_features, feature_cols = _tf.frame, _tf.feature_cols
 
             if df_features is None or len(df_features) == 0:
                 return (None, None)
@@ -966,18 +985,27 @@ class StrategyEvaluator:
         use_contract = self._ensure_prediction_features()
 
         if use_contract:
-            df_features = self.engineer.extract_all_features(
-                df_raw, select_top=None, feature_selection_method="rfe"
+            _tf = prepare_training_frame(
+                df_raw,
+                self.engineer,
+                select_top=None,
+                feature_selection_method="rfe",
+                use_contract=True,
+                aligner=self._align_features_to_model,
+                log_prefix="[策略评估特征] ",
             )
-            df_features = self._align_features_to_model(df_features)
         else:
             if select_top is None and self.feature_config is not None:
                 select_top = self.feature_config.get("select_top")
             method = (self.feature_config or {}).get("feature_selection_method", "rfe")
-            df_features = self.engineer.extract_all_features(
-                df_raw, select_top=select_top, feature_selection_method=method
+            _tf = prepare_training_frame(
+                df_raw,
+                self.engineer,
+                select_top=select_top,
+                feature_selection_method=method,
+                log_prefix="[策略评估特征] ",
             )
-        return df_features
+        return _tf.frame
 
     def evaluate_strategy(
         self,
@@ -1383,10 +1411,14 @@ class StrategyEvaluator:
             logger.info(
                 f"evaluate_all_strategies: 使用特征配置 select_top={select_top}, method={method}（与训练一致）"
             )
-            df_features = self.engineer.extract_all_features(
-                df_train_feat, select_top=select_top, feature_selection_method=method
+            _tf = prepare_training_frame(
+                df_train_feat,
+                self.engineer,
+                select_top=select_top,
+                feature_selection_method=method,
+                log_prefix="[全策略评估特征] ",
             )
-            feature_cols = [col for col in df_features.columns if col not in NON_FEATURE_COLS]
+            df_features, feature_cols = _tf.frame, _tf.feature_cols
 
         logger.info(f"特征列数: {len(feature_cols)}")
 

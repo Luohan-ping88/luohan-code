@@ -7,6 +7,7 @@ import os
 
 from src.app.scheduler.helpers import _out_of_sample_top1
 from src.core.config import LOGS_DIR
+from src.core.features.contract import prepare_training_frame
 from src.core.features.feature_version_manager import get_feature_version_manager
 from src.core.utils.errors import (
     ConfigError,
@@ -80,29 +81,16 @@ def run_train(self):
 
         self.log_status("深度学习", "特征工程", 20)
         engineer = FeatureEngineer()
-        df_features = engineer.extract_all_features(
+        # 【阶段 2·训练特征装配单点】原为直调 engineer.extract_all_features，
+        # 抽取约定（honor_contract/select_top/method）现统一由 contract 模块给出口径。
+        _tf = prepare_training_frame(
             df,
+            engineer,
             select_top=best_config["select_top"],
             feature_selection_method=best_config["feature_selection_method"],
             honor_contract=True,
         )
-
-        feature_cols = [
-            col
-            for col in df_features.columns
-            if col
-            not in [
-                "date",
-                "period",
-                "full_number",
-                "parse_line",
-                "wan",
-                "qian",
-                "bai",
-                "shi",
-                "ge",
-            ]
-        ]
+        df_features, feature_cols = _tf.frame, _tf.feature_cols
         # 【2026-10-06 事故修复·训练侧净化(断根)】df 含 15 个 R8 契约外遗漏池
         # ride-along 列(观察用, 未经 RFE/FDR 门控)。上述推导按「全部非标签列」
         # 取列会把它们混进训练矩阵(v20261006_002113 实证: trained_feature_dim=186,

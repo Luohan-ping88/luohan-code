@@ -1,0 +1,55 @@
+diff --git a/.github/workflows/ci-cd.yml b/.github/workflows/ci-cd.yml
+index 55fd16e..0283935 100644
+--- a/.github/workflows/ci-cd.yml
++++ b/.github/workflows/ci-cd.yml
+@@ -2,9 +2,19 @@ name: CI
+ 
+ on:
+   push:
+-    branches: [main]
++    branches: [main, "quality/**"]
+   pull_request:
+     branches: [main]
++  # 手动触发：用于在不产生新提交的前提下复跑门禁/取一次真实 run URL。
++  workflow_dispatch:
++
++concurrency:
++  # 同一分支的新推送取消旧运行，避免排队积压；main 上不取消（保留每次基线证据）。
++  group: ci-${{ github.ref }}
++  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
++
++permissions:
++  contents: read
+ 
+ jobs:
+   lint:
+@@ -25,7 +35,10 @@ jobs:
+       # SDD Spec v5.0 Task-02 / Q-01: CI gate = 默认口径 = ruff.toml 生效选择器，
+       # 作用域限定 src + scripts（与 Gate 3 测量口径一致；tests/src/ai/monitor 属
+       # 盘点口径 inventory，不计入 CI gate）。ruff.toml 当前仅选 E4,E7,E9,F,I,W,RUF100。
+-      - name: Run ruff check (gate scope: src + scripts)
++      # 【2026-12-27 修复】原 name 值含未加引号的 ": "（"gate scope: src + scripts"），
++      # 整份 YAML 因此解析失败 → 该工作流从未产生过任何 job（history 152 次全为
++      # startup_failure）。此处加引号，恢复 CI 实际执行。
++      - name: "Run ruff check (gate scope: src + scripts)"
+         run: ruff check src scripts --output-format=github
+ 
+       # SDD Spec v6 IN-03 / Q-03(a): 巨型文件"只减不增"门禁。
+@@ -68,6 +81,17 @@ jobs:
+       - name: Run pytest + coverage (SDD v2.1 §5.4)
+         run: python -m pytest tests -q --cov=src --cov-report=term-missing --cov-report=json
+ 
++      # 【2026-12-27】覆盖率基线 provenance：把本次 run 的 coverage.json 作为产物留存，
++      # 供「基线数字来自哪次 CI」可复核（下载后直接喂 coverage_gate --snapshot）。
++      - name: Upload coverage.json (provenance artifact)
++        if: always()
++        uses: actions/upload-artifact@v4
++        with:
++          name: coverage-json
++          path: coverage.json
++          if-no-files-found: warn
++          retention-days: 30
++
+       - name: Coverage ratchet gate (no regression, SDD v2.1 §5.4)
+         run: python scripts/lint/coverage_gate.py --check
+ 

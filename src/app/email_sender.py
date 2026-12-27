@@ -5,6 +5,7 @@ V10.0版本 - 全彩色清晰版
 import json
 import os
 import smtplib
+import socket
 import ssl
 import time
 from email.mime.multipart import MIMEMultipart
@@ -14,6 +15,126 @@ from typing import Any
 
 from src.core.utils.logger import logger
 from src.core.utils.time_utils import now_utc8
+
+# ─────────────────────────────────────────────────────────────────────────────
+# 【2026-12-27 邮件异常体系】把 smtplib / ssl / socket 的底层异常翻译成带分类的
+# 领域异常，调用方按「是否可重试」决策，不再依赖 except Exception 兜底。
+#
+# 历史问题：analyze_and_send 的邮件重试链用 `except (SMTPException, SSLError,
+# gaierror, TimeoutError, ConnectionError)` 拼装瞬时故障族 + 最后一道
+# `except Exception` 兜底 —— 族的边界靠记忆维护，新增故障类型要么被静默归入
+# 「未知」1 次即放弃（丢信），要么被误判为可重试而白等 50s。
+# ─────────────────────────────────────────────────────────────────────────────
+
+
+class EmailSendError(Exception):
+    """邮件发送异常基类：所有发信失败都归一到本族。
+
+    Attributes:
+        category: 分类标签（auth/connection/timeout/recipient/protocol/unknown）。
+        retryable: 是否值得在同一周期内重试（瞬时故障 True，配置/收件人问题 False）。
+        original: 触发本异常的底层异常（保留堆栈因果）。
+    """
+
+    category = "unknown"
+    retryable = False
+
+    def __init__(self, message: str, *, original: BaseException | None = None):
+        super().__init__(message)
+        self.original = original
+
+    def __str__(self) -> str:  # pragma: no cover - 仅日志格式
+        base = super().__str__()
+        return f"[{self.category}] {base}"
+
+
+class EmailAuthError(EmailSendError):
+    """认证失败（账号/授权码错误）：重试无意义。"""
+
+    category = "auth"
+    retryable = False
+
+
+class EmailConnectionError(EmailSendError):
+    """连接层故障（TLS/握手/DNS/连接重置）：瞬时，可重试。"""
+
+    category = "connection"
+    retryable = True
+
+
+class EmailTimeoutError(EmailSendError):
+    """超时（连接/读写）：瞬时，可重试。"""
+
+    category = "timeout"
+    retryable = True
+
+
+class EmailRecipientError(EmailSendError):
+    """收件人/发件人被拒：改配置才有意义，重试无意义。"""
+
+    category = "recipient"
+    retryable = False
+
+
+class EmailProtocolError(EmailSendError):
+    """SMTP 协议层错误（4xx/5xx 响应、连接被服务器断开）：可重试。"""
+
+    category = "protocol"
+    retryable = True
+
+
+class EmailUnknownError(EmailSendError):
+    """未归类的发送失败：保守按「不可重试」处理，但必须留痕。"""
+
+    category = "unknown"
+    retryable = False
+
+
+# 分类映射表：顺序即匹配优先级（先具体后笼统）。
+_CATEGORY_TYPES: dict[str, type[EmailSendError]] = {
+    "auth": EmailAuthError,
+    "connection": EmailConnectionError,
+    "timeout": EmailTimeoutError,
+    "recipient": EmailRecipientError,
+    "protocol": EmailProtocolError,
+    "unknown": EmailUnknownError,
+}
+
+
+def classify_email_exception(exc: BaseException) -> type[EmailSendError]:
+    """把底层异常映射到异常类（纯函数，便于单测逐一覆盖分支）。
+
+    判定顺序（先具体后笼统）：
+
+    1. 已是 :class:`EmailSendError` → 原样；
+    2. ``SMTPAuthenticationError`` → 认证；
+    3. 收件人/发件人被拒（``SMTPRecipientsRefused`` / ``SMTPSenderRefused``）→ 收件人；
+    4. ``TimeoutError``（含 ``socket.timeout``）→ 超时；
+    5. ``ssl.SSLError`` / ``socket.gaierror`` / ``ConnectionError`` → 连接（瞬时）；
+    6. 其余 ``SMTPException`` → 协议；
+    7. 其他（含 ``FileNotFoundError`` 等非瞬时 OSError）→ 未知（不可重试）。
+    """
+    if isinstance(exc, EmailSendError):
+        return type(exc)
+    if isinstance(exc, smtplib.SMTPAuthenticationError):
+        return EmailAuthError
+    if isinstance(exc, (smtplib.SMTPRecipientsRefused, smtplib.SMTPSenderRefused)):
+        return EmailRecipientError
+    if isinstance(exc, TimeoutError):
+        return EmailTimeoutError
+    if isinstance(exc, (ssl.SSLError, socket.gaierror, ConnectionError)):
+        return EmailConnectionError
+    if isinstance(exc, smtplib.SMTPException):
+        return EmailProtocolError
+    return EmailUnknownError
+
+
+def wrap_email_exception(exc: BaseException) -> EmailSendError:
+    """构造分类后的邮件异常实例（保留原始异常为 ``original``）。"""
+    cls = classify_email_exception(exc)
+    if isinstance(exc, EmailSendError):
+        return exc
+    return cls(str(exc) or cls.__name__, original=exc)
 
 
 class EmailSender:
@@ -34,30 +155,42 @@ class EmailSender:
     def send_report(
         self, recipient_email: str, subject: str, html_content: str, text_content: str | None = None  # 需人工确认（隐式 Optional）
     ):
-        """发送报告邮件
+        """发送报告邮件。
 
         Raises:
-            smtplib.SMTPException: SMTP通信错误，由外层 execute_with_retry 处理重试
-            Exception: 其他异常，同样由外层重试机制处理
+            EmailAuthError: 认证失败（不可重试）
+            EmailRecipientError: 收件人/发件人被拒（不可重试）
+            EmailConnectionError: TLS/DNS/连接类瞬时故障（可重试）
+            EmailTimeoutError: 超时（可重试）
+            EmailProtocolError: SMTP 协议错误（可重试）
+            EmailUnknownError: 其他未知失败（不可重试，必须留痕）
+
+        所有底层异常统一翻译为 :class:`EmailSendError` 子类（``raise ... from exc``
+        保留原始堆栈），调用方按 ``retryable`` 决定是否重试，无需再写宽泛兜底。
         """
-        # 创建邮件对象
-        msg = MIMEMultipart("alternative")
-        msg["From"] = self.sender_email
-        msg["To"] = recipient_email
-        msg["Subject"] = subject
+        try:
+            # 创建邮件对象
+            msg = MIMEMultipart("alternative")
+            msg["From"] = self.sender_email
+            msg["To"] = recipient_email
+            msg["Subject"] = subject
 
-        # 添加纯文本内容
-        if text_content:
-            msg.attach(MIMEText(text_content, "plain", "utf-8"))
+            # 添加纯文本内容
+            if text_content:
+                msg.attach(MIMEText(text_content, "plain", "utf-8"))
 
-        # 添加HTML内容
-        msg.attach(MIMEText(html_content, "html", "utf-8"))
+            # 添加HTML内容
+            msg.attach(MIMEText(html_content, "html", "utf-8"))
 
-        # 连接SMTP服务器并发送
-        context = ssl.create_default_context()
-        with smtplib.SMTP_SSL(self.smtp_server, self.smtp_port, context=context) as server:
-            server.login(self.sender_email, self.auth_code)
-            server.sendmail(self.sender_email, recipient_email, msg.as_string())
+            # 连接SMTP服务器并发送
+            context = ssl.create_default_context()
+            with smtplib.SMTP_SSL(self.smtp_server, self.smtp_port, context=context) as server:
+                server.login(self.sender_email, self.auth_code)
+                server.sendmail(self.sender_email, recipient_email, msg.as_string())
+        except EmailSendError:
+            raise
+        except Exception as exc:  # 【保留宽泛·已评估】适配层边界：把底层任意异常翻译成带分类的 EmailSendError 后立即重抛，不吞异常
+            raise wrap_email_exception(exc) from exc
 
         logger.info(f"✓ 邮件发送成功: {recipient_email}")
         return True
@@ -192,7 +325,7 @@ def send_degraded_drift_notice(drift_state: dict, period: str, logs_dir) -> bool
                     logger.warning(f"[degraded-notice] 去重锁写入失败(非阻断): {_we}")
                 logger.info(f"✓ 降级通知发送成功: {cred['recipient']}")
                 return True
-            except smtplib.SMTPAuthenticationError as auth_err:
+            except (EmailAuthError, smtplib.SMTPAuthenticationError) as auth_err:
                 logger.error(f"[degraded-notice] SMTP认证失败，不再重试: {auth_err}")
                 return False
             except Exception as _se:  # 边界统一捕获异常并记录（含异常对象）

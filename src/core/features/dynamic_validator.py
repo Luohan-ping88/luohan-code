@@ -119,23 +119,35 @@ class DynamicFeatureValidator:
                 logger.info(f"[动态验证] 组合 {config['name']} 启用特征组: {_fg}")
             else:
                 engineer = self.engineer
-            df_features = engineer.extract_all_features(
+            # 【阶段 2·训练特征装配单点】抽取约定统一由 contract.prepare_training_frame 给出；
+            # 有效特征列按历史口径剔除 8 个基础列（本模块不含 parse_line）。
+            from src.core.features.contract import prepare_training_frame
+
+            _tf = prepare_training_frame(
                 df,
+                engineer,
                 select_top=config["select_top"],
                 feature_selection_method=config["feature_selection_method"],
+                base_columns=(
+                    "period",
+                    "date",
+                    "full_number",
+                    "wan",
+                    "qian",
+                    "bai",
+                    "shi",
+                    "ge",
+                ),
+                log_prefix="[动态验证] ",
             )
+            df_features, feature_cols = _tf.frame, _tf.feature_cols
             # region debug-point validate-combination-features-done
             logger.debug(
                 f"[DEBUG] 特征组合 {config['name']}: 特征提取完成，特征数: {len(df_features.columns)}"
             )
             # endregion
 
-            # 提取特征列
-            feature_cols = [
-                col
-                for col in df_features.columns
-                if col not in ["period", "date", "full_number", "wan", "qian", "bai", "shi", "ge"]
-            ]
+            # 提取特征列（已由单点按同一基础列口径给出，此处不再重复推导）
 
             # 划分训练集和测试集
             test_size = 20

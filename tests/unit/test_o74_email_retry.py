@@ -13,6 +13,12 @@
 本锁不复制生产逻辑，而是用 AST 从 ``src/app/analyze_and_send.py`` **抽取真实的
 邮件重试 for 循环 / 完成打点 if 块**并执行（exec），保证锁的是生产代码本身。
 
+【2026-12-27 邮件异常体系】生产侧已把 smtplib/ssl/socket 异常统一翻译为
+``EmailSendError`` 子类（auth/connection/timeout/recipient/protocol/unknown），
+重试循环按 ``retryable`` 决策。故本锁的注入桩改为抛「翻译后的异常」——
+与真实 ``EmailSender.send_report`` 的出口完全一致；A/B 反证改为在分类层给出
+「旧规则（只重试 SMTPException）会把 SSL/DNS 判成不可重试」的证据。
+
 抓取范围纪律（10-07 教训）：exec 前必须注入该片段引用的**全部**前置定义，
 否则 NameError 会被误读成「生产缺陷」。
 """
@@ -27,6 +33,13 @@ import ssl
 from pathlib import Path
 
 import pytest
+
+from src.app.email_sender import (
+    EmailAuthError,
+    EmailConnectionError,
+    EmailSendError,
+    wrap_email_exception,
+)
 
 REPO = Path(__file__).resolve().parents[2]
 SRC = REPO / "src" / "app" / "analyze_and_send.py"
@@ -119,15 +132,14 @@ def _extract_deadline_helper() -> str:
 # ─────────────────────────── 桩件 ───────────────────────────
 
 
-def _retry_tuple_text(block: str) -> str:
-    """从生产源码里现取 `except (<元组>) as smtp_err:` 的元组文本。
+def _retry_policy_text(block: str) -> str:
+    """从生产源码里现取重试判定所依赖的分类属性（``send_err.retryable``）。
 
-    不硬编码字符串 —— 元组扩容（O-74-D 已扩到 5 类）时本锁自动跟随，
-    避免「实现文本一变、锁就假失败」。
+    不硬编码布尔 —— 重试策略若被改写（例如回到「只重试 SMTPException」），
+    本锁立刻失效并提示同步，避免「实现一变、锁就假沉默」。
     """
-    i = block.index("except (")
-    j = block.index(") as smtp_err:", i)
-    return block[i + len("except "): j + 1]
+    assert "send_err.retryable" in block, "生产重试循环已不再按分类属性决策，请同步本锁"
+    return block
 
 
 class _FakeTime:
@@ -147,6 +159,7 @@ class _FakeLogger:
         self.infos: list[str] = []
         self.warns: list[str] = []
         self.errors: list[str] = []
+        self.error_with_stack: int = 0
 
     def info(self, msg, *a, **k) -> None:
         self.infos.append(str(msg))
@@ -156,6 +169,8 @@ class _FakeLogger:
 
     def error(self, msg, *a, **k) -> None:
         self.errors.append(str(msg))
+        if k.get("exc_info"):
+            self.error_with_stack += 1
 
     def exception(self, msg, *a, **k) -> None:
         self.errors.append(str(msg))
@@ -179,13 +194,20 @@ class _FakeSender:
 
 
 def _run_retry_block(block: str, exc: BaseException | None, max_retries: int = 3):
+    """执行生产重试循环；``exc`` 按真实出口翻译为 ``EmailSendError`` 后再抛。
+
+    生产 ``EmailSender.send_report`` 已保证只抛 ``EmailSendError`` 子类，
+    故此处同样先翻译（而不是直接把 smtplib 异常塞进循环），否则测的是
+    一个生产中不可能出现的状态。
+    """
+    _retry_policy_text(block)
     fake_time = _FakeTime()
     fake_logger = _FakeLogger()
-    sender = _FakeSender(exc)
+    raised = None if exc is None else wrap_email_exception(exc)
+    sender = _FakeSender(raised)
     ns = {
-        "smtplib": smtplib,
-        "ssl": ssl,
-        "socket": socket,
+        "EmailAuthError": EmailAuthError,
+        "EmailSendError": EmailSendError,
         "time": fake_time,
         "logger": fake_logger,
         "EmailSender": sender,
@@ -214,7 +236,7 @@ def test_ssl_error_is_not_smtp_exception():
     """类型学前提：ssl.SSLError 不是 SMTPException 子类（故旧链必然漏进通用分支）。"""
     assert issubclass(ssl.SSLError, OSError)
     assert not issubclass(ssl.SSLError, smtplib.SMTPException)
-    # SMTPAuthenticationError 仍是 SMTPException 子类 ⇒ 认证失败分支不会被新分支抢走
+    # SMTPAuthenticationError 仍是 SMTPException 子类 ⇒ 认证失败分类优先于协议分类
     assert issubclass(smtplib.SMTPAuthenticationError, smtplib.SMTPException)
 
 
@@ -230,28 +252,21 @@ def test_ssl_error_now_retried():
     assert any("重试" in m for m in logger.warns)
 
 
-def test_ssl_error_old_chain_did_not_retry():
-    """A/B 等价性反证：把新分支退回旧的单一 SMTPException，SSL 错误立刻退回 1 次即 break。
+def test_ssl_error_would_be_non_retryable_under_old_rule():
+    """A/B 等价性反证：旧规则（只重试 SMTPException）会把 SSL 错误判成「1 次即放弃」。
 
-    基线不落仓库外、不依赖 git，直接由生产源码派生（把 ssl.SSLError 从 except 元组移除）。
+    基线不落仓库外、不依赖 git：直接对比「旧规则的类型判定」与「新分类的 retryable」。
     """
-    block = _extract_retry_block()
-    assert "ssl.SSLError" in block and "smtplib.SMTPException" in block, (
-        "生产 except 元组形态已变，请同步本锁"
-    )
-    old_block = block.replace(
-        _retry_tuple_text(block),
-        "smtplib.SMTPException",
-    )
-    assert old_block != block, "未能把生产元组退回旧的单元素形态（回归锁已腐烂）"
-    _, sender, _, _ = _run_retry_block(
-        old_block, ssl.SSLError("[SSL: WRONG_VERSION_NUMBER] wrong version number")
-    )
-    assert sender.calls == 1, f"旧链路下 SSL 错误应仅尝试 1 次即 break，实际 {sender.calls}"
+    exc = ssl.SSLError("[SSL: WRONG_VERSION_NUMBER] wrong version number")
+    old_retryable = isinstance(exc, smtplib.SMTPException)
+    assert old_retryable is False, "旧规则的判定前提已变，请同步本锁"
+    wrapped = wrap_email_exception(exc)
+    assert isinstance(wrapped, EmailConnectionError)
+    assert wrapped.retryable is True, "SSL 属连接层瞬时故障，新体系必须可重试"
 
 
 def test_auth_error_still_no_retry():
-    """回归：SMTP 认证失败仍是 1 次即 break（不得被 SSL 分支放宽）。"""
+    """回归：SMTP 认证失败仍是 1 次即 break（不得被连接类分支放宽）。"""
     block = _extract_retry_block()
     _, sender, logger, _ = _run_retry_block(
         block, smtplib.SMTPAuthenticationError(535, b"authentication failed")
@@ -277,10 +292,23 @@ def test_success_path_single_attempt():
 
 
 def test_unknown_exception_still_breaks():
-    """回归：非 SMTP/SSL 的未知异常仍是 1 次即 break（不无限重试）。"""
+    """回归：未知异常仍是 1 次即 break（不无限重试），但必须 ERROR + 堆栈留痕。"""
     block = _extract_retry_block()
-    _, sender, _, _ = _run_retry_block(block, ValueError("boom"))
+    _, sender, logger, _ = _run_retry_block(block, ValueError("boom"))
     assert sender.calls == 1
+    assert any("unknown" in m for m in logger.errors), logger.errors
+    assert logger.error_with_stack >= 1, "未知类失败必须以 ERROR + exc_info 留痕（不得静默）"
+
+
+def test_recipient_refused_not_retried():
+    """边界：收件人被拒（SMTPRecipientsRefused）不重试 —— 只有改配置才有意义。"""
+    block = _extract_retry_block()
+    exc = smtplib.SMTPRecipientsRefused(
+        {"r@example.com": (550, b"mailbox unavailable")}
+    )
+    _, sender, logger, _ = _run_retry_block(block, exc)
+    assert sender.calls == 1
+    assert any("recipient" in m for m in logger.errors), logger.errors
 
 
 # ─────────────── O-74-D（2026-10-14）：瞬时网络族补全 ───────────────
@@ -309,15 +337,13 @@ def test_transient_oserror_family_now_retried(exc):
     assert any("重试" in m for m in logger.warns)
 
 
-def test_transient_family_old_chain_did_not_retry():
-    """A/B 反证：退回 10-13 的 SSL-only 元组，gaierror 立刻退回 1 次即 break。"""
-    block = _extract_retry_block()
-    old_block = block.replace(
-        _retry_tuple_text(block),
-        "(smtplib.SMTPException, ssl.SSLError)",
-    )
-    _, sender, _, _ = _run_retry_block(old_block, socket.gaierror(11001, "failed"))
-    assert sender.calls == 1, f"旧链路下 gaierror 应仅尝试 1 次即 break，实际 {sender.calls}"
+def test_transient_family_would_be_non_retryable_under_old_rule():
+    """A/B 反证：旧规则（只重试 SMTPException）把 DNS/连接类故障判成「1 次即放弃」。"""
+    exc = socket.gaierror(11001, "getaddrinfo failed")
+    assert isinstance(exc, smtplib.SMTPException) is False
+    wrapped = wrap_email_exception(exc)
+    assert isinstance(wrapped, EmailConnectionError)
+    assert wrapped.retryable is True
 
 
 def test_non_transient_oserror_still_breaks():

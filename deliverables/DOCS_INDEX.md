@@ -12,6 +12,7 @@
 | 仓库 | `Luohan-ping88/luohan-code` |
 | 基线分支 / commit | `main` = `bb6cb690744ab8525120bb3513f2b58e57d646d6`（`fix(daily-check): 解析 Git for Windows 注册表安装路径（支持非 C 盘安装）`） |
 | 同步分支 | `docs/align-cloud-20261226`（自基线 commit 拉出） |
+| 质量闭合分支 | `quality/closure-20261227`（自 `main=13123b5` 拉出，未合并 main） |
 | 最近同步 | `docs/archive-20261226`（自 `259c69a` 拉出，补入 `archive/2026-12-26`） |
 | 生成时间 | 2026-12-26 17:52 (Asia/Shanghai) |
 | 行尾策略 | `.gitattributes`：`docs/** text eol=lf`、`deliverables/** text eol=lf`（其余属性保持不变） |
@@ -31,9 +32,11 @@
 | 8 | `deliverables/pl5_snapshot_20261226/` | 20261226 生产快照清单（manifest + README；compact zip 在 `snapshots/20261226` 分支） | 本地分支补入；源 `F:\cloud\pl5-snapshots\snapshot_20261226_1732` | 2 | 11,873 | 已补 |
 | 9 | `deliverables/` 其他 | toolkit-2026-10-25（23）、software-company（10）、pl5-quality-report-20261108（7）、skill_identifiability_20261224（2）、根文件（17） | 仓库基线 `bb6cb69` | 59 | 4,809,690 | 已在基线（本次未改动） |
 | 10 | `deliverables/archive/2026-12-26/` | 2026-12-26 夜间轮归档原件（`daily_loop/` 11、`engineering/` 20、`research/` 20，含 `ARCHIVE_META.txt`） | `/home/trae/pl5-archive/2026-12-26`，原样复制、内容零改动 | 52 | 12,065,744 | 本次新增 |
+| 11 | `deliverables/quality_closure_20261227/` | 2026-12-27 质量闭合执行包（执行报告 + 冻结基线） | 本分支 `quality/closure-20261227` 产出 | 3 | 20,079 | **本分支新增** |
 
 全量合计：**629 个文件**，**24,892,029 字节**（docs 142 + deliverables 487）。
 其中本次新增：**169 个文件**（`gate_v2_redesign_20261225` 43 + `archive/2026-12-25` 45 + 本索引 1 + `supervisory` 26 + `pl5_snapshot_20261226` 2 + `archive/2026-12-26` 52）。
+另有 `quality/closure-20261227` 分支新增的 **3 个文件 / 20,079 字节**（质量闭合执行报告 + 2 份冻结基线），见第 11 项。
 
 ## 三、分项说明
 
@@ -112,8 +115,19 @@ candidates 四张表）与 `figures/`（power_effect 曲线 SVG ×2）。
 
 完整原件保存在共享归档路径 `/home/trae/pl5-archive/2026-12-26/`，本目录为逐字节复制（`diff -r` 一致）。
 
+### 10. `deliverables/quality_closure_20261227/`（3 份，20,079 字节，本分支新增）
+
+2026-12-27 质量闭合执行包，对应 `quality/closure-20261227` 分支（自 `main=13123b5` 拉出）：
+
+- `PL5_质量闭合执行报告_20261227.md`：逐项关闭矩阵（问题→改动→测试/命令→结果）、指标前后、剩余风险、回滚点；
+- `baselines/o18_fused_probs.json`：`test_o18` 冻结期号 `2026260/2026261` 的五位置 `fused_probs`，替代生产快照依赖；
+- `baselines/restart_cap_escalation.json`：`test_restart_cap` 的 ESCALATED 冻结期望，替代仓库 `logs/cycle_recovery.jsonl` 运行态依赖。
+
+本包只新增文件，不改动既有归档正文；执行报告中的测试计数与覆盖率在同分支本地实测。
+
 ## 四、校验与边界
 
 - 归档复制与源目录 `diff -r` 结果为完全一致；gate_v2 重设计包在排除 `__pycache__` / `*.pyc` 后同样完全一致。
 - 本次仅新增文件与 `.gitattributes` 两行；未删除任何既有文件，未改动既有文档正文，未触碰 `main`。
+- `quality/closure-20261227` 分支的闭合包为本地实测生成，未合并 `main`；覆盖率 provenance 的浅克隆限制见执行报告第 4 节。
 - 日期戳文档遵循"不回写"约定：后续如有结论变化，新增文档说明，不回改归档原件。

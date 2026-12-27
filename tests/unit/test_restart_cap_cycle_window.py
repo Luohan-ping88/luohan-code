@@ -42,6 +42,7 @@ if not logging.getLogger().handlers:
 import cycle_sentinel as cs  # noqa: E402
 import pl5_guard as guard  # noqa: E402
 import pl5_proc_utils as pu  # noqa: E402
+
 from src.core.monitoring import alert_center  # noqa: E402
 
 # D1 核心时间点：同一个生产周期窗口（23:01 于 10-25 开启，跨零点）
@@ -252,7 +253,7 @@ def probe_calls(monkeypatch):
     """替换 subprocess.run（pl5_proc_utils 通过模块属性调用，全局 patch 即生效）。"""
     rec = _ProbeRecorder()
 
-    def _fake_run(cmd, timeout=None, capture_output=True):  # noqa: ARG001
+    def _fake_run(cmd, timeout=None, capture_output=True):
         rec.calls.append({"cmd": cmd, "timeout": timeout, "capture_output": capture_output})
         return _FakeProc(rec.rc["rc"], rec.rc["stderr"])
 
@@ -354,7 +355,8 @@ def test_interpreter_gate_is_shared_by_guard_and_sentinel(cap_path, probe_calls,
 # ---------------------------------------------------------------------------
 
 
-def test_guard_does_not_bump_quota_when_interpreter_broken(cap_path, monkeypatch):
+def test_guard_does_not_bump_quota_when_interpreter_broken(cap_path, tmp_path, monkeypatch):
+    monkeypatch.setattr(guard, "ROOT", tmp_path)  # 台账不落生产
     monkeypatch.setattr(guard, "pre_audit_lock_active", lambda: False)
     monkeypatch.setattr(guard, "today_cycle_done", lambda *_a, **_k: False)
     monkeypatch.setattr(guard, "find_pipeline_pid", lambda: None)
@@ -369,7 +371,8 @@ def test_guard_does_not_bump_quota_when_interpreter_broken(cap_path, monkeypatch
     assert pu.read_restart_cap() == (0, pu._restart_cap_key())  # 不扣配额
 
 
-def test_sentinel_does_not_bump_quota_when_interpreter_broken(cap_path, monkeypatch):
+def test_sentinel_does_not_bump_quota_when_interpreter_broken(cap_path, tmp_path, monkeypatch):
+    monkeypatch.setattr(cs, "ROOT", tmp_path)  # 台账不落生产
     monkeypatch.setattr(cs, "find_keepalive_pid", lambda: 1)
     monkeypatch.setattr(cs, "find_watchdog_pid", lambda: 1)
     monkeypatch.setattr(cs, "find_pipeline_pid", lambda: None)

@@ -105,7 +105,7 @@ def test_default_cap_is_single_source_constant():
     assert pu.MAX_PIPELINE_RESTARTS_PER_DAY == 6
 
 
-def test_cap_override_audit_survives_later_bumps(cap_path):
+def test_cap_override_audit_survives_later_bumps(cap_path, tmp_path, monkeypatch):
     """override 审计字段必须跨 bump 存活（2026-12-24 实测缺陷）。
 
     babe859 的 override 只在「配额耗尽」时写 overrides 并把计数清零，紧接着
@@ -113,6 +113,9 @@ def test_cap_override_audit_survives_later_bumps(cap_path):
     **无限** override，防 OOM 死循环的底线归零。
     """
     from monitor.cycle_recovery import reset_restart_cap_once
+
+    # reset_restart_cap_once(None) 会回退模块级 ROOT 写台账；重定向到 tmp_path
+    monkeypatch.setattr(cr, "ROOT", tmp_path)
 
     for _ in range(6):
         pu.bump_and_check_restart_cap(6, now=DAY)
@@ -178,9 +181,13 @@ class _AppearingPipeline:
         return self.pid
 
 
-def test_guard_restart_consumes_shared_quota(cap_path, monkeypatch):
-    """拉起成功且被判活：恰好消耗 1 个配额名额，终态 RESTARTED。"""
+def test_guard_restart_consumes_shared_quota(cap_path, tmp_path, monkeypatch):
+    """拉起成功且被判活：恰好消耗 1 个配额名额，终态 RESTARTED。
+
+    台账/诊断重定向到 ``tmp_path``，避免 O-8 生产写入哨兵把本用例判红。
+    """
     _fast_recovery(guard, monkeypatch)
+    monkeypatch.setattr(guard, "ROOT", tmp_path)
     monkeypatch.setattr(guard, "pre_audit_lock_active", lambda: False)
     monkeypatch.setattr(guard, "today_cycle_done", lambda *_a, **_k: False)
     monkeypatch.setattr(guard, "_free_mem_mb", lambda: 99999.0)
@@ -261,12 +268,13 @@ def test_guard_escalates_when_launched_process_never_appears(cap_path, tmp_path,
     assert set(expected["required_keys"]).issubset(hits[-1].keys())
 
 
-def test_guard_overrides_exhausted_cap_and_restarts(cap_path, monkeypatch):
+def test_guard_overrides_exhausted_cap_and_restarts(cap_path, tmp_path, monkeypatch):
     """【2026-12-24 客户硬约束】配额耗尽不得只记录：一次可审计 override 后必须拉起。
 
     旧用例断言「耗尽 -> 不启动」，与 babe859「起不来必须闭环修复」的新语义冲突；
     此处改为锁定新契约：override 留痕 + 重置计数 + 本次确实启动。
     """
+    monkeypatch.setattr(guard, "ROOT", tmp_path)  # 台账/诊断不落生产
     now = datetime.now()
     for _ in range(6):
         assert pu.bump_and_check_restart_cap(6, now=now)[0] is True
@@ -287,8 +295,9 @@ def test_guard_overrides_exhausted_cap_and_restarts(cap_path, monkeypatch):
     assert any(r.get("code") == "cap_override" for r in records)
 
 
-def test_guard_second_exhaustion_escalates_without_launch(cap_path, monkeypatch):
+def test_guard_second_exhaustion_escalates_without_launch(cap_path, tmp_path, monkeypatch):
     """override 每启动轮仅一次：再次耗尽必须 ESCALATED，禁止二次拉起。"""
+    monkeypatch.setattr(guard, "ROOT", tmp_path)  # 台账/诊断不落生产
     now = datetime.now()
     for _ in range(6):
         assert pu.bump_and_check_restart_cap(6, now=now)[0] is True
@@ -345,8 +354,9 @@ def test_sentinel_locks_keepalive_launch(cap_path, monkeypatch):
     assert launched == []  # 锁内发现已存在 -> 不重复拉起
 
 
-def test_sentinel_consumes_shared_quota(cap_path, monkeypatch):
+def test_sentinel_consumes_shared_quota(cap_path, tmp_path, monkeypatch):
     _fast_recovery(cs, monkeypatch)
+    monkeypatch.setattr(cs, "ROOT", tmp_path)
     monkeypatch.setattr(cs, "find_keepalive_pid", lambda: 1)
     monkeypatch.setattr(cs, "find_watchdog_pid", lambda: 1)
     monkeypatch.setattr(cs, "today_cycle_done", lambda *_a, **_k: False)
@@ -371,7 +381,8 @@ def test_sentinel_consumes_shared_quota(cap_path, monkeypatch):
     assert pu.read_restart_cap()[0] == 1
 
 
-def test_sentinel_dry_run_does_not_consume_quota(cap_path, monkeypatch):
+def test_sentinel_dry_run_does_not_consume_quota(cap_path, tmp_path, monkeypatch):
+    monkeypatch.setattr(cs, "ROOT", tmp_path)
     monkeypatch.setattr(cs, "DRY_RUN", True)
     monkeypatch.setattr(cs, "find_keepalive_pid", lambda: 1)
     monkeypatch.setattr(cs, "find_watchdog_pid", lambda: 1)

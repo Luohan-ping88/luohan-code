@@ -150,6 +150,10 @@ def training_env(tmp_path, monkeypatch):
     recorded: dict = {}
 
     monkeypatch.setattr(task, "LOGS_DIR", tmp_path)
+    # training.py 在模块顶层 `from ... import get_feature_version_manager`，
+    # 只 patch 源模块属性无效；必须同时 patch 任务模块的绑定，否则真实管理器会把
+    # 特征版本写进会话级隔离目录，并让后续契约测试读到脏版本。
+    monkeypatch.setattr(task, "get_feature_version_manager", lambda: _VersionManager())
     monkeypatch.setattr(collector_mod, "PL5DataCollector", _Collector)
     monkeypatch.setattr(engineer_mod, "FeatureEngineer", _Engineer)
     monkeypatch.setattr(engineer_mod, "purge_ridealong_from_contract", lambda cols: (list(cols), []))

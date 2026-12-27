@@ -136,6 +136,7 @@ def test_prepare_resolves_fallback_contract():
     prepared = ct.prepare_inference_frame(
         pd.DataFrame({"period": [1]}),
         engineer,
+        version_loader=lambda: None,  # 不读会话内其它测试写入的特征版本
         fallback_config_loader=lambda: {"select_top": 50, "feature_selection_method": "rfe"},
         log_prefix="[t] ",
     )

@@ -290,6 +290,7 @@ def prepare_inference_frame(
     engineer,
     *,
     contract: FeatureContract | None = None,
+    version_loader: Callable[[], Mapping | None] | None = None,
     fallback_config_loader: Callable[[], Mapping | None] | None = None,
     fallback_error_select_top: int | None = 50,
     fallback_method_default: str | None = "rfe",
@@ -307,6 +308,7 @@ def prepare_inference_frame(
         df: 原始历史数据。
         engineer: ``FeatureEngineer`` 实例。
         contract: 已解析契约；None 时按版本优先/缓存兜底解析。
+        version_loader: 特征版本加载器（None 用默认版本管理器；测试可注入）。
         fallback_config_loader: 契约解析的缓存配置加载器（契约缺省时使用）。
         fallback_error_select_top: 兜底配置读取异常时的 select_top。
         fallback_method_default: 缓存配置缺方法时的默认值。
@@ -319,6 +321,7 @@ def prepare_inference_frame(
         :class:`InferenceFrame`：对齐后的特征表、模型特征列、生效契约。
     """
     resolved = contract or resolve_contract_feature_cols(
+        version_loader=version_loader,
         fallback_config_loader=fallback_config_loader,
         fallback_error_select_top=fallback_error_select_top,
         fallback_method_default=fallback_method_default,

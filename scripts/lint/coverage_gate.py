@@ -88,7 +88,9 @@ def _git(*args: str) -> str | None:
         return None
     if out.returncode != 0:
         return None
-    return out.stdout.strip() or None
+    # 成功时返回 stdout（可能为空串）：`git cat-file -e` 命中时**没有输出**，
+    # 若在这里把空串折成 None，verify_provenance 会把「对象存在」误判成「不在对象库」。
+    return out.stdout.strip()
 
 
 def collect_provenance() -> dict:

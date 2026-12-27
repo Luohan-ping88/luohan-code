@@ -1,8 +1,11 @@
 {
-  "total_percent": 45.15,
+  "total_percent": 48.72,
   "target_percent": 80.0,
-  "measured_at": "2026-12-01",
-  "measured_commit": "022b743",
-  "evidence": "全量 CI 口径（含 tests/performance、tests/integration）：3570 passed / 22 skipped / 0 failed，63076 语句、28480 覆盖",
-  "note": "棘轮基线，只允许上升。80% 为 SDD v2.1 §5.4 长期目标；回退会被 coverage_gate.py 阻断。"
+  "measured_at": "2026-12-27",
+  "measured_commit": "6c25ff371c2551698cfad3a65018fde174c052ba",
+  "evidence": "CI 同口径全量（tests 含 integration/e2e/performance）：4425 passed / 22 skipped / 8 failed；67111 语句、32698 覆盖、48.72%（Python 3.12.14 实测，commit 6c25ff3）。8 项失败均为环境专属（pandas 3.0 int dtype、计时阈值、仓库目录名），已用 main 3cb8d96 A/B 复现",
+  "note": "棘轮基线，只允许上升。80% 为 SDD v2.1 §5.4 长期目标；回退会被 coverage_gate.py 阻断。本轮 45.15 → 48.72 为 CI 同口径全量实测上调；CI 工作流修复补丁待具备 workflow scope 的凭据应用。",
+  "measured_tree_sha": "88b74d72bdb6900da5554d0b4852d577e7c474b4",
+  "measured_python": "3.12.14",
+  "ci_run_url": "https://github.com/Luohan-ping88/luohan-code/actions/runs/52087099403"
 }

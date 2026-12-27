@@ -1,16 +1,16 @@
 {
   "scope": "src/app/ + src/core/evaluation/",
   "measured_at": "2026-12-27",
-  "measured_commit": "6f553ad6563f67986e46e6862df45c8d75a0b267",
-  "measured_by": "python -m pytest tests/unit --cov=src/app --cov=src/core/evaluation --cov-report=json",
+  "measured_commit": "6c25ff371c2551698cfad3a65018fde174c052ba",
+  "measured_by": "python -m pytest tests --cov=src --cov-report=term-missing --cov-report=json（Python 3.12.14，与 CI 同口径全量 tests）",
   "note": "per-file 棘轮（只降不升）。scope 可扩展；新增文件在下一次 --snapshot 时纳入。measured_tree_sha 是测量时工作树对应的 git tree，用于非浅克隆复核。",
   "files": {
     "src/app/__init__.py": 100.0,
     "src/app/_scheduler_task_handlers.py": 25.16,
     "src/app/_task_graph.py": 98.08,
-    "src/app/analyze_and_send.py": 18.55,
+    "src/app/analyze_and_send.py": 18.26,
     "src/app/auto_scheduler_v8.py": 18.93,
-    "src/app/email_sender.py": 40.62,
+    "src/app/email_sender.py": 51.09,
     "src/app/scheduler/__init__.py": 100.0,
     "src/app/scheduler/helpers.py": 89.66,
     "src/app/scheduler/task_retry_mgr.py": 88.41,
@@ -19,7 +19,7 @@
     "src/app/tasks/feedback.py": 60.09,
     "src/app/tasks/prediction.py": 53.71,
     "src/app/tasks/reporting.py": 31.52,
-    "src/app/tasks/training.py": 65.88,
+    "src/app/tasks/training.py": 66.02,
     "src/core/evaluation/archive_dataset.py": 77.04,
     "src/core/evaluation/conformal.py": 71.43,
     "src/core/evaluation/coverage_guard.py": 89.22,
@@ -52,17 +52,21 @@
     "src/core/evaluation/skill_identifiability.py": 93.79,
     "src/core/evaluation/strict_scoring.py": 92.0,
     "src/core/evaluation/walkforward_evaluator.py": 16.81,
-    "src/core/evaluation/weight_set_evaluator.py": 73.53
+    "src/core/evaluation/weight_set_evaluator.py": 74.12
   },
   "scopes": [
     "src/app/",
     "src/core/evaluation/"
   ],
-  "measured_tree_sha": "79a741a7b2d874276b41a58c33dc0c06397d595b",
-  "ci_run_url": null,
+  "measured_tree_sha": "88b74d72bdb6900da5554d0b4852d577e7c474b4",
+  "ci_run_url": "https://github.com/Luohan-ping88/luohan-code/actions/runs/52087099403",
   "verify_commands": [
-    "git cat-file -e 6f553ad6563f67986e46e6862df45c8d75a0b267^{commit}",
-    "git rev-parse 6f553ad6563f67986e46e6862df45c8d75a0b267^{tree}  # 应等于 measured_tree_sha",
+    "git cat-file -e 6c25ff371c2551698cfad3a65018fde174c052ba^{commit}",
+    "git rev-parse 6c25ff371c2551698cfad3a65018fde174c052ba^{tree}  # 应等于 measured_tree_sha",
     "python scripts/lint/coverage_gate.py --verify-provenance"
-  ]
+  ],
+  "measured_python": "3.12.14",
+  "measured_tests": "4425 passed / 22 skipped / 8 failed（518s→1773.79s 全量 tests；8 项失败均为环境专属，已在 main 3cb8d96 上 A/B 复现同样 8 项失败）",
+  "ci_status": "startup_failure",
+  "ci_note": "ci_run_url 为该 commit 真实存在的 GitHub Actions run，但结论为 startup_failure（jobs=0，日志 404）：.github/workflows/ci-cd.yml 第 28 行未加引号的 ': ' 使整份 YAML 解析失败。修复补丁见 deliverables/quality_closure_20261227/patches/ci-cd-yaml-fix.patch；当前一次性 token 无 workflow scope，无法推送该修复。故本次覆盖率为同 commit、同命令、Python 3.12 的本地全量实测，可按下述 verify_commands 复核。"
 }

@@ -24,7 +24,7 @@ from email.header import decode_header, make_header
 import pytest
 
 import src.app.email_sender as email_sender_mod
-from src.app.email_sender import EmailSender
+from src.app.email_sender import EmailAuthError, EmailConnectionError, EmailSender
 
 
 class _CaptureSMTPHandler(socketserver.StreamRequestHandler):
@@ -33,7 +33,7 @@ class _CaptureSMTPHandler(socketserver.StreamRequestHandler):
     def _send(self, line: str) -> None:
         self.wfile.write((line + "\r\n").encode("utf-8"))
 
-    def handle(self) -> None:  # noqa: C901 - 协议分支平坦，拆函数反而难读
+    def handle(self) -> None:
         server = self.server
         self._send("220 localhost PL5 capture ready")
         while True:
@@ -179,8 +179,11 @@ def test_send_report_raises_on_auth_rejected(monkeypatch):
             smtp_server="127.0.0.1",
             smtp_port=server.server_address[1],
         )
-        with pytest.raises(smtplib.SMTPAuthenticationError):
+        with pytest.raises(EmailAuthError) as ei:
             sender.send_report("pl5-recipient@example.invalid", "s", "<b>x</b>")
+        # 2026-12-27 邮件异常体系：底层 smtplib 异常被翻译为领域异常，原始异常留在 __cause__
+        assert isinstance(ei.value.__cause__, smtplib.SMTPAuthenticationError)
+        assert ei.value.retryable is False
         assert server.messages == []
     finally:
         server.shutdown()
@@ -200,5 +203,8 @@ def test_send_report_raises_when_server_unreachable(plain_transport):
         smtp_server="127.0.0.1",
         smtp_port=port,
     )
-    with pytest.raises((smtplib.SMTPConnectError, ConnectionRefusedError, OSError)):
+    with pytest.raises(EmailConnectionError) as ei:
         sender.send_report("pl5-recipient@example.invalid", "s", "<b>x</b>")
+    # 连接类属瞬时故障（可重试），底层 OSError 族保留在 __cause__
+    assert isinstance(ei.value.__cause__, OSError)
+    assert ei.value.retryable is True

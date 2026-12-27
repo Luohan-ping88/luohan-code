@@ -40,7 +40,9 @@ class CountingEngineer:
         self.feature_cols = list(feature_cols)
         self.extract_calls = []  # 每次 extract 的 len(df)
 
-    def extract_all_features(self, df, select_top=None, feature_selection_method="rfe"):
+    def extract_all_features(
+        self, df, select_top=None, feature_selection_method="rfe", **kwargs
+    ):  # kwargs 对齐真实 FeatureEngineer 签名
         self.extract_calls.append(len(df))
         wan = df["wan"].astype(float).values
         out = pd.DataFrame(index=df.index)

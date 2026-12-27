@@ -34,7 +34,9 @@ class _CountingEngineer:
     def __init__(self):
         self.calls: list[int] = []
 
-    def extract_all_features(self, df, select_top=None, feature_selection_method="rfe"):
+    def extract_all_features(
+        self, df, select_top=None, feature_selection_method="rfe", **kwargs
+    ):  # kwargs 对齐真实 FeatureEngineer 签名（honor_contract/detect_drift/enable_scaler）
         self.calls.append(len(df))
         wan = df["wan"].astype(float).values
         out = pd.DataFrame(index=df.index)

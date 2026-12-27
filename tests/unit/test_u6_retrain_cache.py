@@ -69,7 +69,9 @@ class StubEngineer:
     def __init__(self):
         self.extract_calls: list[int] = []
 
-    def extract_all_features(self, df, select_top=None, feature_selection_method="rfe"):
+    def extract_all_features(
+        self, df, select_top=None, feature_selection_method="rfe", **kwargs
+    ):  # kwargs 对齐真实 FeatureEngineer 签名
         self.extract_calls.append(len(df))
         out = pd.DataFrame(index=df.index)
         out["a"] = np.arange(len(df), dtype=float)

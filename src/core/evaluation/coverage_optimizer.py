@@ -127,6 +127,115 @@ def dominates(k_a: Sequence[int], k_b: Sequence[int], *, tol: float = 1e-12) -> 
 
 
 
+def _validate_pi(pi: Sequence[Sequence[float]]) -> np.ndarray:
+    """校验 (5,10) 边际概率矩阵：有限、非负、每行归一化到 1。"""
+    arr = np.asarray(pi, dtype=np.float64)
+    if arr.shape != (POSITIONS, N_DIGITS):
+        raise ValueError(f"pi 形状必须为 ({POSITIONS}, {N_DIGITS}): {arr.shape}")
+    if not np.all(np.isfinite(arr)) or np.any(arr < 0.0):
+        raise ValueError("pi 必须为有限非负数")
+    row_sums = arr.sum(axis=1)
+    if np.any(np.abs(row_sums - 1.0) > 1e-6):
+        raise ValueError(f"pi 每行必须归一化到 1: {row_sums.tolist()}")
+    return arr
+
+
+def _validate_design(design: Sequence[Sequence[int]]) -> list[list[int]]:
+    """校验覆盖设计：5 个位置、每位数字 0–9 且同位置不重复。"""
+    if len(design) != POSITIONS:
+        raise ValueError(f"design 必须是 {POSITIONS} 个位置的列表: {len(design)}")
+    out: list[list[int]] = []
+    for j, row in enumerate(design):
+        digits = [int(d) for d in row]
+        if len(set(digits)) != len(digits):
+            raise ValueError(f"位置 {j} 的号码重复: {digits}")
+        if any(d < 0 or d > N_DIGITS - 1 for d in digits):
+            raise ValueError(f"位置 {j} 的号码越界: {digits}")
+        out.append(digits)
+    return out
+
+
+def _hit_probs_nonuniform(design: Sequence[Sequence[int]], pi: Sequence[Sequence[float]]) -> np.ndarray:
+    pi_arr = _validate_pi(pi)
+    des = _validate_design(design)
+    return np.array(
+        [sum(float(pi_arr[j, d]) for d in des[j]) for j in range(POSITIONS)],
+        dtype=np.float64,
+    )
+
+
+def hit_distribution_nonuniform(
+    design: Sequence[Sequence[int]], pi: Sequence[Sequence[float]]
+) -> np.ndarray:
+    """非均匀独立边际下的命中位数分布（泊松二项）。
+
+    位置 j 的命中概率 ``p_j = Σ_{d∈S_j} π_j(d)``；位置间独立 ⇒ 总命中位数
+    ``H = Σ_j Bernoulli(p_j)``。``pi`` 为 ``(5,10)`` 概率矩阵（每行和为 1）。
+    """
+    dist = np.zeros(POSITIONS + 1)
+    dist[0] = 1.0
+    for pj in _hit_probs_nonuniform(design, pi):
+        nxt = dist * (1.0 - pj)
+        nxt[1:] += dist[:-1] * pj
+        dist = nxt
+    return dist
+
+
+def expected_hits_nonuniform(
+    design: Sequence[Sequence[int]], pi: Sequence[Sequence[float]]
+) -> float:
+    """非均匀独立边际下的期望命中位数 ``E[H] = Σ_j p_j``。"""
+    return float(np.sum(_hit_probs_nonuniform(design, pi)))
+
+
+def lower_cvar_nonuniform(
+    design: Sequence[Sequence[int]],
+    pi: Sequence[Sequence[float]],
+    alpha: float = 0.05,
+) -> float:
+    """非均匀独立边际下的下尾 CVaR（定义同 :func:`lower_cvar`）。"""
+    a = float(alpha)
+    if not 0.0 < a <= 1.0:
+        raise ValueError(f"alpha 必须位于 (0, 1]: {alpha}")
+    dist = hit_distribution_nonuniform(design, pi)
+    cdf = np.cumsum(dist)
+    q = min(int(np.searchsorted(cdf, a, side="left")), POSITIONS)
+    tail_mass = float(cdf[q])
+    if tail_mass <= 0.0:
+        return 0.0
+    idx = np.arange(POSITIONS + 1)
+    return float(np.dot(idx[: q + 1], dist[: q + 1]) / tail_mass)
+
+
+def top_pi_design(pi: Sequence[Sequence[float]], k: int) -> list[list[int]]:
+    """每位置取概率最大的 ``k`` 个数字（概率相同按数字升序，确定性）。"""
+    arr = _validate_pi(pi)
+    kk = int(k)
+    if kk < 0 or kk > N_DIGITS:
+        raise ValueError(f"k 必须位于 0–{N_DIGITS}: {k}")
+    return [
+        sorted(range(N_DIGITS), key=lambda d: (-float(arr[j, d]), d))[:kk]
+        for j in range(POSITIONS)
+    ]
+
+
+def dominates_nonuniform(
+    design_a: Sequence[Sequence[int]],
+    design_b: Sequence[Sequence[int]],
+    pi: Sequence[Sequence[float]],
+    *,
+    tol: float = 1e-12,
+) -> bool:
+    """非均匀独立边际下的一阶随机占优（严格语义，判据同 :func:`dominates`）。"""
+    da = hit_distribution_nonuniform(design_a, pi)
+    db = hit_distribution_nonuniform(design_b, pi)
+    surv_a = 1.0 - np.cumsum(da)[:-1]
+    surv_b = 1.0 - np.cumsum(db)[:-1]
+    if np.any(surv_a < surv_b - tol):
+        return False
+    return bool(np.any(surv_a > surv_b + tol))
+
+
 def describe(k: Sequence[int]) -> dict:
     """一份分配的完整画像：组合数、全中概率、至少中 4/3 位概率。"""
     ks = [int(x) for x in k]
@@ -198,8 +307,13 @@ __all__ = [
     "coverage_at_least",
     "describe",
     "dominates",
+    "dominates_nonuniform",
+    "expected_hits_nonuniform",
     "frontier",
     "hit_distribution",
+    "hit_distribution_nonuniform",
     "lower_cvar",
+    "lower_cvar_nonuniform",
     "optimize",
+    "top_pi_design",
 ]

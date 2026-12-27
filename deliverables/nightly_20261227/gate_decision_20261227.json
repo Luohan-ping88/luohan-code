@@ -1,0 +1,359 @@
+{
+  "claims": [
+    {
+      "claim_id": "C1-ENG-COV-NU",
+      "claim_type": "engineering",
+      "track": "land",
+      "verdict": "PASS",
+      "reasons": [
+        "latency_within_tolerance",
+        "memory_within_tolerance"
+      ],
+      "checks": {
+        "determinism": true,
+        "stability": true,
+        "reproducibility": true,
+        "latency": true,
+        "latency_enough_pairs": true,
+        "memory": true,
+        "memory_enough_pairs": true
+      },
+      "merge": {
+        "allowed": true,
+        "track": "land",
+        "verdict": "PASS",
+        "blocked_by": [],
+        "actions": [],
+        "note": "落地轨：PASS + 可复现 + 回归 + 回滚，四者同时满足才允许改默认行为"
+      },
+      "next_action": "工程等价成立：可进入探索轨合并",
+      "required_n": null
+    },
+    {
+      "claim_id": "C2-DEC-TOPPI-SYN",
+      "claim_type": "decision",
+      "track": "explore",
+      "verdict": "PASS",
+      "reasons": [
+        "exact_verification_ok",
+        "budget_respected",
+        "utility_positive",
+        "utility_non_inferior"
+      ],
+      "checks": {
+        "exact_verification": true,
+        "budget": true,
+        "utility": true,
+        "cvar": true
+      },
+      "merge": {
+        "allowed": true,
+        "track": "explore",
+        "verdict": "PASS",
+        "blocked_by": [],
+        "actions": [],
+        "note": "探索轨：可复现 + 非劣 + 可回滚即可合并；INCONCLUSIVE 不阻塞（但须标记为未决）"
+      },
+      "next_action": "决策主张成立：可按该分配上线（仍需回滚开关）",
+      "required_n": null
+    },
+    {
+      "claim_id": "C3-DEC-TOPPI-REAL-OOS",
+      "claim_type": "decision",
+      "track": "land",
+      "verdict": "INCONCLUSIVE",
+      "reasons": [
+        "exact_verification_ok",
+        "budget_respected",
+        "utility_negative",
+        "evidence_insufficient"
+      ],
+      "checks": {
+        "exact_verification": true,
+        "budget": true,
+        "utility": false,
+        "cvar": true
+      },
+      "merge": {
+        "allowed": false,
+        "track": "land",
+        "verdict": "INCONCLUSIVE",
+        "blocked_by": [
+          "INCONCLUSIVE"
+        ],
+        "actions": [
+          "落地轨要求 PASS；INCONCLUSIVE 一律等待证据"
+        ],
+        "note": "落地轨：PASS + 可复现 + 回归 + 回滚，四者同时满足才允许改默认行为"
+      },
+      "next_action": "精确性/预算已成立，但效用证据不足：继续累积同期配对结果",
+      "required_n": 4297918595321
+    },
+    {
+      "claim_id": "C4-THEORY-CTW-VALIDITY",
+      "claim_type": "theory",
+      "track": "explore",
+      "verdict": "PASS",
+      "reasons": [
+        "identity_verified",
+        "independent_replication_ok",
+        "prediction_confirmed"
+      ],
+      "checks": {
+        "identities": true,
+        "independent_replication": true,
+        "prediction_confirmed": true,
+        "prediction_refuted_with_power": false,
+        "mc_bounds": true,
+        "mc_bounds_inconclusive": false
+      },
+      "merge": {
+        "allowed": true,
+        "track": "explore",
+        "verdict": "PASS",
+        "blocked_by": [],
+        "actions": [],
+        "note": "探索轨：可复现 + 非劣 + 可回滚即可合并；INCONCLUSIVE 不阻塞（但须标记为未决）"
+      },
+      "next_action": "理论主张成立：可合并（探索轨）；影响生产判定时需先落地为专题实验",
+      "required_n": null
+    },
+    {
+      "claim_id": "C5-THEORY-HENSEL",
+      "claim_type": "theory",
+      "track": "explore",
+      "verdict": "PASS",
+      "reasons": [
+        "identity_verified",
+        "independent_replication_ok"
+      ],
+      "checks": {
+        "identities": true,
+        "independent_replication": true
+      },
+      "merge": {
+        "allowed": true,
+        "track": "explore",
+        "verdict": "PASS",
+        "blocked_by": [],
+        "actions": [],
+        "note": "探索轨：可复现 + 非劣 + 可回滚即可合并；INCONCLUSIVE 不阻塞（但须标记为未决）"
+      },
+      "next_action": "理论主张成立：可合并（探索轨）；影响生产判定时需先落地为专题实验",
+      "required_n": null
+    },
+    {
+      "claim_id": "C6-THEORY-W5-COVERAGE",
+      "claim_type": "theory",
+      "track": "explore",
+      "verdict": "PASS",
+      "reasons": [
+        "identity_verified",
+        "independent_replication_ok"
+      ],
+      "checks": {
+        "identities": true,
+        "independent_replication": true,
+        "mc_bounds": true,
+        "mc_bounds_inconclusive": false
+      },
+      "merge": {
+        "allowed": true,
+        "track": "explore",
+        "verdict": "PASS",
+        "blocked_by": [],
+        "actions": [],
+        "note": "探索轨：可复现 + 非劣 + 可回滚即可合并；INCONCLUSIVE 不阻塞（但须标记为未决）"
+      },
+      "next_action": "理论主张成立：可合并（探索轨）；影响生产判定时需先落地为专题实验",
+      "required_n": null
+    },
+    {
+      "claim_id": "C7-THEORY-MDL-ADV",
+      "claim_type": "theory",
+      "track": "explore",
+      "verdict": "PASS",
+      "reasons": [
+        "identity_verified",
+        "independent_replication_ok"
+      ],
+      "checks": {
+        "identities": true,
+        "independent_replication": true,
+        "mc_bounds": true,
+        "mc_bounds_inconclusive": false
+      },
+      "merge": {
+        "allowed": true,
+        "track": "explore",
+        "verdict": "PASS",
+        "blocked_by": [],
+        "actions": [],
+        "note": "探索轨：可复现 + 非劣 + 可回滚即可合并；INCONCLUSIVE 不阻塞（但须标记为未决）"
+      },
+      "next_action": "理论主张成立：可合并（探索轨）；影响生产判定时需先落地为专题实验",
+      "required_n": null
+    }
+  ],
+  "summary": {
+    "n_claims": 7,
+    "verdict_counts": {
+      "PASS": 6,
+      "INCONCLUSIVE": 1
+    },
+    "pass_rate": 0.8571,
+    "false_kill": {
+      "0.005": {
+        "max_harm_fail": 0.0075,
+        "max_signal_absent_fail": 0.0
+      },
+      "0.01": {
+        "max_harm_fail": 0.015,
+        "max_signal_absent_fail": 0.0
+      },
+      "0.02": {
+        "max_harm_fail": 0.01,
+        "max_signal_absent_fail": 0.0
+      },
+      "0.05": {
+        "max_harm_fail": 0.0075,
+        "max_signal_absent_fail": 0.0
+      }
+    },
+    "wrong_direction_pass": {
+      "0.02": {
+        "max_land_pass": 0.0,
+        "max_explore_pass": 0.005
+      }
+    },
+    "null_pass": {
+      "null_uniform": {
+        "max_land_pass": 0.0,
+        "max_explore_pass": 0.0
+      },
+      "null_noise": {
+        "max_land_pass": 0.0,
+        "max_explore_pass": 0.005
+      }
+    },
+    "peeking": {
+      "sim": 600,
+      "horizon": 300,
+      "alpha": 0.05,
+      "fixed_t_single_look_fpr": 0.0567,
+      "fixed_t_peeking_fpr": 0.48,
+      "eprocess_anytime_fpr": 0.0,
+      "eprocess_ci": [
+        0.0,
+        0.0064
+      ],
+      "inflation_factor": 9.6
+    },
+    "multiplicity": {
+      "sim": 400,
+      "m": 35,
+      "n": 625,
+      "alpha": 0.05,
+      "null_block_any_false_discovery": 0.115,
+      "global_null_any_rejection_fwer": 0.06,
+      "detect_any_true_of_3": 0.76,
+      "when_true_effect_0.01_0.02_0.03": true,
+      "bonferroni_sample_tax_m35": 2.366,
+      "per_test_mde_at_n": 0.033348
+    },
+    "mde_table": [
+      {
+        "n": 100,
+        "mde_one_sided": 0.054205,
+        "mde_two_sided": 0.061075,
+        "mde_equiv_prob_boost": 0.95
+      },
+      {
+        "n": 300,
+        "mde_one_sided": 0.031295,
+        "mde_two_sided": 0.035261,
+        "mde_equiv_prob_boost": 0.8265
+      },
+      {
+        "n": 625,
+        "mde_one_sided": 0.021682,
+        "mde_two_sided": 0.02443,
+        "mde_equiv_prob_boost": 0.6781
+      },
+      {
+        "n": 1250,
+        "mde_one_sided": 0.015332,
+        "mde_two_sided": 0.017274,
+        "mde_equiv_prob_boost": 0.5635
+      },
+      {
+        "n": 2500,
+        "mde_one_sided": 0.010841,
+        "mde_two_sided": 0.012215,
+        "mde_equiv_prob_boost": 0.469
+      },
+      {
+        "n": 5000,
+        "mde_one_sided": 0.007666,
+        "mde_two_sided": 0.008637,
+        "mde_equiv_prob_boost": 0.3909
+      },
+      {
+        "n": 10000,
+        "mde_one_sided": 0.005421,
+        "mde_two_sided": 0.006107,
+        "mde_equiv_prob_boost": 0.3262
+      },
+      {
+        "n": 20000,
+        "mde_one_sided": 0.003833,
+        "mde_two_sided": 0.004319,
+        "mde_equiv_prob_boost": 0.2725
+      },
+      {
+        "n": 38970,
+        "mde_one_sided": 0.002746,
+        "mde_two_sided": 0.003094,
+        "mde_equiv_prob_boost": 0.2294
+      }
+    ],
+    "sigma": {
+      "n_rows": 480,
+      "n": 480,
+      "mean": 0.019824,
+      "sd": 0.217978,
+      "t": 1.9925,
+      "sum": 9.515326,
+      "min": -0.8343,
+      "max": 0.9444,
+      "q999": 0.9418,
+      "kurtosis": 1.902,
+      "note": "archive p_model 逐样本 ΔNLL"
+    },
+    "replay_candidates": {
+      "prediction_candidates": {
+        "n": 8,
+        "land_verdicts": {
+          "PASS": 0,
+          "INCONCLUSIVE": 1,
+          "FAIL": 7
+        },
+        "explore_verdicts": {
+          "PASS": 0,
+          "INCONCLUSIVE": 2,
+          "FAIL": 6
+        }
+      },
+      "non_prediction": {
+        "coverage_optimizer": "PASS",
+        "process_monitor": "PASS",
+        "rme": "PASS",
+        "savce": "INCONCLUSIVE"
+      }
+    },
+    "preregistered_B2p_refuted": true,
+    "preregistered_B3_refuted_strict": true,
+    "preregistered_B7_refuted": true,
+    "preregistered_B8_confirmed": true
+  }
+}

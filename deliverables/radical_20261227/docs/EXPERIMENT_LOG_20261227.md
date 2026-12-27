@@ -3,6 +3,7 @@
 > 分支：`research/pl5-radical-20261227`；数据：7822 期（2004001–2026347）。
 > 全部随机过程固定种子；原始结果在 `results/*.json`；一键复现 `code/run_all.sh`。
 > 环境：Python 3.13.5 / numpy 2.5.3 / scipy 1.18.0 / pandas 3.0.5 / lightgbm 4.6.0 / scikit-learn 1.8.0。
+> 命题数值核对：`code/verify_propositions.py` → `results/theory_checks.json`（树先验权重和=1、满树惩罚 7.62/76.94 nats、解计数逐层不变、KT 冗余 31.8 nats、KL 表与实测增长率 0.0565≈0.0605 对照）。
 
 ---
 

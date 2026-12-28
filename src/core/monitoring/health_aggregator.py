@@ -9,7 +9,7 @@
   - workflow_state（周期终态）
   - alert_state（active 告警）
   - observability_center_state（OC 是否新鲜）
-  - data_quality（数据面体检）
+  - data_quality（数据面体检；文件缺失/未接入时输出 not_run，不判 unhealthy）
   - restart_cap（当日重启次数）
 输出 models/system_health.json（原子写），供 daily_check / guard / sentinel / 值班读取。
 """
@@ -36,6 +36,8 @@ _STALE_HOURS = 26.0
 # 【O-111 2026-10-27】单任务「跑太久」判定线。历史实测单任务最长 ~30min，
 # 主链整轮 ~6h。取 3h = 单任务的 6 倍余量 ⇒ 只抓真卡死，不误判长任务。
 _STUCK_TASK_HOURS = 3.0
+# 【P1-1 2026-12-28】data_quality 的 healthy 口径：沿用 gate 的历史语义，只增不改。
+_DQ_HEALTHY_SEVERITIES = {"ok", "normal", "pass", "healthy"}
 
 
 def _read_json(path: Path) -> dict[str, Any]:
@@ -178,7 +180,8 @@ def build_health_snapshot(self_task: str | None = None) -> dict[str, Any]:
     workflow = _read_json(LOGS / "workflow_state.json")
     alerts = _read_json(MODELS / "alert_state.json")
     oc = _read_json(MODELS / "observability_center_state.json")
-    dq = _read_json(LOGS / "data_quality.json")
+    dq_path = LOGS / "data_quality.json"
+    dq = _read_json(dq_path)
     cap = _read_json(LOGS / "restart_cap.json")
 
     components: dict[str, Any] = {}
@@ -329,13 +332,55 @@ def build_health_snapshot(self_task: str | None = None) -> dict[str, Any]:
     }
 
     # 4) 数据面
-    dq_sev = str(dq.get("severity") or "unknown").lower()
-    components["data_quality"] = {
-        "severity": dq_sev,
-        "generated_at": dq.get("generated_at"),
-        "age_hours": round(_age_hours(LOGS / "data_quality.json") or -1, 2),
-        "healthy": dq_sev in {"ok", "normal", "pass", "healthy"},
-    }
+    # ⛔【P1-1 2026-12-28】此前唯一生产者 scripts/data_quality_gate.py「不进主链」
+    # ⇒ 日循环里 logs/data_quality.json 从未产出 ⇒ 本分量恒 healthy=False
+    # ⇒ degraded_reasons 常驻 data_quality_unhealthy（告警信噪比归零）。
+    # 现在生产者已接入主链（auto_scheduler_v8 的 data_fetch 后只读触发），但
+    # 「文件缺失」仍有两种含义，必须分开表达：
+    #   * 从未产出（未接入/被禁用/从未跑过）⇒ status=not_run，**不是 unhealthy**；
+    #   * 文件在但内容不合契约（缺 severity / JSON 损坏）⇒ status=invalid，照旧告警。
+    # 文件正常时 healthy 口径与旧实现逐字一致，避免顺手放宽真正脏数据的告警。
+    dq_sev = str(dq.get("severity") or "").strip().lower()
+    dq_age = _age_hours(dq_path)
+    if not dq_path.exists():
+        components["data_quality"] = {
+            "status": "not_run",
+            "severity": "not_run",
+            "schema": None,
+            "generated_at": None,
+            "age_hours": None,
+            "healthy": True,
+            "reason": (
+                "logs/data_quality.json 不存在：data_quality_gate 未接入或本轮未执行，"
+                "该分量按 not_run 处理，不判 unhealthy"
+            ),
+        }
+    elif not dq_sev:
+        components["data_quality"] = {
+            "status": "invalid",
+            "severity": "unknown",
+            "schema": dq.get("schema"),
+            "generated_at": dq.get("generated_at"),
+            "age_hours": round(dq_age if dq_age is not None else -1, 2),
+            "healthy": False,
+            "reason": "logs/data_quality.json 存在但缺少 severity（损坏或非 gate 产物）",
+        }
+    else:
+        dq_healthy = dq_sev in _DQ_HEALTHY_SEVERITIES
+        dq_reason = None
+        if not dq_healthy:
+            dq_reason = "；".join(str(r) for r in (dq.get("reasons") or [])[:3]) or (
+                f"severity={dq_sev}"
+            )
+        components["data_quality"] = {
+            "status": dq_sev,
+            "severity": dq_sev,
+            "schema": dq.get("schema"),
+            "generated_at": dq.get("generated_at"),
+            "age_hours": round(dq_age if dq_age is not None else -1, 2),
+            "healthy": dq_healthy,
+            "reason": dq_reason,
+        }
 
     # 5) 重启配额
     components["restart_cap"] = {
@@ -384,13 +429,17 @@ def build_health_snapshot(self_task: str | None = None) -> dict[str, Any]:
     availability = max(0.0, min(100.0, availability))
 
     data_freshness = 100.0
-    if not components["data_quality"].get("healthy"):
+    _dq_block = components["data_quality"]
+    # 【P1-1 2026-12-28】not_run = 从未产出，无法判定新鲜度，不能按「过期」扣分；
+    # 否则修好生产者接线后，任何一次漏跑仍会把 SLO 永久压低（结构性失真）。
+    if not _dq_block.get("healthy"):
         data_freshness -= 40.0
     if not components["observability_center"].get("healthy"):
         data_freshness -= 30.0
-    _dq_age = components["data_quality"].get("age_hours")
-    if _dq_age is None or float(_dq_age) < 0 or float(_dq_age) > _STALE_HOURS:
-        data_freshness -= 30.0
+    if _dq_block.get("status") != "not_run":
+        _dq_age = _dq_block.get("age_hours")
+        if _dq_age is None or float(_dq_age) < 0 or float(_dq_age) > _STALE_HOURS:
+            data_freshness -= 30.0
     data_freshness = max(0.0, min(100.0, data_freshness))
 
     governance = 100.0

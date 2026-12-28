@@ -25,12 +25,16 @@ POSITIONS = ("wan", "qian", "bai", "shi", "ge")
 
 
 def _preds():
+    # 2026-12-28：top_k 必须等于 fused_probs 的 Top-8（集合相等，O-59 判据）；
+    # 旧夹具用全并列 fused + [1..8] 属自相矛盾，会触发写时修复。
+    fused = [0.05, 0.15, 0.14, 0.13, 0.12, 0.11, 0.10, 0.09, 0.08, 0.03]
+    top_k = [1, 2, 3, 4, 5, 6, 7, 8]
     return {
         pos: {
-            "top_k": [1, 2, 3, 4, 5, 6, 7, 8],
-            "probabilities": [0.2] * 8,
+            "top_k": top_k,
+            "probabilities": [round(round(fused[i], 5), 4) for i in top_k],
             "uncertainty": 0.9,
-            "fused_probs": [0.1] * 10,
+            "fused_probs": fused,
             "model_top_k": {"stacking": [1, 2, 3, 4, 5, 6, 7, 8]},
         }
         for pos in POSITIONS

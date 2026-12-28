@@ -1,0 +1,48 @@
+{
+  "schema": "pl5.contract_pollution_fix/1.0",
+  "generated_at": "2026-12-28T15:20:00+08:00",
+  "problem": {
+    "source": "F: 部署 ddae61b 后契约自检仍为 50",
+    "cause": "models/feature_versions/latest.json 与全部 28 个 v*.json 的 feature_count/feature_cols 都是 50（历史污染）；旧 load_contract_feature_count 无条件采信特征版本，导致契约=50 自判合规、repair 返回 false"
+  },
+  "fix": {
+    "authority": "config/ssl_bridge.json::require_contract_cols = 171（只增不减）",
+    "rule": "特征版本列数必须等于 171 才权威；<171 / ≠171 / feature_count 与 feature_cols 不一致 → 判污染并回退 171",
+    "quarantine": "models/feature_versions/quarantine/ + pollution_registry.json（移动留档，不删除）",
+    "repair_semantics": "只要隔离过污染版本即 repaired=true，即使 best_feature_config 已是 171",
+    "cli": "scripts/repair_contract_state.py [--apply] [--json-out]"
+  },
+  "cloud_dry_run": {
+    "contract_target": 171,
+    "current_select_top": 171,
+    "version_ignored": false,
+    "pollution_count": 0,
+    "note": "云端无 feature_versions 目录，故污染数为 0；F: 预期 29 个文件"
+  },
+  "f_expected": {
+    "contract_target": 171,
+    "pollution_count": 29,
+    "repaired": true,
+    "quarantined": 29,
+    "after_select_top": 171
+  },
+  "archive_criterion": {
+    "unified_function": "scripts/prediction_archive.top8_matches_fused",
+    "criteria": [
+      "长度 8、互不重复、0-9",
+      "成员集合 == argsort(-fused_probs)[:8]（并列只放宽次序，不放宽成员）",
+      "按 fused 概率非增（TIE_EPS 容差）",
+      "集合外最大概率 - 集合内最小概率 <= TIE_EPS"
+    ],
+    "consumers": [
+      "scripts/audit_archive_consistency.py::_is_top8_ok",
+      "scripts/repair_archive_field_consistency.py::_valid_selection",
+      "scripts/prediction_archive.py::derive_archive_fields"
+    ],
+    "cloud_audit_after": {
+      "field_mismatches": 0,
+      "internal_missing": 5,
+      "tail_missing": 0
+    }
+  }
+}

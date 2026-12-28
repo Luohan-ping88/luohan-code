@@ -62,11 +62,64 @@ class TestContractResolve:
         vdir = models / "feature_versions"
         vdir.mkdir()
         (vdir / "latest.json").write_text(
-            json.dumps({"version_id": "v1", "feature_cols": [f"f{i}" for i in range(120)]}),
+            json.dumps({"version_id": "v1", "feature_cols": [f"f{i}" for i in range(171)]}),
             encoding="utf-8",
         )
-        assert cg.expected_contract_count() == 120
+        assert cg.expected_contract_count() == 171
         assert cg.resolve_contract_config()["source"] == "feature_version"
+
+    def test_polluted_50_version_is_ignored(self, dirs):
+        """F: 事故：latest.json/v*.json 的 feature_count/cols 全是 50（历史污染）。
+
+        特征版本只有在列数等于契约目标（171）时才是权威；50 必须被忽略，
+        契约解析回退 171，且污染清单可审计。
+        """
+        models, _ = dirs
+        vdir = models / "feature_versions"
+        vdir.mkdir()
+        (vdir / "latest.json").write_text(
+            json.dumps({"version_id": "bad", "feature_count": 50,
+                        "feature_cols": [f"f{i}" for i in range(50)]}),
+            encoding="utf-8",
+        )
+        (vdir / "v20261228.json").write_text(
+            json.dumps({"version_id": "bad2", "feature_count": 50,
+                        "feature_cols": [f"f{i}" for i in range(50)]}),
+            encoding="utf-8",
+        )
+        assert cg.load_contract_feature_count() is None
+        cfg = cg.resolve_contract_config()
+        assert cfg["select_top"] == 171
+        assert cfg["source"] == "default_contract"
+        assert cfg["version_ignored"] is True
+        report = cg.version_pollution_report()
+        assert len(report) == 2
+        assert all("< 契约 171" in r["reason"] for r in report)
+
+    def test_version_with_declared_count_mismatch_is_polluted(self, dirs):
+        models, _ = dirs
+        vdir = models / "feature_versions"
+        vdir.mkdir()
+        (vdir / "latest.json").write_text(
+            json.dumps({"feature_count": 50,
+                        "feature_cols": [f"f{i}" for i in range(171)]}),
+            encoding="utf-8",
+        )
+        assert cg.load_contract_feature_count() is None
+        report = cg.version_pollution_report()
+        assert report and "不一致" in report[0]["reason"]
+
+    def test_lock_and_history_are_not_versions(self, dirs):
+        models, _ = dirs
+        vdir = models / "feature_versions"
+        vdir.mkdir()
+        (vdir / "CONTRACT_LOCK.json").write_text(
+            json.dumps({"feature_config": {"select_top": 171}}), encoding="utf-8"
+        )
+        (vdir / "history.json").write_text("[]", encoding="utf-8")
+        assert cg.version_pollution_report() == []
+        assert cg.quarantine_polluted_versions() == []
+        assert (vdir / "CONTRACT_LOCK.json").exists()
 
     def test_polluted_best_config_never_defines_contract(self, dirs):
         """契约由特征版本/默认 171 决定，绝不采信 best_feature_config 的 50。"""
@@ -163,6 +216,39 @@ class TestRepair:
         res = cg.repair_contract_state()
         assert res["repaired"] is False
         assert res["before"]["select_top"] == 171
+
+    def test_repair_quarantines_polluted_versions_even_if_best_is_171(self, dirs):
+        """F: 的核心假阴性：best=171 但版本全是 50，旧 repair 返回 false。"""
+        models, _ = dirs
+        _write_best(models, 171)
+        vdir = models / "feature_versions"
+        vdir.mkdir()
+        for name in ("latest.json", "v20261227.json", "v20261228.json"):
+            (vdir / name).write_text(
+                json.dumps({"version_id": name, "feature_count": 50,
+                            "feature_cols": [f"f{i}" for i in range(50)]}),
+                encoding="utf-8",
+            )
+        res = cg.repair_contract_state(reason="unit_polluted_versions")
+        assert res["repaired"] is True
+        assert len(res["quarantined"]) == 3
+        assert not (vdir / "latest.json").exists()
+        assert list((vdir / "quarantine").glob("latest.*.json"))
+        reg = json.loads((vdir / "pollution_registry.json").read_text(encoding="utf-8"))
+        assert len(reg["entries"]) == 3
+        assert reg["entries"][0]["contract_target"] == 171
+        assert cg.resolve_contract_config()["select_top"] == 171
+
+    def test_quarantine_does_not_move_compliant_versions(self, dirs):
+        models, _ = dirs
+        vdir = models / "feature_versions"
+        vdir.mkdir()
+        (vdir / "latest.json").write_text(
+            json.dumps({"feature_cols": [f"f{i}" for i in range(171)]}),
+            encoding="utf-8",
+        )
+        assert cg.quarantine_polluted_versions() == []
+        assert (vdir / "latest.json").exists()
 
 
 class TestDynamicValidatorExplorationMode:

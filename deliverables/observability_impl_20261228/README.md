@@ -107,9 +107,9 @@
 
 ## 5. 测试与验收
 
-- 新增单测：`test_feature_contract_guard_20261228.py`、`test_archive_field_derivation_20261228.py`、`test_calibration_layer_20261228.py`、`test_deep_candidates_shadow_20261228.py`、`test_oc_prediction_evidence_20261228.py`，共 **59 项全部通过**。
+- 新增单测：`test_feature_contract_guard_20261228.py`、`test_archive_field_derivation_20261228.py`、`test_calibration_layer_20261228.py`、`test_deep_candidates_shadow_20261228.py`、`test_oc_prediction_evidence_20261228.py`，共 **68 项全部通过**。
 - 3.12 全量：
-  - `tests/unit`：4072 passed / 20 skipped / **1 failed**（`test_sentinel_terminal_state` 的 sys.path 断言依赖目录名，基线 worktree 同样失败）；
+  - `tests/unit`：4081 passed / 20 skipped / **1 failed**（`test_sentinel_terminal_state` 的 sys.path 断言依赖目录名，基线 worktree 同样失败）；
   - `tests/integration tests/e2e`：29 passed / 1 skipped / **0 failed**；
   - `tests/performance`：20 passed / **6 failed**，6 项均在基线 `d7f7d2b` 上原样复现（5 项 pandas dtype + 1 项硬件阈值）。
   - 结论：相对 clean worktree **新增失败 = 0**。明细见 `data/test_summary.txt` 与 `data/test_environment_exceptions.json`。
@@ -138,9 +138,44 @@ REM 4) 契约状态自检（应输出 select_top=171）
 python -c "import json;d=json.load(open('models/best_feature_config.json'));print(d)"
 ```
 
-## 7. 风险与边界
+## 7. 二次修复（F: 已部署 ddae61b 后仍为 50）
+
+**现象**：`models/feature_versions/latest.json` 与全部 28 个 `v*.json` 的
+`feature_count/feature_cols` 均为 50（历史污染）。旧版 `contract_guard` 把特征版本
+当无条件权威 ⇒ 契约=50、50 自判合规、`repair_contract_state()` 返回 `repaired=false`。
+
+**修复**：
+- 契约目标由 `config/ssl_bridge.json::require_contract_cols`（171）确定，只增不减；
+- 特征版本**只有列数等于 171** 才是权威；`<171`、`≠171`、`feature_count` 与
+  `feature_cols` 长度不一致，一律判污染并回退 171（`version_ignored=true`）；
+- `repair_contract_state()` 先隔离污染版本到
+  `models/feature_versions/quarantine/` 并写 `pollution_registry.json`，再修
+  `best_feature_config`；只要隔离过污染版本即返回 `repaired=true`；
+- 新增 CLI `scripts/repair_contract_state.py`（默认 dry-run，`--apply` 落盘），
+  供 F: 直接执行；
+- 归档判据统一：`scripts/prediction_archive.top8_matches_fused` 成为唯一判据
+  （**成员集合必须等于 argsort(-fused)[:8]** + 非增 + 边界并列），审计、修复脚本、
+  写时校验全部复用它。此前修复脚本用「边界并列」放行了成员不同的集合，
+  与 O-59 的 `set` 相等判据不一致，导致 dry-run 漏检；现已统一并加回归锁。
+
+**F: 复核命令**：
+
+```bat
+cd /d F:\PL5
+python scripts\repair_contract_state.py
+python scripts\repair_contract_state.py --apply --json-out logs\contract_repair.json
+python -m pytest tests/unit/test_feature_config_validation.py tests/unit/test_omission_pool_features.py tests/unit/test_feature_contract_guard_20261228.py -q
+python scripts\audit_archive_consistency.py --json-out logs\archive_audit.json
+```
+
+预期：`contract_target=171 / current_select_top=171 / version_ignored=true /
+pollution_count=29 → repaired=true, quarantined=29`；5 个契约用例全绿；归档审计
+`field_mismatches=0`（历史空洞仍在，`tail_missing` 修复 2026347 后为 0）。
+
+## 8. 风险与边界
 
 - 2026347 修复会改变历史命中统计：`top_k_delivered` 与 `field_repair` 双留痕，报告需并列「交付口径/概率口径」。
+- 污染版本被移动而非删除：`quarantine/` + `pollution_registry.json` 完整留档；下一次训练会用 171 生成合规版本（自愈）。
 - 校准层默认启用；若 60 期滚动后判定 EDGE，λ 可自动降至 0（恢复原分布），但需人工复核 `active.json`。
 - 云端归档无 2026320–2026347，故无法在云端复现 F: 的 3 failed；本仓库用模拟运行态单测覆盖同一根因。
 - 未引入新依赖（sklearn/numpy 已在生产 venv）；未访问/修改 `F:\PL5`。

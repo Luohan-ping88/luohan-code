@@ -126,6 +126,31 @@
         "src/core/models/shadow_registry.py",
         "tests/unit/test_deep_candidates_shadow_20261228.py"
       ]
+    },
+    {
+      "id": "B1b",
+      "item": "F: 特征版本 50 历史污染修复（版本权威性 + 隔离留档）",
+      "status": "implemented_tested",
+      "evidence": [
+        "src/core/features/contract_guard.py:version_pollution_report/quarantine_polluted_versions",
+        "scripts/repair_contract_state.py",
+        "tests/unit/test_feature_contract_guard_20261228.py"
+      ]
+    },
+    {
+      "id": "B2b",
+      "item": "审计/修复/写时 Top-8 判据统一（O-59 集合相等）",
+      "status": "implemented_tested",
+      "evidence": [
+        "scripts/prediction_archive.py:top8_matches_fused",
+        "scripts/audit_archive_consistency.py",
+        "scripts/repair_archive_field_consistency.py",
+        "tests/unit/test_archive_field_derivation_20261228.py"
+      ]
     }
-  ]
+  ],
+  "second_round": {
+    "reason": "F: 部署 ddae61b 后契约自检仍为 50",
+    "detail": "data/contract_pollution_fix.json"
+  }
 }

@@ -13,6 +13,8 @@ from __future__ import annotations
 
 import json
 
+import pytest
+
 import scripts.prediction_archive as pa
 from src.app.analyze_and_send import _archive_fields_self_consistent
 
@@ -237,3 +239,29 @@ class TestContinuityArtifact:
         )
         assert r["ok"] is True
         assert json.loads(out.read_text(encoding="utf-8"))["ok"] is True
+
+
+class TestTop8NegativeGuards:
+    """统一判据的「拒绝」半边：畸形 top_k 一律判无效。
+
+    写时/审计/修复都调这一个判据；漏拒会让损坏归档被当成合规（命中率虚高）。
+    """
+
+    @pytest.mark.parametrize(
+        "top_k",
+        [
+            None,                      # 非 list/tuple
+            (0, 1, 2, 3, 4, 5, 6),     # 长度不足
+            [0, 1, 2, 3, 4, 5, 6, 6],  # 元素重复
+            [0, 1, 2, 3, 4, 5, 6, "x"],  # 非整数
+            [0, 1, 2, 3, 4, 5, 6, 10],   # 越界（>9）
+        ],
+    )
+    def test_malformed_selection_is_invalid(self, top_k):
+        assert pa.top8_matches_fused([0.1] * 10, top_k) is False
+
+    def test_non_monotonic_order_is_invalid(self):
+        """成员集合正确但次序明显违背概率：必须拒（并列只放宽次序，不放宽错序）。"""
+        fused = [0.9, 0.8, 0.7, 0.6, 0.5, 0.4, 0.3, 0.2, 0.1, 0.0]
+        assert pa.top8_matches_fused(fused, list(range(8))) is True
+        assert pa.top8_matches_fused(fused, [1, 0, 2, 3, 4, 5, 6, 7]) is False

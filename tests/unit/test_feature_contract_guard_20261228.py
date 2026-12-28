@@ -331,3 +331,157 @@ class TestOcPromotionGate:
         )
         assert res["production_applied"] is True
         assert (tmp_path / "models" / "best_hyperparams.json").exists()
+
+
+# ─────────────────────────────────────────── 2026-12-28 补全：解析/校验容错
+class TestContractParsingRobustness:
+    """4c43e90 新增解析路径的容错锁：配置/版本/声明文件损坏时必须退默认 171，
+    既不能崩，也不能把坏数据当契约（否则 50 列污染会再次静默通过）。"""
+
+    def test_contract_target_falls_back_when_ssl_bridge_corrupt(
+        self, tmp_path, monkeypatch, caplog
+    ):
+        (tmp_path / "config").mkdir()
+        (tmp_path / "config" / "ssl_bridge.json").write_text("{bad", encoding="utf-8")
+        monkeypatch.setattr(cg, "_repo_root", lambda: tmp_path)
+
+        with caplog.at_level("WARNING"):
+            assert cg.contract_target_count() == 171
+        assert "171" in caplog.text
+
+    def test_contract_target_is_monotonic(self, tmp_path, monkeypatch):
+        """显式契约可抬高目标，但任何配置都不能把目标下调到 171 以下。"""
+        cfg = tmp_path / "config" / "ssl_bridge.json"
+        cfg.parent.mkdir()
+        monkeypatch.setattr(cg, "_repo_root", lambda: tmp_path)
+
+        cfg.write_text(json.dumps({"require_contract_cols": 200}), encoding="utf-8")
+        assert cg.contract_target_count() == 200
+        cfg.write_text(json.dumps({"require_contract_cols": 50}), encoding="utf-8")
+        assert cg.contract_target_count() == 171
+
+    @pytest.mark.parametrize(
+        ("data", "exp_count", "exp_reason"),
+        [
+            ({"feature_count": "abc", "feature_cols": ["a", "b"]}, 2, "非整数"),
+            ({}, None, "缺少"),
+            ({"feature_count": None}, None, "缺少"),
+            ({"feature_count": "abc"}, None, "非整数"),
+        ],
+    )
+    def test_version_feature_count_shapes(self, data, exp_count, exp_reason):
+        count, reason = cg._version_feature_count(data)
+        assert count == exp_count
+        assert reason and exp_reason in reason
+
+    def test_pollution_report_surfaces_unreadable_and_non_object(self, dirs):
+        """坏 JSON / 顶层非对象必须进清单（可审计），不得静默跳过。"""
+        models, _ = dirs
+        vdir = models / "feature_versions"
+        vdir.mkdir()
+        (vdir / "broken.json").write_text("{bad", encoding="utf-8")
+        (vdir / "list.json").write_text("[]", encoding="utf-8")
+
+        reasons = {
+            Path(r["file"]).name: r["reason"] for r in cg.version_pollution_report()
+        }
+        assert "解析失败" in reasons["broken.json"]
+        assert "顶层不是对象" in reasons["list.json"]
+
+    def test_pollution_report_flags_over_target(self, dirs):
+        models, _ = dirs
+        vdir = models / "feature_versions"
+        vdir.mkdir()
+        (vdir / "latest.json").write_text(
+            json.dumps({"feature_cols": [f"f{i}" for i in range(200)]}),
+            encoding="utf-8",
+        )
+        report = cg.version_pollution_report()
+        assert report and "≠ 契约 171" in report[0]["reason"]
+
+    @pytest.mark.parametrize("content", ["{bad", "[1, 2]"])
+    def test_corrupt_latest_falls_back_to_171(self, dirs, content):
+        models, _ = dirs
+        vdir = models / "feature_versions"
+        vdir.mkdir()
+        (vdir / "latest.json").write_text(content, encoding="utf-8")
+
+        assert cg.load_contract_feature_count() is None
+        cfg = cg.resolve_contract_config()
+        assert cfg["select_top"] == 171
+        assert cfg["version_ignored"] is True
+
+    def test_quarantine_tolerates_corrupt_registry(self, dirs):
+        """修复路径本身必须可重入：旧登记表损坏不能阻断隔离动作。"""
+        models, _ = dirs
+        vdir = models / "feature_versions"
+        vdir.mkdir()
+        (vdir / "latest.json").write_text(
+            json.dumps({"feature_cols": [f"f{i}" for i in range(50)]}),
+            encoding="utf-8",
+        )
+        (vdir / "pollution_registry.json").write_text("{bad", encoding="utf-8")
+
+        moved = cg.quarantine_polluted_versions()
+
+        assert len(moved) == 1
+        reg = json.loads((vdir / "pollution_registry.json").read_text(encoding="utf-8"))
+        assert reg["schema"] == "pl5.feature_version_pollution/1.0"
+        assert len(reg["entries"]) == 1
+
+    def test_quarantine_keeps_file_when_move_fails(self, dirs, monkeypatch):
+        """移动失败只能放弃该条并保留原文件，绝不能让修复整体抛错。"""
+        models, _ = dirs
+        vdir = models / "feature_versions"
+        vdir.mkdir()
+        polluted = vdir / "latest.json"
+        polluted.write_text(
+            json.dumps({"feature_cols": [f"f{i}" for i in range(50)]}),
+            encoding="utf-8",
+        )
+
+        def _boom(*_a, **_k):
+            raise OSError("file in use")
+
+        monkeypatch.setattr(cg.shutil, "move", _boom)
+
+        assert cg.quarantine_polluted_versions() == []
+        assert polluted.exists()
+
+    def test_validate_rejects_non_mapping_and_non_int_fields(self):
+        assert cg.validate_contract_config(None) == ["配置不是映射(dict)"]
+
+        errs = cg.validate_contract_config({"select_top": "abc"}, expected=171)
+        assert any("select_top 非整数" in e for e in errs)
+
+        errs = cg.validate_contract_config(
+            {"select_top": 171, "contract_feature_count": "abc"}, expected=171
+        )
+        assert any("contract_feature_count 非整数" in e for e in errs)
+
+    @pytest.mark.parametrize("content", ["{bad", "[]", '{"best_config": 5}'])
+    def test_read_best_config_tolerates_bad_shapes(self, dirs, content):
+        """契约声明文件损坏时 repair 只能当作“无声明”，不得抛错阻断修复。"""
+        models, _ = dirs
+        (models / "best_feature_config.json").write_text(content, encoding="utf-8")
+        assert cg.read_best_config() is None
+
+    def test_read_best_config_missing_returns_none(self, dirs):
+        models, _ = dirs
+        assert cg.read_best_config(models / "not_created") is None
+
+    def test_quarantine_second_run_appends_to_registry(self, dirs):
+        """隔离可多次执行：新一轮污染必须追加，不得覆盖上一轮留档。"""
+        models, _ = dirs
+        vdir = models / "feature_versions"
+        vdir.mkdir()
+        bad = {"feature_cols": [f"f{i}" for i in range(50)]}
+
+        (vdir / "latest.json").write_text(json.dumps(bad), encoding="utf-8")
+        assert len(cg.quarantine_polluted_versions()) == 1
+        (vdir / "v2.json").write_text(json.dumps(bad), encoding="utf-8")
+        assert len(cg.quarantine_polluted_versions()) == 1
+
+        reg = json.loads((vdir / "pollution_registry.json").read_text(encoding="utf-8"))
+        assert len(reg["entries"]) == 2
+        assert reg["schema"] == "pl5.feature_version_pollution/1.0"

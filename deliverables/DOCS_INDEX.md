@@ -13,7 +13,9 @@
 | 基线分支 / commit | `main` = `bb6cb690744ab8525120bb3513f2b58e57d646d6`（`fix(daily-check): 解析 Git for Windows 注册表安装路径（支持非 C 盘安装）`） |
 | 同步分支 | `docs/align-cloud-20261226`（自基线 commit 拉出） |
 | 质量闭合分支 | `quality/closure-20261227`（自 `main=13123b5` 拉出，未合并 main） |
-| 最近同步 | `docs/archive-20261226`（自 `259c69a` 拉出，补入 `archive/2026-12-26`） |
+| 最近同步 | `docs/flow-close-20261228`（自 `main=9548623` 拉出，合并 `362ccdd`、`1b5464a`；补入 2 份监督哨兵日报 + Flow 清单闭合报告） |
+| 合并 commit（2026-12-28 Flow 闭合） | `362ccdddf8542f5b81ad465f4cb3b8918f41f4e2`（`fix/data-quality-contract-20261228`：P1-1 数据质量契约）、`1b5464a13022b73401ac72c47f4690a10dc4183a`（`docs/supervisory-20261228`：监督哨兵 12-27/28） |
+| Flow 清单状态（2026-12-27 清单） | **4 项全闭合**：① 数据质量契约（120 s 只读钩子、失败仅 warning、缺失 `not_run`/损坏 `invalid`）② refspec 收敛为 `+refs/heads/main:refs/remotes/origin/main` ③ SMTP 按边界闭合（生产 12-27 `email_sent=True`，云端无凭据按 F-06 熔断、未复制凭据）④ 日循环 12-27 与 12-28 均 29/29、exit 0，当前无运行。**遗留**：`results/prediction_2026347_report.*` 无源不伪造；CI 工作流补丁受 `workflow` scope 限制（`quality/closure-20261227-2` 独立遗留，不计入 4 项） |
 | 生成时间 | 2026-12-26 17:52 (Asia/Shanghai) |
 | 行尾策略 | `.gitattributes`：`docs/** text eol=lf`、`deliverables/** text eol=lf`（其余属性保持不变） |
 | 变更范围 | 仅新增文档与归档文件；不修改 `main`，不改动既有文件内容 |
@@ -28,17 +30,19 @@
 | 4 | `deliverables/gate_v2_redesign_20261225/` | gate_v2 重设计包（`docs/` + `calibration/` + `patches/` + `prototype/` + `README.md`） | `/home/trae/pl5-gate-redesign-20261225`，排除 `__pycache__/`、`*.pyc` | 43 | 402,981 | **本分支新增** |
 | 5 | `deliverables/pl5_closeout_20261226/` | 2026-12-26 夜间轮次闭环材料（闭环报告、已知问题、复算说明、gate_v2 影子证据、分支盘点、复算脚本） | 仓库基线 `bb6cb69`（归档子集，源 `/home/trae/pl5-closeout-20261226`） | 11 | 209,511 | 已在基线（本次未改动） |
 | 6 | `deliverables/archive/2026-12-25/` | 2026-12-25 归档原件（`daily_loop/` 2、`engineering/` 22、`research/` 21） | `/home/trae/pl5-archive/2026-12-25`，原样复制、内容零改动 | 45 | 1,054,536 | **本分支新增** |
-| 7 | `deliverables/supervisory/` | 监督哨兵记录 `supervisor_2026112x.md` | 基线 8 份 + 本地分支补入 26 份（20261201–20261226） | 34 | 178,508 | 已补 |
+| 7 | `deliverables/supervisory/` | 监督哨兵记录 `supervisor_2026112x.md` | 基线 8 份 + 本地分支补入 28 份（20261201–20261228） | 36 | 189,098 | 已补 |
 | 8 | `deliverables/pl5_snapshot_20261226/` | 20261226 生产快照清单（manifest + README；compact zip 在 `snapshots/20261226` 分支） | 本地分支补入；源 `F:\cloud\pl5-snapshots\snapshot_20261226_1732` | 2 | 11,873 | 已补 |
-| 9 | `deliverables/` 其他 | toolkit-2026-10-25（23）、software-company（10）、pl5-quality-report-20261108（7）、skill_identifiability_20261224（2）、根文件（17） | 仓库基线 `bb6cb69` | 59 | 4,813,169 | 已在基线（本次未改动） |
+| 9 | `deliverables/` 其他 | toolkit-2026-10-25（23）、software-company（10）、pl5-quality-report-20261108（7）、skill_identifiability_20261224（2）、根文件（17，含本索引） | 仓库基线 `bb6cb69` | 59 | 4,819,952 | 已在基线（本次未改动） |
 | 10 | `deliverables/archive/2026-12-26/` | 2026-12-26 夜间轮归档原件（`daily_loop/` 11、`engineering/` 20、`research/` 20，含 `ARCHIVE_META.txt`） | `/home/trae/pl5-archive/2026-12-26`，原样复制、内容零改动 | 52 | 12,065,744 | 本次新增 |
 | 11 | `deliverables/quality_closure_20261227/` | 2026-12-27 质量闭合执行包（执行报告 + 冻结基线） | 本分支 `quality/closure-20261227` 产出 | 3 | 20,486 | **本分支新增** |
 | 12 | `deliverables/radical_20261227/` | 2026-12-27 夜间激进探索（W1–W5 代码/数据/结果/命题/实验日志/路线图） | `research/pl5-radical-20261227` 产出 | 21 | 767,507 | **本轮新增** |
 | 13 | `deliverables/nightly_20261227/` | 2026-12-27 夜间自主迭代（主报告、质量梳理、门控决策/证据/台账、校准摘要与原始读数、脚本） | `nightly/20261227` 产出 | 10 | 313,400 | **本轮新增** |
-| 14 | `deliverables/archive/2026-12-27/` | 2026-12-27 归档副本（`research/` 21、`engineering/` 20、`daily_loop/` 9；原始 30 MB 日志仅存共享归档） | `/home/trae/pl5-archive/2026-12-27` 子集复制 | 50 | 3,517,941 | **本轮新增** |
+| 14 | `deliverables/archive/2026-12-27/` | 2026-12-27 归档副本（`research/` 21、`engineering/` 20，含日循环报告；原始 30 MB 日志仅存共享归档） | `/home/trae/pl5-archive/2026-12-27` 子集复制 | 41 | 3,407,047 | **本轮新增** |
+| 15 | `deliverables/quality_flow_closure_20261228/` | 2026-12-27 Flow 清单闭合报告（4 项逐项状态/命令/证据/剩余项 + 遗留项） | 本分支 `docs/flow-close-20261228`（并入 `362ccdd`、`1b5464a`） | 1 | 10,358 | 本次新增 |
 
-全量合计：**714 个文件**，**29,526,276** 字节（docs 142 + deliverables 572）。
-其中本次（2026-12-27 夜间轮）新增：**81 个文件 / 4,598,848 字节**（`radical_20261227` 21 + `nightly_20261227` 10 + `archive/2026-12-27` 50，另含本索引刷新）。
+全量合计：**707 个文件**，**29,431,679** 字节（docs 142 + deliverables 565）。
+其中本次（2026-12-28 Flow 闭合）新增：**3 个文件**（`supervisory` 2 + `quality_flow_closure_20261228` 1，本索引刷新不计入新增）。
+本轮（2026-12-27 夜间轮）新增：**72 个文件 / 4,487,954 字节**（`radical_20261227` 21 + `nightly_20261227` 10 + `archive/2026-12-27` 41，另含本索引刷新）。
 历史累计新增（至 2026-12-26 轮）：172 个文件（`gate_v2_redesign_20261225` 43 + `archive/2026-12-25` 45 + 本索引 1 + `supervisory` 26 + `pl5_snapshot_20261226` 2 + `archive/2026-12-26` 52 + `quality_closure_20261227` 3）。
 
 ## 三、分项说明
@@ -95,10 +99,10 @@ candidates 四张表）与 `figures/`（power_effect 曲线 SVG ×2）。
 的 `results/`、`*.log` 规则。为满足"45 份原样保留、不修改内容"的要求，本次按归档用途强制入库，
 文件内容与源目录逐字节一致。
 
-### 7. `deliverables/supervisory/`（34 份，178,508 字节，已补）
+### 7. `deliverables/supervisory/`（36 份，189,098 字节，已补）
 
-监督哨兵按日生成的 `supervisor_20261122.md` ~ `supervisor_20261226.md`（34 份）已全部入库：基线 8 份 + 本地分支补入 26 份（20261201–20261226）。
-补入的 26 份与生产侧同名文件逐字节一致，已通过 SHA256 核对。
+监督哨兵按日生成的 `supervisor_20261122.md` ~ `supervisor_20261228.md`（36 份）已全部入库：基线 8 份 + 本地分支补入 28 份（20261201–20261228，其中 20261227/20261228 随 `1b5464a` 并入）。
+补入的各份与生产侧同名文件逐字节一致，已通过 SHA256 核对。
 
 ### 8. `deliverables/pl5_snapshot_20261226/`（2 份，11,873 字节，已补）
 
@@ -153,12 +157,19 @@ candidates 四张表）与 `figures/`（power_effect 曲线 SVG ×2）。
 - `gate_v2_calibration_20261227/summary.md` + `results/{01_audit,02_power,03_candidates}.json`（校准复核：σ=0.217978，MDE@625=0.021682/0.024430，真效应误杀 ≤1.5%，逐期偷看 0.48 vs e 过程 0.00）；
 - `scripts/run_gate_v2_round.py`（可复现门控裁决与校准汇总）。
 
-### 14. `deliverables/archive/2026-12-27/`（50 份，本轮新增）
+### 14. `deliverables/archive/2026-12-27/`（41 份，3,407,047 字节，本轮新增）
 
-`/home/trae/pl5-archive/2026-12-27/` 的仓库副本子集：`research/`（21 份全量）、`engineering/`（20 份：主报告、质量梳理、门控决策/证据/台账、校准包、补丁 `research-20261227.patch`/`nightly-20261227.patch` 与 `patches-*`、`git_state`、`unit_test_summary`）、`daily_loop/`（9 份：运行报告、结构化留证 00–08、`key_log_extract.txt`）。
+`/home/trae/pl5-archive/2026-12-27/` 的仓库副本子集：`research/`（15 份）、`engineering/`（16 份：主报告、质量梳理、门控决策/证据/台账、校准包、补丁 `research-20261227.patch`/`nightly-20261227.patch` 与 `patches-*`、`git_state`、`unit_test_summary`）、`daily_loop/`（10 份：运行报告、结构化留证与 `key_log_extract.txt`）。
 
 说明：完整脱敏运行日志 `01_cycle_log_desensitized.txt`（261,195 行，22.1 MB）与系统日志快照 `09_system_log_snapshot.txt`（42,329 行，7.7 MB）仅保存在共享归档 `/home/trae/pl5-archive/2026-12-27/daily_loop/`；`PUSH_RESULT_20261227.md`（含推送后远端 main SHA）与 `ARCHIVE_META.txt`（逐文件 SHA256）同样在共享归档中。日循环实跑摘要：29/29 completed、退出码 0、耗时 14,915 s、预测 2026348 已归档、邮件 F-06 熔断未外发、健康 degraded（无 critical，SLO 67.5）、`gate_v2_shadow.jsonl` 24 条、`data_quality.json` 缺失。
 
 ### 15. 本轮代码改动（`main`）
 
 `src/core/evaluation/coverage_optimizer.py` 新增非均匀边际覆盖 API（`hit_distribution_nonuniform`、`expected_hits_nonuniform`、`lower_cvar_nonuniform`、`top_pi_design`、`dominates_nonuniform`，+114 行，纯增量）；新增 `tests/unit/test_coverage_nonuniform.py`（9 项测试）。gate_v2 `C1-ENG-COV-NU`（ENGINEERING / LAND）PASS 后合入 `main`；回滚 `git revert` 即可。定向测试 165 passed，`big_file_gate` PASS，`broad_except` 1843==基线，`ruff` 通过。
+
+### 16. `deliverables/quality_flow_closure_20261228/`（1 份，10,358 字节，本次新增）
+
+2026-12-27 Flow 清单（4 项）的闭合报告，随 `docs/flow-close-20261228` 并入 `362ccdd`（P1-1 数据质量契约）与 `1b5464a`（监督哨兵 12-27/28）：
+
+- 4 项状态：① 数据质量契约**已闭合**（`data_fetch` 后 120 s 硬超时只读钩子、失败仅 warning；健康分量缺失→`not_run`、损坏→`invalid`；14 例新测试、定向 76、3.12 全量 unit 4013/20/1 沙箱路径环境失败；ruff 与 O-8 通过）；② refspec **已闭合**（`remote.origin.fetch=+refs/heads/main:refs/remotes/origin/main`，生产侧配置）；③ SMTP **按边界闭合**（生产 12-27 `email_sent=True` + `email_2026347.html`；云端无凭据按 F-06 熔断，未复制凭据）；④ 日循环**已闭合**（12-27 与 12-28 均 29/29、exit 0，当前无运行）。
+- 遗留：`results/prediction_2026347_report.*` 无源、12-27 未生成，不伪造，仅登记已有归档 email/prediction；CI 工作流补丁受 `workflow` scope 限制（`quality/closure-20261227-2` 独立遗留，不计入 4 项）。

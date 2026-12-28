@@ -783,12 +783,26 @@ def propose_promotion(
 # 双门 EDGE 后允许自动落盘的生产产物（与 learning_artifact_observatory.A_CLASS 对齐）。
 # 仅当 apply_promotion 收到 promotion_payload 且其中携带非空 dict 的 ``proposed``
 # 时才写；原子替换 + .ocbak 备份（D5 可回退），并在台账记录 production_applied。
+#
+# 【2026-12-28 观测审计 P0】``best_feature_config`` 已移出自动落盘清单：
+# 该文件是特征契约（171 列）的声明副本，探索值（select_top=50）不得经 OC
+# 自动晋升覆盖。契约变更只能走「特征版本晋升 + 人工确认」，见
+# :data:`_HUMAN_CONFIRMATION_ACTUATORS` 与 :func:`_queue_pending_promotion`。
 _PROMOTABLE_ARTIFACTS: dict[str, str] = {
     "strategy_combo_weights": "models/strategy_combo_weights.json",
     "best_hyperparams": "models/best_hyperparams.json",
+    # 契约类：登记在此仅为与 oc_learning_writeback.CANDIDATE_ARTIFACTS 对齐；
+    # 实际写入被 _HUMAN_CONFIRMATION_ACTUATORS 分支截获（只排队、不落盘）。
     "best_feature_config": "models/best_feature_config.json",
     "weight_set_recommendation": "models/weight_set_recommendation.json",
 }
+
+#: 双门通过后仍需**人工确认**的产物：只排队、不落盘。
+_HUMAN_CONFIRMATION_ACTUATORS: dict[str, str] = {
+    "best_feature_config": "models/best_feature_config.json",
+}
+
+_PENDING_PROMOTION_DIR = "models/pending_promotions"
 
 
 def _apply_production_write(repo_root, rel_path: str, proposed: dict, actuator: str, detail: dict) -> dict:
@@ -830,6 +844,41 @@ def _apply_production_write(repo_root, rel_path: str, proposed: dict, actuator: 
     return out
 
 
+def _queue_pending_promotion(repo_root, actuator: str, proposed: dict, detail: dict) -> dict:
+    """把「需人工确认」的晋升排队到 ``models/pending_promotions/``，不写生产产物。
+
+    背景（2026-12-28 观测审计 P0）：``best_feature_config`` 属特征契约声明文件，
+    自动落盘会把探索候选（如 select_top=50）变成生产契约。这里改为只排队 +
+    契约校验提示，等待人工以「特征版本晋升」流程确认。
+    """
+    out: dict = {"queued": False, "path": None, "error": None}
+    try:
+        target = Path(repo_root) / _PENDING_PROMOTION_DIR / f"{actuator}_{int(time.time())}.json"
+        target.parent.mkdir(parents=True, exist_ok=True)
+        payload = {
+            "schema": "pl5.pending_promotion/1.0",
+            "ts": time.time(),
+            "actuator": actuator,
+            "requires_human_confirmation": True,
+            "proposed": proposed,
+            "detail": detail,
+            "contract_note": (
+                "best_feature_config 是特征契约(171/rfe)的声明副本；"
+                "确认前必须与 feature_versions/latest.json 的 feature_cols 一致，"
+                "并经 feature_version_promotion 写入"
+            ),
+        }
+        target.write_text(
+            json.dumps(payload, ensure_ascii=False, indent=2, default=str),
+            encoding="utf-8",
+        )
+        out["queued"] = True
+        out["path"] = str(target)
+    except Exception as e:  # 排队失败进台账，不抛出
+        out["error"] = f"{type(e).__name__}:{e}"
+    return out
+
+
 def _write_back_actuator(
     actuator: str,
     detail: dict,
@@ -845,7 +894,10 @@ def _write_back_actuator(
       · 自动落盘（仅 ``allow_production_write=True`` 时）：当 ``promotion_payload``
         携带非空 dict ``proposed`` 且执行器在 ``_PROMOTABLE_ARTIFACTS`` 登记表内
         ⇒ 原子合并写入生产产物（.ocbak 备份，D5 可回退），台账记录
-        ``production_applied/production_path``。
+        ``production_applied/production_path``；
+      · **契约类产物**（``_HUMAN_CONFIRMATION_ACTUATORS``，如 best_feature_config）
+        双门通过也只排队到 ``models/pending_promotions/``，台账记
+        ``requires_human_confirmation=true``，绝不自动覆盖契约（2026-12-28 审计 P0）。
     纪律保留：**生产落盘必须由实时门驱动**——``allow_production_write=True`` 仅由
     ``apply_promotion``（实时双门评估）传入；``propose()``（证据转述路径）保持
     台账语义，绝不触发生产落盘。
@@ -885,6 +937,20 @@ def _write_back_actuator(
     # ⚠ 必须在台账追加**之前**执行并把结果并入 rec，保证台账行自包含（A5 解析不缺键）。
     proposed = payload.get("proposed")
     if (
+        allow_production_write
+        and isinstance(proposed, dict)
+        and proposed
+        and actuator in _HUMAN_CONFIRMATION_ACTUATORS
+    ):
+        # 契约类产物：双门通过也只排队，绝不自动落盘（人工确认后走特征版本晋升）
+        pend = _queue_pending_promotion(repo_root, actuator, proposed, detail)
+        rec["requires_human_confirmation"] = True
+        rec["production_applied"] = False
+        rec["production_path"] = _HUMAN_CONFIRMATION_ACTUATORS[actuator]
+        rec["pending_promotion_path"] = pend["path"]
+        if pend["error"]:
+            rec["pending_promotion_error"] = pend["error"]
+    elif (
         allow_production_write
         and isinstance(proposed, dict)
         and proposed

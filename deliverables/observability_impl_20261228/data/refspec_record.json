@@ -1,0 +1,13 @@
+{
+  "schema": "pl5.refspec_record/1.0",
+  "generated_at": "2026-12-28T12:12:19",
+  "cloud_config": "+refs/heads/main:refs/remotes/origin/main",
+  "cloud_verdict": "与「收敛 main」一致（单分支 clone）；云端不能验证 F: 的 .git/config",
+  "acceptance": "代码/文档层面记录；生产侧以命令输出为最终证据",
+  "production_commands": [
+    "cd /d F:\\PL5",
+    "git config --get-all remote.origin.fetch",
+    "git rev-parse HEAD",
+    "git status --short"
+  ]
+}

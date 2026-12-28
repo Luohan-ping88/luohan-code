@@ -1,0 +1,75 @@
+{
+  "schema": "pl5.calibration/1.0",
+  "generated_at": "2026-12-28T12:13:52.800792+08:00",
+  "method": "uniform_shrinkage+position_temperature",
+  "n_observations": 96,
+  "positions": [
+    "wan",
+    "qian",
+    "bai",
+    "shi",
+    "ge"
+  ],
+  "lambda_fit": [
+    1.0,
+    1.0,
+    1.0,
+    0.75,
+    0.5
+  ],
+  "lambda": [
+    1.0,
+    1.0,
+    1.0,
+    0.75,
+    0.5
+  ],
+  "temperature": [
+    5.0,
+    5.0,
+    5.0,
+    3.6365,
+    1.9077
+  ],
+  "vector_scaling": null,
+  "conformal": {
+    "0.85": {
+      "empirical_coverage": 0.902083,
+      "mean_set_size": 9.0,
+      "n_observations": 480,
+      "kind": "in_sample_adaptive_set"
+    },
+    "0.90": {
+      "empirical_coverage": 0.960417,
+      "mean_set_size": 9.6,
+      "n_observations": 480,
+      "kind": "in_sample_adaptive_set"
+    }
+  },
+  "skill": "NO_SKILL",
+  "metrics": {
+    "nll_model": 2.322409,
+    "nll_uniform": 2.302585,
+    "nll_calibrated": 2.301517,
+    "delta_nll_vs_uniform": -0.001068,
+    "top8_model": 0.766667,
+    "top8_calibrated": 0.814583,
+    "top8_baseline": 0.8
+  },
+  "gate": {
+    "threshold_delta_nll": -0.005,
+    "min_periods": 60,
+    "verdict": "NO_SKILL",
+    "note": "NO_SKILL ⇒ 生产输出强制 λ ≥ floor（校准后的收缩分布）；INSUFFICIENT_DATA ⇒ 只登记，不启用"
+  },
+  "online": {
+    "enabled": true,
+    "half_life": 150,
+    "max_step": 0.1
+  },
+  "apply_in_production": true,
+  "period_range": [
+    "2026222",
+    "2026319"
+  ]
+}

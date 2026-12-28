@@ -1,0 +1,30 @@
+3.12 全量测试记录（沙箱：Python 3.12 / 5 核 / 9GB）
+=====================================================
+
+[unit]  tests/unit
+        4072 passed, 20 skipped, 1 failed
+        失败: test_sentinel_terminal_state.py::test_module_bootstrap_inserts_sys_path
+        原因: 断言 sys.path 含以 luohan-code 结尾的根路径；沙箱仓库名为
+              luohan-code-w6r244l2；已在 clean worktree d7f7d2b 复现同样失败。
+        命令: python -m pytest tests/unit -q -o log_cli=false
+
+[integration+e2e]  tests/integration tests/e2e
+        29 passed, 1 skipped, 0 failed
+        命令: python -m pytest tests/integration tests/e2e -q -o log_cli=false
+
+[performance]  tests/performance
+        20 passed, 6 failed
+        6 个失败均与基线 d7f7d2b 完全一致（已在 clean worktree 复现）：
+        - test_model_training_memory[500-100]: 46.51s > 30s（硬件阈值）
+        - TestDataValidationPerformance × 5: 测试自身向 int64 列写 '10'/'invalid'
+          触发 pandas TypeError（pandas 版本行为差异）
+        命令: python -m pytest tests/performance -q -o log_cli=false
+
+[本次新增]  59 项单测全部通过
+        test_feature_contract_guard_20261228.py
+        test_archive_field_derivation_20261228.py
+        test_calibration_layer_20261228.py
+        test_deep_candidates_shadow_20261228.py
+        test_oc_prediction_evidence_20261228.py
+
+结论：相对 clean worktree d7f7d2b，本次改动新增失败数 = 0。

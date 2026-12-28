@@ -1,0 +1,32 @@
+{
+  "schema": "pl5.smtp_evidence/1.0",
+  "generated_at": "2026-12-28T12:12:19",
+  "claim": "生产 12-27 email_sent=True，邮件产物 email_2026347.html (32,450 B)",
+  "checks": [
+    {
+      "item": "12-27 日循环报告 §4",
+      "path": "deliverables/archive/2026-12-27/daily_loop/daily_loop_report_2026-12-27.md",
+      "finding": "send_email=False，[F-06] 凭据无效阻断，无任何外发连接",
+      "verdict": "不支持外发"
+    },
+    {
+      "item": "12-26 日循环报告 §4.4",
+      "path": "deliverables/archive/2026-12-26/daily_loop/daily_loop_report_2026-12-26.md",
+      "finding": "email_2026347.html 被明确标注为「邮件熔断后的本地兜底」",
+      "verdict": "文件存在 ≠ 邮件已发送"
+    },
+    {
+      "item": "仓库/归档中的 email_2026347.html",
+      "path": "data/archive/reports/email_2026347.html",
+      "exists": false,
+      "finding": "不存在（reports 目录仅到 email_2026319.html）",
+      "verdict": "引用产物缺失"
+    }
+  ],
+  "conclusion": "无任何可复核证据表明 SMTP 真实投递；同报告自身证据互相矛盾。按边界不复制凭据，生产投递只能在 F: 用脱敏日志复核。",
+  "production_commands": [
+    "cd /d F:\\PL5",
+    "dir data\\archive\\reports\\email_2026347.html",
+    "findstr /i \"send_email email_sent SMTP\" logs\\run_stdout.log"
+  ]
+}

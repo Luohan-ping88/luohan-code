@@ -308,11 +308,14 @@ class DynamicFeatureValidator:
             return {"select_top": 100, "feature_selection_method": "rfe"}
         return self.best_feature_config
 
-    def validate_and_update_features(self) -> dict[str, Any]:
-        """验证并更新特征配置
+    def validate_and_update_features(self, exploration_only: bool = False) -> dict[str, Any]:
+        """验证并更新特征配置。
 
-        Returns:
-            Dict[str, Any]: 验证结果
+        Args:
+            exploration_only: 为 True 时只做探索：候选**不写** ``best_feature_config.json``
+                （生产契约文件），由调用方写入 ``models/feature_exploration.json``。
+                训练主链（``force_validate=True``）固定使用该模式，防止 50/100 这类
+                探索候选覆盖 171 契约（2026-12-28 观测审计 P0）。
         """
         # 【2026-08-27 P0修复】契约锁生效时：完全跳过数据加载与动态验证（避免反复抽 793 列、
         # 周期卡死在"三次佐证"、以及 75<->785 翻转），直接把锁定配置落地，与训练/预测保持一致。
@@ -359,6 +362,21 @@ class DynamicFeatureValidator:
 
         # 寻找最佳特征组合
         best_config = self.find_best_feature_combination(df)
+
+        # 【2026-12-28 契约守卫】探索模式：候选只回传给调用方（写 feature_exploration.json），
+        # 绝不覆盖 best_feature_config.json —— 该文件是生产契约（171 列）的声明副本。
+        if exploration_only:
+            logger.info(
+                "[动态验证] 探索模式：候选 %s 不写契约文件（由调用方写入探索文件）",
+                best_config,
+            )
+            return {
+                "success": True,
+                "best_config": best_config,
+                "validation_history": self.validation_history[-1:],
+                "exploration": True,
+                "report": {"all_results": self.validation_history[-5:]},
+            }
 
         # 保存最佳特征配置（同时保存到 models 和 logs 目录，保持内容一致）
         config_data = {

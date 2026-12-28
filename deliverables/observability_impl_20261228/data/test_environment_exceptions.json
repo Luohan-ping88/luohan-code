@@ -1,0 +1,38 @@
+{
+  "schema": "pl5.test_environment_exceptions/1.0",
+  "generated_at": "2026-12-28T13:30:00+08:00",
+  "environment": {
+    "python": "3.12 (venv /home/trae/venv-pl5-312)",
+    "cpu": "5 cores",
+    "ram_gb": 9,
+    "repo_path": "/workspace/luohan-code-w6r244l2",
+    "baseline_worktree": "/tmp/baseline_d7f7d2b (d7f7d2b, 干净)"
+  },
+  "summary": {
+    "unit": "4072 passed, 20 skipped, 1 failed (环境路径名)",
+    "integration_e2e": "29 passed, 1 skipped, 0 failed",
+    "performance": "见 perf 行；与基线一致的硬件阈值失败",
+    "new_failures_caused_by_change": 0
+  },
+  "exceptions": [
+    {
+      "test": "tests/unit/test_sentinel_terminal_state.py::test_module_bootstrap_inserts_sys_path",
+      "reason": "测试断言 sys.path 中存在以 'luohan-code' 结尾的根路径；沙箱仓库名为 luohan-code-w6r244l2，基线工作树同样失败",
+      "baseline_reproduced": true,
+      "baseline_evidence": "cd /tmp/baseline_d7f7d2b && pytest tests/unit/test_sentinel_terminal_state.py::test_module_bootstrap_inserts_sys_path → 1 failed ('MON 1 ROOT 0')"
+    },
+    {
+      "test": "tests/performance/test_system_performance.py::TestDataValidationPerformance (5 用例)",
+      "reason": "测试自身用 pandas 向 int64 列写入字符串 '10'/'invalid'，pandas 2.x/3.x 抛 TypeError；与本次改动无关",
+      "baseline_reproduced": true,
+      "baseline_evidence": "cd /tmp/baseline_d7f7d2b && pytest tests/performance/test_system_performance.py::TestDataValidationPerformance → 5 failed, 3 passed（同 TypeError）"
+    },
+    {
+      "test": "tests/performance/test_system_performance.py::TestModelTrainingPerformance::test_model_training_memory[500-100]",
+      "reason": "硬件阈值：沙箱单次训练 43.26s > 30s 门槛",
+      "baseline_reproduced": true,
+      "baseline_evidence": "cd /tmp/baseline_d7f7d2b && pytest ...::test_model_training_memory → 1 failed ('43.263秒 < 30.0' 不成立)"
+    }
+  ],
+  "note": "除上述基线可复现的环境例外外，本次新增 59 项单测全部通过；unit/integration/e2e 相对基线 0 新增失败。"
+}

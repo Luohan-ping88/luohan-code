@@ -205,6 +205,79 @@ def collect_direction_card_candidates(
 # ---------------------------------------------------------------------------
 # OcDecision artifact
 # ---------------------------------------------------------------------------
+def collect_prediction_evidence(repo_root: Optional[Path] = None) -> dict[str, Any]:
+    """【2026-12-28】聚合预测事实源证据（归档 + 校准 active），供决策消费。
+
+    与 ``collect_channel_evidence`` 严格分离：**不进入** channels（那 4 条是元层
+    通道，genome 评分禁用预测指标）；本证据只用于「是否承认无技能 / 是否回退
+    校准分布」这类决策，不做基因评分。
+
+    Returns:
+        ``{"schema_version", "present", "coverage", "nll", "skill", "source"}``；
+        文件缺失/损坏一律 ``present=False``（fail-open，不抛错）。
+    """
+    root = Path(repo_root or _REPO_ROOT)
+    out: dict[str, Any] = {
+        "schema_version": "oc.prediction_evidence/1.0",
+        "present": False,
+        "source": None,
+        "skill": None,
+        "coverage": None,
+        "nll": None,
+        "note": "",
+    }
+    active = root / "models" / "calibration" / "active.json"
+    try:
+        if active.exists():
+            data = json.loads(active.read_text(encoding="utf-8"))
+            metrics = data.get("metrics") or {}
+            out.update(
+                {
+                    "present": True,
+                    "source": "models/calibration/active.json",
+                    "skill": data.get("skill"),
+                    "coverage": metrics.get("top8_calibrated"),
+                    "nll": metrics.get("nll_calibrated"),
+                    "delta_nll_vs_uniform": metrics.get("delta_nll_vs_uniform"),
+                    "n_observations": data.get("n_observations"),
+                    "note": (
+                        "NO_SKILL ⇒ 生产已回退校准后的收缩分布"
+                        if data.get("skill") == "NO_SKILL"
+                        else "校准层 active 参数已就绪"
+                    ),
+                }
+            )
+            return out
+    except (OSError, ValueError, UnicodeDecodeError) as e:
+        out["note"] = f"active 读取失败: {e}"
+
+    # 无 active 参数时，至少给出归档覆盖（只读、轻量）
+    arch = root / "data" / "archive" / "prediction_archive.json"
+    try:
+        if arch.exists():
+            data = json.loads(arch.read_text(encoding="utf-8"))
+            hits = total = 0
+            for rec in data.values():
+                if not isinstance(rec, dict) or not rec.get("reconciled"):
+                    continue
+                for h in (rec.get("hits") or {}).values():
+                    if isinstance(h, dict):
+                        hits += int(h.get("top8") or 0)
+                        total += 1
+            out.update(
+                {
+                    "present": total > 0,
+                    "source": "data/archive/prediction_archive.json",
+                    "coverage": round(hits / total, 6) if total else None,
+                    "n_observations": total,
+                    "note": "无校准 active 参数；覆盖来自归档对账",
+                }
+            )
+    except (OSError, ValueError, UnicodeDecodeError) as e:
+        out["note"] = f"归档读取失败: {e}"
+    return out
+
+
 def build_oc_decision(
     *,
     decision_id: str,
@@ -218,6 +291,7 @@ def build_oc_decision(
     self_supervision_hint: Optional[str] = None,
     rollback_token: Optional[str] = None,
     rationale: str = "",
+    prediction_evidence: Optional[dict[str, Any]] = None,
 ) -> dict[str, Any]:
     """构造一条 OcDecision artifact。
 
@@ -230,7 +304,7 @@ def build_oc_decision(
     contradicting = [k for k, v in channels.items() if isinstance(v, dict) and not v.get("present")]
     n_sources = len(supporting)
     confidence = round(min(0.99, 0.2 + 0.15 * n_sources), 4) if n_sources else 0.0
-    return {
+    decision = {
         "schema_version": SCHEMA_VERSION,
         "decision_id": decision_id,
         "created_at": _iso_now(),
@@ -260,6 +334,10 @@ def build_oc_decision(
         "rollback_token": rollback_token,
         "rationale": rationale,
     }
+    if prediction_evidence is not None:
+        # 单独命名空间（不进 oc_evidence.channels）：避免污染元层 genome 评分
+        decision["prediction_evidence"] = prediction_evidence
+    return decision
 
 
 # ---------------------------------------------------------------------------

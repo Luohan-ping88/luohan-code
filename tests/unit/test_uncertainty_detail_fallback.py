@@ -23,12 +23,15 @@ POS = "wan"
 
 
 def _base_pos():
+    # 2026-12-28：fused_probs 是归档事实源，top_k 必须是其合法 Top-8；
+    # 旧夹具用 [0.1]*8+[0.05,0.05] 搭配乱序 top_k（自相矛盾），已被写时校验修正。
+    fused = [0.09, 0.12, 0.07, 0.18, 0.05, 0.08, 0.10, 0.15, 0.06, 0.10]
     return {
-        "top_k": [3, 7, 1, 9, 0, 5, 2, 8],
-        "probabilities": [0.18, 0.15, 0.12, 0.10, 0.09, 0.08, 0.07, 0.06],
+        "top_k": [3, 7, 1, 9, 6, 0, 5, 2],
+        "probabilities": [round(round(fused[i], 5), 4) for i in [3, 7, 1, 9, 6, 0, 5, 2]],
         "uncertainty": 0.62,
         "weights_used": {"stacking": 1.0},
-        "fused_probs": [0.1] * 8 + [0.05, 0.05],
+        "fused_probs": fused,
         "model_top_k": {
             "a": [3, 7, 1, 9, 0, 5, 2, 8],
             "b": [7, 3, 9, 1, 5, 0, 8, 2],

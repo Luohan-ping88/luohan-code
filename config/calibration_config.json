@@ -1,0 +1,18 @@
+{
+  "enabled": true,
+  "apply_in_production": true,
+  "min_periods": 60,
+  "lambda_grid_step": 0.05,
+  "lambda_floor_no_skill": 0.5,
+  "delta_nll_edge_threshold": -0.005,
+  "top8_baseline": 0.8,
+  "temperature_bounds": [0.2, 5.0],
+  "online": {
+    "enabled": true,
+    "half_life": 150,
+    "max_step": 0.1
+  },
+  "conformal": {
+    "levels": [0.85, 0.9]
+  }
+}

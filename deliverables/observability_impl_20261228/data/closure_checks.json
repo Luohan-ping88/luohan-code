@@ -1,0 +1,131 @@
+{
+  "schema": "pl5.observability_impl_closure/1.0",
+  "generated_at": "2026-12-28T12:12:19",
+  "baseline": "main d7f7d2b + research/observability-audit-20261228 a01844c",
+  "items": [
+    {
+      "id": "A1",
+      "item": "data_quality 运行态",
+      "status": "code_closed_runtime_pending",
+      "evidence": [
+        "data/data_quality_runtime.json",
+        "logs/data_quality.json"
+      ]
+    },
+    {
+      "id": "A2",
+      "item": "SMTP 证据冲突",
+      "status": "claim_refuted_no_delivery_evidence",
+      "evidence": [
+        "data/smtp_evidence.json"
+      ]
+    },
+    {
+      "id": "A3",
+      "item": "12-28 归档/连续性",
+      "status": "gap_registered_tooling_added",
+      "evidence": [
+        "data/archive_gap_manifest.json",
+        "scripts/audit_archive_consistency.py"
+      ]
+    },
+    {
+      "id": "A4",
+      "item": "refspec",
+      "status": "recorded_cloud_cannot_verify_F",
+      "evidence": [
+        "data/refspec_record.json"
+      ]
+    },
+    {
+      "id": "B1",
+      "item": "171 契约 / 探索隔离 / OC 加门",
+      "status": "implemented_tested",
+      "evidence": [
+        "src/core/features/contract_guard.py",
+        "tests/unit/test_feature_contract_guard_20261228.py"
+      ]
+    },
+    {
+      "id": "B2",
+      "item": "top_k 由 fused_probs 派生 / 复用校验 / 2026347 修复工具",
+      "status": "implemented_tested",
+      "evidence": [
+        "scripts/prediction_archive.py",
+        "scripts/repair_archive_field_consistency.py",
+        "tests/unit/test_archive_field_derivation_20261228.py"
+      ]
+    },
+    {
+      "id": "C1",
+      "item": "单一预测事实源 / 预测后 gap 检测",
+      "status": "implemented",
+      "evidence": [
+        "scripts/prediction_archive.py:audit_archive_continuity",
+        "src/app/tasks/prediction.py"
+      ]
+    },
+    {
+      "id": "C2",
+      "item": "OC 决策消费概率",
+      "status": "implemented",
+      "evidence": [
+        "src/core/observability/oc_decision.py:collect_prediction_evidence"
+      ]
+    },
+    {
+      "id": "C3",
+      "item": "OC 自动写 best_feature_config 加门/人工确认",
+      "status": "implemented",
+      "evidence": [
+        "src/core/observability/oc_control.py:_HUMAN_CONFIRMATION_ACTUATORS"
+      ]
+    },
+    {
+      "id": "C4",
+      "item": "评估误差→训练反馈",
+      "status": "implemented",
+      "evidence": [
+        "src/app/_scheduler_task_handlers.py:对账后拟合校准",
+        "src/core/models/calibration_layer.py"
+      ]
+    },
+    {
+      "id": "D1",
+      "item": "P1 校准层（收缩/温度/conformal 复用/在线）",
+      "status": "implemented_tested",
+      "evidence": [
+        "src/core/models/calibration_layer.py",
+        "models/calibration/active.json",
+        "tests/unit/test_calibration_layer_20261228.py"
+      ]
+    },
+    {
+      "id": "D2",
+      "item": "P2 MLP/HistGB/ExtraTrees walk-forward 对照",
+      "status": "implemented_no_skill_on_cloud_data",
+      "evidence": [
+        "src/core/models/deep_candidates.py",
+        "scripts/deep_walkforward_eval.py",
+        "data/deep_walkforward.json"
+      ]
+    },
+    {
+      "id": "D3",
+      "item": "P3 在线学习",
+      "status": "implemented_tested",
+      "evidence": [
+        "src/core/models/online_learner.py"
+      ]
+    },
+    {
+      "id": "D4",
+      "item": "shadow 60 期 / 门控 / .ocbak 回滚",
+      "status": "implemented_tested",
+      "evidence": [
+        "src/core/models/shadow_registry.py",
+        "tests/unit/test_deep_candidates_shadow_20261228.py"
+      ]
+    }
+  ]
+}

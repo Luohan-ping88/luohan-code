@@ -9,7 +9,7 @@
     "baseline_worktree": "/tmp/baseline_d7f7d2b (d7f7d2b, 干净)"
   },
   "summary": {
-    "unit": "4072 passed, 20 skipped, 1 failed (环境路径名)",
+    "unit": "4081 passed, 20 skipped, 1 failed (环境路径名)",
     "integration_e2e": "29 passed, 1 skipped, 0 failed",
     "performance": "见 perf 行；与基线一致的硬件阈值失败",
     "new_failures_caused_by_change": 0

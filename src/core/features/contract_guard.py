@@ -31,7 +31,10 @@ from pathlib import Path
 from typing import Any, Mapping
 
 from src.core.config import LOGS_DIR, MODELS_DIR
+from src.core.utils.logger import get_logger
 from src.core.utils.time_utils import now_utc8
+
+logger = get_logger(__name__)
 
 #: 生产契约的默认列数。历史事故中该值被写成 50/100/150/785 均属违约；
 #: 这里作为「没有特征版本时的唯一权威」。
@@ -50,8 +53,87 @@ def _feature_versions_dir(models_dir: Path | str | None = None) -> Path:
     return Path(models_dir or MODELS_DIR) / "feature_versions"
 
 
+def _repo_root() -> Path:
+    return Path(__file__).resolve().parents[3]
+
+
+def contract_target_count(models_dir: Path | str | None = None) -> int:
+    """契约目标列数（只增不减）。
+
+    权威顺序：``config/ssl_bridge.json::require_contract_cols``（显式契约，171）
+    > 默认 171。特征版本只能**等于**该目标才算有效，低于或不等即视为污染。
+    """
+    target = DEFAULT_CONTRACT_SELECT_TOP
+    cfg = _repo_root() / "config" / "ssl_bridge.json"
+    try:
+        if cfg.exists():
+            data = json.loads(cfg.read_text(encoding="utf-8-sig"))
+            value = int((data or {}).get("require_contract_cols") or 0)
+            target = max(target, value)
+    except (OSError, ValueError, TypeError, UnicodeDecodeError) as e:
+        logger.warning("[契约] ssl_bridge 契约列数读取失败，用默认 171: %s", e)
+    return int(target)
+
+
+def _version_feature_count(data: Mapping[str, Any]) -> tuple[int | None, str | None]:
+    """解析版本文件的列数；返回 ``(count, 污染原因)``。"""
+    cols = data.get("feature_cols")
+    declared = data.get("feature_count")
+    if isinstance(cols, (list, tuple)) and cols:
+        count = len(cols)
+        if declared is not None:
+            try:
+                if int(declared) != count:
+                    return count, (
+                        f"feature_count={declared} 与 feature_cols 长度 {count} 不一致"
+                    )
+            except (TypeError, ValueError):
+                return count, f"feature_count 非整数: {declared!r}"
+        return count, None
+    try:
+        return (int(declared), None) if declared else (None, "缺少 feature_cols/feature_count")
+    except (TypeError, ValueError):
+        return None, f"feature_count 非整数: {declared!r}"
+
+
+def version_pollution_report(models_dir: Path | str | None = None) -> list[dict[str, Any]]:
+    """列出被污染的特征版本（列数 < 契约目标或与契约不符）。"""
+    vdir = _feature_versions_dir(models_dir)
+    if not vdir.exists():
+        return []
+    target = contract_target_count(models_dir)
+    out: list[dict[str, Any]] = []
+    skip = {"pollution_registry.json", "CONTRACT_LOCK.json", "history.json"}
+    for path in sorted(vdir.glob("*.json")):
+        if path.name in skip:
+            continue
+        try:
+            data = json.loads(path.read_text(encoding="utf-8-sig"))
+        except (OSError, ValueError, UnicodeDecodeError) as e:
+            out.append({"file": str(path), "reason": f"解析失败: {e}", "count": None})
+            continue
+        if not isinstance(data, Mapping):
+            out.append({"file": str(path), "reason": "顶层不是对象", "count": None})
+            continue
+        count, reason = _version_feature_count(data)
+        if reason is None and count is not None:
+            if count < target:
+                reason = f"feature_count={count} < 契约 {target}（历史污染）"
+            elif count != target:
+                reason = f"feature_count={count} ≠ 契约 {target}（与 feature_config_v9 契约不符）"
+        if reason:
+            out.append({"file": str(path), "reason": reason, "count": count})
+    return out
+
+
 def load_contract_feature_count(models_dir: Path | str | None = None) -> int | None:
-    """从最新特征版本读取契约列数（权威来源）。读不到返回 ``None``。"""
+    """从最新特征版本读取契约列数；版本被污染时返回 ``None``（回退 171）。
+
+    【2026-12-28 二次修复】F: 的 ``latest.json`` 与全部 ``v*.json`` 的
+    ``feature_cols/feature_count`` 都是 50（历史污染）。旧实现把它当权威，
+    导致契约=50、50 被判合规、``repair`` 返回 false。现改为：
+    **只有列数等于契约目标（171）的版本才算权威**，低于/不等一律返回 None。
+    """
     latest = _feature_versions_dir(models_dir) / "latest.json"
     if not latest.exists():
         return None
@@ -61,38 +143,95 @@ def load_contract_feature_count(models_dir: Path | str | None = None) -> int | N
         return None
     if not isinstance(data, Mapping):
         return None
-    count = data.get("feature_count")
-    cols = data.get("feature_cols")
-    if isinstance(cols, (list, tuple)) and cols:
-        # 版本登记列是最终事实：列数优先于可能失真的 feature_count
-        return len(cols)
-    try:
-        return int(count) if count else None
-    except (TypeError, ValueError):
+    count, reason = _version_feature_count(data)
+    if reason:
+        logger.error("[契约] 最新特征版本不可用: %s", reason)
         return None
+    target = contract_target_count(models_dir)
+    if count is None or count != target:
+        logger.error(
+            "[契约] 最新特征版本列数 %s ≠ 契约 %s，按污染处理并回退 171", count, target
+        )
+        return None
+    return count
 
 
 def resolve_contract_config(models_dir: Path | str | None = None) -> dict[str, Any]:
     """解析当前应使用的契约配置（只读）。
 
-    优先级：特征版本 ``feature_cols`` > 默认 171。**绝不**采信
-    ``best_feature_config.json`` 的 ``select_top`` —— 它可能已被探索值覆盖，
-    正是 2026-12-28 事故的根因。
+    优先级：**合规**特征版本（=契约目标 171） > 默认 171。**绝不**采信
+    ``best_feature_config.json`` 的 ``select_top``，也不采信被污染的特征版本。
     """
     count = load_contract_feature_count(models_dir)
     source = "feature_version" if count else "default_contract"
+    target = contract_target_count(models_dir)
     return {
         "select_top": int(count or DEFAULT_CONTRACT_SELECT_TOP),
         "feature_selection_method": CONTRACT_METHOD,
         "feature_groups": {},
         "contract_feature_count": int(count or DEFAULT_CONTRACT_SELECT_TOP),
+        "contract_target": target,
         "source": source,
+        "version_ignored": bool(count is None and (_feature_versions_dir(models_dir) / "latest.json").exists()),
     }
 
 
 def expected_contract_count(models_dir: Path | str | None = None) -> int:
-    """返回期望契约列数（特征版本优先，否则 171）。"""
-    return int(load_contract_feature_count(models_dir) or DEFAULT_CONTRACT_SELECT_TOP)
+    """返回期望契约列数（合规特征版本优先，否则契约目标/171）。"""
+    return int(load_contract_feature_count(models_dir) or contract_target_count(models_dir))
+
+
+def quarantine_polluted_versions(
+    models_dir: Path | str | None = None,
+) -> list[dict[str, Any]]:
+    """把污染的特征版本移入 ``feature_versions/quarantine/`` 并登记。
+
+    只移动、不删除：原文件整份留档，``pollution_registry.json`` 记录原因/去向/
+    契约目标。移动后 ``latest.json`` 不再可读 ⇒ 训练/预测回退契约 171，下一次
+    训练会重新生成合规版本（自愈）。
+    """
+    vdir = _feature_versions_dir(models_dir)
+    polluted = version_pollution_report(models_dir)
+    if not polluted:
+        return []
+    qdir = vdir / "quarantine"
+    qdir.mkdir(parents=True, exist_ok=True)
+    stamp = now_utc8().strftime("%Y%m%d_%H%M%S")
+    target = contract_target_count(models_dir)
+    registry_path = vdir / "pollution_registry.json"
+    registry: dict[str, Any] = {"schema": "pl5.feature_version_pollution/1.0", "entries": []}
+    if registry_path.exists():
+        try:
+            old = json.loads(registry_path.read_text(encoding="utf-8-sig"))
+            if isinstance(old, Mapping) and isinstance(old.get("entries"), list):
+                registry.update(old)
+        except (OSError, ValueError, UnicodeDecodeError):
+            pass
+
+    moved: list[dict[str, Any]] = []
+    for item in polluted:
+        src = Path(item["file"])
+        if not src.exists():
+            continue
+        dest = qdir / f"{src.stem}.{stamp}{src.suffix}"
+        try:
+            shutil.move(str(src), str(dest))
+        except OSError as e:  # 移动失败保留原文件，但记录（仍被 loader 忽略）
+            item["move_error"] = str(e)
+            continue
+        entry = {
+            "original": str(src),
+            "archived_to": str(dest),
+            "reason": item["reason"],
+            "count": item.get("count"),
+            "contract_target": target,
+            "quarantined_at": now_utc8().isoformat(),
+        }
+        registry["entries"].append(entry)
+        moved.append(entry)
+    registry["updated_at"] = now_utc8().isoformat()
+    _atomic_write_json(registry_path, registry)
+    return moved
 
 
 def validate_contract_config(
@@ -256,23 +395,33 @@ def repair_contract_state(
     logs_dir: Path | str | None = None,
     reason: str = "contract_repair",
 ) -> dict[str, Any]:
-    """把被污染或缺失的契约文件修复为契约值（带 ``.ocbak`` 备份）。
+    """把被污染的特征版本/契约文件修复为契约值（带 ``.ocbak`` 备份）。
+
+    【2026-12-28 二次修复】先隔离污染的特征版本（F: 的 latest/v*.json 全是 50），
+    再修 ``best_feature_config``。即使 best 已是 171，只要版本被污染也返回
+    ``repaired=True``，避免「50 自证合规」的假阴性。
 
     Returns:
         ``{"repaired": bool, "before": dict|None, "after": dict, "backup": [...],
-        "exploration_path": str|None}``
+        "exploration_path": str|None, "quarantined": [...], "pollution": [...]}``
     """
     md = Path(models_dir or MODELS_DIR)
     ld = Path(logs_dir or LOGS_DIR)
+
+    pollution = version_pollution_report(md)
+    quarantined = quarantine_polluted_versions(md)
+
     before = read_best_config(md)
     contract = resolve_contract_config(md)
-    if before and is_contract_aligned(before):
+    if before and is_contract_aligned(before) and not quarantined:
         return {
             "repaired": False,
             "before": before,
             "after": before,
             "backup": [],
             "exploration_path": None,
+            "quarantined": [],
+            "pollution": pollution,
         }
 
     backups: list[str] = []
@@ -300,12 +449,14 @@ def repair_contract_state(
         backup=False,  # 上面已备份
     )
     return {
-        "repaired": bool(saved.get("saved")),
+        "repaired": bool(saved.get("saved")) or bool(quarantined),
         "before": before,
         "after": read_best_config(md),
         "backup": backups,
         "exploration_path": exploration_path,
         "errors": saved.get("errors", []),
+        "quarantined": quarantined,
+        "pollution": pollution,
     }
 
 
@@ -314,6 +465,9 @@ __all__ = [
     "CONTRACT_METHOD",
     "ALLOWED_CONTRACT_SOURCES",
     "EXPLORATION_FILENAME",
+    "contract_target_count",
+    "version_pollution_report",
+    "quarantine_polluted_versions",
     "load_contract_feature_count",
     "resolve_contract_config",
     "expected_contract_count",

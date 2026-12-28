@@ -39,17 +39,10 @@ TIE_EPS = 1e-9
 
 
 def _valid_selection(fused: list[float], top_k: list[int]) -> bool:
-    """交付 top_k 是否为合法 Top-8 选择（并列容差；O-130 语义）。"""
-    if len(top_k) != 8 or len(set(top_k)) != 8:
-        return False
-    if any(not 0 <= d <= 9 for d in top_k):
-        return False
-    if min(fused[top_k[i]] - fused[top_k[i + 1]] for i in range(7)) < -TIE_EPS:
-        return False
-    outside = [j for j in range(10) if j not in set(top_k)]
-    if outside and max(fused[j] for j in outside) - min(fused[d] for d in top_k) > TIE_EPS:
-        return False
-    return True
+    """复用统一判据（2026-12-28：与 audit/O-59 的 set 相等 + 非增 + 边界一致）。"""
+    from scripts.prediction_archive import top8_matches_fused
+
+    return top8_matches_fused(fused, top_k)
 
 
 def stable_top8(fused: list[float]) -> list[int]:

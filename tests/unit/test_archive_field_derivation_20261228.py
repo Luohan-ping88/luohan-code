@@ -151,6 +151,65 @@ class TestRepairScript:
         assert applied[0]["event"]["old_hits"]["top8"] == 0
 
 
+class TestUnifiedTop8Criterion:
+    """2026-12-28 二次修复：审计/修复/写时统一 O-59 判据（集合相等）。"""
+
+    def test_membership_mismatch_under_exact_tie_is_invalid(self):
+        fused = [0.1] * 10
+        # 全并列时旧判据只看边界，会放行「成员不同」的集合；O-59 要求集合相等。
+        assert pa.top8_matches_fused(fused, [4, 5, 6, 7, 8, 9, 0, 1]) is False
+
+    def test_order_only_permutation_is_valid(self):
+        fused = [0.1] * 10
+        assert pa.top8_matches_fused(fused, [1, 0, 2, 3, 4, 5, 6, 7]) is True
+
+    def test_derive_repairs_membership_mismatch_and_keeps_delivered(self):
+        fused = [0.1] * 10
+        tk, probs, delivered, status = pa.derive_archive_fields(
+            [4, 5, 6, 7, 8, 9, 0, 1], [0.1] * 8, fused
+        )
+        assert status == "repaired"
+        assert tk == list(range(8))
+        assert delivered == [4, 5, 6, 7, 8, 9, 0, 1]
+        assert probs == [0.1] * 8
+
+    def test_audit_and_repair_agree_on_same_archive(self, tmp_path):
+        import importlib.util
+
+        spec = importlib.util.spec_from_file_location(
+            "repair_arch2", pa.__file__.replace("prediction_archive.py",
+                                                "repair_archive_field_consistency.py")
+        )
+        rp = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(rp)
+
+        from scripts import audit_archive_consistency as audit
+
+        archive = {
+            "2026347": {
+                "period": 2026347,
+                "predictions": {
+                    "ge": {
+                        "fused_probs": [0.1] * 10,
+                        "top_k": [4, 5, 6, 7, 8, 9, 0, 1],
+                        "probabilities": [0.1] * 8,
+                    }
+                },
+            }
+        }
+        audit_bad = audit.scan_fields(archive)
+        repair_bad = rp.find_mismatches(archive)
+        assert len(audit_bad) == 1, audit_bad
+        assert len(repair_bad) == 1, repair_bad
+        assert audit_bad[0]["error"] == "top_k_not_derived_from_fused"
+
+        rp.apply_repairs(archive, repair_bad)
+        ge = archive["2026347"]["predictions"]["ge"]
+        assert ge["top_k"] == list(range(8))
+        assert ge["top_k_delivered"] == [4, 5, 6, 7, 8, 9, 0, 1]
+        assert audit.scan_fields(archive) == []
+
+
 class TestColdStartContinuity:
     def test_processed_upper_bound_detects_tail_gap(self):
         arch = {"2026319": {"period": 2026319}}

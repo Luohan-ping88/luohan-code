@@ -652,18 +652,39 @@ def stable_top8_from_fused(fused_probs):
     return sorted(range(10), key=lambda i: (-vals[i], i))[:8]
 
 
-def is_valid_top8_selection(fused, top_k, eps: float = ARCHIVE_TIE_EPS) -> bool:
-    """交付的 top_k 是否是一个合法的 Top-8 选择（并列容差，语义同 O-59 单测）。"""
-    if len(fused) != 10 or len(top_k) != 8 or len(set(top_k)) != 8:
+def top8_matches_fused(fused, top_k, eps: float = ARCHIVE_TIE_EPS) -> bool:
+    """``top_k`` 是否为 ``fused`` 的合法 Top-8（与 O-59 单测判据逐条一致）。
+
+    判据（2026-12-28 统一，审计/修复/写时共用）：
+    ① 长度 8、互不重复、取值 0–9；
+    ② **成员集合**必须等于 ``argsort(-fused)[:8]``（并列只放宽次序，不放宽成员）；
+    ③ 按 fused 概率非增（并列容差 ``eps``）；
+    ④ 集合外最大概率 − 集合内最小概率 ≤ ``eps``（边界并列）。
+    """
+    want = stable_top8_from_fused(fused)
+    if want is None or not isinstance(top_k, (list, tuple)):
         return False
-    if any(not 0 <= int(d) <= 9 for d in top_k):
+    if len(top_k) != 8 or len(set(top_k)) != 8:
         return False
-    if min(fused[top_k[i]] - fused[top_k[i + 1]] for i in range(7)) < -eps:
+    try:
+        tk = [int(d) for d in top_k]
+    except (TypeError, ValueError):
         return False
-    outside = [j for j in range(10) if j not in set(top_k)]
-    if outside and max(fused[j] for j in outside) - min(fused[top_k[j]] for j in range(8)) > eps:
+    if any(not 0 <= d <= 9 for d in tk):
+        return False
+    fv = [float(v) for v in fused]
+    if set(tk) != set(want):  # ② 成员集合必须一致（并列不放宽成员）
+        return False
+    if min(fv[tk[i]] - fv[tk[i + 1]] for i in range(7)) < -eps:  # ③ 非增
+        return False
+    outside = [j for j in range(10) if j not in set(tk)]
+    if outside and max(fv[j] for j in outside) - min(fv[d] for d in tk) > eps:  # ④ 边界
         return False
     return True
+
+
+# 兼容旧名：写时校验与测试引用
+is_valid_top8_selection = top8_matches_fused
 
 
 def derive_archive_fields(top_k, probabilities, fused_probs):

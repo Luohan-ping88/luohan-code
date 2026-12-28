@@ -66,17 +66,10 @@ def _processed_max(path: Path) -> int | None:
 
 
 def _is_top8_ok(fused: list[float], top_k: list[int]) -> bool:
-    if len(fused) != 10 or len(top_k) != 8 or len(set(top_k)) != 8:
-        return False
-    want = sorted(range(10), key=lambda i: (-fused[i], i))[:8]
-    if set(top_k) != set(want):
-        return False
-    if min(fused[top_k[i]] - fused[top_k[i + 1]] for i in range(7)) < -TIE_EPS:
-        return False
-    outside = [j for j in range(10) if j not in set(top_k)]
-    if outside and max(fused[j] for j in outside) - min(fused[j] for j in top_k) > TIE_EPS:
-        return False
-    return True
+    """复用 prediction_archive 的统一判据（集合相等 + 非增 + 边界并列）。"""
+    from scripts.prediction_archive import top8_matches_fused
+
+    return top8_matches_fused(fused, top_k)
 
 
 def scan_fields(archive: dict) -> list[dict]:

@@ -14,16 +14,20 @@ POSITIONS = ["wan", "qian", "bai", "shi", "ge"]
 
 def _mk_predictions(with_conformal=True):
     preds = {}
+    rank = [0.19, 0.17, 0.15, 0.13, 0.11, 0.09, 0.07, 0.05]
     for i, pos in enumerate(POSITIONS):
-        # 2026-12-28：fused_probs 全并列时任意 8 码都是合法 Top-8（O-59 容差）；
-        # 用轮转集合保证各位置 top_k 可区分且都合法（旧夹具 4..11 越界会被写时修正）。
+        # 2026-12-28：top_k 必须是 fused_probs 的合法 Top-8（集合相等，O-59 判据）。
+        # 用逐位置轮转的降序分布，保证各位置 top_k 可区分且与 fused 自洽。
         top_k = [(i + j) % 10 for j in range(8)]
+        fused = [0.02] * 10
+        for j, d in enumerate(top_k):
+            fused[d] = rank[j]
         d = {
             "top_k": top_k,
-            "probabilities": [0.1] * 8,
+            "probabilities": [round(round(fused[k], 5), 4) for k in top_k],
             "uncertainty": 0.5,
             "weights_used": {"stacking": 1.0},
-            "fused_probs": [0.1] * 10,
+            "fused_probs": fused,
             "model_top_k": {"stacking": list(range(10))},
         }
         if with_conformal:

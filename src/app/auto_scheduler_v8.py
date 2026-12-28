@@ -5057,6 +5057,30 @@ class AutoSchedulerV8(TaskHandlersMixin):
                     "特征契约失败：售前预测已回退均匀分布，禁止保存/发送给客户"
                 )
 
+            # 【2026-12-28 P1 校准层·售前路径补齐】final_prediction 已应用校准，
+            # 但 send_report 优先复用 pre_sale_prediction.json 作为邮件与归档预测
+            # （见上方 2026-08-19「策略在最终出口被绕过」同款注释）⇒ 此处若漏接，
+            # 校准在生产出口等于空转，且 final/pre_sale 两份产物口径分叉会触发
+            # C5 确定性自检（O-42 事故同型：两份预测不一致 0/5）每晚误报。
+            # 与 src/app/tasks/prediction.py 保持同一 fail-open 语义：无 active
+            # 参数/关闭/异常一律原样返回，不改变既有链路。
+            _ps_calib_meta: dict = {"applied": False, "reason": "not_called"}
+            try:
+                from src.core.models.calibration_layer import apply_to_prediction
+
+                _ps_period = str(
+                    compute_next_period(
+                        int(data["period"].iloc[-1]), str(data["date"].iloc[-1])
+                    )
+                )
+                pre_sale_prediction, _ps_calib_meta = apply_to_prediction(
+                    pre_sale_prediction, period=_ps_period
+                )
+            except Exception as _ps_cal_e:  # 边界统一捕获异常并记录（含异常对象）
+                logger.warning(
+                    f"[校准层] 售前预测应用失败(fail-open，保持原预测): {_ps_cal_e}"
+                )
+
             # 保存售前预测结果
             pre_sale_info = {
                 "pre_sale_time": now_utc8().isoformat(),
@@ -5064,6 +5088,7 @@ class AutoSchedulerV8(TaskHandlersMixin):
                 "next_period": compute_next_period(int(data["period"].iloc[-1]), str(data["date"].iloc[-1])),
                 "pre_sale_predictions": pre_sale_prediction,
                 "feature_config": feat_setup,
+                "calibration": _ps_calib_meta,
             }
 
             pre_sale_path = LOGS_DIR / "pre_sale_prediction.json"

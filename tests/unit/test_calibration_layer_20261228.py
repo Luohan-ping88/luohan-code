@@ -7,6 +7,7 @@ Top-8 低于基线 ⇒ 必须先做「校准 / 无信号回退」，且无技能
 from __future__ import annotations
 
 import json
+from pathlib import Path
 
 import numpy as np
 import pytest
@@ -219,3 +220,39 @@ class TestArchivePairs:
         assert proba.shape == (1, 5, 10)
         assert periods == ["1"]
         assert list(y[0]) == [1, 2, 3, 4, 5]
+
+
+class TestProductionWiring:
+    """校准层必须同时接在 final 与 pre_sale 两个预测出口（2026-12-28 漏接回归锁）。
+
+    缺陷：校准只接在 ``src/app/tasks/prediction.py``（final_prediction），而
+    ``send_report`` 优先复用 ``pre_sale_prediction.json`` 作为邮件与归档预测
+    ⇒ 校准在客户出口空转，且 final/pre_sale 两份产物口径分叉会让 C5 确定性
+    自检（O-42 同型事故）每晚误报。
+
+    说明：该链路依赖调度器/数据/模型真推理，单测以**源码结构锁**覆盖接线，
+    与 O-42 的「结构性推导」范式一致；截取售前任务体避免 final 调用造成假阳性。
+    """
+
+    @staticmethod
+    def _repo_root() -> Path:
+        return Path(__file__).resolve().parents[2]
+
+    def test_final_prediction_applies_calibration(self):
+        src = (self._repo_root() / "src" / "app" / "tasks" / "prediction.py").read_text(
+            encoding="utf-8"
+        )
+        assert "apply_to_prediction(" in src
+
+    def test_pre_sale_prediction_applies_calibration_before_write(self):
+        src = (self._repo_root() / "src" / "app" / "auto_scheduler_v8.py").read_text(
+            encoding="utf-8"
+        )
+        start = src.index("def task_pre_sale_prediction")
+        end = src.index("def _determinism_shadow_check", start)
+        body = src[start:end]
+        assert "apply_to_prediction(" in body, "售前预测出口必须应用校准层"
+        assert body.index("apply_to_prediction(") < body.index(
+            "pre_sale_path"
+        ), "校准必须在写入 pre_sale_prediction.json 之前应用"
+        assert '"calibration": _ps_calib_meta' in body, "校准元数据须随产物留痕"

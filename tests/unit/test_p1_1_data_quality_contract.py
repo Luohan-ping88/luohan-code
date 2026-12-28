@@ -362,3 +362,38 @@ def test_data_fetch_calls_hook_once(fetch_stub, monkeypatch):
     monkeypatch.setattr(sched, "run_data_quality_gate_hook", _record)
     assert sched.AutoSchedulerV8.task_fetch_data(fetch_stub) is True
     assert calls == [1]
+
+
+def test_hook_rc0_but_missing_artifact_is_failed(tmp_path):
+    """gate 退出 0 却没产出 JSON：必须判 failed，不得报 ok。
+
+    报 ok 会让健康分量把「从未产出的数据面」当作新鲜 healthy（假绿）。
+    """
+    fake_gate = tmp_path / "gate_noout.py"
+    fake_gate.write_text("import sys\nsys.exit(0)\n", encoding="utf-8")
+    out = tmp_path / "dq.json"
+
+    result = sched.run_data_quality_gate_hook(gate_path=fake_gate, json_out=out, timeout=30)
+
+    assert result["status"] == "failed", result
+    assert result["returncode"] == 0
+    assert "json not produced" in (result["error"] or "")
+    assert not out.exists()
+
+
+def test_hook_unreadable_artifact_is_failed(tmp_path):
+    """产物损坏（非 JSON）：必须判 failed 并带出异常，交由 health 侧标记 invalid。"""
+    fake_gate = tmp_path / "gate_badjson.py"
+    fake_gate.write_text(
+        "import sys, pathlib\n"
+        "out = pathlib.Path(sys.argv[sys.argv.index('--json-out') + 1])\n"
+        "out.write_text('{not-json', encoding='utf-8')\n",
+        encoding="utf-8",
+    )
+    out = tmp_path / "dq.json"
+
+    result = sched.run_data_quality_gate_hook(gate_path=fake_gate, json_out=out, timeout=30)
+
+    assert result["status"] == "failed", result
+    assert result["returncode"] == 0
+    assert "json unreadable" in (result["error"] or "")

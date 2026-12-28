@@ -25,7 +25,7 @@
 
 | # | 路径 | 类别 | 来源 | 文件数 | 字节 | 状态 |
 |---|---|---|---|---|---|---|
-| 1 | `docs/` | 架构 / 设计规格 / 审计 / code_wiki / 部署等正式文档 | 仓库基线 `bb6cb69` | 142 | 2,031,216 | 已在基线（本次未改动） |
+| 1 | `docs/` | 架构 / 设计规格 / 审计 / code_wiki / 部署等正式文档 | 仓库基线 `bb6cb69` | 142 | 2,032,755 | 已在基线（本次未改动） |
 | 2 | `deliverables/engineering-assurance/` | 工程保障记录（日循环取证、门禁校准、质量报告、夜间自迭代报告等） | 仓库基线 `bb6cb69` | 234 | 4,111,824 | 已在基线（本次未改动） |
 | 3 | `deliverables/gate_v2_calibration_20261225/` | 分级验收门控 v2 校准包（summary / tables / figures） | 仓库基线 `bb6cb69`（同源于 `/home/trae/pl5-archive/2026-12-25/engineering/gate_v2_calibration_20261225`） | 7 | 16,146 | 已在基线（本次未改动） |
 | 4 | `deliverables/gate_v2_redesign_20261225/` | gate_v2 重设计包（`docs/` + `calibration/` + `patches/` + `prototype/` + `README.md`） | `/home/trae/pl5-gate-redesign-20261225`，排除 `__pycache__/`、`*.pyc` | 43 | 402,981 | **本分支新增** |
@@ -41,11 +41,11 @@
 | 14 | `deliverables/archive/2026-12-27/` | 2026-12-27 归档副本（`research/` 21、`engineering/` 20，含日循环报告；原始 30 MB 日志仅存共享归档） | `/home/trae/pl5-archive/2026-12-27` 子集复制 | 41 | 3,407,047 | **本轮新增** |
 | 15 | `deliverables/quality_flow_closure_20261228/` | 2026-12-27 Flow 清单闭合报告（4 项逐项状态/命令/证据/剩余项 + 遗留项） | 本分支 `docs/flow-close-20261228`（并入 `362ccdd`、`1b5464a`） | 1 | 10,358 | 本次新增 |
 | 16 | `deliverables/observability_audit_20261228/` | 2026-12-28 观测中心审计包（闭环核对、预测 vs 实际复算、偏差 CSV/JSON、模块/数据流、F: 3 失败判定、深度学习设计、复现命令） | 本分支 `research/observability-audit-20261228` 产出 | 18 | 242,909 | **本轮新增** |
-| 17 | `deliverables/observability_impl_20261228/` | 2026-12-28 观测审计落地包（4 项闭合取证、3 个 F: 运行态失败根因修复、观测中心闭环、P1/P2/P3 深度学习，含 closure_checks / 测试与校准读数） | 本分支 `feat/observability-audit-20261228` 产出 | 10 | 31,608 | **本轮新增** |
+| 17 | `deliverables/observability_impl_20261228/` | 2026-12-28 观测审计落地包 + 二次修复（4 项闭合取证、3 个 F: 运行态失败根因修复、契约污染回退 171 与 Top-8 判据统一、观测中心闭环、P1/P2/P3 深度学习；含 closure_checks、`contract_pollution_fix.json`、测试与校准读数） | 本分支 `feat/observability-audit-20261228` 产出（`ddae61b` + `4c43e90`） | 11 | 37,275 | **本轮新增** |
 | 18 | `deliverables/observability_closure_20261228/` | 2026-12-28 观测中心审计与落地闭合报告（合并基线、审计结论、落地改动、验证读数、逐项状态、遗留与回滚） | 本分支直接产出（合并 `ddae61b`、`a01844c`） | 1 | 8,391 | 本次新增 |
 
-全量合计：**736 个文件**，**29,718,498** 字节（docs 142 + deliverables 594）。
-其中本次（2026-12-28 观测合并）新增：**29 个文件**（`observability_audit_20261228` 18 + `observability_impl_20261228` 10 + 本闭合报告 1，本索引刷新不计入新增）。
+全量合计：**737 个文件**，**29,725,704** 字节（docs 142 + deliverables 594）。
+其中本次（2026-12-28 观测合并）新增：**30 个文件**（`observability_audit_20261228` 18 + `observability_impl_20261228` 11 + 本闭合报告 1，本索引刷新不计入新增）。
 其中本次（2026-12-28 Flow 闭合）新增：**3 个文件**（`supervisory` 2 + `quality_flow_closure_20261228` 1，本索引刷新不计入新增）。
 本轮（2026-12-27 夜间轮）新增：**72 个文件 / 4,487,954 字节**（`radical_20261227` 21 + `nightly_20261227` 10 + `archive/2026-12-27` 41，另含本索引刷新）。
 历史累计新增（至 2026-12-26 轮）：172 个文件（`gate_v2_redesign_20261225` 43 + `archive/2026-12-25` 45 + 本索引 1 + `supervisory` 26 + `pl5_snapshot_20261226` 2 + `archive/2026-12-26` 52 + `quality_closure_20261227` 3）。
@@ -185,11 +185,13 @@ candidates 四张表）与 `figures/`（power_effect 曲线 SVG ×2）。
 
 关键读数：245 期 top-8 `0.7829`（基线 0.80，p=0.0716）、top-5 `0.5004`、top-1 `0.0979`、96 期 NLL `2.322409` 差于均匀 `2.302585`；归档缺 `2026320–2026347` 28 期 + 5 期历史空洞；云端 89 列 vs 生产 171 列。
 
-### 18. `deliverables/observability_impl_20261228/`（10 份，31,608 字节，本轮新增）
+### 18. `deliverables/observability_impl_20261228/`（11 份，37,275 字节，本轮新增）
 
-`feat/observability-audit-20261228`（`ddae61b`）的落地包：`README.md` + `data/`（`closure_checks.json` 13 项状态、`data_quality_runtime.json`、`smtp_evidence.json`、`archive_gap_manifest.json`、`refspec_record.json`、`calibration_fit.json`、`deep_walkforward.json`、`test_summary.txt`、`test_environment_exceptions.json`）。
+`feat/observability-audit-20261228` 的落地包（`ddae61b` 首版 + `4c43e90` 二次修复）：`README.md` + `data/`（`closure_checks.json` 状态矩阵、`data_quality_runtime.json`、`smtp_evidence.json`、`archive_gap_manifest.json`、`refspec_record.json`、`calibration_fit.json`、`deep_walkforward.json`、`test_summary.txt`、`test_environment_exceptions.json`、**`contract_pollution_fix.json`**）。
 
-关键结果：契约锁 171（探索值只进 `feature_exploration.json`）、`top_k` 由 `fused_probs` 写时派生、OC 自动写契约加门、校准层上线并登记 `NO_SKILL`（NLL `2.322409→2.301517`、top-8 `0.766667→0.814583`）、P2 深度候选 walk-forward 4/4 `NO_SKILL` 不晋升；新增单测 59 项通过，3.12 全量 unit 4072/20/1（`sys.path` 目录名，基线同失败）。
+关键结果：契约锁 171（探索值只进 `feature_exploration.json`）、`top_k` 由 `fused_probs` 写时派生、OC 自动写契约加门、校准层上线并登记 `NO_SKILL`（NLL `2.322409→2.301517`、top-8 `0.766667→0.814583`）、P2 深度候选 walk-forward 4/4 `NO_SKILL` 不晋升；新增单测 68 项通过，3.12 全量 unit 4081/20/1（`sys.path` 目录名，基线同失败）。
+
+二次修复（`4c43e90`，见 README **第 7 节「二次修复」**）：F: 部署 `ddae61b` 后契约自检仍为 50 —— `models/feature_versions/latest.json` 与 28 个 `v*.json` 的 `feature_count/feature_cols` 全为 50（历史污染），旧 `contract_guard` 无条件采信特征版本 ⇒ 契约=50 自判合规、`repair_contract_state()` 返回 `repaired=false`。修复要点：契约目标由 `config/ssl_bridge.json::require_contract_cols`（171，只增不减）确定；**特征版本仅当列数=171 才权威**，`<171`/`≠171`/`feature_count` 与 `feature_cols` 长度不一致一律判污染回退 171（`version_ignored=true`）；`repair_contract_state()` 先把污染版本隔离到 `models/feature_versions/quarantine/` 并写 `pollution_registry.json`，只要隔离过即 `repaired=true`；新增 CLI `scripts/repair_contract_state.py`（默认 dry-run，`--apply` 落盘）。归档判据统一为 `scripts/prediction_archive.top8_matches_fused`（成员集合 == `argsort(-fused)[:8]`、非增、边界并列），审计/修复/写时校验共用，修掉此前"边界并列放行成员不同集合"导致的 dry-run 漏检。云端 dry-run：`contract_target=171 / current_select_top=171 / pollution_count=0`（云端无 `feature_versions`）；F: 预期 `pollution_count=29 → repaired=true, quarantined=29`。
 
 ### 19. `deliverables/observability_closure_20261228/`（1 份，8,391 字节，本次新增）
 

@@ -1,0 +1,22 @@
+{
+  "schema": "pl5.archive_field_fix/1.0",
+  "generated_at": "2026-12-28",
+  "basis": "tests/unit/test_o59_archive_field_consistency.py: top_k 必须是 argsort(-fused_probs)[:8] 的合法选择；fused_probs 为事实源",
+  "period": "2026347",
+  "position": "ge",
+  "actual": 5,
+  "source": "precomputed_reuse",
+  "old_top_k": [3, 7, 2, 4, 6, 1, 9, 8],
+  "fused_argsort_top8": [3, 7, 2, 4, 6, 1, 9, 5],
+  "recommended_top_k": [3, 7, 2, 4, 6, 1, 9, 5],
+  "preserve_delivered_as": "top_k_delivered",
+  "old_hit_top8": 0,
+  "new_hit_top8": 1,
+  "impact": "按旧 top_k 对账，实际 5 被记为 miss；按 fused_probs 的 top-8 则命中。修复会改变该期命中统计，必须同时保留交付口径。",
+  "preconditions": [
+    "先备份 data/archive/prediction_archive.json",
+    "确认该期邮件是否外发；若已外发，保留 top_k_delivered 并在事件记录中标注交付集与概率 top-8 不一致",
+    "probabilities 按 round(fused_probs[recommended_top_k], 4) 重算",
+    "修复后运行全量归档一致性扫描，非并列失配必须为 0"
+  ]
+}

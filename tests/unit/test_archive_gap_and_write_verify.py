@@ -91,6 +91,28 @@ def test_save_prediction_persists_with_real_io(archive_env):
     assert on_disk["2026326"]["predictions"]["ge"]["top_k"][0] == 1
 
 
+def test_save_archive_uses_process_unique_tmp(archive_env):
+    """并发加固锁（2026-12-28）：不得复用固定 ``prediction_archive.tmp``。
+
+    触发场景：日循环（预测前置归档 / 邮件落盘 / 对账）与手工 repair CLI 并发写
+    同一归档时，共用 tmp 会被两个进程交错写入，半截 JSON 经 ``os.replace`` 发布
+    成正式归档 ⇒ 整库命中统计永久损坏（读回校验在替换后才失败，无法回滚）。
+
+    本用例预先占住旧固定名：若实现回退为共用 tmp，该哨兵必被覆盖/替换而失败。
+    """
+    shared = archive_env / "prediction_archive.tmp"
+    archive_env.mkdir(parents=True, exist_ok=True)
+    shared.write_text("SENTINEL", encoding="utf-8")
+
+    assert pa._save_archive({"2026326": {"period": 2026326}}) is True
+
+    assert shared.read_text(encoding="utf-8") == "SENTINEL", "不得再用共用 tmp 名"
+    on_disk = json.loads(pa.ARCHIVE_JSON.read_text(encoding="utf-8"))
+    assert on_disk == {"2026326": {"period": 2026326}}
+    # 唯一 tmp 必须清理，不在归档目录残留垃圾
+    assert list(archive_env.glob("prediction_archive.json.*.tmp")) == []
+
+
 # ─────────────────────────────────────────────
 # 2. 断号闸门（最新预测期 − 归档最大期 ≤ 1）
 # ─────────────────────────────────────────────

@@ -13,8 +13,9 @@
 | 基线分支 / commit | `main` = `bb6cb690744ab8525120bb3513f2b58e57d646d6`（`fix(daily-check): 解析 Git for Windows 注册表安装路径（支持非 C 盘安装）`） |
 | 同步分支 | `docs/align-cloud-20261226`（自基线 commit 拉出） |
 | 质量闭合分支 | `quality/closure-20261227`（自 `main=13123b5` 拉出，未合并 main） |
-| 最近同步 | `docs/flow-close-20261228`（自 `main=9548623` 拉出，合并 `362ccdd`、`1b5464a`；补入 2 份监督哨兵日报 + Flow 清单闭合报告） |
+| 最近同步 | `main` 直接合并 `feat/observability-audit-20261228`（`ddae61b`）与 `research/observability-audit-20261228`（`a01844c`），补入观测落地包、审计包与闭合报告 |
 | 合并 commit（2026-12-28 Flow 闭合） | `362ccdddf8542f5b81ad465f4cb3b8918f41f4e2`（`fix/data-quality-contract-20261228`：P1-1 数据质量契约）、`1b5464a13022b73401ac72c47f4690a10dc4183a`（`docs/supervisory-20261228`：监督哨兵 12-27/28） |
+| 合并 commit（2026-12-28 观测） | `ddae61bf8a9bf02dcf2089f68d20a7c18a66681e`（`feat/observability-audit-20261228`：契约/归档/校准/影子落地）、`a01844c555567514d0ee9abd51fc19b87deabfb5`（`research/observability-audit-20261228`：观测中心审计与 F 运行态 3 失败判定）；两次 `--no-ff` 合并提交为 `1598702`、`3024121`，未改写历史 |
 | Flow 清单状态（2026-12-27 清单） | **4 项未全部闭合（2026-12-28 复核）**：① data_quality 代码+14 单测闭合，但无修复后日循环产物；② refspec 仅云端沙箱配置一致，F: 未验证；③ SMTP 云端按 F-06 阻断，生产 `email_sent=True` 与 12-26 报告 §4.4“熔断未发送”矛盾；④ 12-27 29/29 成立，12-28 无归档且 05:15 监督为 `running`；归档缺 2026320–2026347 共 28 期。F: 快进 d7f7d2b 后 3 failed 由运行态产物触发，见 `deliverables/observability_audit_20261228/`。**遗留**：`results/prediction_2026347_report.*` 无源不伪造；CI 工作流补丁受 `workflow` scope 限制（`quality/closure-20261227-2` 独立遗留，不计入 4 项） |
 | 生成时间 | 2026-12-26 17:52 (Asia/Shanghai) |
 | 行尾策略 | `.gitattributes`：`docs/** text eol=lf`、`deliverables/** text eol=lf`（其余属性保持不变） |
@@ -32,18 +33,20 @@
 | 6 | `deliverables/archive/2026-12-25/` | 2026-12-25 归档原件（`daily_loop/` 2、`engineering/` 22、`research/` 21） | `/home/trae/pl5-archive/2026-12-25`，原样复制、内容零改动 | 45 | 1,054,536 | **本分支新增** |
 | 7 | `deliverables/supervisory/` | 监督哨兵记录 `supervisor_2026112x.md` | 基线 8 份 + 本地分支补入 28 份（20261201–20261228） | 36 | 189,098 | 已补 |
 | 8 | `deliverables/pl5_snapshot_20261226/` | 20261226 生产快照清单（manifest + README；compact zip 在 `snapshots/20261226` 分支） | 本地分支补入；源 `F:\cloud\pl5-snapshots\snapshot_20261226_1732` | 2 | 11,873 | 已补 |
-| 9 | `deliverables/` 其他 | toolkit-2026-10-25（23）、software-company（10）、pl5-quality-report-20261108（7）、skill_identifiability_20261224（2）、根文件（17，含本索引） | 仓库基线 `bb6cb69` | 59 | 4,819,952 | 已在基线（本次未改动） |
+| 9 | `deliverables/` 其他 | toolkit-2026-10-25（23）、software-company（10）、pl5-quality-report-20261108（7）、skill_identifiability_20261224（2）、根文件（17，含本索引） | 仓库基线 `bb6cb69` | 59 | 4,823,863 | 已在基线（本次未改动） |
 | 10 | `deliverables/archive/2026-12-26/` | 2026-12-26 夜间轮归档原件（`daily_loop/` 11、`engineering/` 20、`research/` 20，含 `ARCHIVE_META.txt`） | `/home/trae/pl5-archive/2026-12-26`，原样复制、内容零改动 | 52 | 12,065,744 | 本次新增 |
 | 11 | `deliverables/quality_closure_20261227/` | 2026-12-27 质量闭合执行包（执行报告 + 冻结基线） | 本分支 `quality/closure-20261227` 产出 | 3 | 20,486 | **本分支新增** |
 | 12 | `deliverables/radical_20261227/` | 2026-12-27 夜间激进探索（W1–W5 代码/数据/结果/命题/实验日志/路线图） | `research/pl5-radical-20261227` 产出 | 21 | 767,507 | **本轮新增** |
 | 13 | `deliverables/nightly_20261227/` | 2026-12-27 夜间自主迭代（主报告、质量梳理、门控决策/证据/台账、校准摘要与原始读数、脚本） | `nightly/20261227` 产出 | 10 | 313,400 | **本轮新增** |
 | 14 | `deliverables/archive/2026-12-27/` | 2026-12-27 归档副本（`research/` 21、`engineering/` 20，含日循环报告；原始 30 MB 日志仅存共享归档） | `/home/trae/pl5-archive/2026-12-27` 子集复制 | 41 | 3,407,047 | **本轮新增** |
 | 15 | `deliverables/quality_flow_closure_20261228/` | 2026-12-27 Flow 清单闭合报告（4 项逐项状态/命令/证据/剩余项 + 遗留项） | 本分支 `docs/flow-close-20261228`（并入 `362ccdd`、`1b5464a`） | 1 | 10,358 | 本次新增 |
-| 16 | `deliverables/observability_audit_20261228/` | 2026-12-28 观测中心审计包（闭环核对、预测 vs 实际复算、偏差 CSV/JSON、模块/数据流、F: 3 失败判定、深度学习设计、复现命令） | 本分支 `research/observability-audit-20261228` 产出 | 18 | 244,489 | **本轮新增** |
+| 16 | `deliverables/observability_audit_20261228/` | 2026-12-28 观测中心审计包（闭环核对、预测 vs 实际复算、偏差 CSV/JSON、模块/数据流、F: 3 失败判定、深度学习设计、复现命令） | 本分支 `research/observability-audit-20261228` 产出 | 18 | 242,909 | **本轮新增** |
+| 17 | `deliverables/observability_impl_20261228/` | 2026-12-28 观测审计落地包（4 项闭合取证、3 个 F: 运行态失败根因修复、观测中心闭环、P1/P2/P3 深度学习，含 closure_checks / 测试与校准读数） | 本分支 `feat/observability-audit-20261228` 产出 | 10 | 31,608 | **本轮新增** |
+| 18 | `deliverables/observability_closure_20261228/` | 2026-12-28 观测中心审计与落地闭合报告（合并基线、审计结论、落地改动、验证读数、逐项状态、遗留与回滚） | 本分支直接产出（合并 `ddae61b`、`a01844c`） | 1 | 8,391 | 本次新增 |
 
-全量合计：**707 个文件**，**29,431,679** 字节（docs 142 + deliverables 565）。
+全量合计：**736 个文件**，**29,718,498** 字节（docs 142 + deliverables 594）。
+其中本次（2026-12-28 观测合并）新增：**29 个文件**（`observability_audit_20261228` 18 + `observability_impl_20261228` 10 + 本闭合报告 1，本索引刷新不计入新增）。
 其中本次（2026-12-28 Flow 闭合）新增：**3 个文件**（`supervisory` 2 + `quality_flow_closure_20261228` 1，本索引刷新不计入新增）。
-2026-12-28 观测审计新增：**18 个文件 / 244,489 字节**（`observability_audit_20261228/`，含主报告、3 份专项文档、11 份数据、1 份复现脚本、README 与 commands）。
 本轮（2026-12-27 夜间轮）新增：**72 个文件 / 4,487,954 字节**（`radical_20261227` 21 + `nightly_20261227` 10 + `archive/2026-12-27` 41，另含本索引刷新）。
 历史累计新增（至 2026-12-26 轮）：172 个文件（`gate_v2_redesign_20261225` 43 + `archive/2026-12-25` 45 + 本索引 1 + `supervisory` 26 + `pl5_snapshot_20261226` 2 + `archive/2026-12-26` 52 + `quality_closure_20261227` 3）。
 
@@ -173,5 +176,21 @@ candidates 四张表）与 `figures/`（power_effect 曲线 SVG ×2）。
 
 2026-12-27 Flow 清单（4 项）的闭合报告，随 `docs/flow-close-20261228` 并入 `362ccdd`（P1-1 数据质量契约）与 `1b5464a`（监督哨兵 12-27/28）：
 
-- 4 项状态：① 数据质量契约**已闭合**（`data_fetch` 后 120 s 硬超时只读钩子、失败仅 warning；健康分量缺失→`not_run`、损坏→`invalid`；14 例新测试、定向 76、3.12 全量 unit 4013/20/1 沙箱路径环境失败；ruff 与 O-8 通过）；② refspec **已闭合**（`remote.origin.fetch=+refs/heads/main:refs/remotes/origin/main`，生产侧配置）；③ SMTP **按边界闭合**（生产 12-27 `email_sent=True` + `email_2026347.html`；云端无凭据按 F-06 熔断，未复制凭据）；④ 日循环**已闭合**（12-27 与 12-28 均 29/29、exit 0，当前无运行）。
+- 4 项状态（**2026-12-28 观测审计复核后有修正**，见第 17、18 节）：① 数据质量契约代码与单测闭合，运行态产物待 F: 复核；② refspec 仅云端一致，F: 未验证；③ SMTP 云端按 F-06 阻断，"生产 `email_sent=True`"一说已被审计判为**无证据且与归档冲突**；④ 12-27 29/29 成立，12-28 无归档且监督报告为 `running`，归档另有 28 期尾部缺口。
 - 遗留：`results/prediction_2026347_report.*` 无源、12-27 未生成，不伪造，仅登记已有归档 email/prediction；CI 工作流补丁受 `workflow` scope 限制（`quality/closure-20261227-2` 独立遗留，不计入 4 项）。
+
+### 17. `deliverables/observability_audit_20261228/`（18 份，242,909 字节，本轮新增）
+
+`research/observability-audit-20261228`（`a01844c`）的只读审计包：主报告 `审计报告_20261228.md`（6 条结论、4 项 Flow 核对、观测中心数据流、预测 vs 实际复算、论断偏差表、P0–P2 缺口）、`docs/` 3 份专项（F 运行态 3 失败判定与修复、模块与数据流、深度学习能力加强设计）、`data/` 11 份明细（`per_period_metrics.csv`、`rolling_windows.csv`、`metrics_summary.json`、`archive_gap.json`、`claim_checks.csv`、`position_bias.csv`、`calibration_bins.csv`、`f_runtime_state_repro.json`、`archive_fix_2026347.json`、`artifact_consistency.json`、`flow4_checks.csv`）、`scripts/audit_predictions.py`（仅标准库复算）、`README.md` 与 `commands.md`。
+
+关键读数：245 期 top-8 `0.7829`（基线 0.80，p=0.0716）、top-5 `0.5004`、top-1 `0.0979`、96 期 NLL `2.322409` 差于均匀 `2.302585`；归档缺 `2026320–2026347` 28 期 + 5 期历史空洞；云端 89 列 vs 生产 171 列。
+
+### 18. `deliverables/observability_impl_20261228/`（10 份，31,608 字节，本轮新增）
+
+`feat/observability-audit-20261228`（`ddae61b`）的落地包：`README.md` + `data/`（`closure_checks.json` 13 项状态、`data_quality_runtime.json`、`smtp_evidence.json`、`archive_gap_manifest.json`、`refspec_record.json`、`calibration_fit.json`、`deep_walkforward.json`、`test_summary.txt`、`test_environment_exceptions.json`）。
+
+关键结果：契约锁 171（探索值只进 `feature_exploration.json`）、`top_k` 由 `fused_probs` 写时派生、OC 自动写契约加门、校准层上线并登记 `NO_SKILL`（NLL `2.322409→2.301517`、top-8 `0.766667→0.814583`）、P2 深度候选 walk-forward 4/4 `NO_SKILL` 不晋升；新增单测 59 项通过，3.12 全量 unit 4072/20/1（`sys.path` 目录名，基线同失败）。
+
+### 19. `deliverables/observability_closure_20261228/`（1 份，8,391 字节，本次新增）
+
+2026-12-28 观测中心审计与落地的**闭合报告**：登记两次 `--no-ff` 合并（`1598702`、`3024121`）与两支 commit，汇总审计结论、落地改动、验证读数、`closure_checks` 逐项状态、7 条遗留（F: 待执行、28 期缺口不伪造、SMTP 无证据、refspec 未验证、命中口径变更、CI `workflow` scope、89 vs 171 列）与回滚点。

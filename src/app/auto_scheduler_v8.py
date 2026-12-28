@@ -102,6 +102,97 @@ from src.core.workflow.intelligent_time_scheduler import IntelligentTimeSchedule
 logger = get_logger("scheduler")
 
 
+# ── P1-1 数据面体检接线（2026-12-28）──────────────────────────────────────
+# 契约：src/core/monitoring/health_aggregator.py 读 logs/data_quality.json 作健康
+# 分量，唯一生产者是 scripts/data_quality_gate.py。此前该脚本「不进主链」⇒
+# 日循环里文件从未产出 ⇒ 健康快照常驻 data_quality_unhealthy。
+# 现于 data_fetch 成功后触发一次：**只读、带超时、永不抛出**；异常/超时/非零
+# 退出只记 warning，绝不改变 data_fetch 的返回值，也绝不让 cycle 失败。
+ROOT_DIR = Path(__file__).resolve().parents[2]
+DATA_QUALITY_GATE_PATH = ROOT_DIR / "scripts" / "data_quality_gate.py"
+DATA_QUALITY_JSON_PATH = LOGS_DIR / "data_quality.json"
+DATA_QUALITY_HOOK_TIMEOUT_SEC = 120.0
+
+
+def run_data_quality_gate_hook(
+    *,
+    gate_path: Path | None = None,
+    json_out: Path | None = None,
+    source: Path | None = None,
+    html_dir: Path | None = None,
+    timeout: float = DATA_QUALITY_HOOK_TIMEOUT_SEC,
+) -> dict:
+    """在主链 data_fetch 之后触发一次数据面体检（只读、非阻塞、失败仅告警）。
+
+    以**子进程 + 硬超时**执行 ``scripts/data_quality_gate.py``：体检自身崩溃、
+    pandas 缺失、文件被占用等都不会污染调度进程；超时到点即放弃，绝不拖住 cycle。
+
+    Returns:
+        ``{"status": "ok"|"failed"|"timeout"|"skipped", "returncode": int|None,
+        "error": str|None, "severity": str|None}``。本函数**永不抛出**。
+    """
+    import subprocess
+
+    gate = Path(gate_path or DATA_QUALITY_GATE_PATH)
+    out = Path(json_out or DATA_QUALITY_JSON_PATH)
+    result: dict = {"status": "skipped", "returncode": None, "error": None, "severity": None}
+
+    if not gate.exists():
+        logger.warning(f"[数据面体检] 闸门脚本不存在，跳过（非阻断）: {gate}")
+        result["error"] = f"gate script missing: {gate}"
+        return result
+
+    cmd = [sys.executable, str(gate), "--json-out", str(out)]
+    if source is not None:
+        cmd += ["--source", str(source)]
+    if html_dir is not None:
+        cmd += ["--html-dir", str(html_dir)]
+
+    try:
+        proc = subprocess.run(
+            cmd,
+            cwd=str(gate.parent.parent),
+            capture_output=True,
+            text=True,
+            timeout=timeout,
+            check=False,
+        )
+    except subprocess.TimeoutExpired:
+        logger.warning(f"[数据面体检] 超时(>{timeout:g}s)，已放弃（非阻断，cycle 继续）")
+        result.update(status="timeout", error=f"timeout>{timeout:g}s")
+        return result
+    except Exception as exc:  # 边界统一捕获：体检调用异常不得影响 data_fetch
+        logger.warning(f"[数据面体检] 调用异常（非阻断，cycle 继续）: {exc!r}")
+        result.update(status="failed", error=repr(exc))
+        return result
+
+    if proc.returncode != 0:
+        stderr_tail = (proc.stderr or "").strip()[:300]
+        logger.warning(
+            f"[数据面体检] 返回非零 rc={proc.returncode}（非阻断，cycle 继续）: {stderr_tail}"
+        )
+        result.update(status="failed", returncode=proc.returncode, error=stderr_tail)
+        return result
+
+    if not out.exists():
+        logger.warning(f"[数据面体检] 进程成功但产物缺失（非阻断）: {out}")
+        result.update(status="failed", returncode=0, error=f"json not produced: {out}")
+        return result
+
+    severity = None
+    try:
+        payload = json.loads(out.read_text(encoding="utf-8"))
+        if isinstance(payload, dict):
+            severity = payload.get("severity")
+    except Exception as exc:  # 产物不可读 ⇒ 视作体检未完成，交由 health 侧标记 invalid
+        logger.warning(f"[数据面体检] 产物不可读（非阻断）: {exc!r}")
+        result.update(status="failed", returncode=0, error=f"json unreadable: {exc!r}")
+        return result
+
+    result.update(status="ok", returncode=0, severity=severity)
+    logger.info(f"[数据面体检] 完成 severity={severity} → {out}")
+    return result
+
 
 class AutoSchedulerV8(TaskHandlersMixin):
     """调度流程优化模块V8.0"""
@@ -1567,6 +1658,20 @@ class AutoSchedulerV8(TaskHandlersMixin):
                 warn_if_continuity_broken(logger)
             except Exception as _cont_err:  # 边界统一捕获异常并记录（含异常对象）
                 logger.warning(f"[台账连续性] 检查入口异常(忽略，不影响主流程): {_cont_err}")
+
+            # 【P1-1 2026-12-28】数据面体检接线：data_fetch 刚把最新数据落盘，
+            # 此后触发一次只读体检，产出 logs/data_quality.json 供 health_aggregator
+            # 消费。hook 自带超时且永不抛出；这里再兜一层，确保任何失败都只是
+            # warning —— data_fetch 的返回值与后续任务链不受影响。
+            try:
+                _dq_result = run_data_quality_gate_hook()
+                if _dq_result.get("status") != "ok":
+                    logger.warning(
+                        f"[数据面体检] 本轮未完成 status={_dq_result.get('status')} "
+                        f"reason={_dq_result.get('error')}（非阻断，cycle 继续）"
+                    )
+            except Exception as _dq_err:  # 边界统一捕获：体检不得改变 data_fetch 结果
+                logger.warning(f"[数据面体检] 调用异常(忽略，不影响主流程): {_dq_err!r}")
 
             if self.workflow_enabled and self.orchestrator:
                 self.orchestrator.complete_task(

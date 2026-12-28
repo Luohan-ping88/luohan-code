@@ -1,0 +1,30 @@
+{
+  "source": "用户提供：F: 已快进到 d7f7d2b，2026-12-28 3.12 全量 3 failed；干净 worktree 同代码 2 passed/1 skipped",
+  "finding": "失败由生产运行态产物（models/best_feature_config.json、models/enhanced_predictor_v10.pkl、data/archive/prediction_archive.json）触发，不是 d7f7d2b 源码回归",
+  "reproduced_on_simulated_state": [
+    {
+      "test": "tests/unit/test_feature_config_validation.py::TestContractBaselineHook::test_live_baseline_is_determinable",
+      "simulation": "models/best_feature_config.json best_config.select_top=50",
+      "result": "FAILED: 契约基准应为 171 列，实际 50（源 best_feature_config.json:best_config.select_top）"
+    },
+    {
+      "test": "tests/unit/test_omission_pool_features.py::TestOmissionPoolFeatures::test_no_contract_touch",
+      "simulation": "models/enhanced_predictor_v10.pkl feature_cols=50",
+      "result": "FAILED: assert 50 == 171（契约列数不得变化）"
+    },
+    {
+      "test": "tests/unit/test_o59_archive_field_consistency.py::test_2_topk_equals_argsort_of_fused",
+      "simulation": "2026347 ge top_k=[3,7,2,4,6,1,9,8]，fused_probs argsort=[3,7,2,4,6,1,9,5]",
+      "result": "FAILED: top_k 非法的条目（非并列能解释）: [('2026347','ge',[3,7,2,4,6,1,9,8],[3,7,2,4,6,1,9,5])]"
+    }
+  ],
+  "clean_worktree_check": {
+    "test_live_baseline_is_determinable": "PASS（171）",
+    "test_no_contract_touch": "SKIP（仓库未跟踪 models/enhanced_predictor_v10.pkl，测试内跳过）",
+    "test_2_topk_equals_argsort_of_fused": "PASS（无 2026347 条目或一致）"
+  },
+  "impact": {
+    "best_feature_config_50": "审计契约基准解析为 50；若 pkl 也为 50，则训练/推理特征契约从 171 缩到 50，遗漏池与契约测试同时失败。",
+    "archive_2026347_ge": "2026347 实际 ge=5；top_k 含 8 不含 5，按该 top_k 对账会把实际 5 记成 miss，而 fused_probs 的 top-8 含 5。字段不一致会直接改变命中率口径。"
+  }
+}

@@ -12,9 +12,11 @@
 from __future__ import annotations
 
 import logging
+import os
 import subprocess
 import sys
 import threading
+import time
 
 import pytest
 
@@ -34,6 +36,27 @@ def test_acquire_creates_parent_dirs_and_pads_empty_file(lock_path):
         assert lock_path.exists()
         # Windows msvcrt 要求锁定区域已存在，空文件必须先补 1 字节
         assert lock_path.stat().st_size >= 1
+
+
+def test_acquire_refreshes_mtime_so_recovery_cannot_steal_held_lock(lock_path):
+    """持有期间刷新 mtime，避免自愈层把**仍在持有**的锁判陈旧删除。
+
+    ``cycle_recovery`` 的判据是「mtime 超过 STALE_LOCK_SEC ⇒ 无持有者 ⇒ 可删」。
+    本锁只在「判活 + 拉起」窗口内持有且从不写文件；若不刷新 mtime，仍被持有的
+    锁在 15 分钟后会被判陈旧删除，POSIX 上 unlink 后新启动器可重建同名文件再次
+    加锁 ⇒ 双拉周期（并发写 workflow_state/归档）。
+    """
+    lock_path.parent.mkdir(parents=True, exist_ok=True)
+    lock_path.write_bytes(b" ")
+    old = time.time() - 3600.0
+    os.utime(lock_path, (old, old))
+
+    with pu.cycle_launch_lock(timeout=2.0):
+        age = time.time() - lock_path.stat().st_mtime
+        assert age < 5, "持有期间必须刷新锁文件 mtime（否则自愈层会误删活锁）"
+
+    # 释放后内容契约不变（不得因刷新 mtime 截断既有字节）
+    assert lock_path.read_bytes() == b" "
 
 
 def test_second_entry_in_same_process_is_busy(lock_path):

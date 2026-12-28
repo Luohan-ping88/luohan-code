@@ -1000,6 +1000,18 @@ class TaskHandlersMixin:
             # ② 方向卡候选(只读台账, 绝不写回)
             cards = od.collect_direction_card_candidates()
 
+            # ②b 【2026-12-28】预测事实源证据（归档 + 校准 active）：OC 决策消费
+            # 预测概率/技能判定，用于「是否承认无技能 / 维持校准回退」；不进入
+            # channels（元层 genome 评分仍禁预测指标）。
+            pred_ev = od.collect_prediction_evidence()
+            if pred_ev.get("skill") == "NO_SKILL":
+                logger.info(
+                    "  [OC 决策] 预测证据: skill=NO_SKILL coverage=%s nll=%s"
+                    " → 维持校准后的收缩分布",
+                    pred_ev.get("coverage"),
+                    pred_ev.get("nll"),
+                )
+
             # ③ admission 离线对照(只读卡对象; L0 卡被 guidance_bridge:729 跳过 = fail-closed 设计,
             #    真实裁决由任务21 direction_admission_shadow 承担)
             judged = od.run_admission_offline(list(cards)) if cards else []
@@ -1023,6 +1035,7 @@ class TaskHandlersMixin:
                             suggested_verdict="BELOW_GATE",
                             admission=judged_by_id.get(str(c.get("card_id"))),
                             rationale="主链 oc_decision_sweep: 卡为 L0/BELOW_GATE(诚实 fail-closed), OC 仅记录",
+                            prediction_evidence=pred_ev,
                         )
                     )
             else:
@@ -1033,6 +1046,7 @@ class TaskHandlersMixin:
                         direction=None,
                         channel_evidence=evidence,
                         rationale="主链 oc_decision_sweep: 当日无方向卡候选, 仅登记通道证据",
+                        prediction_evidence=pred_ev,
                     )
                 )
             wr = od.write_decision_artifacts(decisions)
@@ -1557,6 +1571,31 @@ class TaskHandlersMixin:
                 summary.get("reconciled"), summary.get("pending"),
                 summary.get("total"), summary.get("gap_ok"),
             )
+
+            # 【2026-12-28 评估误差→训练直接反馈】对账后立即用归档（唯一预测事实源）
+            # 重新拟合校准层 λ/T，落盘 models/calibration/active.json；预测任务读取。
+            # 无技能时登记 NO_SKILL 并强制 λ 下限（生产输出校准后的收缩分布）。
+            # 失败仅告警，不影响对账主链。
+            try:
+                import json as _cal_json
+
+                from src.core.models import calibration_layer as _cal
+
+                _cal_arch_path = ROOT / "data" / "archive" / "prediction_archive.json"
+                if _cal_arch_path.exists():
+                    _cal_arch = _cal_json.loads(
+                        _cal_arch_path.read_text(encoding="utf-8")
+                    )
+                    _cal_payload = _cal.fit_and_save_from_archive(_cal_arch, online=True)
+                    logger.info(
+                        "  [校准层] skill=%s n=%s λ=%s T=%s (active.json 已更新)",
+                        _cal_payload.get("skill"),
+                        _cal_payload.get("n_observations"),
+                        _cal_payload.get("lambda"),
+                        _cal_payload.get("temperature"),
+                    )
+            except Exception as _cal_e:  # 边界统一捕获异常并记录（含异常对象）
+                logger.warning(f"  [校准层] 拟合/落盘失败(不影响对账主链): {_cal_e}")
             _stab_sum = (summary.get("stability") or {}).get("summary") or {}
             if _stab_sum.get("alert_count"):
                 logger.warning(

@@ -291,6 +291,24 @@ def run_final_prediction(self):
         except Exception as _oh_aexc:  # 边界统一捕获异常并记录（含异常对象）
             logger.warning(f"[orientation_head] apply 校正跳过(fail-open): {_oh_aexc}")
 
+        # 【2026-12-28 P1 校准层】无技能回退：把 fused_probs 向均匀收缩并做逐位置
+        # 温度校准，再派生 top_k/probabilities（单一事实源仍是 fused_probs）。
+        # 无 active 参数/关闭/异常时原样返回（fail-open，不改变既有链路）。
+        _calib_meta = {"applied": False, "reason": "not_called"}
+        try:
+            from src.core.models.calibration_layer import apply_to_prediction
+
+            _calib_period = str(
+                compute_next_period(
+                    int(data["period"].iloc[-1]), str(data["date"].iloc[-1])
+                )
+            )
+            prediction, _calib_meta = apply_to_prediction(
+                prediction, period=_calib_period
+            )
+        except Exception as _calib_e:  # 边界统一捕获异常并记录（含异常对象）
+            logger.warning(f"[校准层] 应用失败(fail-open，保持原预测): {_calib_e}")
+
         # 【P2-12 第十八轮 2026-12-04】不确定性三分量留痕修复：必须在写
         # final_prediction.json（见下 prediction_info → json.dump）与前置归档
         # 之前附加。原实现把附加放在经验回放块内（写盘之后），导致
@@ -310,6 +328,7 @@ def run_final_prediction(self):
             "next_period": compute_next_period(int(data["period"].iloc[-1]), str(data["date"].iloc[-1])),
             "predictions": prediction,
             "feature_config": feat_setup,
+            "calibration": _calib_meta,
             # 【策略驱动】深度优化选中的策略（驱动本预测的融合权重/集成模式/特征选择）
             "selected_strategy": getattr(self, "_selected_strategy_name", None),
             "selected_strategy_config": getattr(self, "_selected_strategy_config", None),
@@ -384,6 +403,32 @@ def run_final_prediction(self):
             logger.warning(
                 f"  [归档前置] 提前归档失败(不影响最终预测任务): {_arch_pre_err}"
             )
+
+        # 【2026-12-28 观测审计 P0】预测落盘后立即做归档连续性体检：
+        # 原对账（23:14）早于预测（03:20），新一期归档后的尾部断号无人发现。
+        # 只读 + 写 logs/archive_continuity.json；失败仅告警，不阻断预测任务。
+        try:
+            from scripts.prediction_archive import audit_archive_continuity
+
+            _cont = audit_archive_continuity(
+                processed_csv=None,
+                latest_prediction_period=int(prediction_info["next_period"]),
+                out_path=LOGS_DIR / "archive_continuity.json",
+            )
+            if not _cont.get("ok"):
+                logger.error(
+                    "[归档连续性] 预测后体检未通过: %s (missing=%s)",
+                    _cont.get("reason"),
+                    (_cont.get("missing") or [])[:20],
+                )
+            else:
+                logger.info(
+                    "[归档连续性] 预测后体检通过: archive_max=%s latest=%s",
+                    _cont.get("archive_max_period"),
+                    _cont.get("latest_prediction_period"),
+                )
+        except Exception as _cont_e:  # 边界统一捕获异常并记录（含异常对象）
+            logger.warning(f"[归档连续性] 预测后体检异常(非阻断): {_cont_e}")
 
         logger.info("✓ 最终预测完成")
         logger.info(f"预测期号: {prediction_info['next_period']}")

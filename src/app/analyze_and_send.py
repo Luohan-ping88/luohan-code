@@ -237,6 +237,49 @@ def _inject_section_before_close(html: str, fragment: str) -> str:
     return html + fragment
 
 
+def _archive_fields_self_consistent(raw_predictions) -> bool:
+    """校验预计算预测的 top_k 是否与 fused_probs 自洽（O-59 语义，并列容差）。
+
+    【2026-12-28 观测审计 P0】``load_fresh_precomputed_prediction`` 原先只校验
+    期号新鲜度，字段错配（2026347/ge: top_k 含 8 不含 5，实际开奖 5）会穿透到
+    归档。此处按 fused_probs 事实源做写前拦截：无 10 维 fused 的旧产物视为不可
+    校验（放行，保持向后兼容）；有 fused 但 top_k 非法 ⇒ 拒绝复用，回退即时推理。
+    """
+    if not isinstance(raw_predictions, dict):
+        return True
+    from scripts.prediction_archive import stable_top8_from_fused
+
+    for pos in ("wan", "qian", "bai", "shi", "ge"):
+        x = raw_predictions.get(pos)
+        if not isinstance(x, dict):
+            continue
+        fused = x.get("fused_probs")
+        if not isinstance(fused, (list, tuple)) or len(fused) != 10:
+            continue
+        derived = stable_top8_from_fused(fused)
+        tk = x.get("top_k")
+        if derived is None or not isinstance(tk, (list, tuple)) or len(tk) != 8:
+            logger.error(
+                "[预计算预测·字段一致性] %s top_k/fused_probs 结构非法 → 拒绝复用", pos
+            )
+            return False
+        try:
+            tk_i = [int(v) for v in tk]
+        except (TypeError, ValueError):
+            logger.error("[预计算预测·字段一致性] %s top_k 非整数 → 拒绝复用", pos)
+            return False
+        if set(tk_i) != set(derived):
+            logger.error(
+                "[预计算预测·字段一致性] %s top_k=%s 与 fused_probs top-8=%s 不一致"
+                " → 拒绝复用，改走即时推理（防 2026347/ge 类字段错配穿透）",
+                pos,
+                tk_i,
+                derived,
+            )
+            return False
+    return True
+
+
 def load_fresh_precomputed_prediction(logs_dir, history_path=None):
     """读取日循环预计算预测，并校验目标期号「新鲜度」后返回。
 
@@ -361,6 +404,8 @@ def load_fresh_precomputed_prediction(logs_dir, history_path=None):
                     file_period,
                     _age_h,
                 )
+                if not _archive_fields_self_consistent(raw):
+                    continue
                 return raw, pf
             elif str(file_period) != expected:
                 logger.warning(
@@ -372,6 +417,8 @@ def load_fresh_precomputed_prediction(logs_dir, history_path=None):
                 )
                 continue
             logger.info("[预计算预测·新鲜度] %s 目标期号 %s == 本轮目标期号，允许复用", pf, expected)
+            if not _archive_fields_self_consistent(raw):
+                continue
             return raw, pf
         except (OSError, ValueError, TypeError, AttributeError, KeyError) as pe2:  # 边界统一捕获异常并记录（含异常对象）
             logger.warning("[预计算预测·新鲜度] 读取 %s 失败: %s", pf, pe2)

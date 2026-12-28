@@ -1,0 +1,247 @@
+"""特征契约守卫回归锁（2026-12-28 观测审计 P0）。
+
+事故：训练前动态特征验证（候选 select_top=50/100）把探索结果写回
+``models/best_feature_config.json``，生产契约 171 被覆盖，连带 pkl 契约与
+两条单测失败；OC 自动晋升清单也允许双门通过后无人工覆盖该文件。
+
+本锁固定：
+1. 契约配置只能由白名单来源写入，且必须与契约列数一致；
+2. 探索候选只写 ``models/feature_exploration.json``；
+3. 被污染的运行态可一键修复（``.ocbak`` 备份 + 原值留档）；
+4. OC 双门 EDGE 对 ``best_feature_config`` 只排队、不落盘。
+"""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+import pytest
+
+import src.core.features.contract_guard as cg
+
+
+@pytest.fixture()
+def dirs(tmp_path, monkeypatch):
+    models = tmp_path / "models"
+    logs = tmp_path / "logs"
+    models.mkdir()
+    logs.mkdir()
+    monkeypatch.setattr(cg, "MODELS_DIR", models)
+    monkeypatch.setattr(cg, "LOGS_DIR", logs)
+    return models, logs
+
+
+def _write_best(models: Path, select_top: int) -> Path:
+    p = models / "best_feature_config.json"
+    p.write_text(
+        json.dumps(
+            {
+                "best_config": {
+                    "select_top": select_top,
+                    "feature_selection_method": "rfe",
+                },
+                "last_updated": "2026-12-28T04:11:00+08:00",
+            }
+        ),
+        encoding="utf-8",
+    )
+    return p
+
+
+class TestContractResolve:
+    def test_default_contract_is_171(self, dirs):
+        assert cg.expected_contract_count() == 171
+        cfg = cg.resolve_contract_config()
+        assert cfg["select_top"] == 171
+        assert cfg["contract_feature_count"] == 171
+        assert cfg["feature_selection_method"] == "rfe"
+
+    def test_feature_version_wins_over_default(self, dirs):
+        models, _ = dirs
+        vdir = models / "feature_versions"
+        vdir.mkdir()
+        (vdir / "latest.json").write_text(
+            json.dumps({"version_id": "v1", "feature_cols": [f"f{i}" for i in range(120)]}),
+            encoding="utf-8",
+        )
+        assert cg.expected_contract_count() == 120
+        assert cg.resolve_contract_config()["source"] == "feature_version"
+
+    def test_polluted_best_config_never_defines_contract(self, dirs):
+        """契约由特征版本/默认 171 决定，绝不采信 best_feature_config 的 50。"""
+        models, _ = dirs
+        _write_best(models, 50)
+        assert cg.resolve_contract_config()["select_top"] == 171
+
+
+class TestContractValidation:
+    def test_171_is_aligned(self):
+        assert cg.is_contract_aligned(
+            {"select_top": 171, "feature_selection_method": "rfe"}
+        )
+
+    def test_50_is_rejected(self):
+        errs = cg.validate_contract_config(
+            {"select_top": 50, "feature_selection_method": "rfe"}
+        )
+        assert errs and "50" in errs[0] and "171" in errs[0]
+
+    def test_none_and_bad_method_rejected(self):
+        errs = cg.validate_contract_config(
+            {"select_top": None, "feature_selection_method": "all"}
+        )
+        assert len(errs) == 2
+
+    def test_declared_count_mismatch_rejected(self):
+        errs = cg.validate_contract_config(
+            {
+                "select_top": 171,
+                "feature_selection_method": "rfe",
+                "contract_feature_count": 50,
+            }
+        )
+        assert errs and "contract_feature_count" in errs[0]
+
+
+class TestGuardedWrite:
+    def test_exploration_candidate_is_not_written_to_contract(self, dirs):
+        models, logs = dirs
+        _write_best(models, 171)
+        out = cg.save_contract_config(
+            {"select_top": 50, "feature_selection_method": "rfe"},
+            source="feature_version_promotion",
+        )
+        assert out["saved"] is False
+        assert out["exploration_path"]
+        assert (models / cg.EXPLORATION_FILENAME).exists()
+        # 契约文件仍是 171
+        assert cg.read_best_config(models)["select_top"] == 171
+        assert not (logs / "best_feature_config.json").exists()
+
+    def test_non_whitelisted_source_rejected(self, dirs):
+        out = cg.save_contract_config(
+            {"select_top": 171, "feature_selection_method": "rfe"},
+            source="dynamic_validation",
+        )
+        assert out["saved"] is False
+        assert not (dirs[0] / "best_feature_config.json").exists()
+
+    def test_contract_write_has_provenance_and_backup(self, dirs):
+        models, logs = dirs
+        _write_best(models, 171)
+        out = cg.save_contract_config(
+            {"select_top": 171, "feature_selection_method": "rfe"},
+            source="feature_version_promotion",
+            promoted_by="test",
+        )
+        assert out["saved"] is True
+        best = cg.read_best_config(models)
+        assert best["contract_feature_count"] == 171
+        assert best["source"] == "feature_version_promotion"
+        assert best["promoted_by"] == "test"
+        assert (models / "best_feature_config.json.ocbak").exists()
+        assert (logs / "best_feature_config.json").exists()
+
+
+class TestRepair:
+    def test_repair_polluted_state_restores_171(self, dirs):
+        models, logs = dirs
+        _write_best(models, 50)
+        res = cg.repair_contract_state(reason="unit_test")
+        assert res["repaired"] is True
+        assert res["before"]["select_top"] == 50
+        assert res["after"]["select_top"] == 171
+        assert res["backup"], "修复前必须留 .ocbak 备份"
+        exp = json.loads((models / cg.EXPLORATION_FILENAME).read_text(encoding="utf-8"))
+        assert exp["candidate"]["select_top"] == 50, "被替换的探索值必须留档"
+        assert cg.read_best_config(models)["select_top"] == 171
+
+    def test_repair_is_idempotent(self, dirs):
+        models, _ = dirs
+        _write_best(models, 171)
+        res = cg.repair_contract_state()
+        assert res["repaired"] is False
+        assert res["before"]["select_top"] == 171
+
+
+class TestDynamicValidatorExplorationMode:
+    def test_exploration_only_does_not_touch_contract_file(self, dirs, monkeypatch):
+        models, logs = dirs
+        import src.core.features.dynamic_validator as dv
+
+        monkeypatch.setattr(dv, "MODELS_DIR", models)
+        monkeypatch.setattr(dv, "LOGS_DIR", logs)
+        monkeypatch.setattr(dv, "load_contract_lock", lambda: None)
+
+        validator = dv.DynamicFeatureValidator.__new__(dv.DynamicFeatureValidator)
+        validator.validation_history = []
+        validator.collector = type("C", (), {"update_data": lambda self: object()})()
+        monkeypatch.setattr(
+            validator,
+            "find_best_feature_combination",
+            lambda df=None: {"select_top": 50, "feature_selection_method": "rfe"},
+        )
+
+        out = validator.validate_and_update_features(exploration_only=True)
+        assert out["success"] is True and out["exploration"] is True
+        assert out["best_config"]["select_top"] == 50
+        assert not (models / "best_feature_config.json").exists(), (
+            "探索模式不得写契约文件"
+        )
+        assert not (logs / "best_feature_config.json").exists()
+
+
+class TestOcPromotionGate:
+    def test_best_feature_config_requires_human_confirmation(self, tmp_path, monkeypatch):
+        from src.core.observability import oc_control
+
+        monkeypatch.setattr(
+            oc_control,
+            "_run_double_gate",
+            lambda actuator, effect_data, **kw: {
+                "passed": True,
+                "verdict": "EDGE_DETECTED",
+                "signal_gate": {"verdict": "EDGE"},
+                "admission_gate": {"verdict": "EDGE"},
+                "classification": {"overall": "EDGE"},
+            },
+            raising=True,
+        )
+        monkeypatch.setattr(oc_control, "OC_APPLY_ENABLED", True)
+        res = oc_control.apply_promotion(
+            actuator="best_feature_config",
+            effect_data={"pairs": [(1, 0.5, {"wan": 1})], "paired_diffs": [0.1]},
+            repo_root=tmp_path,
+            promotion_payload={"proposed": {"select_top": 50}},
+        )
+        assert res["production_applied"] is False
+        assert not (tmp_path / "models" / "best_feature_config.json").exists()
+        pending = list((tmp_path / "models" / "pending_promotions").glob("*.json"))
+        assert pending, "双门通过后应排队等待人工确认"
+        ledger = tmp_path / "logs" / "oc_promotion_ledger.jsonl"
+        row = json.loads(ledger.read_text(encoding="utf-8").splitlines()[-1])
+        assert row["requires_human_confirmation"] is True
+
+    def test_best_hyperparams_still_auto_applies(self, tmp_path, monkeypatch):
+        from src.core.observability import oc_control
+
+        monkeypatch.setattr(
+            oc_control,
+            "_run_double_gate",
+            lambda actuator, effect_data, **kw: {
+                "passed": True,
+                "verdict": "EDGE_DETECTED",
+                "classification": {"overall": "EDGE"},
+            },
+            raising=True,
+        )
+        monkeypatch.setattr(oc_control, "OC_APPLY_ENABLED", True)
+        res = oc_control.apply_promotion(
+            actuator="best_hyperparams",
+            effect_data={"pairs": [(1, 0.5, {"wan": 1})], "paired_diffs": [0.1]},
+            repo_root=tmp_path,
+            promotion_payload={"proposed": {"lr": 0.01}},
+        )
+        assert res["production_applied"] is True
+        assert (tmp_path / "models" / "best_hyperparams.json").exists()

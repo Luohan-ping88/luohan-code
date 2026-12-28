@@ -15,8 +15,11 @@ POSITIONS = ["wan", "qian", "bai", "shi", "ge"]
 def _mk_predictions(with_conformal=True):
     preds = {}
     for i, pos in enumerate(POSITIONS):
+        # 2026-12-28：fused_probs 全并列时任意 8 码都是合法 Top-8（O-59 容差）；
+        # 用轮转集合保证各位置 top_k 可区分且都合法（旧夹具 4..11 越界会被写时修正）。
+        top_k = [(i + j) % 10 for j in range(8)]
         d = {
-            "top_k": list(range(i, i + 8)),
+            "top_k": top_k,
             "probabilities": [0.1] * 8,
             "uncertainty": 0.5,
             "weights_used": {"stacking": 1.0},
@@ -64,5 +67,5 @@ def test_conformal_metadata_absent_is_none(monkeypatch, tmp_path):
     assert pw["conformal_coverage"] is None
     assert pw["conformal_source"] is None
     # 其余既有字段不受影响
-    assert pw["top_k"] == list(range(4, 12))
+    assert pw["top_k"] == [4, 5, 6, 7, 8, 9, 0, 1]
     assert len(pw["fused_probs"]) == 10

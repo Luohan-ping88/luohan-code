@@ -281,6 +281,8 @@ def status() -> dict:
         "note": (
             "2026-11-08 客户令「智能决策为主」：四重门(白名单/SEA/通道开关/OC_APPLY)全开；"
             "实时双门 EDGE 即自动生效（含生产产物落盘，proposed 驱动、.ocbak 可回退），"
-            "无人工确认环节；证据转述路径(propose)仍只写台账"
+            "无人工确认环节；证据转述路径(propose)仍只写台账。"
+            "2026-12-28 起 best_feature_config 属契约类产物：双门通过只排队 "
+            "models/pending_promotions/，需人工确认后走特征版本晋升"
         ),
     }

@@ -1,0 +1,50 @@
+{
+  "schema": "pl5.archive_gap_manifest/1.0",
+  "generated_at": "2026-12-28T12:12:19",
+  "archive_entries": 245,
+  "archive_min": 2026070,
+  "archive_max": 2026319,
+  "processed_max": 2026319,
+  "historical_gaps": {
+    "2026190": {
+      "status": "unrecoverable_in_cloud_copy",
+      "reason": "该期无归档记录；models/prediction_history.json 最早期号为 2026226，无可用预测来源，禁止伪造",
+      "action": "已登记为已知空洞；生产侧若存在原始预测可运行 scripts/repair_archive_field_consistency.py --period <p> 校验后补录"
+    },
+    "2026202": {
+      "status": "unrecoverable_in_cloud_copy",
+      "reason": "该期无归档记录；models/prediction_history.json 最早期号为 2026226，无可用预测来源，禁止伪造",
+      "action": "已登记为已知空洞；生产侧若存在原始预测可运行 scripts/repair_archive_field_consistency.py --period <p> 校验后补录"
+    },
+    "2026203": {
+      "status": "unrecoverable_in_cloud_copy",
+      "reason": "该期无归档记录；models/prediction_history.json 最早期号为 2026226，无可用预测来源，禁止伪造",
+      "action": "已登记为已知空洞；生产侧若存在原始预测可运行 scripts/repair_archive_field_consistency.py --period <p> 校验后补录"
+    },
+    "2026224": {
+      "status": "unrecoverable_in_cloud_copy",
+      "reason": "该期无归档记录；models/prediction_history.json 最早期号为 2026226，无可用预测来源，禁止伪造",
+      "action": "已登记为已知空洞；生产侧若存在原始预测可运行 scripts/repair_archive_field_consistency.py --period <p> 校验后补录"
+    },
+    "2026233": {
+      "status": "unrecoverable_in_cloud_copy",
+      "reason": "该期无归档记录；models/prediction_history.json 最早期号为 2026226，无可用预测来源，禁止伪造",
+      "action": "已登记为已知空洞；生产侧若存在原始预测可运行 scripts/repair_archive_field_consistency.py --period <p> 校验后补录"
+    }
+  },
+  "tail_gap": {
+    "missing_count": 0,
+    "missing": [],
+    "status": "not_reproducible_in_cloud_copy",
+    "reason": "云端 processed 末期为 2026319（数据陈旧），2026320–2026347 只存在于生产 F:；云端无这些期的预测来源，不能补造",
+    "detection": "scripts/audit_archive_consistency.py 以 processed 上界做冷启动断号检查；生产侧运行该脚本即可列出缺口",
+    "production_note": "F: 生产归档存在 2026347（由 3 failed 证据反证）；修复 2026347/ge 后运行 audit_archive_consistency.py 应无尾部缺口"
+  },
+  "known_holes_baseline": [
+    2026190,
+    2026202,
+    2026203,
+    2026224,
+    2026233
+  ]
+}

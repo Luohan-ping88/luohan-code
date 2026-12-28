@@ -127,11 +127,29 @@ UNARCHIVED_DIAGNOSTIC_KEYS = {
     "temperature": "温度参数，中间量",
     "weights_effective": "有效融合权重（weights_used 已归档）",
     "fallback": "未训练/兜底路径标记，生产不应出现",
+    "calibration": "校准层元数据（skill/λ/T），其效果已在 fused_probs 体现",
+}
+
+# 归档写入方自己产生的字段（非上游生产者输出）：键 -> {"source","purpose"}。
+# 2026-12-28 观测审计 P0：写时由 fused_probs 修复 top_k 的留痕字段。
+ARCHIVE_WRITER_KEYS = {
+    "top_k_delivered": {
+        "source": "scripts/prediction_archive.py::save_prediction",
+        "purpose": "被 fused_probs 修复前的交付 top_k（None=未改写；区分交付口径/概率口径）",
+    },
+    "field_consistency": {
+        "source": "scripts/prediction_archive.py::save_prediction",
+        "purpose": "写时字段一致性状态（ok/repaired/unavailable），下游只消费 ok 或显式接受 repaired",
+    },
 }
 
 # 归档中每位置实际写出的键（save_prediction 构建 preds 的契约）：
-# 预测数值 6 键 + 附加元数据 4 键。
-ARCHIVED_PER_POSITION_KEYS = tuple(ARCHIVED_VALUE_KEYS) + tuple(ATTACHED_METADATA_REGISTRY)
+# 预测数值 6 键 + 附加元数据 + 归档写入方留痕键。
+ARCHIVED_PER_POSITION_KEYS = (
+    tuple(ARCHIVED_VALUE_KEYS)
+    + tuple(ATTACHED_METADATA_REGISTRY)
+    + tuple(ARCHIVE_WRITER_KEYS)
+)
 
 # 生产者输出键的已知全集（用于运行时"未登记键"检测）
 KNOWN_PRODUCER_KEYS = frozenset(ARCHIVED_VALUE_KEYS) | frozenset(
@@ -610,6 +628,73 @@ def _with_param_snapshot(training_info):
     return base
 
 
+# ── 2026-12-28 观测审计 P0：归档字段写时一致性（fused_probs 为事实源）──────
+# 事故：生产 2026347/ge 的 top_k=[3,7,2,4,6,1,9,8] 与 fused_probs 的 argsort
+# [3,7,2,4,6,1,9,5] 不一致（实际开奖 5），按旧 top_k 对账会把命中记成 miss。
+# 根因：save_prediction 原样复制 top_k 与 probabilities，无写时校验；
+# precomputed_reuse 又只校验期号新鲜度。此处统一改为「写时由 fused_probs 派生」，
+# 交付原值保留在 top_k_delivered，状态写入 field_consistency。
+
+
+ARCHIVE_TIE_EPS = 1e-9
+
+
+def stable_top8_from_fused(fused_probs):
+    """由 10 维完整分布派生 top-8（并列按数字升序稳定排序）。非法输入返回 None。"""
+    if not isinstance(fused_probs, (list, tuple)) or len(fused_probs) != 10:
+        return None
+    try:
+        vals = [float(v) for v in fused_probs]
+    except (TypeError, ValueError):
+        return None
+    if any(v != v or v in (float("inf"), float("-inf")) for v in vals):
+        return None
+    return sorted(range(10), key=lambda i: (-vals[i], i))[:8]
+
+
+def is_valid_top8_selection(fused, top_k, eps: float = ARCHIVE_TIE_EPS) -> bool:
+    """交付的 top_k 是否是一个合法的 Top-8 选择（并列容差，语义同 O-59 单测）。"""
+    if len(fused) != 10 or len(top_k) != 8 or len(set(top_k)) != 8:
+        return False
+    if any(not 0 <= int(d) <= 9 for d in top_k):
+        return False
+    if min(fused[top_k[i]] - fused[top_k[i + 1]] for i in range(7)) < -eps:
+        return False
+    outside = [j for j in range(10) if j not in set(top_k)]
+    if outside and max(fused[j] for j in outside) - min(fused[top_k[j]] for j in range(8)) > eps:
+        return False
+    return True
+
+
+def derive_archive_fields(top_k, probabilities, fused_probs):
+    """按事实源派生归档字段。
+
+    Returns:
+        ``(top_k, probabilities, top_k_delivered, field_consistency)``
+
+        - ``field_consistency``：``ok``（一致）/ ``repaired``（已由 fused 修复）/
+          ``unavailable``（无 10 维 fused，保留交付值，无法校验）。
+        - ``top_k_delivered``：仅当 top_k 被改写时保留原始交付值，否则 ``None``。
+
+    并列语义：全并列时任何 8 个数字都是合法选择（O-59 容差），此时保留交付值；
+    只有非并列失配（2026347/ge 类）才改写。
+    """
+    tk = [int(x) for x in (top_k or [])[:8]]
+    derived = stable_top8_from_fused(fused_probs)
+    if derived is None:
+        return tk, probabilities, None, "unavailable"
+    fv = [float(v) for v in fused_probs]
+    probs = [round(round(fv[i], 5), 4) for i in tk] if is_valid_top8_selection(fv, tk) else None
+    if probs is not None:
+        return tk, probs, None, "ok"
+    if set(tk) == set(derived):
+        # 成员一致仅顺序不同：按派生顺序重排（保持非增），交付原序留痕
+        new_probs = [round(round(fv[i], 5), 4) for i in derived]
+        return derived, new_probs, tk, "repaired"
+    new_probs = [round(round(fv[i], 5), 4) for i in derived]
+    return derived, new_probs, tk, "repaired"
+
+
 def save_prediction(
     period,
     predictions,
@@ -683,6 +768,21 @@ def save_prediction(
     for pos in POSITIONS:
         p = predictions.get(pos, {})
         tk = [int(x) for x in p.get("top_k", [])[:8]]
+        _fp = [round(float(x), 5) for x in (p.get("fused_probs") or [])[:10]]
+        # 【2026-12-28 P0】写时一致性：top_k/probabilities 由 fused_probs 派生；
+        # 交付原值（若被改写）保留在 top_k_delivered，供报告区分口径。
+        tk, _probs, _tk_delivered, _field_status = derive_archive_fields(
+            tk, p.get("probabilities", [])[:8], _fp
+        )
+        if _field_status == "repaired":
+            logger.error(
+                "[归档] 第%s期 %s 的 top_k 与 fused_probs 不一致，已按事实源修复: "
+                "delivered=%s -> derived=%s（原值保留在 top_k_delivered）",
+                period,
+                pos,
+                _tk_delivered,
+                tk,
+            )
         preds[pos] = {
             "top_k": tk,
             # [O-59/C-3 2026-10-11 修补] 原实现 probabilities 由原始浮点直接 round 4 位，
@@ -690,9 +790,15 @@ def save_prediction(
             # 在第五位恰为 5 的边界会掉 1 个末位 => 构造性 ≤1e-4 残差，
             # 实测已触发 10 期（含 2026267/2026268）。改为双次舍入对齐：
             # 先舍到与 fused_probs 同为 5 位，再舍到 4 位 => 恒等式残差恒为 0。
-            "probabilities": [
-                round(round(float(x), 5), 4) for x in p.get("probabilities", [])[:8]
-            ],
+            # 【2026-12-28】有 fused 时统一由派生 top_k 重算，口径与 top_k 同源。
+            "probabilities": (
+                _probs
+                if _field_status != "unavailable"
+                else [round(round(float(x), 5), 4) for x in p.get("probabilities", [])[:8]]
+            ),
+            # 【2026-12-28 P0】字段一致性留痕：ok / repaired / unavailable
+            "top_k_delivered": _tk_delivered,
+            "field_consistency": _field_status,
             "uncertainty": (
                 round(float(p["uncertainty"]), 4)
                 if isinstance(p.get("uncertainty"), (int, float))
@@ -915,13 +1021,17 @@ _KNOWN_ARCHIVE_HOLES = frozenset({
 })
 
 
-def check_archive_gap(arch, latest_prediction_period=None):
+def check_archive_gap(arch, latest_prediction_period=None, processed_max_period=None):
     """校验归档未断号：**最新预测期号 − 归档最大期号 ≤ 1**，且最新预测期在档。
 
     Args:
         arch: 归档字典（键=期号字符串）。
         latest_prediction_period: 日循环最近一次产出的预测目标期号（int/str/None）。
             为 None 时无法校验，返回 ``ok=True`` 并注明 reason（不静默，可审计）。
+        processed_max_period: 【2026-12-28 观测审计 P0】已开奖数据上界
+            （``data/processed`` 末行期号）。当 ``latest_prediction_period`` 为 None
+            （冷启动首轮、预测产物缺失）时用它做上界：归档应至少覆盖到已开奖期，
+            否则 ``ok=False``。旧实现无此参数 ⇒ 冷启动必漏检 28 期断号。
 
     Returns:
         dict::
@@ -959,7 +1069,27 @@ def check_archive_gap(arch, latest_prediction_period=None):
         archive_max = periods[-1]
         result["archive_max_period"] = archive_max
         if latest_prediction_period is None:
-            result["reason"] = "未提供最新预测期号，跳过断号校验"
+            if processed_max_period is None:
+                result["reason"] = "未提供最新预测期号，跳过断号校验"
+                return result
+            # 【2026-12-28 冷启动兜底】用已开奖数据上界做断号检查：归档最大期
+            # 落后于已开奖期即缺预测（2026320–2026347 类尾部断号可在首轮发现）。
+            latest = int(processed_max_period)
+            result["latest_prediction_period"] = latest
+            result["upper_bound_source"] = "processed"
+            result["gap"] = latest - archive_max
+            missing = [p for p in range(archive_max + 1, latest + 1) if p not in set(periods)]
+            result["missing"] = missing[:1000]
+            if missing:
+                result["ok"] = False
+                result["reason"] = (
+                    f"冷启动断号检查：已开奖至 {latest}，归档最大期 {archive_max}，"
+                    f"缺 {len(missing)} 期预测"
+                )
+            else:
+                result["reason"] = (
+                    f"冷启动断号检查通过：归档最大期 {archive_max} ≥ 已开奖上界 {latest}"
+                )
             return result
 
         latest = int(latest_prediction_period)
@@ -995,6 +1125,45 @@ def check_archive_gap(arch, latest_prediction_period=None):
     except Exception as e:  # 校验失败必须显式失败，不得静默放行
         result["ok"] = False
         result["reason"] = f"断号校验异常: {e!r}"
+    return result
+
+
+def audit_archive_continuity(processed_csv=None, latest_prediction_period=None, out_path=None):
+    """归档连续性只读体检：以已开奖数据上界兜底，产出 JSON（供预测后立即调用）。
+
+    【2026-12-28 观测审计 P0】原对账在预测之前（23:14 vs 03:20），新一期归档
+    之后本轮不再检查 ⇒ 尾部 28 期断号无人发现。本函数在预测落盘后立即跑一次，
+    结果写 ``logs/archive_continuity.json``；失败只返回 not ok，不抛错。
+    """
+    result = {"ok": False, "checked_at": datetime.now().isoformat(timespec="seconds")}
+    try:
+        arch = _load_archive()
+        processed_max = None
+        if processed_csv is not None:
+            import pandas as pd
+
+            df = pd.read_csv(processed_csv, usecols=["period"])
+            if len(df):
+                processed_max = int(df["period"].max())
+        gap = check_archive_gap(
+            arch,
+            latest_prediction_period,
+            processed_max_period=processed_max,
+        )
+        result.update(gap)
+        result["processed_max_period"] = processed_max
+        result["archive_entries"] = len(arch)
+    except Exception as e:  # 体检失败必须可见，但不阻断主链
+        result["reason"] = f"连续性体检异常: {e!r}"
+    if out_path is not None:
+        try:
+            _p = Path(out_path)
+            _p.parent.mkdir(parents=True, exist_ok=True)
+            _p.write_text(
+                json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8"
+            )
+        except OSError as e:
+            logger.warning("[归档] 连续性体检结果落盘失败: %s", e)
     return result
 
 
@@ -1146,13 +1315,15 @@ def should_fail_reconcile(summary):
     return bool(summary.get("new_internal_gaps"))
 
 
-def reconcile_all(processed_csv, latest_prediction_period=None):
+def reconcile_all(processed_csv, latest_prediction_period=None, processed_max_period=None):
     """按计划号查真实开奖, 对已归档但未对账的预测计算每位置 top8/5/3 命中。
 
     Args:
         processed_csv: 已处理数据 CSV（含 period/wan/qian/bai/shi/ge）。
         latest_prediction_period: 日循环最近一次产出的预测目标期号；用于断号校验
             （见 :func:`check_archive_gap`）。None 时跳过该项校验。
+        processed_max_period: 未显式给出时自动从 ``processed_csv`` 末行期号取得，
+            供冷启动（无预测产物）场景做断号兜底（2026-12-28 观测审计 P0）。
 
     Returns: {"reconciled":n, "pending":n, "total":n, "gap_ok":bool, "gap":{...}}
     """
@@ -1163,6 +1334,8 @@ def reconcile_all(processed_csv, latest_prediction_period=None):
     actual_map = {
         int(r["period"]): {pos: int(r[pos]) for pos in POSITIONS} for _, r in df.iterrows()
     }
+    if processed_max_period is None and len(df):
+        processed_max_period = int(df["period"].max())
 
     arch = _load_archive()
     reconciled = 0
@@ -1215,7 +1388,11 @@ def reconcile_all(processed_csv, latest_prediction_period=None):
 
     # 【2026-12-06 客户令】断号闸门：最新预测期 − 归档最大期 ≤ 1，否则显式失败信号。
     # 只计算并返回，由调用方（task_reconcile_archive）决定 fail；不得静默跳过。
-    gap = check_archive_gap(arch, latest_prediction_period)
+    gap = check_archive_gap(
+        arch,
+        latest_prediction_period,
+        processed_max_period=processed_max_period,
+    )
     if not gap["ok"]:
         logger.error(
             "[对账归档] 归档断号: %s (missing=%s)",

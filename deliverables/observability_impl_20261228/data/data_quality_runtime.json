@@ -1,0 +1,44 @@
+{
+  "schema": "pl5.data_quality_runtime/1.0",
+  "generated_at": "2026-12-28T12:12:19",
+  "hook": {
+    "definition": "src/app/auto_scheduler_v8.py:117-192 run_data_quality_gate_hook",
+    "invocation": "status.json 中 data_fetch 成功后（auto_scheduler_v8.py task_fetch_data）",
+    "health_component": "src/core/monitoring/health_aggregator.py:335-380",
+    "semantics": "缺失→not_run(healthy)，损坏→invalid(unhealthy)，正常按 severity"
+  },
+  "cloud_gate_output": {
+    "schema": "pl5.data_quality/1.0",
+    "generated_at": "2026-12-28T12:11:52",
+    "source": "/workspace/luohan-code-w6r244l2/data/raw/pl5_history.txt",
+    "rows": 7794,
+    "cols": 10,
+    "missing_cells": 0,
+    "missing_rate": 0.0,
+    "dup_periods": 0,
+    "gaps": 0,
+    "gap_periods": [],
+    "digit_violations": 0,
+    "date_regressions": 0,
+    "outlier_rows": 203,
+    "bad_field_rows": 0,
+    "first_period": "2004001",
+    "last_period": "2026319",
+    "last_date": "2026-11-29",
+    "stale_days": 29,
+    "severity": "warn",
+    "reasons": [
+      "数据已 29 天未更新（阈值 3 天）"
+    ],
+    "prev_rows": null,
+    "elapsed_sec": 3.432
+  },
+  "cloud_note": "本轮实跑 scripts/data_quality_gate.py 产出 logs/data_quality.json；severity=warn 原因是仓库数据停在 2026319（29 天未更新），属真实数据陈旧而非代码缺陷。",
+  "pending": "12-28 夜间 01:00 后 F: 生产日循环应产出 logs/data_quality.json；若仍缺失，按 hook→health 两处日志排查（命令见下）",
+  "production_commands": [
+    "cd /d F:\\PL5",
+    "dir logs\\data_quality.json",
+    "python -c \"import json;print(json.load(open('logs/data_quality.json'))['severity'])\"",
+    "findstr /i \"数据面体检\" logs\\run_stdout.log"
+  ]
+}

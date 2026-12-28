@@ -73,6 +73,14 @@ from src.core.features.contract import (
     prepare_inference_frame,
     resolve_contract_feature_cols,
 )
+from src.core.features.contract_guard import (
+    is_contract_aligned,
+    repair_contract_state,
+    resolve_contract_config,
+    save_contract_config,
+    validate_contract_config,
+    write_exploration_result,
+)
 from src.core.features.feature_version_manager import (
     get_feature_version_manager,
     load_contract_lock,
@@ -1990,6 +1998,26 @@ class AutoSchedulerV8(TaskHandlersMixin):
             logger.info(f"[_get_best_feature_config] 契约锁已锁定，返回锁定配置: {cfg}")
             return cfg
 
+        # 【2026-12-28 契约守卫】缓存/版本可能已被探索值污染（select_top=50）。
+        # 返回前先校验，违约则修复契约文件并返回契约值，绝不把非契约列数交给训练/预测。
+        def _contract_guarded(candidate: dict, origin: str) -> dict:
+            if is_contract_aligned(candidate):
+                return candidate
+            logger.error(
+                "[_get_best_feature_config] %s 返回的配置违反特征契约(%s)，"
+                "已改为契约配置并触发修复: %s",
+                origin,
+                validate_contract_config(candidate),
+                candidate,
+            )
+            repair = repair_contract_state(reason=f"{origin}_out_of_contract")
+            logger.warning(
+                "[_get_best_feature_config] 契约修复: repaired=%s backup=%s",
+                repair.get("repaired"),
+                repair.get("backup"),
+            )
+            return resolve_contract_config()
+
         # 【V10.6修复】首先检查是否有最新保存的特征版本（深度训练后会保存）
         if not force_validate:
             try:
@@ -2008,7 +2036,7 @@ class AutoSchedulerV8(TaskHandlersMixin):
                             f"[DEBUG] 从特征版本加载配置，耗时: {time.time() - debug_start_time:.2f}秒"
                         )
                         # endregion
-                        return saved_config
+                        return _contract_guarded(saved_config, "feature_version")
             except Exception as e:  # 边界统一捕获异常并记录（含异常对象）
                 logger.warning(f"[_get_best_feature_config] 加载最新特征版本失败: {e}")
 
@@ -2055,7 +2083,7 @@ class AutoSchedulerV8(TaskHandlersMixin):
                                     f"[DEBUG] 从缓存返回配置，耗时: {time.time() - debug_start_time:.2f}秒"
                                 )
                                 # endregion
-                                return best_config
+                                return _contract_guarded(best_config, "cache")
                             else:
                                 logger.info(
                                     f"[_get_best_feature_config] 从缓存加载最佳特征配置: {config_data}"
@@ -2065,7 +2093,7 @@ class AutoSchedulerV8(TaskHandlersMixin):
                                     f"[DEBUG] 从缓存返回配置(无best_config)，耗时: {time.time() - debug_start_time:.2f}秒"
                                 )
                                 # endregion
-                                return config_data
+                                return _contract_guarded(config_data, "cache_raw")
                     except Exception as e:  # 边界统一捕获异常并记录（含异常对象）
                         logger.warning(f"[_get_best_feature_config] 读取缓存失败: {e}")
 
@@ -2082,11 +2110,13 @@ class AutoSchedulerV8(TaskHandlersMixin):
         validator = DynamicFeatureValidator()
 
         try:
-            validation_result = validator.validate_and_update_features()
+            validation_result = validator.validate_and_update_features(
+                exploration_only=force_validate
+            )
 
             if validation_result["success"]:
-                best_config = validation_result["best_config"]
-                logger.info(f"【动态特征验证】完成！最佳配置: {best_config}")
+                candidate = validation_result["best_config"]
+                logger.info(f"【动态特征验证】完成！最佳候选: {candidate}")
 
                 # 【V10.4新增】记录验证报告
                 if "report" in validation_result:
@@ -2106,37 +2136,71 @@ class AutoSchedulerV8(TaskHandlersMixin):
                     )
                     # endregion
 
+                # 【2026-12-28 契约守卫·探索隔离】动态验证是**探索**：候选
+                # （如 select_top=50）只写 models/feature_exploration.json，
+                # 绝不作为生产契约返回。训练/预测一律使用契约配置（171/rfe）。
+                if validation_result.get("exploration", force_validate):
+                    try:
+                        _exp_path = write_exploration_result(
+                            candidate,
+                            report=validation_result.get("report"),
+                            source="dynamic_feature_validation",
+                        )
+                        logger.info(
+                            f"【动态特征验证】候选已写入探索文件(不覆盖契约): {_exp_path}"
+                        )
+                    except Exception as _exp_e:  # 边界统一捕获：探索落盘失败不得阻断训练
+                        logger.warning(f"【动态特征验证】探索候选落盘失败(非阻断): {_exp_e}")
+                    contract_cfg = resolve_contract_config()
+                    logger.info(
+                        f"【动态特征验证】本次训练/预测沿用特征契约: {contract_cfg}"
+                    )
+                    return contract_cfg
+
                 # region debug-point feature-config-validate-end
                 logger.debug(
                     f"[DEBUG] 动态特征验证完成，耗时: {time.time() - debug_start_time:.2f}秒"
                 )
                 # endregion
-                return best_config
+                return _contract_guarded(candidate, "dynamic_validation")
             else:
                 logger.warning(
-                    f"【动态特征验证】失败: {validation_result.get('error', '未知错误')}，使用默认配置"
+                    f"【动态特征验证】失败: {validation_result.get('error', '未知错误')}，使用契约默认配置"
                 )
-                return {"select_top": None, "feature_selection_method": "rfe"}
+                return resolve_contract_config()
         except Exception as e:  # 边界统一捕获异常并记录（含异常对象）
-            logger.error(f"【动态特征验证】异常: {e}，使用默认配置")
+            logger.error(f"【动态特征验证】异常: {e}，使用契约默认配置")
             # region debug-point feature-config-validate-error
             logger.debug(
                 f"[DEBUG] 动态特征验证异常，耗时: {time.time() - debug_start_time:.2f}秒, 错误: {e}"
             )
             # endregion
-            return {"select_top": None, "feature_selection_method": "rfe"}
+            return resolve_contract_config()
 
     def _save_feature_config(self, config: dict):
-        """【V10.2修复】保存特征配置到文件，与 dynamic_validator.py 保持一致（同时保存到两个目录）"""
+        """保存特征配置（契约守卫版）。
+
+        【2026-12-28 契约守卫】只有契约对齐的配置才允许写
+        ``models|logs/best_feature_config.json``（带来源/审批人、``.ocbak`` 备份）；
+        非契约配置（如探索候选 select_top=50）只写
+        ``models/feature_exploration.json``，绝不覆盖生产契约。
+        """
         try:
-            # 统一保存格式，与 dynamic_validator.py 保持一致
-            config_data = {"best_config": config, "last_updated": now_utc8().isoformat()}
-            # 【V10.2修复】同时保存到 LOGS_DIR 和 MODELS_DIR，与 dynamic_validator.py 保持一致
-            for config_dir in [LOGS_DIR, MODELS_DIR]:
-                best_config_path = config_dir / "best_feature_config.json"
-                with open(best_config_path, "w", encoding="utf-8") as f:
-                    json.dump(config_data, f, indent=2, ensure_ascii=False)
-                logger.info(f"[_save_feature_config] 特征配置已保存到: {best_config_path}")
+            saved = save_contract_config(
+                config,
+                source="feature_version_promotion",
+                promoted_by="_save_feature_config",
+            )
+            if saved.get("saved"):
+                for _p in saved.get("paths", []):
+                    logger.info(f"[_save_feature_config] 特征配置已保存到: {_p}")
+            else:
+                logger.error(
+                    "[_save_feature_config] 配置违反特征契约，已拒绝写契约文件"
+                    "（仅写探索文件 %s）: %s",
+                    saved.get("exploration_path"),
+                    saved.get("errors"),
+                )
         except Exception as e:  # 边界统一捕获异常并记录（含异常对象）
             logger.warning(f"[_save_feature_config] 保存特征配置失败: {e}")
 
@@ -2152,7 +2216,7 @@ class AutoSchedulerV8(TaskHandlersMixin):
         """
         contract = resolve_contract_feature_cols(
             fallback_config_loader=self._get_best_feature_config,
-            fallback_error_select_top=50,
+            fallback_error_select_top=resolve_contract_config()["select_top"],
             log_prefix="[_get_prediction_feature_setup] ",
         )
         return contract.as_setup_dict()

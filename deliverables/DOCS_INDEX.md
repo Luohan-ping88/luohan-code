@@ -197,16 +197,25 @@ candidates 四张表）与 `figures/`（power_effect 曲线 SVG ×2）。
 
 2026-12-28 观测中心审计与落地的**闭合报告**：登记两次 `--no-ff` 合并（`1598702`、`3024121`）与两支 commit，汇总审计结论、落地改动、验证读数、`closure_checks` 逐项状态、7 条遗留（F: 待执行、28 期缺口不伪造、SMTP 无证据、refspec 未验证、命中口径变更、CI `workflow` scope、89 vs 171 列）与回滚点。
 
-### 20. `deliverables/radical_20261229/`（20 份，428,804 字节，本轮新增）
+### 22. `deliverables/nightly_20261229/PLAN_CLOSURE_20261229.md` + 闭环产物（本轮新增）
 
-2026-12-29 夜间激进探索包：`code/`（common、w1 位分解 CTW/ASM、w2 矩阵线性递推、w3 压缩 e 值、
-w4 微状态穷举、verify_propositions）、`data/pl5_draws.csv`（7823 期，2004001–2026348）、
-`docs/`（命题 18–21 与证明、实验日志含事前登记与负结果、跨轮次路线图 A19–A23/C14–C17）、
-`results/`（6 份 JSON 原始读数）。核心结论：位分解 CTW（B2″）判死、ASM 原型 δ=0.2 检出 1.00、
-GF(2)^20/GF(5)^10 矩阵线性微状态整类否证、压缩式 Kolmogorov e 值上界 `2^{−Δ}`、确定性记忆
-m≤3 与一阶二次多项式 `T_refute=2–3` 期。
+2026-12-29 报告「下一步计划」6 条逐条闭环：B11 证据驱动阶选择（**否决**：lag3 0.417<0.60、
+lag2 退化 0.683）、B9 跨位置非线性对抗（**通过**：z=0.404/0.402，p>0.38）、B2″″ 计数门控 CTW
+（**否决**：0.25<0.90、H0 0.0556）、B14 ASM 影子闸门（**通过**：真实 0 触发、阳性对照 3 次）、
+P0-1/P0-2 训练帧单一真源与契约 fail-loud（**完成**：11 单测 + `main.py train` 2 秒 fail-fast）、
+P1（degrade 完成；predict/fit 与 run_full_pipeline 拆分**受阻**，附 1251 行/467 行与测试覆盖证据）。
+代码：`deliverables/radical_20261229/code/{w5_evidence_order,w6_cross_position,w7_count_gated_ctw,
+shadow_gate,w8_shadow_gate}.py`；结果：`results/{w5,w6,w7,w8}_*.json`；
+工程：`src/core/features/training_frame.py`、`src/core/utils/degrade.py`、
+`tests/unit/test_training_frame_20261229.py`。
 
-### 21. `deliverables/nightly_20261229/`（3 份，28,614 字节，本轮新增）
+### 23. P1 重构闭环（2026-12-29 追加）：推理阶段化 + 主链三件套
 
-2026-12-29 夜间自主迭代主报告、代码质量梳理（12 项问题 + 落地改动 L1–L3）与分级门控决策
-（11 条候选 6 PASS/4 FAIL/1 INCONCLUSIVE，阳性对照误杀 0/3、阴性误接受 0/2）。
+客户授权后不依赖平台/调度 owner：自建 golden-vector 基线（1500 期训练 + 20 期黄金，55 特征，
+`scripts/build_golden_vectors_20261229.py`）、自设 A/B（重构前后 stage 级 1.33e-12 / 端到端 5.05e-13）、
+自写槽位与续跑验收用例 23 例。代码：`src/core/models/inference_stages.py`（24 纯函数）、
+`src/app/pipeline_parts.py`（`RunLock`/`TaskRunner`/`StatusWriter`/`PipelineCoordinator`）、
+`src/core/utils/degrade.py`；测试：`tests/unit/{test_inference_stages,test_predict_parity,test_pipeline_parts}_20261229.py`；
+证据：`deliverables/refactor_20261229/{predict_split_evidence,pipeline_split_evidence}.json` 与 `golden/`。
+度量：`fit` 457→170 行、`predict` 1251→1140 行、`run_full_pipeline` 467→9 行；
+测试 408 passed（新+关联 7 文件）、scheduler 子集 132 passed/1 skipped。

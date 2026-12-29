@@ -80,41 +80,29 @@ def run_train(self):
 
         self.log_status("深度学习", "特征工程", 20)
         engineer = FeatureEngineer()
-        df_features = engineer.extract_all_features(
+        # 【P0-1 统一真源】特征提取与契约净化走 training_frame.build_training_frame，
+        # 与 main.py cmd_train/cmd_predict 同口径；契约缺失时按 P0-2 策略 fail-loud，
+        # 仅当显式 PL5_ALLOW_NO_CONTRACT=1 时回退（并在 meta 留痕）。
+        from src.core.features.training_frame import build_training_frame
+
+        df_features, feature_cols, feat_meta = build_training_frame(
             df,
+            engineer=engineer,
             select_top=best_config["select_top"],
             feature_selection_method=best_config["feature_selection_method"],
             honor_contract=True,
         )
-
-        feature_cols = [
-            col
-            for col in df_features.columns
-            if col
-            not in [
-                "date",
-                "period",
-                "full_number",
-                "parse_line",
-                "wan",
-                "qian",
-                "bai",
-                "shi",
-                "ge",
-            ]
-        ]
-        # 【2026-10-06 事故修复·训练侧净化(断根)】df 含 15 个 R8 契约外遗漏池
-        # ride-along 列(观察用, 未经 RFE/FDR 门控)。上述推导按「全部非标签列」
-        # 取列会把它们混进训练矩阵(v20261006_002113 实证: trained_feature_dim=186,
-        # metadata.feature_count=186)，违反「新特征须过 FDR/样本外门控才启用」铁律。
-        # 单一真源剔除后, 训练矩阵/超参/版本登记全链统一回契约 171。
-        from src.core.features.engineer import purge_ridealong_from_contract
-
-        feature_cols, _train_ridealong = purge_ridealong_from_contract(feature_cols)
-        if _train_ridealong:
+        logger.info(
+            "  [训练侧] 契约真源: used=%s cols=%d select_top=%s fallback=%s",
+            feat_meta.contract_used,
+            len(feature_cols),
+            feat_meta.select_top,
+            feat_meta.fallback_used,
+        )
+        if feat_meta.ridealong_dropped:
             logger.info(
                 "  [训练侧] 剔除 %d 个 R8 契约外遗漏池列(未经门控, 不进训练矩阵): 契约 %d 列",
-                len(_train_ridealong),
+                len(feat_meta.ridealong_dropped),
                 len(feature_cols),
             )
         logger.info(f"  特征工程完成: {len(feature_cols)} 个特征")

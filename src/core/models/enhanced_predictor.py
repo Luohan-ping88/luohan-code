@@ -52,6 +52,7 @@ from src.core.config import ModelConfig, get_model_config
 from src.core.constants import FUSION_DEFAULT_WEIGHTS, STACKING_MIN_PROB, STACKING_MIN_RATIO
 from src.core.models import degenerate_model_guard as _dguard
 from src.core.models import digit_bias_recalibration as _dbr
+from src.core.models import inference_stages as _stages
 from src.core.models import model_inference_calibration as _model_calib
 from src.core.models import model_probs_ledger as _mpl
 from src.core.models import predictor_runtime as _predictor_runtime
@@ -1319,33 +1320,12 @@ class EnhancedPL5Predictor(WeightOptimizationMixin):
         # 零重模块 import、零行为改动。启用态下参数**只用于契约一致性守护与审计
         # 留痕**，不参与任何训练数值计算：产物终态 NOT_ADMITTED 未准入、171 列
         # 契约锁定、D6 未验证不进生产。⛔ 任何缺失/损坏/口径冲突显式抛错，不静默降级。
-        from src.core.ssl_pretrain.bridge import (
-            SSLBridgeError,
-            build_ssl_context,
-            describe,
-        )
-
-        _ssl_ctx = build_ssl_context("train")
-        if _ssl_ctx is None:
-            self._ssl_context = None
-        else:
-            if len(feature_cols) != _ssl_ctx.contract_cols:
-                raise SSLBridgeError(
-                    "train", _ssl_ctx.artifact_path,
-                    f"训练特征列数 {len(feature_cols)} != 锁定契约 {_ssl_ctx.contract_cols}；"
-                    f"禁止加载 SSL 产物（契约禁弱化/禁叠加）",
-                )
-            self._ssl_context = _ssl_ctx
-            logger.info(
-                "[ssl_bridge] train context bound: %s | parameters=%s | feature_policy=%s",
-                describe(_ssl_ctx), _ssl_ctx.parameters(), _ssl_ctx.feature_policy(),
-            )
+        # 【2026-12-29 重构】实现体已抽出为 _bind_ssl_train_context（同一异常口径）。
+        self._bind_ssl_train_context(feature_cols)
         # 导入资源管理模块
         from src.core.utils.resource_manager import (
             check_system_resources,
-            get_optimal_workers,
             get_resource_summary,
-            suggest_batch_size,
         )
 
         # 检查系统资源
@@ -1353,7 +1333,6 @@ class EnhancedPL5Predictor(WeightOptimizationMixin):
             logger.warning(f"系统资源使用较高: {get_resource_summary()}")
             logger.warning("将调整并行度以避免资源过度使用")
             parallel = False
-        from concurrent.futures import ThreadPoolExecutor, as_completed
 
         previous_trained_period = self.trained_period
         self.feature_cols = feature_cols
@@ -1409,272 +1388,33 @@ class EnhancedPL5Predictor(WeightOptimizationMixin):
                 )
 
             logger.debug(f"[训练步骤] 开始训练位置模型 - {now_utc8().strftime('%H:%M:%S')}")
+            # 【2026-12-29 重构】并行/串行两条训练循环抽为独立方法（逐字搬运，
+            # 异常口径与日志文案不变）；训练结果写回 self.stacking/hmm_models/bsts_models。
             if parallel:
-                # 使用资源管理器获取最优的工作线程数
-                optimal_workers = get_optimal_workers()
-                max_workers = min(optimal_workers, len(POSITIONS))
-                logger.info(f"使用最优工作线程数: {max_workers}")
-
-                # 根据资源使用情况调整训练强度
-                base_batch_size = 32
-                adjusted_batch_size = suggest_batch_size(base_batch_size)
-                if adjusted_batch_size != base_batch_size:
-                    logger.info(
-                        f"根据资源使用情况调整批处理大小: {base_batch_size} -> {adjusted_batch_size}"
-                    )
-
-                with ThreadPoolExecutor(max_workers=max_workers) as executor:
-                    futures = {}
-
-                    # 获取资源使用情况
-                    from src.core.utils.resource_manager import get_resource_manager
-
-                    resource_usage = get_resource_manager().get_resource_usage()
-
-                    for pos in POSITIONS:
-                        if incremental and pos in self.stacking:
-                            # 增量学习：只更新现有模型
-                            logger.debug(f"[训练步骤] 提交位置 {pos} 增量学习任务")
-                            future = executor.submit(
-                                self._incremental_update_position_models,
-                                df,
-                                feature_cols,
-                                pos,
-                                resource_usage,
-                            )
-                        else:
-                            # 完整训练
-                            future = executor.submit(
-                                self._fit_position_models, df, feature_cols, pos, resource_usage
-                            )
-                            logger.debug(f"[训练步骤] 提交位置 {pos} 训练任务")
-                        futures[future] = pos
-
-                    for future in as_completed(futures):
-                        pos = futures[future]
-                        try:
-                            result = future.result()
-                            self.stacking[pos] = result["stacking"]
-                            self.hmm_models[pos] = result["hmm"]
-                            self.bsts_models[pos] = result["bsts"]
-                            logger.debug(
-                                f"[训练步骤] 位置 {pos} 训练完成 - {now_utc8().strftime('%H:%M:%S')}"
-                            )
-                            logger.info(f"[EnhancedPredictor] 位置 {pos} 训练完成")
-                        except Exception as e:  # 边界统一捕获异常并记录（含异常对象）
-                            logger.exception(
-                                f"[EnhancedPredictor] 位置 {pos} 训练失败: {e}", exc_info=True
-                            )
-                            raise ModelTrainingError(
-                                f"Position {pos} training failed: {e}",
-                                model_name=f"position_{pos}",
-                                operation="fit",
-                                original_error=e,
-                                severity=ErrorSeverity.ERROR_SEVERITY_HIGH,
-                            )
+                self._train_positions_parallel(df, feature_cols, incremental)
             else:
-                # 获取资源使用情况
-                from src.core.utils.resource_manager import get_resource_manager
+                self._train_positions_serial(df, feature_cols, incremental)
 
-                resource_usage = get_resource_manager().get_resource_usage()
+            # 【2026-12-29 重构】Copula + Kendall τ 显著性观测抽为独立方法
+            self._fit_copula_and_tau(df, incremental)
 
-                for pos in POSITIONS:
-                    try:
-                        logger.debug(
-                            f"[训练步骤] 开始训练位置 {pos} - {now_utc8().strftime('%H:%M:%S')}"
-                        )
-                        if incremental and pos in self.stacking:
-                            # 增量学习：只更新现有模型
-                            logger.debug(f"[训练步骤] 执行位置 {pos} 增量学习")
-                            result = self._incremental_update_position_models(
-                                df, feature_cols, pos, resource_usage
-                            )
-                        else:
-                            # 完整训练
-                            result = self._fit_position_models(
-                                df, feature_cols, pos, resource_usage
-                            )
-                        self.stacking[pos] = result["stacking"]
-                        self.hmm_models[pos] = result["hmm"]
-                        self.bsts_models[pos] = result["bsts"]
-                        logger.debug(
-                            f"[训练步骤] 位置 {pos} 训练完成 - {now_utc8().strftime('%H:%M:%S')}"
-                        )
-                        logger.info(
-                            f"[心跳] 位置 {pos} 训练完成 (serial, {POSITIONS.index(pos)+1}/{len(POSITIONS)})"
-                        )
-                    except Exception as e:  # 边界统一捕获异常并记录（含异常对象）
-                        raise ModelTrainingError(
-                            f"Position {pos} training failed: {e}",
-                            model_name=f"position_{pos}",
-                            operation="fit",
-                            original_error=e,
-                            severity=ErrorSeverity.ERROR_SEVERITY_HIGH,
-                        )
-
-            if incremental and self.copula_model is not None:
-                logger.info("[EnhancedPredictor] 增量模式保留现有 Copula 模型")
-            else:
-                logger.debug(
-                    f"[训练步骤] 开始训练Copula模型 - {now_utc8().strftime('%H:%M:%S')}"
-                )
-                position_matrix = df[POSITIONS].values.astype(float)
-                copula_cfg = self._mc.copula_config()
-                self.copula_model = MultivariateCopula(
-                    copula_type=copula_cfg.get("type", "gaussian"),
-                    regularization=copula_cfg.get("regularization", 1e-6),
-                    auto_select=copula_cfg.get("auto_select", False),
-                )
-                self.copula_model.fit(position_matrix)
-                logger.debug(
-                    f"[训练步骤] Copula模型训练完成 - {now_utc8().strftime('%H:%M:%S')}"
-                )
-                logger.info("[EnhancedPredictor] Copula模型训练完成")
-                # N-09 观测: 排列五五位置设计独立, 零假设参照下 Kendall's tau 应趋近 0。
-                # 优化(2026-08-27): 用「显著性检验」替代「幅度阈值」二值判决。
-                #   幅度接近0 ≠ 等于0; 正确结论须基于假设检验(每个位置对 τ 是否与0有
-                #   统计显著差异), 经解析 z 检验 + 多位置对 FDR-BH 校正后, 才能下"无依赖"论断。
-                #   仅记录不阻断训练。
-                try:
-                    tau = self.copula_model._compute_kendall_tau(position_matrix)
-                    n_obs = int(position_matrix.shape[0])
-                    sig = _kendall_tau_significance(tau, n_obs, q=0.05)
-                    # 【O-23 E 方案 2026-09-28】持久化 τ 显著性结果供预测期门控
-                    # （_o23_apply_tau_gate）；训练期只写实例属性，不改 pkl 契约。
-                    self.copula_tau_sig = dict(sig)
-                    if sig["n_significant_pairs"] == 0:
-                        # 关键修正: 幅度接近0 ≠ 等于0。只下「统计显著」结论,
-                        # 不下「i.i.d.退化/噪声」铁论(噪声须由预测增益评估, 非仅凭幅度)。
-                        logger.info(
-                            f"[N-09] Copula 跨位置 Kendall τ 观测 (n={n_obs}): "
-                            f"平均|τ|={sig['mean_abs_tau']:.4f}, "
-                            f"最大|τ|={sig['max_abs_tau']:.4f}(p={sig['max_tau_p']:.3f}), "
-                            f"FDR-BH(q=0.05)显著位置对=0/{sig['n_pairs']}。"
-                            f"在样本量下各位置对 τ 与0无统计显著差异——"
-                            f"'接近0≠等于0', 仅表明未检出可检出的跨位置依赖; "
-                            f"copula 联合特征是否噪声须结合预测增益评估, 不下退化论断。"
-                        )
-                    else:
-                        logger.warning(
-                            f"[N-09] Copula 跨位置 Kendall τ 观测 (n={n_obs}): "
-                            f"平均|τ|={sig['mean_abs_tau']:.4f}, "
-                            f"最大|τ|={sig['max_abs_tau']:.4f}(p={sig['max_tau_p']:.3f}), "
-                            f"FDR-BH(q=0.05)显著位置对={sig['n_significant_pairs']}/{sig['n_pairs']}。"
-                            f"存在统计显著的跨位置依赖, copula 联合特征可能携带真实信号。"
-                        )
-                except Exception as _tau_e:  # 观测性, 绝不阻断训练  # 边界统一捕获异常并记录（含异常对象）
-                    logger.debug(f"[N-09] Kendall tau 观测跳过: {_tau_e}")
-                    self.copula_tau_sig = None  # 显式置空：fail-open 口径（见 _o23_apply_tau_gate）
-
-            # 尝试训练Mamba模型（使用优化参数）
-            logger.debug(f"[训练步骤] 开始训练Mamba模型 - {now_utc8().strftime('%H:%M:%S')}")
-            try:
-                if incremental and self.mamba_predictor is not None and not self.deep_models_stale:
-                    logger.info("[EnhancedPredictor] 增量模式保留现有 Mamba 模型")
-                    raise StopIteration
-                if incremental and self.mamba_predictor is not None and self.deep_models_stale:
-                    # 【P0修复 2026-09-01】存量 Mamba 由缺陷代码训练(输出投影每次随机)，
-                    # 增量模式也必须重建，否则修复永不生效。
-                    logger.warning(
-                        "[EnhancedPredictor] Mamba 为缺陷代码训练的存量模型，"
-                        "增量模式强制重建"
-                    )
-                from src.core.models.mamba_predictor import MultiPositionMambaPredictor
-
-                self.mamba_predictor = MultiPositionMambaPredictor(
-                    n_layers=2,  # 减少层数
-                    d_model=32,  # 减少维度
-                    d_state=8,  # 减少状态维度
-                    seq_length=20,  # 减少序列长度
-                )
-                # 准备Mamba训练数据
-                mamba_data = {pos: df[pos].values for pos in POSITIONS}
-                self.mamba_predictor.fit(mamba_data, epochs=20, verbose=False)
-                logger.debug(
-                    f"[训练步骤] Mamba模型训练完成 - {now_utc8().strftime('%H:%M:%S')}"
-                )
-                logger.info("[EnhancedPredictor] Mamba模型训练完成")
-            except StopIteration as e:
-                logger.warning(f"[enhanced_predictor.py:L1182] 静默异常已留痕: {e!r}")
-            except Exception as e:  # 边界统一捕获异常并记录（含异常对象）
-                logger.debug(f"[训练步骤] Mamba模型训练失败(非致命): {e}")
-                logger.warning(f"[EnhancedPredictor] Mamba模型训练失败(非致命): {e}")
-                self.mamba_predictor = None
-
-            # 尝试训练iTransformer模型（使用优化参数）
-            logger.debug(
-                f"[训练步骤] 开始训练iTransformer模型 - {now_utc8().strftime('%H:%M:%S')}"
-            )
-            try:
-                if (
-                    incremental
-                    and self.itransformer_predictor is not None
-                    and not self.deep_models_stale
-                ):
-                    logger.info("[EnhancedPredictor] 增量模式保留现有 iTransformer 模型")
-                    raise StopIteration
-                if (
-                    incremental
-                    and self.itransformer_predictor is not None
-                    and self.deep_models_stale
-                ):
-                    # 【P0修复 2026-09-01】存量 iTransformer 的输入嵌入每次重新随机投影，
-                    # 训练与推理用的是两套投影，heads_W 学的是"每次都在变的输入"。
-                    # 增量模式也必须重建，否则修复永不生效。
-                    logger.warning(
-                        "[EnhancedPredictor] iTransformer 为缺陷代码训练的存量模型，"
-                        "增量模式强制重建"
-                    )
-                from src.core.models.itransformer_predictor import iTransformerPredictor
-
-                self.itransformer_predictor = iTransformerPredictor(
-                    n_layers=2,  # 减少层数
-                    d_model=32,  # 减少维度
-                    n_heads=2,  # 减少头数
-                    d_ff=64,  # 减少前馈网络维度
-                    seq_length=20,  # 减少序列长度
-                )
-                # 准备iTransformer训练数据
-                itrans_data = {pos: df[pos].values for pos in POSITIONS}
-                self.itransformer_predictor.fit(itrans_data, epochs=20, verbose=False)
-                logger.debug(
-                    f"[训练步骤] iTransformer模型训练完成 - {now_utc8().strftime('%H:%M:%S')}"
-                )
-                logger.info("[EnhancedPredictor] iTransformer模型训练完成")
-            except StopIteration as e:
-                logger.warning(f"[enhanced_predictor.py:L1229] 静默异常已留痕: {e!r}")
-            except Exception as e:  # 边界统一捕获异常并记录（含异常对象）
-                logger.debug(f"[训练步骤] iTransformer模型训练失败(非致命): {e}")
-                logger.warning(f"[EnhancedPredictor] iTransformer模型训练失败(非致命): {e}")
-                self.itransformer_predictor = None
+            # 【2026-12-29 重构】可选深度模型（Mamba / iTransformer）训练抽为独立方法
+            self._fit_deep_models(df, incremental)
 
             logger.debug(f"[训练步骤] 初始化贝叶斯量化器 - {now_utc8().strftime('%H:%M:%S')}")
-            try:
-                if incremental and self.bayesian_quantifier is not None:
-                    logger.info("[EnhancedPredictor] 增量模式保留现有贝叶斯量化器")
-                    raise StopIteration
-                from src.core.models.bayesian_uncertainty import (
-                    EnhancedBayesianQuantifier,
-                )
+            self._init_bayesian_quantifier(incremental)
 
-                self.bayesian_quantifier = EnhancedBayesianQuantifier(calibration_alpha=0.1)
-                logger.debug(
-                    f"[训练步骤] 贝叶斯量化器初始化完成 - {now_utc8().strftime('%H:%M:%S')}"
-                )
-                logger.info("[EnhancedPredictor] 贝叶斯不确定性量化器初始化完成")
-            except StopIteration as e:
-                logger.warning(f"[enhanced_predictor.py:L1248] 静默异常已留痕: {e!r}")
-            except Exception as e:  # 边界统一捕获异常并记录（含异常对象）
-                logger.debug(f"[训练步骤] 贝叶斯量化器初始化失败(非致命): {e}")
-                logger.warning(f"[EnhancedPredictor] 贝叶斯量化器初始化失败(非致命): {e}")
-                self.bayesian_quantifier = None
-
-            # 检查V10模块训练状态
-            v10_modules_fitted = (
-                self.mamba_predictor is not None
-                and self.itransformer_predictor is not None
-                and self.bayesian_quantifier is not None
+            # 检查V10模块训练状态（纯判定抽为 _stages.summarize_training_modules）
+            _module_summary = _stages.summarize_training_modules(
+                stacking=self.stacking,
+                hmm_models=self.hmm_models,
+                copula_model=self.copula_model,
+                bsts_models=self.bsts_models,
+                mamba_predictor=self.mamba_predictor,
+                itransformer_predictor=self.itransformer_predictor,
+                bayesian_quantifier=self.bayesian_quantifier,
             )
+            v10_modules_fitted = _module_summary.v10_fitted
             if not v10_modules_fitted:
                 logger.warning(
                     f"[EnhancedPredictor V10] V10模块训练不完整: "
@@ -1684,36 +1424,10 @@ class EnhancedPL5Predictor(WeightOptimizationMixin):
                 )
 
             logger.debug(f"[训练步骤] 加载RL模块 - {now_utc8().strftime('%H:%M:%S')}")
-            _load_rl_modules()
-            if _HAS_RL and ThompsonSamplingOptimizer is not None:
-                rl_ts_cfg = self._mc.get_dict("rl_optimizer.thompson_sampling", {})
-                self.thompson_sampler = ThompsonSamplingOptimizer(
-                    n_arms=rl_ts_cfg.get("n_arms", len(POSITIONS))
-                )
-            else:
-                self.thompson_sampler = None
-
-            if is_rl_experimental_enabled() and _HAS_RL and ModelWeightRLOptimizer is not None:
-                rl_cfg = self._mc.rl_config()
-                # 【2026-08-21】n_models 4->6(动作空间对齐 6 模型集成); state_dim 默认统一 128
-                # (与 _build_rl_state 128 维一致, 原 64 默认是失效注释残留)。RL 现为回退路径
-                # (fit_rl_online 无调用方, is_trained 恒 False), 但动作空间须与生产一致, 未来启用即正确。
-                self.rl_optimizer = ModelWeightRLOptimizer(
-                    n_models=rl_cfg.get("n_models", 6), state_dim=rl_cfg.get("state_dim", 128)
-                )
-                logger.info("[RL] 实验性 RL 模块已启用（PL5_RL_EXPERIMENTAL=true）")
-            else:
-                self.rl_optimizer = None
-                if not is_rl_experimental_enabled():
-                    logger.debug("[RL] RL 模块未启用（设置 PL5_RL_EXPERIMENTAL=true 可启用）")
+            self._init_rl_optimizers()
 
             # 当基础模块训练成功时，就标记为已训练（V10模块为可选）
-            basic_modules_fitted = (
-                bool(self.stacking)
-                and bool(self.hmm_models)
-                and self.copula_model is not None
-                and bool(self.bsts_models)
-            )
+            basic_modules_fitted = _module_summary.basic_fitted
             self.is_trained = basic_modules_fitted
 
             if not self.is_trained:
@@ -1755,6 +1469,367 @@ class EnhancedPL5Predictor(WeightOptimizationMixin):
             raise ModelTrainingError(
                 f"Model training failed: {e}", operation="fit", original_error=e
             )
+
+    # ── fit 阶段化子步骤（2026-12-29 重构：逐字搬运，异常/日志口径不变） ──
+    def _bind_ssl_train_context(self, feature_cols: list[str]) -> None:
+        """【SSL 产物桥接】训练侧契约绑定：与 predict() 共用同一 build_ssl_context。
+
+        默认关闭（``PL5_SSL_BRIDGE`` 未设/关值）⇒ ``self._ssl_context = None``，
+        零文件 I/O、零行为改动。启用态下若特征列数与锁定契约不符，
+        **显式**抛 ``SSLBridgeError``（禁静默降级）。
+        """
+        from src.core.ssl_pretrain.bridge import (
+            SSLBridgeError,
+            build_ssl_context,
+            describe,
+        )
+
+        _ssl_ctx = build_ssl_context("train")
+        if _ssl_ctx is None:
+            self._ssl_context = None
+        else:
+            if len(feature_cols) != _ssl_ctx.contract_cols:
+                raise SSLBridgeError(
+                    "train", _ssl_ctx.artifact_path,
+                    f"训练特征列数 {len(feature_cols)} != 锁定契约 {_ssl_ctx.contract_cols}；"
+                    f"禁止加载 SSL 产物（契约禁弱化/禁叠加）",
+                )
+            self._ssl_context = _ssl_ctx
+            logger.info(
+                "[ssl_bridge] train context bound: %s | parameters=%s | feature_policy=%s",
+                describe(_ssl_ctx), _ssl_ctx.parameters(), _ssl_ctx.feature_policy(),
+            )
+
+    def _train_positions_parallel(
+        self, df: pd.DataFrame, feature_cols: list[str], incremental: bool
+    ) -> None:
+        """并行训练五个位置模型（线程池），结果写回 stacking/hmm_models/bsts_models。
+
+        与原内联实现逐字一致：单位置失败先 ``logger.exception`` 再抛
+        ``ModelTrainingError``（severity=HIGH），不做部分成功降级。
+        """
+        from concurrent.futures import ThreadPoolExecutor, as_completed
+
+        from src.core.utils.resource_manager import (
+            get_optimal_workers,
+            suggest_batch_size,
+        )
+
+        # 使用资源管理器获取最优的工作线程数
+        optimal_workers = get_optimal_workers()
+        max_workers = min(optimal_workers, len(POSITIONS))
+        logger.info(f"使用最优工作线程数: {max_workers}")
+
+        # 根据资源使用情况调整训练强度
+        base_batch_size = 32
+        adjusted_batch_size = suggest_batch_size(base_batch_size)
+        if adjusted_batch_size != base_batch_size:
+            logger.info(
+                f"根据资源使用情况调整批处理大小: {base_batch_size} -> {adjusted_batch_size}"
+            )
+
+        with ThreadPoolExecutor(max_workers=max_workers) as executor:
+            futures = {}
+
+            # 获取资源使用情况
+            from src.core.utils.resource_manager import get_resource_manager
+
+            resource_usage = get_resource_manager().get_resource_usage()
+
+            for pos in POSITIONS:
+                if incremental and pos in self.stacking:
+                    # 增量学习：只更新现有模型
+                    logger.debug(f"[训练步骤] 提交位置 {pos} 增量学习任务")
+                    future = executor.submit(
+                        self._incremental_update_position_models,
+                        df,
+                        feature_cols,
+                        pos,
+                        resource_usage,
+                    )
+                else:
+                    # 完整训练
+                    future = executor.submit(
+                        self._fit_position_models, df, feature_cols, pos, resource_usage
+                    )
+                    logger.debug(f"[训练步骤] 提交位置 {pos} 训练任务")
+                futures[future] = pos
+
+            for future in as_completed(futures):
+                pos = futures[future]
+                try:
+                    result = future.result()
+                    self.stacking[pos] = result["stacking"]
+                    self.hmm_models[pos] = result["hmm"]
+                    self.bsts_models[pos] = result["bsts"]
+                    logger.debug(
+                        f"[训练步骤] 位置 {pos} 训练完成 - {now_utc8().strftime('%H:%M:%S')}"
+                    )
+                    logger.info(f"[EnhancedPredictor] 位置 {pos} 训练完成")
+                except Exception as e:  # 边界统一捕获异常并记录（含异常对象）
+                    logger.exception(
+                        f"[EnhancedPredictor] 位置 {pos} 训练失败: {e}", exc_info=True
+                    )
+                    raise ModelTrainingError(
+                        f"Position {pos} training failed: {e}",
+                        model_name=f"position_{pos}",
+                        operation="fit",
+                        original_error=e,
+                        severity=ErrorSeverity.ERROR_SEVERITY_HIGH,
+                    )
+
+    def _train_positions_serial(
+        self, df: pd.DataFrame, feature_cols: list[str], incremental: bool
+    ) -> None:
+        """串行训练五个位置模型（顺序与 POSITIONS 一致），结果写回三张模型表。"""
+        from src.core.utils.resource_manager import get_resource_manager
+
+        # 获取资源使用情况
+        resource_usage = get_resource_manager().get_resource_usage()
+
+        for pos in POSITIONS:
+            try:
+                logger.debug(
+                    f"[训练步骤] 开始训练位置 {pos} - {now_utc8().strftime('%H:%M:%S')}"
+                )
+                if incremental and pos in self.stacking:
+                    # 增量学习：只更新现有模型
+                    logger.debug(f"[训练步骤] 执行位置 {pos} 增量学习")
+                    result = self._incremental_update_position_models(
+                        df, feature_cols, pos, resource_usage
+                    )
+                else:
+                    # 完整训练
+                    result = self._fit_position_models(
+                        df, feature_cols, pos, resource_usage
+                    )
+                self.stacking[pos] = result["stacking"]
+                self.hmm_models[pos] = result["hmm"]
+                self.bsts_models[pos] = result["bsts"]
+                logger.debug(
+                    f"[训练步骤] 位置 {pos} 训练完成 - {now_utc8().strftime('%H:%M:%S')}"
+                )
+                logger.info(
+                    f"[心跳] 位置 {pos} 训练完成 (serial, {POSITIONS.index(pos)+1}/{len(POSITIONS)})"
+                )
+            except Exception as e:  # 边界统一捕获异常并记录（含异常对象）
+                raise ModelTrainingError(
+                    f"Position {pos} training failed: {e}",
+                    model_name=f"position_{pos}",
+                    operation="fit",
+                    original_error=e,
+                    severity=ErrorSeverity.ERROR_SEVERITY_HIGH,
+                )
+
+    def _fit_copula_and_tau(self, df: pd.DataFrame, incremental: bool) -> None:
+        """训练 Gaussian/可选 Copula，并做 N-09 Kendall τ 显著性观测（仅记录不阻断）。"""
+        if incremental and self.copula_model is not None:
+            logger.info("[EnhancedPredictor] 增量模式保留现有 Copula 模型")
+            return
+
+        logger.debug(f"[训练步骤] 开始训练Copula模型 - {now_utc8().strftime('%H:%M:%S')}")
+        position_matrix = df[POSITIONS].values.astype(float)
+        copula_cfg = self._mc.copula_config()
+        self.copula_model = MultivariateCopula(
+            copula_type=copula_cfg.get("type", "gaussian"),
+            regularization=copula_cfg.get("regularization", 1e-6),
+            auto_select=copula_cfg.get("auto_select", False),
+        )
+        self.copula_model.fit(position_matrix)
+        logger.debug(
+            f"[训练步骤] Copula模型训练完成 - {now_utc8().strftime('%H:%M:%S')}"
+        )
+        logger.info("[EnhancedPredictor] Copula模型训练完成")
+        # N-09 观测: 排列五五位置设计独立, 零假设参照下 Kendall's tau 应趋近 0。
+        # 优化(2026-08-27): 用「显著性检验」替代「幅度阈值」二值判决。
+        #   幅度接近0 ≠ 等于0; 正确结论须基于假设检验(每个位置对 τ 是否与0有
+        #   统计显著差异), 经解析 z 检验 + 多位置对 FDR-BH 校正后, 才能下"无依赖"论断。
+        #   仅记录不阻断训练。
+        try:
+            tau = self.copula_model._compute_kendall_tau(position_matrix)
+            n_obs = int(position_matrix.shape[0])
+            sig = _kendall_tau_significance(tau, n_obs, q=0.05)
+            # 【O-23 E 方案 2026-09-28】持久化 τ 显著性结果供预测期门控
+            # （_o23_apply_tau_gate）；训练期只写实例属性，不改 pkl 契约。
+            self.copula_tau_sig = dict(sig)
+            if sig["n_significant_pairs"] == 0:
+                # 关键修正: 幅度接近0 ≠ 等于0。只下「统计显著」结论,
+                # 不下「i.i.d.退化/噪声」铁论(噪声须由预测增益评估, 非仅凭幅度)。
+                logger.info(
+                    f"[N-09] Copula 跨位置 Kendall τ 观测 (n={n_obs}): "
+                    f"平均|τ|={sig['mean_abs_tau']:.4f}, "
+                    f"最大|τ|={sig['max_abs_tau']:.4f}(p={sig['max_tau_p']:.3f}), "
+                    f"FDR-BH(q=0.05)显著位置对=0/{sig['n_pairs']}。"
+                    f"在样本量下各位置对 τ 与0无统计显著差异——"
+                    f"'接近0≠等于0', 仅表明未检出可检出的跨位置依赖; "
+                    f"copula 联合特征是否噪声须结合预测增益评估, 不下退化论断。"
+                )
+            else:
+                logger.warning(
+                    f"[N-09] Copula 跨位置 Kendall τ 观测 (n={n_obs}): "
+                    f"平均|τ|={sig['mean_abs_tau']:.4f}, "
+                    f"最大|τ|={sig['max_abs_tau']:.4f}(p={sig['max_tau_p']:.3f}), "
+                    f"FDR-BH(q=0.05)显著位置对={sig['n_significant_pairs']}/{sig['n_pairs']}。"
+                    f"存在统计显著的跨位置依赖, copula 联合特征可能携带真实信号。"
+                )
+        except Exception as _tau_e:  # 观测性, 绝不阻断训练  # 边界统一捕获异常并记录（含异常对象）
+            logger.debug(f"[N-09] Kendall tau 观测跳过: {_tau_e}")
+            self.copula_tau_sig = None  # 显式置空：fail-open 口径（见 _o23_apply_tau_gate）
+
+    def _fit_deep_models(self, df: pd.DataFrame, incremental: bool) -> None:
+        """训练可选深度模型 Mamba / iTransformer（非致命，失败即置 None）。
+
+        两段结构完全相同 ⇒ 训练机制抽为 :func:`inference_stages.fit_optional_model`；
+        "增量模式是否保留/强制重建"的判定与全部日志口径仍留在本方法。
+        """
+        # ── Mamba ──
+        logger.debug(f"[训练步骤] 开始训练Mamba模型 - {now_utc8().strftime('%H:%M:%S')}")
+        try:
+            if incremental and self.mamba_predictor is not None and not self.deep_models_stale:
+                logger.info("[EnhancedPredictor] 增量模式保留现有 Mamba 模型")
+                raise StopIteration
+            if incremental and self.mamba_predictor is not None and self.deep_models_stale:
+                # 【P0修复 2026-09-01】存量 Mamba 由缺陷代码训练(输出投影每次随机)，
+                # 增量模式也必须重建，否则修复永不生效。
+                logger.warning(
+                    "[EnhancedPredictor] Mamba 为缺陷代码训练的存量模型，"
+                    "增量模式强制重建"
+                )
+            from src.core.models.mamba_predictor import MultiPositionMambaPredictor
+
+            def _mamba_factory():
+                return MultiPositionMambaPredictor(
+                    n_layers=2,  # 减少层数
+                    d_model=32,  # 减少维度
+                    d_state=8,  # 减少状态维度
+                    seq_length=20,  # 减少序列长度
+                )
+
+            # 准备Mamba训练数据
+            mamba_data = {pos: df[pos].values for pos in POSITIONS}
+            model, err = _stages.fit_optional_model(
+                _mamba_factory, mamba_data, epochs=20, verbose=False
+            )
+            if err is not None:
+                logger.debug(f"[训练步骤] Mamba模型训练失败(非致命): {err}")
+                logger.warning(f"[EnhancedPredictor] Mamba模型训练失败(非致命): {err}")
+                self.mamba_predictor = None
+            else:
+                self.mamba_predictor = model
+                logger.debug(
+                    f"[训练步骤] Mamba模型训练完成 - {now_utc8().strftime('%H:%M:%S')}"
+                )
+                logger.info("[EnhancedPredictor] Mamba模型训练完成")
+        except StopIteration as e:
+            logger.warning(f"[enhanced_predictor.py:L1182] 静默异常已留痕: {e!r}")
+        except Exception as e:  # 边界统一捕获异常并记录（含异常对象）
+            logger.debug(f"[训练步骤] Mamba模型训练失败(非致命): {e}")
+            logger.warning(f"[EnhancedPredictor] Mamba模型训练失败(非致命): {e}")
+            self.mamba_predictor = None
+
+        # ── iTransformer ──
+        logger.debug(
+            f"[训练步骤] 开始训练iTransformer模型 - {now_utc8().strftime('%H:%M:%S')}"
+        )
+        try:
+            if (
+                incremental
+                and self.itransformer_predictor is not None
+                and not self.deep_models_stale
+            ):
+                logger.info("[EnhancedPredictor] 增量模式保留现有 iTransformer 模型")
+                raise StopIteration
+            if (
+                incremental
+                and self.itransformer_predictor is not None
+                and self.deep_models_stale
+            ):
+                # 【P0修复 2026-09-01】存量 iTransformer 的输入嵌入每次重新随机投影，
+                # 训练与推理用的是两套投影，heads_W 学的是"每次都在变的输入"。
+                # 增量模式也必须重建，否则修复永不生效。
+                logger.warning(
+                    "[EnhancedPredictor] iTransformer 为缺陷代码训练的存量模型，"
+                    "增量模式强制重建"
+                )
+            from src.core.models.itransformer_predictor import iTransformerPredictor
+
+            def _itrans_factory():
+                return iTransformerPredictor(
+                    n_layers=2,  # 减少层数
+                    d_model=32,  # 减少维度
+                    n_heads=2,  # 减少头数
+                    d_ff=64,  # 减少前馈网络维度
+                    seq_length=20,  # 减少序列长度
+                )
+
+            # 准备iTransformer训练数据
+            itrans_data = {pos: df[pos].values for pos in POSITIONS}
+            model, err = _stages.fit_optional_model(
+                _itrans_factory, itrans_data, epochs=20, verbose=False
+            )
+            if err is not None:
+                logger.debug(f"[训练步骤] iTransformer模型训练失败(非致命): {err}")
+                logger.warning(f"[EnhancedPredictor] iTransformer模型训练失败(非致命): {err}")
+                self.itransformer_predictor = None
+            else:
+                self.itransformer_predictor = model
+                logger.debug(
+                    f"[训练步骤] iTransformer模型训练完成 - {now_utc8().strftime('%H:%M:%S')}"
+                )
+                logger.info("[EnhancedPredictor] iTransformer模型训练完成")
+        except StopIteration as e:
+            logger.warning(f"[enhanced_predictor.py:L1229] 静默异常已留痕: {e!r}")
+        except Exception as e:  # 边界统一捕获异常并记录（含异常对象）
+            logger.debug(f"[训练步骤] iTransformer模型训练失败(非致命): {e}")
+            logger.warning(f"[EnhancedPredictor] iTransformer模型训练失败(非致命): {e}")
+            self.itransformer_predictor = None
+
+    def _init_bayesian_quantifier(self, incremental: bool) -> None:
+        """初始化贝叶斯不确定性量化器（非致命；增量模式保留现有实例）。"""
+        try:
+            if incremental and self.bayesian_quantifier is not None:
+                logger.info("[EnhancedPredictor] 增量模式保留现有贝叶斯量化器")
+                raise StopIteration
+            from src.core.models.bayesian_uncertainty import (
+                EnhancedBayesianQuantifier,
+            )
+
+            self.bayesian_quantifier = EnhancedBayesianQuantifier(calibration_alpha=0.1)
+            logger.debug(
+                f"[训练步骤] 贝叶斯量化器初始化完成 - {now_utc8().strftime('%H:%M:%S')}"
+            )
+            logger.info("[EnhancedPredictor] 贝叶斯不确定性量化器初始化完成")
+        except StopIteration as e:
+            logger.warning(f"[enhanced_predictor.py:L1248] 静默异常已留痕: {e!r}")
+        except Exception as e:  # 边界统一捕获异常并记录（含异常对象）
+            logger.debug(f"[训练步骤] 贝叶斯量化器初始化失败(非致命): {e}")
+            logger.warning(f"[EnhancedPredictor] 贝叶斯量化器初始化失败(非致命): {e}")
+            self.bayesian_quantifier = None
+
+    def _init_rl_optimizers(self) -> None:
+        """加载 RL 模块：Thompson 采样器（默认可用）+ 实验性权重 RL（默认关闭）。"""
+        _load_rl_modules()
+        if _HAS_RL and ThompsonSamplingOptimizer is not None:
+            rl_ts_cfg = self._mc.get_dict("rl_optimizer.thompson_sampling", {})
+            self.thompson_sampler = ThompsonSamplingOptimizer(
+                n_arms=rl_ts_cfg.get("n_arms", len(POSITIONS))
+            )
+        else:
+            self.thompson_sampler = None
+
+        if is_rl_experimental_enabled() and _HAS_RL and ModelWeightRLOptimizer is not None:
+            rl_cfg = self._mc.rl_config()
+            # 【2026-08-21】n_models 4->6(动作空间对齐 6 模型集成); state_dim 默认统一 128
+            # (与 _build_rl_state 128 维一致, 原 64 默认是失效注释残留)。RL 现为回退路径
+            # (fit_rl_online 无调用方, is_trained 恒 False), 但动作空间须与生产一致, 未来启用即正确。
+            self.rl_optimizer = ModelWeightRLOptimizer(
+                n_models=rl_cfg.get("n_models", 6), state_dim=rl_cfg.get("state_dim", 128)
+            )
+            logger.info("[RL] 实验性 RL 模块已启用（PL5_RL_EXPERIMENTAL=true）")
+        else:
+            self.rl_optimizer = None
+            if not is_rl_experimental_enabled():
+                logger.debug("[RL] RL 模块未启用（设置 PL5_RL_EXPERIMENTAL=true 可启用）")
 
     def _fit_accepts_sample_weight(self, estimator) -> bool:
         """检查 estimator.fit 是否接受 sample_weight（防御性，避免对不支持的模型硬传）。"""
@@ -3010,18 +3085,17 @@ class EnhancedPL5Predictor(WeightOptimizationMixin):
                     # 本块只观测：不写回 p_copula / p_final / top_indices / pos_result 任何值。
                     # 去重键 (pos,)：单进程 ≤5 条，与 O-15 的 ≤5 叠加后单周期 ≤10（守 O-18 目标）。
                     try:
-                        _o23_order = np.argsort(-p_copula, kind="stable")
-                        _o23_top8 = [int(x) for x in _o23_order[:8]]
+                        # 判定+度量抽取为纯函数 _stages.detect_copula_ramp；
+                        # 计数器与告警去重（每位置每周期 ≤1 条）仍留在此处，打点预算不变。
+                        _o23_info = _stages.detect_copula_ramp(p_copula)
                         _O23_RAMP_CNT[1] += 1
-                        _o23_asc = all(_o23_top8[i + 1] > _o23_top8[i] for i in range(7))
-                        _o23_desc = all(_o23_top8[i + 1] < _o23_top8[i] for i in range(7))
-                        if _o23_asc or _o23_desc:
+                        if _o23_info is not None:
                             _O23_RAMP_CNT[0] += 1
-                            _o23_dir = "asc" if _o23_asc else "desc"
+                            _o23_dir = _o23_info["direction"]
                             if len(_O23_RAMP_SEEN) > 512:
                                 _O23_RAMP_SEEN.clear()
-                            _o23_amp = float(p_copula.max() / (p_copula.min() + 1e-12))
-                            _o23_l1 = float(np.abs(p_copula - 0.1).sum())
+                            _o23_amp = _o23_info["amplitude"]
+                            _o23_l1 = _o23_info["l1_from_uniform"]
                             if pos not in _O23_RAMP_SEEN:
                                 _O23_RAMP_SEEN.add(pos)
                                 logger.warning(
@@ -3030,7 +3104,7 @@ class EnhancedPL5Predictor(WeightOptimizationMixin):
                                     "hits=%d/%d expected_steady_state=1",
                                     pos,
                                     _o23_dir,
-                                    _o23_top8,
+                                    _o23_info["top_k"],
                                     _o23_amp,
                                     _o23_l1,
                                     _O23_RAMP_CNT[0],
@@ -3179,42 +3253,18 @@ class EnhancedPL5Predictor(WeightOptimizationMixin):
                     # 处置：检测「常数分布」(ptp<1e-9) 视为弃权，权重置 0 后重归一化。
                     # 注意：本处置**不改变排序**（每元素同减常数），只让 fused_probs 不再失真；
                     #       weights_used 仍记录原值，另记 weights_effective / abstained_models 供审计。
-                    _probs_list = [
-                        p_stacking, p_hmm, p_copula, p_bsts, p_mamba, p_itransformer
-                    ]
-                    _weff = np.asarray(weights, dtype=float).copy()
-                    _abstain = [i for i, _pp in enumerate(_probs_list)
-                                if float(np.ptp(np.asarray(_pp, dtype=float))) < 1e-9]
+                    all_probs = [p_stacking, p_hmm, p_copula, p_bsts, p_mamba, p_itransformer]
+                    _weff, _abstain = _stages.compute_effective_weights(weights, all_probs)
                     if _abstain:
-                        _weff[_abstain] = 0.0
-                        _ws = float(_weff.sum())
-                        if _ws > 0:
-                            _weff = _weff / _ws
-                        else:  # 全部弃权 → 回到原权重，避免除零
-                            _weff = np.asarray(weights, dtype=float).copy()
-                            _abstain = []
-                        if _abstain:
-                            logger.debug(
-                                "[Fusion] 弃权模型剔除: %s",
-                                [
-                                    ["stacking", "hmm", "copula", "bsts", "mamba", "itransformer"][i]
-                                    for i in _abstain
-                                ],
-                            )
+                        logger.debug(
+                            "[Fusion] 弃权模型剔除: %s",
+                            [_stages.MODEL_NAMES[i] for i in _abstain],
+                        )
 
-                    p_fused = (
-                        _weff[0] * p_stacking
-                        + _weff[1] * p_hmm
-                        + _weff[2] * p_copula
-                        + _weff[3] * p_bsts
-                        + _weff[4] * p_mamba
-                        + _weff[5] * p_itransformer
-                    )
-                    p_fused = p_fused / (p_fused.sum() + 1e-12)
+                    p_fused = _stages.fuse_weighted_probabilities(_weff, all_probs)
 
                     temperature = self._compute_temperature(p_fused)
-                    p_scaled = np.exp(np.log(p_fused + 1e-12) / temperature)
-                    p_scaled = p_scaled / (p_scaled.sum() + 1e-12)
+                    p_scaled = _stages.apply_temperature_scaling(p_fused, temperature)
 
                     # === [2026-09-01·客户设想落地] 投票分量改用完整 10 维概率 ===
                     # 客户诉求：每个窗口(模型)都应"排出十个数字的概率"，最终 8 码须从完整分布筛选，
@@ -3224,48 +3274,28 @@ class EnhancedPL5Predictor(WeightOptimizationMixin):
                     # 更少误删，不会推高期望命中率(0.80 为检验基线)。
                     # ⚠ 2026-10-24 变更：`consistency` 分量已从推理混合中剔除（PV-1+PV-2），
                     #   本函数仍计算并落 fusion_trace，**仅供审计留痕**，不再进入 p_final。
-                    all_probs = [p_stacking, p_hmm, p_copula, p_bsts, p_mamba, p_itransformer]
+                    # （all_probs 已在弃权权重计算处定义，此处复用同一列表，口径不变）
                     p_voted = self._top_k_voting(all_probs, weights, top_k=10)
 
-                    def compute_top_k_consistency(probs_list, top_k=10):
-                        consistency_scores = np.zeros(10)
-                        for probs in probs_list:
-                            # 【C1 确定性】稳定降序（旧 quicksort+[::-1] 平秩时序随内存态抖动）
-                            top_indices = np.argsort(-probs, kind="stable")[:top_k]
-                            for idx, pos in enumerate(top_indices):
-                                consistency_scores[pos] += (top_k - idx) / top_k
-                        return consistency_scores / len(probs_list)
-
-                    consistency = compute_top_k_consistency(all_probs, top_k=10)
-
-                    sorted_p_scaled = np.sort(p_scaled)[::-1]
-                    sorted_p_voted = np.sort(p_voted)[::-1]
-
-                    p_scaled_spread = (
-                        sorted_p_scaled[0] - sorted_p_scaled[-1] if len(sorted_p_scaled) >= 2 else 0
-                    )
-                    p_voted_spread = (
-                        sorted_p_voted[0] - sorted_p_voted[-1] if len(sorted_p_voted) >= 2 else 0
-                    )
+                    # 【C1 确定性】稳定降序（旧 quicksort+[::-1] 平秩时序随内存态抖动）
+                    consistency = _stages.rank_consistency_scores(all_probs, top_k=10)
 
                     # [可审计性] 混合系数分支的判定量（只读，供 trace 对账）
-                    _spread_cond = bool(p_scaled_spread > 0.2 and p_voted_spread > 0.15)
+                    _p_scaled_spread, _p_voted_spread, _spread_cond = (
+                        _stages.compute_mix_spreads(p_scaled, p_voted)
+                    )
 
                     eff_em = (
                         ensemble_method_override
                         if ensemble_method_override is not None
                         else self.ensemble_method
                     )
-                    if eff_em == "voting":
-                        # 【2026-10-24 剔除 spread_cond 高扩散分支（PV-1 死分支）】
-                        # 依据：fusion_trace 4 期 20 行实测 spread_cond 恒 False（20/20）；
-                        # 其判据 p_scaled_spread>0.2 且 p_voted_spread>0.15，而实测 spread
-                        # 量级 ~1e-2（熵≈0.99 的分布上 0.2 的数量级不可达）⇒ 该分支从未执行。
-                        # 保留 _spread_cond 计算仅供 trace 对账，不再驱动权重。
-                        fused_weight, voted_weight = 0.35, 0.65
-                    else:
-                        # 【默认·加权融合】置信度加权为主
-                        fused_weight, voted_weight = 0.65, 0.25
+                    # 【2026-10-24 剔除 spread_cond 高扩散分支（PV-1 死分支）】
+                    # 依据：fusion_trace 4 期 20 行实测 spread_cond 恒 False（20/20）；
+                    # 其判据 p_scaled_spread>0.2 且 p_voted_spread>0.15，而实测 spread
+                    # 量级 ~1e-2（熵≈0.99 的分布上 0.2 的数量级不可达）⇒ 该分支从未执行。
+                    # 保留 _spread_cond 计算仅供 trace 对账，不再驱动权重。
+                    fused_weight, voted_weight = _stages.resolve_mix_weights(eff_em)
                     # 【2026-10-24 剔除 consistency 分量（PV-1 + PV-2）】
                     #   ① voting 分支其权重恒 0.0 ⇒ 恒等变换（drop_consistency 实测 ΔNLL=0.0）；
                     #   ② weighted 分支名义 0.10，但该项逐元素 sum ≡ 5.5（秩加权计数，**不是
@@ -3279,21 +3309,12 @@ class EnhancedPL5Predictor(WeightOptimizationMixin):
                         # 主序 = 被几个模型选进 top8（出现次数）；次序 = 平均名次。
                         # 次数项乘 10 ⇒ 次数差 1 必然压过名次差（名次项域 1~8），
                         # 保证 top8 严格按「共识强度」排序，不被单模型头名压过。
-                        _cnt = np.zeros(10)
-                        _rank_sum = np.zeros(10)
-                        for _probs, _w in zip(all_probs, weights):
-                            _idx = np.argsort(-_probs, kind="stable")[:8]
-                            for _r, _d in enumerate(_idx, start=1):
-                                _cnt[_d] += 1
-                                _rank_sum[_d] += _r
-                        _avg = np.where(_cnt > 0, _rank_sum / np.maximum(_cnt, 1), 0.0)
-                        _score = _cnt * 10.0 + np.where(_cnt > 0, 9.0 - _avg, 0.0)
-                        _score = np.where(_cnt == 0, 0.001, _score)
-                        p_final = _score / (_score.sum() + 1e-12)
+                        p_final = _stages.consensus_fusion(all_probs, weights)
                         p_final_source = "consensus"
                     else:
-                        p_final = fused_weight * p_scaled + voted_weight * p_voted
-                        p_final = p_final / (p_final.sum() + 1e-12)
+                        p_final = _stages.mix_fusion_components(
+                            p_scaled, p_voted, fused_weight, voted_weight
+                        )
                         p_final_source = "weighted"
 
                     # ── 【O-99 影子·2026-10-20 结构性零落地】consistency 归一化对照 ──
@@ -3331,40 +3352,18 @@ class EnhancedPL5Predictor(WeightOptimizationMixin):
                     #   不整条升温/全局混合(那会压平平稳期合法信号)。重点修复 ge 的极端饿死(数字0=14.9%)与 wan；健康位零影响。
                     # [2026-10-20·可审计性] 融合逐层快照起点：混合后 / 反饥饿前（只读 copy，零数值影响）
                     _snap_after_mix = p_final.copy()
-                    _floor_applied = False
-                    _degenerate = p_final.min() < STACKING_MIN_PROB or (
-                        p_final.max() > 0 and p_final.min() / p_final.max() < STACKING_MIN_RATIO
+                    # 【2026-08-27 修复】方案A+修订：仅对饥饿 digit 单独抬到下限，
+                    # 再从健康位按比例扣减使 sum 保持 1。健康位相对结构零失真，
+                    # 不再对整条 p_final 做温度升温/全局混合(旧写法压平平稳期合法信号)。
+                    p_final, _floor_applied = _stages.apply_antistarvation_floor(
+                        p_final, STACKING_MIN_PROB, STACKING_MIN_RATIO
                     )
-                    if _degenerate:
-                        _floor_applied = True
-                        # 【2026-08-27 修复】方案A+修订：仅对饥饿 digit 单独抬到下限，
-                        # 再从健康位按比例扣减使 sum 保持 1。健康位相对结构零失真，
-                        # 不再对整条 p_final 做温度升温/全局混合(旧写法压平平稳期合法信号)。
-                        _floor = STACKING_MIN_PROB
-                        _hungry = p_final < _floor
-                        if _hungry.any():
-                            _extra = float((_floor - p_final[_hungry]).sum())
-                            _healthy = ~_hungry
-                            if _healthy.any() and _extra > 0:
-                                p_final[_hungry] = _floor
-                                _hsum = float(p_final[_healthy].sum())
-                                p_final[_healthy] = p_final[_healthy] * (1.0 - _extra) / max(_hsum, 1e-12)
-                            else:
-                                # 极端：健康位不足，退化为 clip+归一（极少触发）
-                                p_final = np.where(p_final < _floor, _floor, p_final)
-                                p_final = p_final / (p_final.sum() + 1e-12)
 
                     _snap_after_floor = p_final.copy()  # [可审计性] 反饥饿后 / top3_gap 前
 
-                    sorted_final = np.sort(p_final)[::-1]
-                    if len(sorted_final) >= 3:
-                        top3_gap = sorted_final[0] - sorted_final[2]
-                        if top3_gap < 0.05:
-                            # 校正：零假设参照下 top3 差距小 = "本无区别"的真实信号，不该强行锐化。
-                            # 旧值 0.8 会二次锐化，抵消上面的温度平滑 → 改 1.0(不缩放)。
-                            temperature_adjusted = 1.0
-                            p_final = np.exp(np.log(p_final + 1e-12) / temperature_adjusted)
-                            p_final = p_final / (p_final.sum() + 1e-12)
+                    # 校正：零假设参照下 top3 差距小 = "本无区别"的真实信号，不该强行锐化。
+                    # 旧值 0.8 会二次锐化，抵消上面的温度平滑 → 改 1.0(不缩放)。
+                    p_final = _stages.apply_top3_gap_temperature(p_final, 0.05, 1.0)
 
                     _snap_after_gap = p_final.copy()  # [可审计性] top3_gap 二次温度后 / SWB 前
 
@@ -3398,10 +3397,8 @@ class EnhancedPL5Predictor(WeightOptimizationMixin):
                     p_final = _dbr.apply_digit_bias_recalibration(p_final, pos)
                     p_final = _predictor_runtime.apply_configured_shrinkage(p_final)
 
-                    entropy = -np.sum(p_final * np.log(p_final + 1e-12))
-
                     # 【C1 确定性】稳定降序提取 top_k（平秩按原始下界序，消除排序抖动）
-                    top_indices = np.argsort(-p_final, kind="stable")[:top_k]
+                    top_indices = _stages.select_top_k_indices(p_final, top_k)
 
                     # === [O-15] Top-K 边界只读打点（零数值影响）===
                     # 观测"第 k 名 vs 第 k+1 名"的胜出余量 margin，以及 Top-K 内部最小间隔
@@ -3409,71 +3406,62 @@ class EnhancedPL5Predictor(WeightOptimizationMixin):
                     # 纯只读：重新做一次全序降序（不复用上面切片），
                     # 绝不修改 top_indices / p_final / pos_result 的任何键或值。
                     try:
-                        _o15_order = np.argsort(-p_final, kind="stable")
-                        _o15_desc = p_final[_o15_order]
-                        _o15_k = int(top_k)
-                        if 0 < _o15_k < len(_o15_desc):
-                            _o15_margin = float(_o15_desc[_o15_k - 1] - _o15_desc[_o15_k])
-                            if _o15_k > 1:
-                                _o15_min_gap = float(
-                                    np.min(_o15_desc[: _o15_k - 1] - _o15_desc[1 : _o15_k])
+                        # 判定/度量抽取为纯函数 _stages.compute_topk_margin
+                        # （返回 None 等价原 `if 0 < k < len(desc)` 早退）。
+                        _o15 = _stages.compute_topk_margin(p_final, top_k)
+                        # [O-18 降噪 2026-09-26] 判据收敛（依据 recheck_2026258_20260926）：
+                        # ① min_gap_in 是 Top-K **内部**相邻间隔，10 选 8 下天然为 1e-4 量级，
+                        #    与 1e-3 比较属阈值错配——实测本周期 8830 条告警中 6785 条(77%)
+                        #    是 margin 健康(如 7.6e-3)却仅因 min_gap_in 小而误触发。
+                        #    故 min_gap_in 退化为**附带字段**，不再参与触发；
+                        #    判据只保留「第 k 名 vs 第 k+1 名」的入选边界余量 margin。
+                        # ② 回测/评估路径会成百上千次调用本函数(period 多为 None)，
+                        #    对同一 (pos, k) 做**进程级**去重，避免刷屏。
+                        # [O-18 二次降噪 2026-09-28，依据 recheck_2026260_20260928]：
+                        #    实测 2026-09-27 周期 system.log 仍产生 93 条 TOPK-MARGIN
+                        #    （目标 ≤10）。根因：去重集合挂在**实例**属性
+                        #    `self._o15_margin_seen` 上，而每个预测步骤都重新
+                        #    load 出新的 predictor 实例 -> 集合随实例一起被丢弃，
+                        #    进程内去重完全失效；且 period 多为 None 使
+                        #    (period,pos,k) 实际退化为 (None,pos,k)。
+                        #    改为模块级状态 + 键 (pos, k)：单进程内每位置最多告警 1 条
+                        #    -> 单周期上限 5 条，达标；语义不变（仍是"该位置出现过
+                        #    thin 边界"的只读提示）。
+                        # 纯只读：本块不写回 p_final / top_indices / pos_result 任何键值。
+                        if _o15 is not None and _o15["thin"]:
+                            _o15_seen = _O15_MARGIN_SEEN
+                            if len(_o15_seen) > 512:
+                                # 容量护栏：防止超长驻留进程无界增长(不影响判定语义)
+                                _o15_seen.clear()
+                            _o15_key = (pos, int(top_k))
+                            if _o15_key not in _o15_seen:
+                                _o15_seen.add(_o15_key)
+                                logger.warning(
+                                    "[O-15][TOPK-MARGIN] thin margin: period=%s pos=%s k=%d "
+                                    "margin=%.3e in_digit=%d p_in=%.6f out_digit=%d "
+                                    "p_out=%.6f min_gap_in=%.3e topk=%s",
+                                    period,
+                                    pos,
+                                    int(top_k),
+                                    _o15["margin"],
+                                    _o15["in_digit"],
+                                    _o15["p_in"],
+                                    _o15["out_digit"],
+                                    _o15["p_out"],
+                                    _o15["min_gap_in"],
+                                    _o15["top_k_order"],
                                 )
                             else:
-                                _o15_min_gap = float("nan")
-                            # [O-18 降噪 2026-09-26] 判据收敛（依据 recheck_2026258_20260926）：
-                            # ① min_gap_in 是 Top-K **内部**相邻间隔，10 选 8 下天然为 1e-4 量级，
-                            #    与 1e-3 比较属阈值错配——实测本周期 8830 条告警中 6785 条(77%)
-                            #    是 margin 健康(如 7.6e-3)却仅因 min_gap_in 小而误触发。
-                            #    故 min_gap_in 退化为**附带字段**，不再参与触发；
-                            #    判据只保留「第 k 名 vs 第 k+1 名」的入选边界余量 margin。
-                            # ② 回测/评估路径会成百上千次调用本函数(period 多为 None)，
-                            #    对同一 (pos, k) 做**进程级**去重，避免刷屏。
-                            # [O-18 二次降噪 2026-09-28，依据 recheck_2026260_20260928]：
-                            #    实测 2026-09-27 周期 system.log 仍产生 93 条 TOPK-MARGIN
-                            #    （目标 ≤10）。根因：去重集合挂在**实例**属性
-                            #    `self._o15_margin_seen` 上，而每个预测步骤都重新
-                            #    load 出新的 predictor 实例 -> 集合随实例一起被丢弃，
-                            #    进程内去重完全失效；且 period 多为 None 使
-                            #    (period,pos,k) 实际退化为 (None,pos,k)。
-                            #    改为模块级状态 + 键 (pos, k)：单进程内每位置最多告警 1 条
-                            #    -> 单周期上限 5 条，达标；语义不变（仍是"该位置出现过
-                            #    thin 边界"的只读提示）。
-                            # 纯只读：本块不写回 p_final / top_indices / pos_result 任何键值。
-                            _o15_thin = _o15_margin < 1e-3
-                            if _o15_thin:
-                                _o15_seen = _O15_MARGIN_SEEN
-                                if len(_o15_seen) > 512:
-                                    # 容量护栏：防止超长驻留进程无界增长(不影响判定语义)
-                                    _o15_seen.clear()
-                                _o15_key = (pos, _o15_k)
-                                if _o15_key not in _o15_seen:
-                                    _o15_seen.add(_o15_key)
-                                    logger.warning(
-                                        "[O-15][TOPK-MARGIN] thin margin: period=%s pos=%s k=%d "
-                                        "margin=%.3e in_digit=%d p_in=%.6f out_digit=%d "
-                                        "p_out=%.6f min_gap_in=%.3e topk=%s",
-                                        period,
-                                        pos,
-                                        _o15_k,
-                                        _o15_margin,
-                                        int(_o15_order[_o15_k - 1]),
-                                        float(_o15_desc[_o15_k - 1]),
-                                        int(_o15_order[_o15_k]),
-                                        float(_o15_desc[_o15_k]),
-                                        _o15_min_gap,
-                                        [int(x) for x in _o15_order[: _o15_k]],
-                                    )
-                                else:
-                                    _O15_MARGIN_SUPPRESSED[0] += 1
-                                    logger.debug(
-                                        "[O-15][TOPK-MARGIN] dup suppressed: period=%s pos=%s "
-                                        "k=%d margin=%.3e suppressed_total=%d",
-                                        period,
-                                        pos,
-                                        _o15_k,
-                                        _o15_margin,
-                                        _O15_MARGIN_SUPPRESSED[0],
-                                    )
+                                _O15_MARGIN_SUPPRESSED[0] += 1
+                                logger.debug(
+                                    "[O-15][TOPK-MARGIN] dup suppressed: period=%s pos=%s "
+                                    "k=%d margin=%.3e suppressed_total=%d",
+                                    period,
+                                    pos,
+                                    int(top_k),
+                                    _o15["margin"],
+                                    _O15_MARGIN_SUPPRESSED[0],
+                                )
                     except Exception as _o15_exc:
                         # 观测逻辑绝不阻断预测：异常只留痕
                         logger.debug("[O-15][TOPK-MARGIN] probe skipped: %s", _o15_exc)
@@ -3494,7 +3482,7 @@ class EnhancedPL5Predictor(WeightOptimizationMixin):
                             # top_k ≡ argsort(-fused_probs)[:top_k] 的一致性契约
                             # （复检项 2 的校验判据），否则 top_k 与 fused_probs 会脱节。
                             p_final = _o30_p
-                            top_indices = np.argsort(-p_final, kind="stable")[:top_k]
+                            top_indices = _stages.select_top_k_indices(p_final, top_k)
                             # 走 PL5 命名空间：这是 O-30 注入行为的**唯一留痕**
                             # （模块 logger 的 INFO 会被 root handler 丢弃，见 L127 上方注释）
                             _O30_LOG.info(
@@ -3581,7 +3569,7 @@ class EnhancedPL5Predictor(WeightOptimizationMixin):
                     pos_result = {
                         "top_k": [int(i) for i in top_indices],
                         "probabilities": [float(p_final[i]) for i in top_indices],
-                        "uncertainty": float(entropy / np.log(10)),
+                        "uncertainty": _stages.normalized_uncertainty(p_final),
                         "weights_used": {
                             "stacking": float(weights[0]),
                             "hmm": float(weights[1]),
@@ -3621,14 +3609,10 @@ class EnhancedPL5Predictor(WeightOptimizationMixin):
                         "_swb_blend": _swb_blend_info,
                         # 【落盘补全】逐模型 Top-8 数字(供经验回放按模型甄别 stacking/copula 等真实战绩；
                         # 对齐 merit_ledger 默认 k=8，使"digit ∈ 该模型 top-8"判定口径一致)
-                        "model_top_k": {
-                            # 【C1 确定性】稳定降序（同上）
-                            _mname: [int(x) for x in np.argsort(-_ap, kind="stable")[:8]]
-                            for _mname, _ap in zip(
-                                ["stacking", "hmm", "copula", "bsts", "mamba", "itransformer"],
-                                all_probs,
-                            )
-                        },
+                        # 【C1 确定性】稳定降序（口径见 _stages.select_top_k_indices）
+                        "model_top_k": _stages.model_top_k_map(
+                            dict(zip(_stages.MODEL_NAMES, all_probs)), 8
+                        ),
                     }
 
                     # === 逐期信号门控 (A): 无泄漏信号分 + 选择性标注 (C) ===
@@ -3763,17 +3747,8 @@ class EnhancedPL5Predictor(WeightOptimizationMixin):
             if use_uncertainty and self.bayesian_quantifier is not None:
                 try:
                     logger.debug("[预测步骤] 应用贝叶斯不确定性量化")
-                    # 转换为贝叶斯量化器期望的格式
-                    bayesian_input = {}
-                    for pos, data in result.items():
-                        # 创建一个概率数组，对应0-9的数字
-                        probs = np.zeros(10)
-                        for num, prob in zip(data["top_k"], data["probabilities"]):
-                            if 0 <= num < 10:
-                                probs[num] = prob
-                        # 归一化概率
-                        probs = probs / (probs.sum() + 1e-12)
-                        bayesian_input[pos] = probs
+                    # 转换为贝叶斯量化器期望的格式（top_k 候选还原成 10 维分布）
+                    bayesian_input = _stages.build_bayesian_input(result)
 
                     # 使用 quantify 方法而不是 calibrate_predictions
                     uncertainty_report = self.bayesian_quantifier.quantify(bayesian_input)
@@ -3899,20 +3874,9 @@ class EnhancedPL5Predictor(WeightOptimizationMixin):
 
             # 【F3 输出自检】候选合法性（长度/唯一/0-9 整数）——防止候选集漂移/脏数流入
             # 台账与归档；不阻断，仅留痕（对已有合法输出零行为改动）。
-            for _pos_f3, _pr_f3 in result.items():
-                if not isinstance(_pr_f3, dict):
-                    continue
-                _tk_f3 = _pr_f3.get("top_k")
-                if not isinstance(_tk_f3, list):
-                    logger.warning(f"[predict 自检] {_pos_f3} top_k 缺失或非列表: {_tk_f3!r}")
-                    continue
-                if len(_tk_f3) != top_k:
-                    logger.warning(f"[predict 自检] {_pos_f3} top_k 长度 {len(_tk_f3)} != {top_k}: {_tk_f3}")
-                if len(set(_tk_f3)) != len(_tk_f3):
-                    logger.warning(f"[predict 自检] {_pos_f3} top_k 含重复候选: {_tk_f3}")
-                _bad_f3 = [d for d in _tk_f3 if not isinstance(d, int) or not (0 <= d <= 9)]
-                if _bad_f3:
-                    logger.warning(f"[predict 自检] {_pos_f3} top_k 含越界/非整数: {_bad_f3} in {_tk_f3}")
+            # 告警文案与判定顺序由 _stages.collect_top_k_candidate_issues 逐字保留。
+            for _msg_f3 in _stages.collect_top_k_candidate_issues(result, top_k):
+                logger.warning(_msg_f3)
 
             # 检查推理延迟是否符合要求
             if duration_sec <= 5:

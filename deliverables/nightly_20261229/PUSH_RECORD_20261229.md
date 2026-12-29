@@ -52,3 +52,20 @@ $ git push origin main
 - 回滚点：`git revert d0c1989`（整轮）或分项 `git revert 14f3bd2`（仅工程修复）。
 - 探索轨道负结果不回滚：B2″/DA-CTW/ASM lag=3/压缩弱记忆的 FAIL 结论保留在
   `deliverables/radical_20261229/docs/ROADMAP.md` C 区。
+
+---
+
+## 追加 2（2026-12-29 重构闭环：客户授权后自行解除「受阻」）
+
+| 项 | 值 |
+|---|---|
+| 远端 `main`（未变） | `729e229e01f44419d37044382953da544e671c23` |
+| 本轮新增提交 | `9c317cc` `refactor(closure): 推理阶段化 + 主链三件套，自建黄金向量 A/B 与槽位/续跑验收用例` |
+| 本地 `main` HEAD | `9c317cc1c905677c10800f47c3c3abeaef873c38`（线性快进于远端，未 force、未改写历史） |
+| 推送结果 | `git push origin main` → `fatal: could not read Username for 'https://github.com'`（仍无凭据，远端未更新） |
+
+- 说明：期间工作树曾被切到临时分支 `trae/agent-*`，已把重构内容以「等价树 + 正确父提交」的方式落回
+  `main`（`git diff 21c5b15` 为空，`git status` 干净），历史保持线性。
+- 交接 bundle：`/home/trae/pl5-archive/2026-12-29/engineering/luohan-code-closure-20261229.bundle`
+  （`729e229..main`），有凭据会话执行
+  `git fetch <bundle> main:refs/heads/import-closure && git switch main && git merge --ff-only import-closure && git push origin main` 即可。

@@ -1,0 +1,479 @@
+{
+  "task": "split AutoSchedulerV8.run_full_pipeline into RunLock/TaskRunner/StatusWriter + thin coordinator",
+  "date": "2026-12-29",
+  "files_added": [
+    "src/app/pipeline_parts.py",
+    "tests/unit/test_pipeline_parts_20261229.py"
+  ],
+  "files_modified": [
+    "src/app/auto_scheduler_v8.py"
+  ],
+  "metric_formula": {
+    "lines": "AST end_lineno - lineno + 1",
+    "decision_points": "sum of AST nodes: If, For, While, AsyncFor, ExceptHandler, IfExp, BoolOp, comprehension, With, AsyncWith, Assert"
+  },
+  "run_full_pipeline_before": {
+    "lineno": 4323,
+    "end_lineno": 4789,
+    "lines": 467,
+    "decision_points": 75,
+    "decision_breakdown": {
+      "BoolOp": 8,
+      "ExceptHandler": 15,
+      "For": 3,
+      "If": 30,
+      "IfExp": 5,
+      "comprehension": 14
+    },
+    "module_lines": 6723
+  },
+  "run_full_pipeline_after": {
+    "lineno": 4324,
+    "end_lineno": 4332,
+    "lines": 9,
+    "decision_points": 0,
+    "decision_breakdown": {},
+    "module_lines": 6303
+  },
+  "delta": {
+    "lines": -458,
+    "decision_points": -75
+  },
+  "code_kept_in_auto_scheduler_v8": {
+    "AutoSchedulerV8._count_cycle_success": {
+      "lineno": 4334,
+      "end_lineno": 4369,
+      "lines": 36,
+      "decision_points": 5,
+      "decision_breakdown": {
+        "BoolOp": 1,
+        "If": 3,
+        "comprehension": 1
+      },
+      "why": "O-20 口径（分子/分母谓词 + PL5_TASK_TIMEOUT_BLOCKS_SUCCESS 开关）保留在此处作为唯一真源，StatusWriter.from_scheduler 注入为 counter；tests/unit/test_o20_all_success_gate.py 直接 exec 该片段（12 空格缩进的嵌套函数体），故不能迁走"
+    }
+  },
+  "collaborators": {
+    "FilePidLockBackend": {
+      "lineno": 70,
+      "lines": 114,
+      "method_count": 7,
+      "members": [
+        {
+          "name": "__init__",
+          "args": [
+            "lock_dir"
+          ],
+          "is_public": false,
+          "lines": 18,
+          "decision_points": 3
+        },
+        {
+          "name": "path",
+          "args": [],
+          "is_public": true,
+          "lines": 2,
+          "decision_points": 0
+        },
+        {
+          "name": "read",
+          "args": [],
+          "is_public": true,
+          "lines": 10,
+          "decision_points": 2
+        },
+        {
+          "name": "_age_hours",
+          "args": [],
+          "is_public": false,
+          "lines": 11,
+          "decision_points": 2
+        },
+        {
+          "name": "write",
+          "args": [],
+          "is_public": true,
+          "lines": 23,
+          "decision_points": 3
+        },
+        {
+          "name": "acquire",
+          "args": [],
+          "is_public": true,
+          "lines": 20,
+          "decision_points": 5
+        },
+        {
+          "name": "release",
+          "args": [],
+          "is_public": true,
+          "lines": 13,
+          "decision_points": 6
+        }
+      ]
+    },
+    "RunLock": {
+      "lineno": 186,
+      "lines": 54,
+      "method_count": 5,
+      "members": [
+        {
+          "name": "__init__",
+          "args": [],
+          "is_public": false,
+          "lines": 18,
+          "decision_points": 4
+        },
+        {
+          "name": "from_scheduler",
+          "args": [
+            "scheduler"
+          ],
+          "is_public": true,
+          "lines": 10,
+          "decision_points": 2
+        },
+        {
+          "name": "acquire",
+          "args": [],
+          "is_public": true,
+          "lines": 4,
+          "decision_points": 1
+        },
+        {
+          "name": "release",
+          "args": [],
+          "is_public": true,
+          "lines": 6,
+          "decision_points": 2
+        },
+        {
+          "name": "held",
+          "args": [],
+          "is_public": true,
+          "lines": 2,
+          "decision_points": 0
+        }
+      ]
+    },
+    "TaskRunner": {
+      "lineno": 245,
+      "lines": 212,
+      "method_count": 5,
+      "members": [
+        {
+          "name": "__init__",
+          "args": [],
+          "is_public": false,
+          "lines": 31,
+          "decision_points": 8
+        },
+        {
+          "name": "from_scheduler",
+          "args": [
+            "scheduler"
+          ],
+          "is_public": true,
+          "lines": 25,
+          "decision_points": 1
+        },
+        {
+          "name": "release_slot",
+          "args": [],
+          "is_public": true,
+          "lines": 4,
+          "decision_points": 1
+        },
+        {
+          "name": "_func_for",
+          "args": [
+            "task_name",
+            "handler"
+          ],
+          "is_public": false,
+          "lines": 3,
+          "decision_points": 1
+        },
+        {
+          "name": "run_one",
+          "args": [
+            "task_name"
+          ],
+          "is_public": true,
+          "lines": 132,
+          "decision_points": 20
+        }
+      ]
+    },
+    "StatusWriter": {
+      "lineno": 493,
+      "lines": 180,
+      "method_count": 8,
+      "members": [
+        {
+          "name": "__init__",
+          "args": [
+            "status",
+            "save"
+          ],
+          "is_public": false,
+          "lines": 23,
+          "decision_points": 3
+        },
+        {
+          "name": "from_scheduler",
+          "args": [
+            "scheduler"
+          ],
+          "is_public": true,
+          "lines": 10,
+          "decision_points": 0
+        },
+        {
+          "name": "begin_cycle",
+          "args": [
+            "task_chain"
+          ],
+          "is_public": true,
+          "lines": 7,
+          "decision_points": 0
+        },
+        {
+          "name": "timeout_blocks_success",
+          "args": [],
+          "is_public": true,
+          "lines": 3,
+          "decision_points": 0
+        },
+        {
+          "name": "counted_as_done",
+          "args": [
+            "result",
+            "timeout_blocks"
+          ],
+          "is_public": true,
+          "lines": 13,
+          "decision_points": 5
+        },
+        {
+          "name": "finalize_cycle",
+          "args": [],
+          "is_public": true,
+          "lines": 52,
+          "decision_points": 13
+        },
+        {
+          "name": "write_cycle_timing",
+          "args": [
+            "timings",
+            "total_sec"
+          ],
+          "is_public": true,
+          "lines": 16,
+          "decision_points": 1
+        },
+        {
+          "name": "log_summary",
+          "args": [
+            "summary",
+            "duration_sec"
+          ],
+          "is_public": true,
+          "lines": 32,
+          "decision_points": 6
+        }
+      ]
+    },
+    "PipelineCoordinator": {
+      "lineno": 678,
+      "lines": 206,
+      "method_count": 6,
+      "members": [
+        {
+          "name": "__init__",
+          "args": [
+            "scheduler"
+          ],
+          "is_public": false,
+          "lines": 22,
+          "decision_points": 4
+        },
+        {
+          "name": "run",
+          "args": [],
+          "is_public": true,
+          "lines": 125,
+          "decision_points": 20
+        },
+        {
+          "name": "_flush_ledgers",
+          "args": [],
+          "is_public": false,
+          "lines": 7,
+          "decision_points": 1
+        },
+        {
+          "name": "_enforce_budget",
+          "args": [
+            "duration_sec"
+          ],
+          "is_public": false,
+          "lines": 19,
+          "decision_points": 4
+        },
+        {
+          "name": "_shutdown_loky",
+          "args": [],
+          "is_public": false,
+          "lines": 9,
+          "decision_points": 1
+        },
+        {
+          "name": "_resolve_task_alerts",
+          "args": [
+            "results"
+          ],
+          "is_public": false,
+          "lines": 11,
+          "decision_points": 3
+        }
+      ]
+    }
+  },
+  "pipeline_parts_module": {
+    "module_lines": 883,
+    "decision_points": 125
+  },
+  "collaborator_public_api": {
+    "RunLock": "RunLock(backend=None, acquire=None, release=None, lock_dir=None, clock=now_utc8, log=None); classmethod from_scheduler(scheduler, clock=now_utc8, log=None); acquire()->bool; release()->None; property held",
+    "FilePidLockBackend": "FilePidLockBackend(lock_dir, clock=now_utc8, pid=None, stale_hours=12.0, alive=None, name='.scheduler_run_lock', log=None); path; read(); write(); acquire()->bool; release()",
+    "TaskRunner": "TaskRunner(resolve_handler, executor, is_completed=None, dependencies=None, slot_wait=None, slot_release=None, func_overrides=None, post_hooks=None, success_predicates=None, gc_collect=None, slot_timeout_sec=21600, slot_poll_sec=10.0, log=None); classmethod from_scheduler(scheduler, clock=now_utc8, log=None); run_one(task_name, *, chain, results, failed_or_blocked)->str; release_slot()->None",
+    "StatusWriter": "StatusWriter(status, save, clock=now_utc8, logs_dir=None, env=None, write_json=atomic_write_json, counter=None, log=None); classmethod from_scheduler(scheduler, clock=now_utc8, log=None); begin_cycle(task_chain); finalize_cycle()->CycleSummary; write_cycle_timing(timings, total_sec); log_summary(summary, duration_sec); counted_as_done(...)->bool; timeout_blocks_success()->bool; attributes: results, timings",
+    "PipelineCoordinator": "PipelineCoordinator(scheduler, run_lock=None, task_runner=None, status_writer=None, clock=now_utc8, log=None); run()->bool|None（返回值形状与拆分前一致）"
+  },
+  "backwards_compatible_hooks": {
+    "AutoSchedulerV8._acquire_run_lock / _release_run_lock": "未改动，仍由 RunLock.from_scheduler 作为默认后端调用（OS 锁 + pid 判活 + 老化抢占 + 降级放行 + atexit 注册全部原样）",
+    "AutoSchedulerV8._count_cycle_success": "新增：把 O-20 计数片段（含 O-40 开关）留在 auto_scheduler_v8.py 内并注入 StatusWriter，避免 test_o20_all_success_gate 的源码片段锁失效",
+    "楼 logger 注入": "pipeline_parts 的模块默认 logger 为 get_logger(__name__)（O-37 要求命名空间 == 模块路径）；生产路径 run_full_pipeline 传 log=logger(PL5.scheduler) ⇒ 渲染标签与拆分前逐字一致",
+    "AutoSchedulerV8.run_full_pipeline": "签名/返回值形状不变（bool 或 None），方法名保留",
+    "AutoSchedulerV8._get_task_handler": "未改动；TaskRunner.from_scheduler 仍调用它（test_scheduler_task_dispatch_failure 不受影响）"
+  },
+  "acceptance_scenarios": [
+    "(a) test_concurrent_foreign_pid_is_refused_without_side_effects - 他进程持锁 ⇒ run() 返回 None、任务 0 次执行、状态文件未生成",
+    "(a) test_same_pid_reentrant_is_allowed - 同 pid 重入 ⇒ 放行并全量执行",
+    "(b) test_resume_skips_completed_but_reruns_failed - completed ⇒ SKIPPED(already_completed_in_current_cycle)、上轮失败 ⇒ 重跑、续跑不清理佐证文件",
+    "(b) test_resume_data_fetch_completed_is_skipped_by_mutex_recheck - 冻结既有偏差：data_fetch 由槽位后复查判 SKIPPED(completed_by_other_executor)",
+    "(b) test_resume_skips_are_persisted_with_reason - 良性 SKIPPED 计入 success_count、last_failed_tasks 为空",
+    "(c) test_failed_dependency_blocks_downstream - 上游失败 ⇒ BLOCKED + 下游连带 BLOCKED + 阻断告警",
+    "(c) test_blocked_result_carries_blocked_by - BLOCKED 结果键含 blocked_by",
+    "(d) test_occupied_slot_prevents_overlap - 槽位被占 ⇒ 任务不执行、SKIPPED:task_slot_timeout、last_timeout_tasks 留痕",
+    "(d) test_slot_freed_during_wait_runs_after_holder_exits - 等待期释放 ⇒ 持有者退出后才执行（无重叠）",
+    "(e) test_exception_inside_task_is_classified_and_persisted - Data/Model/Network/Config/Unknown 五类状态键（5 参数）",
+    "(f) test_happy_path_runs_main_chain_in_canonical_order - 顺序 == MAIN_CHAIN_KEYS、状态键与 cycle_timing.json 落盘",
+    "(口径) test_timeout_can_block_success_only_when_switch_enabled - PL5_TASK_TIMEOUT_BLOCKS_SUCCESS=1 语义",
+    "(口径) test_cycle_count_equivalent_between_scheduler_and_writer - scheduler 真源与 StatusWriter 内置口径 6 案等价（6 参数）",
+    "(接线) test_run_full_pipeline_thin_shell_wires_defaults - 真实 AutoSchedulerV8 薄壳经 from_scheduler 默认接线跑通全链"
+  ],
+  "call_order_evidence": {
+    "canonical_order": [
+      "data_fetch",
+      "reconcile_archive",
+      "evaluation",
+      "optimization",
+      "training",
+      "self_evolve",
+      "incremental_training",
+      "first_prediction_verification",
+      "second_prediction_verification",
+      "third_prediction_verification",
+      "deep_strategy_optimization",
+      "prediction_preview",
+      "final_prediction",
+      "final_prediction_verification",
+      "pre_sale_prediction",
+      "send_report"
+    ],
+    "before": "run_full_pipeline 逐条 `for task_name in task_chain`，task_chain = self.custom_tasks（_build_task_map 中由 list(MAIN_CHAIN_KEYS) 派生）",
+    "after": "PipelineCoordinator.run 中同一循环头 `for task_name in task_chain`，task_chain = scheduler.custom_tasks（未复制、同一对象）",
+    "assertion": "tests/unit/test_pipeline_parts_20261229.py::test_happy_path_runs_main_chain_in_canonical_order -> calls == list(MAIN_CHAIN_KEYS)（16 步全等，含顺序）",
+    "task_runner_run_one": {
+      "lines": 132,
+      "decision_points": 20
+    },
+    "coordinator_run": {
+      "lines": 125,
+      "decision_points": 20
+    }
+  },
+  "pytest": {
+    "command": "python -m pytest tests/unit/test_pipeline_second_signature.py tests/unit/test_run_cloud_daily_cycle_main.py tests/unit/test_task_graph_contract.py tests/unit/test_scheduler_task_dispatch_failure.py tests/unit/test_pipeline_parts_20261229.py -q -p no:cacheprovider",
+    "baseline_before_refactor": {
+      "files": 4,
+      "passed": 56,
+      "failed": 0
+    },
+    "after_refactor": {
+      "passed": 79,
+      "failed": 0,
+      "per_file": {
+        "tests/unit/test_pipeline_second_signature.py": 14,
+        "tests/unit/test_run_cloud_daily_cycle_main.py": 7,
+        "tests/unit/test_task_graph_contract.py": 30,
+        "tests/unit/test_scheduler_task_dispatch_failure.py": 5,
+        "tests/unit/test_pipeline_parts_20261229.py": 23
+      }
+    },
+    "broader_regression": {
+      "files": [
+        "tests/unit/test_auto_action_sweep_wiring.py",
+        "tests/unit/test_b2_single_task_gate.py",
+        "tests/unit/test_config_progress_consistency.py",
+        "tests/unit/test_emit_period_review_scorecard_wiring.py",
+        "tests/unit/test_first_night_gaps_fix.py",
+        "tests/unit/test_integration_guards.py",
+        "tests/unit/test_lockbox_sweep_wiring.py",
+        "tests/unit/test_no_silent_except.py",
+        "tests/unit/test_o109_self_evolve_state_wiring.py",
+        "tests/unit/test_o20_all_success_gate.py",
+        "tests/unit/test_o25_p2_circuit_breakers.py",
+        "tests/unit/test_o37_logger_namespace.py",
+        "tests/unit/test_o65_monitor_pkg_import.py",
+        "tests/unit/test_o76_monitor_import_ban.py",
+        "tests/unit/test_o77_task_return_false_shadow.py",
+        "tests/unit/test_oc_mainchain_wiring.py",
+        "tests/unit/test_scheduler_chain.py",
+        "tests/unit/test_scheduler_recovery.py",
+        "tests/unit/test_schedule_consistency_locks.py",
+        "tests/unit/test_v8_lateral_tasks_guard.py",
+        "tests/unit/test_gate_api_surface.py"
+      ],
+      "passed": 171,
+      "failed": 0,
+      "note": "首次运行时 test_o20_all_success_gate（8 例，源码片段 exec）与 test_o37_logger_namespace（1 例）因代码搬迁/logger 命名空间漂移而红；按『保留向后兼容钩子』原则修复（见 backwards_compatible_hooks）后全绿，未修改任何既有测试断言"
+    },
+    "o8_production_write_sentinel": "硬失败项 0 / 共享写槽追加 0 / 观察 0（新增用例只写 tmp_path，告警中心与 loky 均已桩化）"
+  },
+  "preserved": [
+    "任务顺序：custom_tasks 原对象、原顺序（同一循环头）",
+    "重入锁语义：默认后端即调度器既有 _acquire_run_lock/_release_run_lock（OS 锁 + pid 判活 + 老化抢占 + 连续失败降级放行 + atexit 注册），未复制重写",
+    "锁失败早退：返回 None、不执行任务、不写状态、ERROR '检测到重叠执行，退出本次流水线'",
+    "续跑跳过：pre-gate 对 data_fetch 豁免、槽位后复查不豁免（含原实现与该注释不符的既有偏差）",
+    "依赖门控：BLOCKED 结果键 = {status, blocked_by}；BLOCKED 记入失败集合、下游连带阻断、独立告警",
+    "槽位互斥：wait(timeout=21600, poll=10.0)、超时 ⇒ SKIPPED/task_slot_timeout 并记入失败集合、等待后复查、循环末释放",
+    "异常分类：DataError/ModelError/NetworkError → FAILED、ConfigError → SUCCESS_WITH_WARNING/ConfigWarning、其它 → FAILED/Unknown；日志级别与文案逐字保留",
+    "状态键与文件目标：scheduler_v8_status.json（经 save_current_status）、cycle_timing.json、last_* 键集合与赋值顺序一致",
+    "成功口径：success_count/total_executed/all_success 及开关 PL5_TASK_TIMEOUT_BLOCKS_SUCCESS（真源留在 AutoSchedulerV8._count_cycle_success）",
+    "收口动作：flush_all_ledgers、预算告警、joblib/loky shutdown、resolve_alert 闭环、orchestrator.finalize_cycle（正常与异常路径）、异常路径 send_alert + 返回 False",
+    "内存优化：每任务执行后 gc.collect()（from_scheduler 显式注入 gc.collect）",
+    "日志渲染标签：生产路径注入 PL5.scheduler logger，标签不变"
+  ],
+  "not_preserved": [
+    "run_full_pipeline 自身不再包含任务执行语句：对其函数体的源码/AST 断言需改指向 PipelineCoordinator.run 或 TaskRunner.run_one（本次指定 5 文件 + 额外 21 个源码断言文件均通过）",
+    "monkeypatch 目标位移：拆分前 patch auto_scheduler_v8._task_slot_wait/_task_slot_release 可影响主链；现在需 patch src.app.scheduler.win_task._task_slot_*（from_scheduler 构造期解析）或直接注入 TaskRunner.slot_wait",
+    "task_dependencies 由『每次迭代读取』变为『周期开始快照』；生产仅在 init 处 _build_task_dependencies 赋值，周期内无变更",
+    "FilePidLockBackend 是简化 pid 文件实现（同 pid 重入 / 活 pid 拒绝 / 老化抢占 / 不可解析保守中止），刻意不复刻 OS 锁与降级放行计数；生产默认后端仍是既有加固实现 ⇒ 测试注入路径与生产锁实现不同源",
+    "PipelineCoordinator 额外承担原内联的收口辅助（_flush_ledgers/_enforce_budget/_shutdown_loky/_resolve_task_alerts），因此 run() 不是零逻辑（125 行 / 20 判定点）",
+    "O-20 计数口径在两处存在（AutoSchedulerV8._count_cycle_success 为生产真源；StatusWriter.counted_as_done 为未注入时的等价默认），已用 6 参数等价锁用例钉住，但仍是重复实现",
+    "pipeline_parts 模块级默认 logger 命名空间为 src.app.pipeline_parts（仅未注入 log 时生效，生产恒注入 PL5.scheduler）"
+  ]
+}

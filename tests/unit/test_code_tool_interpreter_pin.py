@@ -41,7 +41,7 @@ class _SubprocessStub:
     def __init__(self, calls: list) -> None:
         self._calls = calls
 
-    def run(self, args, **kwargs):  # noqa: D401 - 与 subprocess.run 同签名语义
+    def run(self, args, **kwargs):  # 与 subprocess.run 同签名语义
         self._calls.append((list(args), dict(kwargs)))
         return SimpleNamespace(stdout="", stderr="", returncode=0)
 
@@ -58,7 +58,8 @@ def test_execute_python_pins_sys_executable(monkeypatch):
     assert args[0] == sys.executable, "解释器必须钉 sys.executable，实测 %r" % (args[0],)
     assert args[0] != "python", "不得退回裸 python（靠 PATH 解析 = 随 PATH 波动换环境）"
     assert Path(args[0]).is_absolute(), "必须是绝对路径（B607 partial path 不再适用）"
-    assert args[0].lower().endswith(("python.exe", "python"))
+    # 只校验「看起来是解释器可执行体」：Windows=python.exe，POSIX=python3/python3.14
+    assert Path(args[0]).name.lower().startswith("python")
     # 临时脚本仍作为第二个参数传入（位置语义未变）
     assert str(args[1]).lower().endswith(".py")
 

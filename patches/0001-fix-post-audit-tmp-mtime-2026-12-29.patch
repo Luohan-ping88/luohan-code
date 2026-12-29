@@ -1,0 +1,217 @@
+From 6eee2c8351b773fd422ec04454cd1ae34675a1c8 Mon Sep 17 00:00:00 2001
+From: trae-solo-agent <trae-solo-agent@users.noreply.github.com>
+Date: Tue, 29 Dec 2026 23:00:25 +0800
+Subject: [PATCH] =?UTF-8?q?fix(post-audit):=20=E6=A0=A1=E5=87=86=E6=8E=A5?=
+ =?UTF-8?q?=E5=94=AE=E5=89=8D=E5=87=BA=E5=8F=A3=20+=20=E5=BD=92=E6=A1=A3?=
+ =?UTF-8?q?=E5=94=AF=E4=B8=80=20tmp=20+=20=E5=90=AF=E5=8A=A8=E9=94=81=20mt?=
+ =?UTF-8?q?ime=20=E5=88=B7=E6=96=B0(2026-12-29)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+1) 校准层只接 final 出口，send_report 优先复用 pre_sale_prediction.json 作为
+   邮件与归档预测 ⇒ 校准在客户出口空转，且 final/pre_sale 两份产物口径分叉
+   触发 C5 确定性自检每晚误报(O-42 同型)。在售前产物写盘前补同一
+   apply_to_prediction(fail-open)，并随产物留痕 calibration 元数据。
+2) _save_archive 共用固定 prediction_archive.tmp：多入口并发写会交错出半截
+   JSON 并经 os.replace 发布为正式归档(整库损坏，读回校验在替换后才失败)。
+   改为 pid+随机后缀的唯一 tmp，并在 finally 清理。
+3) cycle_launch 锁文件 mtime 从不刷新，而 cycle_recovery 以 mtime>15min 判
+   陈旧并删除 ⇒ 仍在持有的锁会被误删，POSIX 上可致双拉周期。加锁成功后
+   os.utime 刷新 mtime，使『新鲜⇒可能被持有』成立。
+
+回归锁：tests/unit/test_post_audit_regressions_20261229.py（3 例）
+---
+ monitor/pl5_proc_utils.py                     | 13 ++++
+ scripts/prediction_archive.py                 | 18 ++++-
+ src/app/auto_scheduler_v8.py                  | 23 +++++++
+ .../test_post_audit_regressions_20261229.py   | 68 +++++++++++++++++++
+ 4 files changed, 121 insertions(+), 1 deletion(-)
+ create mode 100644 tests/unit/test_post_audit_regressions_20261229.py
+
+diff --git a/monitor/pl5_proc_utils.py b/monitor/pl5_proc_utils.py
+index 34cbe5f..f608e29 100644
+--- a/monitor/pl5_proc_utils.py
++++ b/monitor/pl5_proc_utils.py
+@@ -166,6 +166,19 @@ def cycle_launch_lock(timeout: float = 3.0):
+                     time.sleep(0.05)
+             if not acquired:
+                 raise CycleLaunchLockBusy("cycle_launch lock busy (another launcher active)")
++            # 【自愈层口径对齐】持有期间必须刷新锁文件 mtime：cycle_recovery 以
++            # 「mtime 超过 STALE_LOCK_SEC(15min) ⇒ 无持有者」判陈旧并删除该文件；
++            # 而本锁只在「判活 + 拉起」窗口内持有、从不写文件 ⇒ 不刷新时 mtime
++            # 永远停在创建时刻，仍被持有的锁会被误删。POSIX 上 unlink 成功后新
++            # 进程可重建同名文件并再次加锁 ⇒ 两个启动器同时拉起周期（双拉 ⇒
++            # 并发写 workflow_state/归档）。刷新后「新鲜 ⇒ 可能被持有」成立，
++            # 陈旧判定等价于「近 15 分钟无人加过锁」。
++            try:
++                os.utime(str(_CYCLE_LAUNCH_LOCK_PATH), None)
++            except OSError as _ut_e:
++                _LOGGER.warning(
++                    "cycle_launch 锁 mtime 刷新失败(自愈层可能误删旧锁): %r", _ut_e
++                )
+             try:
+                 yield
+             finally:
+diff --git a/scripts/prediction_archive.py b/scripts/prediction_archive.py
+index 227d9ed..2f41d9d 100644
+--- a/scripts/prediction_archive.py
++++ b/scripts/prediction_archive.py
+@@ -23,7 +23,9 @@
+ 
+ import json
+ import logging
++import os
+ import sys
++import uuid
+ from datetime import datetime, timedelta, timezone
+ from pathlib import Path
+ 
+@@ -339,7 +341,14 @@ def _save_archive(arch):
+     payload = json.dumps(arch, indent=2, ensure_ascii=False)
+     # 原子写：先写临时文件再 rename，避免进程崩溃/并发写导致 canonical JSON 损坏。
+     # 客户原则要求"每期预测结果保存"是决策依据 → 归档数据完整性优先。
+-    _tmp = ARCHIVE_JSON.with_suffix(".tmp")
++    # 【并发加固】临时文件名必须**进程唯一**：归档有多个写入入口（预测前置归档 /
++    # 邮件落盘 / 对账 reconcile / 手工 repair CLI，后者可在日循环中执行）。原实现
++    # 共用固定 prediction_archive.tmp，两个进程各持 fd 交错写入后经 os.replace 会把
++    # 半截 JSON 发布成正式归档；读回校验在替换之后才失败，无法回滚 ⇒ 整库命中统计
++    # 永久损坏。与 scripts/data_quality_gate.py::_atomic_write 同款（pid+随机后缀）。
++    _tmp = ARCHIVE_JSON.with_name(
++        f"{ARCHIVE_JSON.name}.{os.getpid()}.{uuid.uuid4().hex[:8]}.tmp"
++    )
+     try:
+         _tmp.write_text(payload, encoding="utf-8")
+         _tmp.replace(ARCHIVE_JSON)  # os.replace：同文件系统内原子替换
+@@ -350,6 +359,13 @@ def _save_archive(arch):
+         except Exception as e:
+             logger.error(f"[归档] 写入失败(原子写与直写均失败): {e!r}")
+             raise
++    finally:
++        # 唯一 tmp 收尾：replace 成功后已不存在；失败时清理，避免残留堆积。
++        try:
++            if _tmp.exists():
++                _tmp.unlink()
++        except OSError:
++            pass
+ 
+     # 写后读回校验：任何读取失败或内容不一致都必须显式失败。
+     try:
+diff --git a/src/app/auto_scheduler_v8.py b/src/app/auto_scheduler_v8.py
+index af817bf..0f0a796 100644
+--- a/src/app/auto_scheduler_v8.py
++++ b/src/app/auto_scheduler_v8.py
+@@ -5057,6 +5057,28 @@ class AutoSchedulerV8(TaskHandlersMixin):
+                     "特征契约失败：售前预测已回退均匀分布，禁止保存/发送给客户"
+                 )
+ 
++            # 【校准层·售前出口补齐】final_prediction 已应用 apply_to_prediction，
++            # 而 send_report 优先复用 pre_sale_prediction.json 作为邮件与归档预测
++            # （见本函数上方「策略在最终出口被绕过」同款注释）⇒ 此处漏接会让校准
++            # 在客户出口空转，并使 final/pre_sale 两份产物口径分叉，触发 C5 确定性
++            # 自检（O-42 同型：两份预测不一致 0/5）每晚误报。
++            # 与 src/app/tasks/prediction.py 同一 fail-open 语义：无 active 参数/
++            # 关闭/异常一律原样返回，不改变既有链路。
++            _ps_calib_meta: dict = {"applied": False, "reason": "not_called"}
++            try:
++                from src.core.models.calibration_layer import apply_to_prediction
++
++                pre_sale_prediction, _ps_calib_meta = apply_to_prediction(
++                    pre_sale_prediction,
++                    period=compute_next_period(
++                        int(data["period"].iloc[-1]), str(data["date"].iloc[-1])
++                    ),
++                )
++            except Exception as _ps_cal_e:  # 边界统一捕获异常并记录（含异常对象）
++                logger.warning(
++                    f"[校准层] 售前预测应用失败(fail-open，保持原预测): {_ps_cal_e}"
++                )
++
+             # 保存售前预测结果
+             pre_sale_info = {
+                 "pre_sale_time": now_utc8().isoformat(),
+@@ -5064,6 +5086,7 @@ class AutoSchedulerV8(TaskHandlersMixin):
+                 "next_period": compute_next_period(int(data["period"].iloc[-1]), str(data["date"].iloc[-1])),
+                 "pre_sale_predictions": pre_sale_prediction,
+                 "feature_config": feat_setup,
++                "calibration": _ps_calib_meta,
+             }
+ 
+             pre_sale_path = LOGS_DIR / "pre_sale_prediction.json"
+diff --git a/tests/unit/test_post_audit_regressions_20261229.py b/tests/unit/test_post_audit_regressions_20261229.py
+new file mode 100644
+index 0000000..82b75b5
+--- /dev/null
++++ b/tests/unit/test_post_audit_regressions_20261229.py
+@@ -0,0 +1,68 @@
++"""提交后审计回归锁（2026-12-29）。
++
++锁定的三个缺陷都属于「看似接线/原子，实则出口不一致或并发不安全」这一类：
++
++1. 校准层只接在 final 出口：``send_report`` 优先复用 ``pre_sale_prediction.json``
++   作为邮件与归档预测 ⇒ 校准在客户出口空转，且 final/pre_sale 两份产物口径
++   分叉会触发 C5 确定性自检（O-42 同型：两份预测不一致 0/5）每晚误报。
++2. 归档写入共用固定 ``prediction_archive.tmp``：多入口（预测前置归档 / 邮件落盘
++   / 对账 / 手工 repair CLI）并发时交错写入，半截 JSON 经 replace 发布为正式
++   归档 ⇒ 整库命中统计损坏，且读回校验在替换后才失败、无法回滚。
++3. 启动锁 mtime 从不刷新：``cycle_recovery`` 以「mtime 超 15min ⇒ 无持有者」
++   判陈旧并删除，仍被持有的锁会被误删；POSIX 上 unlink 后新启动器可重建同名
++   文件再次加锁 ⇒ 双拉周期。
++"""
++
++from __future__ import annotations
++
++import json
++import os
++import time
++from pathlib import Path
++
++import scripts.prediction_archive as pa
++from monitor import pl5_proc_utils as pu
++
++
++def test_pre_sale_exit_applies_calibration_before_write():
++    root = Path(__file__).resolve().parents[2]
++    src = (root / "src" / "app" / "auto_scheduler_v8.py").read_text(encoding="utf-8")
++    start = src.index("def task_pre_sale_prediction")
++    end = src.index("def _determinism_shadow_check", start)
++    body = src[start:end]
++    assert "apply_to_prediction(" in body, "售前预测出口必须应用校准层"
++    assert body.index("apply_to_prediction(") < body.index(
++        "pre_sale_path"
++    ), "校准必须在写入 pre_sale_prediction.json 之前应用"
++    assert '"calibration": _ps_calib_meta' in body, "校准元数据须随产物留痕"
++
++
++def test_archive_writer_uses_process_unique_tmp(tmp_path, monkeypatch):
++    target = tmp_path / "prediction_archive.json"
++    monkeypatch.setattr(pa, "ARCHIVE_JSON", target)
++
++    # 预先占住旧固定名：若实现回退为共用 tmp，该哨兵必被覆盖/替换
++    shared = tmp_path / "prediction_archive.tmp"
++    shared.write_text("SENTINEL", encoding="utf-8")
++
++    assert pa._save_archive({"2026319": {"period": 2026319}}) is True
++    assert shared.read_text(encoding="utf-8") == "SENTINEL", "不得再用共用 tmp 名"
++    assert json.loads(target.read_text(encoding="utf-8")) == {
++        "2026319": {"period": 2026319}
++    }
++    assert list(tmp_path.glob("prediction_archive.json.*.tmp")) == []
++
++
++def test_cycle_launch_lock_refreshes_mtime(tmp_path, monkeypatch):
++    lock = tmp_path / "logs" / "cycle_launch.lock"
++    lock.parent.mkdir(parents=True, exist_ok=True)
++    lock.write_bytes(b" ")
++    old = time.time() - 3600.0
++    os.utime(lock, (old, old))
++    monkeypatch.setattr(pu, "_CYCLE_LAUNCH_LOCK_PATH", lock)
++
++    with pu.cycle_launch_lock(timeout=2.0):
++        age = time.time() - lock.stat().st_mtime
++        assert age < 5, "持有期间必须刷新锁文件 mtime（否则自愈层会误删活锁）"
++
++    assert lock.read_bytes() == b" "
+-- 
+2.43.0
+

@@ -52,3 +52,33 @@ $ git push origin main
 - 回滚点：`git revert d0c1989`（整轮）或分项 `git revert 14f3bd2`（仅工程修复）。
 - 探索轨道负结果不回滚：B2″/DA-CTW/ASM lag=3/压缩弱记忆的 FAIL 结论保留在
   `deliverables/radical_20261229/docs/ROADMAP.md` C 区。
+
+---
+
+## 追加（2026-12-29 计划闭环轮）
+
+| 项 | 值 |
+|---|---|
+| 远端 `origin/main`（推送前基线） | `729e229e01f44419d37044382953da544e671c23`（上一轮成果已由其它会话推送，含 `PL5_OFFLINE` 与 `run_daily_core.py`） |
+| 本轮提交 | `ec38e10` `feat(closure): 2026-12-29 计划六条逐条闭环（B11/B9/B2pp/B14 + P0-1/P0-2 + degrade）` |
+| 本地 `main` HEAD | `ec38e10db0a5c3fdc7d7986f17341064d18d3a30`（**快进**于远端，非 force） |
+| 合并方式 | 先 `fetch`，因工作树曾回退导致分叉，改为把闭环补丁 cherry-pick 到 `origin/main` 之上（等价快进） |
+
+推送尝试与结果（如实记录）：
+
+```
+$ git push origin main
+致命错误：could not read Username for 'https://github.com': terminal prompts disabled
+```
+
+- 环境仍无 GitHub 凭据（无 `credential.helper`、无 `~/.git-credentials`、`gh` 未登录），
+  故**远端 `main` 未被本轮更新**，仍为 `729e229`。
+- 交接 bundle（可快进合并，无需重算）：
+
+```
+/home/trae/pl5-archive/2026-12-29/engineering/luohan-code-main-20261229.bundle   # 上一轮 dac93e1..729e229
+/home/trae/pl5-archive/2026-12-29/engineering/luohan-code-closure-20261229.bundle # 本轮 729e229..ec38e10
+git fetch <bundle> main:refs/heads/import-closure && git switch main && git merge --ff-only import-closure && git push origin main
+```
+
+- 本地 `main` 与云端工作树一致（`git status` 干净）；未 force-push、未改写历史、未触碰凭据。

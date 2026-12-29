@@ -4,6 +4,7 @@
 """
 import hashlib
 import json
+import os
 import time
 from datetime import date, datetime
 from functools import wraps
@@ -279,6 +280,15 @@ def find_period_gaps(periods) -> list[dict]:
             }
         )
     return gaps
+
+
+def _offline_mode() -> bool:
+    """是否处于显式离线模式（``PL5_OFFLINE=1/true/yes/on``）。
+
+    离线模式只跳过网络数据源，仍走「本地历史 → 备份」回退链，并把来源如实标注为
+    ``local_offline``；用于无网/受限网络环境的可复现日循环与演练，不改变联网路径。
+    """
+    return os.environ.get("PL5_OFFLINE", "").strip().lower() in ("1", "true", "yes", "on")
 
 
 class PL5DataCollectorV8:
@@ -708,7 +718,9 @@ class PL5DataCollectorV8:
             if not isinstance(version_info, dict):
                 logger.warning("[data_fetch判据] data_version.json 顶层非 dict → 不新鲜")
                 return False
-            if version_info.get("source") != "lecai":
+            if version_info.get("source") != "lecai" and not (
+                _offline_mode() and version_info.get("source") == "local_offline"
+            ):
                 logger.warning(
                     f"[data_fetch判据] data_version.source={version_info.get('source')!r} "
                     "≠ lecai → 不新鲜"
@@ -763,30 +775,36 @@ class PL5DataCollectorV8:
         source = None
         errors_encountered = []
 
-        try:
-            raw_text = self.fetch_from_network("lecai")
-            if raw_text:
-                df = self.parse_raw_data(raw_text)
-                if not df.empty:
-                    source = "lecai"
-                    logger.info(f"从网络获取数据成功: {len(df)} 条记录")
-                else:
-                    errors_encountered.append(
-                        ("network_parse", "Network data parsed to empty DataFrame")
-                    )
-        except NetworkError as e:
-            errors_encountered.append(("network", str(e)))
-            logger.error(f"从网络获取数据失败: {e.to_dict()}")
-        except Exception as e:  # 边界统一捕获异常并记录（含异常对象）
-            errors_encountered.append(("network_unknown", str(e)))
-            logger.error(f"从网络获取数据失败: {e!s}")
+        if _offline_mode():
+            # 【2026-12-29 离线模式】显式 PL5_OFFLINE=1 时跳过联网，直接用本地/备份历史，
+            # 并在 data_version.source 标注 local_offline（如实标注数据来源，不冒充联网）。
+            logger.warning("[OFFLINE] PL5_OFFLINE=1 → 跳过网络数据源，改用本地历史/备份")
+            errors_encountered.append(("offline_mode", "PL5_OFFLINE=1: network skipped by design"))
+        else:
+            try:
+                raw_text = self.fetch_from_network("lecai")
+                if raw_text:
+                    df = self.parse_raw_data(raw_text)
+                    if not df.empty:
+                        source = "lecai"
+                        logger.info(f"从网络获取数据成功: {len(df)} 条记录")
+                    else:
+                        errors_encountered.append(
+                            ("network_parse", "Network data parsed to empty DataFrame")
+                        )
+            except NetworkError as e:
+                errors_encountered.append(("network", str(e)))
+                logger.error(f"从网络获取数据失败: {e.to_dict()}")
+            except Exception as e:  # 边界统一捕获异常并记录（含异常对象）
+                errors_encountered.append(("network_unknown", str(e)))
+                logger.error(f"从网络获取数据失败: {e!s}")
 
         if df is None or df.empty:
             logger.info("尝试加载本地数据...")
             try:
                 df = self.load_local_data()
                 if df is not None and not df.empty:
-                    source = "local"
+                    source = "local_offline" if _offline_mode() else "local"
                     logger.info(f"从本地加载数据成功: {len(df)} 条记录")
                 else:
                     errors_encountered.append(("local_load", "Local data is None or empty"))

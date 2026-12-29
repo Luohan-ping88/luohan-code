@@ -18,6 +18,7 @@
 | 合并 commit（2026-12-28 观测） | `ddae61bf8a9bf02dcf2089f68d20a7c18a66681e`（`feat/observability-audit-20261228`：契约/归档/校准/影子落地）、`a01844c555567514d0ee9abd51fc19b87deabfb5`（`research/observability-audit-20261228`：观测中心审计与 F 运行态 3 失败判定）；两次 `--no-ff` 合并提交为 `1598702`、`3024121`，未改写历史 |
 | Flow 清单状态（2026-12-27 清单） | **4 项未全部闭合（2026-12-28 复核）**：① data_quality 代码+14 单测闭合，但无修复后日循环产物；② refspec 仅云端沙箱配置一致，F: 未验证；③ SMTP 云端按 F-06 阻断，生产 `email_sent=True` 与 12-26 报告 §4.4“熔断未发送”矛盾；④ 12-27 29/29 成立，12-28 无归档且 05:15 监督为 `running`；归档缺 2026320–2026347 共 28 期。F: 快进 d7f7d2b 后 3 failed 由运行态产物触发，见 `deliverables/observability_audit_20261228/`。**遗留**：`results/prediction_2026347_report.*` 无源不伪造；CI 工作流补丁受 `workflow` scope 限制（`quality/closure-20261227-2` 独立遗留，不计入 4 项） |
 | 生成时间 | 2026-12-26 17:52 (Asia/Shanghai) |
+| 最近更新 | 2026-12-29 夜轮（eve）：`--no-ff` 合并 `eng/quality-eve-20261229`（`05f0b56`）与 `research/radical-eve-20261229`（`3d3f8e0`），登记 `eve_20261229`（10 份）与 `radical_eve_20261229`（17 份）；索引刷新随本轮收口提交 |
 | 行尾策略 | `.gitattributes`：`docs/** text eol=lf`、`deliverables/** text eol=lf`（其余属性保持不变） |
 | 变更范围 | 仅新增文档与归档文件；不修改 `main`，不改动既有文件内容 |
 
@@ -44,7 +45,8 @@
 | 17 | `deliverables/observability_impl_20261228/` | 2026-12-28 观测审计落地包 + 二次修复（4 项闭合取证、3 个 F: 运行态失败根因修复、契约污染回退 171 与 Top-8 判据统一、观测中心闭环、P1/P2/P3 深度学习；含 closure_checks、`contract_pollution_fix.json`、测试与校准读数） | 本分支 `feat/observability-audit-20261228` 产出（`ddae61b` + `4c43e90`） | 11 | 37,275 | **本轮新增** |
 | 18 | `deliverables/observability_closure_20261228/` | 2026-12-28 观测中心审计与落地闭合报告（合并基线、审计结论、落地改动、验证读数、逐项状态、遗留与回滚） | 本分支直接产出（合并 `ddae61b`、`a01844c`） | 1 | 8,391 | 本次新增 |
 
-全量合计：**737 个文件**，**29,725,704** 字节（docs 142 + deliverables 594）。
+全量合计：**806 个文件**，**35,501,946** 字节（docs 142 + deliverables 664）。
+本轮（2026-12-29 夜轮 eve）新增：**27 个文件 / 709,304 字节**（`eve_20261229` 10 + `radical_eve_20261229` 17，另含本索引刷新）。
 其中本次（2026-12-28 观测合并）新增：**30 个文件**（`observability_audit_20261228` 18 + `observability_impl_20261228` 11 + 本闭合报告 1，本索引刷新不计入新增）。
 其中本次（2026-12-28 Flow 闭合）新增：**3 个文件**（`supervisory` 2 + `quality_flow_closure_20261228` 1，本索引刷新不计入新增）。
 本轮（2026-12-27 夜间轮）新增：**72 个文件 / 4,487,954 字节**（`radical_20261227` 21 + `nightly_20261227` 10 + `archive/2026-12-27` 41，另含本索引刷新）。
@@ -219,3 +221,24 @@ shadow_gate,w8_shadow_gate}.py`；结果：`results/{w5,w6,w7,w8}_*.json`；
 证据：`deliverables/refactor_20261229/{predict_split_evidence,pipeline_split_evidence}.json` 与 `golden/`。
 度量：`fit` 457→170 行、`predict` 1251→1140 行、`run_full_pipeline` 467→9 行；
 测试 408 passed（新+关联 7 文件）、scheduler 子集 132 passed/1 skipped。
+
+### 24. `deliverables/eve_20261229/`（10 份，96,335 字节，本轮新增）
+
+2026-12-29 夜轮**工程落地轨**交付包（分支 `eng/quality-eve-20261229`，基线 `ea79b63`，4 个提交，已 `--no-ff` 合入 `main`）：
+
+- `PL5_质量梳理与改进建议_eve_20261229.md`：1057 文件 / 300,514 行 / 11,701 函数的 AST 量化基线（8 个 ≥400 行函数、2 个 ≥800 行）、异常面（2,516 handler / 宽泛 1,866 / 纯吞噬 219）、分层违规 1 处与模块级 2-环 2 组、P0–P3 问题清单（问题→影响→建议→优先级）、L1–L4 实施记录与遗留项状态；
+- `COMMIT_RECORD.md`：4 个提交 SHA、净变更、逐项门禁结果、bundle 与回滚点；
+- `gate_calibration_eve_20261229.json`：13 条候选门控校准（PASS 9 / FAIL 2 / INCONCLUSIVE 2，通过率 0.6923；与上轮登记的 11 条比对一致 10 条、翻面 1 条 `R7_ASMPP` FAIL→INCONCLUSIVE；误杀 0/4、误放行 0/3；KT 一阶混合 e 值功效曲线 δ∈[0,0.3] × n∈{500,1000,2000}×200 reps）；
+- `metrics/`（7 份）：`rfe_cache_ab.json`（RFE 持久化缓存同机 A/B：145.45 s → 2.136 s，68.1×、−98.53%，输出 159 列逐列相同，跨进程 2.15 s）、`offline_realrun.json`（`PL5_OFFLINE=1` 离线采集 7823 期 / 0.435 s / 无网络尝试）、`asm_crosscheck.json`（ASM 与 KT 保守标尺功效交叉核对）、`layers.json`（分层违规与 2-环）、`audit_summary.json`（规模/分支/异常分布汇总）、`w2_trivial_solution_audit.json`（W2 平凡解核查：不存在「目标=预测子」缺陷，命题 19 无需降级）、`audit_w2.py`（该核查脚本）。
+
+### 25. `deliverables/radical_eve_20261229/`（17 份，612,969 字节，本轮新增）
+
+2026-12-29 夜轮**激进探索轨**交付包（分支 `research/radical-eve-20261229`，基线 `ea79b63`，已 `--no-ff` 合入 `main`）：
+
+- `docs/PROPOSITION_eve_20261229.md`：命题 22（kneading 序与确定性系数 `A`，22.2 itinerary 保序、22.4 朴素禁止词判据功效恒为 0）、命题 23（`Z_10` 二次族可识别性：CRT 计数公式、零多项式阶 2 ⇒ 函数纤维 = 参数纤维/2、`n*` 是覆盖阈值而非样本量）、命题 24（压缩器开销—功效前沿，24.3 冗余—KL 判据 `R > n·KL`）；
+- `docs/PREREGISTRATION_eve_20261229.md`（运行前写定的事前登记阈值）、`docs/EXPERIMENT_LOG_eve_20261229.md`（W1–W3 实测与判定、4 项登记被自证伪、2 处实现 bug 与 2 处口径缺陷的定位过程）、`docs/ROADMAP.md`（B15/B18 下一轮优先级、C20/C21/C22 判死）；
+- `code/`：`eve_common.py`、`w1_kneading.py`、`w2_context_mixing.py`、`w2_permutation_deep.py`、`w3_identifiability.py`、`verify_propositions.py`、`run_all.sh`；
+- `data/pl5_draws.csv`（7823 期，2004001–2026348，sha256 `d8c383b7…a57c25f`）；
+- `results/`：`w1_kneading.json`、`w2_context_mixing.json`、`w2_permutation_deep.json`、`w3_identifiability.json`、`theory_checks_eve.json`（`results/` 命中 `.gitignore`，按归档证据强制入库）。
+
+关键读数：`A = 0.0032`（五位置 `|z| ≤ 1.13`），`INV_min = 3.4M–3.6M > 0` ⇒ 精确否证 `H_det`，污染曲线给出 `ε* = 1.00`；`PPM_L2/L3 π1.0` 功效 0.00（阶 2 冗余 `R ≈ 1962 nat` 是 `n·KL = 766 nat` 的 2.6 倍）；`Φ_par = Φ_fun = ∅`、`T_refute = 2–3` 期；`ge` 位 `p = 0.0050`（0/200）方向与"可压缩"相反 ⇒ INCONCLUSIVE，登记 B15 独立分段复现。

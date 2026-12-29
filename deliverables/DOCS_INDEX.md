@@ -196,3 +196,17 @@ candidates 四张表）与 `figures/`（power_effect 曲线 SVG ×2）。
 ### 19. `deliverables/observability_closure_20261228/`（1 份，8,391 字节，本次新增）
 
 2026-12-28 观测中心审计与落地的**闭合报告**：登记两次 `--no-ff` 合并（`1598702`、`3024121`）与两支 commit，汇总审计结论、落地改动、验证读数、`closure_checks` 逐项状态、7 条遗留（F: 待执行、28 期缺口不伪造、SMTP 无证据、refspec 未验证、命中口径变更、CI `workflow` scope、89 vs 171 列）与回滚点。
+
+### 20. `deliverables/radical_20261229/`（20 份，428,804 字节，本轮新增）
+
+2026-12-29 夜间激进探索包：`code/`（common、w1 位分解 CTW/ASM、w2 矩阵线性递推、w3 压缩 e 值、
+w4 微状态穷举、verify_propositions）、`data/pl5_draws.csv`（7823 期，2004001–2026348）、
+`docs/`（命题 18–21 与证明、实验日志含事前登记与负结果、跨轮次路线图 A19–A23/C14–C17）、
+`results/`（6 份 JSON 原始读数）。核心结论：位分解 CTW（B2″）判死、ASM 原型 δ=0.2 检出 1.00、
+GF(2)^20/GF(5)^10 矩阵线性微状态整类否证、压缩式 Kolmogorov e 值上界 `2^{−Δ}`、确定性记忆
+m≤3 与一阶二次多项式 `T_refute=2–3` 期。
+
+### 21. `deliverables/nightly_20261229/`（3 份，28,614 字节，本轮新增）
+
+2026-12-29 夜间自主迭代主报告、代码质量梳理（12 项问题 + 落地改动 L1–L3）与分级门控决策
+（11 条候选 6 PASS/4 FAIL/1 INCONCLUSIVE，阳性对照误杀 0/3、阴性误接受 0/2）。

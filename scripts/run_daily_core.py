@@ -324,8 +324,8 @@ def _write_report(manifest, oos, next_period, last_period, df, cols, email_statu
         "",
         "## 三、口径与降级说明",
         "",
-        f"- 本报告由 `scripts/run_daily_core.py` 生成；生产 16 步主链中的评估/深度策略优化/自学习等"
-        f"不在本次核心六段范围内，未执行。",
+        "- 本报告由 `scripts/run_daily_core.py` 生成；生产 16 步主链中的评估/深度策略优化/自学习等"
+        "不在本次核心六段范围内，未执行。",
         f"- 邮件状态：`{email_status}`（无 SMTP 凭据时如实标注，不伪装发送）。",
         "",
     ]

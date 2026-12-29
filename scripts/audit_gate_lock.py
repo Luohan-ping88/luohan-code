@@ -63,7 +63,7 @@ def _live_audit_holder():
         age = _time.time() - PRE_AUDIT_LOCK_PATH.stat().st_mtime
     except FileNotFoundError:
         return None
-    except Exception as e:  # 损坏/不可读 -> 无法判定 -> 按无人持有
+    except (OSError, ValueError) as e:  # 损坏/不可读 -> 无法判定 -> 按无人持有
         print(f"[audit_gate_lock] ⚠️ 门锁不可读（按无人持有）: {e!r}", file=sys.stderr)
         return None
     if age > PRE_AUDIT_LOCK_FRESH_SEC:
@@ -73,11 +73,16 @@ def _live_audit_holder():
         return None
     try:
         import psutil
-
+    except ImportError as e:  # 未装 psutil：无法做进程身份判定
+        print(f"[audit_gate_lock] ⚠️ 缺少 psutil，按无人持有: {e!r}", file=sys.stderr)
+        return None
+    try:
         if not psutil.pid_exists(int(pid)):
             return None
         cmd = " ".join(psutil.Process(int(pid)).cmdline() or [])
-    except Exception as e:
+    except (psutil.Error, ValueError, TypeError) as e:
+        # psutil.Error 覆盖 NoSuchProcess/AccessDenied/ZombieProcess；
+        # ValueError/TypeError：pid 非法
         print(f"[audit_gate_lock] ⚠️ 持锁进程身份判定失败（按无人持有）: {e!r}", file=sys.stderr)
         return None
     if not any(t in cmd for t in _AUDIT_CMDLINE_TOKENS):
@@ -132,8 +137,8 @@ def cmd_release(args):
     data = None
     try:
         data = __import__("json").loads(PRE_AUDIT_LOCK_PATH.read_text(encoding="utf-8"))
-    except Exception:
-        get_logger(__name__).warning('[silent-except] scripts/audit_gate_lock.py:L44 in cmd_release: Exception 异常被静默吞掉，已留痕', exc_info=True)
+    except (OSError, ValueError):
+        get_logger(__name__).warning('[silent-except] scripts/audit_gate_lock.py:L44 in cmd_release: 锁文件不可读/损坏，按无阻断标记继续 release', exc_info=True)
     if data and data.get("blocked"):
         print("LOCK_STILL_BLOCKED -> 拒绝 release（GATE_BLOCK 状态须用 block --until 覆盖或等过期）")
         return 2

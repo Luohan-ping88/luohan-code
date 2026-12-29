@@ -42,11 +42,9 @@ import json
 import os
 import shutil
 import subprocess
-import sys
+import sys as _p5_sys
 import time
 from pathlib import Path
-
-import sys as _p5_sys
 from pathlib import Path as _p5_Path
 
 _p5_root = _p5_Path(__file__).resolve().parents[1]
@@ -75,7 +73,7 @@ def _git_sha() -> str:
         return subprocess.check_output(
             ["git", "rev-parse", "HEAD"], cwd=str(ROOT), text=True
         ).strip()
-    except Exception:  # 无 git 环境下不阻断
+    except (subprocess.SubprocessError, OSError):  # 无 git / 非仓库环境下不阻断
         return "unknown"
 
 
@@ -84,7 +82,7 @@ def _git_status(paths: list[str]) -> str:
         return subprocess.check_output(
             ["git", "status", "--short", "--", *paths], cwd=str(ROOT), text=True
         ).strip()
-    except Exception:
+    except (subprocess.SubprocessError, OSError):
         return "unknown"
 
 
@@ -165,7 +163,6 @@ def _run(args, OUT_DIR, BACKUP_DIR, models_status_before, t_start) -> int:
 
     fit_frame = feats.iloc[:n_fit].reset_index(drop=True)
     hold_frame = feats.iloc[n_fit:].reset_index(drop=True)
-    raw_hold = sub.iloc[n_fit:].reset_index(drop=True)
 
     # ── 2) 拟合（parallel=False，seed 固定） ────────────────────────────
     np.random.seed(args.seed)

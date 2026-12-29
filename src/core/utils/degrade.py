@@ -70,7 +70,7 @@ def degrade(operation: str, *, reason: str = "", reraise: bool = False):
     """把操作内部异常统一登记为降级事件。"""
     try:
         yield
-    except Exception as exc:  # noqa: BLE001 - 降级入口按设计捕获全部异常
+    except Exception as exc:  # 降级入口按设计捕获全部异常（ruff.toml 未启用 BLE001）
         record_degraded(operation, exc, reason)
         if reraise:
             raise

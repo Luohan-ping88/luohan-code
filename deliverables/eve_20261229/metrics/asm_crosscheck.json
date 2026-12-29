@@ -1,0 +1,29 @@
+{
+  "note": "仓库自带 ASM（orders 0-3, pi=0.5, ln20）在同一替代生成器上的检出率",
+  "rows": [
+    {
+      "delta": 0.2,
+      "n": 1000,
+      "reps": 50,
+      "asm_detection_rate": 1.0
+    },
+    {
+      "delta": 0.2,
+      "n": 2000,
+      "reps": 30,
+      "asm_detection_rate": 1.0
+    },
+    {
+      "delta": 0.3,
+      "n": 1000,
+      "reps": 30,
+      "asm_detection_rate": 1.0
+    },
+    {
+      "delta": 0.0,
+      "n": 1000,
+      "reps": 50,
+      "asm_detection_rate": 0.0
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "what": "PL5_OFFLINE=1 离线采集真实运行读数（为 L2 补 T2 第三项必检证据）",
+  "command": "PL5_OFFLINE=1 python -c \"PL5DataCollectorV8().update_data()\"",
+  "observed": {
+    "data_source": "local_offline",
+    "records": 7823,
+    "elapsed_sec": 0.435,
+    "network_attempted": false
+  },
+  "log_excerpt": "数据更新完成: 来源=local_offline, 记录数=7823",
+  "unit_tests": "tests/unit/test_offline_mode_20261229.py 8 passed",
+  "side_effect": "无 data/ 写入（git status data models 0 行）"
+}

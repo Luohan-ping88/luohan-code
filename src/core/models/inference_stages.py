@@ -607,7 +607,11 @@ def fit_optional_model(
         model = factory()
         model.fit(data, epochs=epochs, verbose=verbose)
         return model, None
-    except Exception as exc:  # 非致命：与原 try/except 边界一致
+    except (RuntimeError, ValueError, TypeError, MemoryError, ImportError,
+            OSError, AttributeError, KeyError) as exc:
+        # 可选深度模型（torch/lightgbm）的已知失败面：训练期运行时错误、参数/形状不合法、
+        # OOM、依赖缺失、后端缺属性/键。故意不接 AssertionError/SystemExit 等程序性信号，
+        # 使其仍能上抛；「非致命」语义由调用方把 None 当作跳过。
         return None, str(exc)
 
 

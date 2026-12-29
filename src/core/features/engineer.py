@@ -33,7 +33,6 @@ from src.core.features._feature_utils import (
     _rolling_mode_smallest,
     _rolling_std_safe,
     _rolling_trend_slope,
-    _select_features_for_position,
     _vectorized_omission,
     _vectorized_rolling_kurtosis,
     _vectorized_rolling_polyfit_trend,
@@ -2072,36 +2071,26 @@ class FeatureEngineerV9:
         basic_cols = BASIC_COLS
         selected_features = []
 
-        if self.enable_parallel:
-            logger.info("并行执行特征选择...")
-            from joblib import Parallel, delayed
+        # 【P1·2026-12-29】位置级选择的调度与 RFE 结果持久化缓存见 selection_pipeline：
+        # 单次 RFE 约 140 s，日循环里 train / 样本外 / 待售预测是不同进程，进程内 LRU 无法
+        # 跨进程复用。缓存只在**父进程**读写（loky worker 继承的是建池时的环境变量）。
+        from src.core.features.selection_pipeline import select_positions
 
-            try:
-                results = Parallel(n_jobs=self.n_jobs, prefer="processes")(
-                    delayed(_select_features_for_position)(
-                        df, pos, method, optimal_features_per_pos, self.importance_analyzer
-                    )
-                    for pos in POSITIONS
-                )
+        pos_map = select_positions(
+            df,
+            POSITIONS,
+            optimal_features_per_pos,
+            method,
+            feature_cols,
+            enable_parallel=self.enable_parallel,
+            n_jobs=self.n_jobs,
+            analyzer=self.importance_analyzer,
+            log=logger,
+        )
 
-                for pos_features in results:
-                    selected_features.extend(pos_features)
-            except Exception as parallel_error:  # 边界统一捕获异常并记录（含异常对象）
-                logger.warning(f"joblib.Parallel执行失败，降级为串行执行: {parallel_error}")
-                for pos in POSITIONS:
-                    try:
-                        pos_features = _select_features_for_position(
-                            df, pos, method, optimal_features_per_pos, self.importance_analyzer
-                        )
-                        selected_features.extend(pos_features)
-                    except Exception as e:  # 边界统一捕获异常并记录（含异常对象）
-                        logger.error(f"位置 {pos} 特征选择失败: {e}")
-        else:
-            for pos in POSITIONS:
-                pos_features = _select_features_for_position(
-                    df, pos, method, optimal_features_per_pos, self.importance_analyzer
-                )
-                selected_features.extend(pos_features)
+        # 严格按 POSITIONS 顺序合并，保持截断语义与改动前一致
+        for pos in POSITIONS:
+            selected_features.extend(pos_map.get(pos, []))
 
         # 去重并限制数量
         selected_features = list(dict.fromkeys(selected_features))[:n_features]

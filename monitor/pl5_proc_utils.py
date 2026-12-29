@@ -166,6 +166,19 @@ def cycle_launch_lock(timeout: float = 3.0):
                     time.sleep(0.05)
             if not acquired:
                 raise CycleLaunchLockBusy("cycle_launch lock busy (another launcher active)")
+            # 【自愈层口径对齐】持有期间必须刷新锁文件 mtime：cycle_recovery 以
+            # 「mtime 超过 STALE_LOCK_SEC(15min) ⇒ 无持有者」判陈旧并删除该文件；
+            # 而本锁只在「判活 + 拉起」窗口内持有、从不写文件 ⇒ 不刷新时 mtime
+            # 永远停在创建时刻，仍被持有的锁会被误删。POSIX 上 unlink 成功后新
+            # 进程可重建同名文件并再次加锁 ⇒ 两个启动器同时拉起周期（双拉 ⇒
+            # 并发写 workflow_state/归档）。刷新后「新鲜 ⇒ 可能被持有」成立，
+            # 陈旧判定等价于「近 15 分钟无人加过锁」。
+            try:
+                os.utime(str(_CYCLE_LAUNCH_LOCK_PATH), None)
+            except OSError as _ut_e:
+                _LOGGER.warning(
+                    "cycle_launch 锁 mtime 刷新失败(自愈层可能误删旧锁): %r", _ut_e
+                )
             try:
                 yield
             finally:

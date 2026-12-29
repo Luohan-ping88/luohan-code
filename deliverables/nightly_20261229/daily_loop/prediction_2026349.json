@@ -1,0 +1,2265 @@
+{
+  "period": "2026349",
+  "based_on_period": "2026348",
+  "predictions": {
+    "wan": {
+      "top_k": [
+        2,
+        4,
+        3,
+        1,
+        5,
+        8,
+        7,
+        0
+      ],
+      "probabilities": [
+        0.10275407909298327,
+        0.10184061219302293,
+        0.10077239698217426,
+        0.10076875947890018,
+        0.10060320191394254,
+        0.10040223618058122,
+        0.09981480744490573,
+        0.09878597412741547
+      ],
+      "uncertainty": 0.9999322162927284,
+      "weights_used": {
+        "stacking": 0.20861357076712161,
+        "hmm": 0.15596798113111177,
+        "copula": 0.12576523315868302,
+        "bsts": 0.12576523315868302,
+        "mamba": 0.2554589988773254,
+        "itransformer": 0.12842898290707522
+      },
+      "temperature": 1.9986598487000438,
+      "ensemble_method": "weighted_average",
+      "fusion_mode": "consensus",
+      "weights_effective": {
+        "stacking": 0.20861357076712161,
+        "hmm": 0.15596798113111177,
+        "copula": 0.12576523315868302,
+        "bsts": 0.12576523315868302,
+        "mamba": 0.2554589988773254,
+        "itransformer": 0.12842898290707522
+      },
+      "abstained_models": [],
+      "strategy_driven": false,
+      "fused_probs": [
+        0.09878597412741547,
+        0.10076875947890018,
+        0.10275407909298327,
+        0.10077239698217426,
+        0.10184061219302293,
+        0.10060320191394254,
+        0.09760308010405164,
+        0.09981480744490573,
+        0.10040223618058122,
+        0.09665485248202273
+      ],
+      "fused_probs_shrunk": [
+        0.09939501734045016,
+        0.10038756647945661,
+        0.10137164781778266,
+        0.10038937833468015,
+        0.10092005327048878,
+        0.10030506693712164,
+        0.09879813168725748,
+        0.09991126485376445,
+        0.10020483176614561,
+        0.09831704151285255
+      ],
+      "shrink_alpha": 0.5,
+      "_swb_blend": null,
+      "model_top_k": {
+        "stacking": [
+          4,
+          8,
+          1,
+          2,
+          7,
+          3,
+          5,
+          0
+        ],
+        "hmm": [
+          2,
+          7,
+          3,
+          6,
+          1,
+          8,
+          4,
+          5
+        ],
+        "copula": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "bsts": [
+          8,
+          4,
+          5,
+          2,
+          9,
+          3,
+          6,
+          0
+        ],
+        "mamba": [
+          4,
+          6,
+          0,
+          2,
+          8,
+          7,
+          9,
+          1
+        ],
+        "itransformer": [
+          3,
+          2,
+          5,
+          1,
+          4,
+          7,
+          9,
+          8
+        ]
+      },
+      "signal_score": 0.0023,
+      "conviction": "none",
+      "conformal_source": "error",
+      "_bayesian_report": {
+        "calibrated": [
+          0.12260247804157973,
+          0.12506329699552376,
+          0.12752726120239785,
+          0.12506781147158402,
+          0.126393564779061,
+          0.12485782483308747,
+          0.0,
+          0.12387935479792321,
+          0.12460840787760186,
+          0.0
+        ],
+        "shift": null
+      },
+      "_runtime_conclusions": {
+        "signal_verdict": "BELOW_GATE",
+        "signal_fdr_edge": false,
+        "signal_perm_passed": false,
+        "signal_best_threshold": 0.1453,
+        "signal_coverage": 0.4016393442622951,
+        "drift_level": "stable",
+        "drift_score": 0.07181,
+        "horizon_drift_edge": false,
+        "horizon_drift_verdict": "未检测到可用信号: 多视界近因命中率均≈0.80 基线, 高漂移子集亦未突破, 且(超超长期)平稳性结论见 Part C。分布漂移在此数据上不构成可 exploit 的预测信号, 机制已活, 未来出现 FDR 通过边缘会自动动作。",
+        "iid_breakout_alert": false,
+        "iid_holds": true,
+        "iid_oos_breakout": false,
+        "iid_departure_lenses": []
+      },
+      "_short_window_break": {
+        "generated_at": "2026-11-29T23:27:09.341830+08:00",
+        "period": "2026319",
+        "short_window": 10,
+        "reference_windows": [
+          15,
+          20
+        ],
+        "position_consensus_min": 2,
+        "breakout_layer": "C_change_aware",
+        "breakout_detected": true,
+        "breakout_positions": {
+          "qian": {
+            "layer": "C_change_aware",
+            "structure_level": "high",
+            "current_S": 0.5926657840165676,
+            "gain_p_high_vs_low": 0.9044552263018275,
+            "layer_hit_rate": {
+              "low": 0.7949846018477783,
+              "mid": 0.8011049723756906,
+              "high": 0.7963570127504553
+            },
+            "mean_kl_vs_uniform": 0.5442918475096751,
+            "quantiles": [
+              0.47469503945243785,
+              0.5926657840165676
+            ],
+            "direction": "over",
+            "deviation_strength": 0.23570226039551587,
+            "over_digits": [
+              0,
+              4,
+              7
+            ],
+            "under_digits": [
+              1,
+              2,
+              8,
+              9
+            ],
+            "adj_p_value": 0.4381065154042014,
+            "pattern_exhausted": false,
+            "exhausted_digits": [],
+            "exhaustion_kind": null
+          },
+          "ge": {
+            "layer": "C_change_aware",
+            "structure_level": "high",
+            "current_S": 0.7243354314427665,
+            "gain_p_high_vs_low": 0.1845403526470244,
+            "layer_hit_rate": {
+              "low": 0.7975277067348678,
+              "mid": 0.8074464084242197,
+              "high": 0.8123167155425219
+            },
+            "mean_kl_vs_uniform": 0.5438597305642904,
+            "quantiles": [
+              0.47469503945243785,
+              0.5926657840165676
+            ],
+            "direction": "over",
+            "deviation_strength": 1.1785113019775793,
+            "over_digits": [
+              7,
+              8
+            ],
+            "under_digits": [
+              0,
+              1,
+              2,
+              5
+            ],
+            "adj_p_value": 0.4381065154042014,
+            "pattern_exhausted": false,
+            "exhausted_digits": [],
+            "exhaustion_kind": null
+          }
+        },
+        "n_primary_significant": 0,
+        "n_conditional_significant": 2,
+        "structure_level_consensus": true,
+        "high_structure_positions": [
+          "qian",
+          "ge"
+        ],
+        "per_position_short": {
+          "wan": {
+            "primary_significant": false,
+            "primary": {
+              "p_value": 0.7399182920946537,
+              "adj_p_value": 0.7399182920946537,
+              "fdr_significant": false,
+              "deviation_strength": -0.7071067811865476,
+              "over_digits": [
+                1,
+                5,
+                8
+              ],
+              "under_digits": [
+                2,
+                3,
+                6
+              ]
+            },
+            "conditional_edge": {
+              "available": true,
+              "lag": 1,
+              "roll_W": 60,
+              "n": 7733,
+              "current_structure_level": "mid",
+              "current_S": 0.47469503945243785,
+              "quantiles": [
+                0.47469503945243785,
+                0.5926657840165676
+              ],
+              "layer_hit_rate": {
+                "low": 0.8000912825193975,
+                "mid": 0.7967975600457491,
+                "high": 0.7999314833847208
+              },
+              "gain_p_high_vs_low": 0.9887236688431829,
+              "mean_kl_vs_uniform": 0.5497954201196843,
+              "edge": false
+            }
+          },
+          "qian": {
+            "primary_significant": false,
+            "primary": {
+              "p_value": 0.35048521232336116,
+              "adj_p_value": 0.4381065154042014,
+              "fdr_significant": false,
+              "deviation_strength": 0.23570226039551587,
+              "over_digits": [
+                0,
+                4,
+                7
+              ],
+              "under_digits": [
+                1,
+                2,
+                8,
+                9
+              ]
+            },
+            "conditional_edge": {
+              "available": true,
+              "lag": 1,
+              "roll_W": 60,
+              "n": 7733,
+              "current_structure_level": "high",
+              "current_S": 0.5926657840165676,
+              "quantiles": [
+                0.47469503945243785,
+                0.5926657840165676
+              ],
+              "layer_hit_rate": {
+                "low": 0.7949846018477783,
+                "mid": 0.8011049723756906,
+                "high": 0.7963570127504553
+              },
+              "gain_p_high_vs_low": 0.9044552263018275,
+              "mean_kl_vs_uniform": 0.5442918475096751,
+              "edge": true
+            }
+          },
+          "bai": {
+            "primary_significant": false,
+            "primary": {
+              "p_value": 0.35048521232336116,
+              "adj_p_value": 0.4381065154042014,
+              "fdr_significant": false,
+              "deviation_strength": 0.23570226039551587,
+              "over_digits": [
+                0,
+                2,
+                3
+              ],
+              "under_digits": [
+                5,
+                7,
+                8,
+                9
+              ]
+            },
+            "conditional_edge": {
+              "available": true,
+              "lag": 1,
+              "roll_W": 60,
+              "n": 7733,
+              "current_structure_level": "mid",
+              "current_S": 0.5007099276319631,
+              "quantiles": [
+                0.47469503945243785,
+                0.5926657840165676
+              ],
+              "layer_hit_rate": {
+                "low": 0.7842287694974004,
+                "mid": 0.8092081031307551,
+                "high": 0.7985239852398524
+              },
+              "gain_p_high_vs_low": 0.21373782072639713,
+              "mean_kl_vs_uniform": 0.5442619338110769,
+              "edge": false
+            }
+          },
+          "shi": {
+            "primary_significant": false,
+            "primary": {
+              "p_value": 0.35048521232336116,
+              "adj_p_value": 0.4381065154042014,
+              "fdr_significant": false,
+              "deviation_strength": 0.23570226039551587,
+              "over_digits": [
+                0,
+                4,
+                6
+              ],
+              "under_digits": [
+                1,
+                3,
+                8,
+                9
+              ]
+            },
+            "conditional_edge": {
+              "available": true,
+              "lag": 1,
+              "roll_W": 60,
+              "n": 7733,
+              "current_structure_level": "mid",
+              "current_S": 0.5200933068672913,
+              "quantiles": [
+                0.47469503945243785,
+                0.5926657840165676
+              ],
+              "layer_hit_rate": {
+                "low": 0.7983193277310925,
+                "mid": 0.8001456133964324,
+                "high": 0.7820183486238532
+              },
+              "gain_p_high_vs_low": 0.15990119464619879,
+              "mean_kl_vs_uniform": 0.5451765249039617,
+              "edge": false
+            }
+          },
+          "ge": {
+            "primary_significant": false,
+            "primary": {
+              "p_value": 0.12232522803866251,
+              "adj_p_value": 0.4381065154042014,
+              "fdr_significant": false,
+              "deviation_strength": 1.1785113019775793,
+              "over_digits": [
+                7,
+                8
+              ],
+              "under_digits": [
+                0,
+                1,
+                2,
+                5
+              ]
+            },
+            "conditional_edge": {
+              "available": true,
+              "lag": 1,
+              "roll_W": 60,
+              "n": 7733,
+              "current_structure_level": "high",
+              "current_S": 0.7243354314427665,
+              "quantiles": [
+                0.47469503945243785,
+                0.5926657840165676
+              ],
+              "layer_hit_rate": {
+                "low": 0.7975277067348678,
+                "mid": 0.8074464084242197,
+                "high": 0.8123167155425219
+              },
+              "gain_p_high_vs_low": 0.1845403526470244,
+              "mean_kl_vs_uniform": 0.5438597305642904,
+              "edge": true
+            }
+          }
+        }
+      }
+    },
+    "qian": {
+      "top_k": [
+        7,
+        4,
+        1,
+        2,
+        6,
+        8,
+        5,
+        9
+      ],
+      "probabilities": [
+        0.10258496454871373,
+        0.10224653519906027,
+        0.10201724730648418,
+        0.10201072422147678,
+        0.10082648919298108,
+        0.09864731183881503,
+        0.09863803905585027,
+        0.09855621318128253
+      ],
+      "uncertainty": 0.9999074227405207,
+      "weights_used": {
+        "stacking": 0.227718530898163,
+        "hmm": 0.14933266981437057,
+        "copula": 0.11959561155460242,
+        "bsts": 0.1143505284103115,
+        "mamba": 0.2573894331658739,
+        "itransformer": 0.13161322615667861
+      },
+      "temperature": 1.9984882548836098,
+      "ensemble_method": "weighted_average",
+      "fusion_mode": "consensus",
+      "weights_effective": {
+        "stacking": 0.227718530898163,
+        "hmm": 0.14933266981437057,
+        "copula": 0.11959561155460242,
+        "bsts": 0.1143505284103115,
+        "mamba": 0.2573894331658739,
+        "itransformer": 0.13161322615667861
+      },
+      "abstained_models": [],
+      "strategy_driven": false,
+      "fused_probs": [
+        0.09652397872053232,
+        0.10201724730648418,
+        0.10201072422147678,
+        0.09794849673480391,
+        0.10224653519906027,
+        0.09863803905585027,
+        0.10082648919298108,
+        0.10258496454871373,
+        0.09864731183881503,
+        0.09855621318128253
+      ],
+      "fused_probs_shrunk": [
+        0.09825185681617558,
+        0.10100897393783725,
+        0.1010057445787153,
+        0.09897421059414828,
+        0.10112242110802187,
+        0.0993219811989813,
+        0.1004177489508498,
+        0.101289637156519,
+        0.09932664962882817,
+        0.0992807760299234
+      ],
+      "shrink_alpha": 0.5,
+      "_swb_blend": null,
+      "model_top_k": {
+        "stacking": [
+          4,
+          8,
+          9,
+          2,
+          1,
+          7,
+          3,
+          5
+        ],
+        "hmm": [
+          7,
+          2,
+          3,
+          6,
+          8,
+          1,
+          4,
+          5
+        ],
+        "copula": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "bsts": [
+          9,
+          4,
+          3,
+          8,
+          7,
+          1,
+          6,
+          2
+        ],
+        "mamba": [
+          6,
+          2,
+          9,
+          7,
+          1,
+          0,
+          4,
+          8
+        ],
+        "itransformer": [
+          2,
+          9,
+          1,
+          5,
+          4,
+          0,
+          6,
+          7
+        ]
+      },
+      "signal_score": 0.0025,
+      "conviction": "none",
+      "conformal_source": "error",
+      "_bayesian_report": {
+        "calibrated": [
+          0.0,
+          0.12664650703776295,
+          0.12663840913321142,
+          0.0,
+          0.12693115018848014,
+          0.12245148185530272,
+          0.12516827311375806,
+          0.12735128400059828,
+          0.12246299329678946,
+          0.12234990137285566
+        ],
+        "shift": null
+      },
+      "_runtime_conclusions": {
+        "signal_verdict": "BELOW_GATE",
+        "signal_fdr_edge": false,
+        "signal_perm_passed": false,
+        "signal_best_threshold": 0.1453,
+        "signal_coverage": 0.4016393442622951,
+        "drift_level": "stable",
+        "drift_score": 0.07181,
+        "horizon_drift_edge": false,
+        "horizon_drift_verdict": "未检测到可用信号: 多视界近因命中率均≈0.80 基线, 高漂移子集亦未突破, 且(超超长期)平稳性结论见 Part C。分布漂移在此数据上不构成可 exploit 的预测信号, 机制已活, 未来出现 FDR 通过边缘会自动动作。",
+        "iid_breakout_alert": false,
+        "iid_holds": true,
+        "iid_oos_breakout": false,
+        "iid_departure_lenses": []
+      },
+      "_short_window_break": {
+        "generated_at": "2026-11-29T23:27:09.341830+08:00",
+        "period": "2026319",
+        "short_window": 10,
+        "reference_windows": [
+          15,
+          20
+        ],
+        "position_consensus_min": 2,
+        "breakout_layer": "C_change_aware",
+        "breakout_detected": true,
+        "breakout_positions": {
+          "qian": {
+            "layer": "C_change_aware",
+            "structure_level": "high",
+            "current_S": 0.5926657840165676,
+            "gain_p_high_vs_low": 0.9044552263018275,
+            "layer_hit_rate": {
+              "low": 0.7949846018477783,
+              "mid": 0.8011049723756906,
+              "high": 0.7963570127504553
+            },
+            "mean_kl_vs_uniform": 0.5442918475096751,
+            "quantiles": [
+              0.47469503945243785,
+              0.5926657840165676
+            ],
+            "direction": "over",
+            "deviation_strength": 0.23570226039551587,
+            "over_digits": [
+              0,
+              4,
+              7
+            ],
+            "under_digits": [
+              1,
+              2,
+              8,
+              9
+            ],
+            "adj_p_value": 0.4381065154042014,
+            "pattern_exhausted": false,
+            "exhausted_digits": [],
+            "exhaustion_kind": null
+          },
+          "ge": {
+            "layer": "C_change_aware",
+            "structure_level": "high",
+            "current_S": 0.7243354314427665,
+            "gain_p_high_vs_low": 0.1845403526470244,
+            "layer_hit_rate": {
+              "low": 0.7975277067348678,
+              "mid": 0.8074464084242197,
+              "high": 0.8123167155425219
+            },
+            "mean_kl_vs_uniform": 0.5438597305642904,
+            "quantiles": [
+              0.47469503945243785,
+              0.5926657840165676
+            ],
+            "direction": "over",
+            "deviation_strength": 1.1785113019775793,
+            "over_digits": [
+              7,
+              8
+            ],
+            "under_digits": [
+              0,
+              1,
+              2,
+              5
+            ],
+            "adj_p_value": 0.4381065154042014,
+            "pattern_exhausted": false,
+            "exhausted_digits": [],
+            "exhaustion_kind": null
+          }
+        },
+        "n_primary_significant": 0,
+        "n_conditional_significant": 2,
+        "structure_level_consensus": true,
+        "high_structure_positions": [
+          "qian",
+          "ge"
+        ],
+        "per_position_short": {
+          "wan": {
+            "primary_significant": false,
+            "primary": {
+              "p_value": 0.7399182920946537,
+              "adj_p_value": 0.7399182920946537,
+              "fdr_significant": false,
+              "deviation_strength": -0.7071067811865476,
+              "over_digits": [
+                1,
+                5,
+                8
+              ],
+              "under_digits": [
+                2,
+                3,
+                6
+              ]
+            },
+            "conditional_edge": {
+              "available": true,
+              "lag": 1,
+              "roll_W": 60,
+              "n": 7733,
+              "current_structure_level": "mid",
+              "current_S": 0.47469503945243785,
+              "quantiles": [
+                0.47469503945243785,
+                0.5926657840165676
+              ],
+              "layer_hit_rate": {
+                "low": 0.8000912825193975,
+                "mid": 0.7967975600457491,
+                "high": 0.7999314833847208
+              },
+              "gain_p_high_vs_low": 0.9887236688431829,
+              "mean_kl_vs_uniform": 0.5497954201196843,
+              "edge": false
+            }
+          },
+          "qian": {
+            "primary_significant": false,
+            "primary": {
+              "p_value": 0.35048521232336116,
+              "adj_p_value": 0.4381065154042014,
+              "fdr_significant": false,
+              "deviation_strength": 0.23570226039551587,
+              "over_digits": [
+                0,
+                4,
+                7
+              ],
+              "under_digits": [
+                1,
+                2,
+                8,
+                9
+              ]
+            },
+            "conditional_edge": {
+              "available": true,
+              "lag": 1,
+              "roll_W": 60,
+              "n": 7733,
+              "current_structure_level": "high",
+              "current_S": 0.5926657840165676,
+              "quantiles": [
+                0.47469503945243785,
+                0.5926657840165676
+              ],
+              "layer_hit_rate": {
+                "low": 0.7949846018477783,
+                "mid": 0.8011049723756906,
+                "high": 0.7963570127504553
+              },
+              "gain_p_high_vs_low": 0.9044552263018275,
+              "mean_kl_vs_uniform": 0.5442918475096751,
+              "edge": true
+            }
+          },
+          "bai": {
+            "primary_significant": false,
+            "primary": {
+              "p_value": 0.35048521232336116,
+              "adj_p_value": 0.4381065154042014,
+              "fdr_significant": false,
+              "deviation_strength": 0.23570226039551587,
+              "over_digits": [
+                0,
+                2,
+                3
+              ],
+              "under_digits": [
+                5,
+                7,
+                8,
+                9
+              ]
+            },
+            "conditional_edge": {
+              "available": true,
+              "lag": 1,
+              "roll_W": 60,
+              "n": 7733,
+              "current_structure_level": "mid",
+              "current_S": 0.5007099276319631,
+              "quantiles": [
+                0.47469503945243785,
+                0.5926657840165676
+              ],
+              "layer_hit_rate": {
+                "low": 0.7842287694974004,
+                "mid": 0.8092081031307551,
+                "high": 0.7985239852398524
+              },
+              "gain_p_high_vs_low": 0.21373782072639713,
+              "mean_kl_vs_uniform": 0.5442619338110769,
+              "edge": false
+            }
+          },
+          "shi": {
+            "primary_significant": false,
+            "primary": {
+              "p_value": 0.35048521232336116,
+              "adj_p_value": 0.4381065154042014,
+              "fdr_significant": false,
+              "deviation_strength": 0.23570226039551587,
+              "over_digits": [
+                0,
+                4,
+                6
+              ],
+              "under_digits": [
+                1,
+                3,
+                8,
+                9
+              ]
+            },
+            "conditional_edge": {
+              "available": true,
+              "lag": 1,
+              "roll_W": 60,
+              "n": 7733,
+              "current_structure_level": "mid",
+              "current_S": 0.5200933068672913,
+              "quantiles": [
+                0.47469503945243785,
+                0.5926657840165676
+              ],
+              "layer_hit_rate": {
+                "low": 0.7983193277310925,
+                "mid": 0.8001456133964324,
+                "high": 0.7820183486238532
+              },
+              "gain_p_high_vs_low": 0.15990119464619879,
+              "mean_kl_vs_uniform": 0.5451765249039617,
+              "edge": false
+            }
+          },
+          "ge": {
+            "primary_significant": false,
+            "primary": {
+              "p_value": 0.12232522803866251,
+              "adj_p_value": 0.4381065154042014,
+              "fdr_significant": false,
+              "deviation_strength": 1.1785113019775793,
+              "over_digits": [
+                7,
+                8
+              ],
+              "under_digits": [
+                0,
+                1,
+                2,
+                5
+              ]
+            },
+            "conditional_edge": {
+              "available": true,
+              "lag": 1,
+              "roll_W": 60,
+              "n": 7733,
+              "current_structure_level": "high",
+              "current_S": 0.7243354314427665,
+              "quantiles": [
+                0.47469503945243785,
+                0.5926657840165676
+              ],
+              "layer_hit_rate": {
+                "low": 0.7975277067348678,
+                "mid": 0.8074464084242197,
+                "high": 0.8123167155425219
+              },
+              "gain_p_high_vs_low": 0.1845403526470244,
+              "mean_kl_vs_uniform": 0.5438597305642904,
+              "edge": true
+            }
+          }
+        }
+      }
+    },
+    "bai": {
+      "top_k": [
+        5,
+        4,
+        3,
+        9,
+        8,
+        2,
+        1,
+        6
+      ],
+      "probabilities": [
+        0.10219388287825759,
+        0.102173530026721,
+        0.10204005667430187,
+        0.10096422158546467,
+        0.10089073575432715,
+        0.10080291838288008,
+        0.09897471605860339,
+        0.09825211786685674
+      ],
+      "uncertainty": 0.9999126332456261,
+      "weights_used": {
+        "stacking": 0.2262519640633179,
+        "hmm": 0.1458926693488165,
+        "copula": 0.1290080402221761,
+        "bsts": 0.12774142097198454,
+        "mamba": 0.2403392055321901,
+        "itransformer": 0.13076669986151482
+      },
+      "temperature": 1.9990908451946805,
+      "ensemble_method": "weighted_average",
+      "fusion_mode": "consensus",
+      "weights_effective": {
+        "stacking": 0.2262519640633179,
+        "hmm": 0.1458926693488165,
+        "copula": 0.1290080402221761,
+        "bsts": 0.12774142097198454,
+        "mamba": 0.2403392055321901,
+        "itransformer": 0.13076669986151482
+      },
+      "abstained_models": [],
+      "strategy_driven": false,
+      "fused_probs": [
+        0.09659722453717907,
+        0.09897471605860339,
+        0.10080291838288008,
+        0.10204005667430187,
+        0.102173530026721,
+        0.10219388287825759,
+        0.09825211786685674,
+        0.09711059623540837,
+        0.10089073575432715,
+        0.10096422158546467
+      ],
+      "fused_probs_shrunk": [
+        0.09828883861827058,
+        0.09949104937331488,
+        0.1004057147743963,
+        0.1010199676018747,
+        0.1010860155236326,
+        0.10109608313223274,
+        0.09912720012745284,
+        0.09854967346288765,
+        0.10044944092117614,
+        0.1004860164647616
+      ],
+      "shrink_alpha": 0.5,
+      "_swb_blend": null,
+      "model_top_k": {
+        "stacking": [
+          4,
+          8,
+          3,
+          1,
+          9,
+          0,
+          5,
+          2
+        ],
+        "hmm": [
+          7,
+          2,
+          3,
+          6,
+          8,
+          1,
+          4,
+          5
+        ],
+        "copula": [
+          9,
+          8,
+          7,
+          6,
+          5,
+          4,
+          3,
+          2
+        ],
+        "bsts": [
+          4,
+          9,
+          8,
+          3,
+          1,
+          2,
+          6,
+          5
+        ],
+        "mamba": [
+          5,
+          8,
+          1,
+          6,
+          4,
+          0,
+          9,
+          3
+        ],
+        "itransformer": [
+          8,
+          3,
+          4,
+          9,
+          2,
+          5,
+          0,
+          7
+        ]
+      },
+      "signal_score": 0.0024,
+      "conviction": "none",
+      "conformal_source": "error",
+      "_bayesian_report": {
+        "calibrated": [
+          0.0,
+          0.1227529158887762,
+          0.12502033503455806,
+          0.12655468985442705,
+          0.12672022953825093,
+          0.12674547206454712,
+          0.12185671695449142,
+          0.0,
+          0.12512925010741802,
+          0.12522039055629083
+        ],
+        "shift": null
+      },
+      "_runtime_conclusions": {
+        "signal_verdict": "BELOW_GATE",
+        "signal_fdr_edge": false,
+        "signal_perm_passed": false,
+        "signal_best_threshold": 0.1453,
+        "signal_coverage": 0.4016393442622951,
+        "drift_level": "stable",
+        "drift_score": 0.07181,
+        "horizon_drift_edge": false,
+        "horizon_drift_verdict": "未检测到可用信号: 多视界近因命中率均≈0.80 基线, 高漂移子集亦未突破, 且(超超长期)平稳性结论见 Part C。分布漂移在此数据上不构成可 exploit 的预测信号, 机制已活, 未来出现 FDR 通过边缘会自动动作。",
+        "iid_breakout_alert": false,
+        "iid_holds": true,
+        "iid_oos_breakout": false,
+        "iid_departure_lenses": []
+      },
+      "_short_window_break": {
+        "generated_at": "2026-11-29T23:27:09.341830+08:00",
+        "period": "2026319",
+        "short_window": 10,
+        "reference_windows": [
+          15,
+          20
+        ],
+        "position_consensus_min": 2,
+        "breakout_layer": "C_change_aware",
+        "breakout_detected": true,
+        "breakout_positions": {
+          "qian": {
+            "layer": "C_change_aware",
+            "structure_level": "high",
+            "current_S": 0.5926657840165676,
+            "gain_p_high_vs_low": 0.9044552263018275,
+            "layer_hit_rate": {
+              "low": 0.7949846018477783,
+              "mid": 0.8011049723756906,
+              "high": 0.7963570127504553
+            },
+            "mean_kl_vs_uniform": 0.5442918475096751,
+            "quantiles": [
+              0.47469503945243785,
+              0.5926657840165676
+            ],
+            "direction": "over",
+            "deviation_strength": 0.23570226039551587,
+            "over_digits": [
+              0,
+              4,
+              7
+            ],
+            "under_digits": [
+              1,
+              2,
+              8,
+              9
+            ],
+            "adj_p_value": 0.4381065154042014,
+            "pattern_exhausted": false,
+            "exhausted_digits": [],
+            "exhaustion_kind": null
+          },
+          "ge": {
+            "layer": "C_change_aware",
+            "structure_level": "high",
+            "current_S": 0.7243354314427665,
+            "gain_p_high_vs_low": 0.1845403526470244,
+            "layer_hit_rate": {
+              "low": 0.7975277067348678,
+              "mid": 0.8074464084242197,
+              "high": 0.8123167155425219
+            },
+            "mean_kl_vs_uniform": 0.5438597305642904,
+            "quantiles": [
+              0.47469503945243785,
+              0.5926657840165676
+            ],
+            "direction": "over",
+            "deviation_strength": 1.1785113019775793,
+            "over_digits": [
+              7,
+              8
+            ],
+            "under_digits": [
+              0,
+              1,
+              2,
+              5
+            ],
+            "adj_p_value": 0.4381065154042014,
+            "pattern_exhausted": false,
+            "exhausted_digits": [],
+            "exhaustion_kind": null
+          }
+        },
+        "n_primary_significant": 0,
+        "n_conditional_significant": 2,
+        "structure_level_consensus": true,
+        "high_structure_positions": [
+          "qian",
+          "ge"
+        ],
+        "per_position_short": {
+          "wan": {
+            "primary_significant": false,
+            "primary": {
+              "p_value": 0.7399182920946537,
+              "adj_p_value": 0.7399182920946537,
+              "fdr_significant": false,
+              "deviation_strength": -0.7071067811865476,
+              "over_digits": [
+                1,
+                5,
+                8
+              ],
+              "under_digits": [
+                2,
+                3,
+                6
+              ]
+            },
+            "conditional_edge": {
+              "available": true,
+              "lag": 1,
+              "roll_W": 60,
+              "n": 7733,
+              "current_structure_level": "mid",
+              "current_S": 0.47469503945243785,
+              "quantiles": [
+                0.47469503945243785,
+                0.5926657840165676
+              ],
+              "layer_hit_rate": {
+                "low": 0.8000912825193975,
+                "mid": 0.7967975600457491,
+                "high": 0.7999314833847208
+              },
+              "gain_p_high_vs_low": 0.9887236688431829,
+              "mean_kl_vs_uniform": 0.5497954201196843,
+              "edge": false
+            }
+          },
+          "qian": {
+            "primary_significant": false,
+            "primary": {
+              "p_value": 0.35048521232336116,
+              "adj_p_value": 0.4381065154042014,
+              "fdr_significant": false,
+              "deviation_strength": 0.23570226039551587,
+              "over_digits": [
+                0,
+                4,
+                7
+              ],
+              "under_digits": [
+                1,
+                2,
+                8,
+                9
+              ]
+            },
+            "conditional_edge": {
+              "available": true,
+              "lag": 1,
+              "roll_W": 60,
+              "n": 7733,
+              "current_structure_level": "high",
+              "current_S": 0.5926657840165676,
+              "quantiles": [
+                0.47469503945243785,
+                0.5926657840165676
+              ],
+              "layer_hit_rate": {
+                "low": 0.7949846018477783,
+                "mid": 0.8011049723756906,
+                "high": 0.7963570127504553
+              },
+              "gain_p_high_vs_low": 0.9044552263018275,
+              "mean_kl_vs_uniform": 0.5442918475096751,
+              "edge": true
+            }
+          },
+          "bai": {
+            "primary_significant": false,
+            "primary": {
+              "p_value": 0.35048521232336116,
+              "adj_p_value": 0.4381065154042014,
+              "fdr_significant": false,
+              "deviation_strength": 0.23570226039551587,
+              "over_digits": [
+                0,
+                2,
+                3
+              ],
+              "under_digits": [
+                5,
+                7,
+                8,
+                9
+              ]
+            },
+            "conditional_edge": {
+              "available": true,
+              "lag": 1,
+              "roll_W": 60,
+              "n": 7733,
+              "current_structure_level": "mid",
+              "current_S": 0.5007099276319631,
+              "quantiles": [
+                0.47469503945243785,
+                0.5926657840165676
+              ],
+              "layer_hit_rate": {
+                "low": 0.7842287694974004,
+                "mid": 0.8092081031307551,
+                "high": 0.7985239852398524
+              },
+              "gain_p_high_vs_low": 0.21373782072639713,
+              "mean_kl_vs_uniform": 0.5442619338110769,
+              "edge": false
+            }
+          },
+          "shi": {
+            "primary_significant": false,
+            "primary": {
+              "p_value": 0.35048521232336116,
+              "adj_p_value": 0.4381065154042014,
+              "fdr_significant": false,
+              "deviation_strength": 0.23570226039551587,
+              "over_digits": [
+                0,
+                4,
+                6
+              ],
+              "under_digits": [
+                1,
+                3,
+                8,
+                9
+              ]
+            },
+            "conditional_edge": {
+              "available": true,
+              "lag": 1,
+              "roll_W": 60,
+              "n": 7733,
+              "current_structure_level": "mid",
+              "current_S": 0.5200933068672913,
+              "quantiles": [
+                0.47469503945243785,
+                0.5926657840165676
+              ],
+              "layer_hit_rate": {
+                "low": 0.7983193277310925,
+                "mid": 0.8001456133964324,
+                "high": 0.7820183486238532
+              },
+              "gain_p_high_vs_low": 0.15990119464619879,
+              "mean_kl_vs_uniform": 0.5451765249039617,
+              "edge": false
+            }
+          },
+          "ge": {
+            "primary_significant": false,
+            "primary": {
+              "p_value": 0.12232522803866251,
+              "adj_p_value": 0.4381065154042014,
+              "fdr_significant": false,
+              "deviation_strength": 1.1785113019775793,
+              "over_digits": [
+                7,
+                8
+              ],
+              "under_digits": [
+                0,
+                1,
+                2,
+                5
+              ]
+            },
+            "conditional_edge": {
+              "available": true,
+              "lag": 1,
+              "roll_W": 60,
+              "n": 7733,
+              "current_structure_level": "high",
+              "current_S": 0.7243354314427665,
+              "quantiles": [
+                0.47469503945243785,
+                0.5926657840165676
+              ],
+              "layer_hit_rate": {
+                "low": 0.7975277067348678,
+                "mid": 0.8074464084242197,
+                "high": 0.8123167155425219
+              },
+              "gain_p_high_vs_low": 0.1845403526470244,
+              "mean_kl_vs_uniform": 0.5438597305642904,
+              "edge": true
+            }
+          }
+        }
+      }
+    },
+    "shi": {
+      "top_k": [
+        4,
+        3,
+        0,
+        8,
+        6,
+        2,
+        5,
+        1
+      ],
+      "probabilities": [
+        0.10192310567983721,
+        0.10133429135286368,
+        0.10118941029864227,
+        0.10051164908913733,
+        0.10035820366256143,
+        0.10019372404940836,
+        0.09993848898093544,
+        0.09973025255198617
+      ],
+      "uncertainty": 0.9999545824634827,
+      "weights_used": {
+        "stacking": 0.23858709906943534,
+        "hmm": 0.14173020644169412,
+        "copula": 0.11971060427068216,
+        "bsts": 0.1355952076847053,
+        "mamba": 0.24296661695951632,
+        "itransformer": 0.12141026557396672
+      },
+      "temperature": 1.9988801652355987,
+      "ensemble_method": "weighted_average",
+      "fusion_mode": "consensus",
+      "weights_effective": {
+        "stacking": 0.23858709906943534,
+        "hmm": 0.14173020644169412,
+        "copula": 0.11971060427068216,
+        "bsts": 0.1355952076847053,
+        "mamba": 0.24296661695951632,
+        "itransformer": 0.12141026557396672
+      },
+      "abstained_models": [],
+      "strategy_driven": false,
+      "fused_probs": [
+        0.10118941029864227,
+        0.09973025255198617,
+        0.10019372404940836,
+        0.10133429135286368,
+        0.10192310567983721,
+        0.09993848898093544,
+        0.10035820366256143,
+        0.09729676865454118,
+        0.10051164908913733,
+        0.09752410568008692
+      ],
+      "fused_probs_shrunk": [
+        0.10059558238104722,
+        0.09986765129363673,
+        0.10009943732574017,
+        0.10066757203332094,
+        0.10095961854510846,
+        0.0999718585844123,
+        0.10018156604888981,
+        0.09864170839628447,
+        0.10025812447186959,
+        0.09875688091969037
+      ],
+      "shrink_alpha": 0.5,
+      "_swb_blend": null,
+      "model_top_k": {
+        "stacking": [
+          4,
+          8,
+          5,
+          0,
+          2,
+          3,
+          9,
+          6
+        ],
+        "hmm": [
+          2,
+          7,
+          3,
+          6,
+          8,
+          1,
+          4,
+          5
+        ],
+        "copula": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "bsts": [
+          4,
+          2,
+          8,
+          9,
+          5,
+          0,
+          3,
+          1
+        ],
+        "mamba": [
+          8,
+          6,
+          3,
+          1,
+          0,
+          7,
+          9,
+          4
+        ],
+        "itransformer": [
+          0,
+          8,
+          5,
+          1,
+          9,
+          3,
+          6,
+          2
+        ]
+      },
+      "signal_score": 0.0025,
+      "conviction": "none",
+      "conformal_source": "error",
+      "_bayesian_report": {
+        "calibrated": [
+          0.12567316647074922,
+          0.12386095139941526,
+          0.12443656430671539,
+          0.12585310289682275,
+          0.12658438654316198,
+          0.12411957264568382,
+          0.12464084135254284,
+          0.0,
+          0.12483141438366671,
+          0.0
+        ],
+        "shift": null
+      },
+      "_runtime_conclusions": {
+        "signal_verdict": "BELOW_GATE",
+        "signal_fdr_edge": false,
+        "signal_perm_passed": false,
+        "signal_best_threshold": 0.1453,
+        "signal_coverage": 0.4016393442622951,
+        "drift_level": "stable",
+        "drift_score": 0.07181,
+        "horizon_drift_edge": false,
+        "horizon_drift_verdict": "未检测到可用信号: 多视界近因命中率均≈0.80 基线, 高漂移子集亦未突破, 且(超超长期)平稳性结论见 Part C。分布漂移在此数据上不构成可 exploit 的预测信号, 机制已活, 未来出现 FDR 通过边缘会自动动作。",
+        "iid_breakout_alert": false,
+        "iid_holds": true,
+        "iid_oos_breakout": false,
+        "iid_departure_lenses": []
+      },
+      "_short_window_break": {
+        "generated_at": "2026-11-29T23:27:09.341830+08:00",
+        "period": "2026319",
+        "short_window": 10,
+        "reference_windows": [
+          15,
+          20
+        ],
+        "position_consensus_min": 2,
+        "breakout_layer": "C_change_aware",
+        "breakout_detected": true,
+        "breakout_positions": {
+          "qian": {
+            "layer": "C_change_aware",
+            "structure_level": "high",
+            "current_S": 0.5926657840165676,
+            "gain_p_high_vs_low": 0.9044552263018275,
+            "layer_hit_rate": {
+              "low": 0.7949846018477783,
+              "mid": 0.8011049723756906,
+              "high": 0.7963570127504553
+            },
+            "mean_kl_vs_uniform": 0.5442918475096751,
+            "quantiles": [
+              0.47469503945243785,
+              0.5926657840165676
+            ],
+            "direction": "over",
+            "deviation_strength": 0.23570226039551587,
+            "over_digits": [
+              0,
+              4,
+              7
+            ],
+            "under_digits": [
+              1,
+              2,
+              8,
+              9
+            ],
+            "adj_p_value": 0.4381065154042014,
+            "pattern_exhausted": false,
+            "exhausted_digits": [],
+            "exhaustion_kind": null
+          },
+          "ge": {
+            "layer": "C_change_aware",
+            "structure_level": "high",
+            "current_S": 0.7243354314427665,
+            "gain_p_high_vs_low": 0.1845403526470244,
+            "layer_hit_rate": {
+              "low": 0.7975277067348678,
+              "mid": 0.8074464084242197,
+              "high": 0.8123167155425219
+            },
+            "mean_kl_vs_uniform": 0.5438597305642904,
+            "quantiles": [
+              0.47469503945243785,
+              0.5926657840165676
+            ],
+            "direction": "over",
+            "deviation_strength": 1.1785113019775793,
+            "over_digits": [
+              7,
+              8
+            ],
+            "under_digits": [
+              0,
+              1,
+              2,
+              5
+            ],
+            "adj_p_value": 0.4381065154042014,
+            "pattern_exhausted": false,
+            "exhausted_digits": [],
+            "exhaustion_kind": null
+          }
+        },
+        "n_primary_significant": 0,
+        "n_conditional_significant": 2,
+        "structure_level_consensus": true,
+        "high_structure_positions": [
+          "qian",
+          "ge"
+        ],
+        "per_position_short": {
+          "wan": {
+            "primary_significant": false,
+            "primary": {
+              "p_value": 0.7399182920946537,
+              "adj_p_value": 0.7399182920946537,
+              "fdr_significant": false,
+              "deviation_strength": -0.7071067811865476,
+              "over_digits": [
+                1,
+                5,
+                8
+              ],
+              "under_digits": [
+                2,
+                3,
+                6
+              ]
+            },
+            "conditional_edge": {
+              "available": true,
+              "lag": 1,
+              "roll_W": 60,
+              "n": 7733,
+              "current_structure_level": "mid",
+              "current_S": 0.47469503945243785,
+              "quantiles": [
+                0.47469503945243785,
+                0.5926657840165676
+              ],
+              "layer_hit_rate": {
+                "low": 0.8000912825193975,
+                "mid": 0.7967975600457491,
+                "high": 0.7999314833847208
+              },
+              "gain_p_high_vs_low": 0.9887236688431829,
+              "mean_kl_vs_uniform": 0.5497954201196843,
+              "edge": false
+            }
+          },
+          "qian": {
+            "primary_significant": false,
+            "primary": {
+              "p_value": 0.35048521232336116,
+              "adj_p_value": 0.4381065154042014,
+              "fdr_significant": false,
+              "deviation_strength": 0.23570226039551587,
+              "over_digits": [
+                0,
+                4,
+                7
+              ],
+              "under_digits": [
+                1,
+                2,
+                8,
+                9
+              ]
+            },
+            "conditional_edge": {
+              "available": true,
+              "lag": 1,
+              "roll_W": 60,
+              "n": 7733,
+              "current_structure_level": "high",
+              "current_S": 0.5926657840165676,
+              "quantiles": [
+                0.47469503945243785,
+                0.5926657840165676
+              ],
+              "layer_hit_rate": {
+                "low": 0.7949846018477783,
+                "mid": 0.8011049723756906,
+                "high": 0.7963570127504553
+              },
+              "gain_p_high_vs_low": 0.9044552263018275,
+              "mean_kl_vs_uniform": 0.5442918475096751,
+              "edge": true
+            }
+          },
+          "bai": {
+            "primary_significant": false,
+            "primary": {
+              "p_value": 0.35048521232336116,
+              "adj_p_value": 0.4381065154042014,
+              "fdr_significant": false,
+              "deviation_strength": 0.23570226039551587,
+              "over_digits": [
+                0,
+                2,
+                3
+              ],
+              "under_digits": [
+                5,
+                7,
+                8,
+                9
+              ]
+            },
+            "conditional_edge": {
+              "available": true,
+              "lag": 1,
+              "roll_W": 60,
+              "n": 7733,
+              "current_structure_level": "mid",
+              "current_S": 0.5007099276319631,
+              "quantiles": [
+                0.47469503945243785,
+                0.5926657840165676
+              ],
+              "layer_hit_rate": {
+                "low": 0.7842287694974004,
+                "mid": 0.8092081031307551,
+                "high": 0.7985239852398524
+              },
+              "gain_p_high_vs_low": 0.21373782072639713,
+              "mean_kl_vs_uniform": 0.5442619338110769,
+              "edge": false
+            }
+          },
+          "shi": {
+            "primary_significant": false,
+            "primary": {
+              "p_value": 0.35048521232336116,
+              "adj_p_value": 0.4381065154042014,
+              "fdr_significant": false,
+              "deviation_strength": 0.23570226039551587,
+              "over_digits": [
+                0,
+                4,
+                6
+              ],
+              "under_digits": [
+                1,
+                3,
+                8,
+                9
+              ]
+            },
+            "conditional_edge": {
+              "available": true,
+              "lag": 1,
+              "roll_W": 60,
+              "n": 7733,
+              "current_structure_level": "mid",
+              "current_S": 0.5200933068672913,
+              "quantiles": [
+                0.47469503945243785,
+                0.5926657840165676
+              ],
+              "layer_hit_rate": {
+                "low": 0.7983193277310925,
+                "mid": 0.8001456133964324,
+                "high": 0.7820183486238532
+              },
+              "gain_p_high_vs_low": 0.15990119464619879,
+              "mean_kl_vs_uniform": 0.5451765249039617,
+              "edge": false
+            }
+          },
+          "ge": {
+            "primary_significant": false,
+            "primary": {
+              "p_value": 0.12232522803866251,
+              "adj_p_value": 0.4381065154042014,
+              "fdr_significant": false,
+              "deviation_strength": 1.1785113019775793,
+              "over_digits": [
+                7,
+                8
+              ],
+              "under_digits": [
+                0,
+                1,
+                2,
+                5
+              ]
+            },
+            "conditional_edge": {
+              "available": true,
+              "lag": 1,
+              "roll_W": 60,
+              "n": 7733,
+              "current_structure_level": "high",
+              "current_S": 0.7243354314427665,
+              "quantiles": [
+                0.47469503945243785,
+                0.5926657840165676
+              ],
+              "layer_hit_rate": {
+                "low": 0.7975277067348678,
+                "mid": 0.8074464084242197,
+                "high": 0.8123167155425219
+              },
+              "gain_p_high_vs_low": 0.1845403526470244,
+              "mean_kl_vs_uniform": 0.5438597305642904,
+              "edge": true
+            }
+          }
+        }
+      }
+    },
+    "ge": {
+      "top_k": [
+        7,
+        2,
+        4,
+        6,
+        3,
+        9,
+        1,
+        8
+      ],
+      "probabilities": [
+        0.10243987215613973,
+        0.10220261024165045,
+        0.10215847842597224,
+        0.10110539910547564,
+        0.10091496769004525,
+        0.10032881216306942,
+        0.09940298071265048,
+        0.09827405034696285
+      ],
+      "uncertainty": 0.9998931605085518,
+      "weights_used": {
+        "stacking": 0.2214436311367779,
+        "hmm": 0.13897973496439903,
+        "copula": 0.12401841143128979,
+        "bsts": 0.12184504047751027,
+        "mamba": 0.2691402116291251,
+        "itransformer": 0.12457297036089786
+      },
+      "temperature": 1.9976325899598621,
+      "ensemble_method": "weighted_average",
+      "fusion_mode": "consensus",
+      "weights_effective": {
+        "stacking": 0.2214436311367779,
+        "hmm": 0.13897973496439903,
+        "copula": 0.12401841143128979,
+        "bsts": 0.12184504047751027,
+        "mamba": 0.2691402116291251,
+        "itransformer": 0.12457297036089786
+      },
+      "abstained_models": [],
+      "strategy_driven": false,
+      "fused_probs": [
+        0.09506935458912902,
+        0.09940298071265048,
+        0.10220261024165045,
+        0.10091496769004525,
+        0.10215847842597224,
+        0.09810347456890489,
+        0.10110539910547564,
+        0.10243987215613973,
+        0.09827405034696285,
+        0.10032881216306942
+      ],
+      "fused_probs_shrunk": [
+        0.09750953261943872,
+        0.09970719661246963,
+        0.10110154581690413,
+        0.1004626418990399,
+        0.10107971527589865,
+        0.09905331090595625,
+        0.1005573861507761,
+        0.1012188306920671,
+        0.0991393871513609,
+        0.1001704528760886
+      ],
+      "shrink_alpha": 0.5,
+      "_swb_blend": null,
+      "model_top_k": {
+        "stacking": [
+          2,
+          3,
+          1,
+          4,
+          7,
+          9,
+          8,
+          6
+        ],
+        "hmm": [
+          3,
+          2,
+          7,
+          8,
+          4,
+          6,
+          1,
+          5
+        ],
+        "copula": [
+          9,
+          8,
+          7,
+          6,
+          5,
+          4,
+          3,
+          2
+        ],
+        "bsts": [
+          2,
+          3,
+          5,
+          9,
+          4,
+          7,
+          6,
+          8
+        ],
+        "mamba": [
+          2,
+          1,
+          9,
+          7,
+          4,
+          0,
+          5,
+          6
+        ],
+        "itransformer": [
+          4,
+          2,
+          0,
+          3,
+          1,
+          7,
+          6,
+          9
+        ]
+      },
+      "signal_score": 0.0033,
+      "conviction": "none",
+      "conformal_source": "error",
+      "_bayesian_report": {
+        "calibrated": [
+          0.0,
+          0.12320232176712034,
+          0.12667224646744363,
+          0.12507631291669338,
+          0.12661754848840545,
+          0.0,
+          0.12531233795689056,
+          0.1269663142964204,
+          0.12180309971996477,
+          0.12434981838582201
+        ],
+        "shift": null
+      },
+      "_runtime_conclusions": {
+        "signal_verdict": "BELOW_GATE",
+        "signal_fdr_edge": false,
+        "signal_perm_passed": false,
+        "signal_best_threshold": 0.1453,
+        "signal_coverage": 0.4016393442622951,
+        "drift_level": "stable",
+        "drift_score": 0.07181,
+        "horizon_drift_edge": false,
+        "horizon_drift_verdict": "未检测到可用信号: 多视界近因命中率均≈0.80 基线, 高漂移子集亦未突破, 且(超超长期)平稳性结论见 Part C。分布漂移在此数据上不构成可 exploit 的预测信号, 机制已活, 未来出现 FDR 通过边缘会自动动作。",
+        "iid_breakout_alert": false,
+        "iid_holds": true,
+        "iid_oos_breakout": false,
+        "iid_departure_lenses": []
+      },
+      "_short_window_break": {
+        "generated_at": "2026-11-29T23:27:09.341830+08:00",
+        "period": "2026319",
+        "short_window": 10,
+        "reference_windows": [
+          15,
+          20
+        ],
+        "position_consensus_min": 2,
+        "breakout_layer": "C_change_aware",
+        "breakout_detected": true,
+        "breakout_positions": {
+          "qian": {
+            "layer": "C_change_aware",
+            "structure_level": "high",
+            "current_S": 0.5926657840165676,
+            "gain_p_high_vs_low": 0.9044552263018275,
+            "layer_hit_rate": {
+              "low": 0.7949846018477783,
+              "mid": 0.8011049723756906,
+              "high": 0.7963570127504553
+            },
+            "mean_kl_vs_uniform": 0.5442918475096751,
+            "quantiles": [
+              0.47469503945243785,
+              0.5926657840165676
+            ],
+            "direction": "over",
+            "deviation_strength": 0.23570226039551587,
+            "over_digits": [
+              0,
+              4,
+              7
+            ],
+            "under_digits": [
+              1,
+              2,
+              8,
+              9
+            ],
+            "adj_p_value": 0.4381065154042014,
+            "pattern_exhausted": false,
+            "exhausted_digits": [],
+            "exhaustion_kind": null
+          },
+          "ge": {
+            "layer": "C_change_aware",
+            "structure_level": "high",
+            "current_S": 0.7243354314427665,
+            "gain_p_high_vs_low": 0.1845403526470244,
+            "layer_hit_rate": {
+              "low": 0.7975277067348678,
+              "mid": 0.8074464084242197,
+              "high": 0.8123167155425219
+            },
+            "mean_kl_vs_uniform": 0.5438597305642904,
+            "quantiles": [
+              0.47469503945243785,
+              0.5926657840165676
+            ],
+            "direction": "over",
+            "deviation_strength": 1.1785113019775793,
+            "over_digits": [
+              7,
+              8
+            ],
+            "under_digits": [
+              0,
+              1,
+              2,
+              5
+            ],
+            "adj_p_value": 0.4381065154042014,
+            "pattern_exhausted": false,
+            "exhausted_digits": [],
+            "exhaustion_kind": null
+          }
+        },
+        "n_primary_significant": 0,
+        "n_conditional_significant": 2,
+        "structure_level_consensus": true,
+        "high_structure_positions": [
+          "qian",
+          "ge"
+        ],
+        "per_position_short": {
+          "wan": {
+            "primary_significant": false,
+            "primary": {
+              "p_value": 0.7399182920946537,
+              "adj_p_value": 0.7399182920946537,
+              "fdr_significant": false,
+              "deviation_strength": -0.7071067811865476,
+              "over_digits": [
+                1,
+                5,
+                8
+              ],
+              "under_digits": [
+                2,
+                3,
+                6
+              ]
+            },
+            "conditional_edge": {
+              "available": true,
+              "lag": 1,
+              "roll_W": 60,
+              "n": 7733,
+              "current_structure_level": "mid",
+              "current_S": 0.47469503945243785,
+              "quantiles": [
+                0.47469503945243785,
+                0.5926657840165676
+              ],
+              "layer_hit_rate": {
+                "low": 0.8000912825193975,
+                "mid": 0.7967975600457491,
+                "high": 0.7999314833847208
+              },
+              "gain_p_high_vs_low": 0.9887236688431829,
+              "mean_kl_vs_uniform": 0.5497954201196843,
+              "edge": false
+            }
+          },
+          "qian": {
+            "primary_significant": false,
+            "primary": {
+              "p_value": 0.35048521232336116,
+              "adj_p_value": 0.4381065154042014,
+              "fdr_significant": false,
+              "deviation_strength": 0.23570226039551587,
+              "over_digits": [
+                0,
+                4,
+                7
+              ],
+              "under_digits": [
+                1,
+                2,
+                8,
+                9
+              ]
+            },
+            "conditional_edge": {
+              "available": true,
+              "lag": 1,
+              "roll_W": 60,
+              "n": 7733,
+              "current_structure_level": "high",
+              "current_S": 0.5926657840165676,
+              "quantiles": [
+                0.47469503945243785,
+                0.5926657840165676
+              ],
+              "layer_hit_rate": {
+                "low": 0.7949846018477783,
+                "mid": 0.8011049723756906,
+                "high": 0.7963570127504553
+              },
+              "gain_p_high_vs_low": 0.9044552263018275,
+              "mean_kl_vs_uniform": 0.5442918475096751,
+              "edge": true
+            }
+          },
+          "bai": {
+            "primary_significant": false,
+            "primary": {
+              "p_value": 0.35048521232336116,
+              "adj_p_value": 0.4381065154042014,
+              "fdr_significant": false,
+              "deviation_strength": 0.23570226039551587,
+              "over_digits": [
+                0,
+                2,
+                3
+              ],
+              "under_digits": [
+                5,
+                7,
+                8,
+                9
+              ]
+            },
+            "conditional_edge": {
+              "available": true,
+              "lag": 1,
+              "roll_W": 60,
+              "n": 7733,
+              "current_structure_level": "mid",
+              "current_S": 0.5007099276319631,
+              "quantiles": [
+                0.47469503945243785,
+                0.5926657840165676
+              ],
+              "layer_hit_rate": {
+                "low": 0.7842287694974004,
+                "mid": 0.8092081031307551,
+                "high": 0.7985239852398524
+              },
+              "gain_p_high_vs_low": 0.21373782072639713,
+              "mean_kl_vs_uniform": 0.5442619338110769,
+              "edge": false
+            }
+          },
+          "shi": {
+            "primary_significant": false,
+            "primary": {
+              "p_value": 0.35048521232336116,
+              "adj_p_value": 0.4381065154042014,
+              "fdr_significant": false,
+              "deviation_strength": 0.23570226039551587,
+              "over_digits": [
+                0,
+                4,
+                6
+              ],
+              "under_digits": [
+                1,
+                3,
+                8,
+                9
+              ]
+            },
+            "conditional_edge": {
+              "available": true,
+              "lag": 1,
+              "roll_W": 60,
+              "n": 7733,
+              "current_structure_level": "mid",
+              "current_S": 0.5200933068672913,
+              "quantiles": [
+                0.47469503945243785,
+                0.5926657840165676
+              ],
+              "layer_hit_rate": {
+                "low": 0.7983193277310925,
+                "mid": 0.8001456133964324,
+                "high": 0.7820183486238532
+              },
+              "gain_p_high_vs_low": 0.15990119464619879,
+              "mean_kl_vs_uniform": 0.5451765249039617,
+              "edge": false
+            }
+          },
+          "ge": {
+            "primary_significant": false,
+            "primary": {
+              "p_value": 0.12232522803866251,
+              "adj_p_value": 0.4381065154042014,
+              "fdr_significant": false,
+              "deviation_strength": 1.1785113019775793,
+              "over_digits": [
+                7,
+                8
+              ],
+              "under_digits": [
+                0,
+                1,
+                2,
+                5
+              ]
+            },
+            "conditional_edge": {
+              "available": true,
+              "lag": 1,
+              "roll_W": 60,
+              "n": 7733,
+              "current_structure_level": "high",
+              "current_S": 0.7243354314427665,
+              "quantiles": [
+                0.47469503945243785,
+                0.5926657840165676
+              ],
+              "layer_hit_rate": {
+                "low": 0.7975277067348678,
+                "mid": 0.8074464084242197,
+                "high": 0.8123167155425219
+              },
+              "gain_p_high_vs_low": 0.1845403526470244,
+              "mean_kl_vs_uniform": 0.5438597305642904,
+              "edge": true
+            }
+          }
+        }
+      }
+    }
+  },
+  "timestamp": "2026-12-29T11:04:30+08:00",
+  "data_source": "lecai",
+  "runner": "scripts/run_daily_core.py",
+  "contract_cols": 150
+}

@@ -1,0 +1,120 @@
+2026-12-29 10:52:29 | INFO     | src.core.models.sequence.bsts | [BSTS-FFT] 季节性检测结果: 检测到, 周期=9, SNR=11.84, 强度=8.7454
+2026-12-29 10:52:29 | INFO     | src.core.models.sequence.bsts | [BSTS] 融合季节性检测: 检测到, 周期=9, 强度=8.7454, 方法=fft_only
+2026-12-29 10:52:29 | INFO     | src.core.models.sequence.bsts | [BSTS] 模型拟合完成: n=7823, 窗口=20, 季节周期=9, 异常值=39, 残差σ=0.9045, fit_count=1
+2026-12-29 10:52:29 | INFO     | src.core.models.enhanced_predictor | [心跳] 位置 qian BSTS 训练完成 (已用 7.9s)
+2026-12-29 10:52:29 | INFO     | src.core.models.enhanced_predictor | [心跳] 位置 qian 全部模型训练完成 (总耗时 7.9s)
+2026-12-29 10:52:29 | INFO     | src.core.models.enhanced_predictor | [心跳] 位置 qian 训练完成 (serial, 2/5)
+2026-12-29 10:52:29 | INFO     | src.core.models.enhanced_predictor | [时间权重] 位置bai 启用温和时间权重 alpha=0.20 (最新/最早≈1.20x, 保留长基线)
+2026-12-29 10:52:29 | INFO     | src.core.models.enhanced_predictor | [心跳] 位置 bai 模型训练开始 (特征维=150, 样本=7822)
+2026-12-29 10:52:29 | INFO     | src.core.models.enhanced_predictor | [Stacking V2] 初始化完成, 基学习器: ['rf', 'lgbm'], 元学习器类型: logistic, CV折数: 5, 增强元特征: 关闭, 自动选择: 关闭
+2026-12-29 10:52:30 | INFO     | src.core.models.enhanced_predictor | [AdaptiveLR] 已注入 per-round 学习率到 LGBMClassifier
+2026-12-29 10:52:30 | INFO     | src.core.models.enhanced_predictor | [AdaptiveLR] 已注入 per-round 学习率到 LGBMClassifier
+2026-12-29 10:52:31 | INFO     | src.core.models.enhanced_predictor | [AdaptiveLR] 已注入 per-round 学习率到 LGBMClassifier
+2026-12-29 10:52:31 | INFO     | src.core.models.enhanced_predictor | [AdaptiveLR] 已注入 per-round 学习率到 LGBMClassifier
+2026-12-29 10:52:32 | INFO     | src.core.models.enhanced_predictor | [AdaptiveLR] 已注入 per-round 学习率到 LGBMClassifier
+2026-12-29 10:52:33 | INFO     | src.core.models.enhanced_predictor | [AdaptiveLR] 已注入 per-round 学习率到 LGBMClassifier
+2026-12-29 10:52:35 | INFO     | src.core.adaptive.adaptive_lr | [AdaptiveLR] 记录反馈 cycle=2026348 oof=0.1081 gap=0.0055 overfit=False
+2026-12-29 10:52:35 | INFO     | src.core.models.enhanced_predictor | [心跳] 位置 bai Stacking 元学习器完成 (score=0.1081, 已用 6.1s)
+2026-12-29 10:52:35 | INFO     | src.core.models.sequence.hmm | [HMM] 模型拟合完成: 7823观测, 3状态, 3轮, 收敛=True, LL=-15469.10, BIC=31144.39, AIC=30984.20
+2026-12-29 10:52:35 | INFO     | src.core.models.sequence.hmm | [HMM] 模型拟合完成: 7823观测, 3状态, 3轮, 收敛=True, LL=-15178.91, BIC=30644.69, AIC=30421.82
+2026-12-29 10:52:36 | INFO     | src.core.models.sequence.hmm | [HMM] 模型拟合完成: 7823观测, 4状态, 3轮, 收敛=True, LL=-15469.10, BIC=31251.97, AIC=31008.20
+2026-12-29 10:52:36 | INFO     | src.core.models.sequence.hmm | [HMM] 模型拟合完成: 7823观测, 4状态, 3轮, 收敛=True, LL=-15178.91, BIC=30779.17, AIC=30451.82
+2026-12-29 10:52:36 | INFO     | src.core.models.sequence.hmm | [HMM] 模型拟合完成: 7823观测, 5状态, 3轮, 收敛=True, LL=-15469.10, BIC=31377.48, AIC=31036.20
+2026-12-29 10:52:36 | INFO     | src.core.models.sequence.hmm | [HMM] 模型拟合完成: 7823观测, 5状态, 3轮, 收敛=True, LL=-15178.91, BIC=30931.57, AIC=30485.82
+2026-12-29 10:52:36 | INFO     | src.core.models.enhanced_predictor | [心跳] 位置 bai HMM 训练完成 (已用 7.7s)
+2026-12-29 10:52:37 | INFO     | src.core.models.sequence.bsts | [BSTS] 异常值检测: 37/7823 个异常值 (0.5%), MAD缩放=2.9652, 自适应阈值=2.12, 偏度=0.00, 峰度=-1.21
+2026-12-29 10:52:37 | INFO     | src.core.models.sequence.bsts | [BSTS-FFT] 季节性检测结果: 检测到, 周期=3, SNR=11.93, 强度=8.7373
+2026-12-29 10:52:37 | INFO     | src.core.models.sequence.bsts | [BSTS] 融合季节性检测: 检测到, 周期=3, 强度=8.7373, 方法=fft_only
+2026-12-29 10:52:37 | INFO     | src.core.models.sequence.bsts | [BSTS] 模型拟合完成: n=7823, 窗口=20, 季节周期=3, 异常值=37, 残差σ=1.0877, fit_count=1
+2026-12-29 10:52:37 | INFO     | src.core.models.enhanced_predictor | [心跳] 位置 bai BSTS 训练完成 (已用 7.9s)
+2026-12-29 10:52:37 | INFO     | src.core.models.enhanced_predictor | [心跳] 位置 bai 全部模型训练完成 (总耗时 7.9s)
+2026-12-29 10:52:37 | INFO     | src.core.models.enhanced_predictor | [心跳] 位置 bai 训练完成 (serial, 3/5)
+2026-12-29 10:52:37 | INFO     | src.core.models.enhanced_predictor | [时间权重] 位置shi 启用温和时间权重 alpha=0.20 (最新/最早≈1.20x, 保留长基线)
+2026-12-29 10:52:37 | INFO     | src.core.models.enhanced_predictor | [心跳] 位置 shi 模型训练开始 (特征维=150, 样本=7822)
+2026-12-29 10:52:37 | INFO     | src.core.models.enhanced_predictor | [Stacking V2] 初始化完成, 基学习器: ['rf', 'lgbm'], 元学习器类型: logistic, CV折数: 5, 增强元特征: 关闭, 自动选择: 关闭
+2026-12-29 10:52:38 | INFO     | src.core.models.enhanced_predictor | [AdaptiveLR] 已注入 per-round 学习率到 LGBMClassifier
+2026-12-29 10:52:38 | INFO     | src.core.models.enhanced_predictor | [AdaptiveLR] 已注入 per-round 学习率到 LGBMClassifier
+2026-12-29 10:52:39 | INFO     | src.core.models.enhanced_predictor | [AdaptiveLR] 已注入 per-round 学习率到 LGBMClassifier
+2026-12-29 10:52:39 | INFO     | src.core.models.enhanced_predictor | [AdaptiveLR] 已注入 per-round 学习率到 LGBMClassifier
+2026-12-29 10:52:40 | INFO     | src.core.models.enhanced_predictor | [AdaptiveLR] 已注入 per-round 学习率到 LGBMClassifier
+2026-12-29 10:52:41 | INFO     | src.core.models.enhanced_predictor | [AdaptiveLR] 已注入 per-round 学习率到 LGBMClassifier
+2026-12-29 10:52:43 | INFO     | src.core.adaptive.adaptive_lr | [AdaptiveLR] 记录反馈 cycle=2026348 oof=0.1031 gap=0.0117 overfit=False
+2026-12-29 10:52:43 | INFO     | src.core.models.enhanced_predictor | [心跳] 位置 shi Stacking 元学习器完成 (score=0.1031, 已用 6.1s)
+2026-12-29 10:52:43 | INFO     | src.core.models.sequence.hmm | [HMM] 模型拟合完成: 7823观测, 3状态, 3轮, 收敛=True, LL=-15472.29, BIC=31150.77, AIC=30990.58
+2026-12-29 10:52:43 | INFO     | src.core.models.sequence.hmm | [HMM] 模型拟合完成: 7823观测, 3状态, 3轮, 收敛=True, LL=-15181.24, BIC=30649.35, AIC=30426.48
+2026-12-29 10:52:44 | INFO     | src.core.models.sequence.hmm | [HMM] 模型拟合完成: 7823观测, 4状态, 3轮, 收敛=True, LL=-15472.29, BIC=31258.35, AIC=31014.58
+2026-12-29 10:52:44 | INFO     | src.core.models.sequence.hmm | [HMM] 模型拟合完成: 7823观测, 4状态, 3轮, 收敛=True, LL=-15181.24, BIC=30783.82, AIC=30456.48
+2026-12-29 10:52:44 | INFO     | src.core.models.sequence.hmm | [HMM] 模型拟合完成: 7823观测, 5状态, 3轮, 收敛=True, LL=-15472.29, BIC=31383.86, AIC=31042.58
+2026-12-29 10:52:44 | INFO     | src.core.models.sequence.hmm | [HMM] 模型拟合完成: 7823观测, 5状态, 3轮, 收敛=True, LL=-15181.24, BIC=30936.22, AIC=30490.48
+2026-12-29 10:52:44 | INFO     | src.core.models.enhanced_predictor | [心跳] 位置 shi HMM 训练完成 (已用 7.8s)
+2026-12-29 10:52:45 | INFO     | src.core.models.sequence.bsts | [BSTS] 异常值检测: 33/7823 个异常值 (0.4%), MAD缩放=2.9652, 自适应阈值=2.12, 偏度=0.01, 峰度=-1.21
+2026-12-29 10:52:45 | INFO     | src.core.models.sequence.bsts | [BSTS-FFT] 季节性检测结果: 检测到, 周期=2, SNR=16.24, 强度=11.9487
+2026-12-29 10:52:45 | INFO     | src.core.models.sequence.bsts | [BSTS] 融合季节性检测: 检测到, 周期=2, 强度=11.9487, 方法=fft_only
+2026-12-29 10:52:45 | INFO     | src.core.models.sequence.bsts | [BSTS] 模型拟合完成: n=7823, 窗口=20, 季节周期=2, 异常值=33, 残差σ=1.0781, fit_count=1
+2026-12-29 10:52:45 | INFO     | src.core.models.enhanced_predictor | [心跳] 位置 shi BSTS 训练完成 (已用 8.0s)
+2026-12-29 10:52:45 | INFO     | src.core.models.enhanced_predictor | [心跳] 位置 shi 全部模型训练完成 (总耗时 8.0s)
+2026-12-29 10:52:45 | INFO     | src.core.models.enhanced_predictor | [心跳] 位置 shi 训练完成 (serial, 4/5)
+2026-12-29 10:52:45 | INFO     | src.core.models.enhanced_predictor | [时间权重] 位置ge 启用温和时间权重 alpha=0.20 (最新/最早≈1.20x, 保留长基线)
+2026-12-29 10:52:45 | INFO     | src.core.models.enhanced_predictor | [心跳] 位置 ge 模型训练开始 (特征维=150, 样本=7822)
+2026-12-29 10:52:45 | INFO     | src.core.models.enhanced_predictor | [Stacking V2] 初始化完成, 基学习器: ['rf', 'lgbm'], 元学习器类型: logistic, CV折数: 5, 增强元特征: 关闭, 自动选择: 关闭
+2026-12-29 10:52:46 | INFO     | src.core.models.enhanced_predictor | [AdaptiveLR] 已注入 per-round 学习率到 LGBMClassifier
+2026-12-29 10:52:46 | INFO     | src.core.models.enhanced_predictor | [AdaptiveLR] 已注入 per-round 学习率到 LGBMClassifier
+2026-12-29 10:52:47 | INFO     | src.core.models.enhanced_predictor | [AdaptiveLR] 已注入 per-round 学习率到 LGBMClassifier
+2026-12-29 10:52:47 | INFO     | src.core.models.enhanced_predictor | [AdaptiveLR] 已注入 per-round 学习率到 LGBMClassifier
+2026-12-29 10:52:48 | INFO     | src.core.models.enhanced_predictor | [AdaptiveLR] 已注入 per-round 学习率到 LGBMClassifier
+2026-12-29 10:52:49 | INFO     | src.core.models.enhanced_predictor | [AdaptiveLR] 已注入 per-round 学习率到 LGBMClassifier
+2026-12-29 10:52:51 | INFO     | src.core.adaptive.adaptive_lr | [AdaptiveLR] 记录反馈 cycle=2026348 oof=0.0965 gap=0.0151 overfit=False
+2026-12-29 10:52:51 | INFO     | src.core.models.enhanced_predictor | [心跳] 位置 ge Stacking 元学习器完成 (score=0.0965, 已用 6.1s)
+2026-12-29 10:52:51 | INFO     | src.core.models.sequence.hmm | [HMM] 模型拟合完成: 7823观测, 3状态, 3轮, 收敛=True, LL=-15409.97, BIC=31026.13, AIC=30865.94
+2026-12-29 10:52:51 | INFO     | src.core.models.sequence.hmm | [HMM] 模型拟合完成: 7823观测, 3状态, 3轮, 收敛=True, LL=-15165.21, BIC=30617.30, AIC=30394.42
+2026-12-29 10:52:51 | INFO     | src.core.models.sequence.hmm | [HMM] 模型拟合完成: 7823观测, 4状态, 3轮, 收敛=True, LL=-15409.97, BIC=31133.71, AIC=30889.94
+2026-12-29 10:52:52 | INFO     | src.core.models.sequence.hmm | [HMM] 模型拟合完成: 7823观测, 4状态, 3轮, 收敛=True, LL=-15165.21, BIC=30751.77, AIC=30424.42
+2026-12-29 10:52:52 | INFO     | src.core.models.sequence.hmm | [HMM] 模型拟合完成: 7823观测, 5状态, 3轮, 收敛=True, LL=-15409.97, BIC=31259.22, AIC=30917.94
+2026-12-29 10:52:52 | INFO     | src.core.models.sequence.hmm | [HMM] 模型拟合完成: 7823观测, 5状态, 3轮, 收敛=True, LL=-15165.21, BIC=30904.17, AIC=30458.42
+2026-12-29 10:52:52 | INFO     | src.core.models.enhanced_predictor | [心跳] 位置 ge HMM 训练完成 (已用 7.7s)
+2026-12-29 10:52:52 | INFO     | src.core.models.sequence.bsts | [BSTS] 异常值检测: 24/7823 个异常值 (0.3%), MAD缩放=2.9652, 自适应阈值=2.12, 偏度=0.01, 峰度=-1.21
+2026-12-29 10:52:52 | INFO     | src.core.models.sequence.bsts | [BSTS-FFT] 季节性检测结果: 检测到, 周期=7, SNR=14.52, 强度=11.1616
+2026-12-29 10:52:52 | INFO     | src.core.models.sequence.bsts | [BSTS] 融合季节性检测: 检测到, 周期=7, 强度=11.1616, 方法=fft_only
+2026-12-29 10:52:53 | INFO     | src.core.models.sequence.bsts | [BSTS] 模型拟合完成: n=7823, 窗口=20, 季节周期=7, 异常值=24, 残差σ=0.9758, fit_count=1
+2026-12-29 10:52:53 | INFO     | src.core.models.enhanced_predictor | [心跳] 位置 ge BSTS 训练完成 (已用 7.9s)
+2026-12-29 10:52:53 | INFO     | src.core.models.enhanced_predictor | [心跳] 位置 ge 全部模型训练完成 (总耗时 7.9s)
+2026-12-29 10:52:53 | INFO     | src.core.models.enhanced_predictor | [心跳] 位置 ge 训练完成 (serial, 5/5)
+2026-12-29 10:52:53 | INFO     | src.core.models.sequence.copula | [Copula] gaussian copula拟合完成, 5维, 7823样本
+2026-12-29 10:52:53 | INFO     | src.core.models.enhanced_predictor | [EnhancedPredictor] Copula模型训练完成
+2026-12-29 10:52:53 | INFO     | src.core.models.enhanced_predictor | [N-09] Copula 跨位置 Kendall τ 观测 (n=7823): 平均|τ|=0.0061, 最大|τ|=0.0169(p=0.025), FDR-BH(q=0.05)显著位置对=0/20。在样本量下各位置对 τ 与0无统计显著差异——'接近0≠等于0', 仅表明未检出可检出的跨位置依赖; copula 联合特征是否噪声须结合预测增益评估, 不下退化论断。
+2026-12-29 11:04:30 | INFO     | src.core.models.enhanced_predictor | [EnhancedPredictor] Mamba模型训练完成
+2026-12-29 11:04:30 | INFO     | src.core.models.enhanced_predictor | [EnhancedPredictor] iTransformer模型训练完成
+2026-12-29 11:04:30 | INFO     | src.core.models.enhanced_predictor | [EnhancedPredictor] 贝叶斯不确定性量化器初始化完成
+2026-12-29 11:04:30 | INFO     | src.core.models.enhanced_predictor | [EnhancedPredictor V10] 基础模型训练完成
+2026-12-29 11:04:30 | INFO     | src.core.models.enhanced_predictor | [EnhancedPredictor V10] V10模块训练完成
+2026-12-29 11:04:30 | INFO     | src.core.utils.errors | [OPERATION_SUCCESS] FEATURE_ENGINEERING | duration=737752.56ms | result={'positions_trained': 5, 'models': ['stacking', 'hmm', 'copula', 'bsts', 'mamba', 'itransformer'], 'incremental': False}
+2026-12-29 11:04:30 | INFO     | src.core.utils.errors | [OPERATION_START] MODEL_SAVE | details={'path': '/workspace/luohan-code-3k9heq74/models/enhanced_predictor_v10.pkl', 'positions': ['wan', 'qian', 'bai', 'shi', 'ge'], 'version': 'V10.0'}
+2026-12-29 11:04:30 | INFO     | src.core.models.model_version_manager | [VersionLog] save | ? -> V10.0 | Save model V10.0 | features=150 | checksum=4f96585d6e12f2a3
+2026-12-29 11:04:30 | INFO     | src.core.utils.errors | [OPERATION_SUCCESS] MODEL_SAVE | duration=100.15ms | result={'file_size_kb': 3865.18359375, 'feature_count': 150, 'version': 'V10.0', 'checksum': '4f96585d6e12f2a3'}
+2026-12-29 11:04:30 | INFO     | src.core.models.enhanced_predictor | [EnhancedPredictor V10] 模型已保存: /workspace/luohan-code-3k9heq74/models/enhanced_predictor_v10.pkl | version=V10.0 | features=150 | checksum=4f96585d6e12f2a3
+2026-12-29 11:04:30 | WARNING  | src.core.models.enhanced_predictor | [freshness] 拒绝消费陈旧状态 logs/regret_weights.json: missing (age=None h, period=None)
+2026-12-29 11:04:30 | WARNING  | src.core.models.enhanced_predictor | [freshness] 拒绝消费陈旧状态 logs/regime_state.json: missing (age=None h, period=None)
+2026-12-29 11:04:30 | INFO     | src.core.utils.errors | [OPERATION_START] PREDICTION | details={'feature_dim': 150, 'top_k': 8}
+2026-12-29 11:04:30 | INFO     | src.core.models.enhanced_predictor | 开始推理: 11:04:30
+2026-12-29 11:04:30 | WARNING  | src.core.models.enhanced_predictor | [短窗突变] state 已陈旧(707.6h > 36.0h, generated_at=2026-11-29T23:27:09.341830+08:00)，本轮不参与混合
+2026-12-29 11:04:30 | INFO     | src.core.models.enhanced_predictor | [Stacking V2] 初始化完成, 基学习器: ['rf', 'lgbm'], 元学习器类型: logistic, CV折数: 5, 增强元特征: 关闭, 自动选择: 关闭
+2026-12-29 11:04:30 | INFO     | src.core.models._predictor_weight_mixin | [FUSION-ARB] 无可用锚 ⇒ fail-closed 走 legacy
+2026-12-29 11:04:30 | WARNING  | src.core.models.enhanced_predictor | [freshness] 拒绝消费陈旧状态 logs/conformal_state.json: missing (age=None h, period=None)
+2026-12-29 11:04:30 | INFO     | src.core.models.enhanced_predictor | [Stacking V2] 初始化完成, 基学习器: ['rf', 'lgbm'], 元学习器类型: logistic, CV折数: 5, 增强元特征: 关闭, 自动选择: 关闭
+2026-12-29 11:04:30 | INFO     | src.core.models._predictor_weight_mixin | [FUSION-ARB] 无可用锚 ⇒ fail-closed 走 legacy
+2026-12-29 11:04:30 | WARNING  | src.core.models.enhanced_predictor | [O-15][TOPK-MARGIN] thin margin: period=2026348 pos=qian k=8 margin=6.077e-04 in_digit=9 p_in=0.098556 out_digit=3 p_out=0.097948 min_gap_in=6.523e-06 topk=[7, 4, 1, 2, 6, 8, 5, 9]
+2026-12-29 11:04:30 | WARNING  | src.core.models.enhanced_predictor | [freshness] 拒绝消费陈旧状态 logs/conformal_state.json: missing (age=None h, period=None)
+2026-12-29 11:04:30 | INFO     | src.core.models.enhanced_predictor | [Stacking V2] 初始化完成, 基学习器: ['rf', 'lgbm'], 元学习器类型: logistic, CV折数: 5, 增强元特征: 关闭, 自动选择: 关闭
+2026-12-29 11:04:30 | INFO     | src.core.models._predictor_weight_mixin | [FUSION-ARB] 无可用锚 ⇒ fail-closed 走 legacy
+2026-12-29 11:04:30 | WARNING  | src.core.models.enhanced_predictor | [freshness] 拒绝消费陈旧状态 logs/conformal_state.json: missing (age=None h, period=None)
+2026-12-29 11:04:30 | INFO     | src.core.models.enhanced_predictor | [Stacking V2] 初始化完成, 基学习器: ['rf', 'lgbm'], 元学习器类型: logistic, CV折数: 5, 增强元特征: 关闭, 自动选择: 关闭
+2026-12-29 11:04:30 | INFO     | src.core.models._predictor_weight_mixin | [FUSION-ARB] 无可用锚 ⇒ fail-closed 走 legacy
+2026-12-29 11:04:30 | WARNING  | src.core.models.enhanced_predictor | [freshness] 拒绝消费陈旧状态 logs/conformal_state.json: missing (age=None h, period=None)
+2026-12-29 11:04:30 | INFO     | src.core.models.enhanced_predictor | [Stacking V2] 初始化完成, 基学习器: ['rf', 'lgbm'], 元学习器类型: logistic, CV折数: 5, 增强元特征: 关闭, 自动选择: 关闭
+2026-12-29 11:04:30 | INFO     | src.core.models._predictor_weight_mixin | [FUSION-ARB] 无可用锚 ⇒ fail-closed 走 legacy
+2026-12-29 11:04:30 | WARNING  | src.core.models.enhanced_predictor | [O-15][TOPK-MARGIN] thin margin: period=2026348 pos=ge k=8 margin=1.706e-04 in_digit=8 p_in=0.098274 out_digit=5 p_out=0.098103 min_gap_in=4.413e-05 topk=[7, 2, 4, 6, 3, 9, 1, 8]
+2026-12-29 11:04:30 | WARNING  | src.core.models.enhanced_predictor | [freshness] 拒绝消费陈旧状态 logs/conformal_state.json: missing (age=None h, period=None)
+2026-12-29 11:04:30 | INFO     | src.core.models.enhanced_predictor | 推理完成: 11:04:30, 耗时: 0.15 秒
+2026-12-29 11:04:30 | INFO     | src.core.models.enhanced_predictor | ✓ 推理延迟符合要求 (≤5秒)
+2026-12-29 11:04:30 | INFO     | src.core.utils.errors | [OPERATION_SUCCESS] PREDICTION | duration=149.67ms | result={'positions': 5, 'top_k': 8, 'inference_time': 0.14966726303100586}
+2026-12-29 11:05:12 | INFO     | src.core.monitoring.performance_monitor | 性能监控器初始化完成

@@ -98,7 +98,7 @@ def _resolve_contract_feature_cols(df_features, positions: list[str]) -> list[st
     latest = vm.load_feature_version() or {}
     contract = list(latest.get("feature_cols") or [])
 
-    labels = ["period", "full_number", *positions]
+    labels = ["period", "date", "full_number", *positions]
     if contract:
         missing = [c for c in contract if c not in df_features.columns]
         for col in missing:
@@ -249,7 +249,9 @@ def cmd_predict(args):
             if missing:
                 logger.warning(f"模型特征列中有 {len(missing)} 个缺失，重新提取特征")
                 feature_cols = [
-                    c for c in df_features.columns if c not in ["period", "full_number"] + positions
+                    c
+                    for c in df_features.columns
+                    if c not in ["period", "date", "full_number"] + positions
                 ]
             else:
                 feature_cols = predictor.feature_cols
@@ -259,7 +261,9 @@ def cmd_predict(args):
             latest_features = df_features[feature_cols].iloc[-1].values
         else:
             feature_cols = [
-                c for c in df_features.columns if c not in ["period", "full_number"] + positions
+                c
+                for c in df_features.columns
+                if c not in ["period", "date", "full_number"] + positions
             ]
             latest_features = df_features[feature_cols].iloc[-1].values
     recent_data = {pos: df[pos].values for pos in positions}

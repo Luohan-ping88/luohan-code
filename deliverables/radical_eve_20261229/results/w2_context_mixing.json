@@ -1,0 +1,214 @@
+{
+  "env": {
+    "python": "3.13.5",
+    "platform": "Linux-6.18.5-x86_64-with-glibc2.41",
+    "numpy": "2.3.3",
+    "seed": 20261229,
+    "data_sha256": "d8c383b7063f6a4db09c49648ec3c18d88c9ceb034e58be2c42cca9b1a57c25f",
+    "n_periods": 7823
+  },
+  "design": {
+    "predictors": [
+      "backoff_dirichlet",
+      "ppm_c_exclusion"
+    ],
+    "overhead_def": "log_e[n-1]/(n*ln2) on iid uniform, n=7823 (0 = 与均匀同长)",
+    "advance_registration": "ROADMAP B12: 开销 < 0.05 bit/期 才可能检出 δ=0.2"
+  },
+  "overhead": {
+    "backoff_dirichlet": {
+      "L2_pi1.0": 0.4178567669105846,
+      "L2_pi0.5": 0.06616280329105768,
+      "L2_pi0.1": 0.0026728809069006708,
+      "L3_pi1.0": 1.2949397282696022,
+      "L3_pi0.5": 0.21055034169515807,
+      "L3_pi0.1": 0.009575377444323237,
+      "L6_pi1.0": 1.5923646331713117,
+      "L6_pi0.5": 0.2595647867042116,
+      "L6_pi0.1": 0.01411724852504027,
+      "L12_pi1.0": 1.5924924613702123,
+      "L12_pi0.5": 0.2595790229139482,
+      "L12_pi0.1": 0.01411901092092636
+    },
+    "ppm_c_exclusion": {
+      "PPM_L2_pi1.0": 0.1570256871818567,
+      "PPM_L2_pi0.6": 0.05618830202084049,
+      "PPM_L2_pi0.3": 0.016069454528473186,
+      "PPM_L2_pi0.1": 0.002572962596618127,
+      "PPM_L3_pi1.0": 0.3365941307538362,
+      "PPM_L3_pi0.6": 0.11779940036948877,
+      "PPM_L3_pi0.3": 0.032747951136051584,
+      "PPM_L3_pi0.1": 0.004207688192286082,
+      "PPM_L4_pi1.0": 0.49092003391963335,
+      "PPM_L4_pi0.6": 0.17248732020755186,
+      "PPM_L4_pi0.3": 0.050011075182651105,
+      "PPM_L4_pi0.1": 0.007075488132539071,
+      "PPM_L6_pi1.0": 0.4989728069881135,
+      "PPM_L6_pi0.6": 0.17514948221180915,
+      "PPM_L6_pi0.3": 0.0509799794280626,
+      "PPM_L6_pi0.1": 0.00732076514336695
+    }
+  },
+  "best_overhead": {
+    "key": "PPM_L2_pi0.1",
+    "value": 0.002572962596618127
+  },
+  "power": {
+    "PPM_L2_pi1.0": {
+      "overhead_bits": 0.1570256871818567,
+      "power_delta0.2_n1000": 0.0,
+      "power_delta0.05_n7823": 0.0,
+      "h0_false_positive": 0.05
+    },
+    "PPM_L2_pi0.6": {
+      "overhead_bits": 0.05618830202084049,
+      "power_delta0.2_n1000": 0.25,
+      "power_delta0.05_n7823": 0.0,
+      "h0_false_positive": 0.0
+    },
+    "PPM_L3_pi1.0": {
+      "overhead_bits": 0.3365941307538362,
+      "power_delta0.2_n1000": 0.0,
+      "power_delta0.05_n7823": 0.05,
+      "h0_false_positive": 0.0
+    },
+    "PPM_L3_pi0.6": {
+      "overhead_bits": 0.11779940036948877,
+      "power_delta0.2_n1000": 0.0,
+      "power_delta0.05_n7823": 0.15,
+      "h0_false_positive": 0.0
+    },
+    "PPM_L3_pi0.3": {
+      "overhead_bits": 0.032747951136051584,
+      "power_delta0.2_n1000": 0.8,
+      "power_delta0.05_n7823": 0.05,
+      "h0_false_positive": 0.0
+    },
+    "PPM_L4_pi0.6": {
+      "overhead_bits": 0.17248732020755186,
+      "power_delta0.2_n1000": 0.05,
+      "power_delta0.05_n7823": 0.0,
+      "h0_false_positive": 0.0
+    },
+    "PPM_L6_pi1.0": {
+      "overhead_bits": 0.4989728069881135,
+      "power_delta0.2_n1000": 0.05,
+      "power_delta0.05_n7823": 0.0,
+      "h0_false_positive": 0.1
+    }
+  },
+  "power_reps": 20,
+  "reference_asm": {
+    "asm_delta0.2_n1000": 1.0,
+    "asm_delta0.05_n7823": 0.1,
+    "asm_overhead_bits": 0.009485999850950605
+  },
+  "real": {
+    "PPM_L3_pi1.0": {
+      "wan": {
+        "overhead_bits_per_period": 0.3411953613101789,
+        "max_log_e": 0.32850406697203616,
+        "perm_mean": 0.3332830660520206,
+        "perm_sd": 0.0073903247480429975,
+        "z": 1.0706289003407474,
+        "perm_p": 0.1951219512195122
+      },
+      "qian": {
+        "overhead_bits_per_period": 0.33101706755788446,
+        "max_log_e": 0.0,
+        "perm_mean": 0.33098634974826924,
+        "perm_sd": 0.008706174983357264,
+        "z": 0.0035282784545385133,
+        "perm_p": 0.4878048780487805
+      },
+      "bai": {
+        "overhead_bits_per_period": 0.3269715976365198,
+        "max_log_e": 0.32850406697203616,
+        "perm_mean": 0.32890089651275806,
+        "perm_sd": 0.006759136057023662,
+        "z": -0.2854357213646363,
+        "perm_p": 0.6341463414634146
+      },
+      "shi": {
+        "overhead_bits_per_period": 0.3277674566498181,
+        "max_log_e": 1.6094379124341003,
+        "perm_mean": 0.3312336572337781,
+        "perm_sd": 0.007479789287434794,
+        "z": -0.4634088542818779,
+        "perm_p": 0.5853658536585366
+      },
+      "ge": {
+        "overhead_bits_per_period": 0.3483606978888489,
+        "max_log_e": 0.0,
+        "perm_mean": 0.329955887137388,
+        "perm_sd": 0.007495624264671198,
+        "z": 2.455407328540664,
+        "perm_p": 0.024390243902439025
+      }
+    },
+    "PPM_L2_pi0.6": {
+      "wan": {
+        "overhead_bits_per_period": 0.05059060340296163,
+        "max_log_e": 0.33169895786855524,
+        "perm_mean": 0.04895231265514558,
+        "perm_sd": 0.0038611901431060192,
+        "z": 0.4242968326077233,
+        "perm_p": 0.34146341463414637
+      },
+      "qian": {
+        "overhead_bits_per_period": 0.05253105913066914,
+        "max_log_e": 0.0,
+        "perm_mean": 0.050162050437107183,
+        "perm_sd": 0.0038543012101427826,
+        "z": 0.6146402588691808,
+        "perm_p": 0.21951219512195122
+      },
+      "bai": {
+        "overhead_bits_per_period": 0.04827759170726228,
+        "max_log_e": 0.33169895786855524,
+        "perm_mean": 0.049753654716093595,
+        "perm_sd": 0.0033404941691172925,
+        "z": -0.4418696558363875,
+        "perm_p": 0.6585365853658537
+      },
+      "shi": {
+        "overhead_bits_per_period": 0.04732133555363461,
+        "max_log_e": 1.5804432644244528,
+        "perm_mean": 0.05006362953398598,
+        "perm_sd": 0.003521819920149906,
+        "z": -0.7786582058501854,
+        "perm_p": 0.7804878048780488
+      },
+      "ge": {
+        "overhead_bits_per_period": 0.0588130207523972,
+        "max_log_e": 0.41379249602877755,
+        "perm_mean": 0.0507174729792339,
+        "perm_sd": 0.004148318878062789,
+        "z": 1.9515249456772268,
+        "perm_p": 0.04878048780487805
+      }
+    }
+  },
+  "analytic": {
+    "kl_nats_per_period": 0.09786725446467298,
+    "n_times_kl_nat": 765.6155316771367,
+    "kt_redundancy_order2_nat": 4034.170526258286,
+    "ratio_redundancy_over_kl": 5.269185850267616,
+    "note": "阶 2 共 100 个上下文、每上下文 9 个自由度；KT 冗余 ∝ (9/2)·100·ln n"
+  },
+  "verdicts": {
+    "P24-a_configs_with_overhead_lt0.05": [
+      "PPM_L2_pi0.3",
+      "PPM_L2_pi0.1",
+      "PPM_L3_pi0.3",
+      "PPM_L3_pi0.1",
+      "PPM_L4_pi0.1",
+      "PPM_L6_pi0.1"
+    ],
+    "P24-a_PASS(overhead<0.05 且 δ=0.2 功效≥0.9)": [],
+    "P24-b_predicted_overhead_gt_0.05": false,
+    "P24-c_real_min_perm_p": 0.024390243902439025,
+    "P24-c_real_no_position_significant_bonferroni": true,
+    "P24-d_redundancy_exceeds_kl": true
+  }
+}

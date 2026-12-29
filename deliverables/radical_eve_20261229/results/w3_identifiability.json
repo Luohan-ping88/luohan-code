@@ -1,0 +1,1787 @@
+{
+  "env": {
+    "python": "3.13.5",
+    "platform": "Linux-6.18.5-x86_64-with-glibc2.41",
+    "numpy": "2.3.3",
+    "seed": 20261229,
+    "data_sha256": "d8c383b7063f6a4db09c49648ec3c18d88c9ceb034e58be2c42cca9b1a57c25f",
+    "n_periods": 7823
+  },
+  "design": {
+    "family": "x_{t+1}=a x_t^2+b x_t+c mod 10",
+    "param_fiber": "2^{d_2} * 5^{d_5}, d_p = 3 - rank_p(M), M rows (x^2,x,1)"
+  },
+  "vanishing_polynomials": {
+    "count": 2,
+    "list": [
+      [
+        0,
+        0,
+        0
+      ],
+      [
+        5,
+        5,
+        0
+      ]
+    ],
+    "note": "5x^2+5x = 5x(x+1) 恒为 10 的倍数；非零零多项式 ⇒ 参数映射非单射"
+  },
+  "rank_vs_bruteforce": {
+    "cases": [
+      {
+        "true": [
+          3,
+          7,
+          4
+        ],
+        "x0": 0,
+        "rank2": 1,
+        "rank5": 2,
+        "pred_param_fiber": 20,
+        "bf_param_fiber": 20,
+        "bf_function_fiber": 10,
+        "visited_mod2": [
+          0
+        ],
+        "visited_mod5": [
+          0,
+          4
+        ],
+        "visited_all10": 2,
+        "match": true
+      },
+      {
+        "true": [
+          3,
+          7,
+          4
+        ],
+        "x0": 1,
+        "rank2": 2,
+        "rank5": 3,
+        "pred_param_fiber": 2,
+        "bf_param_fiber": 2,
+        "bf_function_fiber": 1,
+        "visited_mod2": [
+          0,
+          1
+        ],
+        "visited_mod5": [
+          0,
+          1,
+          4
+        ],
+        "visited_all10": 3,
+        "match": true
+      },
+      {
+        "true": [
+          3,
+          7,
+          4
+        ],
+        "x0": 3,
+        "rank2": 2,
+        "rank5": 3,
+        "pred_param_fiber": 2,
+        "bf_param_fiber": 2,
+        "bf_function_fiber": 1,
+        "visited_mod2": [
+          0,
+          1
+        ],
+        "visited_mod5": [
+          0,
+          2,
+          3,
+          4
+        ],
+        "visited_all10": 4,
+        "match": true
+      },
+      {
+        "true": [
+          3,
+          7,
+          4
+        ],
+        "x0": 5,
+        "rank2": 2,
+        "rank5": 2,
+        "pred_param_fiber": 10,
+        "bf_param_fiber": 10,
+        "bf_function_fiber": 5,
+        "visited_mod2": [
+          0,
+          1
+        ],
+        "visited_mod5": [
+          0,
+          4
+        ],
+        "visited_all10": 3,
+        "match": true
+      },
+      {
+        "true": [
+          3,
+          7,
+          4
+        ],
+        "x0": 7,
+        "rank2": 2,
+        "rank5": 3,
+        "pred_param_fiber": 2,
+        "bf_param_fiber": 2,
+        "bf_function_fiber": 1,
+        "visited_mod2": [
+          0,
+          1
+        ],
+        "visited_mod5": [
+          0,
+          2,
+          4
+        ],
+        "visited_all10": 3,
+        "match": true
+      },
+      {
+        "true": [
+          7,
+          3,
+          1
+        ],
+        "x0": 0,
+        "rank2": 2,
+        "rank5": 2,
+        "pred_param_fiber": 10,
+        "bf_param_fiber": 10,
+        "bf_function_fiber": 5,
+        "visited_mod2": [
+          0,
+          1
+        ],
+        "visited_mod5": [
+          0,
+          1
+        ],
+        "visited_all10": 2,
+        "match": true
+      },
+      {
+        "true": [
+          7,
+          3,
+          1
+        ],
+        "x0": 1,
+        "rank2": 1,
+        "rank5": 1,
+        "pred_param_fiber": 100,
+        "bf_param_fiber": 100,
+        "bf_function_fiber": 50,
+        "visited_mod2": [
+          1
+        ],
+        "visited_mod5": [
+          1
+        ],
+        "visited_all10": 1,
+        "match": true
+      },
+      {
+        "true": [
+          7,
+          3,
+          1
+        ],
+        "x0": 3,
+        "rank2": 1,
+        "rank5": 1,
+        "pred_param_fiber": 100,
+        "bf_param_fiber": 100,
+        "bf_function_fiber": 50,
+        "visited_mod2": [
+          1
+        ],
+        "visited_mod5": [
+          3
+        ],
+        "visited_all10": 1,
+        "match": true
+      },
+      {
+        "true": [
+          7,
+          3,
+          1
+        ],
+        "x0": 5,
+        "rank2": 1,
+        "rank5": 2,
+        "pred_param_fiber": 20,
+        "bf_param_fiber": 20,
+        "bf_function_fiber": 10,
+        "visited_mod2": [
+          1
+        ],
+        "visited_mod5": [
+          0,
+          1
+        ],
+        "visited_all10": 2,
+        "match": true
+      },
+      {
+        "true": [
+          7,
+          3,
+          1
+        ],
+        "x0": 7,
+        "rank2": 1,
+        "rank5": 3,
+        "pred_param_fiber": 4,
+        "bf_param_fiber": 4,
+        "bf_function_fiber": 2,
+        "visited_mod2": [
+          1
+        ],
+        "visited_mod5": [
+          0,
+          1,
+          2
+        ],
+        "visited_all10": 3,
+        "match": true
+      },
+      {
+        "true": [
+          1,
+          0,
+          1
+        ],
+        "x0": 0,
+        "rank2": 2,
+        "rank5": 3,
+        "pred_param_fiber": 2,
+        "bf_param_fiber": 2,
+        "bf_function_fiber": 1,
+        "visited_mod2": [
+          0,
+          1
+        ],
+        "visited_mod5": [
+          0,
+          1,
+          2
+        ],
+        "visited_all10": 6,
+        "match": true
+      },
+      {
+        "true": [
+          1,
+          0,
+          1
+        ],
+        "x0": 1,
+        "rank2": 2,
+        "rank5": 3,
+        "pred_param_fiber": 2,
+        "bf_param_fiber": 2,
+        "bf_function_fiber": 1,
+        "visited_mod2": [
+          0,
+          1
+        ],
+        "visited_mod5": [
+          0,
+          1,
+          2
+        ],
+        "visited_all10": 6,
+        "match": true
+      },
+      {
+        "true": [
+          1,
+          0,
+          1
+        ],
+        "x0": 3,
+        "rank2": 2,
+        "rank5": 3,
+        "pred_param_fiber": 2,
+        "bf_param_fiber": 2,
+        "bf_function_fiber": 1,
+        "visited_mod2": [
+          0,
+          1
+        ],
+        "visited_mod5": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "visited_all10": 7,
+        "match": true
+      },
+      {
+        "true": [
+          1,
+          0,
+          1
+        ],
+        "x0": 5,
+        "rank2": 2,
+        "rank5": 3,
+        "pred_param_fiber": 2,
+        "bf_param_fiber": 2,
+        "bf_function_fiber": 1,
+        "visited_mod2": [
+          0,
+          1
+        ],
+        "visited_mod5": [
+          0,
+          1,
+          2
+        ],
+        "visited_all10": 6,
+        "match": true
+      },
+      {
+        "true": [
+          1,
+          0,
+          1
+        ],
+        "x0": 7,
+        "rank2": 2,
+        "rank5": 3,
+        "pred_param_fiber": 2,
+        "bf_param_fiber": 2,
+        "bf_function_fiber": 1,
+        "visited_mod2": [
+          0,
+          1
+        ],
+        "visited_mod5": [
+          0,
+          1,
+          2
+        ],
+        "visited_all10": 6,
+        "match": true
+      },
+      {
+        "true": [
+          9,
+          5,
+          2
+        ],
+        "x0": 0,
+        "rank2": 1,
+        "rank5": 3,
+        "pred_param_fiber": 4,
+        "bf_param_fiber": 4,
+        "bf_function_fiber": 2,
+        "visited_mod2": [
+          0
+        ],
+        "visited_mod5": [
+          0,
+          2,
+          3
+        ],
+        "visited_all10": 3,
+        "match": true
+      },
+      {
+        "true": [
+          9,
+          5,
+          2
+        ],
+        "x0": 1,
+        "rank2": 2,
+        "rank5": 1,
+        "pred_param_fiber": 50,
+        "bf_param_fiber": 50,
+        "bf_function_fiber": 25,
+        "visited_mod2": [
+          0,
+          1
+        ],
+        "visited_mod5": [
+          1
+        ],
+        "visited_all10": 2,
+        "match": true
+      },
+      {
+        "true": [
+          9,
+          5,
+          2
+        ],
+        "x0": 3,
+        "rank2": 2,
+        "rank5": 1,
+        "pred_param_fiber": 50,
+        "bf_param_fiber": 50,
+        "bf_function_fiber": 25,
+        "visited_mod2": [
+          0,
+          1
+        ],
+        "visited_mod5": [
+          3
+        ],
+        "visited_all10": 2,
+        "match": true
+      },
+      {
+        "true": [
+          9,
+          5,
+          2
+        ],
+        "x0": 5,
+        "rank2": 2,
+        "rank5": 3,
+        "pred_param_fiber": 2,
+        "bf_param_fiber": 2,
+        "bf_function_fiber": 1,
+        "visited_mod2": [
+          0,
+          1
+        ],
+        "visited_mod5": [
+          0,
+          2,
+          3
+        ],
+        "visited_all10": 3,
+        "match": true
+      },
+      {
+        "true": [
+          9,
+          5,
+          2
+        ],
+        "x0": 7,
+        "rank2": 2,
+        "rank5": 2,
+        "pred_param_fiber": 10,
+        "bf_param_fiber": 10,
+        "bf_function_fiber": 5,
+        "visited_mod2": [
+          0,
+          1
+        ],
+        "visited_mod5": [
+          2,
+          3
+        ],
+        "visited_all10": 2,
+        "match": true
+      },
+      {
+        "true": [
+          2,
+          6,
+          8
+        ],
+        "x0": 0,
+        "rank2": 1,
+        "rank5": 3,
+        "pred_param_fiber": 4,
+        "bf_param_fiber": 4,
+        "bf_function_fiber": 2,
+        "visited_mod2": [
+          0
+        ],
+        "visited_mod5": [
+          0,
+          3,
+          4
+        ],
+        "visited_all10": 3,
+        "match": true
+      },
+      {
+        "true": [
+          2,
+          6,
+          8
+        ],
+        "x0": 1,
+        "rank2": 2,
+        "rank5": 1,
+        "pred_param_fiber": 50,
+        "bf_param_fiber": 50,
+        "bf_function_fiber": 25,
+        "visited_mod2": [
+          0,
+          1
+        ],
+        "visited_mod5": [
+          1
+        ],
+        "visited_all10": 2,
+        "match": true
+      },
+      {
+        "true": [
+          2,
+          6,
+          8
+        ],
+        "x0": 3,
+        "rank2": 2,
+        "rank5": 2,
+        "pred_param_fiber": 10,
+        "bf_param_fiber": 10,
+        "bf_function_fiber": 5,
+        "visited_mod2": [
+          0,
+          1
+        ],
+        "visited_mod5": [
+          3,
+          4
+        ],
+        "visited_all10": 2,
+        "match": true
+      },
+      {
+        "true": [
+          2,
+          6,
+          8
+        ],
+        "x0": 5,
+        "rank2": 2,
+        "rank5": 3,
+        "pred_param_fiber": 2,
+        "bf_param_fiber": 2,
+        "bf_function_fiber": 1,
+        "visited_mod2": [
+          0,
+          1
+        ],
+        "visited_mod5": [
+          0,
+          3,
+          4
+        ],
+        "visited_all10": 3,
+        "match": true
+      },
+      {
+        "true": [
+          2,
+          6,
+          8
+        ],
+        "x0": 7,
+        "rank2": 2,
+        "rank5": 3,
+        "pred_param_fiber": 2,
+        "bf_param_fiber": 2,
+        "bf_function_fiber": 1,
+        "visited_mod2": [
+          0,
+          1
+        ],
+        "visited_mod5": [
+          2,
+          3,
+          4
+        ],
+        "visited_all10": 3,
+        "match": true
+      }
+    ],
+    "all_match": true,
+    "n_cases": 25
+  },
+  "n_star_grid": {
+    "true": [
+      3,
+      7,
+      4
+    ],
+    "x0": 0,
+    "grid": [
+      {
+        "n": 2,
+        "visited_all10": 2,
+        "rank2": 1,
+        "rank5": 1,
+        "pred": 100,
+        "bf_param": 100,
+        "bf_functions": 50
+      },
+      {
+        "n": 3,
+        "visited_all10": 2,
+        "rank2": 1,
+        "rank5": 2,
+        "pred": 20,
+        "bf_param": 20,
+        "bf_functions": 10
+      },
+      {
+        "n": 4,
+        "visited_all10": 2,
+        "rank2": 1,
+        "rank5": 2,
+        "pred": 20,
+        "bf_param": 20,
+        "bf_functions": 10
+      },
+      {
+        "n": 5,
+        "visited_all10": 2,
+        "rank2": 1,
+        "rank5": 2,
+        "pred": 20,
+        "bf_param": 20,
+        "bf_functions": 10
+      },
+      {
+        "n": 6,
+        "visited_all10": 2,
+        "rank2": 1,
+        "rank5": 2,
+        "pred": 20,
+        "bf_param": 20,
+        "bf_functions": 10
+      },
+      {
+        "n": 8,
+        "visited_all10": 2,
+        "rank2": 1,
+        "rank5": 2,
+        "pred": 20,
+        "bf_param": 20,
+        "bf_functions": 10
+      },
+      {
+        "n": 10,
+        "visited_all10": 2,
+        "rank2": 1,
+        "rank5": 2,
+        "pred": 20,
+        "bf_param": 20,
+        "bf_functions": 10
+      },
+      {
+        "n": 15,
+        "visited_all10": 2,
+        "rank2": 1,
+        "rank5": 2,
+        "pred": 20,
+        "bf_param": 20,
+        "bf_functions": 10
+      },
+      {
+        "n": 20,
+        "visited_all10": 2,
+        "rank2": 1,
+        "rank5": 2,
+        "pred": 20,
+        "bf_param": 20,
+        "bf_functions": 10
+      },
+      {
+        "n": 30,
+        "visited_all10": 2,
+        "rank2": 1,
+        "rank5": 2,
+        "pred": 20,
+        "bf_param": 20,
+        "bf_functions": 10
+      },
+      {
+        "n": 60,
+        "visited_all10": 2,
+        "rank2": 1,
+        "rank5": 2,
+        "pred": 20,
+        "bf_param": 20,
+        "bf_functions": 10
+      },
+      {
+        "n": 200,
+        "visited_all10": 2,
+        "rank2": 1,
+        "rank5": 2,
+        "pred": 20,
+        "bf_param": 20,
+        "bf_functions": 10
+      },
+      {
+        "n": 1000,
+        "visited_all10": 2,
+        "rank2": 1,
+        "rank5": 2,
+        "pred": 20,
+        "bf_param": 20,
+        "bf_functions": 10
+      },
+      {
+        "n": 3000,
+        "visited_all10": 2,
+        "rank2": 1,
+        "rank5": 2,
+        "pred": 20,
+        "bf_param": 20,
+        "bf_functions": 10
+      }
+    ],
+    "note": "固定种子下参数纤维在覆盖饱和后**不再随 n 变小**；n 不是约束条件，覆盖集 V 才是"
+  },
+  "seed_parity_contrast": {
+    "x0=0": {
+      "n_eq": 2999,
+      "visited_all": 2,
+      "visited_mod2": [
+        0
+      ],
+      "visited_mod5": [
+        0,
+        4
+      ],
+      "rank_2": 1,
+      "d_2": 2,
+      "rank_5": 2,
+      "d_5": 1,
+      "predicted_param_fiber": 20,
+      "bf": 20
+    },
+    "x0=1": {
+      "n_eq": 2999,
+      "visited_all": 3,
+      "visited_mod2": [
+        0,
+        1
+      ],
+      "visited_mod5": [
+        0,
+        1,
+        4
+      ],
+      "rank_2": 2,
+      "d_2": 1,
+      "rank_5": 3,
+      "d_5": 0,
+      "predicted_param_fiber": 2,
+      "bf": 2
+    }
+  },
+  "function_level_identifiability": {
+    "cases": [
+      {
+        "true": [
+          3,
+          7,
+          4
+        ],
+        "x0": 0,
+        "visited": 2,
+        "rank2": 1,
+        "rank5": 2,
+        "param_fiber": 20,
+        "function_fiber": 10,
+        "half_ok": true,
+        "fiber1_iff_ranks": true
+      },
+      {
+        "true": [
+          3,
+          7,
+          4
+        ],
+        "x0": 1,
+        "visited": 3,
+        "rank2": 2,
+        "rank5": 3,
+        "param_fiber": 2,
+        "function_fiber": 1,
+        "half_ok": true,
+        "fiber1_iff_ranks": true
+      },
+      {
+        "true": [
+          3,
+          7,
+          4
+        ],
+        "x0": 2,
+        "visited": 3,
+        "rank2": 1,
+        "rank5": 3,
+        "param_fiber": 4,
+        "function_fiber": 2,
+        "half_ok": true,
+        "fiber1_iff_ranks": true
+      },
+      {
+        "true": [
+          3,
+          7,
+          4
+        ],
+        "x0": 4,
+        "visited": 2,
+        "rank2": 1,
+        "rank5": 2,
+        "param_fiber": 20,
+        "function_fiber": 10,
+        "half_ok": true,
+        "fiber1_iff_ranks": true
+      },
+      {
+        "true": [
+          7,
+          3,
+          1
+        ],
+        "x0": 0,
+        "visited": 2,
+        "rank2": 2,
+        "rank5": 2,
+        "param_fiber": 10,
+        "function_fiber": 5,
+        "half_ok": true,
+        "fiber1_iff_ranks": true
+      },
+      {
+        "true": [
+          7,
+          3,
+          1
+        ],
+        "x0": 1,
+        "visited": 1,
+        "rank2": 1,
+        "rank5": 1,
+        "param_fiber": 100,
+        "function_fiber": 50,
+        "half_ok": true,
+        "fiber1_iff_ranks": true
+      },
+      {
+        "true": [
+          7,
+          3,
+          1
+        ],
+        "x0": 2,
+        "visited": 3,
+        "rank2": 2,
+        "rank5": 3,
+        "param_fiber": 2,
+        "function_fiber": 1,
+        "half_ok": true,
+        "fiber1_iff_ranks": true
+      },
+      {
+        "true": [
+          7,
+          3,
+          1
+        ],
+        "x0": 4,
+        "visited": 3,
+        "rank2": 2,
+        "rank5": 3,
+        "param_fiber": 2,
+        "function_fiber": 1,
+        "half_ok": true,
+        "fiber1_iff_ranks": true
+      },
+      {
+        "true": [
+          1,
+          0,
+          1
+        ],
+        "x0": 0,
+        "visited": 6,
+        "rank2": 2,
+        "rank5": 3,
+        "param_fiber": 2,
+        "function_fiber": 1,
+        "half_ok": true,
+        "fiber1_iff_ranks": true
+      },
+      {
+        "true": [
+          1,
+          0,
+          1
+        ],
+        "x0": 1,
+        "visited": 6,
+        "rank2": 2,
+        "rank5": 3,
+        "param_fiber": 2,
+        "function_fiber": 1,
+        "half_ok": true,
+        "fiber1_iff_ranks": true
+      },
+      {
+        "true": [
+          1,
+          0,
+          1
+        ],
+        "x0": 2,
+        "visited": 6,
+        "rank2": 2,
+        "rank5": 3,
+        "param_fiber": 2,
+        "function_fiber": 1,
+        "half_ok": true,
+        "fiber1_iff_ranks": true
+      },
+      {
+        "true": [
+          1,
+          0,
+          1
+        ],
+        "x0": 4,
+        "visited": 7,
+        "rank2": 2,
+        "rank5": 3,
+        "param_fiber": 2,
+        "function_fiber": 1,
+        "half_ok": true,
+        "fiber1_iff_ranks": true
+      },
+      {
+        "true": [
+          9,
+          5,
+          2
+        ],
+        "x0": 0,
+        "visited": 3,
+        "rank2": 1,
+        "rank5": 3,
+        "param_fiber": 4,
+        "function_fiber": 2,
+        "half_ok": true,
+        "fiber1_iff_ranks": true
+      },
+      {
+        "true": [
+          9,
+          5,
+          2
+        ],
+        "x0": 1,
+        "visited": 2,
+        "rank2": 2,
+        "rank5": 1,
+        "param_fiber": 50,
+        "function_fiber": 25,
+        "half_ok": true,
+        "fiber1_iff_ranks": true
+      },
+      {
+        "true": [
+          9,
+          5,
+          2
+        ],
+        "x0": 2,
+        "visited": 2,
+        "rank2": 1,
+        "rank5": 2,
+        "param_fiber": 20,
+        "function_fiber": 10,
+        "half_ok": true,
+        "fiber1_iff_ranks": true
+      },
+      {
+        "true": [
+          9,
+          5,
+          2
+        ],
+        "x0": 4,
+        "visited": 2,
+        "rank2": 1,
+        "rank5": 2,
+        "param_fiber": 20,
+        "function_fiber": 10,
+        "half_ok": true,
+        "fiber1_iff_ranks": true
+      },
+      {
+        "true": [
+          3,
+          7,
+          4
+        ],
+        "x0": 0,
+        "param_fiber": 20,
+        "function_fiber": 10,
+        "half_ok": true,
+        "fiber1_iff_ranks": true,
+        "visited": 2,
+        "rank2": 1,
+        "rank5": 2
+      },
+      {
+        "true": [
+          3,
+          7,
+          4
+        ],
+        "x0": 1,
+        "param_fiber": 2,
+        "function_fiber": 1,
+        "half_ok": true,
+        "fiber1_iff_ranks": true,
+        "visited": 3,
+        "rank2": 2,
+        "rank5": 3
+      },
+      {
+        "true": [
+          3,
+          7,
+          4
+        ],
+        "x0": 3,
+        "param_fiber": 2,
+        "function_fiber": 1,
+        "half_ok": true,
+        "fiber1_iff_ranks": true,
+        "visited": 4,
+        "rank2": 2,
+        "rank5": 3
+      },
+      {
+        "true": [
+          3,
+          7,
+          4
+        ],
+        "x0": 5,
+        "param_fiber": 10,
+        "function_fiber": 5,
+        "half_ok": true,
+        "fiber1_iff_ranks": true,
+        "visited": 3,
+        "rank2": 2,
+        "rank5": 2
+      },
+      {
+        "true": [
+          3,
+          7,
+          4
+        ],
+        "x0": 7,
+        "param_fiber": 2,
+        "function_fiber": 1,
+        "half_ok": true,
+        "fiber1_iff_ranks": true,
+        "visited": 3,
+        "rank2": 2,
+        "rank5": 3
+      },
+      {
+        "true": [
+          7,
+          3,
+          1
+        ],
+        "x0": 0,
+        "param_fiber": 10,
+        "function_fiber": 5,
+        "half_ok": true,
+        "fiber1_iff_ranks": true,
+        "visited": 2,
+        "rank2": 2,
+        "rank5": 2
+      },
+      {
+        "true": [
+          7,
+          3,
+          1
+        ],
+        "x0": 1,
+        "param_fiber": 100,
+        "function_fiber": 50,
+        "half_ok": true,
+        "fiber1_iff_ranks": true,
+        "visited": 1,
+        "rank2": 1,
+        "rank5": 1
+      },
+      {
+        "true": [
+          7,
+          3,
+          1
+        ],
+        "x0": 3,
+        "param_fiber": 100,
+        "function_fiber": 50,
+        "half_ok": true,
+        "fiber1_iff_ranks": true,
+        "visited": 1,
+        "rank2": 1,
+        "rank5": 1
+      },
+      {
+        "true": [
+          7,
+          3,
+          1
+        ],
+        "x0": 5,
+        "param_fiber": 20,
+        "function_fiber": 10,
+        "half_ok": true,
+        "fiber1_iff_ranks": true,
+        "visited": 2,
+        "rank2": 1,
+        "rank5": 2
+      },
+      {
+        "true": [
+          7,
+          3,
+          1
+        ],
+        "x0": 7,
+        "param_fiber": 4,
+        "function_fiber": 2,
+        "half_ok": true,
+        "fiber1_iff_ranks": true,
+        "visited": 3,
+        "rank2": 1,
+        "rank5": 3
+      },
+      {
+        "true": [
+          1,
+          0,
+          1
+        ],
+        "x0": 0,
+        "param_fiber": 2,
+        "function_fiber": 1,
+        "half_ok": true,
+        "fiber1_iff_ranks": true,
+        "visited": 6,
+        "rank2": 2,
+        "rank5": 3
+      },
+      {
+        "true": [
+          1,
+          0,
+          1
+        ],
+        "x0": 1,
+        "param_fiber": 2,
+        "function_fiber": 1,
+        "half_ok": true,
+        "fiber1_iff_ranks": true,
+        "visited": 6,
+        "rank2": 2,
+        "rank5": 3
+      },
+      {
+        "true": [
+          1,
+          0,
+          1
+        ],
+        "x0": 3,
+        "param_fiber": 2,
+        "function_fiber": 1,
+        "half_ok": true,
+        "fiber1_iff_ranks": true,
+        "visited": 7,
+        "rank2": 2,
+        "rank5": 3
+      },
+      {
+        "true": [
+          1,
+          0,
+          1
+        ],
+        "x0": 5,
+        "param_fiber": 2,
+        "function_fiber": 1,
+        "half_ok": true,
+        "fiber1_iff_ranks": true,
+        "visited": 6,
+        "rank2": 2,
+        "rank5": 3
+      },
+      {
+        "true": [
+          1,
+          0,
+          1
+        ],
+        "x0": 7,
+        "param_fiber": 2,
+        "function_fiber": 1,
+        "half_ok": true,
+        "fiber1_iff_ranks": true,
+        "visited": 6,
+        "rank2": 2,
+        "rank5": 3
+      },
+      {
+        "true": [
+          9,
+          5,
+          2
+        ],
+        "x0": 0,
+        "param_fiber": 4,
+        "function_fiber": 2,
+        "half_ok": true,
+        "fiber1_iff_ranks": true,
+        "visited": 3,
+        "rank2": 1,
+        "rank5": 3
+      },
+      {
+        "true": [
+          9,
+          5,
+          2
+        ],
+        "x0": 1,
+        "param_fiber": 50,
+        "function_fiber": 25,
+        "half_ok": true,
+        "fiber1_iff_ranks": true,
+        "visited": 2,
+        "rank2": 2,
+        "rank5": 1
+      },
+      {
+        "true": [
+          9,
+          5,
+          2
+        ],
+        "x0": 3,
+        "param_fiber": 50,
+        "function_fiber": 25,
+        "half_ok": true,
+        "fiber1_iff_ranks": true,
+        "visited": 2,
+        "rank2": 2,
+        "rank5": 1
+      },
+      {
+        "true": [
+          9,
+          5,
+          2
+        ],
+        "x0": 5,
+        "param_fiber": 2,
+        "function_fiber": 1,
+        "half_ok": true,
+        "fiber1_iff_ranks": true,
+        "visited": 3,
+        "rank2": 2,
+        "rank5": 3
+      },
+      {
+        "true": [
+          9,
+          5,
+          2
+        ],
+        "x0": 7,
+        "param_fiber": 10,
+        "function_fiber": 5,
+        "half_ok": true,
+        "fiber1_iff_ranks": true,
+        "visited": 2,
+        "rank2": 2,
+        "rank5": 2
+      },
+      {
+        "true": [
+          2,
+          6,
+          8
+        ],
+        "x0": 0,
+        "param_fiber": 4,
+        "function_fiber": 2,
+        "half_ok": true,
+        "fiber1_iff_ranks": true,
+        "visited": 3,
+        "rank2": 1,
+        "rank5": 3
+      },
+      {
+        "true": [
+          2,
+          6,
+          8
+        ],
+        "x0": 1,
+        "param_fiber": 50,
+        "function_fiber": 25,
+        "half_ok": true,
+        "fiber1_iff_ranks": true,
+        "visited": 2,
+        "rank2": 2,
+        "rank5": 1
+      },
+      {
+        "true": [
+          2,
+          6,
+          8
+        ],
+        "x0": 3,
+        "param_fiber": 10,
+        "function_fiber": 5,
+        "half_ok": true,
+        "fiber1_iff_ranks": true,
+        "visited": 2,
+        "rank2": 2,
+        "rank5": 2
+      },
+      {
+        "true": [
+          2,
+          6,
+          8
+        ],
+        "x0": 5,
+        "param_fiber": 2,
+        "function_fiber": 1,
+        "half_ok": true,
+        "fiber1_iff_ranks": true,
+        "visited": 3,
+        "rank2": 2,
+        "rank5": 3
+      },
+      {
+        "true": [
+          2,
+          6,
+          8
+        ],
+        "x0": 7,
+        "param_fiber": 2,
+        "function_fiber": 1,
+        "half_ok": true,
+        "fiber1_iff_ranks": true,
+        "visited": 3,
+        "rank2": 2,
+        "rank5": 3
+      },
+      {
+        "true": [
+          3,
+          7,
+          4
+        ],
+        "x0": 0,
+        "param_fiber": 100,
+        "function_fiber": 50,
+        "half_ok": true,
+        "fiber1_iff_ranks": true,
+        "visited": 2,
+        "rank2": 1,
+        "rank5": 1
+      },
+      {
+        "true": [
+          3,
+          7,
+          4
+        ],
+        "x0": 0,
+        "param_fiber": 20,
+        "function_fiber": 10,
+        "half_ok": true,
+        "fiber1_iff_ranks": true,
+        "visited": 2,
+        "rank2": 1,
+        "rank5": 2
+      },
+      {
+        "true": [
+          3,
+          7,
+          4
+        ],
+        "x0": 0,
+        "param_fiber": 20,
+        "function_fiber": 10,
+        "half_ok": true,
+        "fiber1_iff_ranks": true,
+        "visited": 2,
+        "rank2": 1,
+        "rank5": 2
+      },
+      {
+        "true": [
+          3,
+          7,
+          4
+        ],
+        "x0": 0,
+        "param_fiber": 20,
+        "function_fiber": 10,
+        "half_ok": true,
+        "fiber1_iff_ranks": true,
+        "visited": 2,
+        "rank2": 1,
+        "rank5": 2
+      },
+      {
+        "true": [
+          3,
+          7,
+          4
+        ],
+        "x0": 0,
+        "param_fiber": 20,
+        "function_fiber": 10,
+        "half_ok": true,
+        "fiber1_iff_ranks": true,
+        "visited": 2,
+        "rank2": 1,
+        "rank5": 2
+      },
+      {
+        "true": [
+          3,
+          7,
+          4
+        ],
+        "x0": 0,
+        "param_fiber": 20,
+        "function_fiber": 10,
+        "half_ok": true,
+        "fiber1_iff_ranks": true,
+        "visited": 2,
+        "rank2": 1,
+        "rank5": 2
+      },
+      {
+        "true": [
+          3,
+          7,
+          4
+        ],
+        "x0": 0,
+        "param_fiber": 20,
+        "function_fiber": 10,
+        "half_ok": true,
+        "fiber1_iff_ranks": true,
+        "visited": 2,
+        "rank2": 1,
+        "rank5": 2
+      },
+      {
+        "true": [
+          3,
+          7,
+          4
+        ],
+        "x0": 0,
+        "param_fiber": 20,
+        "function_fiber": 10,
+        "half_ok": true,
+        "fiber1_iff_ranks": true,
+        "visited": 2,
+        "rank2": 1,
+        "rank5": 2
+      },
+      {
+        "true": [
+          3,
+          7,
+          4
+        ],
+        "x0": 0,
+        "param_fiber": 20,
+        "function_fiber": 10,
+        "half_ok": true,
+        "fiber1_iff_ranks": true,
+        "visited": 2,
+        "rank2": 1,
+        "rank5": 2
+      },
+      {
+        "true": [
+          3,
+          7,
+          4
+        ],
+        "x0": 0,
+        "param_fiber": 20,
+        "function_fiber": 10,
+        "half_ok": true,
+        "fiber1_iff_ranks": true,
+        "visited": 2,
+        "rank2": 1,
+        "rank5": 2
+      },
+      {
+        "true": [
+          3,
+          7,
+          4
+        ],
+        "x0": 0,
+        "param_fiber": 20,
+        "function_fiber": 10,
+        "half_ok": true,
+        "fiber1_iff_ranks": true,
+        "visited": 2,
+        "rank2": 1,
+        "rank5": 2
+      },
+      {
+        "true": [
+          3,
+          7,
+          4
+        ],
+        "x0": 0,
+        "param_fiber": 20,
+        "function_fiber": 10,
+        "half_ok": true,
+        "fiber1_iff_ranks": true,
+        "visited": 2,
+        "rank2": 1,
+        "rank5": 2
+      },
+      {
+        "true": [
+          3,
+          7,
+          4
+        ],
+        "x0": 0,
+        "param_fiber": 20,
+        "function_fiber": 10,
+        "half_ok": true,
+        "fiber1_iff_ranks": true,
+        "visited": 2,
+        "rank2": 1,
+        "rank5": 2
+      },
+      {
+        "true": [
+          3,
+          7,
+          4
+        ],
+        "x0": 0,
+        "param_fiber": 20,
+        "function_fiber": 10,
+        "half_ok": true,
+        "fiber1_iff_ranks": true,
+        "visited": 2,
+        "rank2": 1,
+        "rank5": 2
+      }
+    ],
+    "all_half_relation_ok": true,
+    "all_fiber1_iff_ranks_ok": true,
+    "n_cases": 55,
+    "proposition": "函数纤维 = 参数纤维/2（零多项式 5x^2+5x 的阶恰为 2）；函数级可识别 ⟺ rank_2=2 ∧ rank_5=3（覆盖条件，与 n 无关）"
+  },
+  "max_coverage_search": {
+    "max_visited": 10,
+    "example": {
+      "true": [
+        0,
+        1,
+        1
+      ],
+      "x0": 0,
+      "visited": 10
+    },
+    "grid": "10^3 polys × 5 seeds, n=200"
+  },
+  "coverage_threshold_grid": {
+    "true": [
+      0,
+      1,
+      1
+    ],
+    "x0": 0,
+    "grid": [
+      {
+        "n": 2,
+        "visited": 2,
+        "rank2": 1,
+        "rank5": 1,
+        "param_fiber": 100,
+        "function_fiber": 50
+      },
+      {
+        "n": 3,
+        "visited": 3,
+        "rank2": 2,
+        "rank5": 2,
+        "param_fiber": 10,
+        "function_fiber": 5
+      },
+      {
+        "n": 4,
+        "visited": 4,
+        "rank2": 2,
+        "rank5": 3,
+        "param_fiber": 2,
+        "function_fiber": 1
+      },
+      {
+        "n": 5,
+        "visited": 5,
+        "rank2": 2,
+        "rank5": 3,
+        "param_fiber": 2,
+        "function_fiber": 1
+      },
+      {
+        "n": 6,
+        "visited": 6,
+        "rank2": 2,
+        "rank5": 3,
+        "param_fiber": 2,
+        "function_fiber": 1
+      },
+      {
+        "n": 7,
+        "visited": 7,
+        "rank2": 2,
+        "rank5": 3,
+        "param_fiber": 2,
+        "function_fiber": 1
+      },
+      {
+        "n": 8,
+        "visited": 8,
+        "rank2": 2,
+        "rank5": 3,
+        "param_fiber": 2,
+        "function_fiber": 1
+      },
+      {
+        "n": 9,
+        "visited": 9,
+        "rank2": 2,
+        "rank5": 3,
+        "param_fiber": 2,
+        "function_fiber": 1
+      },
+      {
+        "n": 10,
+        "visited": 10,
+        "rank2": 2,
+        "rank5": 3,
+        "param_fiber": 2,
+        "function_fiber": 1
+      },
+      {
+        "n": 11,
+        "visited": 10,
+        "rank2": 2,
+        "rank5": 3,
+        "param_fiber": 2,
+        "function_fiber": 1
+      },
+      {
+        "n": 12,
+        "visited": 10,
+        "rank2": 2,
+        "rank5": 3,
+        "param_fiber": 2,
+        "function_fiber": 1
+      },
+      {
+        "n": 13,
+        "visited": 10,
+        "rank2": 2,
+        "rank5": 3,
+        "param_fiber": 2,
+        "function_fiber": 1
+      }
+    ],
+    "note": "f(x)=x+1 mod 10。两个不同阈值：(a) 函数级可识别 n*_fun = 首次 |Φ_fun|=1（秩条件满足）；(b) 全域覆盖 n*_cov = 首次访问满 10 个数字。二者不可混用。",
+    "n_star_function": 4,
+    "n_star_coverage": 10
+  },
+  "real": {
+    "wan": {
+      "param_fiber": 0,
+      "function_fiber": 0,
+      "t_refute": 3,
+      "visited_all10": 10
+    },
+    "qian": {
+      "param_fiber": 0,
+      "function_fiber": 0,
+      "t_refute": 2,
+      "visited_all10": 10
+    },
+    "bai": {
+      "param_fiber": 0,
+      "function_fiber": 0,
+      "t_refute": 3,
+      "visited_all10": 10
+    },
+    "shi": {
+      "param_fiber": 0,
+      "function_fiber": 0,
+      "t_refute": 2,
+      "visited_all10": 10
+    },
+    "ge": {
+      "param_fiber": 0,
+      "function_fiber": 0,
+      "t_refute": 2,
+      "visited_all10": 10
+    }
+  },
+  "verdicts": {
+    "P23-a_rank_formula_matches_bruteforce": true,
+    "P23-b_registered_biconditional_visited10": false,
+    "P23-b_prime_half_relation": true,
+    "P23-b_prime2_fiber1_iff_ranks": true,
+    "P23-c_param_fiber_ge_2_all_n": true,
+    "P23-d_registered_n_star_le_200": false,
+    "P23-d_prime_fiber_constant_in_n": true,
+    "P23-e_real_fiber_zero": true
+  }
+}

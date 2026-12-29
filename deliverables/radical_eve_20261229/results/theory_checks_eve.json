@@ -1,0 +1,278 @@
+{
+  "env": {
+    "python": "3.13.5",
+    "platform": "Linux-6.18.5-x86_64-with-glibc2.41",
+    "numpy": "2.3.3",
+    "seed": 20261229,
+    "data_sha256": "d8c383b7063f6a4db09c49648ec3c18d88c9ceb034e58be2c42cca9b1a57c25f",
+    "n_periods": 7823
+  },
+  "P22_differential_transform": {
+    "k": 6,
+    "n_words": 64,
+    "mismatches": 0,
+    "bijective": true,
+    "injective_via_codes": true
+  },
+  "P22_order_preservation": {
+    "logistic_3.6": {
+      "tested_pairs": 20000,
+      "violations": 0
+    },
+    "logistic_3.9": {
+      "tested_pairs": 20000,
+      "violations": 0
+    },
+    "logistic_4.0": {
+      "tested_pairs": 20000,
+      "violations": 0
+    },
+    "sine": {
+      "tested_pairs": 20000,
+      "violations": 0
+    },
+    "tent_c0.55": {
+      "tested_pairs": 20000,
+      "violations": 0
+    },
+    "tent_c0.37": {
+      "tested_pairs": 20000,
+      "violations": 0
+    },
+    "all_zero": true,
+    "n": 20
+  },
+  "P22_shift_maximality": {
+    "words": 100,
+    "k": 60,
+    "violations": 0,
+    "note": "拟合 K 后禁止词恒为 0 ⇒ 朴素 kneading 检验零功效（定理级）"
+  },
+  "P23_vanishing_ideal": {
+    "vanishing_polynomials": [
+      [
+        0,
+        0,
+        0
+      ],
+      [
+        5,
+        5,
+        0
+      ]
+    ],
+    "count": 2,
+    "expected": [
+      [
+        0,
+        0,
+        0
+      ],
+      [
+        5,
+        5,
+        0
+      ]
+    ]
+  },
+  "P23_half_relation": {
+    "cases": [
+      {
+        "true": [
+          3,
+          7,
+          4
+        ],
+        "x0": 0,
+        "param_fiber": 20,
+        "function_fiber": 10,
+        "half_ok": true
+      },
+      {
+        "true": [
+          3,
+          7,
+          4
+        ],
+        "x0": 1,
+        "param_fiber": 2,
+        "function_fiber": 1,
+        "half_ok": true
+      },
+      {
+        "true": [
+          3,
+          7,
+          4
+        ],
+        "x0": 3,
+        "param_fiber": 2,
+        "function_fiber": 1,
+        "half_ok": true
+      },
+      {
+        "true": [
+          7,
+          3,
+          1
+        ],
+        "x0": 0,
+        "param_fiber": 10,
+        "function_fiber": 5,
+        "half_ok": true
+      },
+      {
+        "true": [
+          7,
+          3,
+          1
+        ],
+        "x0": 1,
+        "param_fiber": 100,
+        "function_fiber": 50,
+        "half_ok": true
+      },
+      {
+        "true": [
+          7,
+          3,
+          1
+        ],
+        "x0": 3,
+        "param_fiber": 100,
+        "function_fiber": 50,
+        "half_ok": true
+      },
+      {
+        "true": [
+          0,
+          1,
+          1
+        ],
+        "x0": 0,
+        "param_fiber": 2,
+        "function_fiber": 1,
+        "half_ok": true
+      },
+      {
+        "true": [
+          0,
+          1,
+          1
+        ],
+        "x0": 1,
+        "param_fiber": 2,
+        "function_fiber": 1,
+        "half_ok": true
+      },
+      {
+        "true": [
+          0,
+          1,
+          1
+        ],
+        "x0": 3,
+        "param_fiber": 2,
+        "function_fiber": 1,
+        "half_ok": true
+      },
+      {
+        "true": [
+          9,
+          5,
+          2
+        ],
+        "x0": 0,
+        "param_fiber": 4,
+        "function_fiber": 2,
+        "half_ok": true
+      },
+      {
+        "true": [
+          9,
+          5,
+          2
+        ],
+        "x0": 1,
+        "param_fiber": 50,
+        "function_fiber": 25,
+        "half_ok": true
+      },
+      {
+        "true": [
+          9,
+          5,
+          2
+        ],
+        "x0": 3,
+        "param_fiber": 50,
+        "function_fiber": 25,
+        "half_ok": true
+      },
+      {
+        "true": [
+          5,
+          5,
+          0
+        ],
+        "x0": 0,
+        "param_fiber": 100,
+        "function_fiber": 50,
+        "half_ok": true
+      },
+      {
+        "true": [
+          5,
+          5,
+          0
+        ],
+        "x0": 1,
+        "param_fiber": 10,
+        "function_fiber": 5,
+        "half_ok": true
+      },
+      {
+        "true": [
+          5,
+          5,
+          0
+        ],
+        "x0": 3,
+        "param_fiber": 10,
+        "function_fiber": 5,
+        "half_ok": true
+      }
+    ],
+    "all_half_ok": true
+  },
+  "P24_normalization": {
+    "backoff": {
+      "L3_lam1.0_pi1.0": 2.220446049250313e-16,
+      "L8_lam0.5_pi0.5": 2.220446049250313e-16,
+      "L12_lam5.0_pi0.1": 2.220446049250313e-16
+    },
+    "ppm": {
+      "L2_pi1.0": 2.220446049250313e-16,
+      "L4_pi0.5": 2.220446049250313e-16,
+      "L8_pi0.1": 2.220446049250313e-16
+    }
+  },
+  "P24_log_e_calibration": {
+    "ppm_L3_pi1.0": {
+      "violations": 5,
+      "reps": 200,
+      "rate": 0.025
+    },
+    "ppm_L6_pi0.5": {
+      "violations": 6,
+      "reps": 200,
+      "rate": 0.03
+    },
+    "backoff_L12_pi0.1": {
+      "violations": 8,
+      "reps": 200,
+      "rate": 0.04
+    },
+    "ville_ok": true
+  }
+}

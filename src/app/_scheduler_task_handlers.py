@@ -224,7 +224,7 @@ class TaskHandlersMixin:
             try:
                 _dv = json.loads((MODELS_DIR / "data_version.json").read_text(encoding="utf-8"))
                 latest_period = str(_dv.get("latest_period") or "") or None
-            except Exception as _dv_e:  # 边界统一捕获异常并记录（含异常对象）
+            except (OSError, ValueError) as _dv_e:  # 读失败/JSON 损坏 → 证据周期未知
                 logger.warning(f"[学习契约] data_version 读取失败(证据周期未知): {_dv_e}")
 
             guard = EvidenceGuard(expected_period=latest_period)
@@ -366,7 +366,7 @@ class TaskHandlersMixin:
                 _se = json.loads((MODELS_DIR / "self_evolution_log.json").read_text(encoding="utf-8"))
                 if isinstance(_se, list) and _se and by_source["self_evolution_log"].fresh:
                     lr_recommendation = _se[-1].get("lr_recommendation") or {}
-            except Exception as _lr_e:  # 边界统一捕获异常并记录（含异常对象）
+            except (OSError, ValueError, AttributeError, IndexError, TypeError) as _lr_e:
                 logger.warning(f"[学习契约] lr_recommendation 读取失败(回退空): {_lr_e}")
 
             if not lr_recommendation:
@@ -1089,7 +1089,7 @@ class TaskHandlersMixin:
                         _sgp = MODELS_DIR / "signal_gate_state.json"
                         if _sgp.exists():
                             _sgv = str(json.loads(_sgp.read_text(encoding="utf-8")).get("verdict") or "BELOW_GATE")
-                    except Exception as _sgv_e:  # 边界统一捕获异常并记录（含异常对象）
+                    except (OSError, ValueError, AttributeError) as _sgv_e:
                         logger.debug(f"[SWALLOW] signal verdict 读取失败(按 BELOW_GATE): {_sgv_e}")
                     _deps_ok = bool(n_present >= 3)  # OC 4 通道 ≥3 present 视为依赖健康
                     _conf = float(decisions[0].get("confidence") or 0.0) if decisions else 0.0
@@ -1854,7 +1854,7 @@ class TaskHandlersMixin:
         latest = max(candidates, key=lambda p: Path(p).stat().st_mtime)
         try:
             verdict_doc = _json.loads(Path(latest).read_text(encoding="utf-8"))
-        except Exception as e:  # 边界统一捕获异常并记录（含异常对象）
+        except (OSError, ValueError) as e:  # 读失败/JSON 损坏 → 放弃本次裁定
             logger.warning(f"[feature_experiment] 裁定文件读取失败 {latest}: {e}")
             return
         verdict = verdict_doc.get("verdict", {}) or {}

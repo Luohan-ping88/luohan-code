@@ -73,7 +73,7 @@ def _git_sha() -> str:
         return subprocess.check_output(
             ["git", "rev-parse", "HEAD"], cwd=str(ROOT), text=True
         ).strip()
-    except Exception:  # 无 git 环境下不阻断
+    except (subprocess.SubprocessError, OSError):  # 无 git / 非仓库环境下不阻断
         return "unknown"
 
 
@@ -82,7 +82,7 @@ def _git_status(paths: list[str]) -> str:
         return subprocess.check_output(
             ["git", "status", "--short", "--", *paths], cwd=str(ROOT), text=True
         ).strip()
-    except Exception:
+    except (subprocess.SubprocessError, OSError):
         return "unknown"
 
 

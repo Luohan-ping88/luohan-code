@@ -34,6 +34,7 @@ from typing import Any
 
 from src.core.config import LOGS_DIR
 from src.core.utils.atomic_io import atomic_write_json
+from src.core.utils.degrade import degrade
 from src.core.utils.errors import (
     ConfigError,
     DataError,
@@ -62,7 +63,8 @@ def _default_pid_alive(pid: int) -> bool:
         return True
     except OSError:
         return False
-    except Exception as _e:
+    except (ValueError, OverflowError) as _e:
+        # pid 越界/非法（非 OSError 路径）：无法判定，保守判活，避免误抢占他人锁
         logger.warning(f"[_pid_alive] 进程存活探测异常, 保守判活: {_e}")
         return True
 
@@ -107,7 +109,8 @@ class FilePidLockBackend:
             if not self.path.exists():
                 return {}
             return json.loads(self.path.read_text(encoding="utf-8"))
-        except Exception as _e:
+        except (OSError, ValueError) as _e:
+            # OSError：读失败；ValueError（含 JSONDecodeError）：内容不可解析
             self.log.warning(f"[RUN-LOCK] 锁文件内容不可解析: {_e!r}")
             return {"__unparsable__": True}
 
@@ -120,7 +123,8 @@ class FilePidLockBackend:
             from src.core.utils.time_utils import parse_iso_aware
 
             return (self.clock() - parse_iso_aware(started)).total_seconds() / 3600.0
-        except Exception:
+        except (ValueError, TypeError):
+            # 时间戳非法或类型不符 → 无法计算年龄，按「无年龄信息」处理
             return float("inf")
 
     def write(self) -> None:
@@ -134,18 +138,22 @@ class FilePidLockBackend:
         fd, tmp = tempfile.mkstemp(
             dir=str(self.lock_dir), prefix=f"{self.name}.", suffix=".tmp"
         )
+        replaced = False
         try:
             with os.fdopen(fd, "w", encoding="utf-8") as fh:
                 fh.write(payload)
                 fh.flush()
                 os.fsync(fh.fileno())
             os.replace(tmp, self.path)
-        except Exception:
-            try:
-                os.unlink(tmp)
-            except Exception as _e:
-                self.log.warning(f"[RUN-LOCK] 锁临时文件清理失败(已忽略): {_e}")
-            raise
+            replaced = True
+        finally:
+            # 用 finally 保证「任何异常都清临时文件再抛出」，与拆分前语义一致，
+            # 且不需要宽泛 except（宽泛捕获会吃掉异常类型，让上层无法分类）
+            if not replaced:
+                try:
+                    os.unlink(tmp)
+                except OSError as _e:
+                    self.log.warning(f"[RUN-LOCK] 锁临时文件清理失败(已忽略): {_e}")
 
     def acquire(self) -> bool:
         data = self.read()
@@ -179,7 +187,8 @@ class FilePidLockBackend:
                 self.log.warning("[RUN-LOCK] 锁内容不可解析且较新，归属无法证明 → 本次不删锁")
                 return
             self.path.unlink()
-        except Exception as _e:
+        except (OSError, ValueError) as _e:
+            # 释放锁失败不应打断周期收口（OSError：删除失败；ValueError：内容异常）
             self.log.warning(f"[RUN-LOCK] 释放运行锁失败(已忽略): {_e}")
 
 
@@ -400,11 +409,10 @@ class TaskRunner:
                 success = self.executor(task_func, task_name)
                 hook = self.post_hooks.get(task_name)
                 if hook is not None:
-                    # data_fetch 后闭环自学习（非阻断）
-                    try:
+                    # data_fetch 后闭环自学习（非阻断）：异常类型由调用方决定，
+                    # 收敛到统一 degrade 入口（结构化留痕 + 计数），不再就地宽泛捕获
+                    with degrade("pipeline.post_hook", reason="闭环调用异常(非阻断)"):
                         hook()
-                    except Exception as _fe:
-                        self.log.warning(f"[feedback_learning] 闭环调用异常(非阻断): {_fe}")
 
             results[task_name] = {"status": "SUCCESS" if success else "FAILED"}
             if not success:
@@ -634,7 +642,8 @@ class StatusWriter:
                 },
                 indent=2,
             )
-        except Exception as _te:
+        except (OSError, TypeError, ValueError) as _te:
+            # 台账落盘失败不得阻断收口（OSError：写盘；TypeError/ValueError：序列化）
             self.log.warning(f"[cycle_timing] 落盘失败(非阻断): {_te!r}")
 
     # ── 汇总日志 ──
@@ -783,13 +792,11 @@ class PipelineCoordinator:
 
             if summary.blocked_tasks:
                 # 阻断是「未执行」而非「执行失败」，必须独立告警
-                try:
+                with degrade("pipeline.alert.blocked", reason="阻断告警发送失败(非阻断)"):
                     sched.send_alert(
                         "依赖门控",
                         "任务因上游失败被阻断: " + ", ".join(summary.blocked_tasks),
                     )
-                except Exception as _alert_e:
-                    self.log.warning(f"[DEP-GATE] 阻断告警发送失败(非阻断): {_alert_e!r}")
 
             structured_logger.log_operation_success(
                 StructuredLogger.OPERATION_TASK_SCHEDULE,
@@ -808,10 +815,8 @@ class PipelineCoordinator:
             self._resolve_task_alerts(results)
 
             if workflow_enabled and orchestrator:
-                try:
+                with degrade("pipeline.finalize_cycle", reason="周期终态裁决失败(非阻断)"):
                     orchestrator.finalize_cycle(results)
-                except Exception as _fin_e:
-                    self.log.warning(f"[finalize_cycle] 周期终态裁决失败(非阻断): {_fin_e!r}")
 
             return summary.success_count == summary.total_executed
 
@@ -824,26 +829,23 @@ class PipelineCoordinator:
             )
             self.log.exception(f"流程执行异常: {e!s}")
             if workflow_enabled and orchestrator:
-                try:
+                with degrade("pipeline.finalize_cycle.error_path",
+                             reason="异常路径终态裁决失败(非阻断)"):
                     orchestrator.finalize_cycle(results)
-                except Exception as _fin_e:
-                    self.log.warning(f"[finalize_cycle] 异常路径终态裁决失败(非阻断): {_fin_e!r}")
             sched.send_alert("完整流程", str(e))
             return False
 
     # ── 收口辅助（全部非阻断）──
     def _flush_ledgers(self) -> None:
-        try:
+        with degrade("pipeline.flush_ledgers", reason="周期末刷盘失败(非阻断)"):
             from src.core.fusion.ledger import flush_all_ledgers
 
             flush_all_ledgers()
-        except Exception as _le:
-            self.log.warning(f"[ledger] 周期末刷盘失败(非阻断): {_le!r}")
 
     def _enforce_budget(self, duration_sec: float) -> None:
         budget = int(self.scheduler.config.get("run_budget_sec", 7200))
         if duration_sec > budget:
-            try:
+            with degrade("pipeline.budget.alert", reason="预算告警发送失败(非阻断)"):
                 from src.core.monitoring.alert_center import raise_alert
 
                 raise_alert(
@@ -853,8 +855,6 @@ class PipelineCoordinator:
                     f"{sorted(self.writer.timings.items(), key=lambda x: -x[1])[:3]}",
                     dedup_key=f"cycle_budget:{self.clock().date().isoformat()}",
                 )
-            except Exception as _ae:
-                self.log.warning(f"[BUDGET] 告警发送失败(非阻断): {_ae!r}")
         else:
             slow = {k: v for k, v in self.writer.timings.items() if v > budget * 0.25}
             if slow:
@@ -867,17 +867,15 @@ class PipelineCoordinator:
             from joblib.externals.loky import get_reusable_executor
 
             get_reusable_executor().shutdown(wait=False)
-        except Exception as _loky_err:
+        except (ImportError, RuntimeError, OSError, AttributeError) as _loky_err:
+            # 进程清理是尽力而为：导入失败 / 池已关闭 / 底层 IO 抖动 / 后端无该属性
             self.log.debug(f"[进程清理] loky 执行器关闭跳过(非致命): {_loky_err}")
 
     def _resolve_task_alerts(self, results: MutableMapping[str, dict]) -> None:
         """成功任务自动恢复同名调度告警（闭环）。"""
-
-        try:
+        with degrade("pipeline.resolve_alerts", reason="告警恢复失败(非阻断)"):
             from src.core.monitoring.alert_center import resolve_alert
 
             for _t, _r in results.items():
                 if _r.get("status") in ("SUCCESS", "SUCCESS_WITH_WARNING"):
                     resolve_alert("scheduler", dedup_key=_t, reason="task success")
-        except Exception as _ar_e:
-            self.log.warning(f"[alert_center] 告警恢复失败(非阻断): {_ar_e!r}")

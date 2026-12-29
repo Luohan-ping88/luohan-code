@@ -23,7 +23,9 @@
 
 import json
 import logging
+import os
 import sys
+import uuid
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -339,7 +341,14 @@ def _save_archive(arch):
     payload = json.dumps(arch, indent=2, ensure_ascii=False)
     # 原子写：先写临时文件再 rename，避免进程崩溃/并发写导致 canonical JSON 损坏。
     # 客户原则要求"每期预测结果保存"是决策依据 → 归档数据完整性优先。
-    _tmp = ARCHIVE_JSON.with_suffix(".tmp")
+    # 【并发加固】临时文件名必须**进程唯一**：归档有多个写入入口（预测前置归档 /
+    # 邮件落盘 / 对账 reconcile / 手工 repair CLI，后者可在日循环中执行）。原实现
+    # 共用固定 prediction_archive.tmp，两个进程各持 fd 交错写入后经 os.replace 会把
+    # 半截 JSON 发布成正式归档；读回校验在替换之后才失败，无法回滚 ⇒ 整库命中统计
+    # 永久损坏。与 scripts/data_quality_gate.py::_atomic_write 同款（pid+随机后缀）。
+    _tmp = ARCHIVE_JSON.with_name(
+        f"{ARCHIVE_JSON.name}.{os.getpid()}.{uuid.uuid4().hex[:8]}.tmp"
+    )
     try:
         _tmp.write_text(payload, encoding="utf-8")
         _tmp.replace(ARCHIVE_JSON)  # os.replace：同文件系统内原子替换
@@ -350,6 +359,13 @@ def _save_archive(arch):
         except Exception as e:
             logger.error(f"[归档] 写入失败(原子写与直写均失败): {e!r}")
             raise
+    finally:
+        # 唯一 tmp 收尾：replace 成功后已不存在；失败时清理，避免残留堆积。
+        try:
+            if _tmp.exists():
+                _tmp.unlink()
+        except OSError:
+            pass
 
     # 写后读回校验：任何读取失败或内容不一致都必须显式失败。
     try:

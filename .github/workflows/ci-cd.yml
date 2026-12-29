@@ -25,7 +25,7 @@ jobs:
       # SDD Spec v5.0 Task-02 / Q-01: CI gate = 默认口径 = ruff.toml 生效选择器，
       # 作用域限定 src + scripts（与 Gate 3 测量口径一致；tests/src/ai/monitor 属
       # 盘点口径 inventory，不计入 CI gate）。ruff.toml 当前仅选 E4,E7,E9,F,I,W,RUF100。
-      - name: Run ruff check (gate scope: src + scripts)
+      - name: "Run ruff check (gate scope: src + scripts)"
         run: ruff check src scripts --output-format=github
 
       # SDD Spec v6 IN-03 / Q-03(a): 巨型文件"只减不增"门禁。
@@ -43,6 +43,14 @@ jobs:
       # 现以全树总数棘轮替代（与 big_file_gate 同构），新增一条即红。
       - name: Broad-except ratchet gate
         run: python scripts/lint/check_no_new_broad_except.py --check
+
+      # 2026-12-29：运行态产物入库棘轮（只减不增，按**路径集合**比对）。
+      # 背景：.gitignore 的 /data/ 与 /models/* 只对未跟踪文件生效，初始快照把
+      # 370 份邮件正文 / jsonl 台账 / tmp 残留纳入跟踪后规则失效；每次合并都要
+      # 手工 `git checkout <base> -- data models` 才不带入运行态 diff。
+      # 与 runtime_restore_guard.py（防误回滚）互补，方向是防误入库。
+      - name: Runtime-artifact-in-VCS gate
+        run: python scripts/lint/runtime_vcs_gate.py --check
 
   test:
     name: Pytest + coverage

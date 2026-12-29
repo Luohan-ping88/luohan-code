@@ -1,0 +1,20 @@
+{
+ "violations": [
+  {
+   "file": "src/core/features/dynamic_validator.py",
+   "line": 16,
+   "import": "src.core.models.enhanced_predictor",
+   "rule": "features 不应依赖 models"
+  }
+ ],
+ "cycles2": [
+  [
+   "src.core.data.collector",
+   "src.core.data.cross_validator"
+  ],
+  [
+   "src.core.knowledge_graph",
+   "src.core.knowledge_graph_tech_collection"
+  ]
+ ]
+}

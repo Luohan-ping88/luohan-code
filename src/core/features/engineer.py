@@ -2072,36 +2072,83 @@ class FeatureEngineerV9:
         basic_cols = BASIC_COLS
         selected_features = []
 
-        if self.enable_parallel:
-            logger.info("并行执行特征选择...")
-            from joblib import Parallel, delayed
+        # ── 【P1·2026-12-29】RFE 结果持久化缓存（父进程单写）──
+        # 单次 RFE 实测约 140 s（1683 候选 × 5 位置）；日循环里 train / predict / 样本外
+        # 是不同进程，进程内 LRU（self.cache）无法跨进程复用，每个进程都要重付一次。
+        # 命中返回与重算逐字相同的列名列表（RFE 固定 random_state=42，纯函数依赖）。
+        # ⛔ 只在**父进程**读写：loky 子进程继承的是「创建 worker 时」的环境变量，
+        #    把开关放进子进程会因 worker 复用而失效（本轮 A/B 实测踩到，见归档报告）。
+        pos_map: dict[str, list] = {}
+        keys: dict[str, str] = {}
+        pending = list(POSITIONS)
+        sel_cache = None
+        if method == "rfe":
+            from src.core.features.selection_cache import RFE_PARAMS, get_selection_cache
 
-            try:
-                results = Parallel(n_jobs=self.n_jobs, prefer="processes")(
-                    delayed(_select_features_for_position)(
-                        df, pos, method, optimal_features_per_pos, self.importance_analyzer
-                    )
-                    for pos in POSITIONS
+            sel_cache = get_selection_cache()
+            valid = set(feature_cols)
+            for pos in POSITIONS:
+                keys[pos] = sel_cache.key_for(df, pos, optimal_features_per_pos, method, RFE_PARAMS)
+                hit = sel_cache.get(keys[pos], valid_names=valid)
+                if hit is not None:
+                    pos_map[pos] = hit
+            pending = [p for p in POSITIONS if p not in pos_map]
+            if len(pending) < len(POSITIONS):
+                logger.info(
+                    "[SEL-CACHE] 复用 %d/%d 个位置的 RFE 结果（待算 %d 个）",
+                    len(POSITIONS) - len(pending),
+                    len(POSITIONS),
+                    len(pending),
                 )
 
-                for pos_features in results:
-                    selected_features.extend(pos_features)
-            except Exception as parallel_error:  # 边界统一捕获异常并记录（含异常对象）
-                logger.warning(f"joblib.Parallel执行失败，降级为串行执行: {parallel_error}")
-                for pos in POSITIONS:
-                    try:
-                        pos_features = _select_features_for_position(
+        _t_sel = time.time()
+        if pending:
+            if self.enable_parallel:
+                logger.info("并行执行特征选择...")
+                from joblib import Parallel, delayed
+
+                try:
+                    results = Parallel(n_jobs=self.n_jobs, prefer="processes")(
+                        delayed(_select_features_for_position)(
                             df, pos, method, optimal_features_per_pos, self.importance_analyzer
                         )
-                        selected_features.extend(pos_features)
-                    except Exception as e:  # 边界统一捕获异常并记录（含异常对象）
-                        logger.error(f"位置 {pos} 特征选择失败: {e}")
-        else:
-            for pos in POSITIONS:
-                pos_features = _select_features_for_position(
-                    df, pos, method, optimal_features_per_pos, self.importance_analyzer
-                )
-                selected_features.extend(pos_features)
+                        for pos in pending
+                    )
+
+                    for pos, pos_features in zip(pending, results):
+                        pos_map[pos] = pos_features
+                except Exception as parallel_error:  # 边界统一捕获异常并记录（含异常对象）
+                    logger.warning(f"joblib.Parallel执行失败，降级为串行执行: {parallel_error}")
+                    for pos in pending:
+                        try:
+                            pos_map[pos] = _select_features_for_position(
+                                df, pos, method, optimal_features_per_pos, self.importance_analyzer
+                            )
+                        except Exception as e:  # 边界统一捕获异常并记录（含异常对象）
+                            logger.error(f"位置 {pos} 特征选择失败: {e}")
+            else:
+                for pos in pending:
+                    pos_map[pos] = _select_features_for_position(
+                        df, pos, method, optimal_features_per_pos, self.importance_analyzer
+                    )
+
+        if sel_cache is not None and pending:
+            # 并行时无法逐位置计时，按「本次总耗时 / 待算位置数」摊分记账（诚实口径）
+            cost_each = (time.time() - _t_sel) / max(1, len(pending))
+            for pos in pending:
+                if pos in pos_map:
+                    sel_cache.put(
+                        keys[pos],
+                        pos_map[pos],
+                        target=pos,
+                        n_features=optimal_features_per_pos,
+                        method=method,
+                        cost_sec=cost_each,
+                    )
+
+        # 严格按 POSITIONS 顺序合并，保持截断语义与改动前一致
+        for pos in POSITIONS:
+            selected_features.extend(pos_map.get(pos, []))
 
         # 去重并限制数量
         selected_features = list(dict.fromkeys(selected_features))[:n_features]

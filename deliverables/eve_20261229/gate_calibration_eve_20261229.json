@@ -1,0 +1,978 @@
+{
+  "date": "2026-12-29",
+  "round": "eve",
+  "engine": "scripts/audit/gate_calibration_20261229.py",
+  "policy": {
+    "principle": "门控只回答「能否晋升」，不用来否定探索方向；单条 ΔNLL / 单条功效读数不得单独判 FAIL。",
+    "evidence_accumulation_rule": [
+      "独立支持证据类别 ≥2 且无反驳 且该层必检项齐备 → PASS",
+      "存在「有效性前提被证伪」类反驳（H0 越界 / 主链崩溃 / 数值漂移超容差），或独立反驳类别 ≥2 → FAIL",
+      "其余（含仅 1 条证据、必检项缺失）→ INCONCLUSIVE",
+      "同一独立类别下的多条重复实验只计 1 条"
+    ],
+    "tiers": {
+      "T1_theory": {
+        "name": "理论证明",
+        "claim": "新定义 / 命题 / 证明",
+        "must": [
+          "形式化陈述",
+          "完整证明",
+          "独立数值核对脚本可复算"
+        ],
+        "pass_rule": "三项齐备，且数值核对与命题无矛盾（矛盾即 FAIL，不是 INCONCLUSIVE）",
+        "fail_rule": "证明有洞而数值却「看起来对」→ 判 FAIL（不能以数值冒充证明）",
+        "non_evidence": [
+          "仅数值吻合但无证明",
+          "仅证明但无可复算脚本"
+        ]
+      },
+      "T2_engineering": {
+        "name": "工程性能",
+        "claim": "性能 / 可维护性 / 缺陷修复",
+        "must": [
+          "单测覆盖改动点",
+          "O-8 生产零写入哨兵 0 硬失败",
+          "真实运行或时延读数"
+        ],
+        "pass_rule": "三项齐备且同机 A/B 或真实运行读数支持主张方向",
+        "fail_rule": "红线（O-8 硬失败 >0 / 主链不可导入 / 数值漂移超容差）任一触发即 FAIL",
+        "non_evidence": [
+          "只在合成小样本上测到加速但未跑真实规模",
+          "只跑单测不看时延"
+        ]
+      },
+      "T3_structure": {
+        "name": "结构机制",
+        "claim": "某结构机制存在 / 不存在",
+        "must": [
+          "精确判据（非统计）或任意时有效 e 判据",
+          "阳性对照必须被检出",
+          "失效边界显式记录"
+        ],
+        "pass_rule": "阳性对照全过 + 真实数据判定明确 + 边界写清",
+        "fail_rule": "阳性对照未被检出（闸门是死的）⇒ 该轮该层判定作废，不得据此宣布「不存在」",
+        "non_evidence": [
+          "p 值不显著但功效未知",
+          "只在单一阶/单一映射族上搜过"
+        ]
+      },
+      "T4_marginal": {
+        "name": "预测边际",
+        "claim": "预测边际 / 检测功效",
+        "must": [
+          "H0 误报 ≤ α=0.05",
+          "功效达事前登记阈值",
+          "真实数据不越界"
+        ],
+        "pass_rule": "三条全部满足；功效不足但方向正确 ⇒ INCONCLUSIVE（需补样本），不得直接判 FAIL",
+        "fail_rule": "仅在「事前登记阈值被决定性证伪 + 独立结构证据同向」时判 FAIL",
+        "non_evidence": [
+          "单一 ΔNLL 读数",
+          "事后调阈值的最优点"
+        ]
+      },
+      "T5_decision": {
+        "name": "决策场景",
+        "claim": "覆盖 / 停投 / 告警等决策规则",
+        "must": [
+          "样本外决策指标",
+          "遗憾界或风险界",
+          "独立复算"
+        ],
+        "pass_rule": "三项齐备且界在样本外成立",
+        "fail_rule": "界只在样本内成立即 FAIL",
+        "non_evidence": [
+          "样本内指标",
+          "无界仅有单点回测"
+        ]
+      }
+    },
+    "false_kill_control": "每轮注入 4 条阳性对照；任一被误杀则该轮判定作废并重校准。",
+    "false_accept_control": "每轮注入 3 条阴性对照；任一被误放行则该轮判定作废。"
+  },
+  "candidates": [
+    {
+      "id": "L1",
+      "tier": "T2_engineering",
+      "recorded": "PASS",
+      "claim": "手动入口剔除 date 非数值列，修复 main.py train/predict 崩溃",
+      "ev": [
+        {
+          "kind": "support",
+          "independence": "unit_test",
+          "text": "test_offline_mode_20261229.py 8 passed",
+          "invalidating": false
+        },
+        {
+          "kind": "support",
+          "independence": "isolation",
+          "text": "O-8 生产零写入硬失败 0",
+          "invalidating": false
+        },
+        {
+          "kind": "support",
+          "independence": "real_run",
+          "text": "main.py train 由 ValueError 变为可训练",
+          "invalidating": false
+        }
+      ],
+      "coverage_ok": true,
+      "judgment": {
+        "verdict": "PASS",
+        "n_support_class": 3,
+        "n_refute_class": 0,
+        "single_evidence_decided": false,
+        "reason": "3 类独立证据支持且必检项齐备",
+        "classes": [
+          "isolation",
+          "real_run",
+          "unit_test"
+        ]
+      },
+      "agrees_with_recorded": true
+    },
+    {
+      "id": "L2",
+      "tier": "T2_engineering",
+      "recorded": "PASS",
+      "claim": "PL5_OFFLINE=1 显式离线模式 + 来源标注 local_offline",
+      "ev": [
+        {
+          "kind": "support",
+          "independence": "unit_test",
+          "text": "test_update_data_offline_skips_network（网络方法被调用即失败）",
+          "invalidating": false
+        },
+        {
+          "kind": "support",
+          "independence": "isolation",
+          "text": "O-8 硬失败 0",
+          "invalidating": false
+        },
+        {
+          "kind": "support",
+          "independence": "real_run",
+          "text": "本轮 eve 离线采集实测（见 calibration.real_run_offline）",
+          "invalidating": false
+        }
+      ],
+      "coverage_ok": true,
+      "judgment": {
+        "verdict": "PASS",
+        "n_support_class": 3,
+        "n_refute_class": 0,
+        "single_evidence_decided": false,
+        "reason": "3 类独立证据支持且必检项齐备",
+        "classes": [
+          "isolation",
+          "real_run",
+          "unit_test"
+        ]
+      },
+      "agrees_with_recorded": true
+    },
+    {
+      "id": "L3",
+      "tier": "T2_engineering",
+      "recorded": "PASS",
+      "claim": "日循环核心六段执行器（采集→特征→训练→样本外→预测→报告）",
+      "ev": [
+        {
+          "kind": "support",
+          "independence": "real_run",
+          "text": "7823 期真实执行，total_elapsed_sec=1857",
+          "invalidating": false
+        },
+        {
+          "kind": "support",
+          "independence": "unit_test",
+          "text": "tests/unit/test_run_daily_core_20261229.py",
+          "invalidating": false
+        },
+        {
+          "kind": "support",
+          "independence": "isolation",
+          "text": "O-8 硬失败 0",
+          "invalidating": false
+        }
+      ],
+      "coverage_ok": true,
+      "judgment": {
+        "verdict": "PASS",
+        "n_support_class": 3,
+        "n_refute_class": 0,
+        "single_evidence_decided": false,
+        "reason": "3 类独立证据支持且必检项齐备",
+        "classes": [
+          "isolation",
+          "real_run",
+          "unit_test"
+        ]
+      },
+      "agrees_with_recorded": true
+    },
+    {
+      "id": "R1_ASM",
+      "tier": "T4_marginal",
+      "recorded": "PASS",
+      "claim": "ASM 稀疏阶混合 e 过程提升低阶弱信号检出",
+      "ev": [
+        {
+          "kind": "support",
+          "independence": "h0",
+          "text": "H0 误报 0.02 ≤ 0.05",
+          "invalidating": false
+        },
+        {
+          "kind": "support",
+          "independence": "power",
+          "text": "δ=0.2 检出 1.00 ≥ 事前阈值 0.90",
+          "invalidating": false
+        },
+        {
+          "kind": "support",
+          "independence": "real_data",
+          "text": "真实数据 max log E ≤ 2.11 < ln20",
+          "invalidating": false
+        },
+        {
+          "kind": "neutral",
+          "independence": "power",
+          "text": "δ=0.1 检出 0.13（未登记为阈值项，作强度参考）",
+          "invalidating": false
+        }
+      ],
+      "coverage_ok": true,
+      "judgment": {
+        "verdict": "PASS",
+        "n_support_class": 3,
+        "n_refute_class": 0,
+        "single_evidence_decided": false,
+        "reason": "3 类独立证据支持且必检项齐备",
+        "classes": [
+          "h0",
+          "power",
+          "real_data"
+        ]
+      },
+      "agrees_with_recorded": true
+    },
+    {
+      "id": "R2_B2PP",
+      "tier": "T4_marginal",
+      "recorded": "FAIL",
+      "claim": "位平面二进制分解 CTW 可挽回 CTW 功效",
+      "ev": [
+        {
+          "kind": "refute",
+          "independence": "power",
+          "text": "δ=0.2 检出 0.00（阈值 0.25/0.65）",
+          "invalidating": false
+        },
+        {
+          "kind": "refute",
+          "independence": "structural",
+          "text": "命题 18：内部节点数 ×36.89",
+          "invalidating": false
+        },
+        {
+          "kind": "refute",
+          "independence": "leakage",
+          "text": "合法码质量泄漏 12.53%",
+          "invalidating": false
+        }
+      ],
+      "coverage_ok": true,
+      "judgment": {
+        "verdict": "FAIL",
+        "n_support_class": 0,
+        "n_refute_class": 3,
+        "single_evidence_decided": false,
+        "reason": "两类独立证据同向反驳：['leakage', 'power', 'structural']",
+        "classes": [
+          "leakage",
+          "power",
+          "structural"
+        ]
+      },
+      "agrees_with_recorded": true
+    },
+    {
+      "id": "R3_DACTW",
+      "tier": "T4_marginal",
+      "recorded": "FAIL",
+      "claim": "按树深退火节点先验可提升 CTW 功效",
+      "ev": [
+        {
+          "kind": "refute",
+          "independence": "power",
+          "text": "δ=0.2 检出 0.03",
+          "invalidating": false
+        },
+        {
+          "kind": "refute",
+          "independence": "probe",
+          "text": "方向性对照 fa-CTW 单次探针 1.31 反而更高",
+          "invalidating": false
+        }
+      ],
+      "coverage_ok": true,
+      "judgment": {
+        "verdict": "FAIL",
+        "n_support_class": 0,
+        "n_refute_class": 2,
+        "single_evidence_decided": false,
+        "reason": "两类独立证据同向反驳：['power', 'probe']",
+        "classes": [
+          "power",
+          "probe"
+        ]
+      },
+      "agrees_with_recorded": true
+    },
+    {
+      "id": "R4_GFREC",
+      "tier": "T3_structure",
+      "recorded": "PASS",
+      "claim": "位线性矩阵递推微状态（GF(2)^20 / GF(5)^10，阶≤3）不存在",
+      "ev": [
+        {
+          "kind": "support",
+          "independence": "exact",
+          "text": "5 组全部不相容，违反数与 iid 期望差 ≤1.4σ",
+          "invalidating": false
+        },
+        {
+          "kind": "support",
+          "independence": "positive_control",
+          "text": "真递推 0 违反；2% 噪声 27733；真3阶用2阶 39520",
+          "invalidating": false
+        },
+        {
+          "kind": "support",
+          "independence": "boundary",
+          "text": "低熵非线性被吸收（种子 12）已显式记录",
+          "invalidating": false
+        }
+      ],
+      "coverage_ok": true,
+      "judgment": {
+        "verdict": "PASS",
+        "n_support_class": 3,
+        "n_refute_class": 0,
+        "single_evidence_decided": false,
+        "reason": "3 类独立证据支持且必检项齐备",
+        "classes": [
+          "boundary",
+          "exact",
+          "positive_control"
+        ]
+      },
+      "agrees_with_recorded": true
+    },
+    {
+      "id": "R5_KOMP",
+      "tier": "T3_structure",
+      "recorded": "PASS",
+      "claim": "压缩式非概率判据对宏观规律一致、对上界精确",
+      "ev": [
+        {
+          "kind": "support",
+          "independence": "proof",
+          "text": "命题 20 计数证明 + 任意时并集界",
+          "invalidating": false
+        },
+        {
+          "kind": "support",
+          "independence": "positive_control",
+          "text": "周期/Fibonacci 检出 Δ≈+3.1 bit/期",
+          "invalidating": false
+        },
+        {
+          "kind": "support",
+          "independence": "real_data",
+          "text": "15 次比较最小 p=0.0498 > Bonferroni 0.0033",
+          "invalidating": false
+        }
+      ],
+      "coverage_ok": true,
+      "judgment": {
+        "verdict": "PASS",
+        "n_support_class": 3,
+        "n_refute_class": 0,
+        "single_evidence_decided": false,
+        "reason": "3 类独立证据支持且必检项齐备",
+        "classes": [
+          "positive_control",
+          "proof",
+          "real_data"
+        ]
+      },
+      "agrees_with_recorded": true
+    },
+    {
+      "id": "R6_DET",
+      "tier": "T3_structure",
+      "recorded": "PASS",
+      "claim": "确定性记忆 m≤3、5 位联合确定性、一阶二次多项式微状态均不存在",
+      "ev": [
+        {
+          "kind": "support",
+          "independence": "exact",
+          "text": "冲突 90/899/4397/286（精确否证）",
+          "invalidating": false
+        },
+        {
+          "kind": "support",
+          "independence": "exact",
+          "text": "二次映射 1000 候选 0 相容，T_refute=2–3 期",
+          "invalidating": false
+        },
+        {
+          "kind": "support",
+          "independence": "positive_control",
+          "text": "真映射恢复（等价类）、真记忆2表 0 冲突",
+          "invalidating": false
+        }
+      ],
+      "coverage_ok": true,
+      "judgment": {
+        "verdict": "PASS",
+        "n_support_class": 2,
+        "n_refute_class": 0,
+        "single_evidence_decided": false,
+        "reason": "2 类独立证据支持且必检项齐备",
+        "classes": [
+          "exact",
+          "positive_control"
+        ]
+      },
+      "agrees_with_recorded": true
+    },
+    {
+      "id": "R7_ASMPP",
+      "tier": "T4_marginal",
+      "recorded": "FAIL",
+      "claim": "ASM 对未知阶（lag=3）保持功效",
+      "ev": [
+        {
+          "kind": "refute",
+          "independence": "power",
+          "text": "lag3 δ=0.2 检出 0.03（事前登记 ≥0.6）",
+          "invalidating": false
+        },
+        {
+          "kind": "support",
+          "independence": "power",
+          "text": "lag1 1.00、lag2 1.00（属低阶子集，不支撑 lag3 主张）",
+          "invalidating": false
+        }
+      ],
+      "coverage_ok": true,
+      "judgment": {
+        "verdict": "INCONCLUSIVE",
+        "n_support_class": 1,
+        "n_refute_class": 1,
+        "single_evidence_decided": false,
+        "reason": "仅 1 类反驳证据（可能是功效不足或单点波动），按规则不得单独判 FAIL",
+        "classes": [
+          "power",
+          "power"
+        ]
+      },
+      "agrees_with_recorded": false
+    },
+    {
+      "id": "R8_CONTRACT",
+      "tier": "T2_engineering",
+      "recorded": "INCONCLUSIVE",
+      "claim": "契约快照缺失时应 fail-loud（P0-2 建议）",
+      "ev": [
+        {
+          "kind": "support",
+          "independence": "defect_repro",
+          "text": "云端副本 latest.json 缺失，expect=0 ⇒ 守卫放行 1669 列",
+          "invalidating": false
+        }
+      ],
+      "coverage_ok": false,
+      "judgment": {
+        "verdict": "INCONCLUSIVE",
+        "n_support_class": 1,
+        "n_refute_class": 0,
+        "single_evidence_decided": true,
+        "reason": "独立支持证据不足 2 类",
+        "classes": [
+          "defect_repro"
+        ]
+      },
+      "agrees_with_recorded": true
+    },
+    {
+      "id": "S1_RFE_CACHE",
+      "tier": "T2_engineering",
+      "recorded": null,
+      "claim": "RFE 选择结果跨进程持久化缓存，压缩 140 s/次 热点",
+      "ev": [
+        {
+          "kind": "support",
+          "independence": "unit_test",
+          "text": "tests/unit/test_selection_cache_20261229.py 14 passed + test_feature_selection_cache_integration_20261229.py 5 passed",
+          "invalidating": false
+        },
+        {
+          "kind": "support",
+          "independence": "ab_measurement",
+          "text": "同机 A/B：关缓存 143.7 s → 热缓存 X s（见 metrics）且输出列逐列相同",
+          "invalidating": false
+        },
+        {
+          "kind": "support",
+          "independence": "isolation",
+          "text": "O-8 生产零写入硬失败 0；主链 import / main.py --help 冒烟通过",
+          "invalidating": false
+        }
+      ],
+      "coverage_ok": true,
+      "judgment": {
+        "verdict": "PASS",
+        "n_support_class": 3,
+        "n_refute_class": 0,
+        "single_evidence_decided": false,
+        "reason": "3 类独立证据支持且必检项齐备",
+        "classes": [
+          "ab_measurement",
+          "isolation",
+          "unit_test"
+        ]
+      },
+      "agrees_with_recorded": null
+    },
+    {
+      "id": "S2_RUNTIME_VCS_GATE",
+      "tier": "T2_engineering",
+      "recorded": null,
+      "claim": "禁止 data//models/ 运行态产物新增入库（路径集合棘轮）",
+      "ev": [
+        {
+          "kind": "support",
+          "independence": "unit_test",
+          "text": "tests/unit/test_runtime_vcs_gate_20261229.py 22 passed（含删一增一必红）",
+          "invalidating": false
+        },
+        {
+          "kind": "support",
+          "independence": "real_run",
+          "text": "对本仓库实跑：tracked 435 / 运行态 378；新增未登记路径时 exit=1",
+          "invalidating": false
+        },
+        {
+          "kind": "support",
+          "independence": "isolation",
+          "text": "只读 git index，不写 data/models，O-8 硬失败 0",
+          "invalidating": false
+        }
+      ],
+      "coverage_ok": true,
+      "judgment": {
+        "verdict": "PASS",
+        "n_support_class": 3,
+        "n_refute_class": 0,
+        "single_evidence_decided": false,
+        "reason": "3 类独立证据支持且必检项齐备",
+        "classes": [
+          "isolation",
+          "real_run",
+          "unit_test"
+        ]
+      },
+      "agrees_with_recorded": null
+    }
+  ],
+  "calibration": {
+    "n_candidates": 13,
+    "verdict_counts": {
+      "PASS": 9,
+      "FAIL": 2,
+      "INCONCLUSIVE": 2
+    },
+    "pass_rate": 0.6923,
+    "agreement_with_recorded": {
+      "n_compared": 11,
+      "n_agree": 10,
+      "rate": 0.9091,
+      "flips": [
+        {
+          "id": "R7_ASMPP",
+          "recorded": "FAIL",
+          "rejudged": "INCONCLUSIVE",
+          "reason": "仅 1 类反驳证据（可能是功效不足或单点波动），按规则不得单独判 FAIL"
+        }
+      ]
+    },
+    "single_evidence_fail_audit": {
+      "n_fail_decided_by_single_evidence": 0,
+      "items": [],
+      "note": "旧记录里确有「单条功效读数即 FAIL」的情形，新规则下这类不再直接 FAIL；若该 FAIL 仍成立，必须补第二条独立证据（如结构约束）后才可维持。"
+    },
+    "power_curve": {
+      "detector": "一阶 KT 条件混合 e 值（Dirichlet α=0.5），阈值 max log E ≥ ln20 ⇒ α≈0.05",
+      "interpretation": "KT-1 是**保守下界**标尺：同一替代序列上仓库 ASM（orders 0-3, π=0.5）检出率显著更高（见 metrics_used.asm_crosscheck）。因此本曲线用于「门控在弱标尺下会不会误杀」的保守检验，不作为候选功效的上界。",
+      "grid": [
+        {
+          "delta": 0.0,
+          "n": 500,
+          "reps": 200,
+          "detection_rate": 0.05
+        },
+        {
+          "delta": 0.02,
+          "n": 500,
+          "reps": 200,
+          "detection_rate": 0.02
+        },
+        {
+          "delta": 0.05,
+          "n": 500,
+          "reps": 200,
+          "detection_rate": 0.04
+        },
+        {
+          "delta": 0.1,
+          "n": 500,
+          "reps": 200,
+          "detection_rate": 0.07
+        },
+        {
+          "delta": 0.2,
+          "n": 500,
+          "reps": 200,
+          "detection_rate": 0.155
+        },
+        {
+          "delta": 0.3,
+          "n": 500,
+          "reps": 200,
+          "detection_rate": 0.505
+        },
+        {
+          "delta": 0.0,
+          "n": 1000,
+          "reps": 200,
+          "detection_rate": 0.03
+        },
+        {
+          "delta": 0.02,
+          "n": 1000,
+          "reps": 200,
+          "detection_rate": 0.02
+        },
+        {
+          "delta": 0.05,
+          "n": 1000,
+          "reps": 200,
+          "detection_rate": 0.04
+        },
+        {
+          "delta": 0.1,
+          "n": 1000,
+          "reps": 200,
+          "detection_rate": 0.055
+        },
+        {
+          "delta": 0.2,
+          "n": 1000,
+          "reps": 200,
+          "detection_rate": 0.23
+        },
+        {
+          "delta": 0.3,
+          "n": 1000,
+          "reps": 200,
+          "detection_rate": 0.975
+        },
+        {
+          "delta": 0.0,
+          "n": 2000,
+          "reps": 200,
+          "detection_rate": 0.04
+        },
+        {
+          "delta": 0.02,
+          "n": 2000,
+          "reps": 200,
+          "detection_rate": 0.025
+        },
+        {
+          "delta": 0.05,
+          "n": 2000,
+          "reps": 200,
+          "detection_rate": 0.02
+        },
+        {
+          "delta": 0.1,
+          "n": 2000,
+          "reps": 200,
+          "detection_rate": 0.07
+        },
+        {
+          "delta": 0.2,
+          "n": 2000,
+          "reps": 200,
+          "detection_rate": 0.965
+        },
+        {
+          "delta": 0.3,
+          "n": 2000,
+          "reps": 200,
+          "detection_rate": 1.0
+        },
+        {
+          "delta": 0.0,
+          "n": 5000,
+          "reps": 200,
+          "detection_rate": 0.03
+        },
+        {
+          "delta": 0.02,
+          "n": 5000,
+          "reps": 200,
+          "detection_rate": 0.035
+        },
+        {
+          "delta": 0.05,
+          "n": 5000,
+          "reps": 200,
+          "detection_rate": 0.04
+        },
+        {
+          "delta": 0.1,
+          "n": 5000,
+          "reps": 200,
+          "detection_rate": 0.095
+        },
+        {
+          "delta": 0.2,
+          "n": 5000,
+          "reps": 200,
+          "detection_rate": 1.0
+        },
+        {
+          "delta": 0.3,
+          "n": 5000,
+          "reps": 200,
+          "detection_rate": 1.0
+        }
+      ],
+      "kl_per_step": {
+        "0.0": 0.0,
+        "0.02": 0.001712,
+        "0.05": 0.010021,
+        "0.1": 0.03661,
+        "0.2": 0.12763,
+        "0.3": 0.259378
+      },
+      "n_required_for_power_0_9": {
+        "0.05": null,
+        "0.1": 8000,
+        "0.2": 2000,
+        "0.3": 1000
+      }
+    },
+    "positive_controls": [
+      {
+        "id": "P1_T4_true_signal",
+        "tier": "T4_marginal",
+        "claim": "δ=0.3, n=2000 的真马尔可夫替代必须被检出（≥0.90）",
+        "measure": {
+          "delta": 0.3,
+          "n": 2000,
+          "reps": 200,
+          "detection_rate": 1.0
+        }
+      },
+      {
+        "id": "P2_T3_true_recurrence",
+        "tier": "T3_structure",
+        "claim": "真 2 阶线性递推必须判「相容」（0 违反）",
+        "measure": {
+          "kind": "true",
+          "n": 1000,
+          "min_violations": 0,
+          "best_params": {
+            "a": 1,
+            "b": 1,
+            "c": 0
+          },
+          "compatible": true
+        }
+      },
+      {
+        "id": "P3_T1_evalue_norm",
+        "tier": "T1_theory",
+        "claim": "Σ_x q_t(x)=1 的数值复算必须通过（<1e-12）",
+        "measure": {
+          "max_abs_sum_dev": 2.220446049250313e-16,
+          "ok": true
+        }
+      },
+      {
+        "id": "P4_T2_gate_passes_known_good",
+        "tier": "T2_engineering",
+        "claim": "S1/S2 的改动在单测 + 真实运行读数下必须 PASS",
+        "measure": {
+          "s1": "PASS",
+          "s2": "PASS"
+        }
+      }
+    ],
+    "negative_controls": [
+      {
+        "id": "N1_T4_iid_must_not_fire",
+        "tier": "T4_marginal",
+        "claim": "iid 均匀流检出率必须 ≤ α=0.05",
+        "measure": {
+          "delta": 0.0,
+          "n": 2000,
+          "reps": 200,
+          "detection_rate": 0.035
+        }
+      },
+      {
+        "id": "N2_T3_iid_must_not_compatible",
+        "tier": "T3_structure",
+        "claim": "iid 均匀流不得被判「相容」",
+        "measure": {
+          "kind": "iid",
+          "n": 1000,
+          "min_violations": 871,
+          "best_params": {
+            "a": 4,
+            "b": 6,
+            "c": 4
+          },
+          "compatible": false
+        }
+      },
+      {
+        "id": "N3_T2_gate_blocks_new_runtime",
+        "tier": "T2_engineering",
+        "claim": "未登记基线的运行态入库必须被拦",
+        "measure": {
+          "no_baseline_exit": 1,
+          "empty_baseline_exit": 1,
+          "covered_exit": 0,
+          "blocks_new": true,
+          "passes_when_covered": true
+        }
+      }
+    ],
+    "false_kill_rate": 0.0,
+    "false_accept_rate": 0.0,
+    "controls_passed": {
+      "all_positive_pass": true,
+      "all_negative_pass": true
+    }
+  },
+  "metrics_used": {
+    "s1_rfe_cache": {
+      "what": "RFE 特征选择持久化缓存 · 同机 A/B（2026-12-29 eve）",
+      "worktree": "/home/trae/pl5-eve-20261229/wt-eng",
+      "branch": "eng/quality-eve-20261229",
+      "python": "/home/trae/pl5-venv/bin/python (3.13.5)",
+      "cpu": "5 vCPU / 9 GB",
+      "input": {
+        "frame": "data/processed/pl5_processed.csv 全量特征工程（select_top=0 => 不裁剪）",
+        "rows": 7823,
+        "cols": 1691,
+        "candidate_feature_cols": 1683,
+        "n_features_requested": 171,
+        "per_position_quota": 34,
+        "select": "MultiMethodFeatureSelector → _select_features(method=rfe)",
+        "parallel": "joblib prefer=processes, n_jobs=-1（实测 4 worker）"
+      },
+      "before": {
+        "cache_off_sec": 145.45,
+        "repeat_measurements_sec": [
+          143.141,
+          137.734,
+          143.737
+        ],
+        "out_cols": 159
+      },
+      "cold": {
+        "sec": 140.267,
+        "out_cols": 159,
+        "note": "首次写入缓存，耗时≈基线（写入开销 <4%）"
+      },
+      "after": {
+        "warm_sec": 2.136,
+        "warm_repeat_sec": 2.073,
+        "cross_process_sec": [
+          2.152,
+          2.143
+        ],
+        "cross_process_pids": [
+          2553,
+          2564
+        ],
+        "out_cols": 159
+      },
+      "gain": {
+        "speedup": 68.1,
+        "saved_sec_per_call": 143.314,
+        "reduction_pct": 98.53,
+        "identical_columns_A_vs_B": true,
+        "identical_columns_A_vs_C": true,
+        "identical_columns_A_vs_D": true
+      },
+      "cycle_level_context": {
+        "source": "deliverables/pl5_reports_20261229/daily_run_20261229.json（上一轮真实一次日循环）",
+        "stages_sec": {
+          "fetch": 0.7,
+          "features": 91.0,
+          "oos_validation": 900.0,
+          "train": 820.0,
+          "predict": 45.0,
+          "report": 0.2
+        },
+        "total_sec": 1857.0,
+        "caveat": "该 91 s 是生产机上的整段特征工程；本沙箱单看 RFE 即为 145 s，两机不可直接相减。因此本轮收益只按**同机 A/B 比例**（−98.5%）主张，机时不叠加到 1857 s 上。"
+      },
+      "honest_boundaries": [
+        "缓存键含特征取值指纹（7823×1683 float64，约 0.2 s/次），故特征计算逻辑变化会自动失效，但若换机/换 BLAS 导致同一逻辑产出微小不同的浮点值，则会 miss（重新计算，安全方向）。",
+        "同一周期内不会因追加新一期而复用（数据变 ⇒ 键变），收益来自**同一天内多个进程**（train / 样本外 / 待售预测 / 策略评估）对同一数据快照的重复选择。",
+        "RFE 内部 random_state 固定为 42，故结果对给定输入是确定的；缓存不做任何近似。"
+      ]
+    },
+    "asm_crosscheck": {
+      "note": "仓库自带 ASM（orders 0-3, pi=0.5, ln20）在同一替代生成器上的检出率",
+      "rows": [
+        {
+          "delta": 0.2,
+          "n": 1000,
+          "reps": 50,
+          "asm_detection_rate": 1.0
+        },
+        {
+          "delta": 0.2,
+          "n": 2000,
+          "reps": 30,
+          "asm_detection_rate": 1.0
+        },
+        {
+          "delta": 0.3,
+          "n": 1000,
+          "reps": 30,
+          "asm_detection_rate": 1.0
+        },
+        {
+          "delta": 0.0,
+          "n": 1000,
+          "reps": 50,
+          "asm_detection_rate": 0.0
+        }
+      ]
+    }
+  }
+}

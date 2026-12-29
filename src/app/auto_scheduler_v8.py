@@ -25,7 +25,7 @@ from src.app.scheduler.task_retry_mgr import TaskHistoryManager, TaskRetryManage
 from src.app.scheduler.win_task import (
     _task_slot_acquire,
     _task_slot_release,
-    _task_slot_wait,
+    _task_slot_wait,  # noqa: F401  兼容再导出（外部按旧路径 patch）
     create_windows_task,
 )
 from src.core.utils.time_utils import now_utc8, parse_iso_aware

@@ -117,12 +117,28 @@ def _resolve_contract_feature_cols(df_features, positions: list[str]) -> list[st
     return cols
 
 
-def _save_models_guarded(predictor, feature_cols: list[str], *, force: bool) -> bool:
+def _save_models_guarded(
+    predictor, feature_cols: list[str], *, force: bool, allow_no_contract: bool | None = None
+) -> bool:
     """保存模型前校验特征列数；不一致时默认拒绝，``force=True`` 先备份再覆盖。"""
     from src.core.features.feature_version_manager import get_feature_version_manager
 
     latest = get_feature_version_manager().load_feature_version() or {}
     expect = int(latest.get("feature_count") or 0)
+    if not expect:
+        from src.core.features.training_frame import allow_no_contract_flag
+
+        if not (force or allow_no_contract_flag(allow_no_contract)):
+            logger.error(
+                "[CONTRACT-GUARD] 契约快照缺失（expect=0），拒绝静默写入 models/ 以免产出"
+                "与生产契约不可互换的模型。确需覆盖请加 --force 或 --allow-no-contract。"
+            )
+            return False
+        logger.warning(
+            "[CONTRACT-GUARD] 契约快照缺失但已显式放行：模型列数以实际训练为准（%d 列），"
+            "该模型不应直接进入生产。",
+            len(feature_cols),
+        )
     if expect and len(feature_cols) != expect:
         if not force:
             logger.error(
@@ -163,13 +179,25 @@ def cmd_train(args):
         return False
     logger.info(f"数据加载完成: {len(df)} 条记录, 最新期号: {df['period'].iloc[-1]}")
 
-    engineer = FeatureEngineer()
-    # 契约对齐：以 models/feature_versions/latest.json 为唯一真源（当前 171 列），
-    # 不再直接使用「全部非标签列」，避免 186 列（171+15 ride-along）覆盖生产模型。
-    df_features = engineer.extract_all_features(df, select_top=None)
-    positions = ["wan", "qian", "bai", "shi", "ge"]
-    feature_cols = _resolve_contract_feature_cols(df_features, positions)
-    logger.info(f"特征工程完成: {len(feature_cols)} 个特征（契约对齐）")
+    # 【P0-1 统一真源】特征提取/契约净化由 src/core/features/training_frame.build_training_frame
+    # 统一实现，与主链 task_train 同口径（select_top 取自 best_feature_config，非 None）。
+    from src.core.features.training_frame import build_training_frame
+
+    from src.core.features.training_frame import ContractMissingError
+
+    try:
+        df_features, feature_cols, feat_meta = build_training_frame(
+            df,
+            engineer=FeatureEngineer(),
+            allow_no_contract=getattr(args, "allow_no_contract", None),
+        )
+    except ContractMissingError as exc:
+        logger.error("[P0-2] %s", exc)
+        return False
+    logger.info(
+        f"特征工程完成: {len(feature_cols)} 个特征（契约对齐={feat_meta.contract_used}，"
+        f"select_top={feat_meta.select_top}）"
+    )
 
     predictor = EnhancedPL5Predictor()
     start = datetime.now()
@@ -177,7 +205,12 @@ def cmd_train(args):
     elapsed = (datetime.now() - start).total_seconds()
     logger.info(f"训练完成, 耗时: {elapsed:.1f}s")
 
-    if not _save_models_guarded(predictor, feature_cols, force=getattr(args, "force", False)):
+    if not _save_models_guarded(
+        predictor,
+        feature_cols,
+        force=getattr(args, "force", False),
+        allow_no_contract=getattr(args, "allow_no_contract", None),
+    ):
         return False
     logger.info("模型已保存")
 
@@ -227,9 +260,21 @@ def cmd_predict(args):
         return False
 
     engineer = FeatureEngineer()
-    # 契约对齐：predict 阶段同样以 latest.json 契约列集为准，
-    # 而不是「全部非标签列」（后者会混入 15 个 R8 契约外 ride-along 列）。
-    df_features = engineer.extract_all_features(df, select_top=None)
+    # 契约对齐：predict 阶段同样走 build_training_frame（P0-1 单一真源），
+    # 不再用「全部非标签列」（会混入 date 与 15 个 R8 契约外 ride-along 列）。
+    from src.core.features.training_frame import build_training_frame
+
+    from src.core.features.training_frame import ContractMissingError
+
+    try:
+        df_features, contract_cols, _feat_meta = build_training_frame(
+            df,
+            engineer=engineer,
+            allow_no_contract=getattr(args, "allow_no_contract", None),
+        )
+    except ContractMissingError as exc:
+        logger.error("[P0-2] %s", exc)
+        return False
 
     predictor = EnhancedPL5Predictor()
     model_loaded = predictor.load_models()
@@ -237,9 +282,14 @@ def cmd_predict(args):
     positions = ["wan", "qian", "bai", "shi", "ge"]
     if not model_loaded:
         logger.warning("未找到已训练模型，执行即时训练...")
-        feature_cols = _resolve_contract_feature_cols(df_features, positions)
+        feature_cols = contract_cols
         predictor.fit(df_features, feature_cols, parallel=False)
-        if not _save_models_guarded(predictor, feature_cols, force=getattr(args, "force", False)):
+        if not _save_models_guarded(
+            predictor,
+            feature_cols,
+            force=getattr(args, "force", False),
+            allow_no_contract=getattr(args, "allow_no_contract", None),
+        ):
             return False
         latest_features = df_features[feature_cols].iloc[-1].values
     else:
@@ -247,12 +297,8 @@ def cmd_predict(args):
         if predictor.feature_cols and len(predictor.feature_cols) > 0:
             missing = [c for c in predictor.feature_cols if c not in df_features.columns]
             if missing:
-                logger.warning(f"模型特征列中有 {len(missing)} 个缺失，重新提取特征")
-                feature_cols = [
-                    c
-                    for c in df_features.columns
-                    if c not in ["period", "date", "full_number"] + positions
-                ]
+                logger.warning(f"模型特征列中有 {len(missing)} 个缺失，改用契约列集")
+                feature_cols = contract_cols
             else:
                 feature_cols = predictor.feature_cols
                 logger.info(
@@ -260,11 +306,7 @@ def cmd_predict(args):
                 )
             latest_features = df_features[feature_cols].iloc[-1].values
         else:
-            feature_cols = [
-                c
-                for c in df_features.columns
-                if c not in ["period", "date", "full_number"] + positions
-            ]
+            feature_cols = contract_cols
             latest_features = df_features[feature_cols].iloc[-1].values
     recent_data = {pos: df[pos].values for pos in positions}
     predictions = predictor.predict(latest_features, recent_data, top_k=8)
@@ -443,12 +485,22 @@ def main():
     train_parser = subparsers.add_parser("train", help="执行训练流程")
     train_parser.add_argument("--sequential", action="store_true", help="顺序训练(不使用并行)")
     train_parser.add_argument(
+        "--allow-no-contract",
+        action="store_true",
+        help="契约快照缺失时仍允许训练（默认 fail-loud；不应用于生产）",
+    )
+    train_parser.add_argument(
         "--force", action="store_true", help="允许覆盖生产模型（会先备份 *.pkl 到 models/_backup_<ts>/）"
     )
 
     predict_parser = subparsers.add_parser("predict", help="执行预测流程")
     predict_parser.add_argument(
         "--force", action="store_true", help="即时训练时允许覆盖生产模型（会先备份 *.pkl）"
+    )
+    predict_parser.add_argument(
+        "--allow-no-contract",
+        action="store_true",
+        help="契约快照缺失时仍允许即时训练（默认 fail-loud）",
     )
     subparsers.add_parser("analyze", help="分析并发送邮件")
 

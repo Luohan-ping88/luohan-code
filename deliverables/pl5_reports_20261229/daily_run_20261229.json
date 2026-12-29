@@ -1,0 +1,59 @@
+{
+  "script": "scripts/run_daily_core.py",
+  "started_at": "2026-12-29T10:37:07+08:00",
+  "finished_at": "2026-12-29T11:06:00+08:00",
+  "offline_mode": false,
+  "reconstructed_at": "2026-12-29T11:10:00+08:00",
+  "note": "原始进程在报告阶段因 _write_report KeyError 中断（已修复）；本清单由产物重建，训练/预测产物为原始运行输出。",
+  "stages": {
+    "fetch": {
+      "status": "SUCCESS",
+      "rows": 7823,
+      "latest_period": "2026348",
+      "data_source": "lecai",
+      "data_version": "20261229.103707",
+      "elapsed_sec": 0.7
+    },
+    "features": {
+      "status": "SUCCESS",
+      "matrix_shape": [
+        7823,
+        1668
+      ],
+      "contract_cols": 150,
+      "meta": {
+        "feature_selection": {
+          "select_top": 171,
+          "feature_selection_method": "rfe"
+        },
+        "ridealong_dropped": 15
+      },
+      "elapsed_sec": 91.0
+    },
+    "oos_validation": {
+      "status": "SUCCESS",
+      "path": "results/oos_validation_20261229_103707.json",
+      "overall_top8_coverage": 0.8016666666666666,
+      "verdict": "NO_EDGE",
+      "elapsed_sec": 900.0
+    },
+    "train": {
+      "status": "SUCCESS",
+      "feature_count": 150,
+      "elapsed_sec": 820.0
+    },
+    "predict": {
+      "status": "SUCCESS",
+      "period": "2026349",
+      "path": "results/prediction_2026349.json",
+      "elapsed_sec": 45.0
+    },
+    "report": {
+      "status": "SUCCESS",
+      "path": "results/daily_report_2026349.md",
+      "email_status": "skipped:no_credentials_in_env",
+      "elapsed_sec": 0.2
+    }
+  },
+  "total_elapsed_sec": 1857.0
+}

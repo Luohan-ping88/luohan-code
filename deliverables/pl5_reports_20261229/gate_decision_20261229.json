@@ -1,0 +1,170 @@
+{
+  "date": "2026-12-29",
+  "branch": "research/radical-20261229",
+  "baseline_main": "dac93e11075ae55b977916c30338902f8ae202af",
+  "policy": {
+    "principle": "门控只回答「能否晋升」，不否定探索方向；探索轨道的负结果照常记录。",
+    "tiers": {
+      "T1_theory": {
+        "claim": "新定义/命题/证明",
+        "criteria": ["形式化陈述", "完整证明", "独立数值核对脚本可复算"],
+        "pass_rule": "三项齐备且数值核对无矛盾",
+        "statuses": ["PASS", "FAIL", "INCONCLUSIVE"]
+      },
+      "T2_engineering": {
+        "claim": "工程性能/可维护性改动",
+        "criteria": ["单测覆盖改动点", "O-8 生产零写入哨兵 0 硬失败", "真实运行/时延读数"],
+        "pass_rule": "三项齐备",
+        "statuses": ["PASS", "FAIL", "INCONCLUSIVE"]
+      },
+      "T3_structure": {
+        "claim": "结构机制的存在/不存在",
+        "criteria": ["精确判据（非统计）或任意时有效 e 判据", "阳性对照必须被检出", "失效边界显式记录"],
+        "pass_rule": "阳性对照全过 + 真实数据判定明确 + 边界写清",
+        "statuses": ["PASS", "FAIL", "INCONCLUSIVE"]
+      },
+      "T4_marginal": {
+        "claim": "预测边际/检测功效",
+        "criteria": ["H0 误报 ≤ α=0.05", "功效达到事前登记阈值", "真实数据不越界"],
+        "pass_rule": "三条全部满足；功效不足但方向正确记 INCONCLUSIVE（需补样本），不得直接判 FAIL 否定方向",
+        "statuses": ["PASS", "FAIL", "INCONCLUSIVE"]
+      },
+      "T5_decision": {
+        "claim": "决策场景（覆盖/停投/告警）",
+        "criteria": ["样本外决策指标", "遗憾界或风险界", "独立复算"],
+        "pass_rule": "三项齐备",
+        "statuses": ["PASS", "FAIL", "INCONCLUSIVE"]
+      }
+    },
+    "false_kill_control": "每轮注入已知阳性对照（合成信号/真递推/真映射），若门控误杀任一阳性对照则该轮门控判定作废并重校准。"
+  },
+  "candidates": [
+    {
+      "id": "L1",
+      "tier": "T2_engineering",
+      "claim": "手动入口剔除 date 非数值列，修复 main.py train/predict 崩溃",
+      "evidence": ["tests/unit/test_offline_mode_20261229.py 8 passed", "O-8 硬失败 0", "main.py train 由 ValueError 变为可训练"],
+      "verdict": "PASS",
+      "promotion": "已入主链（main.py）",
+      "path": "main.py:101,252,261"
+    },
+    {
+      "id": "L2",
+      "tier": "T2_engineering",
+      "claim": "PL5_OFFLINE=1 显式离线模式 + 来源标注 local_offline",
+      "evidence": ["单测 test_update_data_offline_skips_network 通过（网络方法被调用即失败）", "O-8 硬失败 0"],
+      "verdict": "PASS",
+      "promotion": "已入主链（collector）",
+      "path": "src/core/data/collector.py:_offline_mode / update_data"
+    },
+    {
+      "id": "L3",
+      "tier": "T2_engineering",
+      "claim": "日循环核心六段执行器（采集→特征→训练→样本外→预测→报告）",
+      "evidence": ["本轮真实执行 7823 期数据", "results/daily_run_*.json 运行清单", "results/oos_validation_*.json"],
+      "verdict": "PASS",
+      "promotion": "工具层（scripts/），未改生产调度默认路径",
+      "path": "scripts/run_daily_core.py"
+    },
+    {
+      "id": "R1_ASM",
+      "tier": "T4_marginal",
+      "claim": "ASM 稀疏阶混合 e 过程提升低阶弱信号检出",
+      "evidence": ["H0 误报 0.02（≤0.05）", "δ=0.2 检出 1.00（事前阈值 ≥0.90）", "δ=0.1 检出 0.13（order_mix 0.03）", "真实数据 max log E ≤2.11 < 2.9957"],
+      "verdict": "PASS",
+      "promotion": "候选：可接入 draw_process_monitor 影子通道，需下一轮回归",
+      "path": "deliverables/radical_20261229/results/w1_bitplane_ctw.json"
+    },
+    {
+      "id": "R2_B2PP",
+      "tier": "T4_marginal",
+      "claim": "位平面二进制分解 CTW 可挽回 CTW 功效（B2″）",
+      "evidence": ["δ=0.2 检出 0.00（阈值 0.25/0.65）", "命题 18：内部节点数 ×36.89", "合法码质量泄漏 12.53%"],
+      "verdict": "FAIL",
+      "promotion": "不晋升；类级否决（路线图 C14）",
+      "path": "deliverables/radical_20261229/results/w1_bitplane_ctw.json"
+    },
+    {
+      "id": "R3_DACTW",
+      "tier": "T4_marginal",
+      "claim": "按树深退火节点先验可提升 CTW 功效",
+      "evidence": ["δ=0.2 检出 0.03", "方向性对照 fa-CTW 单次探针 1.31 反而更高"],
+      "verdict": "FAIL",
+      "promotion": "不晋升（路线图 C15）",
+      "path": "deliverables/radical_20261229/results/w1_bitplane_ctw.json"
+    },
+    {
+      "id": "R4_GFREC",
+      "tier": "T3_structure",
+      "claim": "位线性矩阵递推微状态（GF(2)^20 / GF(5)^10，阶≤3）不存在",
+      "evidence": ["5 组全部不相容，违反数与 iid 期望差 ≤1.4σ", "阳性对照：真递推 0 违反、2% 噪声 27733、真3阶用2阶 39520", "边界：低熵非线性被吸收（种子 12）"],
+      "verdict": "PASS",
+      "promotion": "结论可引用；工具留作常规否证器",
+      "path": "deliverables/radical_20261229/results/w2_matrix_recurrence.json"
+    },
+    {
+      "id": "R5_KOMP",
+      "tier": "T3_structure",
+      "claim": "压缩式（Kolmogorov 型）非概率判据对宏观规律一致、对上界精确",
+      "evidence": ["命题 20 计数证明 + 任意时并集界", "周期/Fibonacci 检出（Δ≈+3.1 bit/期）", "真实数据 15 次比较最小 p=0.0498 > Bonferroni 0.0033", "弱记忆 δ=0.2 检不出（边界）"],
+      "verdict": "PASS",
+      "promotion": "结论可引用；弱记忆区域标记 INCONCLUSIVE，不得据其宣称「无任何规律」",
+      "path": "deliverables/radical_20261229/results/w3_komogorov_compression.json"
+    },
+    {
+      "id": "R6_DET",
+      "tier": "T3_structure",
+      "claim": "确定性记忆 m≤3 与 5 位联合确定性、一阶二次多项式微状态均不存在",
+      "evidence": ["冲突 90/899/4397/286（精确否证）", "二次映射 1000 候选 0 相容，T_refute=2–3 期", "阳性对照：真映射恢复（等价类）、真记忆2表 0 冲突"],
+      "verdict": "PASS",
+      "promotion": "结论可引用；可识别性限制已写明",
+      "path": "deliverables/radical_20261229/results/w4_microstate_search.json"
+    },
+    {
+      "id": "R7_ASMPP",
+      "tier": "T4_marginal",
+      "claim": "ASM 对未知阶（lag=3）保持功效",
+      "evidence": ["lag3 δ=0.2 检出 0.03（事前登记 ≥0.6）", "lag1 1.00、lag2 1.00"],
+      "verdict": "FAIL",
+      "promotion": "该主张不晋升；ASM 的低阶/未知阶子集仍 PASS（R1）",
+      "path": "deliverables/radical_20261229/results/w1_bitplane_ctw.json"
+    },
+    {
+      "id": "R8_CONTRACT",
+      "tier": "T2_engineering",
+      "claim": "契约快照缺失时应 fail-loud（P0-2 建议）",
+      "evidence": ["云端副本 models/feature_versions/latest.json 缺失", "expect=0 ⇒ 守卫放行 1669 列"],
+      "verdict": "INCONCLUSIVE",
+      "promotion": "需产品决策（是否允许无契约训练），本轮未擅自改",
+      "path": "deliverables/nightly_20261229/PL5_质量梳理与改进建议_20261229.md#P0-2"
+    }
+  ],
+  "calibration_review": {
+    "n_candidates": 11,
+    "pass": 6,
+    "fail": 4,
+    "inconclusive": 1,
+    "pass_rate": 0.545,
+    "false_kill_check": {
+      "positive_controls_injected": 3,
+      "wrongly_killed": 0,
+      "false_kill_rate": 0.0,
+      "controls": [
+        "KT 边际 e 过程在 δ=0.5 合成替代上检出（1.00）",
+        "真 2 阶矩阵递推 0 违反（被判相容）",
+        "真二次映射 3x^2+7x+4 被穷举恢复"
+      ]
+    },
+    "false_accept_check": {
+      "negative_controls_injected": 2,
+      "wrongly_accepted": 0,
+      "false_accept_rate": 0.0,
+      "controls": ["iid 均匀流被判不相容（线性类）", "位平面 CTW 在 δ=0.2 未达阈值被判 FAIL"]
+    },
+    "notes": [
+      "功效不足但方向正确的情形按 T4 规则记 INCONCLUSIVE（本轮 ASM 在 δ=0.1 属此列，未单独列为 FAIL）。",
+      "R7（lag=3）为明确的事前预言失败，记 FAIL；不用于否定 ASM 在低阶区域的价值（R1 PASS）。",
+      "门控未阻断任何探索方向：4 个 FAIL 全部保留在路线图 C 区，作为后续设计的约束。"
+    ]
+  }
+}

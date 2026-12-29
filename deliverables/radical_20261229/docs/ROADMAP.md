@@ -106,3 +106,14 @@
 4. **B14 ASM e 值接入决策层**：影子运行，事前登记真实数据 7823 期触发次数 =0。
 5. **不优先**：位平面 CTW（C14）、深度退火（C15）、压缩器检测弱记忆（C17）、
    位线性否证一般确定性（C16）。
+
+---
+
+## E. 工程结构演进（落地轨道，2026-12-29 闭环轮）
+
+| 编号 | 项 | 状态 | 证据 | 差异点/价值 |
+|---|---|---|---|---|
+| **E1** | 训练帧单一真源 + 契约 fail-loud | 已完成 | `src/core/features/training_frame.py`；11 单测；`main.py train` 2 s fail-fast | 消除 `main.py`/`task_train` 双口径；契约缺失不再静默产出不可互换模型 |
+| **E2** | 推理阶段化（24 纯函数）+ 自建黄金向量 A/B | 已完成 | `src/core/models/inference_stages.py`、`deliverables/refactor_20261229/`；端到端 max\|Δ\|=5.05e-13 | `fit` 分支 −71.6%；重构首次具备可复核的零漂移证据（基线自带、不依赖外部 owner） |
+| **E3** | 主链三件套（RunLock/TaskRunner/StatusWriter）+ 槽位/续跑验收用例 | 已完成 | `src/app/pipeline_parts.py`；23 验收例；`run_full_pipeline` 467→9 行 | 重入/续跑/依赖/槽位四条语义首次有单测锁定 |
+| **E4** | 统一降级语义 | 部分完成 | `src/core/utils/degrade.py`；已接入 collector 1 处 | 余 1317 处 `except Exception` 为渐进迁移，避免巨型 diff |

@@ -1,0 +1,305 @@
+{
+ "schema": "pl5.refactor.predict_fit_split.evidence.v1",
+ "generated_at": "2026-12-29T16:36:30",
+ "task": "把 EnhancedPL5Predictor.predict / fit 拆成阶段化、可测单元，且数值零漂移",
+ "authorization": "客户已授权冒险重构，前置条件=自建黄金向量基线并证明零数值漂移（本文件即证明）",
+ "files_added": [
+  "src/core/models/inference_stages.py",
+  "scripts/build_golden_vectors_20261229.py",
+  "tests/unit/test_inference_stages_20261229.py",
+  "tests/unit/test_predict_parity_20261229.py",
+  "deliverables/refactor_20261229/golden/cases.json",
+  "deliverables/refactor_20261229/golden/manifest.json",
+  "deliverables/refactor_20261229/golden/evidence.json",
+  "deliverables/refactor_20261229/golden/model/enhanced_predictor_v10.pkl",
+  "deliverables/refactor_20261229/predict_split_evidence.json"
+ ],
+ "files_modified": [
+  "src/core/models/enhanced_predictor.py（predict / fit 改为调用已抽出的阶段；新增 7 个 fit 子步骤方法）",
+  "src/core/models/_predictor_weight_mixin.py（_compute_temperature / _top_k_voting 改为委派纯函数，实现体迁出）"
+ ],
+ "files_not_touched": [
+  "src/app/**",
+  "main.py",
+  "config/**",
+  "models/**（训练期临时改写已在收尾整目录回滚，git status 为空）",
+  "tests/ 下既有文件（仅新增两个测试文件）"
+ ],
+ "metric_definition": {
+  "metric": "AST 静态统计，函数体内的 If/IfExp/For/AsyncFor/While/Try/With/ExceptHandler/BoolOp/Match/comprehension 节点计数 + 行数(end_lineno-lineno+1)",
+  "why_not_137": "任务描述里的 '137 branches' 与本仓可用的工具链口径不同（容器内无 mccabe/radon/ruff）。本文件统一用上述可复现的 AST 口径，before/after 同口径对比；绝对数不可与 137 直接比较，但降幅可比。"
+ },
+ "function_metrics": {
+  "predict": {
+   "before": {
+    "lines": 1251,
+    "branches": 209,
+    "max_nesting": 8
+   },
+   "after": {
+    "lines": 1140,
+    "branches": 171,
+    "max_nesting": 8
+   },
+   "delta": {
+    "lines": -111,
+    "branches": -38,
+    "pct_lines": -8.9,
+    "pct_branches": -18.2
+   }
+  },
+  "fit": {
+   "before": {
+    "lines": 457,
+    "branches": 67,
+    "max_nesting": 5
+   },
+   "after": {
+    "lines": 170,
+    "branches": 19,
+    "max_nesting": 3
+   },
+   "delta": {
+    "lines": -287,
+    "branches": -48,
+    "pct_lines": -62.8,
+    "pct_branches": -71.6
+   }
+  },
+  "file_lines": {
+   "before": 4709,
+   "after": 4673
+  },
+  "note": "predict 降幅小于 fit 的原因见 kept_in_place：predict 主体是逐模型推理（hmm/bsts/copula/mamba/itransformer）+ 十多个旁路台账/元数据块，这些不是纯计算，强行抽出只会制造 12 个参数的长签名，违背'不改变结果、不加抽象'的约束。"
+ },
+ "extracted_stages": {
+  "module": "src/core/models/inference_stages.py（24 个公开纯函数 + 1 个 dataclass，645 行）",
+  "predict_side": [
+   {
+    "name": "compute_effective_weights",
+    "replaces": "predict L3182-3203 弃权模型权重剔除（ptp<1e-9 → 权重0 → 重归一；全弃权回退原权重）"
+   },
+   {
+    "name": "fuse_weighted_probabilities",
+    "replaces": "predict L3205-3213 六项加权融合 + /(sum+1e-12)；累加顺序固定"
+   },
+   {
+    "name": "compute_temperature",
+    "replaces": "predict L3215 温度系数（熵→温度）；原 _compute_temperature 实现体迁出，方法改为委派"
+   },
+   {
+    "name": "apply_temperature_scaling",
+    "replaces": "predict L3216-3217 exp(log(p+1e-12)/T) 归一"
+   },
+   {
+    "name": "top_k_voting",
+    "replaces": "mixin _top_k_voting 全部实现体（rank 权重/一致性加成/0.7 阻尼），predict L3204 调用点不变"
+   },
+   {
+    "name": "rank_consistency_scores",
+    "replaces": "predict 内嵌函数 compute_top_k_consistency（L3206-3215）"
+   },
+   {
+    "name": "compute_mix_spreads",
+    "replaces": "predict L3217-3228 spread / spread_cond（死分支判据，仅留痕）"
+   },
+   {
+    "name": "resolve_mix_weights",
+    "replaces": "predict L3230-3244 voting→(0.35,0.65) / 其它→(0.65,0.25)"
+   },
+   {
+    "name": "consensus_fusion",
+    "replaces": "predict L3253-3269 consensus 融合（次数*10 + 9-平均名次）"
+   },
+   {
+    "name": "mix_fusion_components",
+    "replaces": "predict L3270-3273 weighteded 混合 fw*p_scaled+vw*p_voted 归一"
+   },
+   {
+    "name": "apply_antistarvation_floor",
+    "replaces": "predict L3279-3304 方案A+ 反饥饿校正（含极端 clip+归一 分支）"
+   },
+   {
+    "name": "apply_top3_gap_temperature",
+    "replaces": "predict L3306-3314 top3_gap<0.05 二次温度(T=1.0)"
+   },
+   {
+    "name": "distribution_entropy / normalized_uncertainty",
+    "replaces": "predict L3326 熵 + L3500 uncertainty=entropy/log(10)"
+   },
+   {
+    "name": "select_top_k_indices",
+    "replaces": "predict L3329 与 L3413 两处 argsort(-p, kind='stable')[:top_k]（tie-break 契约集中一处）"
+   },
+   {
+    "name": "model_top_k_map",
+    "replaces": "predict L3540-3547 逐模型 top-8 字典"
+   },
+   {
+    "name": "detect_copula_ramp",
+    "replaces": "predict L3013-3045 O-23 copula 单调斜坡的判定与度量（计数器/告警去重仍留在 predict，打点预算不变）"
+   },
+   {
+    "name": "compute_topk_margin",
+    "replaces": "predict L3336-3401 O-15 边界余量/margin/min_gap_in（日志与去重仍留在 predict）"
+   },
+   {
+    "name": "build_bayesian_input",
+    "replaces": "predict L3767-3776 top_k 候选 → 10 维分布还原"
+   },
+   {
+    "name": "collect_top_k_candidate_issues",
+    "replaces": "predict L3900-3915 F3 输出自检（返回告警文案，predict 逐条 warning，文案逐字不变）"
+   }
+  ],
+  "fit_side": [
+   {
+    "name": "summarize_training_modules",
+    "replaces": "fit L1711-1716 basic_modules_fitted / v10_modules_fitted 布尔判定（日志仍留 fit）"
+   },
+   {
+    "name": "fit_optional_model",
+    "replaces": "fit 中 Mamba 与 iTransformer 两段完全相同的 try/factory/fit/except→None 机制（日志口径留调用方）"
+   },
+   {
+    "name": "EnhancedPL5Predictor._bind_ssl_train_context",
+    "lines": 28,
+    "replaces": "fit L1322-1342 SSL 产物桥接绑定"
+   },
+   {
+    "name": "EnhancedPL5Predictor._train_positions_parallel",
+    "lines": 77,
+    "replaces": "fit L1412-1474 ThreadPoolExecutor 并行训练五位置"
+   },
+   {
+    "name": "EnhancedPL5Predictor._train_positions_serial",
+    "lines": 42,
+    "replaces": "fit L1475-1513 串行训练五位置"
+   },
+   {
+    "name": "EnhancedPL5Predictor._fit_copula_and_tau",
+    "lines": 54,
+    "replaces": "fit L1515-1567 Copula 训练 + N-09 Kendall τ 显著性观测"
+   },
+   {
+    "name": "EnhancedPL5Predictor._fit_deep_models",
+    "lines": 107,
+    "replaces": "fit L1569-1649 Mamba + iTransformer（保留 stale/增量重建判定与全部日志）"
+   },
+   {
+    "name": "EnhancedPL5Predictor._init_bayesian_quantifier",
+    "lines": 21,
+    "replaces": "fit L1651-1670 贝叶斯量化器初始化"
+   },
+   {
+    "name": "EnhancedPL5Predictor._init_rl_optimizers",
+    "lines": 24,
+    "replaces": "fit L1686-1708 Thompson 采样器 + 实验性 RL 初始化"
+   }
+  ],
+  "fit_sub_methods_total": {
+   "lines": 353,
+   "branches": 48
+  }
+ },
+ "golden_baseline": {
+  "script": "scripts/build_golden_vectors_20261229.py",
+  "command": "PL5_OFFLINE=1 /home/trae/pl5-venv/bin/python scripts/build_golden_vectors_20261229.py --train-rows 1500 --holdout 20 --select-top 30 --seed 42 --top-k 8 --seq-len 50",
+  "data": "data/processed/pl5_processed.csv（7823 期，经 src.core.data.collector 加载，PL5_OFFLINE=1）",
+  "train_rows": 1500,
+  "holdout_draws": 20,
+  "train_period_range": [
+   2022234,
+   2026328
+  ],
+  "holdout_period_range": [
+   2026329,
+   2026348
+  ],
+  "feature_count": 55,
+  "fit_config": "parallel=False, incremental=False, select_top=30, rfe, honor_contract=False, allow_no_contract=True（沙箱无契约快照 models/feature_versions/latest.json，按任务要求显式放行）",
+  "v10_modules_fitted": {
+   "mamba": true,
+   "itransformer": true,
+   "bayesian": true
+  },
+  "seed": 42,
+  "runtime_seconds": {
+   "feature_engineering": 42.2,
+   "fit": 138.4,
+   "predict_20_draws": 1.7,
+   "total": 193.6
+  },
+  "runtime_note": "首次（重构前）构建总耗时 194.7s；为把末段校准证据钉死而重跑一次，193.6s。两次 fit 均为 1500 行 × 55 特征。",
+  "stage_cases": 100,
+  "artifacts": {
+   "cases.json": "20 期 × 5 位置：校准后逐模型概率、weights、trace 逐层快照、predict_result 全字段、特征向量、recent_original_data",
+   "evidence.json": "末段两处有状态校准的冻结快照（dbr cfg+marginals、probability_shrinkage cfg）",
+   "model/enhanced_predictor_v10.pkl": "拟合产物（save_models 落盘后复制；models/ 已整目录回滚）",
+   "manifest.json": "git SHA / 数据区间 / 特征数 / seed / fit 配置 / 精确命令"
+  },
+  "capture_method": "三处只读钩子，不改生产代码：包装实例方法 _resolve_fusion_weights（拿校准后 6 向量 + weights）、替换模块函数 _persist_raw_model_scores 与 _persist_fusion_trace（拿校准前原始向量与融合逐层快照，且不落盘）",
+  "build_order": "第 1 次构建跑在**未改动**的 HEAD 代码上（16:13-16:17），产物被 /tmp/golden_prefix/cases_pre_refactor.json 留档：用抽取后的纯函数回放该版本，p_fused/p_scaled/p_voted/consistency/p_after_mix/p_after_floor/p_after_gap 全部 <=7.6e-13，证明抽取本身逐位等价。第 2 次构建（16:25-16:28）在重构后重跑，唯一目的是把末段校准证据钉死（evidence.json），使端到端重放可判、可复现 —— 仓库内留档的是第 2 次产物。两次的确定性层数值一致（差异仅来自证据快照口径，已定位）。"
+ },
+ "parity": {
+  "tolerance": 1e-09,
+  "stage_level_max_abs_diff": 1.3304912727107876e-12,
+  "end_to_end_max_abs_diff": 5.049571871751368e-13,
+  "stage_cases_compared": 100,
+  "end_to_end_cases": "20 期 × 5 位置 = 100，全字段（top_k / probabilities / fused_probs / uncertainty / temperature / weights_used / weights_effective / abstained_models / fusion_mode / model_top_k / trace 10 层）",
+  "residual_source": "非零残差全部来自黄金 JSON 的 12 位小数落盘（round(x,12)），不是数值差异；同精度内 p_fused/p_voted/p_after_gap 等层残差 ~5e-13。",
+  "honesty_note": "端到端恒等是在**冻结证据快照**（evidence.json）下证明的：p_final 在 top3_gap 之后还要过 _dbr.apply_digit_bias_recalibration 与 apply_configured_shrinkage，二者读 data/archive/raw_model_scores.jsonl、data/raw/pl5_history.txt、config/scheduler_config_v8.json —— 实测黄金构建后 7 分钟该 jsonl 即被其它进程追加，导致首轮重放出现 1.6e-4 的差异。该差异**只发生在未被我重构的两处外部状态校准**上：同轮诊断显示 p_fused/p_scaled/p_voted/p_after_mix/p_after_floor/p_after_gap/p_after_swb/p_after_human 全部 ≤5e-13，仅 p_final 漂移。故基线构建时把这三处取值快照进 evidence.json，基线与重放共用同一快照 —— 否则测的是'证据变了'而不是'代码变了'。"
+ },
+ "pytest": {
+  "new_tests": {
+   "command": "python -m pytest tests/unit/test_inference_stages_20261229.py tests/unit/test_predict_parity_20261229.py -q -p no:cacheprovider",
+   "result": "329 passed, 0 failed (12.79s)",
+   "breakdown": "阶段级黄金回放 100 例 × 2 类（fusion chain / top_k+metadata）= 300 参数化用例 + 27 条边界/契约用例 + 2 条端到端用例"
+  },
+  "regression_subset": {
+   "command": "python -m pytest tests/unit/test_enhanced_predictor_pure.py tests/unit/test_predictor.py tests/unit/test_gate_v2_prediction.py tests/unit/test_mamba_predictor.py tests/unit/test_o42_predictor_snapshot_restore.py tests/unit/test_oc_prediction_evidence_20261228.py tests/unit/test_precomputed_prediction_freshness.py tests/unit/test_predict_delta0_baseline.py tests/unit/test_prediction_archive_continuity.py tests/unit/test_prediction_archive_timestamp.py tests/unit/test_prediction_quality_trace.py tests/unit/test_prediction_stability_audit.py -q -p no:cacheprovider",
+   "result": "163 passed, 0 failed (58.79s)",
+   "scope": "tests/ 下所有文件名含 predict 或 predictor 的既有用例（12 个文件）+ 两个新增文件"
+  },
+  "o8_sentinel": "两次运行均 '硬失败项 0'（新增端到端用例把 _dguard.observe / _mpl.record_model_probs 两个影子写盘点为空；回归子集报告 1 次共享写槽追加 = 既有用例自身行为，非本重构引入）"
+ },
+ "kept_in_place": [
+  "predict 中逐模型推理（stacking/hmm/bsts/copula/mamba/iTransformer 的调用与其 fail-open 兜底）——不是纯函数，依赖模型实例与外部 state；抽出会得到 12+ 参数的长签名。",
+  "_apply_short_window_break_blend（读结构化突变 state）、_apply_human_corrections_if_enabled（读 logs/applied_corrections.json）、_dbr.apply_digit_bias_recalibration、_predictor_runtime.apply_configured_shrinkage —— 有状态/读文件，本轮不动（数值上属'末段校准'，已在 evidence.json 冻结对账）。",
+  "model_probs_ledger / degenerate_model_guard / conformal_set / signal_gate / runtime_conclusions / 短窗 state 元数据注入 —— 默认关闭或只做旁路落盘，抽出只减行数不减复杂度，且会移动大量局部变量。",
+  "predict 顶层 fallback（未训练/特征契约断裂/缓存回退/通用均匀）。",
+  "O-23 与 O-15 的计数器、去重键与日志（只把判定/度量抽成纯函数，保持'每位置每周期 ≤1 条'的打点预算与文案逐字不变）。"
+ ],
+ "behaviour_notes": [
+  "detect_copula_ramp 的斜坡判定改为 range(len(top)-1)，对 k=8 与原文 range(7) 等价（k≠8 时是更一般的写法）。",
+  "原 _o23 打点把 _O23_RAMP_CNT[1] 在计算 asc/desc 之后自增；现改为先纯函数判定再自增。计数器仅用于日志，不参与任何数值，且异常路径下原实现也不会自增。",
+  "apply_antistarvation_floor 返回新数组（原实现就地改 p_final）；原调用点随即整体赋值 p_final，故行为等价（已由 100 例黄金与 14 例 floor_applied 覆盖）。",
+  "反饥饿校正**仍不重归一**（sum = 1 + 原始饥饿值），这是既有行为，未'顺手修'；测试里显式断言 1.001 并注明出处。",
+  "top_k 平秩 tie-break 契约：所有 argsort 均 kind='stable'，即概率相等时**数字下标小者优先**；已集中到 select_top_k_indices 并在测试与 docstring 中钉死。"
+ ],
+ "git_status_intended": [
+  "M src/core/models/enhanced_predictor.py",
+  "M src/core/models/_predictor_weight_mixin.py",
+  "?? src/core/models/inference_stages.py",
+  "?? scripts/build_golden_vectors_20261229.py",
+  "?? tests/unit/test_inference_stages_20261229.py",
+  "?? tests/unit/test_predict_parity_20261229.py",
+  "?? deliverables/refactor_20261229/"
+ ],
+ "git_status_foreign": [
+  "M src/app/auto_scheduler_v8.py / ?? src/app/pipeline_parts.py / ?? tests/unit/test_pipeline_parts_20261229.py —— 另一并发 agent 的改动，非本次任务产物（本任务未触碰 src/app/**）"
+ ],
+ "models_dir_restore": {
+  "dirty_from_fit": [
+   "models/adaptive_lr_state.json",
+   "models/model_version_log.json"
+  ],
+  "restore": "构建脚本在**任何训练动作之前**整目录备份 models/ 到 /tmp，收尾 finally 清空并回拷；另有两次手工 git checkout -- models/。最终 git status models/ 为空（已核验）",
+  "note": "models/*.pkl 不在仓库（MODEL_FILENAME 落在 deliverables 副本），fit/save_models 的临时改动全部回滚"
+ },
+ "blocked_or_incomplete": [
+  "无法用容器内工具复现任务描述中的 '137 branches'（无 mccabe/radon/ruff），已改用自建 AST 口径并声明。",
+  "predict 仍有 1140 行/171 分支：剩余体积主要是逐模型推理与旁路台账，不含可纯函数化的确定性阶段；进一步拆分属于另一类改动（依赖注入/参数对象），本次未做。",
+  "端到端等价的成立前提是 evidence.json 冻结；若生产证据文件变化，重放会出现 ~1e-4 量级差异（来源已定位为 _dbr/shrinkage，非本次重构代码）。"
+ ]
+}

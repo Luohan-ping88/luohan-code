@@ -143,6 +143,11 @@ def training_env(tmp_path, monkeypatch):
             return None
 
     class _VersionManager:
+        # 训练入口经 training_frame.build_training_frame 先读契约快照（2026-12-29
+        # 起该路径必调 load_feature_version），桩必须同时给出读取侧与写入侧。
+        def load_feature_version(self, version_id=None):
+            return {"version_id": "v-smoke-000", "feature_cols": ["f_alpha", "f_beta"]}
+
         def save_feature_version(self, **kwargs):
             self.payload = kwargs
             return "v-smoke-001"

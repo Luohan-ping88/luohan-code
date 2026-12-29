@@ -71,6 +71,19 @@ def replay_env():
     }
     shrink_cfg = dict(evidence["probability_shrinkage"]["cfg"] or {})
 
+    # 模块级属性替换必须先存原实现，模块结束还原（见下方 finally）。
+    # 不还原会污染同会话后续用例：实测 test_probability_shrinkage 的
+    # mtime 缓存用例会读到这里冻结的 load_shrinkage_cfg（alpha=0.1）而假红。
+    _restore: list[tuple[object, str, object]] = [
+        (dbr, "_load_cfg", dbr._load_cfg),
+        (dbr, "_get_marginals", dbr._get_marginals),
+        (prt, "load_shrinkage_cfg", prt.load_shrinkage_cfg),
+        (ep, "_persist_fusion_trace", ep._persist_fusion_trace),
+        (ep, "_persist_raw_model_scores", ep._persist_raw_model_scores),
+        (ep._dguard, "observe", ep._dguard.observe),
+        (ep._mpl, "record_model_probs", ep._mpl.record_model_probs),
+    ]
+
     # 冻结末段两处有状态校准（见模块 docstring）
     dbr._load_cfg = lambda cfg=None: dbr_cfg
     dbr._get_marginals = lambda cfg: marginals
@@ -97,7 +110,12 @@ def replay_env():
     loaded = predictor.load_models(validate_integrity=False)
     assert loaded, "黄金 pkl 加载失败"
     assert predictor.is_trained
-    return predictor, cases, trace_capture
+    try:
+        yield predictor, cases, trace_capture
+    finally:
+        for obj, attr, orig in reversed(_restore):
+            setattr(obj, attr, orig)
+        dbr._MARG_CACHE.clear()
 
 
 def _close(a, b) -> float:

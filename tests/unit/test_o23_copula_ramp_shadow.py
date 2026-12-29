@@ -8,8 +8,10 @@ O-23 定性（2026-09-28，代码审查 + 零假设蒙特卡洛反证）：
     斜坡率实测 89%~95%，生产 150 样本 98% —— 与「rho_hat 纯估计噪声」
     不可区分，属**结构性伪信号**而非编码 bug。
 
-本测试与 O-18 同构：**不复刻实现**，从生产文件切出打点源码原样 exec，
-确认测的就是生产逻辑本身。打点为纯只读，不改变任何数值。
+本测试与 O-18 同构：**不复刻实现**。判定/度量自 2026-12-29 重构起由纯函数
+`src/core/models/inference_stages.py::detect_copula_ramp` 提供（生产唯一真源），
+告警/去重/计数块仍从生产文件原样切出 exec，两者组合即生产实际执行路径。
+打点为纯只读，不改变任何数值。
 
 配套修复：src/core/models/advanced_sequence.py 的 np.math.gamma/lgamma
 （numpy 2.4.4 已移除 np.math -> AttributeError -> t-copula 分支静默返回 0.1）。
@@ -68,6 +70,7 @@ def _run(pos, p_copula, ep, logger):
         "logger": logger,
         "pos": pos,
         "p_copula": np.asarray(p_copula, dtype=float),
+        "_stages": ep._stages,
         "_O23_RAMP_SEEN": ep._O23_RAMP_SEEN,
         "_O23_RAMP_CNT": ep._O23_RAMP_CNT,
     }
@@ -139,18 +142,25 @@ def test_process_warning_cap_is_five(prod_state):
 
 
 def test_probe_never_raises(prod_state):
-    """任何异常只留痕，绝不阻断预测。"""
+    """任何异常只留痕，绝不阻断预测。
+
+    注意：2026-12-29 把判定抽到 ``inference_stages.detect_copula_ramp`` 后，
+    ``None`` 不再触发异常（纯函数视作非斜坡返回 None），故用无法转 float 的
+    字符串来真实走到 except 分支，锁仍然是"打点块内部异常不外泄"。
+    """
     log = _FakeLogger()
     ns = {
         "np": np,
         "logger": log,
         "pos": "wan",
-        "p_copula": None,  # 非法输入
+        "p_copula": "not-a-probability-vector",  # 非法输入：float 转换必失败
+        "_stages": prod_state._stages,
         "_O23_RAMP_SEEN": prod_state._O23_RAMP_SEEN,
         "_O23_RAMP_CNT": prod_state._O23_RAMP_CNT,
     }
     exec(_extract_snippet(), ns)
     assert any("probe skipped" in d for d in log.debugs)
+    assert log.warnings == []
 
 
 def test_np_math_removed():

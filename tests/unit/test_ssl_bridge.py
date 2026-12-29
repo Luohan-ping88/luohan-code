@@ -347,6 +347,8 @@ def test_main_chain_hooks_are_symmetric_and_readonly():
 
     ⛔ 采用语义断言而非逐字锁（客户铁律）：验证调用点、phase 常量、
        一致性断言与 import 位置；并做反向注入验证锁本身有牙齿。
+    ⚠ 2026-12-29 重构：fit() 的桥接段抽为子步骤 `_bind_ssl_train_context`，
+       故"钩子"= 入口函数 + 其 SSL 子步骤；只盯 fit 函数体会变成假红。
     """
     import ast
 
@@ -370,17 +372,36 @@ def test_main_chain_hooks_are_symmetric_and_readonly():
         return [c.args[0].value for c in _calls(fn, "build_ssl_context")
                 if c.args and isinstance(c.args[0], ast.Constant)]
 
+    # fit 侧 SSL 子步骤名（重构后桥接实现在此；入口必须调用它）
+    FIT_SSL_STEP = "_bind_ssl_train_context"
+
+    def _hooks(fname):
+        """入口函数 + 其 SSL 子步骤（仅当入口确实调用了该子步骤）。"""
+        nodes = [funcs[fname]]
+        step = FIT_SSL_STEP if fname == "fit" else None
+        if step and _calls(funcs[fname], step):
+            nodes.append(funcs[step])
+        return nodes
+
+    def _phases_of(fname):
+        return [p for node in _hooks(fname) for p in _phases(node)]
+
+    def _calls_of(fname, name):
+        return [c for node in _hooks(fname) for c in _calls(node, name)]
+
     assert "fit" in funcs and "predict" in funcs
     for fname in ("fit", "predict"):
-        imports = [n for n in ast.walk(funcs[fname])
+        imports = [n for node in _hooks(fname) for n in ast.walk(node)
                    if isinstance(n, ast.ImportFrom) and n.module
                    and n.module.endswith("ssl_pretrain.bridge")]
         assert imports, f"{fname}() 缺少函数内桥接层 import（禁止改文件顶部）"
-    assert _phases(funcs["fit"]) == ["train"]
-    assert _phases(funcs["predict"]) == ["predict"]
-    assert _calls(funcs["predict"], "assert_consistent"), "predict() 必须钉死口径一致"
-    assert _calls(funcs["fit"], "SSLBridgeError")
-    assert _calls(funcs["predict"], "SSLBridgeError")
+    assert _calls(funcs["fit"], FIT_SSL_STEP), \
+        f"fit() 未调用 {FIT_SSL_STEP}()：SSL 训练侧钩子被架空"
+    assert _phases_of("fit") == ["train"]
+    assert _phases_of("predict") == ["predict"]
+    assert _calls_of("predict", "assert_consistent"), "predict() 必须钉死口径一致"
+    assert _calls_of("fit", "SSLBridgeError")
+    assert _calls_of("predict", "SSLBridgeError")
 
     # 反向验证：篡改 predict 的 phase 后本锁必须能抓到
     corrupted = source.replace('build_ssl_context("predict")',

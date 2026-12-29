@@ -7,8 +7,10 @@
     失效，实测 2026-09-27 周期 system.log 仍产生 93 条 TOPK-MARGIN（目标 ≤10）。
     修复：改为模块级状态 + 键 (pos, k)，单进程每位置最多 1 条。
 
-本测试**不复刻实现**，而是从生产文件 `src/core/models/enhanced_predictor.py`
-中切出该段源码原样 exec，确保测的就是生产逻辑本身。
+本测试**不复刻实现**：thin 判定来自 2026-12-29 重构后的纯函数
+`src/core/models/inference_stages.py::compute_topk_margin`（生产唯一真源），
+告警/去重块仍从 `src/core/models/enhanced_predictor.py` 原样切出 exec，
+两者组合即生产实际执行路径。
 """
 
 from __future__ import annotations
@@ -23,24 +25,34 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
 SRC = ROOT / "src" / "core" / "models" / "enhanced_predictor.py"
+STAGES_SRC = ROOT / "src" / "core" / "models" / "inference_stages.py"
 # 【2026-12-27 冻结基线】不再读运行态 data/archive/prediction_archive.json（生产快照
 # 是否保留某期决定测试成败）；改为读随仓库提交的冻结基线，换机器可复现。
 FROZEN = ROOT / "deliverables" / "quality_closure_20261227" / "baselines" / "o18_fused_probs.json"
 
-_START = "                            _o15_thin = _o15_margin < 1e-3"
+_START = '                        if _o15 is not None and _o15["thin"]:'
 _END_ANCHOR = "_O15_MARGIN_SUPPRESSED[0],"
 
 
+def _stages():
+    """懒加载纯函数模块（判定真源，2026-12-29 起从 enhanced_predictor 抽出）。"""
+    sys.path.insert(0, str(ROOT))
+    from src.core.models import inference_stages
+
+    return inference_stages
+
+
 def _extract_snippet() -> str:
-    """从生产源码中切出去重判定块（含缩进剥离）。"""
+    """从生产源码中切出去重告警块（按起始行缩进整体剥离）。"""
     lines = SRC.read_text(encoding="utf-8").splitlines()
     start = next(i for i, ln in enumerate(lines) if ln == _START)
-    anchor = next(i for i, ln in enumerate(lines) if _END_ANCHOR in ln)
+    anchor = next(i for i, ln in enumerate(lines) if _END_ANCHOR in ln and i > start)
     end = anchor
     while lines[end].strip() != ")":
         end += 1
+    indent = len(lines[start]) - len(lines[start].lstrip())
     block = lines[start : end + 1]
-    return "\n".join(ln[28:] if ln.startswith(" " * 28) else ln.lstrip() for ln in block)
+    return "\n".join(ln[indent:] if len(ln) > indent else ln.strip() for ln in block)
 
 
 class _FakeLogger:
@@ -56,19 +68,17 @@ class _FakeLogger:
 
 
 def _run(pos, fused_probs, k, seen, suppressed, logger, period=None):
-    """用真实 numpy 数据跑一次生产片段。"""
-    desc = np.sort(np.asarray(fused_probs, dtype=float))[::-1]
-    order = np.argsort(-np.asarray(fused_probs, dtype=float), kind="stable")
+    """用真实 numpy 数据跑一次生产片段（判定取自 inference_stages 纯函数）。"""
+    stages = _stages()
+    p_final = np.asarray(fused_probs, dtype=float)
     ns = {
         "np": np,
         "logger": logger,
         "period": period,
         "pos": pos,
-        "_o15_k": k,
-        "_o15_margin": float(desc[k - 1] - desc[k]),
-        "_o15_order": order,
-        "_o15_desc": desc,
-        "_o15_min_gap": float(np.min(desc[: k - 1] - desc[1:k])) if k > 1 else float("nan"),
+        "top_k": k,
+        "_stages": stages,
+        "_o15": stages.compute_topk_margin(p_final, k),
         "_O15_MARGIN_SEEN": seen,
         "_O15_MARGIN_SUPPRESSED": suppressed,
     }
@@ -105,6 +115,10 @@ def test_source_uses_module_level_state():
         assert "self._o15_margin_seen" not in line, line
     assert 'getattr(self, "_o15_margin_seen"' not in text
     assert "_O15_MARGIN_SEEN" in text
+    # 2026-12-29 重构后 thin 判定唯一真源在 inference_stages；生产必须调用该纯函数，
+    # 否则本文件切片执行的就是"已被掏空"的旧块。
+    assert "_stages.compute_topk_margin(" in text
+    assert "TOPK_MARGIN_THIN" in STAGES_SRC.read_text(encoding="utf-8")
 
 
 def test_module_state_exists(prod_globals):

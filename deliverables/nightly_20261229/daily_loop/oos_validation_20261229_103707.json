@@ -1,0 +1,42 @@
+{
+  "holdout": 240,
+  "n_eval": 240,
+  "train_rows": 7583,
+  "overall_top8_coverage": 0.8016666666666666,
+  "uniform_expected": 0.8,
+  "z_vs_uniform": 0.14433756729740016,
+  "positions": {
+    "wan": {
+      "top8_coverage": 0.8,
+      "mean_rank": 5.45,
+      "mean_log_score": -2.30244248339443,
+      "delta_nll_vs_uniform": -0.00014260959961598374
+    },
+    "qian": {
+      "top8_coverage": 0.8291666666666667,
+      "mean_rank": 5.495833333333334,
+      "mean_log_score": -2.3023231555238906,
+      "delta_nll_vs_uniform": -0.00026193747015534896
+    },
+    "bai": {
+      "top8_coverage": 0.8125,
+      "mean_rank": 5.308333333333334,
+      "mean_log_score": -2.3022256078266303,
+      "delta_nll_vs_uniform": -0.0003594851674155741
+    },
+    "shi": {
+      "top8_coverage": 0.7833333333333333,
+      "mean_rank": 5.2625,
+      "mean_log_score": -2.3002472944696084,
+      "delta_nll_vs_uniform": -0.0023377985244374955
+    },
+    "ge": {
+      "top8_coverage": 0.7833333333333333,
+      "mean_rank": 5.6625,
+      "mean_log_score": -2.305016020041317,
+      "delta_nll_vs_uniform": 0.002430927047270881
+    }
+  },
+  "verdict": "NO_EDGE",
+  "created_at": "2026-12-29T10:52:11+08:00"
+}

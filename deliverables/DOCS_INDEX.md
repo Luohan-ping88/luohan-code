@@ -196,3 +196,15 @@ candidates 四张表）与 `figures/`（power_effect 曲线 SVG ×2）。
 ### 19. `deliverables/observability_closure_20261228/`（1 份，8,391 字节，本次新增）
 
 2026-12-28 观测中心审计与落地的**闭合报告**：登记两次 `--no-ff` 合并（`1598702`、`3024121`）与两支 commit，汇总审计结论、落地改动、验证读数、`closure_checks` 逐项状态、7 条遗留（F: 待执行、28 期缺口不伪造、SMTP 无证据、refspec 未验证、命中口径变更、CI `workflow` scope、89 vs 171 列）与回滚点。
+
+### 22. `deliverables/nightly_20261229/PLAN_CLOSURE_20261229.md` + 闭环产物（本轮新增）
+
+2026-12-29 报告「下一步计划」6 条逐条闭环：B11 证据驱动阶选择（**否决**：lag3 0.417<0.60、
+lag2 退化 0.683）、B9 跨位置非线性对抗（**通过**：z=0.404/0.402，p>0.38）、B2″″ 计数门控 CTW
+（**否决**：0.25<0.90、H0 0.0556）、B14 ASM 影子闸门（**通过**：真实 0 触发、阳性对照 3 次）、
+P0-1/P0-2 训练帧单一真源与契约 fail-loud（**完成**：11 单测 + `main.py train` 2 秒 fail-fast）、
+P1（degrade 完成；predict/fit 与 run_full_pipeline 拆分**受阻**，附 1251 行/467 行与测试覆盖证据）。
+代码：`deliverables/radical_20261229/code/{w5_evidence_order,w6_cross_position,w7_count_gated_ctw,
+shadow_gate,w8_shadow_gate}.py`；结果：`results/{w5,w6,w7,w8}_*.json`；
+工程：`src/core/features/training_frame.py`、`src/core/utils/degrade.py`、
+`tests/unit/test_training_frame_20261229.py`。

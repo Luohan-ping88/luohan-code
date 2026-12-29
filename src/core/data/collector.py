@@ -796,6 +796,9 @@ class PL5DataCollectorV8:
             except Exception as e:  # 边界统一捕获异常并记录（含异常对象）
                 errors_encountered.append(("local_unknown", str(e)))
                 logger.error(f"本地数据加载异常: {e!s}")
+                from src.core.utils.degrade import record_degraded
+
+                record_degraded("data.load_local", e, reason="local_source_unavailable")
 
         if df is None or df.empty:
             logger.warning("尝试从备份恢复...")

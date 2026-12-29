@@ -1,0 +1,103 @@
+{
+ "schema": "pl5.refactor.golden.manifest.v1",
+ "generated_at": "2026-12-29T16:28:36",
+ "purpose": "EnhancedPL5Predictor.predict/fit 拆分重构的零漂移基线",
+ "git_sha": "d8ce1a4b49f1412e05572c1c97d8f92cb63cf5d0",
+ "command": "PL5_OFFLINE=1 /home/trae/pl5-venv/bin/python scripts/build_golden_vectors_20261229.py --train-rows 1500 --holdout 20 --select-top 30 --seed 42 --top-k 8 --seq-len 50",
+ "data": {
+  "source": "data/processed/pl5_processed.csv（经 src.core.data.collector 加载）",
+  "total_rows_in_file": 7823,
+  "train_rows": 1500,
+  "holdout_rows": 20,
+  "train_period_range": [
+   2022234,
+   2026328
+  ],
+  "holdout_period_range": [
+   2026329,
+   2026348
+  ],
+  "feature_count": 55,
+  "feature_frame_meta": {
+   "select_top": 30,
+   "feature_selection_method": "rfe",
+   "honor_contract": false,
+   "contract_used": false,
+   "contract_feature_count": 0,
+   "fallback_used": true,
+   "ridealong_dropped": [
+    "wan_omission_cur",
+    "wan_omission_mean100",
+    "wan_omission_max100",
+    "qian_omission_cur",
+    "qian_omission_mean100",
+    "qian_omission_max100",
+    "bai_omission_cur",
+    "bai_omission_mean100",
+    "bai_omission_max100",
+    "shi_omission_cur",
+    "shi_omission_mean100",
+    "shi_omission_max100",
+    "ge_omission_cur",
+    "ge_omission_mean100",
+    "ge_omission_max100"
+   ],
+   "filled_missing_contract_cols": [],
+   "allow_no_contract": true
+  }
+ },
+ "fit_config": {
+  "parallel": false,
+  "incremental": false,
+  "select_top": 30,
+  "feature_selection_method": "rfe",
+  "honor_contract": false,
+  "allow_no_contract": true,
+  "allow_no_contract_reason": "沙箱无契约快照 models/feature_versions/latest.json，按任务要求显式放行",
+  "train_rows_capped_from": 7823,
+  "train_rows_used": 1500,
+  "v10_modules": {
+   "mamba": true,
+   "itransformer": true,
+   "bayesian": true
+  },
+  "is_trained": true,
+  "trained_feature_dim": 55
+ },
+ "env": {
+  "PL5_OFFLINE": "1",
+  "PL5_ALLOW_NO_CONTRACT": "1",
+  "PL5_FIX_SEED_FOR_PREDICTION": "1",
+  "PL5_FUSION_MODE": "(unset=>consensus)"
+ },
+ "seed": 42,
+ "predict": {
+  "holdout_draws": 20,
+  "top_k": 8,
+  "recent_original_data_len": 50,
+  "capture_hooks": [
+   "_resolve_fusion_weights（实例包装）→ 校准后逐模型概率 + weights",
+   "_persist_raw_model_scores（替换）→ 校准前原始向量 + calib（不落盘）",
+   "_persist_fusion_trace（替换）→ 融合逐层快照（不落盘）"
+  ]
+ },
+ "counts": {
+  "stage_cases": 100,
+  "stage_cases_with_trace": 100
+ },
+ "model_artifact": "deliverables/refactor_20261229/golden/model/enhanced_predictor_v10.pkl",
+ "models_dir_untouched": {
+  "status_before": "",
+  "status_after_fit_pre_restore": "M models/adaptive_lr_state.json\n M models/model_version_log.json",
+  "status_after_restore_verified": "",
+  "restore": "main() finally: 清空 models/ 后从 /tmp 备份整目录回拷，事后 git status models/ 为空"
+ },
+ "timings_seconds": {
+  "feature_engineering": 42.2,
+  "fit": 138.4,
+  "predict_20_draws": 1.7,
+  "total": 193.6
+ },
+ "rounding": "floats rounded to 12 decimals",
+ "frozen_evidence": "evidence.json（dbr cfg/marginals + probability_shrinkage cfg）"
+}

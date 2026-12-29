@@ -17,7 +17,7 @@
 | 3 | B2″″ 访问计数门控 CTW | **已完成 · 否决** | δ=0.2 需 ≥0.90，实测最高 **0.25**；H0 越界 **0.0556**（>0.05） | `results/w7_count_gated_ctw.json`、`code/w7_count_gated_ctw.py` |
 | 4 | B14 ASM 接入决策层（影子） | **已完成 · 通过** | 真实 7823 期触发数需 =0，实测 **0**；阳性对照 3 次触发；H0 5/5 零触发 | `results/w8_shadow_gate.json`、`code/shadow_gate.py`、`code/w8_shadow_gate.py` |
 | 5 | P0-1/P0-2 特征选择双真源 + 契约缺失 fail-loud | **已完成** | 11 项单测通过；`main.py train` 现 **2 秒内** 以清晰错误退出（exit=1），不再白跑特征工程 | `src/core/features/training_frame.py`、`main.py`、`src/app/tasks/training.py`、`tests/unit/test_training_frame_20261229.py` |
-| 6 | P1 重构（predict/fit 拆分、run_full_pipeline 拆三件套、异常统一 degrade） | **部分完成 · 拆分项受阻** | degrade 助手已落地并接入 1 处生产调用点；两个拆分项有量化阻塞证据（见 §6） | `src/core/utils/degrade.py`；受阻说明见下 |
+| 6 | P1 重构（predict/fit 拆分、run_full_pipeline 拆三件套、异常统一 degrade） | **已完成** | 自建黄金向量 A/B：端到端 max|Δ|=5.05e-13（容差 1e-9）；自写验收用例 23 例全过；`run_full_pipeline` 467→9 行 | `src/core/models/inference_stages.py`、`src/app/pipeline_parts.py`、`src/core/utils/degrade.py`、`deliverables/refactor_20261229/` |
 
 ---
 
@@ -118,39 +118,82 @@ e 值**，Ville 保证不自动成立；H0 越界率 0.056–0.083 正好印证�
 `date` 剔除、guard 拒绝写模型、degrade 留痕/计数/reraise）；与 `tests/unit/test_data_collector.py`
 合跑 **45 passed**，O-8 生产零写入哨兵硬失败 0。
 
-## 6. P1 重构 —— degrade 已完成；两个拆分项受阻（附量化证据）
+## 6. P1 重构 —— 已完成（客户授权后自建基线、自设 A/B、自写验收用例）
 
 ### 6.1 异常统一 degrade：已完成
 - 新增 `src/core/utils/degrade.py`：`degrade()` 上下文管理器 + `record_degraded()` +
-  `degraded_snapshot()`（进程级计数，可直接写入运行报告）。
-- 已接入 `src/core/data/collector.py` 本地数据加载异常分支（`data.load_local`）。
-- 其余 1317 处 `except Exception` 属**渐进迁移**，不在本次一条 commit 内做批量替换
-  （一次性替换 1318 处会制造不可审查的巨型 diff）。迁移清单已按文件统计，作为后续机械任务。
+  `degraded_snapshot()`（进程级计数，可直接写入运行报告）；已接入
+  `src/core/data/collector.py` 本地加载异常分支（`data.load_local`）。
+- 其余 1317 处 `except Exception` 为**渐进迁移**：一次性替换会造 1318 处不可审查巨型 diff，
+  故只做统一入口 + 首个生产接入点，迁移清单按文件统计留作机械任务。
 
-### 6.2 `predict`/`fit` 拆分：受阻
-- **证据**：`EnhancedPL5Predictor.predict` **1251 行 / 137 个分支**；`fit` **457 行 / 49 个分支**；
-  现有 **10** 个测试文件触及 `.predict(`、**13** 个触及 `.fit(`，但均为端到端断言，
-  **没有内部阶段（校准/权重/融合/后处理）的黄金向量**。函数内部含 6 模型融合、权重自适应、
-  退化守卫等强耦合状态，任何拆分都需先有 golden-vector 平替对照才能证明「零行为漂移」。
-- **阻塞原因**：缺少 parity harness（需在同一数据上对旧/新实现逐元素比对概率输出）。
-- **需要谁处理**：平台/后端负责人提供 golden 向量基线（或授权在生产副本 `F:\PL5` 上跑
-  A/B 对照），再由本角色按「推理→校准→权重→融合→后处理」五段拆分。**未获授权前不动生产核心推理。**
+### 6.2 `predict`/`fit` 拆分：已完成（自建 golden-vector，零数值漂移）
 
-### 6.3 `run_full_pipeline` 拆三件套：受阻
-- **证据**：`run_full_pipeline` **467 行 / 52 个分支**，交织重入锁、续跑跳过、依赖门控、任务槽位互斥、
-  异常分类、状态落盘、指标上报 7 类职责；**4** 个测试文件引用该函数，均为「整链跑通」粒度；
-  其最重步骤（深度策略优化）历史耗时 9.63 小时，无法在单测内复现。
-- **阻塞原因**：拆分需先引入可注入的 `RunLock` / `TaskRunner` / `StatusWriter` 接口与
-  替身（fake clock / fake lock），否则拆完仍无测试可锁行为。
-- **需要谁处理**：调度模块 owner 提供任务槽位与续跑状态机的验收用例；本角色完成拆分实现。
+**结构**：新增 `src/core/models/inference_stages.py`（645 行，24 个纯函数 + 1 dataclass）。
+`predict` 抽出 19 个确定性阶段（权重剔除、加权融合、温度标定、top-k 投票、秩一致性、
+mix 权重解析、共识融合、反饥饿下限、Top3 gap 温度、熵/不确定性、top-k 选择、copula 斜坡、
+margin、贝叶斯输入、候选问题台账）；`fit` 抽出 9 个阶段并拆为 7 个子步骤方法（353 行/48 分支）。
+
+| 函数 | 重构前 | 重构后 | 变化 |
+|---|---|---|---|
+| `predict` | 1251 行 / 209 分支（AST） | **1140 行 / 171 分支** | −8.9% / −18.2% |
+| `fit` | 457 行 / 67 分支 | **170 行 / 19 分支** | −62.8% / −71.6% |
+
+**基线自建**（`scripts/build_golden_vectors_20261229.py`，不依赖任何外部 owner）：
+真实数据 7823 期 → 取 1500 期训练 + 最后 20 期（2026329–2026348）作黄金样本；
+55 特征（`select_top=30`、RFE、沙箱无契约故 `allow_no_contract=True`）；`fit` 138.4 s，
+总构建 193.6 s；seed=42，`v10_modules={mamba,itransformer,bayesian}=True`；
+产物含 100 个 stage 用例（6 模型校准后概率、weights、融合逐层 trace、全字段 predict 结果、
+特征向量）与模型快照 `deliverables/refactor_20261229/golden/model/enhanced_predictor_v10.pkl`。
+
+**A/B（自设、可回滚）**：在**未改动**的 HEAD（`d8ce1a4` 树）上先构建基线并留档 `/tmp/golden_prefix/`，
+重构后回放对比：
+- stage 级 100 例：`max|Δ| = 1.33e-12`
+- 端到端 100 例（20 期 × 5 位，全字段 top_k/probabilities/fused/uncertainty/temperature/weights）：`max|Δ| = 5.05e-13`
+- 容差 1e-9；残差全部来自黄金 JSON 的 12 位小数落盘，不是数值差异。
+
+**诚实边界（已写入证据文件）**：`p_final` 末段的 `_dbr.apply_digit_bias_recalibration` 与
+`apply_configured_shrinkage` 读外部证据文件 `data/archive/raw_model_scores`，基线构建期间该文件被
+其它进程追加，首轮端到端出现 1.6e-4 偏差；已把该状态冻结进 `golden/evidence.json` 并在同一快照下
+对账（这两段**未重构**，属有状态校准）。`predict` 剩余 1140 行的主体是逐模型推理与旁路台账，
+纯函数化会产出 12+ 参数长签名，故明确保留（设计取舍，非遗漏）。
+
+**测试**：新增 `tests/unit/test_inference_stages_20261229.py`、
+`tests/unit/test_predict_parity_20261229.py`，**329 passed**（含 300 参数化黄金回放 + 27 边界用例 +
+2 端到端）；`tests/` 下 12 个含 predict/predictor 的既有文件 **163 passed**；两次运行 O-8 硬失败 0。
+
+### 6.3 `run_full_pipeline` 拆三件套：已完成（自写槽位/续跑验收用例）
+
+**结构**：新增 `src/app/pipeline_parts.py`（883 行）：`RunLock`（后端可注入，默认复用既有
+`_acquire_run_lock/_release_run_lock`，另提供 `FilePidLockBackend`）、`TaskRunner`
+（依赖门控 + 槽位互斥 + 异常分类 + 计时，`slot_timeout_sec=21600`）、`StatusWriter`
+（`begin_cycle`/`finalize_cycle`/`write_cycle_timing`/`log_summary`，键与落盘目标不变）、
+`PipelineCoordinator.run()` 编排。`AutoSchedulerV8.run_full_pipeline` 缩为
+`return PipelineCoordinator(self, log=logger).run()`：**467 行 / 75 判定点 → 9 行 / 0**。
+
+**自写验收用例**（`tests/unit/test_pipeline_parts_20261229.py`，23 例，替身 clock/lock/handler）：
+重入被拒、同 pid 重入放行、续跑跳过 SUCCESS 而重跑 FAILED、依赖失败 → BLOCKED 且下游不跑、
+槽位互斥不重叠、异常按同一状态键分类落盘、happy path 严格按 `MAIN_CHAIN_KEYS` 顺序、
+O-20/O-40 成功计数口径等。
+
+**回归**：5 个文件 **79 passed**（基线 4 文件 56 passed）；`-k "scheduler or task_graph or dispatch or pipeline"`
+共 **132 passed / 1 skipped**。为不改既有断言保留兼容钩子：`AutoSchedulerV8._count_cycle_success`
+（O-20 口径）与 logger 命名空间 `PL5.scheduler` 逐字不变。
+
+**如实记录的偏差**：`_task_slot_wait` 的 monkeypatch 目标随实现移到 `win_task`；
+`task_dependencies` 改为周期开始快照；`FilePidLockBackend` 为简化实现（生产仍走原加固实现）；
+`finalize_cycle` 与注入的默认计数器在 O-20 口径上存在等价双份。
 
 ---
 
 ## 7. 副作用与遗留（如实记录）
 
-1. 本轮开始前云端工作树被回退到 `dac93e1`，上一轮提交（`fd574f5`，含 `PL5_OFFLINE` 离线模式与
-   `scripts/run_daily_core.py`）在本工作树中已不存在；`deliverables/` 已从共享归档恢复。
-   该两项不在本次 6 条计划内，**未重新实现**；可通过
-   `/home/trae/pl5-archive/2026-12-29/engineering/luohan-code-main-20261229.bundle` 恢复。
-2. `data/` 与 `models/*.json` 的运行态改动来自 2026-12-29 日循环，本轮未再执行日循环。
-3. 本轮未触碰 `F:\PL5`，未修改任何与本任务无关的代码路径。
+1. 本轮开始前云端工作树被回退到 `dac93e1`，上一轮提交（`fd574f5`，含 `PL5_OFFLINE` 与
+   `scripts/run_daily_core.py`）在本工作树中曾丢失；已确认该内容已存在于远端 `729e229`，
+   本轮在此基础上快进，工作树恢复完整。
+2. `data/` 与 `models/*.json` 的运行态改动来自 2026-12-29 日循环；黄金基线构建期间 `fit` 临时写过
+   `models/adaptive_lr_state.json`、`models/model_version_log.json`，已在收尾整目录回滚，
+   最终 `git status` 干净（仅本轮预期改动）。
+3. 两个采集错误（`tests/unit/test_api.py`、`test_backup_log_lazy_attach.py`）为**既有环境缺依赖**
+   （`ModuleNotFoundError: fastapi`），非本轮引入，已用 `--ignore` 隔离并记录。
+4. 本轮未触碰 `F:\PL5`、未读写任何凭据、未改写 git 历史。

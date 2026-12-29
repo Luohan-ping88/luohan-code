@@ -11,6 +11,7 @@ from typing import Any
 
 import numpy as np
 
+from src.core.models import inference_stages as _inference_stages
 from src.core.utils.logger import get_logger
 
 logger = get_logger(__name__)
@@ -910,14 +911,11 @@ class WeightOptimizationMixin:
           且回放证明锐化对 Top8/5/3 命中率零影响 —— 锐化纯属制造虚假自信。
         - 正确方向（标准 softmax temperature 语义）：熵高(无信息)→高温(平滑,不放大噪声)；
           熵低(确有集中判断)→低温(适度锐化,信任真实信号)。
+
+        【2026-12-29 重构】实现已抽为纯函数 :func:`inference_stages.compute_temperature`，
+        本方法仅委派，保证"单一真源"与 predict 内联值逐位一致。
         """
-        entropy = -np.sum(probs * np.log(probs + 1e-12)) / np.log(10)
-
-        # 温度随熵单调递增：entropy=0(强信号)→0.5(锐化)，entropy=1(纯随机)→2.0(平滑)
-        temperature = 0.5 + 1.5 * entropy
-        temperature = np.clip(temperature, 0.5, 2.0)
-
-        return float(temperature)
+        return _inference_stages.compute_temperature(probs)
 
     def _top_k_voting(
         self, all_probs: list[np.ndarray], weights: np.ndarray, top_k: int = 5
@@ -937,53 +935,12 @@ class WeightOptimizationMixin:
 
         Returns:
             投票后的概率分布
+
+        【2026-12-29 重构】实现体已迁至纯函数
+        :func:`inference_stages.top_k_voting`（逐字搬运，含 stable 平秩约定），
+        本方法保留为兼容入口。
         """
-        votes = np.zeros(10)
-        vote_counts = np.zeros(10)
-
-        for probs, weight in zip(all_probs, weights):
-            # 【C1 确定性】稳定降序（_top_k_voting 投票口径固定化）
-            sorted_indices = np.argsort(-probs, kind="stable")
-            sorted_probs = probs[sorted_indices]
-
-            for idx, pos in enumerate(sorted_indices[:top_k]):
-                prob_value = sorted_probs[idx]
-
-                if idx == 0:
-                    rank_weight = 0.5
-                elif idx <= 2:
-                    rank_weight = 0.3
-                else:
-                    rank_weight = 0.2
-
-                confidence_boost = 1 + prob_value * 2
-
-                votes[pos] += weight * rank_weight * confidence_boost
-                vote_counts[pos] += 1
-
-        for i in range(10):
-            if vote_counts[i] >= 2:
-                consistency_bonus = 1 + (vote_counts[i] - 1) * 0.15
-                votes[i] *= consistency_bonus
-            elif vote_counts[i] == 0:
-                votes[i] = 0.001
-
-        votes = votes / (votes.sum() + 1e-12)
-
-        sorted_votes = np.sort(votes)[::-1]
-        if len(sorted_votes) >= 2:
-            max_diff = sorted_votes[0] - sorted_votes[1]
-            if max_diff > 0.3:
-                damp_factor = 0.7
-                max_idx = np.argmax(votes)
-                excess = votes[max_idx] * (1 - damp_factor)
-                votes[max_idx] *= damp_factor
-                other_sum = votes.sum() - votes[max_idx]
-                if other_sum > 0:
-                    votes = votes + excess * votes / other_sum
-
-        votes = votes / (votes.sum() + 1e-12)
-        return votes
+        return _inference_stages.top_k_voting(all_probs, weights, top_k)
 
     def _compute_enhanced_reward(
         self, prediction: dict, actual: dict

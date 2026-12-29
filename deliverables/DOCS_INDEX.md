@@ -208,3 +208,14 @@ P1（degrade 完成；predict/fit 与 run_full_pipeline 拆分**受阻**，附 1
 shadow_gate,w8_shadow_gate}.py`；结果：`results/{w5,w6,w7,w8}_*.json`；
 工程：`src/core/features/training_frame.py`、`src/core/utils/degrade.py`、
 `tests/unit/test_training_frame_20261229.py`。
+
+### 23. P1 重构闭环（2026-12-29 追加）：推理阶段化 + 主链三件套
+
+客户授权后不依赖平台/调度 owner：自建 golden-vector 基线（1500 期训练 + 20 期黄金，55 特征，
+`scripts/build_golden_vectors_20261229.py`）、自设 A/B（重构前后 stage 级 1.33e-12 / 端到端 5.05e-13）、
+自写槽位与续跑验收用例 23 例。代码：`src/core/models/inference_stages.py`（24 纯函数）、
+`src/app/pipeline_parts.py`（`RunLock`/`TaskRunner`/`StatusWriter`/`PipelineCoordinator`）、
+`src/core/utils/degrade.py`；测试：`tests/unit/{test_inference_stages,test_predict_parity,test_pipeline_parts}_20261229.py`；
+证据：`deliverables/refactor_20261229/{predict_split_evidence,pipeline_split_evidence}.json` 与 `golden/`。
+度量：`fit` 457→170 行、`predict` 1251→1140 行、`run_full_pipeline` 467→9 行；
+测试 408 passed（新+关联 7 文件）、scheduler 子集 132 passed/1 skipped。

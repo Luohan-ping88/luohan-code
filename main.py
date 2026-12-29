@@ -181,9 +181,7 @@ def cmd_train(args):
 
     # 【P0-1 统一真源】特征提取/契约净化由 src/core/features/training_frame.build_training_frame
     # 统一实现，与主链 task_train 同口径（select_top 取自 best_feature_config，非 None）。
-    from src.core.features.training_frame import build_training_frame
-
-    from src.core.features.training_frame import ContractMissingError
+    from src.core.features.training_frame import ContractMissingError, build_training_frame
 
     try:
         df_features, feature_cols, feat_meta = build_training_frame(
@@ -262,9 +260,7 @@ def cmd_predict(args):
     engineer = FeatureEngineer()
     # 契约对齐：predict 阶段同样走 build_training_frame（P0-1 单一真源），
     # 不再用「全部非标签列」（会混入 date 与 15 个 R8 契约外 ride-along 列）。
-    from src.core.features.training_frame import build_training_frame
-
-    from src.core.features.training_frame import ContractMissingError
+    from src.core.features.training_frame import ContractMissingError, build_training_frame
 
     try:
         df_features, contract_cols, _feat_meta = build_training_frame(

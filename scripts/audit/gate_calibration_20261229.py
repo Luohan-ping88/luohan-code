@@ -169,7 +169,7 @@ HIST = [
         "ev": [
             Ev("support", "unit_test", "test_update_data_offline_skips_network（网络方法被调用即失败）"),
             Ev("support", "isolation", "O-8 硬失败 0"),
-            Ev("support", "real_run", "本轮 eve 离线采集实测（见 calibration.real_run_offline）"),
+            Ev("support", "real_run", "本轮 eve 离线采集实测：来源=local_offline / 7823 期 / 0.435 s / 零网络（见 metrics_used.offline_realrun）"),
         ],
         "coverage_ok": True,
     },

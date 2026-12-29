@@ -1,0 +1,177 @@
+{
+  "A_B_static": {
+    "lag_loops": [
+      {
+        "func": "gf2_build",
+        "line": 59,
+        "lower": 1
+      },
+      {
+        "func": "gf2_build",
+        "line": 76,
+        "lower": 1
+      },
+      {
+        "func": "gf5_build",
+        "line": 134,
+        "lower": 1
+      },
+      {
+        "func": "gf5_build",
+        "line": 149,
+        "lower": 1
+      },
+      {
+        "func": "synth_matrix_recurrence",
+        "line": 210,
+        "lower": 1
+      }
+    ],
+    "lag_loop_lower_bounds": [
+      1
+    ],
+    "min_lag": 1,
+    "has_i0_identity_term": false,
+    "k_values_tested": [
+      [
+        1,
+        2,
+        3
+      ],
+      [
+        1,
+        2
+      ]
+    ],
+    "k0_excluded": true
+  },
+  "C_constructive": {
+    "true_identity_sequence": {
+      "consistent": true,
+      "violated_equations": 0,
+      "rank": 20
+    },
+    "identity_with_one_bit_flip": {
+      "consistent": false,
+      "violated_equations": 1,
+      "rank": 40
+    },
+    "all_zero_sequence": {
+      "consistent": true,
+      "violated_equations": 0,
+      "rank": 20
+    },
+    "iid_random_bits": {
+      "consistent": false,
+      "violated_equations": 3767,
+      "rank": 420
+    },
+    "n_unknowns_by_k": {
+      "k1": 420,
+      "k2": 820,
+      "k3": 1220
+    },
+    "shape": {
+      "rows": 7980,
+      "unknowns_k1": 420
+    },
+    "equations_per_unknown_k1": 19.0
+  },
+  "D_archived": {
+    "per_k": [
+      {
+        "family": "gf2",
+        "k": 1,
+        "rank": 420,
+        "unknowns": 420,
+        "full_column_rank": true,
+        "rows": 156440,
+        "violated": 78270,
+        "consistent": false,
+        "z_vs_iid": 1.31
+      },
+      {
+        "family": "gf2",
+        "k": 2,
+        "rank": 820,
+        "unknowns": 820,
+        "full_column_rank": true,
+        "rows": 156420,
+        "violated": 77844,
+        "consistent": false,
+        "z_vs_iid": 0.22
+      },
+      {
+        "family": "gf2",
+        "k": 3,
+        "rank": 1220,
+        "unknowns": 1220,
+        "full_column_rank": true,
+        "rows": 156400,
+        "violated": 77359,
+        "consistent": false,
+        "z_vs_iid": -1.17
+      },
+      {
+        "family": "gf5",
+        "k": 1,
+        "rank": 110,
+        "unknowns": 110,
+        "full_column_rank": true,
+        "rows": 78220,
+        "violated": 62342,
+        "consistent": false,
+        "z_vs_iid": -1.31
+      },
+      {
+        "family": "gf5",
+        "k": 2,
+        "rank": 210,
+        "unknowns": 210,
+        "full_column_rank": true,
+        "rows": 78210,
+        "violated": 62497,
+        "consistent": false,
+        "z_vs_iid": 0.87
+      }
+    ],
+    "controls": {
+      "true_k2_noiseless": {
+        "consistent": true,
+        "violated": 0,
+        "z": -280.86
+      },
+      "true_k2_noise_2pct": {
+        "consistent": false,
+        "violated": 27733,
+        "z": -83.72
+      },
+      "nonlinear_high_entropy": {
+        "consistent": false,
+        "violated": 38289,
+        "z": -9.06
+      },
+      "nonlinear_absorbed_case": {
+        "consistent": true,
+        "violated": 0,
+        "z": 0.0
+      },
+      "iid_random_k2": {
+        "consistent": false,
+        "violated": 39511,
+        "z": -0.42
+      },
+      "true_k3_tested_as_k2": {
+        "consistent": false,
+        "violated": 39520,
+        "z": -0.42
+      }
+    }
+  },
+  "verdict": {
+    "has_target_equals_predictor_defect": false,
+    "k0_excluded": true,
+    "identity_is_tested_not_assumed": true,
+    "random_data_not_absorbed": true
+  }
+}

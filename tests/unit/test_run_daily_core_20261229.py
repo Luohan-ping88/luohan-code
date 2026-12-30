@@ -307,3 +307,12 @@ def test_main_happy_path_wires_all_stages(monkeypatch, tmp_path):
     assert manifest["stages"]["report"]["email_status"] == "skipped"
     assert "total_elapsed_sec" in manifest
     assert (results / "daily_report_2026350.md").exists()
+
+    # 【2026-12-30 回归锁】报告「运行时间」右端不得为空：原实现先写报告后置
+    # finished_at，交付报告里结束时间恒为空（2026-12-29 夜跑实测缺陷）。
+    report_text = (results / "daily_report_2026350.md").read_text(encoding="utf-8")
+    time_lines = [ln for ln in report_text.splitlines() if ln.startswith("- 运行时间：")]
+    assert time_lines, "报告缺少运行时间行"
+    right = time_lines[0].split("→", 1)[1].strip()
+    assert right, "报告结束时间为空（finished_at 必须在写报告前定格）"
+    assert right == manifest["finished_at"], "报告结束时间必须与清单 finished_at 一致"

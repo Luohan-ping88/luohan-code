@@ -258,6 +258,10 @@ def main() -> int:
                 email_status = "sent" if analyze_and_send() else "failed"
             except Exception as exc:  # 边界: 邮件不可用不阻断报告归档
                 email_status = f"failed:{type(exc).__name__}"
+    # 【2026-12-30 修复】先定格结束时间，再写报告：原顺序先写报告后置
+    # finished_at，导致交付给运维的报告里「运行时间：… → 」右端永远为空。
+    manifest["finished_at"] = _now()
+    manifest["total_elapsed_sec"] = round(time.time() - t_all, 1)
     report_path = _write_report(
         manifest, oos if not args.skip_oos else None, next_period, last_period, df, cols, email_status
     )
@@ -268,8 +272,6 @@ def main() -> int:
         "elapsed_sec": round(time.time() - t, 1),
     }
 
-    manifest["finished_at"] = _now()
-    manifest["total_elapsed_sec"] = round(time.time() - t_all, 1)
     _dump(manifest, RESULTS_DIR, ts)
     print(json.dumps(manifest, ensure_ascii=False, indent=2))
     return 0

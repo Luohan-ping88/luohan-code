@@ -18,7 +18,7 @@
 | 合并 commit（2026-12-28 观测） | `ddae61bf8a9bf02dcf2089f68d20a7c18a66681e`（`feat/observability-audit-20261228`：契约/归档/校准/影子落地）、`a01844c555567514d0ee9abd51fc19b87deabfb5`（`research/observability-audit-20261228`：观测中心审计与 F 运行态 3 失败判定）；两次 `--no-ff` 合并提交为 `1598702`、`3024121`，未改写历史 |
 | Flow 清单状态（2026-12-27 清单） | **4 项未全部闭合（2026-12-28 复核）**：① data_quality 代码+14 单测闭合，但无修复后日循环产物；② refspec 仅云端沙箱配置一致，F: 未验证；③ SMTP 云端按 F-06 阻断，生产 `email_sent=True` 与 12-26 报告 §4.4“熔断未发送”矛盾；④ 12-27 29/29 成立，12-28 无归档且 05:15 监督为 `running`；归档缺 2026320–2026347 共 28 期。F: 快进 d7f7d2b 后 3 failed 由运行态产物触发，见 `deliverables/observability_audit_20261228/`。**遗留**：`results/prediction_2026347_report.*` 无源不伪造；CI 工作流补丁受 `workflow` scope 限制（`quality/closure-20261227-2` 独立遗留，不计入 4 项） |
 | 生成时间 | 2026-12-26 17:52 (Asia/Shanghai) |
-| 最近更新 | 2026-12-29 夜轮（eve）：`--no-ff` 合并 `eng/quality-eve-20261229`（`05f0b56`）与 `research/radical-eve-20261229`（`3d3f8e0`），登记 `eve_20261229`（10 份）与 `radical_eve_20261229`（17 份）；索引刷新随本轮收口提交 |
+| 最近更新 | 2026-12-30 夜轮：`--no-ff` 合并 `eng/quality-20261230`（`2d4895f`）与 `research/radical-eve-20261230`（`521ba2c`），登记 `nightly_20261230`（2 份）与 `radical_eve_20261230`（26 份）；基线 `main = 0bf0793` |
 | 行尾策略 | `.gitattributes`：`docs/** text eol=lf`、`deliverables/** text eol=lf`（其余属性保持不变） |
 | 变更范围 | 仅新增文档与归档文件；不修改 `main`，不改动既有文件内容 |
 
@@ -242,3 +242,23 @@ shadow_gate,w8_shadow_gate}.py`；结果：`results/{w5,w6,w7,w8}_*.json`；
 - `results/`：`w1_kneading.json`、`w2_context_mixing.json`、`w2_permutation_deep.json`、`w3_identifiability.json`、`theory_checks_eve.json`（`results/` 命中 `.gitignore`，按归档证据强制入库）。
 
 关键读数：`A = 0.0032`（五位置 `|z| ≤ 1.13`），`INV_min = 3.4M–3.6M > 0` ⇒ 精确否证 `H_det`，污染曲线给出 `ε* = 1.00`；`PPM_L2/L3 π1.0` 功效 0.00（阶 2 冗余 `R ≈ 1962 nat` 是 `n·KL = 766 nat` 的 2.6 倍）；`Φ_par = Φ_fun = ∅`、`T_refute = 2–3` 期；`ge` 位 `p = 0.0050`（0/200）方向与"可压缩"相反 ⇒ INCONCLUSIVE，登记 B15 独立分段复现。
+
+### 26. `deliverables/nightly_20261230/`（2 份，2026-12-30 夜轮新增）
+
+2026-12-30 夜轮**落地轨**（分支 `eng/quality-20261230`，基线 `0bf0793`，`--no-ff` 合入 `main`）：
+
+- `PL5_质量梳理与改进建议_20261230.md`：394 文件 / 154 740 行 / 4 773 函数的 AST 量化基线、8 个 ≥400 行函数清单、异常面（1 308 宽泛 `except`，全树 1 841 ≤ 1 843）、常量重复（`POSITIONS` 37 处）、运行态入库 570 文件、性能基线（样本外验证 2.27 s/期，占日循环 44.6%），8 条问题按「问题→影响→建议→优先级」排列，含 L1 实施记录与「有意不做」的理由；
+- `PL5_夜间自主迭代报告_20261230.md`：本轮主报告（结论表、A/B/C/D 四节、双轨对照、门禁与测试读数、推送状态 BLOCKED 与交接物、归档清单与缺失项、下轮入口）。
+
+本轮唯一代码改动：`scripts/run_daily_core.py`（6 行）——把 `finished_at` / `total_elapsed_sec` 定格移到 `_write_report()` 之前，修复交付报告「运行时间：… → 」右端恒空；回归锁在 `tests/unit/test_run_daily_core_20261229.py`（+9 行，3 条断言）。门禁 6/6 绿；定向测试 10 passed；`scheduler/pipeline/daily` 子集 160 passed / 1 skipped / 0 failed。
+
+### 27. `deliverables/radical_eve_20261230/`（26 份，2026-12-30 夜轮新增）
+
+2026-12-30 夜轮**探索轨**（分支 `research/radical-eve-20261230`，基线 `0bf0793`，`--no-ff` 合入 `main`）：
+
+- `docs/PREREGISTRATION_eve_20261230.md`（运行前写定的 18 条判据与阈值）、`docs/PROPOSITION_eve_20261230.md`（命题 25 / 25.2 / 25.3 / 25.4 / 26.1–26.5 / 27 的定义、证明与未证边界）、`docs/EXPERIMENT_LOG_eve_20261230.md`（五方向实测、4 条事前判据自证伪、2 个实现 bug、1 条推论撤回）、`docs/ROADMAP.md`（跨轮次路线图：A30–A36 / B16′–B21 / C24–C27）；
+- `code/`：`eve_common.py`（扭序编码/块配置/分块反演）、`w1_ge_segment.py`、`w2_multibranch.py`、`w3_adversarial.py`、`w4_causal_states.py`、`w5_forward_test.py`、`verify_propositions.py`、`audit_structure.py`、`run_all.sh`；
+- `data/pl5_draws.csv`（7825 期，2004001–2026350）与 `data/pl5_asc_raw.txt`（上游原样抓取）；
+- `results/`：`w1_ge_segment.json`、`w2_multibranch.json`、`w3_adversarial.json`、`w4_causal_states.json`、`w5_forward_test.json`、`theory_checks_eve_20261230.json`、`forward_registry.json`、`audit_structure.json` 与 5 份运行日志（`results/` 命中 `.gitignore`，按归档证据强制入库）。
+
+关键读数：命题 25 四类机检全过（直接 itinerary 检查 400×3 次零违反）；`H_2/H_3/H_4^align` 三类同时精确否证（真实数据 15/15 格 `INV>0`，最少 585 万次）；保序随机游走 `A=1.000`、周期 2 时变映射 `A=1.000` ⇒ 逆命题为假（命题 27）；真实数据因果态 **状态数=1、`E=0.0000`、p=1.000**；`C_μ` 饱和（iid 零分布 q95=2.3010 vs `log 10`=2.3026）⇒ 换 `E`（q95=0.0067）；B15 结案（`R=0.0588` 逐位复现，分段 z=1.25/1.23、1.69/0.11 未过门槛，iid z 正偏 +0.5）；前向 2026350 期 Top-8 5/5，累计 `Σlog(10q)=+0.048 nat`。

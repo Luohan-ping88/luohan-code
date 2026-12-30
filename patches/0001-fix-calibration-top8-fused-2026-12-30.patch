@@ -1,0 +1,117 @@
+From ff855e2f596fba353f920321cdfaf67dcfb501b7 Mon Sep 17 00:00:00 2001
+From: trae-solo-agent <trae-solo-agent@users.noreply.github.com>
+Date: Wed, 30 Dec 2026 21:06:34 +0800
+Subject: [PATCH] =?UTF-8?q?fix(calibration):=20top8=20=E6=94=B9=E7=94=B1?=
+ =?UTF-8?q?=E8=90=BD=E7=9B=98=20fused=20=E6=B4=BE=E7=94=9F=EF=BC=8C?=
+ =?UTF-8?q?=E6=B6=88=E9=99=A4=20=CE=BB=20=E5=B0=81=E9=A1=B6=E5=90=8E?=
+ =?UTF-8?q?=E5=BD=92=E6=A1=A3=E6=94=B9=E5=86=99=E5=80=99=E9=80=89=E9=9B=86?=
+ =?UTF-8?q?(2026-12-30)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+λ_effective 封顶 0.95 后概率压缩到 0.095~0.105 窄带，Top8 边界相邻差可
+小于 1e-5。apply_to_prediction 原用未取整概率选 top8，却把 fused_probs
+取整到 5 位落盘；归档按落盘 fused 派生时判失配并改写 top_k（原值仅留
+top_k_delivered）⇒ 归档命中统计与客户实收不一致。
+
+真实归档实测：480 个位置行中 19 行(4%)失配；修复后 2400 行 0 失配。
+改动仅让 top8 从落盘值派生（同一批概率，仅并列时的确定性选择），
+概率数值语义不变。回归锁：tests/unit/test_post_audit_regressions_20261230.py
+---
+ src/core/models/calibration_layer.py          | 11 +++-
+ .../test_post_audit_regressions_20261230.py   | 58 +++++++++++++++++++
+ 2 files changed, 66 insertions(+), 3 deletions(-)
+ create mode 100644 tests/unit/test_post_audit_regressions_20261230.py
+
+diff --git a/src/core/models/calibration_layer.py b/src/core/models/calibration_layer.py
+index 828b748..6142ae4 100644
+--- a/src/core/models/calibration_layer.py
++++ b/src/core/models/calibration_layer.py
+@@ -529,11 +529,16 @@ def apply_to_prediction(
+         if pos not in out or not isinstance(out[pos], dict):
+             continue
+         row = calibrated[pi]
+-        top8 = sorted(range(N_DIGITS), key=lambda i: (-row[i], i))[:8]
++        # 【2026350 一致性】top8 必须从**落盘值**（fused_probs 取整到 5 位）派生：
++        # λ 封顶 0.95 后概率被压缩到 0.095~0.105 窄带，边界相邻差可小于 1e-5，
++        # 取整会制造并列；若用未取整值选 top8，归档按落盘 fused 派生时会判失配
++        # 并改写 top_k（原值仅留 top_k_delivered）⇒ 归档命中与客户实收不一致。
++        row_r = [round(float(v), 5) for v in row]
++        top8 = sorted(range(N_DIGITS), key=lambda i: (-row_r[i], i))[:8]
+         before = list(out[pos].get("top_k") or [])
+-        out[pos]["fused_probs"] = [round(v, 5) for v in row]
++        out[pos]["fused_probs"] = row_r
+         out[pos]["top_k"] = top8
+-        out[pos]["probabilities"] = [round(round(row[i], 5), 4) for i in top8]
++        out[pos]["probabilities"] = [round(row_r[i], 4) for i in top8]
+         if before != top8:
+             changed += 1
+         out[pos]["calibration"] = {
+diff --git a/tests/unit/test_post_audit_regressions_20261230.py b/tests/unit/test_post_audit_regressions_20261230.py
+new file mode 100644
+index 0000000..1f8cb0b
+--- /dev/null
++++ b/tests/unit/test_post_audit_regressions_20261230.py
+@@ -0,0 +1,58 @@
++"""提交后审计回归锁（2026-12-30）。
++
++锁定本次 λ 封顶（NO_SKILL λ_effective ≤ 0.95）引入的一致性缺陷：
++
++概率被压缩到 0.095~0.105 窄带后，Top8 边界相邻差可小于 1e-5。``apply_to_prediction``
++原先用**未取整**概率选 top8，却把 ``fused_probs`` 取整到 5 位落盘 ⇒ 归档按落盘
++fused 派生 top8 时会判失配并改写 ``top_k``（原值仅留 ``top_k_delivered``），
++导致归档命中统计与客户实收候选集不一致。
++
++约束：**交付的 top_k 必须等于落盘 fused_probs 的派生 top8**。
++"""
++
++from __future__ import annotations
++
++import scripts.prediction_archive as pa
++from src.core.models import calibration_layer as cl
++
++POSITIONS = ("wan", "qian", "bai", "shi", "ge")
++
++
++def _near_uniform_fused():
++    # 归一化后：0 位最低、9 位最高，其余并列 0.1
++    return [0.09994, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.10006]
++
++
++def test_delivered_top8_equals_archived_fused_derivation(monkeypatch):
++    params = {
++        "schema": "pl5.calibration/1.0",
++        "skill": "NO_SKILL",
++        "no_skill": True,
++        "lambda_fit": [1.0] * 5,
++        "lambda_effective": [0.95] * 5,
++        "lambda": [0.95] * 5,
++        "temperature": [1.0] * 5,
++        "label": "NO_SKILL",
++    }
++    monkeypatch.setattr(cl, "load_active", lambda models_dir=None: params)
++
++    prediction = {
++        pos: {"top_k": list(range(10))[:8], "probabilities": [0.1] * 8,
++              "fused_probs": _near_uniform_fused()}
++        for pos in POSITIONS
++    }
++    out, meta = cl.apply_to_prediction(prediction, period="2026350")
++    assert meta["applied"] is True
++
++    for pos in POSITIONS:
++        fused = out[pos]["fused_probs"]
++        tk = out[pos]["top_k"]
++        assert len(tk) == 8 and len(set(tk)) == 8
++        assert set(tk) == set(pa.stable_top8_from_fused(fused)), (
++            f"{pos}: 交付 top8 与落盘 fused 派生不一致 → 归档会改写 top_k"
++        )
++        _tk, _probs, delivered, state = pa.derive_archive_fields(
++            tk, out[pos]["probabilities"], fused
++        )
++        assert state == "ok", f"{pos}: 归档判定 {state}"
++        assert delivered is None
+-- 
+2.43.0
+

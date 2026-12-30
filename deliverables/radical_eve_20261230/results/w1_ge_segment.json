@@ -1,0 +1,243 @@
+{
+  "env": {
+    "python": "3.13.5",
+    "platform": "Linux-6.18.5-x86_64-with-glibc2.41",
+    "numpy": "2.3.3",
+    "seed": 20261230,
+    "data_sha256": "4231d7c01890b8555b8abe386e6b342e8ff3d52147c03794b331352f3816e071",
+    "n_periods": 7825,
+    "period_range": [
+      "2004001",
+      "2026350"
+    ]
+  },
+  "design": {
+    "stat": "overhead_bits_per_period = -Σ log2(10·q_t(x_t)) / n（PPM-C + exclusion）",
+    "prev_module": "/workspace/luohan-code-dfxz564t/deliverables/radical_eve_20261229/code/w2_context_mixing.py",
+    "segments": {
+      "A_head4000": [
+        0,
+        4000
+      ],
+      "B_tail3823": [
+        4000,
+        7823
+      ],
+      "full7823": [
+        0,
+        7823
+      ],
+      "full7825": [
+        0,
+        7825
+      ]
+    },
+    "prereg": "PREREGISTRATION_eve_20261230.md §B（判据 B-c1 同号且均 >1.5）"
+  },
+  "ge_segments": {
+    "PPM_L3_pi1.0": {
+      "full7823": {
+        "n": 7823,
+        "reps": 300,
+        "overhead_bits_per_period": 0.3483606978888489,
+        "perm_mean": 0.3310743633709918,
+        "perm_sd": 0.007280024041238946,
+        "z": 2.3744886582703155,
+        "perm_p_upper": 0.013289036544850499,
+        "perm_exceed": 3
+      },
+      "A_head4000": {
+        "n": 4000,
+        "reps": 300,
+        "overhead_bits_per_period": 0.44727190239754955,
+        "perm_mean": 0.43072172528270547,
+        "perm_sd": 0.013269999029125028,
+        "z": 1.2471875151248848,
+        "perm_p_upper": 0.132890365448505,
+        "perm_exceed": 39
+      },
+      "B_tail3823": {
+        "n": 3823,
+        "reps": 300,
+        "overhead_bits_per_period": 0.45198553957301885,
+        "perm_mean": 0.43461481971203614,
+        "perm_sd": 0.01414191704163152,
+        "z": 1.2283143657147835,
+        "perm_p_upper": 0.11295681063122924,
+        "perm_exceed": 33
+      },
+      "full7825": {
+        "n": 7825,
+        "reps": 300,
+        "overhead_bits_per_period": 0.34798056343223516,
+        "perm_mean": 0.3311244674801673,
+        "perm_sd": 0.007254159937260616,
+        "z": 2.3236454803660203,
+        "perm_p_upper": 0.023255813953488372,
+        "perm_exceed": 6
+      }
+    },
+    "PPM_L2_pi0.6": {
+      "full7823": {
+        "n": 7823,
+        "reps": 300,
+        "overhead_bits_per_period": 0.0588130207523972,
+        "perm_mean": 0.049879357328681,
+        "perm_sd": 0.00404766194658331,
+        "z": 2.2071169829924253,
+        "perm_p_upper": 0.016611295681063124,
+        "perm_exceed": 4
+      },
+      "A_head4000": {
+        "n": 4000,
+        "reps": 300,
+        "overhead_bits_per_period": 0.07991784037502501,
+        "perm_mean": 0.0691949908723725,
+        "perm_sd": 0.00634199640475817,
+        "z": 1.6907687766280575,
+        "perm_p_upper": 0.053156146179401995,
+        "perm_exceed": 15
+      },
+      "B_tail3823": {
+        "n": 3823,
+        "reps": 300,
+        "overhead_bits_per_period": 0.07120912626440085,
+        "perm_mean": 0.07054567220003954,
+        "perm_sd": 0.0061894505086440964,
+        "z": 0.10719110903863462,
+        "perm_p_upper": 0.46179401993355484,
+        "perm_exceed": 138
+      },
+      "full7825": {
+        "n": 7825,
+        "reps": 300,
+        "overhead_bits_per_period": 0.05876194696732268,
+        "perm_mean": 0.049874582421940636,
+        "perm_sd": 0.0034693977646447645,
+        "z": 2.561644743058752,
+        "perm_p_upper": 0.006644518272425249,
+        "perm_exceed": 1
+      }
+    }
+  },
+  "other_positions_full7825": {
+    "wan": {
+      "PPM_L3_pi1.0": {
+        "n": 7825,
+        "reps": 150,
+        "overhead_bits_per_period": 0.3411845659542208,
+        "perm_mean": 0.33121256117252046,
+        "perm_sd": 0.00782973466737123,
+        "z": 1.2736069873806297,
+        "perm_p_upper": 0.08609271523178808,
+        "perm_exceed": 12
+      },
+      "PPM_L2_pi0.6": {
+        "n": 7825,
+        "reps": 150,
+        "overhead_bits_per_period": 0.05054957092893458,
+        "perm_mean": 0.04991456706080907,
+        "perm_sd": 0.0038848467396881236,
+        "z": 0.16345660734520567,
+        "perm_p_upper": 0.4503311258278146,
+        "perm_exceed": 67
+      }
+    },
+    "qian": {
+      "PPM_L3_pi1.0": {
+        "n": 7825,
+        "reps": 150,
+        "overhead_bits_per_period": 0.3308347711651746,
+        "perm_mean": 0.3320860893670387,
+        "perm_sd": 0.00740950033057978,
+        "z": -0.16888024104672236,
+        "perm_p_upper": 0.5364238410596026,
+        "perm_exceed": 80
+      },
+      "PPM_L2_pi0.6": {
+        "n": 7825,
+        "reps": 150,
+        "overhead_bits_per_period": 0.052506710398652096,
+        "perm_mean": 0.049420227438103315,
+        "perm_sd": 0.0034482862902151775,
+        "z": 0.895077351699873,
+        "perm_p_upper": 0.2251655629139073,
+        "perm_exceed": 33
+      }
+    },
+    "bai": {
+      "PPM_L3_pi1.0": {
+        "n": 7825,
+        "reps": 150,
+        "overhead_bits_per_period": 0.3267304036771634,
+        "perm_mean": 0.3298706809377337,
+        "perm_sd": 0.007909033444053488,
+        "z": -0.39704943502690226,
+        "perm_p_upper": 0.6556291390728477,
+        "perm_exceed": 98
+      },
+      "PPM_L2_pi0.6": {
+        "n": 7825,
+        "reps": 150,
+        "overhead_bits_per_period": 0.04834909517146254,
+        "perm_mean": 0.04976126591597526,
+        "perm_sd": 0.003476449004898956,
+        "z": -0.40621068870065724,
+        "perm_p_upper": 0.6821192052980133,
+        "perm_exceed": 102
+      }
+    },
+    "shi": {
+      "PPM_L3_pi1.0": {
+        "n": 7825,
+        "reps": 150,
+        "overhead_bits_per_period": 0.32761585104781615,
+        "perm_mean": 0.3302462586032665,
+        "perm_sd": 0.007514623145250437,
+        "z": -0.35003851884613585,
+        "perm_p_upper": 0.6225165562913907,
+        "perm_exceed": 93
+      },
+      "PPM_L2_pi0.6": {
+        "n": 7825,
+        "reps": 150,
+        "overhead_bits_per_period": 0.047260849843842254,
+        "perm_mean": 0.05007953608666,
+        "perm_sd": 0.0034938850325570967,
+        "z": -0.8067484237610452,
+        "perm_p_upper": 0.8013245033112583,
+        "perm_exceed": 120
+      }
+    }
+  },
+  "iid_negative_control": {
+    "n_seqs": 12,
+    "reps": 60,
+    "seq_len": 4000,
+    "z_mean": 0.49465697744079445,
+    "z_sd": 0.8638356516747817,
+    "z_min": -1.3898939836103241,
+    "z_max": 1.973977486399619,
+    "note": "统计量在 iid 上对自身置换的 z 若系统性偏离 0，则 B15 的 z 不可解释"
+  },
+  "verdicts": {
+    "B-c1_PPM_L3_pi1.0_reproduced(same sign & both>1.5)": false,
+    "B-c3_PPM_L3_pi1.0_full_sign_consistent": true,
+    "_detail_PPM_L3_pi1.0": {
+      "z_head4000": 1.2471875151248848,
+      "z_tail3823": 1.2283143657147835,
+      "z_full7823": 2.3744886582703155,
+      "z_full7825": 2.3236454803660203
+    },
+    "B-c1_PPM_L2_pi0.6_reproduced(same sign & both>1.5)": false,
+    "B-c3_PPM_L2_pi0.6_full_sign_consistent": true,
+    "_detail_PPM_L2_pi0.6": {
+      "z_head4000": 1.6907687766280575,
+      "z_tail3823": 0.10719110903863462,
+      "z_full7823": 2.2071169829924253,
+      "z_full7825": 2.561644743058752
+    },
+    "B-c2_negative_control_centered": true
+  },
+  "elapsed_sec": 860.3
+}

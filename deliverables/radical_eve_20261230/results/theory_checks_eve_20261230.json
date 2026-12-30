@@ -1,0 +1,150 @@
+{
+  "env": {
+    "python": "3.13.5",
+    "platform": "Linux-6.18.5-x86_64-with-glibc2.41",
+    "numpy": "2.3.3",
+    "seed": 20261230,
+    "data_sha256": "4231d7c01890b8555b8abe386e6b342e8ff3d52147c03794b331352f3816e071",
+    "n_periods": 7825,
+    "period_range": [
+      "2004001",
+      "2026350"
+    ]
+  },
+  "checks": {
+    "P25_order_preservation": {
+      "2": {
+        "M": 2,
+        "trials": 400,
+        "checked": 0,
+        "violations": 0,
+        "signs": [
+          1,
+          1
+        ],
+        "pass": true
+      },
+      "3": {
+        "M": 3,
+        "trials": 400,
+        "checked": 400,
+        "violations": 0,
+        "signs": [
+          -1,
+          1,
+          -1
+        ],
+        "pass": true
+      },
+      "4": {
+        "M": 4,
+        "trials": 400,
+        "checked": 221,
+        "violations": 0,
+        "signs": [
+          -1,
+          1,
+          -1,
+          -1
+        ],
+        "pass": true
+      }
+    },
+    "P25_pass": true,
+    "P25.2_twist_coding": {
+      "cases": {
+        "M2_k2": {
+          "bijection": true,
+          "order_mismatch": 0,
+          "n_words": 4
+        },
+        "M2_k3": {
+          "bijection": true,
+          "order_mismatch": 0,
+          "n_words": 8
+        },
+        "M2_k4": {
+          "bijection": true,
+          "order_mismatch": 0,
+          "n_words": 16
+        },
+        "M2_k5": {
+          "bijection": true,
+          "order_mismatch": 0,
+          "n_words": 32
+        },
+        "M3_k2": {
+          "bijection": true,
+          "order_mismatch": 0,
+          "n_words": 9
+        },
+        "M3_k3": {
+          "bijection": true,
+          "order_mismatch": 0,
+          "n_words": 27
+        },
+        "M3_k4": {
+          "bijection": true,
+          "order_mismatch": 0,
+          "n_words": 81
+        },
+        "M3_k5": {
+          "bijection": true,
+          "order_mismatch": 0,
+          "n_words": 243
+        },
+        "M4_k2": {
+          "bijection": true,
+          "order_mismatch": 0,
+          "n_words": 16
+        },
+        "M4_k3": {
+          "bijection": true,
+          "order_mismatch": 0,
+          "n_words": 64
+        },
+        "M4_k4": {
+          "bijection": true,
+          "order_mismatch": 0,
+          "n_words": 256
+        },
+        "M4_k5": {
+          "bijection": true,
+          "order_mismatch": 0,
+          "n_words": 1024
+        }
+      },
+      "pass": true
+    },
+    "P25.3_vacuity": {
+      "M": 10,
+      "comparable": 0,
+      "inversions": 0,
+      "note": "块=单原子 ⇒ 同块对必同数字 ⇒ 无严格序可比较",
+      "pass": true
+    },
+    "P26.5_saturation": {
+      "split_case": {
+        "C_mu": 2.3013860901298417,
+        "n_states": 10,
+        "log10": 2.302585092994046
+      },
+      "no_split_case": {
+        "C_mu": -0.0,
+        "n_states": 1
+      },
+      "pass": true
+    },
+    "P27_converse_false": {
+      "order_preserving_walk_inversions": [
+        0,
+        0,
+        0
+      ],
+      "period2_switch_inversions": 3972,
+      "pass": true,
+      "note": "存在非确定性过程使 INV=0 ⇒ A=1 不蕴含确定性"
+    }
+  },
+  "elapsed_sec": 1.0
+}

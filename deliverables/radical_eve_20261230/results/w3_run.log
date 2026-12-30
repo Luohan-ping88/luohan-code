@@ -1,0 +1,9 @@
+[w3] soundness 1.000 (113s)
+[w3] adversaries done (127s)
+{
+  "C-c1_soundness_rate_1.0": true,
+  "C-c2_exists_one_directional_evidence": true,
+  "C-c3_noise_eps_c_le_0.05": false,
+  "C-c4_atom_level_no_power": false
+}
+[w3] elapsed 131.1s

@@ -1,0 +1,266 @@
+{
+  "env": {
+    "python": "3.13.5",
+    "platform": "Linux-6.18.5-x86_64-with-glibc2.41",
+    "numpy": "2.3.3",
+    "seed": 20261230,
+    "data_sha256": "4231d7c01890b8555b8abe386e6b342e8ff3d52147c03794b331352f3816e071",
+    "n_periods": 7825,
+    "period_range": [
+      "2004001",
+      "2026350"
+    ]
+  },
+  "repo": {
+    "n_files": 394,
+    "total_loc": 154740,
+    "n_functions": 4773,
+    "n_classes": 629,
+    "files_by_dir": {
+      "core": 293,
+      "ai": 39,
+      "app": 16,
+      "agents": 15,
+      "research": 12,
+      "tools": 9,
+      "utils": 4,
+      "platforms": 2,
+      "__init__.py": 1
+    },
+    "loc_by_dir": {
+      "core": 106810,
+      "app": 14652,
+      "ai": 13517,
+      "tools": 9050,
+      "agents": 5911,
+      "research": 3686,
+      "utils": 878,
+      "platforms": 224,
+      "__init__.py": 12
+    },
+    "long_functions_ge400": [
+      {
+        "file": "src/app/analyze_and_send.py",
+        "name": "analyze_and_send",
+        "lines": 1213,
+        "branches": 178,
+        "start": 650
+      },
+      {
+        "file": "src/core/models/enhanced_predictor.py",
+        "name": "predict",
+        "lines": 1140,
+        "branches": 110,
+        "start": 2810
+      },
+      {
+        "file": "src/core/models/enhanced_predictor.py",
+        "name": "predict_position",
+        "lines": 718,
+        "branches": 55,
+        "start": 3009
+      },
+      {
+        "file": "src/app/tasks/prediction.py",
+        "name": "run_final_prediction",
+        "lines": 684,
+        "branches": 92,
+        "start": 46
+      },
+      {
+        "file": "src/core/self_learning.py",
+        "name": "apply_suggestion",
+        "lines": 565,
+        "branches": 72,
+        "start": 3004
+      },
+      {
+        "file": "src/core/features/engineer.py",
+        "name": "extract_all_features",
+        "lines": 548,
+        "branches": 67,
+        "start": 1468
+      },
+      {
+        "file": "src/app/tasks/training.py",
+        "name": "run_train",
+        "lines": 525,
+        "branches": 55,
+        "start": 23
+      },
+      {
+        "file": "src/app/tasks/feedback.py",
+        "name": "run_feedback_learning",
+        "lines": 475,
+        "branches": 60,
+        "start": 14
+      }
+    ],
+    "branchy_functions_top15": [
+      {
+        "file": "src/app/analyze_and_send.py",
+        "name": "analyze_and_send",
+        "lines": 1213,
+        "branches": 178
+      },
+      {
+        "file": "src/core/models/enhanced_predictor.py",
+        "name": "predict",
+        "lines": 1140,
+        "branches": 110
+      },
+      {
+        "file": "src/app/tasks/prediction.py",
+        "name": "run_final_prediction",
+        "lines": 684,
+        "branches": 92
+      },
+      {
+        "file": "src/core/self_learning.py",
+        "name": "apply_suggestion",
+        "lines": 565,
+        "branches": 72
+      },
+      {
+        "file": "src/core/monitoring/health_aggregator.py",
+        "name": "build_health_snapshot",
+        "lines": 373,
+        "branches": 69
+      },
+      {
+        "file": "src/core/features/engineer.py",
+        "name": "extract_all_features",
+        "lines": 548,
+        "branches": 67
+      },
+      {
+        "file": "src/app/_scheduler_task_handlers.py",
+        "name": "task_reconcile_archive",
+        "lines": 281,
+        "branches": 60
+      },
+      {
+        "file": "src/app/tasks/feedback.py",
+        "name": "run_feedback_learning",
+        "lines": 475,
+        "branches": 60
+      },
+      {
+        "file": "src/app/tasks/training.py",
+        "name": "run_train",
+        "lines": 525,
+        "branches": 55
+      },
+      {
+        "file": "src/core/models/enhanced_predictor.py",
+        "name": "predict_position",
+        "lines": 718,
+        "branches": 55
+      },
+      {
+        "file": "src/app/_scheduler_task_handlers.py",
+        "name": "task_direction_admission_shadow",
+        "lines": 336,
+        "branches": 52
+      },
+      {
+        "file": "src/app/auto_scheduler_v8.py",
+        "name": "_build_task_map",
+        "lines": 274,
+        "branches": 51
+      },
+      {
+        "file": "src/app/tasks/reporting.py",
+        "name": "run_send_report",
+        "lines": 354,
+        "branches": 51
+      },
+      {
+        "file": "src/core/models/enhanced_predictor.py",
+        "name": "load_models",
+        "lines": 294,
+        "branches": 51
+      },
+      {
+        "file": "src/core/models/enhanced_predictor.py",
+        "name": "_fit_position_models",
+        "lines": 306,
+        "branches": 50
+      }
+    ]
+  },
+  "text": {
+    "except_Exception": 1308,
+    "bare_except": 2,
+    "swallowed": 52,
+    "sys_path_insert": 28,
+    "top_duplicated_constants": [
+      [
+        "POSITIONS",
+        37
+      ],
+      [
+        "ROOT",
+        24
+      ],
+      [
+        "N_DIGITS",
+        13
+      ],
+      [
+        "SCHEMA_VERSION",
+        11
+      ],
+      [
+        "STATE_PATH",
+        10
+      ],
+      [
+        "ROOT_DIR",
+        8
+      ],
+      [
+        "ALPHA",
+        6
+      ],
+      [
+        "PROJECT_ROOT",
+        6
+      ],
+      [
+        "HISTORY_PATH",
+        5
+      ],
+      [
+        "LEDGER_PATH",
+        5
+      ],
+      [
+        "MODELS_DIR",
+        5
+      ],
+      [
+        "PROCESSED_DATA_DIR",
+        4
+      ]
+    ],
+    "n_scanned_files": 394
+  },
+  "runtime_artifacts": {
+    "tracked_files_by_dir": {
+      "data": 386,
+      "models": 49,
+      "results": 135,
+      "logs": 0
+    },
+    "tracked_total": 570
+  },
+  "tests": {
+    "n_test_files": 373,
+    "n_test_functions": 4239
+  },
+  "ci": {
+    "jobs": 2,
+    "steps": 14
+  }
+}

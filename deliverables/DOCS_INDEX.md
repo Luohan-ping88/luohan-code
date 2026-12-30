@@ -248,7 +248,7 @@ shadow_gate,w8_shadow_gate}.py`；结果：`results/{w5,w6,w7,w8}_*.json`；
 2026-12-30 夜轮**落地轨**（分支 `eng/quality-20261230`，基线 `0bf0793`，`--no-ff` 合入 `main`）：
 
 - `PL5_质量梳理与改进建议_20261230.md`：394 文件 / 154 740 行 / 4 773 函数的 AST 量化基线、8 个 ≥400 行函数清单、异常面（1 308 宽泛 `except`，全树 1 841 ≤ 1 843）、常量重复（`POSITIONS` 37 处）、运行态入库 570 文件、性能基线（样本外验证 2.27 s/期，占日循环 44.6%），8 条问题按「问题→影响→建议→优先级」排列，含 L1 实施记录与「有意不做」的理由；
-- `PL5_夜间自主迭代报告_20261230.md`：本轮主报告（结论表、A/B/C/D 四节、双轨对照、门禁与测试读数、推送状态 BLOCKED 与交接物、归档清单与缺失项、下轮入口）。
+- `PL5_夜间自主迭代报告_20261230.md`：本轮主报告（结论表、A/B/C/D 四节、双轨对照、门禁与测试读数、推送结果（`0bf0793`→`28fe559`，fast-forward）与交接物、归档清单与缺失项、下轮入口）。
 
 本轮唯一代码改动：`scripts/run_daily_core.py`（6 行）——把 `finished_at` / `total_elapsed_sec` 定格移到 `_write_report()` 之前，修复交付报告「运行时间：… → 」右端恒空；回归锁在 `tests/unit/test_run_daily_core_20261229.py`（+9 行，3 条断言）。门禁 6/6 绿；定向测试 10 passed；`scheduler/pipeline/daily` 子集 160 passed / 1 skipped / 0 failed。
 

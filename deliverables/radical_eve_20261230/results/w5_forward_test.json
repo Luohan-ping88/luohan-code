@@ -1,0 +1,256 @@
+{
+  "env": {
+    "python": "3.13.5",
+    "platform": "Linux-6.18.5-x86_64-with-glibc2.41",
+    "numpy": "2.3.3",
+    "seed": 20261230,
+    "data_sha256": "4231d7c01890b8555b8abe386e6b342e8ff3d52147c03794b331352f3816e071",
+    "n_periods": 7825,
+    "period_range": [
+      "2004001",
+      "2026350"
+    ]
+  },
+  "prereg": "PREREGISTRATION_eve_20261230.md §E",
+  "forward_records": [
+    {
+      "period": "2026350",
+      "per_position": {
+        "wan": {
+          "actual": 5,
+          "top8": [
+            2,
+            3,
+            5,
+            4,
+            6,
+            1,
+            8,
+            0
+          ],
+          "hit_top8": true,
+          "rank": 3,
+          "q_actual_top": 0.10271595827435878,
+          "q_actual_full": 0.10135942841615482,
+          "log10q": 0.0058641528184608036
+        },
+        "qian": {
+          "actual": 7,
+          "top8": [
+            7,
+            4,
+            1,
+            2,
+            5,
+            6,
+            3,
+            9
+          ],
+          "hit_top8": true,
+          "rank": 1,
+          "q_actual_top": 0.10246115170829558,
+          "q_actual_full": 0.10123057955990115,
+          "log10q": 0.005311723255179575
+        },
+        "bai": {
+          "actual": 4,
+          "top8": [
+            2,
+            4,
+            5,
+            3,
+            8,
+            9,
+            1,
+            6
+          ],
+          "hit_top8": true,
+          "rank": 2,
+          "q_actual_top": 0.1022570826529912,
+          "q_actual_full": 0.10112860050179191,
+          "log10q": 0.004873997168897396
+        },
+        "shi": {
+          "actual": 5,
+          "top8": [
+            8,
+            2,
+            5,
+            4,
+            3,
+            9,
+            6,
+            7
+          ],
+          "hit_top8": true,
+          "rank": 3,
+          "q_actual_top": 0.1019384517781725,
+          "q_actual_full": 0.10096935299675482,
+          "log10q": 0.004189573345586969
+        },
+        "ge": {
+          "actual": 9,
+          "top8": [
+            3,
+            7,
+            2,
+            4,
+            5,
+            8,
+            6,
+            9
+          ],
+          "hit_top8": true,
+          "rank": 8,
+          "q_actual_top": 0.09868299609391581,
+          "q_actual_full": 0.09934700870056029,
+          "log10q": -0.002845204793702613
+        }
+      },
+      "top8_hits": 5,
+      "top8_rate": 1.0,
+      "uniform_expected_rate": 0.8,
+      "n_positions": 5,
+      "log_M_single_period": 0.0400517218597704,
+      "log10_M_single_period": 0.01739424179442213,
+      "source_file": "/home/trae/pl5-archive/2026-12-29/daily_loop_eve_20261229/prediction_2026350.json",
+      "predicted_period": "2026350"
+    },
+    {
+      "period": "2026349",
+      "per_position": {
+        "wan": {
+          "actual": 3,
+          "top8": [
+            2,
+            4,
+            3,
+            1,
+            5,
+            8,
+            7,
+            0
+          ],
+          "hit_top8": true,
+          "rank": 3,
+          "q_actual_top": 0.10077239698217426,
+          "q_actual_full": 0.10038937833468015,
+          "log10q": 0.0016877648541873574
+        },
+        "qian": {
+          "actual": 3,
+          "top8": [
+            7,
+            4,
+            1,
+            2,
+            6,
+            8,
+            5,
+            9
+          ],
+          "hit_top8": false,
+          "rank": null,
+          "q_actual_top": 0.0,
+          "q_actual_full": 0.09897421059414828,
+          "log10q": -0.004477953440093014
+        },
+        "bai": {
+          "actual": 5,
+          "top8": [
+            5,
+            4,
+            3,
+            9,
+            8,
+            2,
+            1,
+            6
+          ],
+          "hit_top8": true,
+          "rank": 1,
+          "q_actual_top": 0.10219388287825759,
+          "q_actual_full": 0.10109608313223274,
+          "log10q": 0.004734329606723597
+        },
+        "shi": {
+          "actual": 1,
+          "top8": [
+            4,
+            3,
+            0,
+            8,
+            6,
+            2,
+            5,
+            1
+          ],
+          "hit_top8": true,
+          "rank": 8,
+          "q_actual_top": 0.09973025255198617,
+          "q_actual_full": 0.09986765129363673,
+          "log10q": -0.0005751638235572158
+        },
+        "ge": {
+          "actual": 3,
+          "top8": [
+            7,
+            2,
+            4,
+            6,
+            3,
+            9,
+            1,
+            8
+          ],
+          "hit_top8": true,
+          "rank": 5,
+          "q_actual_top": 0.10091496769004525,
+          "q_actual_full": 0.1004626418990399,
+          "log10q": 0.0020045947581150644
+        }
+      },
+      "top8_hits": 4,
+      "top8_rate": 0.8,
+      "uniform_expected_rate": 0.8,
+      "n_positions": 5,
+      "log_M_single_period": 0.007767936494591066,
+      "log10_M_single_period": 0.0033735719553757886,
+      "source_file": "/home/trae/pl5-archive/2026-12-29/daily_loop/prediction_2026349.json",
+      "predicted_period": "2026349"
+    }
+  ],
+  "cumulative": {
+    "periods": 2,
+    "sum_log_M": 0.047819658354361465,
+    "sum_log10_M": 0.020767813749797918,
+    "ville_threshold_log20": 2.995732273553991,
+    "note": "任意时有效：P(∃t: log M_t ≥ log 20) ≤ 0.05（模型=真实分布时）"
+  },
+  "budget_note": {
+    "per_period_budget": {
+      "wan": 8,
+      "qian": 8,
+      "bai": 8,
+      "shi": 8,
+      "ge": 8
+    },
+    "cost_per_period_yuan": 10.0
+  },
+  "verdicts": {
+    "E-c1_single_period_hits": [
+      {
+        "period": "2026350",
+        "hits": 5,
+        "rate": 1.0
+      },
+      {
+        "period": "2026349",
+        "hits": 4,
+        "rate": 0.8
+      }
+    ],
+    "E-c1_no_significance_claim": true,
+    "E-c2_registry_built": true
+  }
+}

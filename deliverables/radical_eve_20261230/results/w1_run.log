@@ -1,0 +1,24 @@
+[w1] PPM_L3_pi1.0 done 254.8s
+[w1] PPM_L2_pi0.6 done 452.5s
+[w1] other positions done 751.4s
+[w1] negative control done 860.3s
+{
+  "B-c1_PPM_L3_pi1.0_reproduced(same sign & both>1.5)": false,
+  "B-c3_PPM_L3_pi1.0_full_sign_consistent": true,
+  "_detail_PPM_L3_pi1.0": {
+    "z_head4000": 1.2471875151248848,
+    "z_tail3823": 1.2283143657147835,
+    "z_full7823": 2.3744886582703155,
+    "z_full7825": 2.3236454803660203
+  },
+  "B-c1_PPM_L2_pi0.6_reproduced(same sign & both>1.5)": false,
+  "B-c3_PPM_L2_pi0.6_full_sign_consistent": true,
+  "_detail_PPM_L2_pi0.6": {
+    "z_head4000": 1.6907687766280575,
+    "z_tail3823": 0.10719110903863462,
+    "z_full7823": 2.2071169829924253,
+    "z_full7825": 2.561644743058752
+  },
+  "B-c2_negative_control_centered": true
+}
+[w1] elapsed 860.3s

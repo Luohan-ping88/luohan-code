@@ -1,0 +1,24 @@
+[w2] controls done 49.8s
+[w2] real done 100.7s
+[w2] null M=2 done 113.8s
+[w2] null M=3 done 221.8s
+[w2] null M=4 done 547.4s
+[w2] wrote /workspace/luohan-code-dfxz564t/deliverables/radical_eve_20261230/results/w2_multibranch.json elapsed=547.4s
+{
+  "P25-a_controls_true_M_zero_inversions": {
+    "logistic_r3.9": true,
+    "logistic_r4.0": true,
+    "tent_s1.999": true,
+    "pwl3_aligned": true,
+    "pwl4_aligned": true,
+    "pwl3_misaligned": true
+  },
+  "P25-a_all_true_M_zero": true,
+  "P25-b_real_inversions_gt0_all_M": true,
+  "P25-c_real_abs_A_lt_0.05": true,
+  "P25-d_real_within_iid_null_sd2": false,
+  "P25-e_M10_vacuous": true,
+  "P25-f_misaligned_control_loses_exactness": false,
+  "P25-g_aligned_pwl3_exact": true,
+  "P25-h_aligned_pwl4_exact": true
+}

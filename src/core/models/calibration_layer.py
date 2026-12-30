@@ -529,11 +529,16 @@ def apply_to_prediction(
         if pos not in out or not isinstance(out[pos], dict):
             continue
         row = calibrated[pi]
-        top8 = sorted(range(N_DIGITS), key=lambda i: (-row[i], i))[:8]
+        # 【2026350 一致性】top8 必须从**落盘值**（fused_probs 取整到 5 位）派生：
+        # λ 封顶 0.95 后概率被压缩到 0.095~0.105 窄带，边界相邻差可小于 1e-5，
+        # 取整会制造并列；若用未取整值选 top8，归档按落盘 fused 派生时会判失配
+        # 并改写 top_k（原值仅留 top_k_delivered）⇒ 归档命中与客户实收不一致。
+        row_r = [round(float(v), 5) for v in row]
+        top8 = sorted(range(N_DIGITS), key=lambda i: (-row_r[i], i))[:8]
         before = list(out[pos].get("top_k") or [])
-        out[pos]["fused_probs"] = [round(v, 5) for v in row]
+        out[pos]["fused_probs"] = row_r
         out[pos]["top_k"] = top8
-        out[pos]["probabilities"] = [round(round(row[i], 5), 4) for i in top8]
+        out[pos]["probabilities"] = [round(row_r[i], 4) for i in top8]
         if before != top8:
             changed += 1
         out[pos]["calibration"] = {

@@ -9,7 +9,6 @@ from __future__ import annotations
 import json
 
 import numpy as np
-import pytest
 
 from src.core.models import calibration_layer as cl
 
@@ -106,7 +105,9 @@ class TestApply:
             for pos in cl.POSITIONS
         }
 
-    def test_apply_flattens_and_derives_topk(self, tmp_path):
+    def test_apply_caps_lambda_and_derives_topk(self, tmp_path):
+        # 【2026350】旧版 active 可能仍带 λ=1.0：生效值必须封顶 0.95，
+        # 不得输出精确均匀（否则 argsort 并列 → 数字升序 01234567）。
         params = {
             "skill": cl.SKILL_NO_SKILL,
             "lambda": [1.0] * 5,
@@ -116,10 +117,15 @@ class TestApply:
         cl.save_active(params, models_dir=tmp_path)
         pred, meta = cl.apply_to_prediction(self._prediction(), models_dir=tmp_path, config=_cfg())
         assert meta["applied"] is True
+        assert meta["no_skill"] is True
+        assert meta["lambda_effective"] == [0.95] * 5
         fused = pred["wan"]["fused_probs"]
-        assert max(fused) == pytest.approx(0.1, abs=1e-6), "λ=1 应退化为均匀"
-        assert pred["wan"]["top_k"] == list(range(8))
+        assert max(fused) > 0.1, "λ_effective=0.95 必须保留模型偏离，不得精确均匀"
+        assert pred["wan"]["top_k"] == [0, 1, 2, 3, 4, 5, 6, 7]
         assert len(pred["wan"]["probabilities"]) == 8
+        assert pred["wan"]["calibration"]["lambda_fit"] == 1.0
+        assert pred["wan"]["calibration"]["lambda_effective"] == 0.95
+        assert pred["wan"]["calibration"]["label"] == cl.NO_SKILL_LABEL
 
     def test_missing_params_is_noop(self, tmp_path):
         pred = self._prediction()

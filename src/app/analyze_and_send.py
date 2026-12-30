@@ -78,6 +78,38 @@ def _format_full_ranking(pred_entry: dict) -> str | None:
     return " ".join(f"{i}({vals[i] / total * 100:.1f}%)" for i in order)
 
 
+def _format_calibration_note(predictions: dict) -> str:
+    """【2026350】校准层状态纯文本标注。
+
+    无技能（NO_SKILL）期 λ_effective 上限 0.95，top8 排序来自模型微弱偏离，
+    必须显式写明「无信号、排序仅供参考」，避免把精确均匀后的数字升序
+    （01234567）误读为模型偏好。
+    """
+    names = {'wan': '万位', 'qian': '千位', 'bai': '百位', 'shi': '十位', 'ge': '个位'}
+    rows = []
+    for pos in ('wan', 'qian', 'bai', 'shi', 'ge'):
+        entry = predictions.get(pos) if isinstance(predictions, dict) else None
+        cal = entry.get('calibration') if isinstance(entry, dict) else None
+        if not isinstance(cal, dict):
+            continue
+        no_skill = bool(cal.get('no_skill', cal.get('skill') == 'NO_SKILL'))
+        if not no_skill:
+            continue
+        lam_eff = cal.get('lambda_effective', cal.get('lambda'))
+        rows.append(
+            f"  {names[pos]}: lambda_fit={cal.get('lambda_fit')} → "
+            f"lambda_effective={lam_eff}（temperature={cal.get('temperature')}）"
+        )
+    if not rows:
+        return ""
+    head = (
+        "【校准层状态】no_skill=true（NO_SKILL）— 无信号、排序仅供参考；\n"
+        "  lambda_effective 上限 0.95（保留少量模型偏离用于排序，"
+        "不再退化为精确均匀的数字升序 01234567）"
+    )
+    return "\n".join([head, *rows])
+
+
 def _format_verification_report(verification_results: dict) -> str:
     """【V2修复】将佐证链验证结果格式化为文本段落
 
@@ -1283,6 +1315,11 @@ Kendall's tau: {analysis_data['copula']['max_tau']:.4f}
   置信度: {top_probs}
 """
 
+    # 【2026350】无技能期校准层标注（无该元数据时返回空串，报告逐字不变）。
+    _calib_note = _format_calibration_note(predictions)
+    if _calib_note:
+        text_report += "\n" + _calib_note + "\n"
+
     text_report += f"""
 【七、高阶数理方法应用】
 1. Stacking集成模型 (RF+GB+ET+AdaBoost) — 多基模型集成
@@ -1356,6 +1393,20 @@ Kendall's tau: {analysis_data['copula']['max_tau']:.4f}
     logger.info("\n[5] 发送邮件...")
 
     html_report = generate_html_report(period, predictions, analysis_data, len(df), str(df['period'].iloc[-1]))
+
+    # 【2026350】校准层状态：无技能期的 top8 排序仅供参考（随邮件正文与 HTML 同步）。
+    if _calib_note:
+        html_report = _inject_section_before_close(
+            html_report,
+            (
+                "<section style='margin-top:18px;padding:12px 14px;border-left:4px solid "
+                "#d97706;background:#fffbeb;border-radius:6px;font-size:13px;color:#78350f;"
+                "line-height:1.8'>"
+                "<div style='font-weight:600;margin-bottom:6px'>校准层状态</div>"
+                "<div>" + _calib_note.replace("\n", "<br>") + "</div>"
+                "</section>"
+            ),
+        )
 
     # 【2026-10-20·复检建议③】覆盖保证说明：把"8 码"的**确定性事实**写进交付，防预期错配。
     # 依据（2026-10-20 实测）：Top-8 期望命中率是数学恒等 0.80（8 个不同号码 × 开奖均匀），

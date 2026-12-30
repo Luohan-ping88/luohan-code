@@ -61,6 +61,20 @@ UNCERTAINTY_DETAIL_KEYS = (
     "n_models",
 )
 
+# 【2026350】校准层归档留痕白名单：无技能期必须能追溯 λ 拟合值与生效值，
+# 否则「01234567 是否来自精确均匀」只能靠日志猜测。
+CALIBRATION_META_KEYS = (
+    "applied",
+    "skill",
+    "no_skill",
+    "lambda_fit",
+    "lambda_effective",
+    "lambda",
+    "temperature",
+    "label",
+    "period",
+)
+
 # ─────────────────────────────────────────────
 # P0-5 归档附加元数据登记表（第十九轮 2026-12-04）
 # ─────────────────────────────────────────────
@@ -107,6 +121,10 @@ ATTACHED_METADATA_REGISTRY = {
         "source": "src/core/models/no_signal_gate.py::apply_gate",
         "purpose": "8 码集合无信号门控留痕（verdict/λ/ΔNLL/t/被排除数字/门控前模型分布）",
     },
+    "calibration": {
+        "source": "src/core/models/calibration_layer.py::apply_to_prediction",
+        "purpose": "校准层留痕（no_skill/lambda_fit/lambda_effective/T，2026350 排序口径）",
+    },
 }
 
 # 生产者会输出、但**有意不归档**的诊断键：键 -> 不归档原因。
@@ -129,7 +147,6 @@ UNARCHIVED_DIAGNOSTIC_KEYS = {
     "temperature": "温度参数，中间量",
     "weights_effective": "有效融合权重（weights_used 已归档）",
     "fallback": "未训练/兜底路径标记，生产不应出现",
-    "calibration": "校准层元数据（skill/λ/T），其效果已在 fused_probs 体现",
 }
 
 # 归档写入方自己产生的字段（非上游生产者输出）：键 -> {"source","purpose"}。
@@ -239,6 +256,17 @@ def _uncertainty_detail_for_position(p):
     if isinstance(ud, dict):
         return {k: _to_jsonable(v) for k, v in ud.items() if k in UNCERTAINTY_DETAIL_KEYS}
     return None
+
+
+def _calibration_meta_for_position(p):
+    """位置级校准层留痕：白名单透传，缺失/异常写 None（schema 稳定）。
+
+    纯元数据：不改 top_k / probabilities / fused_probs。
+    """
+    cal = p.get("calibration")
+    if not isinstance(cal, dict):
+        return None
+    return {k: _to_jsonable(v) for k, v in cal.items() if k in CALIBRATION_META_KEYS}
 
 # i.i.d. 检验基线(随机猜即可达到) —— 来自 src/core/feedback_learning.py
 HIT_BASELINE = {"top1": 0.10, "top3": 0.30, "top5": 0.50, "top8": 0.80}
@@ -875,6 +903,9 @@ def save_prediction(
             # 【2026-12-20】无信号门控留痕：verdict/λ/ΔNLL/t + 门控前模型分布(p_model)。
             # 纯透传，不改任何既有字段；p_model 保证证据链不被门自身输出污染。
             "no_signal_gate": _to_jsonable(p.get("no_signal_gate")),
+            # 【2026350】校准层留痕：no_skill / lambda_fit / lambda_effective 等。
+            # 无技能期 λ_effective 上限 0.95，排序不再退化为数字升序（01234567）。
+            "calibration": _calibration_meta_for_position(p),
         }
 
     # 【2026-10-06·防两份预测加固】同期覆盖前保留对账事实：send_report 若异常
@@ -1860,6 +1891,25 @@ def render_prediction_doc(rec):
             f"<td>{prob_s}</td></tr>"
         )
 
+    # 【2026350】校准层标注：无技能期 top8 仅由模型微弱偏离排序，仅供参考。
+    calib_rows = []
+    for pos in POSITIONS:
+        cal = (preds.get(pos) or {}).get("calibration")
+        if isinstance(cal, dict) and (
+            cal.get("no_skill") or cal.get("skill") == "NO_SKILL"
+        ):
+            calib_rows.append(
+                f"{POS_NAMES[pos]}: lambda_fit={cal.get('lambda_fit')} → "
+                f"lambda_effective={cal.get('lambda_effective')}"
+            )
+    calib_html = (
+        "<div class='note'><b>无信号、排序仅供参考</b>（no_skill=true；"
+        "lambda_effective 上限 0.95，保留少量模型偏离用于排序，不再退化为"
+        "精确均匀的数字升序 01234567）<br>" + "<br>".join(calib_rows) + "</div>"
+        if calib_rows
+        else ""
+    )
+
     # 对账区块
     if reconciled and rec.get("actual") and rec.get("hits"):
         act = rec["actual"]
@@ -1923,6 +1973,7 @@ def render_prediction_doc(rec):
 </div>
 <div class="card">
   <h2>推荐号码(邮件有效信息)</h2>
+  {calib_html}
   <table>
     <tr><th>位置</th><th>Top8(基数)</th><th>Top5</th><th>Top3</th><th>概率(降序)</th></tr>
     {rows}

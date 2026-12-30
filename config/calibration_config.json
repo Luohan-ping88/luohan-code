@@ -4,6 +4,7 @@
   "min_periods": 60,
   "lambda_grid_step": 0.05,
   "lambda_floor_no_skill": 0.5,
+  "lambda_cap_no_skill": 0.95,
   "delta_nll_edge_threshold": -0.005,
   "top8_baseline": 0.8,
   "temperature_bounds": [0.2, 5.0],

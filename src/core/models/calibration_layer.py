@@ -11,7 +11,9 @@
 1. **拟合**：从归档（唯一预测事实源）取 ``fused_probs`` 与实际开奖，按位置
    拟合均匀收缩 λ 与温度 T，并计算相对均匀的 NLL 增益；
 2. **门控**：NLL 未显著优于均匀（ΔNLL ≥ -0.005）⇒ 登记 ``NO_SKILL``，
-   生产输出强制 λ ≥ 0.5（校准后的收缩分布，而非伪信号）；
+   生产输出强制 λ ∈ [0.5, 0.95]（校准后的收缩分布，而非伪信号）；
+   λ 上限 0.95 保留少量模型偏离用于排序，避免拟合 λ=1.0 时精确均匀、
+   argsort 并列按数字升序产出 01234567（2026350 缺陷）。
 3. **应用/在线**：推理时把 ``fused_probs`` 变换后重算 ``probabilities`` 与
    ``top_k``；在线按指数遗忘慢更新 λ/T，并限制单期步长。
 
@@ -43,6 +45,11 @@ logger = get_logger(__name__)
 POSITIONS: tuple[str, ...] = ("wan", "qian", "bai", "shi", "ge")
 N_DIGITS = 10
 DEFAULT_LAMBDA_FLOOR_NO_SKILL = 0.5
+# 【2026350】拟合 λ=1.0 ⇒ 精确均匀 ⇒ argsort 并列按数字升序 ⇒ 假排序 01234567。
+# 无技能期把**生产生效** λ 上限压到 0.95，保留少量模型偏离用于排序；
+# 拟合 λ 与融合/特征逻辑不变（仅生效值封顶）。
+DEFAULT_LAMBDA_CAP_NO_SKILL = 0.95
+NO_SKILL_LABEL = "无信号、排序仅供参考"
 DEFAULT_DELTA_NLL_EDGE = -0.005  # 相对均匀 NLL 至少改善 0.005 才算有技能
 DEFAULT_TOP8_BASELINE = 0.80
 CONFIG_FILENAME = "calibration_config.json"
@@ -68,6 +75,7 @@ def load_config(path: Path | str | None = None) -> dict[str, Any]:
         "min_periods": 60,
         "lambda_grid_step": 0.05,
         "lambda_floor_no_skill": DEFAULT_LAMBDA_FLOOR_NO_SKILL,
+        "lambda_cap_no_skill": DEFAULT_LAMBDA_CAP_NO_SKILL,
         "delta_nll_edge_threshold": DEFAULT_DELTA_NLL_EDGE,
         "top8_baseline": DEFAULT_TOP8_BASELINE,
         "temperature_bounds": [0.2, 5.0],
@@ -311,8 +319,14 @@ def fit_calibration(
         skill = SKILL_NO_SKILL
 
     floor = float(cfg.get("lambda_floor_no_skill", DEFAULT_LAMBDA_FLOOR_NO_SKILL))
+    cap = float(cfg.get("lambda_cap_no_skill", DEFAULT_LAMBDA_CAP_NO_SKILL))
+    no_skill = skill == SKILL_NO_SKILL
     effective_lams = list(lams)
-    if skill != SKILL_EDGE:
+    if no_skill:
+        # 【2026350】无技能期生效 λ 封顶 0.95：λ_fit=1.0 时不再输出精确均匀
+        # （精确均匀的 argsort 会退化为数字升序 01234567，被误读为模型偏好）。
+        effective_lams = [min(max(float(v), floor), cap) for v in lams]
+    elif skill != SKILL_EDGE:
         effective_lams = [max(float(v), floor) for v in lams]
 
     return {
@@ -321,9 +335,13 @@ def fit_calibration(
         "method": "uniform_shrinkage+position_temperature",
         "n_observations": int(n),
         "positions": list(POSITIONS),
+        "no_skill": no_skill,
         "lambda_fit": [round(v, 4) for v in lams],
+        # ``lambda`` 为历史别名，与 ``lambda_effective`` 同值（生效分布口径）。
         "lambda": [round(v, 4) for v in effective_lams],
+        "lambda_effective": [round(v, 4) for v in effective_lams],
         "temperature": [round(v, 4) for v in ts],
+        "label": NO_SKILL_LABEL if no_skill else None,
         "vector_scaling": vector_scaling,
         "conformal": conformal,
         "skill": skill,
@@ -341,8 +359,8 @@ def fit_calibration(
             "min_periods": min_periods,
             "verdict": skill,
             "note": (
-                "NO_SKILL ⇒ 生产输出强制 λ ≥ floor（校准后的收缩分布）；"
-                "INSUFFICIENT_DATA ⇒ 只登记，不启用"
+                "NO_SKILL ⇒ 生产输出强制 λ ∈ [floor, cap]（cap=0.95 保留少量模型偏离"
+                "用于排序，避免精确均匀退化为数字升序）；INSUFFICIENT_DATA ⇒ 只登记，不启用"
             ),
         },
         "online": dict(cfg.get("online") or {}),
@@ -394,9 +412,16 @@ def save_active(
                 "schema": "pl5.no_skill_registry/1.0",
                 "registered_at": now_utc8().isoformat(),
                 "verdict": SKILL_NO_SKILL,
+                "no_skill": True,
                 "metrics": payload.get("metrics", {}),
+                "lambda_fit": payload.get("lambda_fit"),
+                "lambda_effective": payload.get("lambda_effective") or payload.get("lambda"),
                 "position_lambda": payload.get("lambda"),
-                "note": "walk-forward/OOS 未证明优于均匀；生产输出校准后的收缩分布",
+                "label": payload.get("label") or NO_SKILL_LABEL,
+                "note": (
+                    "walk-forward/OOS 未证明优于均匀；生产输出校准后的收缩分布，"
+                    "λ_effective 上限 0.95（排序仅供参考）"
+                ),
             },
         )
     return target
@@ -416,9 +441,25 @@ def load_active(models_dir: Path | str | None = None) -> dict[str, Any] | None:
 # ---------------------------------------------------------------- 推理应用
 
 
+def effective_lambdas(
+    params: Mapping[str, Any],
+    *,
+    lambda_cap: float | None = None,
+) -> list[float]:
+    """生产生效 λ（无技能期封顶 ``lambda_cap``）。纯函数，不改拟合值。"""
+    raw = params.get("lambda_effective") or params.get("lambda") or [0.0] * 5
+    lams = [float(v) if isinstance(v, (int, float)) else 0.0 for v in raw]
+    if params.get("skill") == SKILL_NO_SKILL:
+        cap = DEFAULT_LAMBDA_CAP_NO_SKILL if lambda_cap is None else float(lambda_cap)
+        lams = [min(v, cap) for v in lams]
+    return lams
+
+
 def calibrate_probs(
     probs: Sequence[Sequence[float]] | np.ndarray,
     params: Mapping[str, Any],
+    *,
+    lambda_cap: float | None = None,
 ) -> list[list[float]]:
     """对 ``(5,10)`` 概率施加 active 参数的 λ 收缩 + 温度。"""
     P = np.asarray(probs, dtype=float)
@@ -428,7 +469,7 @@ def calibrate_probs(
     if np.any(~np.isfinite(sums)) or np.any(sums <= 0):
         raise ValueError("probs 含非法行和")
     P = P / sums
-    lams = params.get("lambda") or [0.0] * 5
+    lams = effective_lambdas(params, lambda_cap=lambda_cap)
     temps = params.get("temperature") or [1.0] * 5
     out = apply_temperature_per_position(
         apply_shrinkage_per_position(P[None, :, :], lams), temps
@@ -459,6 +500,17 @@ def apply_to_prediction(
     if not params:
         return dict(prediction), {"applied": False, "reason": "no_active_params"}
 
+    lambda_cap = cfg.get("lambda_cap_no_skill", DEFAULT_LAMBDA_CAP_NO_SKILL)
+    lams_eff = effective_lambdas(params, lambda_cap=lambda_cap)
+    lams_fit = [
+        float(v) if isinstance(v, (int, float)) else None
+        for v in (params.get("lambda_fit") or params.get("lambda") or [None] * 5)
+    ]
+    no_skill = bool(
+        params.get("no_skill", params.get("skill") == SKILL_NO_SKILL)
+    )
+    label = params.get("label") or (NO_SKILL_LABEL if no_skill else None)
+
     try:
         probs = []
         for pos in POSITIONS:
@@ -466,7 +518,7 @@ def apply_to_prediction(
             if not isinstance(fused, (list, tuple)) or len(fused) != N_DIGITS:
                 return dict(prediction), {"applied": False, "reason": "missing_fused_probs"}
             probs.append([float(v) for v in fused])
-        calibrated = calibrate_probs(probs, params)
+        calibrated = calibrate_probs(probs, params, lambda_cap=lambda_cap)
     except (ValueError, TypeError, KeyError) as e:
         logger.warning("[校准层] 应用失败(fail-open，保持原预测): %s", e)
         return dict(prediction), {"applied": False, "reason": f"error:{e}"}
@@ -487,13 +539,22 @@ def apply_to_prediction(
         out[pos]["calibration"] = {
             "applied": True,
             "skill": params.get("skill"),
-            "lambda": (params.get("lambda") or [None] * 5)[pi],
+            "no_skill": no_skill,
+            "lambda_fit": lams_fit[pi] if pi < len(lams_fit) else None,
+            "lambda_effective": lams_eff[pi] if pi < len(lams_eff) else None,
+            # 历史别名，保持既有消费方兼容
+            "lambda": lams_eff[pi] if pi < len(lams_eff) else None,
             "temperature": (params.get("temperature") or [None] * 5)[pi],
+            "label": label,
             "period": period,
         }
     meta = {
         "applied": True,
         "skill": params.get("skill"),
+        "no_skill": no_skill,
+        "lambda_fit": lams_fit,
+        "lambda_effective": lams_eff,
+        "label": label,
         "positions_changed": changed,
         "params_generated_at": params.get("generated_at"),
         "period": period,
@@ -547,10 +608,21 @@ def online_update(
         rel = max(-max_step, min(max_step, (target - float(a)) / max(float(a), 1e-6)))
         upd_t.append(round(float(a) * (1.0 + rel), 4))
 
+    # 【2026350】无技能期生效 λ 同样封顶（旧 active 可能仍带历史 λ=1.0）。
+    if fresh.get("skill") == SKILL_NO_SKILL:
+        _cap = float(cfg.get("lambda_cap_no_skill", DEFAULT_LAMBDA_CAP_NO_SKILL))
+        upd_lam = [min(float(v), _cap) for v in upd_lam]
+
     updated = dict(params)
     updated.update(
         {
             "lambda": upd_lam,
+            "lambda_fit": fresh.get("lambda_fit"),
+            "lambda_effective": upd_lam,
+            "no_skill": fresh.get("skill") == SKILL_NO_SKILL,
+            "label": (
+                NO_SKILL_LABEL if fresh.get("skill") == SKILL_NO_SKILL else None
+            ),
             "temperature": upd_t,
             # 指标/门控/保形报告以本次最新拟合为准，避免 active 元数据陈旧
             "metrics": fresh.get("metrics"),
@@ -601,6 +673,7 @@ __all__ = [
     "fit_and_save_from_archive",
     "save_active",
     "load_active",
+    "effective_lambdas",
     "calibrate_probs",
     "apply_to_prediction",
     "online_update",

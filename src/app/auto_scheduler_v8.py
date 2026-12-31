@@ -4034,7 +4034,21 @@ class AutoSchedulerV8(TaskHandlersMixin):
                 try:
                     from src.core.adaptive.period_calendar import compute_next_period
 
-                    _target = compute_next_period(_latest)
+                    # 【跨年重置 2026-12-31】必须带最新开奖日期：无日期时回退
+                    # int(latest)+1，跨年会算出 2026352（正确应为 2027001），
+                    # 参数库候选以错误期号作键 ⇒ 永不与真实开奖期对账（pending 卡死）。
+                    _latest_date = None
+                    try:
+                        _csv_p = ROOT_DIR / "data" / "processed" / "pl5_processed.csv"
+                        _lines = _csv_p.read_text(encoding="utf-8", errors="ignore").splitlines()
+                        if len(_lines) >= 2:
+                            _lc = _lines[-1].split(",")
+                            if len(_lc) >= 2:
+                                _latest_date = _lc[1].strip() or None
+                    except Exception as _ld_e:  # 边界统一捕获异常并记录（含异常对象）
+                        logger.debug(f"[参数库] 最新开奖日期读取失败(退回 +1 语义): {_ld_e}")
+
+                    _target = compute_next_period(_latest, _latest_date)
                 except Exception as _cp_e:  # 边界统一捕获异常并记录（含异常对象）
                     logger.debug(f"[参数库] next_period 计算失败(用 latest 作键): {_cp_e}")
                     _target = _latest

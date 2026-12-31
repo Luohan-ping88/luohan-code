@@ -277,6 +277,7 @@ def _current_target_period() -> int | None:
     try:
         path = _ROOT / "data" / "raw" / "pl5_history.txt"
         last = None
+        last_date = None
         if path.exists():
             with open(path, "r", encoding="utf-8", errors="ignore") as fh:
                 for line in fh:
@@ -285,10 +286,22 @@ def _current_target_period() -> int | None:
                         continue
                     try:
                         last = int(parts[0])
+                        last_date = parts[1] if len(parts) > 1 else None
                     except (ValueError, IndexError):
                         logging.getLogger("PL5.src.core.learning.counterfactual_ledger").warning('[silent-except] src/core/learning/counterfactual_ledger.py:L201 in _current_target_period: (ValueError, IndexError) 异常被静默吞掉，已留痕', exc_info=True)
                         continue
-        val = (last + 1) if last is not None else None
+        if last is None:
+            val = None
+        else:
+            # 【跨年重置 2026-12-31】期号跨年归零（2026-12-31 → 2027-01-01 是
+            # 2027001，而非 last+1=2026352）；错误期号会让 target_period JOIN
+            # 键与真实开奖期对不上，自学习样本被静默丢弃。
+            try:
+                from src.core.adaptive.period_calendar import compute_next_period
+
+                val = int(compute_next_period(last, last_date))
+            except Exception:
+                val = last + 1
     except Exception:  # 边界统一捕获全部异常（兜底）
         val = None
     _TP_CACHE["date"] = today

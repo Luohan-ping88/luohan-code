@@ -269,7 +269,18 @@ def main() -> int:
     # ── 5. 预测 ────────────────────────────────────────────────
     t = time.time()
     last_period = int(df["period"].iloc[-1])
-    next_period = str(last_period + 1)
+    # 【跨年重置 2026-12-31】期号只在同一年内 +1；跨年期号归零为 YYYY001
+    # （2026-12-31 的下一期是 2027-01-01 开奖 → 2027001，而非 2026352）。
+    # 与 src/app/analyze_and_send.py M-24 同口径：带开奖日历推算下一开奖期号；
+    # df 缺 date 列（极简输入）或推算异常时退回旧行为 +1，不阻断主链。
+    last_date = df["date"].iloc[-1] if "date" in df.columns else None
+    try:
+        from src.core.adaptive.period_calendar import compute_next_period
+
+        next_period = str(compute_next_period(last_period, last_date))
+    except Exception as _pce:  # 边界统一捕获异常并记录（含异常对象）
+        print(f"[daily_core] compute_next_period 失败，回退 +1: {_pce}")
+        next_period = str(last_period + 1)
     row = feats.iloc[-1][cols].values.astype(float)
     recent = {p: df[p].values for p in POSITIONS}
     preds = predictor.predict(row, recent, top_k=8, period=last_period)

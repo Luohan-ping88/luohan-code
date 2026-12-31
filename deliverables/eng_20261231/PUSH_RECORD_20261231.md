@@ -11,7 +11,7 @@
 | **收尾时实测远端 `origin/main`** | **`7adf57e4ef9aa118e2ed8a44900a50b6b155b573`** |
 | 远端在本轮推送后的新增提交 | `7adf57e`「fix(period): 跨年 2026-12-31 后期号归零为 2027001（不再延续 2026 编号）」——**非本轮产物**，由其他任务在主会话之后推入；`20d15e5` 已确认是它的祖先 |
 | 本轮起点（基线） | `4573488a9f3e3686abd3f25410752962263711c6` |
-| 本地 `main`（收尾后） | `ad346ac`（= `7adf57e` + 1 个**文档提交**；领先远端 1、落后 0） |
+| 收尾文档提交 | 收尾文档提交（仅文档）随本次 docs-only 推送 **fast-forward 进入 `main`**；推送后远端 `main` 以 `git ls-remote origin refs/heads/main` 回读为准（本文档不写任何本地提交 SHA，避免自引用漂移） |
 
 ## 2. 本轮提交列表（`4573488..main`，按时间顺序）
 
@@ -50,7 +50,8 @@ $ git push origin main
   远端 `main` = **`7adf57e4ef9aa118e2ed8a44900a50b6b155b573`**，`git merge-base --is-ancestor 20d15e5 origin/main` → **是**，
   即本轮推送已完整落在远端历史上，`7adf57e` 是其后的独立提交。
 - 处理：仅做**本地文档提交 rebase 到 `origin/main`**（无 push、无 force、不改代码），
-  本地 `main` = `ad346ac`（领先 1 / 落后 0），下一轮可直接 fast-forward 推送该文档提交。
+  使收尾文档提交线性接在远端 `main` 之后；该提交随后续 **docs-only 推送 fast-forward 进入 `main`**，
+  推送后远端 `main` 以 `git ls-remote origin refs/heads/main` 回读为准（此处不写本地提交 SHA）。
 - **结论：本轮推送目标已达成且未被覆盖**；`7adf57e` 的归属不在本任务范围，未做任何改动。
 
 ## 4. bundle 校验描述（**已更正**）

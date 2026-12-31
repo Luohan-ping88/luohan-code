@@ -225,3 +225,62 @@ class TestArchivePairs:
         assert proba.shape == (1, 5, 10)
         assert periods == ["1"]
         assert list(y[0]) == [1, 2, 3, 4, 5]
+
+
+class TestFitFromArchiveEntry:
+    """``fit_from_archive`` / ``fit_and_save_from_archive`` 这两个脚本/训练入口。
+
+    它们是「归档 → 校准参数」的唯一落盘通道，此前只测了底层的
+    ``fit_calibration``/``save_active``。这里锁定：
+    1. 期号区间如实回填（报表/门控依赖它核对数据新鲜度）；
+    2. 样本不足时**绝不写** active（避免用 10 期噪声覆盖生产校准）；
+    3. 样本充足时落盘且可回读；在线路径累加更新计数并沿用无技能 λ 封顶。
+    """
+
+    def _archive(self, n=80, signal=True):
+        rng = np.random.default_rng(7)
+        y = rng.integers(0, 10, size=(n, 5))
+        archive = {}
+        for i in range(n):
+            rec = {"actual": {}, "predictions": {}}
+            for j, pos in enumerate(cl.POSITIONS):
+                digit = int(y[i, j])
+                rec["actual"][pos] = digit
+                p = np.full(10, 0.02) if signal else np.full(10, 0.1)
+                if signal:
+                    p[digit] = 0.82
+                rec["predictions"][pos] = {"fused_probs": (p / p.sum()).tolist()}
+            archive[str(2026300 + i)] = rec
+        return archive
+
+    def test_fit_from_archive_reports_period_range(self):
+        payload = cl.fit_from_archive(self._archive(n=80), config=_cfg())
+        assert payload["period_range"] == ["2026300", "2026379"]
+        assert payload["skill"] in {cl.SKILL_EDGE, cl.SKILL_NO_SKILL}
+
+    def test_insufficient_samples_does_not_write_active(self, tmp_path):
+        payload = cl.fit_and_save_from_archive(
+            self._archive(n=10), models_dir=tmp_path, config=_cfg(min_periods=60)
+        )
+        assert payload["skill"] == cl.SKILL_INSUFFICIENT
+        assert not (tmp_path / "calibration" / "active.json").exists(), (
+            "样本不足不得覆盖生产校准参数"
+        )
+
+    def test_sufficient_samples_writes_and_roundtrips(self, tmp_path):
+        payload = cl.fit_and_save_from_archive(self._archive(n=80), models_dir=tmp_path, config=_cfg())
+        active = tmp_path / "calibration" / "active.json"
+        assert active.exists()
+        loaded = cl.load_active(tmp_path)
+        assert loaded["skill"] == payload["skill"]
+        assert loaded["period_range"] == ["2026300", "2026379"]
+
+    def test_online_path_increments_and_caps_no_skill_lambda(self, tmp_path):
+        archive = self._archive(n=80, signal=False)  # 均匀 ⇒ NO_SKILL
+        cl.fit_and_save_from_archive(archive, models_dir=tmp_path, config=_cfg())
+        payload = cl.fit_and_save_from_archive(
+            archive, models_dir=tmp_path, config=_cfg(), online=True
+        )
+        assert payload["online_updates"] == 1
+        assert payload["last_online_n"] == 80
+        assert max(payload["lambda"]) <= cl.DEFAULT_LAMBDA_CAP_NO_SKILL + 1e-9

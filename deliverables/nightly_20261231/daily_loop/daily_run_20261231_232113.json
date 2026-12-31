@@ -1,0 +1,57 @@
+{
+  "script": "scripts/run_daily_core.py",
+  "started_at": "2026-12-31T23:21:13+08:00",
+  "offline_mode": true,
+  "stages": {
+    "fetch": {
+      "status": "SUCCESS",
+      "rows": 7823,
+      "latest_period": "2026348",
+      "data_source": "local_offline",
+      "data_version": "20261231.232113",
+      "elapsed_sec": 0.6
+    },
+    "features": {
+      "status": "SUCCESS",
+      "matrix_shape": [
+        7823,
+        172
+      ],
+      "contract_cols": 150,
+      "meta": {
+        "feature_selection": {
+          "select_top": 171,
+          "feature_selection_method": "rfe"
+        },
+        "ridealong_dropped": 15
+      },
+      "elapsed_sec": 126.1
+    },
+    "oos_validation": {
+      "status": "SUCCESS",
+      "path": "results/oos_validation_20261231_232113.json",
+      "overall_top8_coverage": 0.795,
+      "verdict": "NO_EDGE",
+      "elapsed_sec": 731.1
+    },
+    "train": {
+      "status": "SUCCESS",
+      "feature_count": 150,
+      "elapsed_sec": 722.9
+    },
+    "predict": {
+      "status": "SUCCESS",
+      "period": "2026349",
+      "path": "results/prediction_2026349.json",
+      "elapsed_sec": 0.4
+    },
+    "report": {
+      "status": "SUCCESS",
+      "path": "results/daily_report_2026349.md",
+      "email_status": "skipped:no_credentials_in_env",
+      "elapsed_sec": 0.0
+    }
+  },
+  "finished_at": "2026-12-31T23:47:34+08:00",
+  "total_elapsed_sec": 1581.1
+}

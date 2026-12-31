@@ -1,0 +1,26 @@
+Process 1801: /home/trae/venv-pl5-312/bin/python scripts/run_daily_core.py --holdout 320
+Python v3.12.14 (/home/trae/.local/share/uv-python/cpython-3.12.14-linux-x86_64-gnu/bin/python3.12)
+
+Thread 1801 (active+gil): "MainThread"
+    forward (src/core/models/mamba_predictor.py:132)
+    forward (src/core/models/mamba_predictor.py:213)
+    fit (src/core/models/mamba_predictor.py:371)
+    fit (src/core/models/mamba_predictor.py:605)
+    fit_optional_model (src/core/models/inference_stages.py:608)
+    _fit_deep_models (src/core/models/enhanced_predictor.py:1710)
+    fit (src/core/models/enhanced_predictor.py:1402)
+    main (run_daily_core.py:201)
+    <module> (run_daily_core.py:340)
+Thread 1828 (idle): "ExecutorManagerThread"
+    select (selectors.py:415)
+    wait (multiprocessing/connection.py:1136)
+    wait_result_broken_or_wakeup (joblib/externals/loky/process_executor.py:686)
+    run (joblib/externals/loky/process_executor.py:623)
+    _bootstrap_inner (threading.py:1075)
+    _bootstrap (threading.py:1032)
+Thread 1829 (idle): "QueueFeederThread"
+    wait (threading.py:355)
+    _feed (joblib/externals/loky/backend/queues.py:147)
+    run (threading.py:1012)
+    _bootstrap_inner (threading.py:1075)
+    _bootstrap (threading.py:1032)

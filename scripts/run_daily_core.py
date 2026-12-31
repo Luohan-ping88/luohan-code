@@ -17,13 +17,18 @@
     python scripts/run_daily_core.py --holdout 320            # 指定样本外期数
     python scripts/run_daily_core.py --skip-oos               # 跳过样本外验证
 
-产物：``results/daily_run_<ts>.json``（运行清单）、``results/oos_validation_*.json``、
+产物：``results/daily_run_<ts>.json``（运行清单）、``results/oos_validation_<指纹>.json``、
 ``results/prediction_*.json``、``results/daily_report_*.md``，日志写入 ``logs/``。
+
+幂等复用（2026-12-31）：样本外结果与全量训练按**输入指纹**（期数 + 最新期号 + 特征列 +
+holdout + 末 512 期真值）落盘与复用；``--no-cache`` 强制重算。输入不变时二次运行
+不再支付样本外验证（实测 727 s / 320 期）与训练开销。
 """
 
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import math
 import os
@@ -41,6 +46,23 @@ LABELS = {"date", "period", "full_number", "parse_line", *POSITIONS}
 
 def _now() -> str:
     return datetime.now().astimezone().isoformat(timespec="seconds")
+
+
+def input_fingerprint(df, cols=None, holdout=None) -> str:
+    """输入指纹：期数 + 最新期号 +（可选）特征列与 holdout + 末 512 期真值。
+
+    用途是**幂等重跑**：同一输入重复执行时，样本外验证（实测 727 s / 320 期）
+    与全量训练可复用上次产物；输入一变（新开奖、列变化、holdout 变化）指纹即变，
+    绝不会把旧结果贴到新数据上。
+    """
+    h = hashlib.sha256()
+    h.update(f"rows={len(df)}|last={df['period'].iloc[-1]}".encode())
+    if holdout is not None:
+        h.update(f"|holdout={int(holdout)}".encode())
+    if cols is not None:
+        h.update(("|cols=" + "|".join(map(str, cols))).encode())
+    h.update(b"|tail=" + df[POSITIONS].tail(512).to_csv(index=False).encode())
+    return h.hexdigest()[:16]
 
 
 def build_features(df):
@@ -131,6 +153,7 @@ def main() -> int:
     ap.add_argument("--holdout", type=int, default=320)
     ap.add_argument("--skip-oos", action="store_true")
     ap.add_argument("--skip-email", action="store_true")
+    ap.add_argument("--no-cache", action="store_true", help="禁用输入指纹复用（强制重算样本外与训练）")
     args = ap.parse_args()
 
     from src.core.config import LOGS_DIR, RESULTS_DIR
@@ -181,13 +204,21 @@ def main() -> int:
     oos = None
     if not args.skip_oos:
         t = time.time()
-        oos = evaluate_oos(df, feats, cols, args.holdout)
-        oos["created_at"] = _now()
-        oos_path = RESULTS_DIR / f"oos_validation_{ts}.json"
-        oos_path.write_text(json.dumps(oos, ensure_ascii=False, indent=2), encoding="utf-8")
+        fp = input_fingerprint(df, cols, args.holdout)
+        oos_path = RESULTS_DIR / f"oos_validation_{fp}.json"
+        reused = (not args.no_cache) and oos_path.exists()
+        if reused:
+            oos = json.loads(oos_path.read_text(encoding="utf-8"))
+        else:
+            oos = evaluate_oos(df, feats, cols, args.holdout)
+            oos["created_at"] = _now()
+            oos["fingerprint"] = fp
+            oos_path.write_text(json.dumps(oos, ensure_ascii=False, indent=2), encoding="utf-8")
         manifest["stages"]["oos_validation"] = {
             "status": "SUCCESS",
             "path": str(oos_path.relative_to(ROOT)),
+            "fingerprint": fp,
+            "reused": reused,
             "overall_top8_coverage": oos["overall_top8_coverage"],
             "verdict": oos["verdict"],
             "elapsed_sec": round(time.time() - t, 1),
@@ -197,9 +228,21 @@ def main() -> int:
     t = time.time()
     from src.core.models.enhanced_predictor import EnhancedPL5Predictor
 
+    fp_train = input_fingerprint(df, cols)
+    train_info_path = LOGS_DIR / "training_info.json"
+    reused_train = False
     predictor = EnhancedPL5Predictor()
-    predictor.fit(feats, cols, parallel=False)
-    predictor.save_models(training_samples=len(feats))
+    if not args.no_cache and train_info_path.exists():
+        try:
+            prev = json.loads(train_info_path.read_text(encoding="utf-8"))
+            reused_train = prev.get("data_fingerprint") == fp_train and bool(predictor.load_models())
+        except (OSError, json.JSONDecodeError, TypeError):
+            reused_train = False
+        if not reused_train:
+            predictor = EnhancedPL5Predictor()
+    if not reused_train:
+        predictor.fit(feats, cols, parallel=False)
+        predictor.save_models(training_samples=len(feats))
     train_info = {
         "model_version": "V10.4",
         "training_time": round(time.time() - t, 1),
@@ -209,13 +252,17 @@ def main() -> int:
         "training_status": "SUCCESS",
         "runner": "scripts/run_daily_core.py",
         "trained_at": _now(),
+        "data_fingerprint": fp_train,
+        "reused": reused_train,
     }
-    (LOGS_DIR / "training_info.json").write_text(
+    train_info_path.write_text(
         json.dumps(train_info, ensure_ascii=False, indent=2), encoding="utf-8"
     )
     manifest["stages"]["train"] = {
         "status": "SUCCESS",
         "feature_count": len(cols),
+        "fingerprint": fp_train,
+        "reused": reused_train,
         "elapsed_sec": round(time.time() - t, 1),
     }
 

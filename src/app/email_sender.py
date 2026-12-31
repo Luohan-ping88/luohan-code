@@ -692,7 +692,7 @@ def generate_html_report(
                     </div>
                     <div class="info-item">
                         <span class="info-label">基于数据</span>
-                        <span class="info-value">第{int(period)-1}期</span>
+                        <span class="info-value">第{latest_period}期</span>
                     </div>
                     <div class="info-item">
                         <span class="info-label">历史数据量</span>

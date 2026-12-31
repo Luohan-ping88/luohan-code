@@ -228,7 +228,18 @@ def check_data() -> None:
             )
             if local and remote != local:
                 warn("数据同步", f"本地 {local} < 远端 {remote}，data_fetch 将补齐（正常）")
-            RESULTS.append(("INFO", "本轮目标期", str(int(remote) + 1)))
+            # 【跨年重置 2026-12-31】2026351 的下一期是 2027001（不是 2026352）；
+            # 远端行含日期时走开奖日历推算，异常回退 +1（仅 INFO 展示）。
+            _next_period = str(int(remote) + 1)
+            try:
+                _parts = rows[-1].split()
+                if len(_parts) >= 2 and _parts[0].strip() == remote:
+                    from src.core.adaptive.period_calendar import compute_next_period
+
+                    _next_period = str(compute_next_period(int(remote), _parts[1].strip()))
+            except Exception:
+                pass
+            RESULTS.append(("INFO", "本轮目标期", _next_period))
             return
         except Exception as exc:
             last_err = f"{exc.__class__.__name__}: {exc}"

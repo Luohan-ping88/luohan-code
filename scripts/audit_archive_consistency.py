@@ -139,8 +139,18 @@ def gap_report(archive: dict, processed_max: int | None) -> dict:
     present = set(periods)
     archive_min, archive_max = periods[0], periods[-1]
     upper = processed_max if processed_max is not None else archive_max
-    tail_missing = [p for p in range(archive_max + 1, upper + 1) if p not in present]
-    internal_missing = [p for p in range(archive_min, archive_max) if p not in present]
+    # 【跨年重置 2026-12-31】期号跨年归零，不能用 range(int) 枚举（会臆造
+    # 2026352…2027000 幻影空洞）；与 prediction_archive.check_archive_gap 同源。
+    from scripts.prediction_archive import iter_canonical_periods
+
+    tail_missing = [
+        p for p in iter_canonical_periods(archive_max + 1, upper, present) if p not in present
+    ]
+    internal_missing = [
+        p
+        for p in iter_canonical_periods(archive_min, archive_max - 1, present)
+        if p not in present
+    ]
     return {
         "ok": not tail_missing,
         "archive_entries": len(periods),

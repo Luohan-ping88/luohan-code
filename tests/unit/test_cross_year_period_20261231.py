@@ -132,3 +132,133 @@ def test_param_bank_target_period_passes_latest_date():
     body = src[start:end]
     assert "compute_next_period(_latest, _latest_date)" in body
     assert "pl5_processed.csv" in body
+
+
+# ── 2027-01-01 首发期：归档连续性闸门不可臆造跨年空洞 ──────────────────────
+
+
+def _arch_with_range(start: int, end: int) -> dict:
+    return {str(p): {"period": p} for p in range(start, end + 1)}
+
+
+def test_archive_gap_no_phantom_internal_holes_across_year():
+    """完整 2026 归档 + 首个 2027 期：不得出现 2026352…2027000 幻影空洞。"""
+    import scripts.prediction_archive as pa
+
+    arch = _arch_with_range(2026070, 2026351)
+    arch["2027001"] = {"period": 2027001}
+    r = pa.check_archive_gap(arch, latest_prediction_period=2027001)
+    assert r["ok"] is True
+    assert r["internal_missing"] == []
+    assert r["new_internal_missing"] == []
+    assert pa.should_fail_reconcile(
+        {"gap_ok": r["ok"], "new_internal_gaps": r["new_internal_missing"]}
+    ) is False
+
+
+def test_archive_gap_still_detects_missing_year_end_period():
+    """上一年末期 2026351 缺失，即使 2027001 已在档也必须被发现。"""
+    import scripts.prediction_archive as pa
+
+    arch = _arch_with_range(2026070, 2026350)
+    arch["2027001"] = {"period": 2027001}
+    r = pa.check_archive_gap(arch, latest_prediction_period=2027001)
+    assert r["internal_missing"] == [2026351]
+
+
+def test_archive_gap_tail_missing_across_year_is_not_650_phantom():
+    import scripts.prediction_archive as pa
+
+    arch = _arch_with_range(2026070, 2026351)
+    r = pa.check_archive_gap(arch, latest_prediction_period=2027001)
+    assert r["ok"] is False
+    assert r["missing"] == [2027001], "尾部缺口只能报 2027001，不得臆造 2026352…2027000"
+
+
+def test_archive_gap_cold_start_across_year():
+    import scripts.prediction_archive as pa
+
+    arch = _arch_with_range(2026070, 2026348)
+    r = pa.check_archive_gap(arch, None, processed_max_period=2027001)
+    assert r["ok"] is False
+    assert r["missing"] == [2026349, 2026350, 2026351, 2027001]
+
+
+def test_audit_archive_consistency_gap_report_across_year():
+    from scripts import audit_archive_consistency as audit
+
+    arch = _arch_with_range(2026070, 2026351)
+    arch["2027001"] = {"period": 2027001}
+    rep = audit.gap_report(arch, processed_max=2027001)
+    assert rep["ok"] is True
+    assert rep["internal_missing"] == []
+    assert rep["tail_missing"] == []
+
+
+def test_email_report_based_on_period_uses_latest_period_not_minus_one():
+    """邮件「基于数据」期号必须取最新已开奖期（2026351），不能 int(period)-1=2027000。"""
+    from src.app.email_sender import generate_html_report
+
+    preds = {
+        p: {"top_k": list(range(8)), "probabilities": [0.1] * 8}
+        for p in _POSITIONS
+    }
+    html = generate_html_report("2027001", preds, {}, 300, "2026351")
+    assert "第2026351期" in html
+    assert "2027000" not in html
+
+
+def test_continuity_cli_accepts_cross_year_rollover(tmp_path, capsys):
+    """台账最新 2027001 对 2026-12-31 末行属正常跨年推进，不得误报「超前」。"""
+    sys.path.insert(0, str(_REPO / "scripts"))
+    import check_prediction_archive_continuity as cac
+
+    a, h = tmp_path / "a.json", tmp_path / "h.txt"
+    periods = [2026350, 2026351]
+    a.write_text(
+        json.dumps({str(p): {"period": p} for p in periods + [2027001]}),
+        encoding="utf-8",
+    )
+    h.write_text(
+        "2026350 2026-12-30 1 2 3 4 5 0 0 0\n"
+        "2026351 2026-12-31 1 2 3 4 5 0 0 0\n",
+        encoding="utf-8",
+    )
+    assert cac.main(["--archive", str(a), "--history", str(h)]) == 0
+    out = capsys.readouterr().out
+    assert "[超前]" not in out
+
+
+def test_process_metrics_target_period_resets_across_year(tmp_path, monkeypatch):
+    import scripts.process_metrics_snapshot as pm
+
+    csv_path = tmp_path / "pl5_processed.csv"
+    csv_path.write_text(
+        "period,date,wan,qian,bai,shi,ge\n"
+        "2026350,2026-12-30,1,2,3,4,5\n"
+        "2026351,2026-12-31,1,2,3,4,5\n",
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(
+        pm,
+        "compute_process_metrics",
+        lambda hist, prereg: {
+            "persistence": {},
+            "switch_frequency": {},
+            "n_series": 0,
+            "reading_notes": [],
+        },
+    )
+    monkeypatch.setattr(
+        pm,
+        "_raw_source_meta",
+        lambda: {
+            "status": "ok",
+            "last_period": "2026351",
+            "last_digits": [1, 2, 3, 4, 5],
+        },
+    )
+    snap = pm.build_snapshot(csv_path)
+    assert snap["last_period"] == "2026351"
+    assert snap["target_period"] == "2027001"
+

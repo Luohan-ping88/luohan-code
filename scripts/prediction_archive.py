@@ -1089,6 +1089,55 @@ _KNOWN_ARCHIVE_HOLES = frozenset({
 })
 
 
+def _draw_days_in_year(year: int) -> int:
+    """该年按开奖日历的开奖日总数（跨年枚举用）；日历不可用时返回 0。"""
+    try:
+        from datetime import date as _date
+
+        from src.core.adaptive.period_calendar import seq_within_year
+
+        return int(seq_within_year(_date(int(year), 12, 31)))
+    except Exception:
+        return 0
+
+
+def iter_canonical_periods(lo: int, hi: int, present=()):
+    """枚举 [lo, hi] 内**按 YYYYNNN 规则可能存在的期号**（跨年不连续）。
+
+    【跨年重置 2026-12-31】期号年内序号跨年归零（2026351 → 2027001），旧实现
+    直接 ``range(lo, hi+1)`` 会在跨年处臆造 2026352…2027000 共 649 个不存在的
+    "空洞"，令归档断号闸门在每年首期误报 649 个新增内部断号并 fail 对账任务。
+    规则：逐年枚举；跨年后从 001 起；中间年份上限取「已观测最大序号」与
+    「开奖日历年内开奖日总数」的较大者；末年份到 hi 的序号止，绝不臆造。
+    """
+    try:
+        lo_i, hi_i = int(lo), int(hi)
+    except (TypeError, ValueError):
+        return
+    if hi_i < lo_i:
+        return
+    max_seq: dict[int, int] = {}
+    for p in present or ():
+        try:
+            y, s = divmod(int(p), 1000)
+        except (TypeError, ValueError):
+            continue
+        if s > max_seq.get(y, 0):
+            max_seq[y] = s
+    y_lo, s_lo = divmod(lo_i, 1000)
+    y_hi, s_hi = divmod(hi_i, 1000)
+    for y in range(y_lo, y_hi + 1):
+        start_s = s_lo if y == y_lo else 1
+        if y == y_hi:
+            end_s = s_hi
+        else:
+            end_s = max(max_seq.get(y, 0), _draw_days_in_year(y))
+        if end_s < start_s:
+            continue
+        for s in range(start_s, end_s + 1):
+            yield y * 1000 + s
+
+
 def check_archive_gap(arch, latest_prediction_period=None, processed_max_period=None):
     """校验归档未断号：**最新预测期号 − 归档最大期号 ≤ 1**，且最新预测期在档。
 
@@ -1146,7 +1195,12 @@ def check_archive_gap(arch, latest_prediction_period=None, processed_max_period=
             result["latest_prediction_period"] = latest
             result["upper_bound_source"] = "processed"
             result["gap"] = latest - archive_max
-            missing = [p for p in range(archive_max + 1, latest + 1) if p not in set(periods)]
+            _pset = set(periods)
+            missing = [
+                p
+                for p in iter_canonical_periods(archive_max + 1, latest, _pset)
+                if p not in _pset
+            ]
             result["missing"] = missing[:1000]
             if missing:
                 result["ok"] = False
@@ -1169,7 +1223,9 @@ def check_archive_gap(arch, latest_prediction_period=None, processed_max_period=
         # 内部空洞仍返回 ok=True）。这里只报告不 fail：历史已存在若干待查空洞，
         # 直接 fail 会阻断日循环；由调用方 WARNING 留痕，待清理后再评估是否升级。
         result["internal_missing"] = [
-            p for p in range(periods[0], archive_max) if p not in present
+            p
+            for p in iter_canonical_periods(periods[0], archive_max - 1, present)
+            if p not in present
         ][:1000]
         # 【2026-12-08】已知历史基线之外的"新增空洞"才告警，避免固定 10 个历史空洞
         # 每天刷 WARNING、淹没真正的新缺口（如未来再出现 2026330 这类遗漏）。
@@ -1180,7 +1236,11 @@ def check_archive_gap(arch, latest_prediction_period=None, processed_max_period=
         if latest - archive_max > 1:
             result["ok"] = False
             # 上限 1000，避免异常期号导致超大列表
-            missing = [p for p in range(archive_max + 1, latest + 1) if p not in present]
+            missing = [
+                p
+                for p in iter_canonical_periods(archive_max + 1, latest, present)
+                if p not in present
+            ]
             result["missing"] = missing[:1000]
             result["reason"] = (
                 f"最新预测期 {latest} 领先归档最大期 {archive_max} 达 {latest - archive_max} 期"

@@ -657,6 +657,22 @@ def build_snapshot(csv_path: str | Path) -> dict:
     if not severity_reasons:
         severity_reasons.append("真实 CSV 与生产真源双源核对通过；全部读数 descriptive")
 
+    # 【跨年重置 2026-12-31】目标期 = 下一开奖期号：跨年归零（2026351→2027001），
+    # 不能直接 int+1（会算成不存在的 2026352）。CSV 有 date 列时走开奖日历；
+    # 取不到日期/异常则保守回退 +1。
+    target_period: str = str(int(last_period) + 1)
+    try:
+        _last_line = [ln for ln in lines if ln.strip()][-1]
+        _last_fields = next(csv.reader([_last_line]))
+        if len(_last_fields) >= 2 and _last_fields[0].strip() == str(last_period).strip():
+            from src.core.adaptive.period_calendar import compute_next_period
+
+            target_period = str(
+                compute_next_period(int(last_period), _last_fields[1].strip())
+            )
+    except Exception:
+        pass
+
     return {
         "schema": SCHEMA,
         "schema_version": str(PREREG["schema_version"]),
@@ -665,8 +681,8 @@ def build_snapshot(csv_path: str | Path) -> dict:
         "severity_reasons": severity_reasons,
         "n_periods": int(len(hist)),
         "last_period": last_period,
-        # ⛔ 现算不复制：目标期 = 末行期号 + 1，不读取任何别处的「下期」字段。
-        "target_period": str(int(last_period) + 1),
+        # ⛔ 现算不复制：目标期由开奖日历从末行期号现算（跨年归零），不读别处「下期」字段。
+        "target_period": target_period,
         "data_source": {
             # 兼容旧字段，下游按这些键稳定读取
             "file": str(path).replace("\\", "/"),

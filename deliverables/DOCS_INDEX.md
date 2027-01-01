@@ -46,7 +46,7 @@
 | 16 | `deliverables/observability_audit_20261228/` | 2026-12-28 观测中心审计包（闭环核对、预测 vs 实际复算、偏差 CSV/JSON、模块/数据流、F: 3 失败判定、深度学习设计、复现命令） | 本分支 `research/observability-audit-20261228` 产出 | 18 | 242,909 | **本轮新增** |
 | 17 | `deliverables/observability_impl_20261228/` | 2026-12-28 观测审计落地包 + 二次修复（4 项闭合取证、3 个 F: 运行态失败根因修复、契约污染回退 171 与 Top-8 判据统一、观测中心闭环、P1/P2/P3 深度学习；含 closure_checks、`contract_pollution_fix.json`、测试与校准读数） | 本分支 `feat/observability-audit-20261228` 产出（`ddae61b` + `4c43e90`） | 11 | 37,275 | **本轮新增** |
 | 18 | `deliverables/observability_closure_20261228/` | 2026-12-28 观测中心审计与落地闭合报告（合并基线、审计结论、落地改动、验证读数、逐项状态、遗留与回滚） | 本分支直接产出（合并 `ddae61b`、`a01844c`） | 1 | 8,391 | 本次新增 |
-| 19 | `deliverables/archive/2027-01-01/` | 2027-01-01 夜轮收口归档（`daily_loop/` 20：运行报告/六段清单/样本外/当期预测/逐期对账 JSON+CSV/关键日志摘录；`engineering/` 9 + `engineering/gates/` 11：门禁实测与合并后重跑原始日志；`ARCHIVE_META.txt` + `PUSH_RECORD_20270101.md`） | `/home/trae/pl5-archive/2027-01-01/`，原样复制、内容零改动（排除 4.0 MB 全量日志与 367 KB 上游快照，仅留摘录；12 个 `.log` 证据按 `git add -f` 强制入库） | 42 | 538,020 | **本轮新增** |
+| 19 | `deliverables/archive/2027-01-01/` | 2027-01-01 夜轮收口归档（`daily_loop/` 20：运行报告/六段清单/样本外/当期预测/逐期对账 JSON+CSV/关键日志摘录；`engineering/` 9 + `engineering/gates/` 11：门禁实测与合并后重跑原始日志；`ARCHIVE_META.txt` + `PUSH_RECORD_20270101.md`） | `/home/trae/pl5-archive/2027-01-01/`，原样复制、内容零改动（排除 4.0 MB 全量日志与 367 KB 上游快照，仅留摘录；13 个 `.log` 证据按 `git add -f` 强制入库） | 42 | 538,020 | **本轮新增** |
 | 20 | `deliverables/radical_eve_20270101/` | 2027-01-01 夜轮激进探索包（命题 P33–P39、W1–W6 实验代码与结果 JSON、事前登记/实验日志/路线图、7826 期数据快照） | `research/radical-eve-20270101` 分支自带（`47296f1`） | 29 | 546,663 | **本轮新增** |
 
 全量合计：**806 个文件**，**35,501,946** 字节（docs 142 + deliverables 664）。

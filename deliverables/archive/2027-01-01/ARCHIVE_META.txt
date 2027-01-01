@@ -15,7 +15,7 @@ bytes: 531342
   engineering/      9 files    79954 bytes  门禁实测表、门控分级、质量梳理、落地轨 diff、性能实测、宽泛 except 逐文件对账、落地轨分支侧推送记录
   engineering/gates/ 11 files 124319 bytes  本轮合并后重跑的门禁原始日志（ruff / big_file / broad_except / runtime_vcs / pytest / e2e / smoke / main 入口）
 
-入库说明：`.gitignore:52 *.log` 会命中本目录的 12 个 `.log` 证据文件，
+入库说明：`.gitignore:52 *.log` 会命中本目录的 13 个 `.log` 证据文件，
 按仓库既有做法（"结果/证据命中 .gitignore 时强制入库"）用 `git add -f` 强制入库，不做例外豁免。
 
 bundle 自足性校验日志**不入库**（避免"日志记录 HEAD → 提交日志 → HEAD 前移"的自引用循环，

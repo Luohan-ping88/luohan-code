@@ -309,6 +309,25 @@ def run_final_prediction(self):
         except Exception as _calib_e:  # 边界统一捕获异常并记录（含异常对象）
             logger.warning(f"[校准层] 应用失败(fail-open，保持原预测): {_calib_e}")
 
+        # 【2027-01-01 客户策略·和尾约束逐位候选】校准层之后、写盘之前：按训练好的
+        # 和尾分布（和尾=(万+千+百+十+个)%10）对逐位候选做精确贝叶斯边缘化重加权。
+        # 门控：模型 OOS NLL 须优于均匀基线（或 config force_apply=true）才改变数值；
+        # 无模型/无技能/关闭/异常一律 fail-open 原样返回，且始终写 sum_tail_constraint 留痕。
+        _sum_tail_meta: dict = {"applied": False, "reason": "not_called"}
+        try:
+            from src.core.adaptive.sum_tail_constraint import apply_to_prediction as _st_apply
+            from src.core.adaptive.sum_tail_constraint import last_tail_from_df as _st_last_tail
+
+            prediction, _sum_tail_meta = _st_apply(
+                prediction,
+                period=compute_next_period(
+                    int(data["period"].iloc[-1]), str(data["date"].iloc[-1])
+                ),
+                last_tail=_st_last_tail(data),
+            )
+        except (ImportError, ValueError, TypeError, KeyError, OSError, AttributeError, IndexError) as _st_e:
+            logger.warning(f"[和尾约束] 应用失败(fail-open，保持原预测): {_st_e}")
+
         # 【P2-12 第十八轮 2026-12-04】不确定性三分量留痕修复：必须在写
         # final_prediction.json（见下 prediction_info → json.dump）与前置归档
         # 之前附加。原实现把附加放在经验回放块内（写盘之后），导致
@@ -329,6 +348,8 @@ def run_final_prediction(self):
             "predictions": prediction,
             "feature_config": feat_setup,
             "calibration": _calib_meta,
+            # 【2027-01-01 客户策略·和尾约束】和尾分布 / top1 / top3 / top5 / applied
+            "sum_tail_constraint": _sum_tail_meta,
             # 【策略驱动】深度优化选中的策略（驱动本预测的融合权重/集成模式/特征选择）
             "selected_strategy": getattr(self, "_selected_strategy_name", None),
             "selected_strategy_config": getattr(self, "_selected_strategy_config", None),
@@ -460,6 +481,10 @@ def run_final_prediction(self):
             _sel = getattr(self, "_selected_strategy_name", None)
             if _sel:
                 _fgs.append(str(_sel))
+            # 【2027-01-01 客户策略·和尾约束】生效期次打组标签，纳入经验回放
+            # by_feature_group 归因（未生效不贴标签，避免无影响的期沾光/背锅）。
+            if isinstance(_sum_tail_meta, dict) and _sum_tail_meta.get("applied"):
+                _fgs.append("strategy:sum_tail_constraint")
 
             # 【2026-08-30 V-basic 直启用·自学习可观测】把实际启用的特征组标签
             # 纳入经验回放，使 merit_ledger 的 by_feature_group 维度能记录到
@@ -707,6 +732,17 @@ def run_final_prediction(self):
                 f"将导致 merit 账本为空、模型调权不生效: {_re}",
                 exc_info=True,
             )
+
+        # 【2027-01-01 客户策略·和尾约束回封】把和尾预测（分布/top1/top3/top5/applied）
+        # 写入自学习台账 counterfactual_ledger（同期幂等），供智能自学习归因；不改生产权重。
+        try:
+            from src.core.adaptive.sum_tail_constraint import record_prediction_to_ledger
+
+            record_prediction_to_ledger(
+                target_period=int(prediction_info["next_period"]), meta=_sum_tail_meta
+            )
+        except (ImportError, ValueError, TypeError, KeyError, OSError, AttributeError) as _stl_e:
+            logger.debug(f"[和尾约束] 写入自学习台账失败(非阻断): {_stl_e}")
 
         if self.workflow_enabled and self.orchestrator:
             self.orchestrator.complete_task(task_name, prediction_info)

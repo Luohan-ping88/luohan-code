@@ -1596,6 +1596,27 @@ class TaskHandlersMixin:
                     )
             except Exception as _cal_e:  # 边界统一捕获异常并记录（含异常对象）
                 logger.warning(f"  [校准层] 拟合/落盘失败(不影响对账主链): {_cal_e}")
+            # 【2027-01-01 客户策略·和尾模型训练】对账后（新开奖已入库）用最新开奖数据
+            # 重拟合和尾分布模型并落盘 models/sum_tail/model.json，供预测任务推理时约束
+            # 逐位候选。失败仅告警，不影响对账主链。
+            try:
+                from src.core.adaptive.sum_tail_constraint import fit_and_save_from_csv as _st_fit
+
+                _st_model = _st_fit(csv)
+                if isinstance(_st_model, dict):
+                    _st_oos = _st_model.get("oos") or {}
+                    logger.info(
+                        "  [和尾约束模型] skill=%s edge=%s n=%s oos_nll=%s delta=%s (model.json 已更新)",
+                        _st_model.get("skill"),
+                        _st_model.get("edge_detected"),
+                        _st_model.get("n_periods"),
+                        _st_oos.get("nll_model"),
+                        _st_oos.get("delta_nll"),
+                    )
+                else:
+                    logger.warning("  [和尾约束模型] 数据缺失，未生成模型")
+            except (ImportError, ValueError, TypeError, KeyError, OSError) as _st_fit_e:
+                logger.warning(f"  [和尾约束模型] 训练/落盘失败(不影响对账主链): {_st_fit_e}")
             _stab_sum = (summary.get("stability") or {}).get("summary") or {}
             if _stab_sum.get("alert_count"):
                 logger.warning(
@@ -1739,6 +1760,19 @@ class TaskHandlersMixin:
                             run_id=f"recon-{_per}",
                             cycle=now_utc8().strftime("%Y-%m-%d"),
                         )
+                        # 【2027-01-01 客户策略·和尾约束回封】开奖后把本期和尾命中
+                        # （top1/top3/top5 + 实际和尾）回填自学习台账，供智能自学习归因。
+                        # 按 target_period 去重；无预测记录/失败均不阻断主链。
+                        try:
+                            from src.core.learning.counterfactual_ledger import (
+                                record_sum_tail_outcome,
+                            )
+
+                            record_sum_tail_outcome(
+                                target_period=int(_per), actual_digits=_actual
+                            )
+                        except (ImportError, ValueError, TypeError, KeyError, OSError) as _st_out_e:
+                            logger.debug(f"[和尾约束] outcome 回填跳过(非阻断): {_st_out_e}")
             except Exception as _re:  # 边界统一捕获异常并记录（含异常对象）
                 logger.warning(f"[replay] 对账回填跳过(不影响主链): {_re}")
             # 【修复 2026-08-19】build_audit 此前从未接入日循环 → 复盘结论停更一个月。

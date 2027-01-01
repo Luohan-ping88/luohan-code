@@ -1,0 +1,11 @@
+{
+  "enabled": true,
+  "apply_in_production": true,
+  "force_apply": false,
+  "shrink": 0.5,
+  "min_periods": 200,
+  "holdout_frac": 0.2,
+  "min_holdout": 60,
+  "edge_margin": 0.005,
+  "note": "客户策略「和尾约束逐位候选」推理约束层（和尾=(万+千+百+十+个)%10，核心运算复用 sum_tail_strategy.sum_tail）。训练拟合和尾分布模型（models/sum_tail/model.json），推理按和尾分布对逐位候选做精确贝叶斯边缘化重加权，并回封 counterfactual_ledger 供自学习归因。门控：模型 OOS NLL 优于均匀基线 edge_margin 才改变预测（NO_SKILL 时 applied=false，数值零改动）；force_apply=true 可按客户策略强制生效。与 sum_tail_strategy（strategy_adaptation.sum_tail 特征层）互补：特征层默认关闭，本层默认启用但受 OOS 门控，无技能不改变预测数值。"
+}

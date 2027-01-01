@@ -275,6 +275,23 @@ def main() -> int:
         "elapsed_sec": round(time.time() - t, 1),
     }
 
+    # 【2027-01-01 客户策略·和尾约束逐位候选】训练阶段同步拟合和尾分布模型
+    # （和尾=(万+千+百+十+个)%10；经验边际+一阶转移+时间切分 OOS 门），落盘
+    # models/sum_tail/model.json 供预测阶段按和尾分布约束逐位候选。失败不阻断主链。
+    try:
+        from src.core.adaptive.sum_tail_constraint import fit_and_save_from_df as _st_fit_df
+
+        _st_model = _st_fit_df(df)
+        if isinstance(_st_model, dict):
+            manifest["stages"]["train"]["sum_tail_constraint_model"] = {
+                "skill": _st_model.get("skill"),
+                "edge_detected": _st_model.get("edge_detected"),
+                "n_periods": _st_model.get("n_periods"),
+                "oos": _st_model.get("oos"),
+            }
+    except (ImportError, ValueError, TypeError, KeyError, OSError) as _st_e:
+        print(f"[daily_core] 和尾约束模型训练失败(不影响主链): {_st_e}")
+
     # ── 5. 预测 ────────────────────────────────────────────────
     t = time.time()
     last_period = int(df["period"].iloc[-1])
@@ -293,6 +310,21 @@ def main() -> int:
     row = feats.iloc[-1][cols].values.astype(float)
     recent = {p: df[p].values for p in POSITIONS}
     preds = predictor.predict(row, recent, top_k=8, period=last_period)
+    # 【2027-01-01 客户策略·和尾约束逐位候选】推理阶段按和尾分布对逐位候选做精确
+    # 贝叶斯边缘化重加权，并把和尾预测回封自学习台账（counterfactual_ledger）。
+    # 关闭/无模型/无技能(OOS 未胜均匀)/异常一律 fail-open，预测数值不变。
+    _st_constraint_meta: dict = {"applied": False, "reason": "not_called"}
+    try:
+        from src.core.adaptive.sum_tail_constraint import apply_to_prediction as _st_apply
+        from src.core.adaptive.sum_tail_constraint import last_tail_from_df as _st_last_tail
+        from src.core.adaptive.sum_tail_constraint import record_prediction_to_ledger as _st_record
+
+        preds, _st_constraint_meta = _st_apply(
+            preds, period=next_period, last_tail=_st_last_tail(df)
+        )
+        _st_record(target_period=int(next_period), meta=_st_constraint_meta)
+    except (ImportError, ValueError, TypeError, KeyError, OSError, AttributeError, IndexError) as _st_e:
+        print(f"[daily_core] 和尾约束应用失败(fail-open): {_st_e}")
     result = {
         "period": next_period,
         "based_on_period": str(last_period),
@@ -301,6 +333,7 @@ def main() -> int:
         "data_source": version.get("source"),
         "runner": "scripts/run_daily_core.py",
         "contract_cols": len(cols),
+        "sum_tail_constraint": _st_constraint_meta,
     }
     pred_path = RESULTS_DIR / f"prediction_{next_period}.json"
     pred_path.write_text(json.dumps(result, ensure_ascii=False, indent=2, default=str), encoding="utf-8")

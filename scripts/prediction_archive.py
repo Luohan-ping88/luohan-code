@@ -125,6 +125,10 @@ ATTACHED_METADATA_REGISTRY = {
         "source": "src/core/models/calibration_layer.py::apply_to_prediction",
         "purpose": "校准层留痕（no_skill/lambda_fit/lambda_effective/T，2026350 排序口径）",
     },
+    "sum_tail_constraint": {
+        "source": "src/core/adaptive/sum_tail_constraint.py::apply_to_prediction",
+        "purpose": "客户策略·和尾约束留痕（applied/skill/tail_top1/tail_top3/tail_top5，逐位候选按和尾分布重加权）",
+    },
 }
 
 # 生产者会输出、但**有意不归档**的诊断键：键 -> 不归档原因。
@@ -906,6 +910,9 @@ def save_prediction(
             # 【2026350】校准层留痕：no_skill / lambda_fit / lambda_effective 等。
             # 无技能期 λ_effective 上限 0.95，排序不再退化为数字升序（01234567）。
             "calibration": _calibration_meta_for_position(p),
+            # 【2027-01-01 客户策略·和尾约束】逐位候选按和尾分布重加权的留痕：
+            # applied / skill / tail_top1 / tail_top3 / tail_top5。纯透传，元数据登记表已登记。
+            "sum_tail_constraint": _to_jsonable(p.get("sum_tail_constraint")),
         }
 
     # 【2026-10-06·防两份预测加固】同期覆盖前保留对账事实：send_report 若异常

@@ -4673,6 +4673,31 @@ class AutoSchedulerV8(TaskHandlersMixin):
                     f"[校准层] 售前预测应用失败(fail-open，保持原预测): {_ps_cal_e}"
                 )
 
+            # 【2027-01-01 客户策略·和尾约束逐位候选】售前出口同款补齐：send_report
+            # 优先复用 pre_sale_prediction.json，若此处漏接会让和尾约束在客户出口空转
+            # 且与 final_prediction 口径分叉（C5 确定性自检误报）。与 final 同一
+            # fail-open 语义：关闭/无模型/无技能/异常一律原样返回。
+            _ps_sum_tail_meta: dict = {"applied": False, "reason": "not_called"}
+            try:
+                from src.core.adaptive.sum_tail_constraint import (
+                    apply_to_prediction as _st_apply,
+                )
+                from src.core.adaptive.sum_tail_constraint import (
+                    last_tail_from_df as _st_last_tail,
+                )
+
+                pre_sale_prediction, _ps_sum_tail_meta = _st_apply(
+                    pre_sale_prediction,
+                    period=compute_next_period(
+                        int(data["period"].iloc[-1]), str(data["date"].iloc[-1])
+                    ),
+                    last_tail=_st_last_tail(data),
+                )
+            except (ImportError, ValueError, TypeError, KeyError, OSError, AttributeError, IndexError) as _ps_st_e:
+                logger.warning(
+                    f"[和尾约束] 售前预测应用失败(fail-open，保持原预测): {_ps_st_e}"
+                )
+
             # 保存售前预测结果
             pre_sale_info = {
                 "pre_sale_time": now_utc8().isoformat(),
@@ -4681,11 +4706,24 @@ class AutoSchedulerV8(TaskHandlersMixin):
                 "pre_sale_predictions": pre_sale_prediction,
                 "feature_config": feat_setup,
                 "calibration": _ps_calib_meta,
+                "sum_tail_constraint": _ps_sum_tail_meta,
             }
 
             pre_sale_path = LOGS_DIR / "pre_sale_prediction.json"
             with open(pre_sale_path, "w", encoding="utf-8") as f:
                 json.dump(pre_sale_info, f, indent=2, ensure_ascii=False)
+
+            # 【2027-01-01 客户策略·和尾约束回封】售前预测同样回填自学习台账
+            # （同期幂等；final_prediction 再写相同内容会被跳过）。失败不阻断主链。
+            try:
+                from src.core.adaptive.sum_tail_constraint import record_prediction_to_ledger
+
+                record_prediction_to_ledger(
+                    target_period=int(pre_sale_info["next_period"]),
+                    meta=_ps_sum_tail_meta,
+                )
+            except (ImportError, ValueError, TypeError, KeyError, OSError, AttributeError) as _ps_stl_e:
+                logger.debug(f"[和尾约束] 售前写入自学习台账失败(非阻断): {_ps_stl_e}")
 
             logger.info("✓ 售前最终预测完成")
             logger.info(f"预测期号: {pre_sale_info['next_period']}")

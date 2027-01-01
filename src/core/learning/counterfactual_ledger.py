@@ -176,6 +176,145 @@ def record_decision(
 
 
 # ------------------------------------------------------------------
+# 和尾约束策略台账（2027-01-01 客户策略「和尾约束逐位候选」）
+# ------------------------------------------------------------------
+# 与既有决策记录共存于同一账本文件，但 kind 不同
+# （"sum_tail_prediction" / "sum_tail_outcome"），既有 counterfactual_merit /
+# 阈值分析按 kind=="decision" 过滤，互不干扰。纯记录 + 只读汇总，不改生产权重。
+def record_sum_tail_prediction(
+    target_period: int | str,
+    tail_probs: list[float],
+    *,
+    applied: bool = False,
+    skill: str | None = None,
+    cycle: str | None = None,
+    extra: dict[str, Any] | None = None,
+) -> bool:
+    """把和尾预测（分布 / top1 / top3 / top5）回封自学习台账。
+
+    同期幂等：同 target_period 已有相同 ``tail_probs`` 与 ``applied`` 记录时跳过
+    （pre_sale 与 final 双跑、日循环重跑均不重复记账）。返回是否新写入。
+    """
+    try:
+        tp = int(target_period)
+    except (TypeError, ValueError):
+        return False
+    try:
+        probs = [float(v) for v in list(tail_probs or [])[:10]]
+    except (TypeError, ValueError):
+        return False
+    if len(probs) != 10:
+        return False
+    probs = _st_normalize_probs(probs)
+    if not probs:
+        return False
+    order = sorted(range(10), key=lambda i: (-probs[i], i))
+    rec = {
+        "schema_version": SCHEMA_VERSION,
+        "kind": "sum_tail_prediction",
+        "recorded_at": _now_iso(),
+        "cycle": cycle or now_utc8().strftime("%Y-%m-%d"),
+        "target_period": tp,
+        "tail_probs": probs,
+        "top1": int(order[0]),
+        "top3": [int(i) for i in order[:3]],
+        "top5": [int(i) for i in order[:5]],
+        "applied": bool(applied),
+        "skill": skill,
+        "extra": dict(extra or {}),
+    }
+    try:
+        for r in _read_jsonl(_DECISION_FILE):
+            if (
+                r.get("kind") == "sum_tail_prediction"
+                and r.get("target_period") == tp
+                and r.get("tail_probs") == probs
+                and bool(r.get("applied")) == bool(applied)
+            ):
+                return False
+    except (OSError, ValueError, TypeError):
+        pass
+    return _append(rec)
+
+
+def _st_normalize_probs(probs: list[float]) -> list[float]:
+    """和尾分布归一化（非法/全零返回空列表表示拒绝写入）。"""
+    vals = [p if (isinstance(p, float) and p == p and p > 0) else 0.0 for p in probs]
+    s = sum(vals)
+    if s <= 0:
+        return []
+    return [round(v / s, 6) for v in vals]
+
+
+def record_sum_tail_outcome(
+    target_period: int | str, actual_digits: list[int] | tuple[int, ...]
+) -> bool:
+    """开奖对账后回填和尾命中（top1/top3/top5 与实际和尾），按 target_period 去重。
+
+    没有该期和尾预测记录时不写（返回 False），不凭空生成样本。
+    """
+    try:
+        tp = int(target_period)
+        digits = [int(d) for d in actual_digits]
+    except (TypeError, ValueError):
+        return False
+    if len(digits) < 5:
+        return False
+    rows = _read_jsonl(_DECISION_FILE)
+    if any(
+        r.get("kind") == "sum_tail_outcome" and r.get("target_period") == tp for r in rows
+    ):
+        return False
+    pred = None
+    for r in rows:
+        if r.get("kind") == "sum_tail_prediction" and r.get("target_period") == tp:
+            pred = r
+    if pred is None:
+        return False
+    actual_tail = int(sum(digits[:5])) % 10
+    top1 = pred.get("top1")
+    top3 = list(pred.get("top3") or [])
+    top5 = list(pred.get("top5") or [])
+    rec = {
+        "schema_version": SCHEMA_VERSION,
+        "kind": "sum_tail_outcome",
+        "recorded_at": _now_iso(),
+        "cycle": now_utc8().strftime("%Y-%m-%d"),
+        "target_period": tp,
+        "actual_tail": actual_tail,
+        "top1_hit": bool(top1 == actual_tail),
+        "top3_hit": bool(actual_tail in top3),
+        "top5_hit": bool(actual_tail in top5),
+        "applied": bool(pred.get("applied")),
+    }
+    return _append(rec)
+
+
+def sum_tail_merit() -> dict[str, Any]:
+    """和尾策略自学习汇总：已对账样本的 top1/top3/top5 命中率（对照均匀基线）。"""
+    rows = _read_jsonl(_DECISION_FILE)
+    preds = [r for r in rows if r.get("kind") == "sum_tail_prediction"]
+    outs = [r for r in rows if r.get("kind") == "sum_tail_outcome"]
+    n = len(outs)
+
+    def _rate(key: str) -> float | None:
+        if not n:
+            return None
+        return round(sum(1 for r in outs if r.get(key)) / float(n), 4)
+
+    return {
+        "n_predictions": len(preds),
+        "n_outcomes": n,
+        "applied_n": sum(1 for r in outs if r.get("applied")),
+        "top1_hit_rate": _rate("top1_hit"),
+        "top3_hit_rate": _rate("top3_hit"),
+        "top5_hit_rate": _rate("top5_hit"),
+        # 均匀基线（0-9 等概率）：top1=0.1 / top3=0.3 / top5=0.5
+        "baseline": {"top1": 0.1, "top3": 0.3, "top5": 0.5},
+    }
+
+
+# ------------------------------------------------------------------
 # 方向卡反事实台账（SG-15 / T17）：采纳组 vs 未采纳组 配对战绩
 # ------------------------------------------------------------------
 def _today_str() -> str:

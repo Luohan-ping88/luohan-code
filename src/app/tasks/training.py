@@ -454,6 +454,26 @@ def run_train(self):
         with open(training_info_path, "w", encoding="utf-8") as f:
             json.dump(training_info, f, indent=2, ensure_ascii=False)
 
+        # 【2027-01-01 客户策略·和尾约束逐位候选】训练阶段拟合和尾分布模型
+        # （和尾=(万+千+百+十+个)%10，经验边际+一阶转移+时间切分 OOS 门）并落盘
+        # models/sum_tail/model.json，供预测任务推理时约束逐位候选。失败仅告警。
+        try:
+            from src.core.adaptive.sum_tail_constraint import fit_and_save_from_df
+
+            _st_model = fit_and_save_from_df(df)
+            if isinstance(_st_model, dict):
+                _st_oos = _st_model.get("oos") or {}
+                logger.info(
+                    "[和尾约束模型] 训练完成 skill=%s edge=%s n=%s oos_nll=%s delta=%s",
+                    _st_model.get("skill"),
+                    _st_model.get("edge_detected"),
+                    _st_model.get("n_periods"),
+                    _st_oos.get("nll_model"),
+                    _st_oos.get("delta_nll"),
+                )
+        except (ImportError, ValueError, TypeError, KeyError, OSError) as _st_e:
+            logger.warning(f"[和尾约束模型] 训练/落盘失败(不影响训练主链): {_st_e}")
+
         if self.workflow_enabled and self.orchestrator:
             self.orchestrator.complete_task(task_name, training_info)
 

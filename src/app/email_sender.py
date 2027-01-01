@@ -400,7 +400,8 @@ def _build_direction_guidance_section() -> str:
 
 
 def generate_html_report(
-    period: str, predictions: dict, analysis_data: dict, data_count: int, latest_period: str
+    period: str, predictions: dict, analysis_data: dict, data_count: int, latest_period: str,
+    first_period: str = "",
 ) -> str:
     """生成HTML格式的报告 - 全彩色清晰版"""
 
@@ -410,6 +411,14 @@ def generate_html_report(
     top_8, top_5, top_3, top_1 = _extract_topk_buckets(predictions)
 
     current_time = now_utc8().strftime("%Y-%m-%d %H:%M")
+
+    # 【20270101】"基于数据"是数据区间而非单期：期号跨年归零后 int(period)-1 无意义，
+    # 且单期无法表达建模样本范围。传首期时展示「第首期期至最新期期」，缺首期时退化为最新一期。
+    basis_text = (
+        f"第{first_period}期至{latest_period}期"
+        if first_period and str(first_period) != str(latest_period)
+        else f"第{latest_period}期"
+    )
 
     html = f"""<!DOCTYPE html>
 <html>
@@ -692,7 +701,7 @@ def generate_html_report(
                     </div>
                     <div class="info-item">
                         <span class="info-label">基于数据</span>
-                        <span class="info-value">第{latest_period}期</span>
+                        <span class="info-value">{basis_text}</span>
                     </div>
                     <div class="info-item">
                         <span class="info-label">历史数据量</span>
@@ -801,7 +810,7 @@ if __name__ == "__main__":
         "ge": {"top_k": [7, 2, 9, 4, 1, 5, 3, 6]},
     }
 
-    html = generate_html_report("2026090", test_predictions, {})
+    html = generate_html_report("2026090", test_predictions, {}, 300, "2026089", "2004001")
 
     print("HTML报告生成完成")
     print("提示: 凭据来自环境变量 PL5_EMAIL / PL5_AUTH_CODE，请勿写入代码或配置文件")

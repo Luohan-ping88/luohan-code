@@ -1392,7 +1392,10 @@ Kendall's tau: {analysis_data['copula']['max_tau']:.4f}
 
     logger.info("\n[5] 发送邮件...")
 
-    html_report = generate_html_report(period, predictions, analysis_data, len(df), str(df['period'].iloc[-1]))
+    html_report = generate_html_report(
+        period, predictions, analysis_data, len(df),
+        str(df['period'].iloc[-1]), str(df['period'].iloc[0]),
+    )
 
     # 【2026350】校准层状态：无技能期的 top8 排序仅供参考（随邮件正文与 HTML 同步）。
     if _calib_note:

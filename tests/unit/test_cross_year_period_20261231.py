@@ -196,16 +196,21 @@ def test_audit_archive_consistency_gap_report_across_year():
 
 
 def test_email_report_based_on_period_uses_latest_period_not_minus_one():
-    """邮件「基于数据」期号必须取最新已开奖期（2026351），不能 int(period)-1=2027000。"""
+    """邮件「基于数据」必须是数据区间（首发期→最新期），不能 int(period)-1=2027000。"""
     from src.app.email_sender import generate_html_report
 
     preds = {
         p: {"top_k": list(range(8)), "probabilities": [0.1] * 8}
         for p in _POSITIONS
     }
-    html = generate_html_report("2027001", preds, {}, 300, "2026351")
-    assert "第2026351期" in html
+    html = generate_html_report("2027001", preds, {}, 300, "2026351", "2004001")
+    assert "第2004001期至2026351期" in html
     assert "2027000" not in html
+
+    # 缺首期时退化为最新一期，仍不得回落到 period-1
+    html_no_first = generate_html_report("2027001", preds, {}, 300, "2026351")
+    assert "第2026351期" in html_no_first
+    assert "2027000" not in html_no_first
 
 
 def test_continuity_cli_accepts_cross_year_rollover(tmp_path, capsys):

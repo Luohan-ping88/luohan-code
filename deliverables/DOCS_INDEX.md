@@ -46,7 +46,7 @@
 | 16 | `deliverables/observability_audit_20261228/` | 2026-12-28 观测中心审计包（闭环核对、预测 vs 实际复算、偏差 CSV/JSON、模块/数据流、F: 3 失败判定、深度学习设计、复现命令） | 本分支 `research/observability-audit-20261228` 产出 | 18 | 242,909 | **本轮新增** |
 | 17 | `deliverables/observability_impl_20261228/` | 2026-12-28 观测审计落地包 + 二次修复（4 项闭合取证、3 个 F: 运行态失败根因修复、契约污染回退 171 与 Top-8 判据统一、观测中心闭环、P1/P2/P3 深度学习；含 closure_checks、`contract_pollution_fix.json`、测试与校准读数） | 本分支 `feat/observability-audit-20261228` 产出（`ddae61b` + `4c43e90`） | 11 | 37,275 | **本轮新增** |
 | 18 | `deliverables/observability_closure_20261228/` | 2026-12-28 观测中心审计与落地闭合报告（合并基线、审计结论、落地改动、验证读数、逐项状态、遗留与回滚） | 本分支直接产出（合并 `ddae61b`、`a01844c`） | 1 | 8,391 | 本次新增 |
-| 19 | `deliverables/archive/2027-01-01/` | 2027-01-01 夜轮收口归档（`daily_loop/` 20：运行报告/六段清单/样本外/当期预测/逐期对账 JSON+CSV/关键日志摘录；`engineering/` 9 + `engineering/gates/` 11：门禁实测与合并后重跑原始日志；`ARCHIVE_META.txt` + `PUSH_RECORD_20270101.md`） | `/home/trae/pl5-archive/2027-01-01/`，原样复制、内容零改动（排除 4.0 MB 全量日志与 367 KB 上游快照，仅留摘录；12 个 `.log` 证据按 `git add -f` 强制入库） | 42 | 537,925 | **本轮新增** |
+| 19 | `deliverables/archive/2027-01-01/` | 2027-01-01 夜轮收口归档（`daily_loop/` 20：运行报告/六段清单/样本外/当期预测/逐期对账 JSON+CSV/关键日志摘录；`engineering/` 9 + `engineering/gates/` 11：门禁实测与合并后重跑原始日志；`ARCHIVE_META.txt` + `PUSH_RECORD_20270101.md`） | `/home/trae/pl5-archive/2027-01-01/`，原样复制、内容零改动（排除 4.0 MB 全量日志与 367 KB 上游快照，仅留摘录；12 个 `.log` 证据按 `git add -f` 强制入库） | 42 | 538,020 | **本轮新增** |
 | 20 | `deliverables/radical_eve_20270101/` | 2027-01-01 夜轮激进探索包（命题 P33–P39、W1–W6 实验代码与结果 JSON、事前登记/实验日志/路线图、7826 期数据快照） | `research/radical-eve-20270101` 分支自带（`47296f1`） | 29 | 546,663 | **本轮新增** |
 
 全量合计：**806 个文件**，**35,501,946** 字节（docs 142 + deliverables 664）。
@@ -55,7 +55,7 @@
 其中本次（2026-12-28 Flow 闭合）新增：**3 个文件**（`supervisory` 2 + `quality_flow_closure_20261228` 1，本索引刷新不计入新增）。
 本轮（2026-12-27 夜间轮）新增：**72 个文件 / 4,487,954 字节**（`radical_20261227` 21 + `nightly_20261227` 10 + `archive/2026-12-27` 41，另含本索引刷新）。
 历史累计新增（至 2026-12-26 轮）：172 个文件（`gate_v2_redesign_20261225` 43 + `archive/2026-12-25` 45 + 本索引 1 + `supervisory` 26 + `pl5_snapshot_20261226` 2 + `archive/2026-12-26` 52 + `quality_closure_20261227` 3）。
-本轮（2027-01-01 夜轮合并收口）新增：**71 个文件 / 1,084,588 字节**（`archive/2027-01-01` 42 + `radical_eve_20270101` 29，另含本索引刷新不计入）；其中代码轨 2 个文件（`src/core/models/mamba_predictor.py` 修改 40 行、`tests/unit/test_mamba_forward_equivalence.py` 新增 184 行）。
+本轮（2027-01-01 夜轮合并收口）新增：**71 个文件 / 1,084,683 字节**（`archive/2027-01-01` 42 + `radical_eve_20270101` 29，另含本索引刷新不计入）；其中代码轨 2 个文件（`src/core/models/mamba_predictor.py` 修改 40 行、`tests/unit/test_mamba_forward_equivalence.py` 新增 184 行）。
 
 ## 三、分项说明
 
@@ -268,7 +268,7 @@ shadow_gate,w8_shadow_gate}.py`；结果：`results/{w5,w6,w7,w8}_*.json`；
 
 关键读数：命题 25 四类机检全过（直接 itinerary 检查 400×3 次零违反）；`H_2/H_3/H_4^align` 三类同时精确否证（真实数据 15/15 格 `INV>0`，最少 585 万次）；保序随机游走 `A=1.000`、周期 2 时变映射 `A=1.000` ⇒ 逆命题为假（命题 27）；真实数据因果态 **状态数=1、`E=0.0000`、p=1.000**；`C_μ` 饱和（iid 零分布 q95=2.3010 vs `log 10`=2.3026）⇒ 换 `E`（q95=0.0067）；B15 结案（`R=0.0588` 逐位复现，分段 z=1.25/1.23、1.69/0.11 未过门槛，iid z 正偏 +0.5）；前向 2026350 期 Top-8 5/5，累计 `Σlog(10q)=+0.048 nat`。
 
-### 28. `deliverables/archive/2027-01-01/`（42 份，537,925 字节，本轮新增）
+### 28. `deliverables/archive/2027-01-01/`（42 份，538,020 字节，本轮新增）
 
 2027-01-01 夜轮**合并与收口归档**（基线 `main = b4ceb3f`，两次 `--no-ff` 合并 `3846eac`、`75eedce`，冲突 0）：
 

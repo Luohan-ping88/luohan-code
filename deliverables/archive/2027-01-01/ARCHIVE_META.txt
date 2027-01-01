@@ -7,7 +7,7 @@
       research/radical-eve-20270101（47296f1 → 合并提交 75eedce）
 
 files: 41（不含本文件）
-bytes: 531247
+bytes: 531342
 
 分组：
   根                2 files    ~11 KB   本清单 + PUSH_RECORD_20270101.md（合并/门禁/推送交接记录）
@@ -30,7 +30,7 @@ bundle 自足性校验日志**不入库**（避免"日志记录 HEAD → 提交�
 由 research/radical-eve-20270101 分支自带入库），避免 19k 行重复。
 
 sha256  size  path
-8db9bf98885a0c76d52c2c7d271c1d9c36794a8bb8e33b272944e31c1dfe314b  7674  PUSH_RECORD_20270101.md
+4357865090057dfe561b268f2c9f2e235e5c5df211769d0cf281d7aff82bd022  7769  PUSH_RECORD_20270101.md
 3e1d9da013348ae79caba2f06130d2b57820ab0865edde10722f72661e81072a  8688  daily_loop/PL5_日循环运行报告_20270101.md
 ab1725dc61c045e65ad7325eaade68dbecdbbcbda3496c25400331b0fb044ff9  4459  daily_loop/current_prediction_scoring.json
 e45ff0c718c1a92b2f8ac98479b9a222e8fd6961e069e9e9700915870b9b58d0  1612  daily_loop/daily_report_2027001.md

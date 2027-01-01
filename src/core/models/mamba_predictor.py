@@ -105,14 +105,21 @@ class SelectiveSSMCore:
         """
         seq_len = x_seq.shape[0]
 
+        # 【性能 P1 2027-01-01】因果深度卷积向量化。
+        # 原实现是 seq_len×k 的双层 Python 循环（k=4 时 120 次 numpy 小算子调用，
+        # py-spy 显示该段占 SelectiveSSMCore.forward 相当比例）。
+        # 逐 tap 一次切片写回：每个输出元素的累加顺序仍严格是 j=0,1,2,3 再补 bias，
+        # 与逐点循环的浮点加法顺序逐位相同（等价性由 test_mamba_forward_equivalence 锁定）。
         conv_out = np.zeros_like(x_seq)
         k = self.conv1d_weight.shape[2]
-        for i in range(seq_len):
-            for j in range(k):
-                idx = i - k + 1 + j
-                if 0 <= idx < seq_len:
-                    conv_out[i] += x_seq[idx] * self.conv1d_weight[:, 0, j]
-            conv_out[i] += self.conv1d_bias
+        for j in range(k):
+            offset = k - 1 - j  # 原 idx = i - k + 1 + j == i - offset
+            w_j = self.conv1d_weight[:, 0, j]
+            if offset == 0:
+                conv_out += x_seq * w_j
+            else:
+                conv_out[offset:] += x_seq[: seq_len - offset] * w_j
+        conv_out += self.conv1d_bias
         # 【C4 数值卫生】expit 稳定 sigmoid（数值等价，防 exp(-conv_out) 上溢）
         conv_out = conv_out * expit(conv_out)
 
@@ -122,17 +129,24 @@ class SelectiveSSMCore:
 
         A_bar, B_bar = self._discretize(dt)
 
+        # 【性能 P1 2027-01-01】状态扫描循环消除逐时间步的 np.outer / 临时数组 /
+        # list.append 三类开销；状态递推本身是严格顺序的（h_t 依赖 h_{t-1}），
+        # 故保留循环，但改为预分配缓冲 + out= 原地写：
+        #   xb[t] 一次批量算出，等价于逐点 np.outer(x_t, b_t)（单次乘法，逐位相同）；
+        #   d_term 一次批量算出，等价于逐点 self.D * conv_out[t]。
+        # 每步的算术顺序与旧实现一致（A_bar[t]*h → +xb[t] → ·C[t] → +d_term[t]）。
+        xb = conv_out[:, :, None] * B[:, None, :]
+        d_term = self.D * conv_out
+
+        y_seq = np.empty((seq_len, self.d_model))
         h = np.zeros((self.d_model, self.d_state))
-        outputs = []
 
         for t in range(seq_len):
-            x_t = conv_out[t]
-            b_t = B[t]
-            h = A_bar[t] * h + np.outer(x_t, b_t)
-            y_t = h @ C[t] + self.D * conv_out[t]
-            outputs.append(y_t)
+            np.multiply(A_bar[t], h, out=h)
+            np.add(h, xb[t], out=h)
+            np.dot(h, C[t], out=y_seq[t])
+            np.add(y_seq[t], d_term[t], out=y_seq[t])
 
-        y_seq = np.array(outputs)
         y_seq = y_seq @ self.out_proj_W + self.out_proj_b
 
         return y_seq

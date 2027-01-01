@@ -1,9 +1,9 @@
 {
-  "version": "20261229.103707",
-  "last_update": "2026-12-29T10:37:07.764625+08:00",
-  "record_count": 7823,
-  "latest_period": "2026348",
-  "data_hash": "488a1e7d2f8641a6",
+  "version": "20270101.210137",
+  "last_update": "2027-01-01T21:01:37.249974+08:00",
+  "record_count": 7826,
+  "latest_period": "2026351",
+  "data_hash": "bcf29714599019e8",
   "source": "lecai",
   "columns": [
     "period",

@@ -18,8 +18,9 @@
 | 合并 commit（2026-12-28 观测） | `ddae61bf8a9bf02dcf2089f68d20a7c18a66681e`（`feat/observability-audit-20261228`：契约/归档/校准/影子落地）、`a01844c555567514d0ee9abd51fc19b87deabfb5`（`research/observability-audit-20261228`：观测中心审计与 F 运行态 3 失败判定）；两次 `--no-ff` 合并提交为 `1598702`、`3024121`，未改写历史 |
 | Flow 清单状态（2026-12-27 清单） | **4 项未全部闭合（2026-12-28 复核）**：① data_quality 代码+14 单测闭合，但无修复后日循环产物；② refspec 仅云端沙箱配置一致，F: 未验证；③ SMTP 云端按 F-06 阻断，生产 `email_sent=True` 与 12-26 报告 §4.4“熔断未发送”矛盾；④ 12-27 29/29 成立，12-28 无归档且 05:15 监督为 `running`；归档缺 2026320–2026347 共 28 期。F: 快进 d7f7d2b 后 3 failed 由运行态产物触发，见 `deliverables/observability_audit_20261228/`。**遗留**：`results/prediction_2026347_report.*` 无源不伪造；CI 工作流补丁受 `workflow` scope 限制（`quality/closure-20261227-2` 独立遗留，不计入 4 项） |
 | 生成时间 | 2026-12-26 17:52 (Asia/Shanghai) |
-| 最近更新 | 2027-01-01 夜轮：`--no-ff` 合并 `eng/quality-20270101`（`84cfdf5` → 合并提交 `3846eac`）与 `research/radical-eve-20270101`（`47296f1` → 合并提交 `75eedce`），登记 `archive/2027-01-01`（42 份）与 `radical_eve_20270101`（29 份）；基线 `main = b4ceb3f` |
+| 最近更新 | 2027-01-01 夜轮：`--no-ff` 合并 `eng/quality-20270101`（`84cfdf5` → 合并提交 `3846eac`）与 `research/radical-eve-20270101`（`47296f1` → 合并提交 `75eedce`），登记 `archive/2027-01-01`（42 份）与 `radical_eve_20270101`（29 份）；基线 `main = b4ceb3f`；2027-01-02 另补入监督哨兵 4 份（见「合并 commit（2027-01-02）」） |
 | 合并 commit（2027-01-01） | `3846eac`（落地轨：Mamba SSM 前向两处逐时间步循环向量化 + 15 条等价性回归锁）、`75eedce`（探索轨：P33–P39 命题集与 W1–W6 实验包）；两次合并**冲突 0**、未 rebase、未 force，合并提交本身不含代码改动 |
+| 合并 commit（2027-01-02） | `e915aee`（`docs/supervisory-20270102` = `d53d556`：新增 `deliverables/supervisory/supervisor_20261229.md`、`supervisor_20261230.md`、`supervisor_20261231.md`、`supervisor_20270101.md` 共 4 份 / 21,259 字节、+480 行，内容零改动，仅按 `.gitattributes` 的 `deliverables/** text=auto eol=lf` 由 CRLF 规范化为 LF；`--no-ff` 合并，冲突 0，未 rebase、未 force，父提交 `c006689`） |
 | 上轮更新（保留） | 2026-12-30 夜轮：`--no-ff` 合并 `eng/quality-20261230`（`2d4895f`）与 `research/radical-eve-20261230`（`521ba2c`），登记 `nightly_20261230`（2 份）与 `radical_eve_20261230`（26 份）；基线 `main = 0bf0793` |
 | 行尾策略 | `.gitattributes`：`docs/** text eol=lf`、`deliverables/** text eol=lf`（其余属性保持不变） |
 | 变更范围 | 仅新增文档与归档文件；不修改 `main`，不改动既有文件内容 |
@@ -34,7 +35,7 @@
 | 4 | `deliverables/gate_v2_redesign_20261225/` | gate_v2 重设计包（`docs/` + `calibration/` + `patches/` + `prototype/` + `README.md`） | `/home/trae/pl5-gate-redesign-20261225`，排除 `__pycache__/`、`*.pyc` | 43 | 402,981 | **本分支新增** |
 | 5 | `deliverables/pl5_closeout_20261226/` | 2026-12-26 夜间轮次闭环材料（闭环报告、已知问题、复算说明、gate_v2 影子证据、分支盘点、复算脚本） | 仓库基线 `bb6cb69`（归档子集，源 `/home/trae/pl5-closeout-20261226`） | 11 | 209,511 | 已在基线（本次未改动） |
 | 6 | `deliverables/archive/2026-12-25/` | 2026-12-25 归档原件（`daily_loop/` 2、`engineering/` 22、`research/` 21） | `/home/trae/pl5-archive/2026-12-25`，原样复制、内容零改动 | 45 | 1,054,536 | **本分支新增** |
-| 7 | `deliverables/supervisory/` | 监督哨兵记录 `supervisor_2026112x.md` | 基线 8 份 + 本地分支补入 28 份（20261201–20261228） | 36 | 189,098 | 已补 |
+| 7 | `deliverables/supervisory/` | 监督哨兵记录 `supervisor_2026112x.md` | 基线 8 份 + 补入 32 份（20261201–20270101，其中 20261229–20270101 于 2027-01-02 并入） | 40 | 210,357 | 已补 |
 | 8 | `deliverables/pl5_snapshot_20261226/` | 20261226 生产快照清单（manifest + README；compact zip 在 `snapshots/20261226` 分支） | 本地分支补入；源 `F:\cloud\pl5-snapshots\snapshot_20261226_1732` | 2 | 11,873 | 已补 |
 | 9 | `deliverables/` 其他 | toolkit-2026-10-25（23）、software-company（10）、pl5-quality-report-20261108（7）、skill_identifiability_20261224（2）、根文件（17，含本索引） | 仓库基线 `bb6cb69` | 59 | 4,823,863 | 已在基线（本次未改动） |
 | 10 | `deliverables/archive/2026-12-26/` | 2026-12-26 夜间轮归档原件（`daily_loop/` 11、`engineering/` 20、`research/` 20，含 `ARCHIVE_META.txt`） | `/home/trae/pl5-archive/2026-12-26`，原样复制、内容零改动 | 52 | 12,065,744 | 本次新增 |

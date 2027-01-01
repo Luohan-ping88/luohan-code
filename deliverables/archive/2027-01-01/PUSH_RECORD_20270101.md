@@ -2,6 +2,10 @@
 
 > 本轮只做**合并、文档与归档**，不改任何行为逻辑。代码轨内容全部来自 `eng/quality-20270101`，
 > 研究轨内容全部来自 `research/radical-eve-20270101`，合并提交本身不含任何代码改动。
+>
+> **推送已闭环**：`b4ceb3f..64b46c0  main -> main`（fast-forward，未 force），回读远端
+> `main = 64b46c0aa129fe2b34c16aee7293caaecb1aa99f`。详见 **§5**（含本次回填为 docs-only、
+> 最终远端 SHA 以 `ls-remote` 回读为准的说明）。
 
 ## 1. 基线与分支（动手前复核）
 
@@ -68,31 +72,59 @@ git fetch /home/trae/pl5-archive/2027-01-01/research/branch.bundle \
   → `src/ai/security.py`（归档层，模块导入即持久化盐文件），与 `mamba_predictor` 改动及研究包**无任何调用关系**；
   该文件命中 `.gitignore:171`，合并后 `git status --short` 为空。证据：`gates/pytest_smoke_baseline.log`。
 
-## 5. 推送状态：**未推送（本沙箱无凭据，按边界不接触）**
+## 5. 推送状态：**已推送（协调端执行，fast-forward，未 force）**
 
-本轮**未执行** `git push`。无凭据的事实核查（只读命令）：
+### 5.1 实测回填（协调端提供的推送事实）
 
-| 检查 | 实测 |
+| 项 | 值 |
+|---|---|
+| 推送命令结果 | `b4ceb3f..64b46c0  main -> main`（**fast-forward**，**未 force**） |
+| 被推送的收口提交 | `64b46c0aa129fe2b34c16aee7293caaecb1aa99f` |
+| 推送后 `git ls-remote origin refs/heads/main` 回读 | `64b46c0aa129fe2b34c16aee7293caaecb1aa99f  refs/heads/main`（与本地 `HEAD` 逐字一致） |
+| 祖先校验 | `git merge-base --is-ancestor b4ceb3f origin/main` **通过**（无历史改写、无 force） |
+| 时间 | 2027-01-01 夜轮收尾后（推送由协调端完成）；本沙箱于 2027-01-02 复核回读 |
+
+本沙箱侧的复核方式（只读）：
+
+```
+$ git ls-remote origin refs/heads/main
+64b46c0aa129fe2b34c16aee7293caaecb1aa99f	refs/heads/main
+$ git fetch origin main
+ * branch            main       -> FETCH_HEAD
+   b4ceb3fe..64b46c0a  main       -> origin/main
+$ git rev-parse origin/main
+64b46c0aa129fe2b34c16aee7293caaecb1aa99f
+$ git merge-base --is-ancestor b4ceb3f origin/main && echo OK
+OK
+```
+
+### 5.2 关于本文档自身的 SHA（避免自引用）
+
+**本次回填本身是一次 docs-only 提交**（只改本文档 §5、同步 `ARCHIVE_META.txt` 与 `deliverables/DOCS_INDEX.md` 的计数，不改代码、不改归档原件内容），
+提交后**再 fast-forward 推送**。因此：
+
+- 本文档**不写入回填提交自身的 SHA**（写了就会因"提交改变 SHA"而立刻过期）；
+- **最终远端 `main` 以 `git ls-remote origin refs/heads/main` 回读为准**，本文档只固化两条稳定事实：
+  ① 被推送的收口提交 `64b46c0a`（已回读一致）；② 推送为 `b4ceb3f..64b46c0a` 的 fast-forward 追加。
+- 回填提交之后的远端 SHA 与 bundle 大小/sha256 由协调端的归档索引（`/home/trae/pl5-archive/index.md` 2027-01-01 条目）与共享归档 `engineering/BUNDLE_VERIFY_MAIN_20270101.log` 记录。
+
+### 5.3 凭据边界（全程遵守）
+
+| 检查 | 实测（本沙箱，只读） |
 |---|---|
 | `git config --get-all credential.helper` | 空（未配置任何凭据助手） |
 | `env` 中 `GH_TOKEN` / `GITHUB_TOKEN` / `GIT_ASKPASS` / `SSH_AUTH_SOCK` | 均未设置 |
 | `gh auth status` | `You are not logged into any GitHub hosts` |
 | `~/.netrc`、`~/.git-credentials` | 均不存在 |
 
-- 未配置 `credential.*`、未读取/写入任何 token 或 SSH 私钥、未尝试替代协议；`git config` 仅设置
-  仓库级 `user.name=trae-agent` / `user.email=trae-agent@local`（提交身份，非凭据）。
-- **推送由协调端执行**；推送完成后请回填下列两项（本文档不预写未知值）：
-
-| 待回填项 | 值 |
-|---|---|
-| 推送后远端 `main` SHA | `待协调端回填` |
-| 推送方式 / 结果 | `待协调端回填`（建议 `git push origin main`，本次为 `b4ceb3f..75eedce` 的可 fast-forward 追加） |
+- 本沙箱**未执行** `git push`；未配置 `credential.*`、未读取/写入任何 token 或 SSH 私钥、未尝试替代协议。
+- `git config` 仅设置仓库级 `user.name=trae-agent` / `user.email=trae-agent@local`（提交身份，非凭据）。
 
 ## 6. 交接产物
 
 | 产物 | 路径 | 校验 |
 |---|---|---|
-| 自足 bundle（本轮收口） | `/home/trae/pl5-archive/2027-01-01/engineering/main-20270101-all.bundle` | `git bundle create --all`；空目录克隆校验日志见共享归档 `/home/trae/pl5-archive/2027-01-01/engineering/BUNDLE_VERIFY_MAIN_20270101.log`（不入库，避免日志记录 HEAD 造成的自引用循环） |
+| 自足 bundle（本轮收口，推送后重建） | `/home/trae/pl5-archive/2027-01-01/engineering/main-20270101-all.bundle` | `git bundle create --all`；空目录克隆校验日志见共享归档 `/home/trae/pl5-archive/2027-01-01/engineering/BUNDLE_VERIFY_MAIN_20270101.log`（不入库，避免日志记录 HEAD 造成的自引用循环）；大小与 sha256 见该日志与共享归档 `ARCHIVE_META.txt` |
 | 日循环运行报告与对账 | `deliverables/archive/2027-01-01/daily_loop/`（20 份） | 与共享归档逐字节一致（`ARCHIVE_META.txt` 有 sha256） |
 | 门禁原始日志 | `deliverables/archive/2027-01-01/engineering/gates/` | 本轮实测原样落盘 |
 

@@ -1,0 +1,11 @@
+### big_file
+[big_file_gate] threshold=4000; monitoring 6 file(s)
+  [ok] src/app/auto_scheduler_v8.py: 6378 lines (baseline 6891 -> -513)
+  [ok] src/core/models/enhanced_predictor.py: 4673 lines (baseline 4709 -> -36)
+  [ok] src/core/self_learning.py: 3958 lines 
+  [ok] src/tools/application_tools.py: 2837 lines 
+  [ok] src/core/features/engineer.py: 2265 lines (baseline 2279 -> -14)
+  [ok] src/core/models/advanced_sequence.py: 14 lines 
+
+[big_file_gate] PASS (no growth, no new giants)
+rc=0

@@ -1,0 +1,12 @@
+[23:29:21] [INFO] 性能监控器初始化完成
+layer_norm(30x64)   :      28.0 us
+SSM.forward(L=30)   :     0.431 ms
+MambaBlock.forward  :     0.575 ms
+predict_proba(4 blk):     0.000 ms
+--- real-path fit (epochs=1, 7826 期) ---
+[23:29:29] [INFO] 性能监控器初始化完成
+sequence length = 7826  (生产口径 ~7.8k 期)
+fit(epochs=1) per-timestep impl :   30.39s  loss=2.530722
+fit(epochs=1) vectorized impl   :   21.85s  loss=2.530722
+speedup = 1.39x   loss_delta = +0.000e+00
+predict_proba equal = True

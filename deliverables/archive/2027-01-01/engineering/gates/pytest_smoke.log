@@ -1,0 +1,27 @@
+### pytest -m smoke
+[1m============================= test session starts ==============================[0m
+platform linux -- Python 3.12.14, pytest-9.1.1, pluggy-1.6.0
+rootdir: /workspace/luohan-code-omfj5suk
+configfile: pytest.ini
+testpaths: tests
+plugins: anyio-4.16.0, cov-7.0.0
+
+[1m----------------------------- live log collection ------------------------------[0m
+23:54:37 [[33mWARNING[0m] PL5.monitor.agent_monitor: [agent_monitor.py:L32] agent_framework 未安装(可选依赖), 回退尝试 src.agents.orchestrator: ModuleNotFoundError("No module named 'agent_framework'")
+23:54:44 [[32mINFO[0m] PL5.src.core.monitoring.performance_monitor: 性能监控器初始化完成
+23:54:46 [[32mINFO[0m] PL5.src.research.logic_registry: registered logic: empirical_frequency (tags=['baseline', 'frequency'])
+23:54:46 [[32mINFO[0m] PL5.src.research.logic_registry: registered logic: recency_weighted_frequency (tags=['theory', 'recency'])
+23:54:46 [[32mINFO[0m] PL5.src.research.logic_registry: registered logic: production_archive_baseline (tags=['baseline', 'production'])
+[2027-01-01 23:54:52] [INFO] [GUARD-START] pid=4464 guard_py_mtime=2027-01-01T23:48:43 proc_utils_mtime=2027-01-01T23:48:43 dep_fp=098ebaa9
+[2027-01-01 23:54:52] [INFO] GPU监控不可用: No module named 'torch'
+[2027-01-01 23:54:53] [INFO] [orientation_head] 影子模块加载(旁路影子管道, 默认 enabled=false)
+collected 5065 items / 5065 deselected / 0 selected
+
+【O-8 生产零写入哨兵】硬失败项 1 / 共享写槽追加 2 / 观察 0
+  [HARD] 新增文件 config/.secrets_salt (32B)
+  [live] 新增文件 logs/cycle_sentinel.log (361B)
+  [live] 新增文件 logs/pl5_guard.log (0B)
+【O-8 生产零写入哨兵】检测到 1 项生产写入，请修复后再重跑。
+
+[33m========================== [33m[1m5065 deselected[0m[33m in 19.35s[0m[33m ===========================[0m
+rc=5

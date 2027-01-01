@@ -1,0 +1,7 @@
+### broad_except
+ERROR: 宽泛 except 总数回退：1848 > 基线 1843（+5）
+  monitor: 89 (baseline 89)
+  scripts: 476 (baseline 471)  <-- 增长
+  src: 1283 (baseline 1283)
+修复：把新增的 `except Exception` 收窄到具体类型，或记日志后显式重新抛出。
+rc=1

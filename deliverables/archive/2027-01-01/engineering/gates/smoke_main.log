@@ -1,0 +1,42 @@
+### main --help
+usage: main.py [-h] {train,predict,analyze,schedule,status} ...
+
+PL5 V10.4 排列五智能预测系统
+
+positional arguments:
+  {train,predict,analyze,schedule,status}
+                        可用命令
+    train               执行训练流程
+    predict             执行预测流程
+    analyze             分析并发送邮件
+    schedule            启动自动调度器
+    status              查看系统状态
+
+options:
+  -h, --help            show this help message and exit
+
+示例:
+  python main.py train              # 执行训练
+  python main.py train --sequential # 顺序训练(不并行)
+  python main.py predict            # 执行预测
+  python main.py analyze            # 分析并发送邮件
+  python main.py schedule           # 启动调度器
+  python main.py schedule --once    # 执行单次完整流程
+  python main.py status             # 查看系统状态
+        
+rc=0
+### import
+IMPORT_OK AutoSchedulerV8
+rc=0
+### status
+[23:50:59] [INFO] ============================================================
+[23:50:59] [INFO] PL5 V10.4 系统状态
+[23:50:59] [INFO] ============================================================
+[23:50:59] [INFO] 数据版本: 20270101.210137
+[23:50:59] [INFO]   最新期号: 2026351
+[23:50:59] [INFO]   记录数量: 7826
+[23:50:59] [INFO]   更新时间: 2027-01-01T21:01:37.249974+08:00
+[23:50:59] [WARNING] 训练信息未找到
+[23:50:59] [INFO] 
+模型文件: 0 个
+rc=0

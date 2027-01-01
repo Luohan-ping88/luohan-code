@@ -1,0 +1,407 @@
+### e2e full pipeline
+[1m============================= test session starts ==============================[0m
+platform linux -- Python 3.12.14, pytest-9.1.1, pluggy-1.6.0
+rootdir: /workspace/luohan-code-omfj5suk
+configfile: pytest.ini
+plugins: anyio-4.16.0, cov-7.0.0
+
+[1m----------------------------- live log collection ------------------------------[0m
+23:52:00 [[33mWARNING[0m] PL5.monitor.agent_monitor: [agent_monitor.py:L32] agent_framework 未安装(可选依赖), 回退尝试 src.agents.orchestrator: ModuleNotFoundError("No module named 'agent_framework'")
+23:52:07 [[32mINFO[0m] PL5.src.core.monitoring.performance_monitor: 性能监控器初始化完成
+collected 7 items
+
+tests/e2e/test_full_pipeline.py::TestFullPipeline::test_complete_prediction_pipeline 
+[1m-------------------------------- live log setup --------------------------------[0m
+23:52:08 [[32mINFO[0m] PL5.src.core.adaptive.orientation_head: [orientation_head] 影子模块加载(旁路影子管道, 默认 enabled=false)
+23:52:08 [[32mINFO[0m] PL5.src.research.logic_registry: registered logic: empirical_frequency (tags=['baseline', 'frequency'])
+23:52:08 [[32mINFO[0m] PL5.src.research.logic_registry: registered logic: recency_weighted_frequency (tags=['theory', 'recency'])
+23:52:08 [[32mINFO[0m] PL5.src.research.logic_registry: registered logic: production_archive_baseline (tags=['baseline', 'production'])
+[1m-------------------------------- live log call ---------------------------------[0m
+23:52:08 [[32mINFO[0m] PL5.src.core.utils.errors: [OPERATION_START] DATA_PARSE | details={'input_length': 10499}
+23:52:08 [[32mINFO[0m] src.core.data.collector: 开始解析 300 行数据...
+23:52:09 [[32mINFO[0m] PL5.src.core.utils.errors: [OPERATION_SUCCESS] DATA_PARSE | duration=24.47ms | result={'success_count': 300, 'error_count': 0, 'final_records': 300, 'validation_error_rate': '0.0%'}
+23:52:09 [[32mINFO[0m] src.core.data.collector: 解析完成: 成功 300 条, 失败 0 条, 最终 300 条
+23:52:09 [[32mINFO[0m] src.core.data.collector: 数据版本已保存: 20270101.235209, 记录数: 300
+23:52:09 [[32mINFO[0m] PL5.src.core.config: [ModelConfig] 配置已加载: /workspace/luohan-code-omfj5suk/config/model_config.yaml
+23:52:09 [[33mWARNING[0m] cpp_core.pl5_core: [pl5_core] C++ 核心未编译，已回退到 Python 实现（性能降级；如需 C++ 加速请运行 build_cpp.bat）
+23:52:09 [[32mINFO[0m] cpp_core: [cpp_core] C++ extension loaded successfully — high performance mode
+23:52:09 [[32mINFO[0m] src.core.features.engineer: [feature_engineering V9] C++ accelerator loaded
+23:52:09 [[32mINFO[0m] src.core.features.engineer: V10.0 特征工程开始（高性能优化版）...
+23:52:09 [[32mINFO[0m] src.core.features.engineer: [FE-FP] b9f915e8bf41 rows=300 last=2026300 draw=6-9-8-1-4 top=80 method=rfe contract=0
+23:52:09 [[32mINFO[0m] src.core.features.engineer: 启用的特征类型: ['volatility_range', 'entropy', 'markov', 'chaos', 'fourier', 'cross_correlation', 'extreme', 'pattern', 'momentum', 'garch', 'granger', 'pl5_specific', 'cross_period_state', 'cross_period_dynamic', 'centroid', 'pl5_basic_patterns'], 并行=关闭
+23:52:09 [[32mINFO[0m] src.core.features.engineer:   volatility_range OK (0.027s)
+23:52:09 [[32mINFO[0m] src.core.features.engineer:   markov OK (0.002s)
+23:52:09 [[32mINFO[0m] src.core.features.engineer:   fourier OK (0.011s)
+23:52:09 [[32mINFO[0m] src.core.features.engineer:   extreme OK (0.012s)
+23:52:09 [[32mINFO[0m] src.core.features.engineer:   pattern OK (0.018s)
+23:52:09 [[32mINFO[0m] src.core.features.engineer:   momentum OK (0.008s)
+23:52:09 [[32mINFO[0m] src.core.features.engineer:   entropy OK (0.008s)
+23:52:09 [[32mINFO[0m] src.core.features.engineer:   chaos OK (0.002s)
+23:52:09 [[32mINFO[0m] src.core.features.engineer:   cross_correlation OK (0.006s)
+23:52:09 [[32mINFO[0m] src.core.features.engineer:   garch OK (0.004s)
+23:52:09 [[32mINFO[0m] src.core.features.engineer:   granger OK (0.016s)
+23:52:09 [[32mINFO[0m] src.core.features.engineer:   pl5_specific OK (0.150s)
+23:52:09 [[32mINFO[0m] src.core.features.engineer:   cross_period_state OK (0.147s)
+23:52:09 [[32mINFO[0m] src.core.features.engineer: 跨期动态交互特征完成，新增 100 个特征
+23:52:09 [[32mINFO[0m] src.core.features.engineer:   cross_period_dynamic OK (0.033s)
+23:52:09 [[32mINFO[0m] src.core.features.engineer: 帕普斯定理质心特征完成，新增 246 个特征
+23:52:09 [[32mINFO[0m] src.core.features.engineer:   centroid OK (0.053s)
+23:52:09 [[32mINFO[0m] src.core.features.engineer:   pl5_basic_patterns OK (0.281s)
+23:52:09 [[32mINFO[0m] src.core.features.engineer:   特征时序对齐由训练层负责 (X[i]→y[i+1])
+23:52:09 [[33mWARNING[0m] PL5.src.core.features.feature_version_manager: [特征版本] 版本文件不存在: /tmp/pytest-of-trae/pytest-2/test_complete_prediction_pipel0/selflearn_ledger_sandbox/MODELS_DIR/feature_versions/latest.json
+23:52:10 [[32mINFO[0m] src.core.features.engineer:   [decorrelate] 已应用去相关剪枝: 特征 1543 -> 1328 (移除 215, 条件数 8.08e+01 -> 8.72e+01, mask=computed)
+23:52:10 [[32mINFO[0m] src.core.features.engineer: extract_all_features: select_top=80, type=<class 'int'>
+23:52:10 [[32mINFO[0m] src.core.features.engineer: 调用 _select_features: n_features=80
+23:52:10 [[32mINFO[0m] src.core.features.engineer: _select_features 开始: n_features=80, 总特征数=1328, method=rfe
+23:52:10 [[32mINFO[0m] src.core.features.engineer: 智能特征选择: 数据量=300, 总特征=1328, 每位置选择约16个特征
+23:52:10 [[32mINFO[0m] src.core.features.feature_support: 使用RFE选择 16 个特征...
+23:52:10 [[32mINFO[0m] src.core.features.feature_support: 特征数量过多 (1328)，先进行初步筛选...
+23:52:10 [[32mINFO[0m] src.core.features.feature_support: 初步筛选后剩余 765 个特征
+23:52:13 [[32mINFO[0m] src.core.features.feature_support: RFE特征选择完成，选择了 16 个特征
+23:52:13 [[32mINFO[0m] src.core.features.feature_support: 使用RFE选择 16 个特征...
+23:52:13 [[32mINFO[0m] src.core.features.feature_support: 特征数量过多 (1328)，先进行初步筛选...
+23:52:13 [[32mINFO[0m] src.core.features.feature_support: 初步筛选后剩余 765 个特征
+23:52:15 [[32mINFO[0m] src.core.features.feature_support: RFE特征选择完成，选择了 16 个特征
+23:52:15 [[32mINFO[0m] src.core.features.feature_support: 使用RFE选择 16 个特征...
+23:52:15 [[32mINFO[0m] src.core.features.feature_support: 特征数量过多 (1328)，先进行初步筛选...
+23:52:15 [[32mINFO[0m] src.core.features.feature_support: 初步筛选后剩余 765 个特征
+23:52:17 [[32mINFO[0m] src.core.features.feature_support: RFE特征选择完成，选择了 16 个特征
+23:52:17 [[32mINFO[0m] src.core.features.feature_support: 使用RFE选择 16 个特征...
+23:52:17 [[32mINFO[0m] src.core.features.feature_support: 特征数量过多 (1328)，先进行初步筛选...
+23:52:17 [[32mINFO[0m] src.core.features.feature_support: 初步筛选后剩余 765 个特征
+23:52:19 [[32mINFO[0m] src.core.features.feature_support: RFE特征选择完成，选择了 16 个特征
+23:52:19 [[32mINFO[0m] src.core.features.feature_support: 使用RFE选择 16 个特征...
+23:52:19 [[32mINFO[0m] src.core.features.feature_support: 特征数量过多 (1328)，先进行初步筛选...
+23:52:19 [[32mINFO[0m] src.core.features.feature_support: 初步筛选后剩余 765 个特征
+23:52:22 [[32mINFO[0m] src.core.features.feature_support: RFE特征选择完成，选择了 16 个特征
+23:52:22 [[32mINFO[0m] src.core.features.engineer: 特征选择: 从 1328 个中选择 80 个 (方法: rfe)
+23:52:22 [[32mINFO[0m] src.core.features.feature_support: 标准化器已拟合: method=standard, groups=['_default']
+23:52:22 [[32mINFO[0m] src.core.features.engineer:   标准化完成 (0.009s)
+23:52:22 [[32mINFO[0m] src.core.features.engineer:   [短窗突变] 已注入短窗结构偏离特征: 新增 25 列 (10期窗口)
+23:52:22 [[32mINFO[0m] src.core.features.engineer:   [R8 遗漏池] 已追加遗漏候选列: 新增 15 列 (契约外)
+23:52:22 [[32mINFO[0m] src.core.features.engineer: [NaN护栏·副道] 注入期边界NaN已填0: 共 190 处 (10 列)
+23:52:22 [[32mINFO[0m] src.core.features.engineer: V10.0 特征工程完成: 127 列, 耗时: 13.38s | 缓存统计: {'size': 1, 'max_size': 10, 'hits': 0, 'misses': 1, 'hit_rate': 0.0, 'recent_cache_times': {'afe71649a6f790db': 1798818742.4160674}}
+23:52:22 [[32mINFO[0m] PL5.src.core.models.predictor: [PL5Predictor] 开始训练所有子模型...
+23:52:22 [[32mINFO[0m] PL5.src.core.models.predictor: 使用并行训练模式
+23:52:52 [[32mINFO[0m] PL5.src.core.models.predictor: [PL5Predictor] 所有子模型训练完成
+23:52:52 [[32mINFO[0m] PL5.src.core.models.predictor: [PL5Predictor] 模型已保存 (压缩): /tmp/tmpkf14syza/models/pl5_predictor_v8.joblib
+23:52:52 [[32mINFO[0m] PL5.src.core.models.predictor: [PL5Predictor] 模型已加载 (joblib): /tmp/tmpkf14syza/models/pl5_predictor_v8.joblib
+[32mPASSED[0m[32m                                                                   [ 14%][0m
+tests/e2e/test_full_pipeline.py::TestFullPipeline::test_model_persistence_workflow 
+[1m-------------------------------- live log call ---------------------------------[0m
+23:52:53 [[32mINFO[0m] PL5.src.core.models.predictor: [PL5Predictor] 开始训练所有子模型...
+23:52:53 [[32mINFO[0m] PL5.src.core.models.predictor: 使用并行训练模式
+23:53:06 [[32mINFO[0m] PL5.src.core.models.predictor: [PL5Predictor] 所有子模型训练完成
+23:53:07 [[32mINFO[0m] PL5.src.core.models.predictor: [PL5Predictor] 模型已保存 (压缩): /tmp/tmpj6o2o4h_/models/pl5_predictor_v8.joblib
+23:53:07 [[32mINFO[0m] PL5.src.core.models.predictor: [PL5Predictor] 模型已加载 (joblib): /tmp/tmpj6o2o4h_/models/pl5_predictor_v8.joblib
+[32mPASSED[0m[33m                                                                   [ 28%][0m
+tests/e2e/test_full_pipeline.py::TestFullPipeline::test_error_handling_pipeline 
+[1m-------------------------------- live log call ---------------------------------[0m
+23:53:07 [[32mINFO[0m] PL5.src.core.utils.errors: [OPERATION_START] DATA_PARSE | details={'input_length': 28}
+23:53:07 [[32mINFO[0m] src.core.data.collector: 开始解析 2 行数据...
+23:53:07 [[1m[31mERROR[0m] PL5.src.core.utils.errors: [OPERATION_FAILURE] DATA_PARSE | duration=0.45ms | error={'error_type': 'DataParseError', 'message': 'No valid records parsed from input data', 'severity': 'medium', 'timestamp': '2027-01-01T23:53:07.619808+08:00', 'context': {'data_source': 'unknown', 'record_count': 0}, 'original_error': None}
+23:53:07 [[1m[31mERROR[0m] src.core.data.collector: 没有成功解析任何记录
+23:53:07 [[32mINFO[0m] PL5.src.core.utils.errors: [OPERATION_START] DATA_PARSE | details={'input_length': 0}
+23:53:07 [[1m[31mERROR[0m] PL5.src.core.utils.errors: [OPERATION_FAILURE] DATA_PARSE | duration=0.00ms | error={'error_type': 'DataParseError', 'message': 'Raw data is empty or invalid format', 'severity': 'medium', 'timestamp': '2027-01-01T23:53:07.620843+08:00', 'context': {'data_source': 'unknown', 'record_count': 0}, 'original_error': None}
+23:53:07 [[1m[31mERROR[0m] src.core.data.collector: 原始数据为空或格式错误
+[32mPASSED[0m[33m                                                                   [ 42%][0m
+tests/e2e/test_full_pipeline.py::TestFullPipeline::test_data_drift_detection_pipeline 
+[1m-------------------------------- live log call ---------------------------------[0m
+23:53:07 [[32mINFO[0m] src.core.features.engineer: [feature_engineering V9] C++ accelerator loaded
+23:53:07 [[32mINFO[0m] src.core.features.engineer: V10.0 特征工程开始（高性能优化版）...
+23:53:07 [[32mINFO[0m] src.core.features.engineer: [FE-FP] 615dc0c3a2aa rows=100 last=20260099 draw=7-5-8-7-2 top=30 method=rfe contract=0
+23:53:07 [[32mINFO[0m] src.core.features.engineer: 启用的特征类型: ['volatility_range', 'entropy', 'markov', 'chaos', 'fourier', 'cross_correlation', 'extreme', 'pattern', 'momentum', 'garch', 'granger', 'pl5_specific', 'cross_period_state', 'cross_period_dynamic', 'centroid', 'pl5_basic_patterns'], 并行=关闭
+23:53:07 [[32mINFO[0m] src.core.features.engineer:   volatility_range OK (0.026s)
+23:53:07 [[32mINFO[0m] src.core.features.engineer:   markov OK (0.002s)
+23:53:07 [[32mINFO[0m] src.core.features.engineer:   fourier OK (0.009s)
+23:53:07 [[32mINFO[0m] src.core.features.engineer:   extreme OK (0.011s)
+23:53:07 [[32mINFO[0m] src.core.features.engineer:   pattern OK (0.017s)
+23:53:07 [[32mINFO[0m] src.core.features.engineer:   momentum OK (0.007s)
+23:53:07 [[32mINFO[0m] src.core.features.engineer:   entropy OK (0.009s)
+23:53:07 [[32mINFO[0m] src.core.features.engineer:   chaos OK (0.002s)
+23:53:07 [[32mINFO[0m] src.core.features.engineer:   cross_correlation OK (0.007s)
+23:53:07 [[32mINFO[0m] src.core.features.engineer:   garch OK (0.004s)
+23:53:07 [[32mINFO[0m] src.core.features.engineer:   granger OK (0.015s)
+23:53:07 [[32mINFO[0m] src.core.features.engineer:   pl5_specific OK (0.141s)
+23:53:08 [[32mINFO[0m] src.core.features.engineer:   cross_period_state OK (0.188s)
+23:53:08 [[32mINFO[0m] src.core.features.engineer: 跨期动态交互特征完成，新增 100 个特征
+23:53:08 [[32mINFO[0m] src.core.features.engineer:   cross_period_dynamic OK (0.028s)
+23:53:08 [[32mINFO[0m] src.core.features.engineer: 帕普斯定理质心特征完成，新增 246 个特征
+23:53:08 [[32mINFO[0m] src.core.features.engineer:   centroid OK (0.048s)
+23:53:08 [[32mINFO[0m] src.core.features.engineer:   pl5_basic_patterns OK (0.189s)
+23:53:08 [[32mINFO[0m] src.core.features.engineer:   特征时序对齐由训练层负责 (X[i]→y[i+1])
+23:53:08 [[33mWARNING[0m] PL5.src.core.features.feature_version_manager: [特征版本] 版本文件不存在: /tmp/pytest-of-trae/pytest-2/test_complete_prediction_pipel0/selflearn_ledger_sandbox/MODELS_DIR/feature_versions/latest.json
+23:53:08 [[32mINFO[0m] src.core.features.engineer:   [decorrelate] 已应用去相关剪枝: 特征 1542 -> 1255 (移除 287, 条件数 2.21e+01 -> 2.12e+01, mask=computed)
+23:53:08 [[32mINFO[0m] src.core.features.engineer: extract_all_features: select_top=30, type=<class 'int'>
+23:53:08 [[32mINFO[0m] src.core.features.engineer: 调用 _select_features: n_features=30
+23:53:08 [[32mINFO[0m] src.core.features.engineer: _select_features 开始: n_features=30, 总特征数=1255, method=rfe
+23:53:08 [[32mINFO[0m] src.core.features.engineer: 智能特征选择: 数据量=100, 总特征=1255, 每位置选择约6个特征
+23:53:08 [[32mINFO[0m] src.core.features.feature_support: 使用RFE选择 6 个特征...
+23:53:08 [[32mINFO[0m] src.core.features.feature_support: 特征数量过多 (1255)，先进行初步筛选...
+23:53:08 [[32mINFO[0m] src.core.features.feature_support: 初步筛选后剩余 753 个特征
+23:53:10 [[32mINFO[0m] src.core.features.feature_support: RFE特征选择完成，选择了 6 个特征
+23:53:10 [[32mINFO[0m] src.core.features.feature_support: 使用RFE选择 6 个特征...
+23:53:10 [[32mINFO[0m] src.core.features.feature_support: 特征数量过多 (1255)，先进行初步筛选...
+23:53:10 [[32mINFO[0m] src.core.features.feature_support: 初步筛选后剩余 753 个特征
+23:53:11 [[32mINFO[0m] src.core.features.feature_support: RFE特征选择完成，选择了 6 个特征
+23:53:11 [[32mINFO[0m] src.core.features.feature_support: 使用RFE选择 6 个特征...
+23:53:11 [[32mINFO[0m] src.core.features.feature_support: 特征数量过多 (1255)，先进行初步筛选...
+23:53:11 [[32mINFO[0m] src.core.features.feature_support: 初步筛选后剩余 753 个特征
+23:53:12 [[32mINFO[0m] src.core.features.feature_support: RFE特征选择完成，选择了 6 个特征
+23:53:12 [[32mINFO[0m] src.core.features.feature_support: 使用RFE选择 6 个特征...
+23:53:12 [[32mINFO[0m] src.core.features.feature_support: 特征数量过多 (1255)，先进行初步筛选...
+23:53:12 [[32mINFO[0m] src.core.features.feature_support: 初步筛选后剩余 753 个特征
+23:53:14 [[32mINFO[0m] src.core.features.feature_support: RFE特征选择完成，选择了 6 个特征
+23:53:14 [[32mINFO[0m] src.core.features.feature_support: 使用RFE选择 6 个特征...
+23:53:14 [[32mINFO[0m] src.core.features.feature_support: 特征数量过多 (1255)，先进行初步筛选...
+23:53:14 [[32mINFO[0m] src.core.features.feature_support: 初步筛选后剩余 753 个特征
+23:53:15 [[32mINFO[0m] src.core.features.feature_support: RFE特征选择完成，选择了 6 个特征
+23:53:15 [[32mINFO[0m] src.core.features.engineer: 特征选择: 从 1255 个中选择 30 个 (方法: rfe)
+23:53:15 [[32mINFO[0m] src.core.features.feature_support: 漂移检测器已拟合: 记录了 30 个特征的统计量
+23:53:15 [[32mINFO[0m] src.core.features.engineer:   漂移检测器: 已记录基线统计量
+23:53:15 [[32mINFO[0m] src.core.features.engineer:   [短窗突变] 已注入短窗结构偏离特征: 新增 25 列 (10期窗口)
+23:53:15 [[32mINFO[0m] src.core.features.engineer:   [R8 遗漏池] 已追加遗漏候选列: 新增 15 列 (契约外)
+23:53:15 [[32mINFO[0m] src.core.features.engineer: [NaN护栏·副道] 注入期边界NaN已填0: 共 190 处 (10 列)
+23:53:15 [[32mINFO[0m] src.core.features.engineer: V10.0 特征工程完成: 77 列, 耗时: 7.90s | 缓存统计: {'size': 1, 'max_size': 10, 'hits': 0, 'misses': 1, 'hit_rate': 0.0, 'recent_cache_times': {'221a0f9ba86b1047': 1798818795.5279257}}
+23:53:15 [[32mINFO[0m] src.core.features.engineer: V10.0 特征工程开始（高性能优化版）...
+23:53:15 [[32mINFO[0m] src.core.features.engineer: [FE-FP] d85a5c712b6c rows=100 last=20260099 draw=12-5-8-7-2 top=30 method=rfe contract=0
+23:53:15 [[32mINFO[0m] src.core.features.engineer:   从缓存加载特征（命中）
+23:53:15 [[32mINFO[0m] src.core.features.engineer: V10.0 特征工程完成（缓存）: 77 列, 耗时: 0.001s
+[32mPASSED[0m[33m                                                                   [ 57%][0m
+tests/e2e/test_full_pipeline.py::TestFullPipeline::test_system_performance_requirements 
+[1m-------------------------------- live log call ---------------------------------[0m
+23:53:15 [[32mINFO[0m] src.core.features.engineer: [feature_engineering V9] C++ accelerator loaded
+23:53:15 [[32mINFO[0m] src.core.features.engineer: V10.0 特征工程开始（高性能优化版）...
+23:53:15 [[32mINFO[0m] src.core.features.engineer: [FE-FP] e684b8fb579b rows=200 last=20260199 draw=5-7-0-8-8 top=50 method=rfe contract=0
+23:53:15 [[32mINFO[0m] src.core.features.engineer: 启用的特征类型: ['volatility_range', 'entropy', 'markov', 'chaos', 'fourier', 'cross_correlation', 'extreme', 'pattern', 'momentum', 'garch', 'granger', 'pl5_specific', 'cross_period_state', 'cross_period_dynamic', 'centroid', 'pl5_basic_patterns'], 并行=关闭
+23:53:15 [[32mINFO[0m] src.core.features.engineer:   volatility_range OK (0.025s)
+23:53:15 [[32mINFO[0m] src.core.features.engineer:   markov OK (0.002s)
+23:53:15 [[32mINFO[0m] src.core.features.engineer:   fourier OK (0.007s)
+23:53:15 [[32mINFO[0m] src.core.features.engineer:   extreme OK (0.011s)
+23:53:15 [[32mINFO[0m] src.core.features.engineer:   pattern OK (0.017s)
+23:53:15 [[32mINFO[0m] src.core.features.engineer:   momentum OK (0.008s)
+23:53:15 [[32mINFO[0m] src.core.features.engineer:   entropy OK (0.007s)
+23:53:15 [[32mINFO[0m] src.core.features.engineer:   chaos OK (0.002s)
+23:53:15 [[32mINFO[0m] src.core.features.engineer:   cross_correlation OK (0.006s)
+23:53:15 [[32mINFO[0m] src.core.features.engineer:   garch OK (0.004s)
+23:53:15 [[32mINFO[0m] src.core.features.engineer:   granger OK (0.016s)
+23:53:15 [[32mINFO[0m] src.core.features.engineer:   pl5_specific OK (0.139s)
+23:53:15 [[32mINFO[0m] src.core.features.engineer:   cross_period_state OK (0.141s)
+23:53:15 [[32mINFO[0m] src.core.features.engineer: 跨期动态交互特征完成，新增 100 个特征
+23:53:15 [[32mINFO[0m] src.core.features.engineer:   cross_period_dynamic OK (0.029s)
+23:53:16 [[32mINFO[0m] src.core.features.engineer: 帕普斯定理质心特征完成，新增 246 个特征
+23:53:16 [[32mINFO[0m] src.core.features.engineer:   centroid OK (0.049s)
+23:53:16 [[32mINFO[0m] src.core.features.engineer:   pl5_basic_patterns OK (0.226s)
+23:53:16 [[32mINFO[0m] src.core.features.engineer:   特征时序对齐由训练层负责 (X[i]→y[i+1])
+23:53:16 [[33mWARNING[0m] PL5.src.core.features.feature_version_manager: [特征版本] 版本文件不存在: /tmp/pytest-of-trae/pytest-2/test_complete_prediction_pipel0/selflearn_ledger_sandbox/MODELS_DIR/feature_versions/latest.json
+23:53:16 [[32mINFO[0m] src.core.features.engineer: extract_all_features: select_top=50, type=<class 'int'>
+23:53:16 [[32mINFO[0m] src.core.features.engineer: 调用 _select_features: n_features=50
+23:53:16 [[32mINFO[0m] src.core.features.engineer: _select_features 开始: n_features=50, 总特征数=1255, method=rfe
+23:53:16 [[32mINFO[0m] src.core.features.engineer: 智能特征选择: 数据量=200, 总特征=1255, 每位置选择约10个特征
+23:53:16 [[32mINFO[0m] src.core.features.feature_support: 使用RFE选择 10 个特征...
+23:53:16 [[32mINFO[0m] src.core.features.feature_support: 特征数量过多 (1255)，先进行初步筛选...
+23:53:16 [[32mINFO[0m] src.core.features.feature_support: 初步筛选后剩余 750 个特征
+23:53:18 [[32mINFO[0m] src.core.features.feature_support: RFE特征选择完成，选择了 10 个特征
+23:53:18 [[32mINFO[0m] src.core.features.feature_support: 使用RFE选择 10 个特征...
+23:53:18 [[32mINFO[0m] src.core.features.feature_support: 特征数量过多 (1255)，先进行初步筛选...
+23:53:18 [[32mINFO[0m] src.core.features.feature_support: 初步筛选后剩余 750 个特征
+23:53:19 [[32mINFO[0m] src.core.features.feature_support: RFE特征选择完成，选择了 10 个特征
+23:53:19 [[32mINFO[0m] src.core.features.feature_support: 使用RFE选择 10 个特征...
+23:53:19 [[32mINFO[0m] src.core.features.feature_support: 特征数量过多 (1255)，先进行初步筛选...
+23:53:19 [[32mINFO[0m] src.core.features.feature_support: 初步筛选后剩余 750 个特征
+23:53:21 [[32mINFO[0m] src.core.features.feature_support: RFE特征选择完成，选择了 10 个特征
+23:53:21 [[32mINFO[0m] src.core.features.feature_support: 使用RFE选择 10 个特征...
+23:53:21 [[32mINFO[0m] src.core.features.feature_support: 特征数量过多 (1255)，先进行初步筛选...
+23:53:21 [[32mINFO[0m] src.core.features.feature_support: 初步筛选后剩余 750 个特征
+23:53:23 [[32mINFO[0m] src.core.features.feature_support: RFE特征选择完成，选择了 10 个特征
+23:53:23 [[32mINFO[0m] src.core.features.feature_support: 使用RFE选择 10 个特征...
+23:53:23 [[32mINFO[0m] src.core.features.feature_support: 特征数量过多 (1255)，先进行初步筛选...
+23:53:23 [[32mINFO[0m] src.core.features.feature_support: 初步筛选后剩余 750 个特征
+23:53:25 [[32mINFO[0m] src.core.features.feature_support: RFE特征选择完成，选择了 10 个特征
+23:53:25 [[32mINFO[0m] src.core.features.engineer: 特征选择: 从 1255 个中选择 50 个 (方法: rfe)
+23:53:25 [[32mINFO[0m] src.core.features.feature_support: 标准化器已拟合: method=standard, groups=['_default']
+23:53:25 [[32mINFO[0m] src.core.features.engineer:   标准化完成 (0.007s)
+23:53:25 [[32mINFO[0m] src.core.features.engineer:   [短窗突变] 已注入短窗结构偏离特征: 新增 25 列 (10期窗口)
+23:53:25 [[32mINFO[0m] src.core.features.engineer:   [R8 遗漏池] 已追加遗漏候选列: 新增 15 列 (契约外)
+23:53:25 [[32mINFO[0m] src.core.features.engineer: [NaN护栏·副道] 注入期边界NaN已填0: 共 190 处 (10 列)
+23:53:25 [[32mINFO[0m] src.core.features.engineer: V10.0 特征工程完成: 97 列, 耗时: 9.56s | 缓存统计: {'size': 1, 'max_size': 10, 'hits': 0, 'misses': 1, 'hit_rate': 0.0, 'recent_cache_times': {'baa4fee4db170126': 1798818805.0979338}}
+23:53:25 [[32mINFO[0m] PL5.src.core.models.predictor: [PL5Predictor] 开始训练所有子模型...
+23:53:25 [[32mINFO[0m] PL5.src.core.models.predictor: 使用并行训练模式
+23:53:42 [[32mINFO[0m] PL5.src.core.models.predictor: [PL5Predictor] 所有子模型训练完成
+[32mPASSED[0m[33m                                                                   [ 71%][0m
+tests/e2e/test_full_pipeline.py::TestBusinessScenarios::test_daily_operation_scenario 
+[1m-------------------------------- live log call ---------------------------------[0m
+23:53:43 [[33mWARNING[0m] src.core.data.collector: 处理后的数据文件不存在: /tmp/tmpz4lh9x4z/processed/pl5_processed.csv
+23:53:43 [[32mINFO[0m] PL5.src.core.utils.errors: [OPERATION_START] DATA_PARSE | details={'input_length': 4199}
+23:53:43 [[32mINFO[0m] src.core.data.collector: 开始解析 120 行数据...
+23:53:43 [[32mINFO[0m] PL5.src.core.utils.errors: [OPERATION_SUCCESS] DATA_PARSE | duration=6.94ms | result={'success_count': 120, 'error_count': 0, 'final_records': 120, 'validation_error_rate': '0.0%'}
+23:53:43 [[32mINFO[0m] src.core.data.collector: 解析完成: 成功 120 条, 失败 0 条, 最终 120 条
+23:53:43 [[32mINFO[0m] src.core.data.collector: 从数据文件获取最新期号: 2026302
+23:53:43 [[32mINFO[0m] PL5.src.core.utils.errors: [OPERATION_START] DATA_PARSE | details={'input_length': 4199}
+23:53:43 [[32mINFO[0m] src.core.data.collector: 开始解析 120 行数据...
+23:53:43 [[32mINFO[0m] PL5.src.core.utils.errors: [OPERATION_SUCCESS] DATA_PARSE | duration=3.76ms | result={'success_count': 120, 'error_count': 0, 'final_records': 120, 'validation_error_rate': '0.0%'}
+23:53:43 [[32mINFO[0m] src.core.data.collector: 解析完成: 成功 120 条, 失败 0 条, 最终 120 条
+23:53:43 [[32mINFO[0m] src.core.features.engineer: [feature_engineering V9] C++ accelerator loaded
+23:53:43 [[32mINFO[0m] src.core.features.engineer: V10.0 特征工程开始（高性能优化版）...
+23:53:43 [[32mINFO[0m] src.core.features.engineer: [FE-FP] ee2a13a28e93 rows=120 last=2026302 draw=9-0-1-2-3 top=20 method=rfe contract=0
+23:53:43 [[32mINFO[0m] src.core.features.engineer: 启用的特征类型: ['volatility_range', 'entropy', 'markov', 'chaos', 'fourier', 'cross_correlation', 'extreme', 'pattern', 'momentum', 'garch', 'granger', 'pl5_specific', 'cross_period_state', 'cross_period_dynamic', 'centroid', 'pl5_basic_patterns'], 并行=关闭
+23:53:43 [[32mINFO[0m] src.core.features.engineer:   volatility_range OK (0.024s)
+23:53:44 [[32mINFO[0m] src.core.features.engineer:   markov OK (0.002s)
+23:53:44 [[32mINFO[0m] src.core.features.engineer:   fourier OK (0.007s)
+23:53:44 [[32mINFO[0m] src.core.features.engineer:   extreme OK (0.011s)
+23:53:44 [[32mINFO[0m] src.core.features.engineer:   pattern OK (0.017s)
+23:53:44 [[32mINFO[0m] src.core.features.engineer:   momentum OK (0.008s)
+23:53:44 [[32mINFO[0m] src.core.features.engineer:   entropy OK (0.007s)
+23:53:44 [[32mINFO[0m] src.core.features.engineer:   chaos OK (0.002s)
+23:53:44 [[32mINFO[0m] src.core.features.engineer:   cross_correlation OK (0.005s)
+23:53:44 [[32mINFO[0m] src.core.features.engineer:   garch OK (0.004s)
+23:53:44 [[32mINFO[0m] src.core.features.engineer:   granger OK (0.015s)
+23:53:44 [[32mINFO[0m] src.core.features.engineer:   pl5_specific OK (0.132s)
+23:53:44 [[32mINFO[0m] src.core.features.engineer:   cross_period_state OK (0.194s)
+23:53:44 [[32mINFO[0m] src.core.features.engineer: 跨期动态交互特征完成，新增 100 个特征
+23:53:44 [[32mINFO[0m] src.core.features.engineer:   cross_period_dynamic OK (0.029s)
+23:53:44 [[32mINFO[0m] src.core.features.engineer: 帕普斯定理质心特征完成，新增 246 个特征
+23:53:44 [[32mINFO[0m] src.core.features.engineer:   centroid OK (0.048s)
+23:53:44 [[32mINFO[0m] src.core.features.engineer:   pl5_basic_patterns OK (0.197s)
+23:53:44 [[32mINFO[0m] src.core.features.engineer:   特征时序对齐由训练层负责 (X[i]→y[i+1])
+23:53:44 [[33mWARNING[0m] PL5.src.core.features.feature_version_manager: [特征版本] 版本文件不存在: /tmp/pytest-of-trae/pytest-2/test_complete_prediction_pipel0/selflearn_ledger_sandbox/MODELS_DIR/feature_versions/latest.json
+23:53:44 [[32mINFO[0m] src.core.features.engineer: extract_all_features: select_top=20, type=<class 'int'>
+23:53:44 [[32mINFO[0m] src.core.features.engineer: 调用 _select_features: n_features=20
+23:53:44 [[32mINFO[0m] src.core.features.engineer: _select_features 开始: n_features=20, 总特征数=1328, method=rfe
+23:53:44 [[32mINFO[0m] src.core.features.engineer: 智能特征选择: 数据量=120, 总特征=1328, 每位置选择约4个特征
+23:53:44 [[32mINFO[0m] src.core.features.feature_support: 使用RFE选择 4 个特征...
+23:53:44 [[32mINFO[0m] src.core.features.feature_support: 特征数量过多 (1328)，先进行初步筛选...
+23:53:44 [[32mINFO[0m] src.core.features.feature_support: 初步筛选后剩余 648 个特征
+23:53:45 [[32mINFO[0m] src.core.features.feature_support: RFE特征选择完成，选择了 4 个特征
+23:53:45 [[32mINFO[0m] src.core.features.feature_support: 使用RFE选择 4 个特征...
+23:53:45 [[32mINFO[0m] src.core.features.feature_support: 特征数量过多 (1328)，先进行初步筛选...
+23:53:45 [[32mINFO[0m] src.core.features.feature_support: 初步筛选后剩余 648 个特征
+23:53:46 [[32mINFO[0m] src.core.features.feature_support: RFE特征选择完成，选择了 4 个特征
+23:53:46 [[32mINFO[0m] src.core.features.feature_support: 使用RFE选择 4 个特征...
+23:53:46 [[32mINFO[0m] src.core.features.feature_support: 特征数量过多 (1328)，先进行初步筛选...
+23:53:46 [[32mINFO[0m] src.core.features.feature_support: 初步筛选后剩余 648 个特征
+23:53:47 [[32mINFO[0m] src.core.features.feature_support: RFE特征选择完成，选择了 4 个特征
+23:53:47 [[32mINFO[0m] src.core.features.feature_support: 使用RFE选择 4 个特征...
+23:53:47 [[32mINFO[0m] src.core.features.feature_support: 特征数量过多 (1328)，先进行初步筛选...
+23:53:47 [[32mINFO[0m] src.core.features.feature_support: 初步筛选后剩余 648 个特征
+23:53:48 [[32mINFO[0m] src.core.features.feature_support: RFE特征选择完成，选择了 4 个特征
+23:53:48 [[32mINFO[0m] src.core.features.feature_support: 使用RFE选择 4 个特征...
+23:53:48 [[32mINFO[0m] src.core.features.feature_support: 特征数量过多 (1328)，先进行初步筛选...
+23:53:48 [[32mINFO[0m] src.core.features.feature_support: 初步筛选后剩余 648 个特征
+23:53:49 [[32mINFO[0m] src.core.features.feature_support: RFE特征选择完成，选择了 4 个特征
+23:53:49 [[32mINFO[0m] src.core.features.engineer: 特征选择: 从 1328 个中选择 4 个 (方法: rfe)
+23:53:49 [[32mINFO[0m] src.core.features.engineer:   [短窗突变] 已注入短窗结构偏离特征: 新增 25 列 (10期窗口)
+23:53:49 [[32mINFO[0m] src.core.features.engineer:   [R8 遗漏池] 已追加遗漏候选列: 新增 15 列 (契约外)
+23:53:49 [[32mINFO[0m] src.core.features.engineer: [NaN护栏·副道] 注入期边界NaN已填0: 共 190 处 (10 列)
+23:53:49 [[32mINFO[0m] src.core.features.engineer: V10.0 特征工程完成: 51 列, 耗时: 5.88s | 缓存统计: {'size': 1, 'max_size': 10, 'hits': 0, 'misses': 1, 'hit_rate': 0.0, 'recent_cache_times': {'3014d61a8c6dcb67': 1798818829.8505747}}
+23:53:49 [[32mINFO[0m] PL5.src.core.models.predictor: [PL5Predictor] 开始训练所有子模型...
+23:53:49 [[32mINFO[0m] PL5.src.core.models.predictor: 使用并行训练模式
+23:54:00 [[32mINFO[0m] PL5.src.core.models.predictor: [PL5Predictor] 所有子模型训练完成
+[32mPASSED[0m[33m                                                                   [ 85%][0m
+tests/e2e/test_full_pipeline.py::TestBusinessScenarios::test_model_deployment_scenario 
+[1m-------------------------------- live log call ---------------------------------[0m
+23:54:00 [[32mINFO[0m] src.core.features.engineer: [feature_engineering V9] C++ accelerator loaded
+23:54:00 [[32mINFO[0m] src.core.features.engineer: V10.0 特征工程开始（高性能优化版）...
+23:54:00 [[32mINFO[0m] src.core.features.engineer: [FE-FP] 8733ff7abde0 rows=150 last=20260149 draw=0-7-4-6-5 top=30 method=rfe contract=0
+23:54:00 [[32mINFO[0m] src.core.features.engineer: 启用的特征类型: ['volatility_range', 'entropy', 'markov', 'chaos', 'fourier', 'cross_correlation', 'extreme', 'pattern', 'momentum', 'garch', 'granger', 'pl5_specific', 'cross_period_state', 'cross_period_dynamic', 'centroid', 'pl5_basic_patterns'], 并行=关闭
+23:54:00 [[32mINFO[0m] src.core.features.engineer:   volatility_range OK (0.025s)
+23:54:00 [[32mINFO[0m] src.core.features.engineer:   markov OK (0.002s)
+23:54:00 [[32mINFO[0m] src.core.features.engineer:   fourier OK (0.007s)
+23:54:00 [[32mINFO[0m] src.core.features.engineer:   extreme OK (0.012s)
+23:54:00 [[32mINFO[0m] src.core.features.engineer:   pattern OK (0.017s)
+23:54:00 [[32mINFO[0m] src.core.features.engineer:   momentum OK (0.008s)
+23:54:00 [[32mINFO[0m] src.core.features.engineer:   entropy OK (0.007s)
+23:54:00 [[32mINFO[0m] src.core.features.engineer:   chaos OK (0.002s)
+23:54:00 [[32mINFO[0m] src.core.features.engineer:   cross_correlation OK (0.006s)
+23:54:00 [[32mINFO[0m] src.core.features.engineer:   garch OK (0.004s)
+23:54:00 [[32mINFO[0m] src.core.features.engineer:   granger OK (0.016s)
+23:54:00 [[32mINFO[0m] src.core.features.engineer:   pl5_specific OK (0.138s)
+23:54:00 [[32mINFO[0m] src.core.features.engineer:   cross_period_state OK (0.141s)
+23:54:00 [[32mINFO[0m] src.core.features.engineer: 跨期动态交互特征完成，新增 100 个特征
+23:54:00 [[32mINFO[0m] src.core.features.engineer:   cross_period_dynamic OK (0.029s)
+23:54:00 [[32mINFO[0m] src.core.features.engineer: 帕普斯定理质心特征完成，新增 246 个特征
+23:54:00 [[32mINFO[0m] src.core.features.engineer:   centroid OK (0.049s)
+23:54:01 [[32mINFO[0m] src.core.features.engineer:   pl5_basic_patterns OK (0.211s)
+23:54:01 [[32mINFO[0m] src.core.features.engineer:   特征时序对齐由训练层负责 (X[i]→y[i+1])
+23:54:01 [[33mWARNING[0m] PL5.src.core.features.feature_version_manager: [特征版本] 版本文件不存在: /tmp/pytest-of-trae/pytest-2/test_complete_prediction_pipel0/selflearn_ledger_sandbox/MODELS_DIR/feature_versions/latest.json
+23:54:01 [[32mINFO[0m] src.core.features.engineer:   [decorrelate] 已应用去相关剪枝: 特征 1543 -> 1291 (移除 252, 条件数 3.08e+01 -> 2.94e+01, mask=computed)
+23:54:01 [[32mINFO[0m] src.core.features.engineer: extract_all_features: select_top=30, type=<class 'int'>
+23:54:01 [[32mINFO[0m] src.core.features.engineer: 调用 _select_features: n_features=30
+23:54:01 [[32mINFO[0m] src.core.features.engineer: _select_features 开始: n_features=30, 总特征数=1291, method=rfe
+23:54:01 [[32mINFO[0m] src.core.features.engineer: 智能特征选择: 数据量=150, 总特征=1291, 每位置选择约6个特征
+23:54:01 [[32mINFO[0m] src.core.features.feature_support: 使用RFE选择 6 个特征...
+23:54:01 [[32mINFO[0m] src.core.features.feature_support: 特征数量过多 (1291)，先进行初步筛选...
+23:54:01 [[32mINFO[0m] src.core.features.feature_support: 初步筛选后剩余 758 个特征
+23:54:02 [[32mINFO[0m] src.core.features.feature_support: RFE特征选择完成，选择了 6 个特征
+23:54:02 [[32mINFO[0m] src.core.features.feature_support: 使用RFE选择 6 个特征...
+23:54:02 [[32mINFO[0m] src.core.features.feature_support: 特征数量过多 (1291)，先进行初步筛选...
+23:54:02 [[32mINFO[0m] src.core.features.feature_support: 初步筛选后剩余 758 个特征
+23:54:04 [[32mINFO[0m] src.core.features.feature_support: RFE特征选择完成，选择了 6 个特征
+23:54:04 [[32mINFO[0m] src.core.features.feature_support: 使用RFE选择 6 个特征...
+23:54:04 [[32mINFO[0m] src.core.features.feature_support: 特征数量过多 (1291)，先进行初步筛选...
+23:54:04 [[32mINFO[0m] src.core.features.feature_support: 初步筛选后剩余 758 个特征
+23:54:06 [[32mINFO[0m] src.core.features.feature_support: RFE特征选择完成，选择了 6 个特征
+23:54:06 [[32mINFO[0m] src.core.features.feature_support: 使用RFE选择 6 个特征...
+23:54:06 [[32mINFO[0m] src.core.features.feature_support: 特征数量过多 (1291)，先进行初步筛选...
+23:54:06 [[32mINFO[0m] src.core.features.feature_support: 初步筛选后剩余 758 个特征
+23:54:07 [[32mINFO[0m] src.core.features.feature_support: RFE特征选择完成，选择了 6 个特征
+23:54:07 [[32mINFO[0m] src.core.features.feature_support: 使用RFE选择 6 个特征...
+23:54:07 [[32mINFO[0m] src.core.features.feature_support: 特征数量过多 (1291)，先进行初步筛选...
+23:54:07 [[32mINFO[0m] src.core.features.feature_support: 初步筛选后剩余 758 个特征
+23:54:09 [[32mINFO[0m] src.core.features.feature_support: RFE特征选择完成，选择了 6 个特征
+23:54:09 [[32mINFO[0m] src.core.features.engineer: 特征选择: 从 1291 个中选择 30 个 (方法: rfe)
+23:54:09 [[32mINFO[0m] src.core.features.feature_support: 标准化器已拟合: method=standard, groups=['_default']
+23:54:09 [[32mINFO[0m] src.core.features.engineer:   标准化完成 (0.006s)
+23:54:09 [[32mINFO[0m] src.core.features.engineer:   [短窗突变] 已注入短窗结构偏离特征: 新增 25 列 (10期窗口)
+23:54:09 [[32mINFO[0m] src.core.features.engineer:   [R8 遗漏池] 已追加遗漏候选列: 新增 15 列 (契约外)
+23:54:09 [[32mINFO[0m] src.core.features.engineer: [NaN护栏·副道] 注入期边界NaN已填0: 共 190 处 (10 列)
+23:54:09 [[32mINFO[0m] src.core.features.engineer: V10.0 特征工程完成: 77 列, 耗时: 8.96s | 缓存统计: {'size': 1, 'max_size': 10, 'hits': 0, 'misses': 1, 'hit_rate': 0.0, 'recent_cache_times': {'93b1313dcbbb36ff': 1798818849.3424072}}
+23:54:09 [[32mINFO[0m] PL5.src.core.models.predictor: [PL5Predictor] 开始训练所有子模型...
+23:54:09 [[32mINFO[0m] PL5.src.core.models.predictor: 使用并行训练模式
+23:54:25 [[32mINFO[0m] PL5.src.core.models.predictor: [PL5Predictor] 所有子模型训练完成
+23:54:25 [[32mINFO[0m] PL5.src.core.models.predictor: [PL5Predictor] 模型已保存 (压缩): /tmp/tmpghci4f3t/models/pl5_predictor_v8.joblib
+23:54:26 [[32mINFO[0m] PL5.src.core.models.predictor: [PL5Predictor] 模型已加载 (joblib): /tmp/tmpghci4f3t/models/pl5_predictor_v8.joblib
+[32mPASSED[0m[33m                                                                   [100%][0m
+
+【O-8 生产零写入哨兵】硬失败项 25 / 共享写槽追加 1 / 观察 0
+  [HARD] 新增文件 data/cache/feature_selection/20aa9ae9d61cb333bb214eb6f8b0b95e.json (416B)
+  [HARD] 新增文件 data/cache/feature_selection/249d92b8d2b6bf9d4fec6bb723cb8e2f.json (279B)
+  [HARD] 新增文件 data/cache/feature_selection/336e47f1ece892dac03227039c6a81e2.json (423B)
+  [HARD] 新增文件 data/cache/feature_selection/3ceb48b14d4d64a6bdf2c8fa1606da41.json (312B)
+  [HARD] 新增文件 data/cache/feature_selection/3eb88771ff115546cd817594e832f2bb.json (328B)
+  [HARD] 新增文件 data/cache/feature_selection/5f43c06d48aa80f2083d645723259999.json (323B)
+  [HARD] 新增文件 data/cache/feature_selection/6b1a05631204b574d52f9374ac8bd6e4.json (308B)
+  [HARD] 新增文件 data/cache/feature_selection/6f07cd2367ad816541296263e49b0927.json (550B)
+  [HARD] 新增文件 data/cache/feature_selection/6f5930ee1836835e5fc33644cbd7db61.json (280B)
+  [HARD] 新增文件 data/cache/feature_selection/70462b3cfab725d669b8f3be9d8df37a.json (545B)
+  [HARD] 新增文件 data/cache/feature_selection/8617c9984f97dc53d56d3a836670c5f9.json (521B)
+  [HARD] 新增文件 data/cache/feature_selection/912e94159f268a8087424aa1a09afbcf.json (398B)
+  [HARD] 新增文件 data/cache/feature_selection/9b748aa299bbb980dc13a8b17bbc0ca3.json (303B)
+  [HARD] 新增文件 data/cache/feature_selection/abd52174ef606e661ef9813cb79b4e88.json (312B)
+  [HARD] 新增文件 data/cache/feature_selection/b1b7f3c38664871898db1bc44d371dc2.json (412B)
+  [HARD] 新增文件 data/cache/feature_selection/c28770e81467a4b534ca76b6b663221c.json (557B)
+  [HARD] 新增文件 data/cache/feature_selection/c6608d7326a7b6d5233514b4f317ac1a.json (309B)
+  [HARD] 新增文件 data/cache/feature_selection/e2eec8869fd2a815db37961205d42ae9.json (317B)
+  [HARD] 新增文件 data/cache/feature_selection/e6a53d4412723a4320c5811c53f4c781.json (280B)
+  [HARD] 新增文件 data/cache/feature_selection/ed35d2be651719de9c8fce9e441fd6f8.json (311B)
+  [HARD] 新增文件 data/cache/feature_selection/ee51c25af6104448a43bbbcacef0d510.json (540B)
+  [HARD] 新增文件 data/cache/feature_selection/eeca3f0b0f8c3be65a7a8d04bd5d099a.json (318B)
+  [HARD] 新增文件 data/cache/feature_selection/f12a2d120fb78e26a5252b2ec069c731.json (281B)
+  [HARD] 新增文件 data/cache/feature_selection/f5210cc5a887bd70eb39ccce71244d5c.json (398B)
+  [HARD] 新增文件 data/cache/feature_selection/f57a1341c4cd6febccc9c5769622a279.json (280B)
+  [live] logs/system.log size 3723->6802
+【O-8 生产零写入哨兵】检测到 25 项生产写入，请修复后再重跑。
+
+============================= slowest 10 durations =============================
+44.03s call     tests/e2e/test_full_pipeline.py::TestFullPipeline::test_complete_prediction_pipeline
+28.40s call     tests/e2e/test_full_pipeline.py::TestFullPipeline::test_system_performance_requirements
+25.96s call     tests/e2e/test_full_pipeline.py::TestBusinessScenarios::test_model_deployment_scenario
+16.42s call     tests/e2e/test_full_pipeline.py::TestBusinessScenarios::test_daily_operation_scenario
+14.58s call     tests/e2e/test_full_pipeline.py::TestFullPipeline::test_model_persistence_workflow
+7.90s call     tests/e2e/test_full_pipeline.py::TestFullPipeline::test_data_drift_detection_pipeline
+1.52s setup    tests/e2e/test_full_pipeline.py::TestFullPipeline::test_complete_prediction_pipeline
+0.01s call     tests/e2e/test_full_pipeline.py::TestFullPipeline::test_error_handling_pipeline
+0.01s setup    tests/e2e/test_full_pipeline.py::TestBusinessScenarios::test_model_deployment_scenario
+0.01s setup    tests/e2e/test_full_pipeline.py::TestBusinessScenarios::test_daily_operation_scenario
+[33m================= [32m7 passed[0m, [33m[1m509 warnings[0m[33m in 147.06s (0:02:27)[0m[33m ==================[0m
+rc=0

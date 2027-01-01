@@ -6,14 +6,17 @@
 合并：--no-ff 合并 eng/quality-20270101（84cfdf5 → 合并提交 3846eac）与
       research/radical-eve-20270101（47296f1 → 合并提交 75eedce）
 
-files: 41（不含本文件）
-bytes: 531247
+files: 42（不含本文件）
+bytes: 534686
 
 分组：
-  根                2 files    ~10 KB   本清单 + PUSH_RECORD_20270101.md（合并/门禁/推送交接记录）
+  根                2 files    ~11 KB   本清单 + PUSH_RECORD_20270101.md（合并/门禁/推送交接记录）
   daily_loop/      20 files   319300 bytes  日循环运行报告、六段清单、样本外、当期预测、逐期对账 JSON/CSV、关键日志摘录、环境快照
   engineering/      9 files    79954 bytes  门禁实测表、门控分级、质量梳理、落地轨 diff、性能实测、宽泛 except 逐文件对账、落地轨分支侧推送记录
-  engineering/gates/ 11 files 124319 bytes  本轮合并后重跑的门禁原始日志（ruff / big_file / broad_except / runtime_vcs / pytest / e2e / smoke / main 入口 / bundle 校验）
+  engineering/gates/ 12 files 127758 bytes  本轮合并后重跑的门禁原始日志（ruff / big_file / broad_except / runtime_vcs / pytest / e2e / smoke / main 入口 / bundle 校验）
+
+入库说明：`.gitignore:52 *.log` 会命中本目录的 13 个 `.log` 证据文件，
+按仓库既有做法（"结果/证据命中 .gitignore 时强制入库"）用 `git add -f` 强制入库，不做例外豁免。
 
 有意排除（受仓库体积与既有惯例约束，原件仍在共享归档 /home/trae/pl5-archive/2027-01-01/daily_loop/）：
   daily_core.log                  4005892 bytes  全量日志 40806 行；仓库只留 key_log_extract.txt
@@ -52,6 +55,7 @@ bcf720ecfe4eba7b4dde5b8dc9b5c9f916b3c5491fb4ad0a357df873438dab72  15589  enginee
 50e2348c7eb6b0bf8783c8daf9e4a06d970e68b41d31b867b27c83fdde014a49  5030  engineering/GATES_20270101.md
 219e5665e5a39f7ff8551da206a0bcbaae5f7855c6df8ed2c3e7472a86285f0c  496  engineering/gates/big_file.log
 e120dff4823b9d1a29375566999d15e7bff4f135fa3883cd0cbec4172b8ac1a4  285  engineering/gates/broad_except.log
+a07c22f05d8ec08b7834d19954460f4e984e6fad1dc50f1f557a902ef2a3e579  3439  engineering/gates/bundle_verify_main.log
 0f1c3ac77ce6c1c29821c2ad6f970dd77ac46cae7b2fa2952419977e5ca888a0  43180  engineering/gates/e2e_full_pipeline.log
 6da8b9d376add28f8eeb39eac8a99d47d0bf764a2596fdc4cad1edcd75c5d08f  5115  engineering/gates/pytest_equiv.log
 df7f5ce2d91d666df691e8d06a96baa7ac7ba608deea056c50939fa5c2f5affd  69751  engineering/gates/pytest_related.log

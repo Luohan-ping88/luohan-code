@@ -1,0 +1,49 @@
+### equivalence test
+[1m============================= test session starts ==============================[0m
+platform linux -- Python 3.12.14, pytest-9.1.1, pluggy-1.6.0
+rootdir: /workspace/luohan-code-omfj5suk
+configfile: pytest.ini
+plugins: anyio-4.16.0, cov-7.0.0
+
+[1m----------------------------- live log collection ------------------------------[0m
+23:50:50 [[32mINFO[0m] PL5.src.core.monitoring.performance_monitor: 性能监控器初始化完成
+collected 15 items
+
+tests/unit/test_mamba_forward_equivalence.py::TestSSMForwardBitwiseEquivalence::test_forward_matches_reference_bitwise[1] 
+[1m-------------------------------- live log setup --------------------------------[0m
+23:50:51 [[32mINFO[0m] PL5.src.core.adaptive.orientation_head: [orientation_head] 影子模块加载(旁路影子管道, 默认 enabled=false)
+23:50:52 [[33mWARNING[0m] PL5.monitor.agent_monitor: [agent_monitor.py:L32] agent_framework 未安装(可选依赖), 回退尝试 src.agents.orchestrator: ModuleNotFoundError("No module named 'agent_framework'")
+23:50:52 [[32mINFO[0m] PL5.src.research.logic_registry: registered logic: empirical_frequency (tags=['baseline', 'frequency'])
+23:50:52 [[32mINFO[0m] PL5.src.research.logic_registry: registered logic: recency_weighted_frequency (tags=['theory', 'recency'])
+23:50:52 [[32mINFO[0m] PL5.src.research.logic_registry: registered logic: production_archive_baseline (tags=['baseline', 'production'])
+[32mPASSED[0m[32m                                                                   [  6%][0m
+tests/unit/test_mamba_forward_equivalence.py::TestSSMForwardBitwiseEquivalence::test_forward_matches_reference_bitwise[2] [32mPASSED[0m[32m [ 13%][0m
+tests/unit/test_mamba_forward_equivalence.py::TestSSMForwardBitwiseEquivalence::test_forward_matches_reference_bitwise[3] [32mPASSED[0m[32m [ 20%][0m
+tests/unit/test_mamba_forward_equivalence.py::TestSSMForwardBitwiseEquivalence::test_forward_matches_reference_bitwise[4] [32mPASSED[0m[32m [ 26%][0m
+tests/unit/test_mamba_forward_equivalence.py::TestSSMForwardBitwiseEquivalence::test_forward_matches_reference_bitwise[7] [32mPASSED[0m[32m [ 33%][0m
+tests/unit/test_mamba_forward_equivalence.py::TestSSMForwardBitwiseEquivalence::test_forward_matches_reference_bitwise[30] [32mPASSED[0m[32m [ 40%][0m
+tests/unit/test_mamba_forward_equivalence.py::TestSSMForwardBitwiseEquivalence::test_forward_matches_reference_bitwise[64] [32mPASSED[0m[32m [ 46%][0m
+tests/unit/test_mamba_forward_equivalence.py::TestSSMForwardBitwiseEquivalence::test_forward_is_pure_repeatable [32mPASSED[0m[32m [ 53%][0m
+tests/unit/test_mamba_forward_equivalence.py::TestSSMForwardBitwiseEquivalence::test_same_seed_same_weights_same_output [32mPASSED[0m[32m [ 60%][0m
+tests/unit/test_mamba_forward_equivalence.py::TestSSMForwardBitwiseEquivalence::test_conv_padding_head_matches_reference [32mPASSED[0m[32m [ 66%][0m
+tests/unit/test_mamba_forward_equivalence.py::TestBlockAndPredictorBitwiseEquivalence::test_mamba_block_forward_unchanged [32mPASSED[0m[32m [ 73%][0m
+tests/unit/test_mamba_forward_equivalence.py::TestBlockAndPredictorBitwiseEquivalence::test_predict_proba_unchanged [32mPASSED[0m[32m [ 80%][0m
+tests/unit/test_mamba_forward_equivalence.py::TestBlockAndPredictorBitwiseEquivalence::test_predict_proba_repeatable_same_weights [32mPASSED[0m[32m [ 86%][0m
+tests/unit/test_mamba_forward_equivalence.py::TestLayerNormAlreadyVectorized::test_block_layer_norm_matches_rowwise [32mPASSED[0m[32m [ 93%][0m
+tests/unit/test_mamba_forward_equivalence.py::TestLayerNormAlreadyVectorized::test_predictor_layer_norm_matches_rowwise [32mPASSED[0m[32m [100%][0m
+
+【O-8 生产零写入哨兵】硬失败项 0 / 共享写槽追加 0 / 观察 0
+
+============================= slowest 10 durations =============================
+2.20s setup    tests/unit/test_mamba_forward_equivalence.py::TestSSMForwardBitwiseEquivalence::test_forward_matches_reference_bitwise[1]
+0.01s call     tests/unit/test_mamba_forward_equivalence.py::TestSSMForwardBitwiseEquivalence::test_forward_matches_reference_bitwise[64]
+0.01s call     tests/unit/test_mamba_forward_equivalence.py::TestLayerNormAlreadyVectorized::test_predictor_layer_norm_matches_rowwise
+0.01s call     tests/unit/test_mamba_forward_equivalence.py::TestLayerNormAlreadyVectorized::test_block_layer_norm_matches_rowwise
+0.01s call     tests/unit/test_mamba_forward_equivalence.py::TestSSMForwardBitwiseEquivalence::test_forward_matches_reference_bitwise[2]
+0.01s call     tests/unit/test_mamba_forward_equivalence.py::TestSSMForwardBitwiseEquivalence::test_forward_is_pure_repeatable
+0.01s setup    tests/unit/test_mamba_forward_equivalence.py::TestLayerNormAlreadyVectorized::test_predictor_layer_norm_matches_rowwise
+0.01s call     tests/unit/test_mamba_forward_equivalence.py::TestSSMForwardBitwiseEquivalence::test_forward_matches_reference_bitwise[30]
+
+(2 durations < 0.005s hidden.  Use -vv to show these durations.)
+[32m============================= [32m[1m15 passed[0m[32m in 13.15s[0m[32m ==============================[0m
+rc=0

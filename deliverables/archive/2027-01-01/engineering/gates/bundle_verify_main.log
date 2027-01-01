@@ -1,0 +1,59 @@
+### bundle create --all
+rc=0
+### list-heads
+84cfdf56393a8abc7e81d42975a6f0e7b3474b42 refs/heads/eng/quality-20270101
+f786ddeb4e3b9b694a4640990cef3529c7a5d767 refs/heads/main
+47296f17e7a07cc92b64ba6c16b297c5fd5a37a4 refs/heads/research/radical-eve-20270101
+b4ceb3fe9eb64eaac31c1fcd55d471f7dcce624d refs/heads/trae/agent-8ec3d86b1be0514f
+b4ceb3fe9eb64eaac31c1fcd55d471f7dcce624d refs/remotes/origin/HEAD
+b4ceb3fe9eb64eaac31c1fcd55d471f7dcce624d refs/remotes/origin/main
+f786ddeb4e3b9b694a4640990cef3529c7a5d767 HEAD
+rc=0
+### verify
+/home/trae/pl5-archive/2027-01-01/engineering/main-20270101-all.bundle 可以
+这个归档包中含有 7 个引用：
+84cfdf56393a8abc7e81d42975a6f0e7b3474b42 refs/heads/eng/quality-20270101
+f786ddeb4e3b9b694a4640990cef3529c7a5d767 refs/heads/main
+47296f17e7a07cc92b64ba6c16b297c5fd5a37a4 refs/heads/research/radical-eve-20270101
+b4ceb3fe9eb64eaac31c1fcd55d471f7dcce624d refs/heads/trae/agent-8ec3d86b1be0514f
+b4ceb3fe9eb64eaac31c1fcd55d471f7dcce624d refs/remotes/origin/HEAD
+b4ceb3fe9eb64eaac31c1fcd55d471f7dcce624d refs/remotes/origin/main
+f786ddeb4e3b9b694a4640990cef3529c7a5d767 HEAD
+这个归档包记录一个完整历史。
+该归档包使用的哈希算法：sha1
+rc=0
+### size
+-rw-r--r-- 1 trae trae 36815968  1月  1 23:57 /home/trae/pl5-archive/2027-01-01/engineering/main-20270101-all.bundle
+### sha256
+f6c6c4bc47146fabfc79d98fb59c234e665b44e4c5d8d90f27e29ccb3d42dc64  /home/trae/pl5-archive/2027-01-01/engineering/main-20270101-all.bundle
+### clone --no-local from bundle
+提示： 可以通过以下命令重命名刚创建的分支：
+提示：
+提示： 	git branch -m <name>
+正在更新文件:  76% (2094/2749)正在更新文件:  77% (2117/2749)正在更新文件:  78% (2145/2749)正在更新文件:  79% (2172/2749)正在更新文件:  80% (2200/2749)正在更新文件:  81% (2227/2749)正在更新文件:  82% (2255/2749)正在更新文件:  83% (2282/2749)正在更新文件:  84% (2310/2749)正在更新文件:  85% (2337/2749)正在更新文件:  86% (2365/2749)正在更新文件:  87% (2392/2749)正在更新文件:  88% (2420/2749)正在更新文件:  89% (2447/2749)正在更新文件:  90% (2475/2749)正在更新文件:  91% (2502/2749)正在更新文件:  92% (2530/2749)正在更新文件:  93% (2557/2749)正在更新文件:  94% (2585/2749)正在更新文件:  95% (2612/2749)正在更新文件:  96% (2640/2749)正在更新文件:  97% (2667/2749)正在更新文件:  98% (2695/2749)正在更新文件:  99% (2722/2749)正在更新文件: 100% (2749/2749)正在更新文件: 100% (2749/2749), 完成.
+rc=0
+### HEAD sha
+f786ddeb4e3b9b694a4640990cef3529c7a5d767
+### branch
+main
+### commit count
+428
+### refs
+refs/heads/main f786dde
+refs/remotes/origin/HEAD f786dde
+refs/remotes/origin/eng/quality-20270101 84cfdf5
+refs/remotes/origin/main f786dde
+refs/remotes/origin/research/radical-eve-20270101 47296f1
+refs/remotes/origin/trae/agent-8ec3d86b1be0514f b4ceb3f
+### merge commits
+75eedce 3846eac 47296f1 merge(2027-01-01): --no-ff 合并 research/radical-eve-20270101（B33-B38 激进探索轮，纯增量交付物）
+3846eac b4ceb3f 84cfdf5 merge(2027-01-01): --no-ff 合并 eng/quality-20270101（Mamba SSM 前向向量化，逐位等价 1.39-1.62x）
+d35856b 4573488 36cb8eb merge eng/quality-20261231: 日循环指纹复用（门控 7/7 PASS）
+### tracked files
+2749
+### key paths
+research pkg OK
+19
+merge test OK
+### compileall
+compileall rc=0

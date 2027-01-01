@@ -1,0 +1,18 @@
+[B-b1] resolution law done (1s)
+[B-b3] selection inflation done (13s)
+[B-b6] reliability curve done (24s)
+[B-b4] split-half done (33s)
+[fault] eps=0.00 A=1.0000 bound_lo=1.0000 viol=0
+[fault] eps=0.02 A=0.9648 bound_lo=0.8354 viol=0
+[fault] eps=0.05 A=0.9127 bound_lo=0.6207 viol=0
+[fault] eps=0.10 A=0.8358 bound_lo=0.2388 viol=0
+[fault] eps=0.20 A=0.6696 bound_lo=-0.4466 viol=0
+[fault] eps=0.50 A=0.3362 bound_lo=-1.9669 viol=0
+[fault] revised fault curve done (46s)
+[w2] wrote /workspace/luohan-code-vrad3rxt/deliverables/radical_eve_20270101/results/w2_comparable_floor.json (46.5s)
+  PASS B-b1_sd_law_r2_ge_0.9
+  PASS B-b2_m_eff_over_n_same_order
+  PASS B-b3_selection_inflation_err_le_30pct
+  PASS B-b4_split_half_removes_bias_ge_0.02
+  PASS B-b5_split_half_det_power_ge_0.99
+  FAIL B-b6_comparable_lt_1e4_width_gt_0.2

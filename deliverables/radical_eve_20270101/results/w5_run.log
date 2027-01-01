@@ -1,0 +1,10 @@
+[E-e1] AFF real: consistent=False
+[E-e2] QUAD real: consistent=False cert={'p2': {'index': 0, 'reason': 'v_p(x)=2 > v_p(y)=1 ⇒ 无解', 'x': 12, 'y': 14}, 'p5': {'index': 1, 'reason': '第 1 条约束与既有候选集矛盾（模 5^5）', 'x': 1138, 'y': 1517, 'p': 5}, 'n_pairs': 400}
+[E-e3] collisions order1={'contexts': 7539, 'repeats': 286, 'conflicts': 286, 'n_transitions': 7825, 'deterministic_class_refuted': True} order2={'contexts': 7824, 'repeats': 0, 'conflicts': 0, 'n_transitions': 7824, 'deterministic_class_refuted': False}
+[E-e4] control affine={'consistent': True, 'n_solutions': None, 'p2_candidates': [(5, 5)], 'p5_candidates': [(37, 5)]}
+[E-e4] control quad={'consistent': True, 'a': 137, 'b': 911, 'c': 7, 'a_determined_mod': 10, 'pool': 'all'}
+[w5] wrote /workspace/luohan-code-vrad3rxt/deliverables/radical_eve_20270101/results/w5_algebraic_refutation.json
+  PASS E-e1_affine_exactly_refuted
+  PASS E-e2_quadratic_exactly_refuted
+  FAIL E-e3_prereg_repeats_lt50_nonrefutable
+  PASS E-e4_solver_positive_control

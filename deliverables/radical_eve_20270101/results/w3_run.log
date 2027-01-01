@@ -1,0 +1,9 @@
+[C-c1] real max_log_e=2.6757 reject_joint=0 reject_single=0
+[C-c2] iid controls: reject_joint=0 reject_single=14
+[C-c3] power compare done
+[w3] wrote /workspace/luohan-code-vrad3rxt/deliverables/radical_eve_20270101/results/w3_eproc_multiplicity.json
+  PASS C-c1_real_zero_reject_at_ln300
+  PASS C-c2_iid_controls_zero_reject
+  FAIL C-c3_mixture_faster_than_fixed_at_acc0.12
+  PASS C-c4_anytime_ub_ge_0.10_all_rules
+  FAIL C-c5_uncorrected_ln20_at_least_one_reject

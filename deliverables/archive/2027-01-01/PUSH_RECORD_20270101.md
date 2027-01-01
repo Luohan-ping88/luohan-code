@@ -92,7 +92,7 @@ git fetch /home/trae/pl5-archive/2027-01-01/research/branch.bundle \
 
 | 产物 | 路径 | 校验 |
 |---|---|---|
-| 自足 bundle（本轮收口） | `/home/trae/pl5-archive/2027-01-01/engineering/main-20270101-all.bundle` | `git bundle create --all`；空目录克隆见 `deliverables/archive/2027-01-01/engineering/gates/bundle_verify_main.log` |
+| 自足 bundle（本轮收口） | `/home/trae/pl5-archive/2027-01-01/engineering/main-20270101-all.bundle` | `git bundle create --all`；空目录克隆校验日志见共享归档 `/home/trae/pl5-archive/2027-01-01/engineering/BUNDLE_VERIFY_MAIN_20270101.log`（不入库，避免日志记录 HEAD 造成的自引用循环） |
 | 日循环运行报告与对账 | `deliverables/archive/2027-01-01/daily_loop/`（20 份） | 与共享归档逐字节一致（`ARCHIVE_META.txt` 有 sha256） |
 | 门禁原始日志 | `deliverables/archive/2027-01-01/engineering/gates/` | 本轮实测原样落盘 |
 

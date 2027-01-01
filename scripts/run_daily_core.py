@@ -85,7 +85,16 @@ def build_features(df):
     )
     cols = [c for c in feats.columns if c not in LABELS]
     cols, ridealong = purge_ridealong_from_contract(cols)
-    return feats, cols, {"feature_selection": best, "ridealong_dropped": len(ridealong)}
+    # 【2027-01-01】和尾策略接入（默认关闭）：由 strategy_adaptation.sum_tail 控制，
+    # 关闭时列集与数值零变化；启用时在契约净化后追加和尾列并并入训练/推理列。
+    from src.core.adaptive.sum_tail_strategy import integrate as _integrate_sum_tail
+
+    feats, cols, sum_tail_meta = _integrate_sum_tail(feats, cols)
+    return feats, cols, {
+        "feature_selection": best,
+        "ridealong_dropped": len(ridealong),
+        "sum_tail": sum_tail_meta,
+    }
 
 
 def evaluate_oos(df, feats, cols, holdout: int) -> dict:
@@ -301,6 +310,26 @@ def main() -> int:
         "path": str(pred_path.relative_to(ROOT)),
         "elapsed_sec": round(time.time() - t, 1),
     }
+
+    # ── 5.5 和尾策略闭环回封（默认关闭；仅策略 enabled 时落盘，避免污染）──
+    from src.core.adaptive.sum_tail_strategy import feedback as _sum_tail_feedback
+    from src.core.adaptive.sum_tail_strategy import is_enabled as _sum_tail_enabled
+
+    _sum_tail_meta = {"enabled": _sum_tail_enabled()}
+    if _sum_tail_meta["enabled"]:
+        _fb = _sum_tail_feedback(
+            {
+                "gates": (oos or {}).get("gates", {}),
+                "metrics": {"overall_top8_coverage": (oos or {}).get("overall_top8_coverage")},
+                "adopted": (oos or {}).get("verdict") == "EDGE_CANDIDATE_REQUIRES_GATE",
+                "reason": str((oos or {}).get("verdict", "")),
+            },
+            score=(oos or {}).get("overall_top8_coverage"),
+            cycle=ts,
+            target_period=int(next_period),
+        )
+        _sum_tail_meta.update({"gate_state": _fb.get("gate_state"), "ledger": _fb.get("ledger")})
+        manifest["stages"]["sum_tail_feedback"] = _sum_tail_meta
 
     # ── 6. 报告 ────────────────────────────────────────────────
     t = time.time()

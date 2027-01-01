@@ -276,6 +276,8 @@ class ModelConfig:
                 "epsilon": 0.15,
                 "temperature": 0.05,
                 "known_strategies": ["rfe", "auto", "ensemble", "thompson", "conservative"],
+                # 【2027-01-01】和尾策略：默认关闭，客户策略启用后接入训练/推理并闭环回封。
+                "sum_tail": {"enabled": False, "min_periods": 60, "windows": [30, 150, 500]},
             },
             "interpreter": {
                 "enabled": True,

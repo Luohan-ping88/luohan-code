@@ -213,6 +213,12 @@ strategy_adaptation:
   - ensemble
   - thompson
   - conservative
+  # 【2027-01-01】和尾（和值 mod 10）策略接入开关。默认关闭以沿用「过门才启用」
+  # 纪律；客户策略启用后，和尾列在契约净化后接入训练/推理，并把门控+台账回封。
+  sum_tail:
+    enabled: false
+    min_periods: 60
+    windows: [30, 150, 500]
 interpreter:
   enabled: true
   sample_size: 400

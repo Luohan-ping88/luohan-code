@@ -267,3 +267,124 @@ def test_process_metrics_target_period_resets_across_year(tmp_path, monkeypatch)
     assert snap["last_period"] == "2026351"
     assert snap["target_period"] == "2027001"
 
+
+# ── 跨年枚举器 iter_canonical_periods 直接边界锁 ──────────────────────
+class TestIterCanonicalPeriods:
+    """``iter_canonical_periods`` 是本次跨年修复的核心枚举器。
+
+    归档断号闸门 / 审计 / 冷启动都依赖它「按 YYYYNNN 逐年枚举、跨年从 001 起」；
+    一旦退回 ``range(int)`` 或边界算错，2027 首期起每晚对账都会臆造 649 个幻影
+    断号并 fail。这里直接锁它的边界语义（此前只被 check_archive_gap 间接覆盖）。
+    """
+
+    def test_invalid_or_reversed_range_yields_nothing(self):
+        import scripts.prediction_archive as pa
+
+        assert list(pa.iter_canonical_periods("x", 10)) == []
+        assert list(pa.iter_canonical_periods(2027001, 2026351)) == []
+
+    def test_same_year_is_contiguous(self):
+        import scripts.prediction_archive as pa
+
+        assert list(pa.iter_canonical_periods(2026348, 2026351)) == [
+            2026348,
+            2026349,
+            2026350,
+            2026351,
+        ]
+
+    def test_cross_year_boundary_has_no_phantom_sequence(self):
+        """2026351 → 2027001：绝不得枚举出 2026352…2027000 的幻影期号。"""
+        import scripts.prediction_archive as pa
+
+        seq = list(pa.iter_canonical_periods(2026351, 2027001))
+        assert seq == [2026351, 2027001]
+        assert not any(2026352 <= p <= 2027000 for p in seq)
+
+    def test_multi_year_stays_sorted_and_fills_by_calendar(self):
+        import scripts.prediction_archive as pa
+
+        seq = list(pa.iter_canonical_periods(2025350, 2027001))
+        assert seq[0] == 2025350 and seq[-1] == 2027001
+        assert 2026001 in seq, "中间完整年份必须从 001 起枚举"
+        assert 2026352 not in seq, "2026 年内序号上限应取开奖日历总数，不臆造"
+        assert seq == sorted(set(seq)), "枚举结果必须升序且无重复"
+
+    def test_unparsable_present_entries_are_ignored(self):
+        import scripts.prediction_archive as pa
+
+        assert list(pa.iter_canonical_periods(2026350, 2026351, ["bad", object()])) == [
+            2026350,
+            2026351,
+        ]
+
+    def test_calendar_unavailable_falls_back_without_phantom(self, monkeypatch):
+        """开奖日历不可用 ⇒ 该年按「已观测上限」处理，宁可少报也不臆造幻影期号。"""
+        import scripts.prediction_archive as pa
+        import src.core.adaptive.period_calendar as pc
+
+        monkeypatch.setattr(pc, "seq_within_year", lambda _d: (_ for _ in ()).throw(RuntimeError("no cal")))
+        assert pa._draw_days_in_year(2026) == 0
+        # 无法得知 2026 年内上限 ⇒ 该年尾部不枚举（宁可少报 2026351，也不臆造幻影期号）
+        assert list(pa.iter_canonical_periods(2026351, 2027001)) == [2027001]
+
+
+# ── 连续性体检的下一期推算回退边界 ────────────────────────────────────
+def _load_continuity():
+    sys.path.insert(0, str(_REPO / "scripts"))
+    import check_prediction_archive_continuity as cac
+
+    return cac
+
+
+class TestExpectedNextPeriod:
+    """``expected_next_period``：有 7 位末行+日期走开奖日历，其余保守 +1。
+
+    回退分支决定体检脚本在缺 history / 合成小期号 / 末行不匹配时是否误报，
+    此前只有「正常跨年 rollover」这一条被 CLI 用例间接覆盖。
+    """
+
+    def test_without_history_falls_back_to_plus_one(self):
+        cac = _load_continuity()
+        assert cac.expected_next_period(2026351, None) == 2026352
+
+    def test_synthetic_small_period_never_uses_calendar(self, tmp_path):
+        cac = _load_continuity()
+        hist = tmp_path / "july.txt"
+        hist.write_text("12345 2026-12-31 1 2 3 4 5\n", encoding="utf-8")
+        assert cac.expected_next_period(12345, hist) == 12346
+
+    def test_mismatched_history_tail_falls_back(self, tmp_path):
+        cac = _load_continuity()
+        hist = tmp_path / "stale.txt"
+        hist.write_text("2026350 2026-12-30 1 2 3 4 5\n", encoding="utf-8")
+        assert cac.expected_next_period(2026351, hist) == 2026352
+
+    def test_matching_history_tail_uses_draw_calendar(self, tmp_path):
+        cac = _load_continuity()
+        hist = tmp_path / "fresh.txt"
+        hist.write_text(
+            "2026350 2026-12-30 1 2 3 4 5\n2026351 2026-12-31 1 2 3 4 5\n",
+            encoding="utf-8",
+        )
+        assert cac.expected_next_period(2026351, hist) == 2027001
+
+    def test_unreadable_history_falls_back_to_plus_one(self, tmp_path):
+        """history 不可读（如传了目录）时不得抛出，保守回退 +1。"""
+        cac = _load_continuity()
+        assert cac.expected_next_period(2026351, tmp_path) == 2026352
+
+
+# ── 邮件「基于数据」单期边界 ──────────────────────────────────────────
+def test_email_single_period_shows_single_not_degenerate_range():
+    """首期==最新期（仅一期样本）时必须是「第X期」，不得显示「第X期至X期」。"""
+    from src.app.email_sender import generate_html_report
+
+    preds = {
+        p: {"top_k": list(range(8)), "probabilities": [0.1] * 8}
+        for p in _POSITIONS
+    }
+    html = generate_html_report("2027001", preds, {}, 300, "2027001", "2027001")
+    assert "第2027001期" in html
+    assert "第2027001期至2027001期" not in html
+

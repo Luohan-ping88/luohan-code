@@ -1,0 +1,570 @@
+{
+  "generated_at": "2027-01-01T23:46:36+08:00",
+  "training_data": {
+    "path": "/home/trae/pl5-run-20270101/repo/data/processed/pl5_processed.csv",
+    "rows": 7826,
+    "first_period": "2004001",
+    "last_period": "2026351",
+    "first_date": "2004-11-14",
+    "last_date": "2026-12-31",
+    "duplicate_periods": 0,
+    "continuity_gaps": []
+  },
+  "upstream": {
+    "check": "checked_at=2027-01-01T23:22:28+08:00\nhttp_code=200 time_total=0.100417 size_download=367328",
+    "snapshot_file": "/home/trae/pl5-run-20270101/upstream_pl5_asc_20270101.txt",
+    "latest_line": {
+      "period": "2027001",
+      "date": "2027-01-01",
+      "digits": [
+        0,
+        4,
+        2,
+        9,
+        0
+      ],
+      "full_number": "23742974"
+    },
+    "note": "上游本次实测可达（非 429）；日循环按任务指定离线口径运行，训练数据取仓库历史至 2026351。"
+  },
+  "prediction_archive": {
+    "path": "/home/trae/pl5-run-20270101/repo/data/archive/prediction_archive.json",
+    "periods": 245,
+    "first_period": "2026070",
+    "last_period": "2026319",
+    "period_gaps": [
+      [
+        "2026189",
+        "2026191"
+      ],
+      [
+        "2026201",
+        "2026204"
+      ],
+      [
+        "2026223",
+        "2026225"
+      ],
+      [
+        "2026232",
+        "2026234"
+      ]
+    ],
+    "sources": {
+      "backfill_walkforward": 120,
+      "email": 71,
+      "precomputed_reuse": 54
+    },
+    "valid_before_draw_periods": 125,
+    "backfill_excluded_periods": 120,
+    "actual_vs_training_mismatches": 0,
+    "actual_vs_training_mismatch_samples": [],
+    "stored_hits_vs_recomputed_mismatches": 0,
+    "stored_hits_mismatch_samples": []
+  },
+  "archive_metrics_all_periods": {
+    "periods": 245,
+    "obs_positions": 1225,
+    "overall_top8_coverage": 0.7828571428571428,
+    "overall_top5_coverage": 0.5004081632653061,
+    "overall_top3_coverage": 0.3159183673469388,
+    "overall_top1_coverage": 0.09224489795918367,
+    "per_position_top8": {
+      "wan": 0.7510204081632653,
+      "qian": 0.8,
+      "bai": 0.7714285714285715,
+      "shi": 0.8081632653061225,
+      "ge": 0.7836734693877551
+    },
+    "by_source": {
+      "backfill_walkforward": {
+        "periods": 120,
+        "top8_hits": 480,
+        "obs": 600,
+        "top8_coverage": 0.8
+      },
+      "email": {
+        "periods": 71,
+        "top8_hits": 269,
+        "obs": 355,
+        "top8_coverage": 0.7577464788732394
+      },
+      "precomputed_reuse": {
+        "periods": 54,
+        "top8_hits": 210,
+        "obs": 270,
+        "top8_coverage": 0.7777777777777778
+      }
+    },
+    "exact_log_score_periods": 143,
+    "exact_log_score_periods_valid_before_draw": 103,
+    "sum_ln10q_exact_all": 17.907007798277746,
+    "sum_ln10q_exact_valid_before_draw": -6.553150484097468,
+    "mean_ln10q_per_position_exact_valid_before_draw": -0.0127245640467912,
+    "e_value_exact_valid_before_draw": 0.0014256171317523492,
+    "note_log_score": "仅对 q_actual 精确可得（Top-8 命中或带 fused_probs）的期计算；回溯补录 120 期 predicted_at 晚于开奖，已从盘前合规口径剔除，不纳入有效性结论。"
+  },
+  "drift_checks": {
+    "actual_vs_training_mismatches": 0,
+    "stored_hits_vs_recomputed_mismatches": 0,
+    "training_data_duplicates_or_gaps": false,
+    "period_alignment_shift_test_diagnostic": {
+      "-1": {
+        "top8_coverage": 0.819592,
+        "obs": 1225,
+        "note": "诊断项：shift!=0 偏高源于模型对历史输入的记忆，不代表期号错位漂移"
+      },
+      "0": {
+        "top8_coverage": 0.782857,
+        "obs": 1225,
+        "note": "诊断项：shift!=0 偏高源于模型对历史输入的记忆，不代表期号错位漂移"
+      },
+      "1": {
+        "top8_coverage": 0.790204,
+        "obs": 1225,
+        "note": "诊断项：shift!=0 偏高源于模型对历史输入的记忆，不代表期号错位漂移"
+      }
+    },
+    "alignment_drift_detected": false,
+    "valid_before_draw_overall_top8": 0.7664,
+    "valid_before_draw_recent_30_top8": 0.7866666666666667,
+    "valid_before_draw_recent_30_delta": 0.020266666666666766,
+    "valid_before_draw_recent_vs_overall_z": 0.23699361476150788,
+    "temporal_drift_detected": false,
+    "valid_before_draw_first_half_top8": 0.7645161290322581,
+    "valid_before_draw_second_half_top8": 0.7682539682539682,
+    "archive_period_gaps": [
+      [
+        "2026189",
+        "2026191"
+      ],
+      [
+        "2026201",
+        "2026204"
+      ],
+      [
+        "2026223",
+        "2026225"
+      ],
+      [
+        "2026232",
+        "2026234"
+      ]
+    ],
+    "archive_trailing_gap": {
+      "archive_last_period": "2026319",
+      "training_data_last_period": "2026351",
+      "periods_after_archive_not_covered_by_archive": 31,
+      "unmatched_sample": [
+        "2026320",
+        "2026321",
+        "2026322",
+        "2026323",
+        "2026324",
+        "2026348",
+        "2026350",
+        "2026351"
+      ]
+    }
+  },
+  "previous_prediction": {
+    "prediction_file": "/home/trae/pl5-run-20270101/repo/deliverables/nightly_20261231/daily_loop/prediction_2026349.json",
+    "period": "2026349",
+    "based_on_period": "2026348",
+    "actual_date": "2026-12-29",
+    "actual_digits": [
+      3,
+      3,
+      5,
+      1,
+      3
+    ],
+    "hits_top8": 5,
+    "hits_top5": 4,
+    "hits_top3": 4,
+    "positions": {
+      "wan": {
+        "actual": 3,
+        "in_top8": true,
+        "in_top5": true,
+        "in_top3": true,
+        "in_top1": false,
+        "rank": 2,
+        "q_actual": 0.10268802699879431,
+        "q_source": "top8_prob",
+        "contrib_ln10q": 0.026525341859956857,
+        "top8": [
+          2,
+          3,
+          5,
+          4,
+          1,
+          8,
+          0,
+          7
+        ]
+      },
+      "qian": {
+        "actual": 3,
+        "in_top8": true,
+        "in_top5": false,
+        "in_top3": false,
+        "in_top1": false,
+        "rank": 6,
+        "q_actual": 0.09969091184875031,
+        "q_source": "top8_prob",
+        "contrib_ln10q": -0.00309566815259527,
+        "top8": [
+          6,
+          1,
+          2,
+          7,
+          4,
+          3,
+          5,
+          8
+        ]
+      },
+      "bai": {
+        "actual": 5,
+        "in_top8": true,
+        "in_top5": true,
+        "in_top3": true,
+        "in_top1": false,
+        "rank": 3,
+        "q_actual": 0.10215485564125311,
+        "q_source": "top8_prob",
+        "contrib_ln10q": 0.02131966856826326,
+        "top8": [
+          2,
+          4,
+          5,
+          9,
+          8,
+          3,
+          7,
+          1
+        ]
+      },
+      "shi": {
+        "actual": 1,
+        "in_top8": true,
+        "in_top5": true,
+        "in_top3": true,
+        "in_top1": false,
+        "rank": 3,
+        "q_actual": 0.10134216088885435,
+        "q_source": "top8_prob",
+        "contrib_ln10q": 0.01333233699056033,
+        "top8": [
+          4,
+          5,
+          1,
+          0,
+          2,
+          3,
+          6,
+          8
+        ]
+      },
+      "ge": {
+        "actual": 3,
+        "in_top8": true,
+        "in_top5": true,
+        "in_top3": true,
+        "in_top1": true,
+        "rank": 1,
+        "q_actual": 0.1028370239375691,
+        "q_source": "top8_prob",
+        "contrib_ln10q": 0.027975257227435667,
+        "top8": [
+          3,
+          7,
+          2,
+          4,
+          9,
+          6,
+          1,
+          8
+        ]
+      }
+    },
+    "sum_ln10q": 0.08605693649362084,
+    "e_value": 1.0898683798226694,
+    "q_exact_all": true
+  },
+  "current_prediction": {
+    "prediction_file": "/home/trae/pl5-run-20270101/repo/results/prediction_2027001.json",
+    "period": "2027001",
+    "based_on_period": "2026351",
+    "actual_source": "upstream_http_snapshot",
+    "actual_date": "2027-01-01",
+    "actual_digits": [
+      0,
+      4,
+      2,
+      9,
+      0
+    ],
+    "hits_top8": 3,
+    "hits_top5": 2,
+    "hits_top3": 1,
+    "positions": {
+      "wan": {
+        "actual": 0,
+        "in_top8": false,
+        "in_top5": false,
+        "in_top3": false,
+        "in_top1": false,
+        "rank": null,
+        "q_actual": 0.09825144616635224,
+        "q_source": "fused_probs_shrunk",
+        "contrib_ln10q": -0.017640216096643367,
+        "top8": [
+          5,
+          2,
+          8,
+          4,
+          6,
+          3,
+          9,
+          7
+        ]
+      },
+      "qian": {
+        "actual": 4,
+        "in_top8": true,
+        "in_top5": true,
+        "in_top3": true,
+        "in_top1": false,
+        "rank": 2,
+        "q_actual": 0.10201165483356991,
+        "q_source": "top8_prob",
+        "contrib_ln10q": 0.019916883842866676,
+        "top8": [
+          7,
+          4,
+          3,
+          8,
+          2,
+          1,
+          6,
+          5
+        ]
+      },
+      "bai": {
+        "actual": 2,
+        "in_top8": true,
+        "in_top5": true,
+        "in_top3": false,
+        "in_top1": false,
+        "rank": 4,
+        "q_actual": 0.1010992023934969,
+        "q_source": "top8_prob",
+        "contrib_ln10q": 0.010932050724294923,
+        "top8": [
+          4,
+          5,
+          3,
+          2,
+          6,
+          8,
+          9,
+          1
+        ]
+      },
+      "shi": {
+        "actual": 9,
+        "in_top8": false,
+        "in_top5": false,
+        "in_top3": false,
+        "in_top1": false,
+        "rank": null,
+        "q_actual": 0.09879134886454662,
+        "q_source": "fused_probs_shrunk",
+        "contrib_ln10q": -0.012160147167784326,
+        "top8": [
+          5,
+          4,
+          0,
+          3,
+          8,
+          1,
+          7,
+          2
+        ]
+      },
+      "ge": {
+        "actual": 0,
+        "in_top8": true,
+        "in_top5": false,
+        "in_top3": false,
+        "in_top1": false,
+        "rank": 7,
+        "q_actual": 0.099052277832692,
+        "q_source": "top8_prob",
+        "contrib_ln10q": -0.00952241631146704,
+        "top8": [
+          3,
+          4,
+          6,
+          1,
+          2,
+          8,
+          0,
+          7
+        ]
+      }
+    },
+    "sum_ln10q": -0.008473845008733135,
+    "e_value": 0.9915619568181352,
+    "q_exact_all": true,
+    "top8_summary": {
+      "wan": {
+        "top8": [
+          5,
+          2,
+          8,
+          4,
+          6,
+          3,
+          9,
+          7
+        ],
+        "probs": [
+          0.102962,
+          0.102646,
+          0.10228,
+          0.101855,
+          0.100965,
+          0.100208,
+          0.099311,
+          0.09823
+        ]
+      },
+      "qian": {
+        "top8": [
+          7,
+          4,
+          3,
+          8,
+          2,
+          1,
+          6,
+          5
+        ],
+        "probs": [
+          0.103048,
+          0.102012,
+          0.101549,
+          0.100546,
+          0.10002,
+          0.099766,
+          0.098955,
+          0.098894
+        ]
+      },
+      "bai": {
+        "top8": [
+          4,
+          5,
+          3,
+          2,
+          6,
+          8,
+          9,
+          1
+        ],
+        "probs": [
+          0.102386,
+          0.102053,
+          0.102016,
+          0.101099,
+          0.099604,
+          0.099143,
+          0.09913,
+          0.09902
+        ]
+      },
+      "shi": {
+        "top8": [
+          5,
+          4,
+          0,
+          3,
+          8,
+          1,
+          7,
+          2
+        ],
+        "probs": [
+          0.102063,
+          0.101843,
+          0.101148,
+          0.100944,
+          0.100164,
+          0.099891,
+          0.0991,
+          0.098651
+        ]
+      },
+      "ge": {
+        "top8": [
+          3,
+          4,
+          6,
+          1,
+          2,
+          8,
+          0,
+          7
+        ],
+        "probs": [
+          0.102873,
+          0.101746,
+          0.101427,
+          0.101211,
+          0.100434,
+          0.100047,
+          0.099052,
+          0.098342
+        ]
+      }
+    },
+    "sum_tail_constraint": {
+      "applied": false,
+      "reason": "no_skill",
+      "skill": "NO_SKILL",
+      "edge_detected": false,
+      "force_apply": false,
+      "tail_probs": [
+        0.096502,
+        0.099102,
+        0.099088,
+        0.092623,
+        0.097782,
+        0.104271,
+        0.106874,
+        0.108158,
+        0.100383,
+        0.095217
+      ],
+      "tail_top1": 7,
+      "tail_top3": [
+        7,
+        6,
+        5
+      ],
+      "tail_top5": [
+        7,
+        6,
+        5,
+        8,
+        1
+      ],
+      "period": "2027001",
+      "model_trained_at": "2027-01-01T23:44:58+08:00",
+      "last_tail": 8
+    }
+  }
+}

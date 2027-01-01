@@ -1,0 +1,274 @@
+{
+  "prediction_file": "/home/trae/pl5-run-20270101/repo/results/prediction_2027001.json",
+  "period": "2027001",
+  "based_on_period": "2026351",
+  "actual_source": "upstream_http_snapshot",
+  "actual_date": "2027-01-01",
+  "actual_digits": [
+    0,
+    4,
+    2,
+    9,
+    0
+  ],
+  "hits_top8": 3,
+  "hits_top5": 2,
+  "hits_top3": 1,
+  "positions": {
+    "wan": {
+      "actual": 0,
+      "in_top8": false,
+      "in_top5": false,
+      "in_top3": false,
+      "in_top1": false,
+      "rank": null,
+      "q_actual": 0.09825144616635224,
+      "q_source": "fused_probs_shrunk",
+      "contrib_ln10q": -0.017640216096643367,
+      "top8": [
+        5,
+        2,
+        8,
+        4,
+        6,
+        3,
+        9,
+        7
+      ]
+    },
+    "qian": {
+      "actual": 4,
+      "in_top8": true,
+      "in_top5": true,
+      "in_top3": true,
+      "in_top1": false,
+      "rank": 2,
+      "q_actual": 0.10201165483356991,
+      "q_source": "top8_prob",
+      "contrib_ln10q": 0.019916883842866676,
+      "top8": [
+        7,
+        4,
+        3,
+        8,
+        2,
+        1,
+        6,
+        5
+      ]
+    },
+    "bai": {
+      "actual": 2,
+      "in_top8": true,
+      "in_top5": true,
+      "in_top3": false,
+      "in_top1": false,
+      "rank": 4,
+      "q_actual": 0.1010992023934969,
+      "q_source": "top8_prob",
+      "contrib_ln10q": 0.010932050724294923,
+      "top8": [
+        4,
+        5,
+        3,
+        2,
+        6,
+        8,
+        9,
+        1
+      ]
+    },
+    "shi": {
+      "actual": 9,
+      "in_top8": false,
+      "in_top5": false,
+      "in_top3": false,
+      "in_top1": false,
+      "rank": null,
+      "q_actual": 0.09879134886454662,
+      "q_source": "fused_probs_shrunk",
+      "contrib_ln10q": -0.012160147167784326,
+      "top8": [
+        5,
+        4,
+        0,
+        3,
+        8,
+        1,
+        7,
+        2
+      ]
+    },
+    "ge": {
+      "actual": 0,
+      "in_top8": true,
+      "in_top5": false,
+      "in_top3": false,
+      "in_top1": false,
+      "rank": 7,
+      "q_actual": 0.099052277832692,
+      "q_source": "top8_prob",
+      "contrib_ln10q": -0.00952241631146704,
+      "top8": [
+        3,
+        4,
+        6,
+        1,
+        2,
+        8,
+        0,
+        7
+      ]
+    }
+  },
+  "sum_ln10q": -0.008473845008733135,
+  "e_value": 0.9915619568181352,
+  "q_exact_all": true,
+  "top8_summary": {
+    "wan": {
+      "top8": [
+        5,
+        2,
+        8,
+        4,
+        6,
+        3,
+        9,
+        7
+      ],
+      "probs": [
+        0.102962,
+        0.102646,
+        0.10228,
+        0.101855,
+        0.100965,
+        0.100208,
+        0.099311,
+        0.09823
+      ]
+    },
+    "qian": {
+      "top8": [
+        7,
+        4,
+        3,
+        8,
+        2,
+        1,
+        6,
+        5
+      ],
+      "probs": [
+        0.103048,
+        0.102012,
+        0.101549,
+        0.100546,
+        0.10002,
+        0.099766,
+        0.098955,
+        0.098894
+      ]
+    },
+    "bai": {
+      "top8": [
+        4,
+        5,
+        3,
+        2,
+        6,
+        8,
+        9,
+        1
+      ],
+      "probs": [
+        0.102386,
+        0.102053,
+        0.102016,
+        0.101099,
+        0.099604,
+        0.099143,
+        0.09913,
+        0.09902
+      ]
+    },
+    "shi": {
+      "top8": [
+        5,
+        4,
+        0,
+        3,
+        8,
+        1,
+        7,
+        2
+      ],
+      "probs": [
+        0.102063,
+        0.101843,
+        0.101148,
+        0.100944,
+        0.100164,
+        0.099891,
+        0.0991,
+        0.098651
+      ]
+    },
+    "ge": {
+      "top8": [
+        3,
+        4,
+        6,
+        1,
+        2,
+        8,
+        0,
+        7
+      ],
+      "probs": [
+        0.102873,
+        0.101746,
+        0.101427,
+        0.101211,
+        0.100434,
+        0.100047,
+        0.099052,
+        0.098342
+      ]
+    }
+  },
+  "sum_tail_constraint": {
+    "applied": false,
+    "reason": "no_skill",
+    "skill": "NO_SKILL",
+    "edge_detected": false,
+    "force_apply": false,
+    "tail_probs": [
+      0.096502,
+      0.099102,
+      0.099088,
+      0.092623,
+      0.097782,
+      0.104271,
+      0.106874,
+      0.108158,
+      0.100383,
+      0.095217
+    ],
+    "tail_top1": 7,
+    "tail_top3": [
+      7,
+      6,
+      5
+    ],
+    "tail_top5": [
+      7,
+      6,
+      5,
+      8,
+      1
+    ],
+    "period": "2027001",
+    "model_trained_at": "2027-01-01T23:44:58+08:00",
+    "last_tail": 8
+  }
+}

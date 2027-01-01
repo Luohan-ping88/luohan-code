@@ -1,0 +1,66 @@
+# ARCHIVE_META · 2027-01-01 夜轮（合并与收口）
+
+源：/home/trae/pl5-archive/2027-01-01/（共享归档，内容原样复制，零改动）
+落库：deliverables/archive/2027-01-01/
+基线：远端 main = b4ceb3fe9eb64eaac31c1fcd55d471f7dcce624d（动手前 git ls-remote 复核）
+合并：--no-ff 合并 eng/quality-20270101（84cfdf5 → 合并提交 3846eac）与
+      research/radical-eve-20270101（47296f1 → 合并提交 75eedce）
+
+files: 41（不含本文件）
+bytes: 531247
+
+分组：
+  根                2 files    ~10 KB   本清单 + PUSH_RECORD_20270101.md（合并/门禁/推送交接记录）
+  daily_loop/      20 files   319300 bytes  日循环运行报告、六段清单、样本外、当期预测、逐期对账 JSON/CSV、关键日志摘录、环境快照
+  engineering/      9 files    79954 bytes  门禁实测表、门控分级、质量梳理、落地轨 diff、性能实测、宽泛 except 逐文件对账、落地轨分支侧推送记录
+  engineering/gates/ 11 files 124319 bytes  本轮合并后重跑的门禁原始日志（ruff / big_file / broad_except / runtime_vcs / pytest / e2e / smoke / main 入口 / bundle 校验）
+
+有意排除（受仓库体积与既有惯例约束，原件仍在共享归档 /home/trae/pl5-archive/2027-01-01/daily_loop/）：
+  daily_core.log                  4005892 bytes  全量日志 40806 行；仓库只留 key_log_extract.txt
+  upstream_pl5_asc_20270101.txt    367328 bytes  上游原始快照；仓库只留 upstream_check.txt / upstream_headers.txt 与对账 latest_line
+
+研究轨交付物未在本目录重复：已在 deliverables/radical_eve_20270101/（docs/code/data/results 共 29 份，
+由 research/radical-eve-20270101 分支自带入库），避免 19k 行重复。
+
+sha256  size  path
+ab1725dc61c045e65ad7325eaade68dbecdbbcbda3496c25400331b0fb044ff9  4459  daily_loop/current_prediction_scoring.json
+e45ff0c718c1a92b2f8ac98479b9a222e8fd6961e069e9e9700915870b9b58d0  1612  daily_loop/daily_report_2027001.md
+2d7d8e6d212c2fc50e0d5f98dc3583f8966b0d31e59e35f2c5c0629089eff07d  1983  daily_loop/daily_run_20270101_232141.json
+5f0c2001ff599c6de916b151708e0208a77248039f8d3a88f7629d618868371e  342  daily_loop/data_version.json
+ef86727733bf84ffa0420c973d7c9e1653d9b0325feb71155081806f333db8da  18356  daily_loop/key_log_extract.txt
+fa744590f9258f953ad8cb8badb0af6c4055d4e96c666eb875d674e09671b63e  1173  daily_loop/oos_validation_46a4a8758c2ec71d.json
+3617c8f4235ba0eacbfbbb9668d3d951a14588fb7471afa65ae2612492375fb9  560  daily_loop/pip_freeze.txt
+c31b935e3b6836e90d8166982552e7dbec7271556e71d962300f8b2a0307ca18  10996  daily_loop/pip_install.log
+3e1d9da013348ae79caba2f06130d2b57820ab0865edde10722f72661e81072a  8688  daily_loop/PL5_日循环运行报告_20270101.md
+3d16ba8584305b829e7ed26011416f9736344a0a465447a88f33391e45c69449  65916  daily_loop/prediction_2027001.json
+e583a5b132bbdc8c84bca57a80566670e0e82dc13eda4127fce2288f6ec8819d  2310  daily_loop/previous_prediction_reconciliation.json
+174271740f439227dec0e37c16b0e15e49540dc0124f83682eae52d4fc7bd2d4  26555  daily_loop/reconcile.py
+6b6da171ea4b613e6401999dcbe8a4040df9c54edec7d160aae28a4797cc53ee  41731  daily_loop/reconciliation_periods.csv
+347875fcea727de160b4bb62be0b7834f518c9563cde4164adce55755381c864  118550  daily_loop/reconciliation_positions.csv
+ca68d51b3a64277f223342d6040f2477dab25083280fa57b97aaf226f5ac1631  12624  daily_loop/reconciliation_summary.json
+9a8498fbcacfc85278de3c4b1508054d5fec4a0e273dd22bf82755a5956ae55c  183  daily_loop/run_meta.txt
+59f20034b39e2fc54a94863362ec3605d0d440415cac3150b7d64436b367b3e5  2514  daily_loop/sum_tail_model.json
+015f97ca1b885caf875c750b1f4d12fe60524e6b65f93b95d5d4b70c9d24c2cc  311  daily_loop/training_info.json
+2c171d743a9e344c54e3c1af73e2be33823eb363e03cd2efc2a3bc3b377a4d75  92  daily_loop/upstream_check.txt
+f4aa5ee97afb43c7ffd060ede209c6262d8b5b0fea35ed2ea63acb7b32cf65e8  345  daily_loop/upstream_headers.txt
+69b3c9f94fd0afd56862c81f0b59b9613e8b488175f31fafea02aa3b180a5726  515  engineering/bench_20270101.log
+2e6c959a90f209dfcd09f46fea0f782219a1cb13e03ddf0bf0ae4e91c1141271  15590  engineering/broad_except_per_file_current.json
+bcf720ecfe4eba7b4dde5b8dc9b5c9f916b3c5491fb4ad0a357df873438dab72  15589  engineering/broad_except_per_file_prev_round.json
+59d3c03e286524afcefe472e7fdd21e46021b5577a790170370d244796c0fb2f  11246  engineering/CHANGE_DIFF_20270101.patch
+04ca7c19dd037b40b9ff052b97d53cd824b8f5fa419882e79c99ee47178b0a9a  7978  engineering/gate_grading_20270101.json
+61d8dd40635e16a99d5bb005a8085f780421dd9fc83df06a7c5c03a06b0617a6  7320  engineering/GATE_GRADING_20270101.md
+50e2348c7eb6b0bf8783c8daf9e4a06d970e68b41d31b867b27c83fdde014a49  5030  engineering/GATES_20270101.md
+219e5665e5a39f7ff8551da206a0bcbaae5f7855c6df8ed2c3e7472a86285f0c  496  engineering/gates/big_file.log
+e120dff4823b9d1a29375566999d15e7bff4f135fa3883cd0cbec4172b8ac1a4  285  engineering/gates/broad_except.log
+0f1c3ac77ce6c1c29821c2ad6f970dd77ac46cae7b2fa2952419977e5ca888a0  43180  engineering/gates/e2e_full_pipeline.log
+6da8b9d376add28f8eeb39eac8a99d47d0bf764a2596fdc4cad1edcd75c5d08f  5115  engineering/gates/pytest_equiv.log
+df7f5ce2d91d666df691e8d06a96baa7ac7ba608deea056c50939fa5c2f5affd  69751  engineering/gates/pytest_related.log
+de094910af6942b31854b99fe82bd3bd347fbe048cd9aae369d7ab8461b3fe2e  1966  engineering/gates/pytest_smoke_baseline.log
+2627a841540631df7d1b8e8d8c99c63ce3e07f7416c1d32d1ee36a29fb5a3041  1900  engineering/gates/pytest_smoke.log
+3a1ce5b945da1ba525202808fc5eba21469017547f07551a3d631d5107d33941  41  engineering/gates/ruff_changed.log
+6b7ae79adb5252965bb6eda00ee760879000da65596bf30951d594709a6721cf  45  engineering/gates/ruff.log
+7d057d806f20e953513fd4fef94ee307a7e109197b4c7efa4f2d6e0b148ea836  76  engineering/gates/runtime_vcs.log
+98a956c19fc178630251ec2b01299eebe8cab723dedcbc9106e1a4fd4b3f326c  1464  engineering/gates/smoke_main.log
+99b9f4c500348840c135b287c88aa5465fb5b6e3ffdbb395810bce16f1bc353a  4337  engineering/PUSH_RECORD_20270101.md
+751784618449a78846366eb3b6f6bd4d4583b41205a65d686c3b738c9418668e  12349  engineering/QUALITY_REVIEW_20270101.md
+8db9bf98885a0c76d52c2c7d271c1d9c36794a8bb8e33b272944e31c1dfe314b  7674  PUSH_RECORD_20270101.md

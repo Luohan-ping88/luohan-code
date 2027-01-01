@@ -1,0 +1,79 @@
+{
+  "script": "scripts/run_daily_core.py",
+  "started_at": "2027-01-01T23:21:41+08:00",
+  "offline_mode": true,
+  "stages": {
+    "fetch": {
+      "status": "SUCCESS",
+      "rows": 7826,
+      "latest_period": "2026351",
+      "data_source": "local_offline",
+      "data_version": "20270101.232142",
+      "elapsed_sec": 0.5
+    },
+    "features": {
+      "status": "SUCCESS",
+      "matrix_shape": [
+        7826,
+        173
+      ],
+      "contract_cols": 151,
+      "meta": {
+        "feature_selection": {
+          "select_top": 171,
+          "feature_selection_method": "rfe"
+        },
+        "ridealong_dropped": 15,
+        "sum_tail": {
+          "enabled": false,
+          "added": []
+        }
+      },
+      "elapsed_sec": 134.3
+    },
+    "oos_validation": {
+      "status": "SUCCESS",
+      "path": "results/oos_validation_46a4a8758c2ec71d.json",
+      "fingerprint": "46a4a8758c2ec71d",
+      "reused": false,
+      "overall_top8_coverage": 0.805,
+      "verdict": "NO_EDGE",
+      "elapsed_sec": 645.8
+    },
+    "train": {
+      "status": "SUCCESS",
+      "feature_count": 151,
+      "fingerprint": "7fbd620c6d3afe89",
+      "reused": false,
+      "elapsed_sec": 615.7,
+      "sum_tail_constraint_model": {
+        "skill": "NO_SKILL",
+        "edge_detected": false,
+        "n_periods": 7826,
+        "oos": {
+          "n": 1565,
+          "nll_model": 2.307492,
+          "nll_uniform": 2.302585,
+          "delta_nll": 0.004907,
+          "top1_hit": 0.0971,
+          "top3_hit": 0.3016,
+          "top5_hit": 0.5112
+        }
+      }
+    },
+    "predict": {
+      "status": "SUCCESS",
+      "period": "2027001",
+      "path": "results/prediction_2027001.json",
+      "elapsed_sec": 0.7
+    },
+    "report": {
+      "status": "SUCCESS",
+      "path": "results/daily_report_2027001.md",
+      "email_status": "skipped:no_credentials_in_env",
+      "elapsed_sec": 0.0
+    }
+  },
+  "finished_at": "2027-01-01T23:44:59+08:00",
+  "total_elapsed_sec": 1397.2
+}

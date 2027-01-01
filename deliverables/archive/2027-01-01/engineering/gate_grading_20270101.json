@@ -1,0 +1,310 @@
+{
+  "round": "2027-01-01-nightly",
+  "branch": "eng/quality-20270101",
+  "thresholds": {
+    "alpha_land": 0.01,
+    "alpha_explore": 0.1,
+    "alpha_harm": 0.05,
+    "alpha_specificity": 0.05,
+    "target_power": 0.8,
+    "sigma_delta_nll": 0.2185,
+    "mme_prediction": 0.005,
+    "ni_margin": 0.005,
+    "min_effect_land": 0.005,
+    "clip_c": 1.0,
+    "bet_grid": [
+      0.5,
+      1.0,
+      2.0,
+      4.0
+    ],
+    "min_windows_land": 2,
+    "design_factor": 4.0,
+    "eng_log_margin": 0.1,
+    "eng_min_pairs": 20,
+    "eng_n_runs_for_determinism": 3,
+    "decision_utility_margin": 0.0,
+    "decision_cvar_alpha": 0.05,
+    "decision_min_periods": 30,
+    "theory_abs_tol": 1e-09,
+    "theory_rel_tol": 1e-06
+  },
+  "measurements": {
+    "latency_pairs": 30,
+    "latency_speedup_x": 1.618,
+    "determinism": {
+      "n_runs": 5,
+      "unique_outputs": 1
+    },
+    "digest": "aec75911cfd21467e2b1c9f8bb3fc0dc65c630ff5f47af89c9410c1e04ad6804",
+    "layer_norm": {
+      "block_forward_s": 0.0005706225050005287,
+      "layer_norm_s": 2.761535999991338e-05,
+      "share": 0.048395146980555546
+    },
+    "mde_at_n625": 0.021732,
+    "mde_at_n7826": 0.006141,
+    "mme_prediction": 0.005
+  },
+  "claims": [
+    {
+      "claim_id": "C1-eng-mamba-vectorize",
+      "type": "engineering",
+      "track": "land",
+      "verdict": "INCONCLUSIVE",
+      "reasons": [
+        "underpowered",
+        "evidence_insufficient"
+      ],
+      "checks": {
+        "determinism": true,
+        "stability": true,
+        "reproducibility": true,
+        "latency": false,
+        "latency_enough_pairs": true,
+        "memory": null
+      },
+      "stats": {
+        "margin_log_ratio": 0.1,
+        "determinism": {
+          "n_runs": 5,
+          "unique_outputs": 1
+        },
+        "stability": {
+          "cycles": 1,
+          "failures": 0
+        },
+        "latency": {
+          "n": 30,
+          "mean_log_ratio": -0.48159745,
+          "se": 0.00571868,
+          "ci90": [
+            -0.491314,
+            -0.471881
+          ],
+          "margin": 0.1,
+          "equivalent": false,
+          "direction": "improved",
+          "n_needed": null
+        }
+      },
+      "merge_allowed": false,
+      "merge_blocked_by": [
+        "INCONCLUSIVE"
+      ],
+      "naive_delta_nll_gate": {
+        "delta_nll": 0.0,
+        "note": "工程改动 ΔNLL=0 ⇒ 单一 NLL 门判「无显著改善/不成立」"
+      },
+      "manual_note": null
+    },
+    {
+      "claim_id": "C2-eng-layernorm-premise",
+      "type": "engineering",
+      "track": "explore",
+      "verdict": "INCONCLUSIVE",
+      "reasons": [
+        "evidence_insufficient",
+        "underpowered"
+      ],
+      "checks": {
+        "determinism": true,
+        "stability": true,
+        "reproducibility": true,
+        "latency": null,
+        "memory": null
+      },
+      "stats": {
+        "margin_log_ratio": 0.1,
+        "determinism": {
+          "n_runs": 5,
+          "unique_outputs": 1
+        },
+        "stability": {
+          "cycles": 1,
+          "failures": 0
+        }
+      },
+      "merge_allowed": true,
+      "merge_blocked_by": [],
+      "naive_delta_nll_gate": {
+        "delta_nll": 0.0,
+        "note": "该建议本身不改变分布，ΔNLL=0 ⇒ 单一尺子给「无效」但方向判断错误"
+      },
+      "manual_note": "_layer_norm 占 MambaBlock.forward 4.8%，且基线已是 axis=-1 整表归约；3-10x 主张不成立"
+    },
+    {
+      "claim_id": "C3-pred-bitwise-invariance",
+      "type": "prediction",
+      "track": "land",
+      "verdict": "INCONCLUSIVE",
+      "reasons": [
+        "evidence_insufficient",
+        "underpowered",
+        "unresolvable_at_feasible_n"
+      ],
+      "checks": {
+        "evidence_crossed": false,
+        "harm_significant": false,
+        "proven_effect_at_least_mme": false,
+        "proven_effect_below_mme": false,
+        "non_inferior": false,
+        "windows_consistent": false,
+        "reproducible": true
+      },
+      "stats": {
+        "n": 40,
+        "delta_sum": 0.0,
+        "alpha": 0.01,
+        "delta_nll_mean": 0.0,
+        "sigma": 0.2185,
+        "mme": 0.0,
+        "log_e_main": -0.0,
+        "log_e_threshold": 4.60517,
+        "log_e_harm": 0.0,
+        "log_e_at_least_mme": -0.042452,
+        "log_e_below_mme": -0.042452,
+        "log_e_non_inferior": -0.011939,
+        "mde_fixed_at_n": 0.085902,
+        "n_required_pass": 1000000000000,
+        "n_required_decision": 4000000000000,
+        "required_periods": 200000000000,
+        "feasible": false,
+        "decision_feasible": false,
+        "power_at_current_n": 0.0004
+      },
+      "merge_allowed": false,
+      "merge_blocked_by": [
+        "INCONCLUSIVE"
+      ],
+      "naive_delta_nll_gate": {
+        "delta_nll": 0.0,
+        "note": "ΔNLL=0 被「必须显著为负」判死 —— 而本条主张本来就是「零变化」"
+      },
+      "manual_note": null
+    },
+    {
+      "claim_id": "C4-struct-broad-except-ratchet-red",
+      "type": "structural",
+      "track": "land",
+      "verdict": "INCONCLUSIVE",
+      "reasons": [
+        "evidence_insufficient"
+      ],
+      "checks": {
+        "replication": null,
+        "specificity": true,
+        "necessity": null,
+        "dose_response": null,
+        "reproducible": true
+      },
+      "stats": {
+        "alpha": 0.01,
+        "specificity_null_log_e_max": 0.0,
+        "n_nulls": null,
+        "track": "land"
+      },
+      "merge_allowed": false,
+      "merge_blocked_by": [
+        "INCONCLUSIVE"
+      ],
+      "naive_delta_nll_gate": {
+        "delta_nll": null,
+        "note": "结构机制类主张没有 ΔNLL 可言，单一尺子只能报「无数据」"
+      },
+      "manual_note": null
+    },
+    {
+      "claim_id": "C5-decision-bundle-handoff",
+      "type": "decision",
+      "track": "land",
+      "verdict": "INCONCLUSIVE",
+      "reasons": [
+        "budget_respected",
+        "evidence_insufficient"
+      ],
+      "checks": {
+        "budget": true
+      },
+      "stats": {
+        "budget": {
+          "limit": 1.0,
+          "used": 0.0
+        }
+      },
+      "merge_allowed": false,
+      "merge_blocked_by": [
+        "INCONCLUSIVE"
+      ],
+      "naive_delta_nll_gate": {
+        "delta_nll": null,
+        "note": "决策场景类主张由期望效用/可行性判定，ΔNLL 无定义"
+      },
+      "manual_note": null
+    },
+    {
+      "claim_id": "C6-theory-bitwise-identity",
+      "type": "theory",
+      "track": "land",
+      "verdict": "PASS",
+      "reasons": [
+        "identity_verified",
+        "independent_replication_ok"
+      ],
+      "checks": {
+        "identities": true,
+        "independent_replication": true
+      },
+      "stats": {
+        "alpha": 0.01,
+        "identities": [
+          {
+            "name": "y[0,0]",
+            "abs_diff": 0.0,
+            "ok": true
+          },
+          {
+            "name": "y[14,63]",
+            "abs_diff": 0.0,
+            "ok": true
+          },
+          {
+            "name": "y[29,127]",
+            "abs_diff": 0.0,
+            "ok": true
+          }
+        ],
+        "independent_replication": [
+          {
+            "name": "max|y_new - y_ref|",
+            "rel_diff": 0.0,
+            "ok": true
+          }
+        ]
+      },
+      "merge_allowed": true,
+      "merge_blocked_by": [],
+      "naive_delta_nll_gate": {
+        "delta_nll": 0.0,
+        "note": "理论恒等式与 ΔNLL 无关，单一尺子判「无效应」属误杀"
+      },
+      "manual_note": null
+    }
+  ],
+  "summary": {
+    "total": 6,
+    "verdicts": {
+      "PASS": 1,
+      "INCONCLUSIVE": 5,
+      "FAIL": 0
+    },
+    "pass_rate": 0.1667,
+    "inconclusive_rate": 0.8333,
+    "fail_rate": 0.0,
+    "merge_allowed": 2,
+    "merge_blocked": 4,
+    "naive_single_delta_nll_false_kill": 5,
+    "false_kill_rate": 0.8333,
+    "explore_fail_not_blocking": "探索轨 FAIL 只留痕（C2 为探索轨，merge 判定单独记录）"
+  }
+}

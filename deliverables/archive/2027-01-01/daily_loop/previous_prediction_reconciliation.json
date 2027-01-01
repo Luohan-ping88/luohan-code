@@ -1,0 +1,126 @@
+{
+  "prediction_file": "/home/trae/pl5-run-20270101/repo/deliverables/nightly_20261231/daily_loop/prediction_2026349.json",
+  "period": "2026349",
+  "based_on_period": "2026348",
+  "actual_date": "2026-12-29",
+  "actual_digits": [
+    3,
+    3,
+    5,
+    1,
+    3
+  ],
+  "hits_top8": 5,
+  "hits_top5": 4,
+  "hits_top3": 4,
+  "positions": {
+    "wan": {
+      "actual": 3,
+      "in_top8": true,
+      "in_top5": true,
+      "in_top3": true,
+      "in_top1": false,
+      "rank": 2,
+      "q_actual": 0.10268802699879431,
+      "q_source": "top8_prob",
+      "contrib_ln10q": 0.026525341859956857,
+      "top8": [
+        2,
+        3,
+        5,
+        4,
+        1,
+        8,
+        0,
+        7
+      ]
+    },
+    "qian": {
+      "actual": 3,
+      "in_top8": true,
+      "in_top5": false,
+      "in_top3": false,
+      "in_top1": false,
+      "rank": 6,
+      "q_actual": 0.09969091184875031,
+      "q_source": "top8_prob",
+      "contrib_ln10q": -0.00309566815259527,
+      "top8": [
+        6,
+        1,
+        2,
+        7,
+        4,
+        3,
+        5,
+        8
+      ]
+    },
+    "bai": {
+      "actual": 5,
+      "in_top8": true,
+      "in_top5": true,
+      "in_top3": true,
+      "in_top1": false,
+      "rank": 3,
+      "q_actual": 0.10215485564125311,
+      "q_source": "top8_prob",
+      "contrib_ln10q": 0.02131966856826326,
+      "top8": [
+        2,
+        4,
+        5,
+        9,
+        8,
+        3,
+        7,
+        1
+      ]
+    },
+    "shi": {
+      "actual": 1,
+      "in_top8": true,
+      "in_top5": true,
+      "in_top3": true,
+      "in_top1": false,
+      "rank": 3,
+      "q_actual": 0.10134216088885435,
+      "q_source": "top8_prob",
+      "contrib_ln10q": 0.01333233699056033,
+      "top8": [
+        4,
+        5,
+        1,
+        0,
+        2,
+        3,
+        6,
+        8
+      ]
+    },
+    "ge": {
+      "actual": 3,
+      "in_top8": true,
+      "in_top5": true,
+      "in_top3": true,
+      "in_top1": true,
+      "rank": 1,
+      "q_actual": 0.1028370239375691,
+      "q_source": "top8_prob",
+      "contrib_ln10q": 0.027975257227435667,
+      "top8": [
+        3,
+        7,
+        2,
+        4,
+        9,
+        6,
+        1,
+        8
+      ]
+    }
+  },
+  "sum_ln10q": 0.08605693649362084,
+  "e_value": 1.0898683798226694,
+  "q_exact_all": true
+}

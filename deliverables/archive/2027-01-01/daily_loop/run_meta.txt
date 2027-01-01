@@ -1,0 +1,5 @@
+2027-01-01T23:21:19+08:00
+cmd=PL5_OFFLINE=1 python scripts/run_daily_core.py --holdout 320
+rc=0
+start_epoch=1798816879 end_epoch=1798818299 elapsed_sec=1420
+2027-01-01T23:44:59+08:00

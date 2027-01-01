@@ -1,0 +1,256 @@
+=== 关键日志摘录 · PL5 日循环 2027-01-01 夜轮 ===
+--- 来源: daily_core.log (40806 行 / 4,005,892 bytes 全量保留在同目录) ---
+
+--- [1] 启动 / 采集 ---
+[agent_monitor.py:L32] agent_framework 未安装(可选依赖), 回退尝试 src.agents.orchestrator: ModuleNotFoundError("No module named 'agent_framework'")
+[23:21:41] [INFO] 性能监控器初始化完成
+2027-01-01 23:21:41,886 - src.core.data.collector - INFO - ============================================================
+2027-01-01 23:21:41,886 - src.core.data.collector - INFO - 开始更新数据 V8.0 (增强错误处理)
+2027-01-01 23:21:41,886 - src.core.data.collector - INFO - ============================================================
+[23:21:41] [INFO] [OPERATION_START] DATA_FETCH | details={'operation': 'full_update_pipeline'}
+2027-01-01 23:21:41,887 - src.core.data.collector - WARNING - [OFFLINE] PL5_OFFLINE=1 → 跳过网络数据源，改用本地历史/备份
+2027-01-01 23:21:41,889 - src.core.data.collector - INFO - 尝试加载本地数据...
+[23:21:41] [INFO] [OPERATION_START] DATA_PARSE | details={'input_length': 367280}
+2027-01-01 23:21:41,898 - src.core.data.collector - INFO - 开始解析 7826 行数据...
+[23:21:41] [INFO] [OPERATION_SUCCESS] DATA_PARSE | duration=43.35ms | result={'success_count': 7826, 'error_count': 0, 'final_records': 7826, 'validation_error_rate': '0.0%'}
+2027-01-01 23:21:41,941 - src.core.data.collector - INFO - 解析完成: 成功 7826 条, 失败 0 条, 最终 7826 条
+2027-01-01 23:21:41,941 - src.core.data.collector - INFO - 从本地加载数据成功: 7826 条记录
+2027-01-01 23:21:42,009 - src.core.data.collector - INFO - 成功加载处理后的数据: 7826 条记录
+[23:21:42] [INFO] [R1] 交叉校验通过: match=7826 primary_only(新期)=0 secondary_only=0
+2027-01-01 23:21:42,384 - src.core.data.collector - INFO - 数据已保存到 processed 目录(已剔除派生合并列 full_number): /home/trae/pl5-run-20270101/repo/data/processed/pl5_processed.csv
+2027-01-01 23:21:42,412 - src.core.data.collector - INFO - 数据备份已更新: /home/trae/pl5-run-20270101/repo/data/raw/backups/pl5_backup.csv
+2027-01-01 23:21:42,425 - src.core.data.collector - INFO - 数据版本已保存: 20270101.232142, 记录数: 7826
+[23:21:42] [INFO] [OPERATION_SUCCESS] DATA_FETCH | duration=538.67ms | result={'source': 'local_offline', 'record_count': 7826, 'errors_count': 1, 'fallback_used': True}
+2027-01-01 23:21:42,425 - src.core.data.collector - INFO - ============================================================
+2027-01-01 23:21:42,426 - src.core.data.collector - INFO - 数据更新完成: 来源=local_offline, 记录数=7826
+2027-01-01 23:21:42,426 - src.core.data.collector - INFO - ============================================================
+[23:21:42] [INFO] [ModelConfig] 配置已加载: /home/trae/pl5-run-20270101/repo/config/model_config.yaml
+2027-01-01 23:21:42,994 - src.core.features.engineer - INFO - [feature_engineering V9] C++ accelerator loaded
+2027-01-01 23:21:42,995 - src.core.features.engineer - INFO - V10.0 特征工程开始（高性能优化版）...
+
+--- [2] 特征工程关键行 ---
+78:2027-01-01 23:21:48,584 - src.core.features.engineer - INFO -   [契约锁] latest.json 无契约列, 保留 RFE 重建结果
+79:2027-01-01 23:21:48,584 - src.core.features.engineer - INFO - 调用 _select_features: n_features=171
+81:2027-01-01 23:21:48,584 - src.core.features.engineer - INFO - 智能特征选择: 数据量=7826, 总特征=1668, 每位置选择约34个特征
+91:2027-01-01 23:22:01,173 - src.core.features.feature_support - INFO - 初步筛选后剩余 965 个特征
+92:2027-01-01 23:22:01,183 - src.core.features.feature_support - INFO - 初步筛选后剩余 965 个特征
+93:2027-01-01 23:22:01,186 - src.core.features.feature_support - INFO - 初步筛选后剩余 965 个特征
+94:2027-01-01 23:22:01,188 - src.core.features.feature_support - INFO - 初步筛选后剩余 965 个特征
+95:2027-01-01 23:22:58,721 - src.core.features.feature_support - INFO - RFE特征选择完成，选择了 34 个特征
+97:2027-01-01 23:22:58,803 - src.core.features.feature_support - INFO - RFE特征选择完成，选择了 34 个特征
+99:2027-01-01 23:22:59,073 - src.core.features.feature_support - INFO - 初步筛选后剩余 965 个特征
+100:2027-01-01 23:23:00,206 - src.core.features.feature_support - INFO - RFE特征选择完成，选择了 34 个特征
+101:2027-01-01 23:23:00,574 - src.core.features.feature_support - INFO - RFE特征选择完成，选择了 34 个特征
+102:2027-01-01 23:23:56,411 - src.core.features.feature_support - INFO - RFE特征选择完成，选择了 34 个特征
+40754:        "sum_tail": {
+40776:      "sum_tail_constraint_model": {
+
+--- [3] 样本外验证关键行 ---
+[23:24:40] [INFO] [心跳] 位置 ge 训练完成 (serial, 5/5)
+[23:24:40] [INFO] [Copula] gaussian copula拟合完成, 5维, 7506样本
+[23:24:40] [INFO] [EnhancedPredictor] Copula模型训练完成
+[23:24:40] [INFO] [N-09] Copula 跨位置 Kendall τ 观测 (n=7506): 平均|τ|=0.0070, 最大|τ|=0.0176(p=0.022), FDR-BH(q=0.05)显著位置对=0/20。在样本量下各位置对 τ 与0无统计显著差异——'接近0≠等于0', 仅表明未检出可检出的跨位置依赖; copula 联合特征是否噪声须结合预测增益评估, 不下退化论断。
+[23:33:44] [INFO] [EnhancedPredictor] Mamba模型训练完成
+[23:33:44] [INFO] [EnhancedPredictor] iTransformer模型训练完成
+[23:33:44] [INFO] [EnhancedPredictor] 贝叶斯不确定性量化器初始化完成
+[23:33:44] [WARNING] PyTorch模块导入失败，将使用NumPy实现的RL优化器: No module named 'torch'
+[23:33:44] [INFO] [EnhancedPredictor V10] 基础模型训练完成
+[23:33:44] [INFO] [EnhancedPredictor V10] V10模块训练完成
+[23:33:44] [INFO] [OPERATION_SUCCESS] FEATURE_ENGINEERING | duration=585092.03ms | result={'positions_trained': 5, 'models': ['stacking', 'hmm', 'copula', 'bsts', 'mamba', 'itransformer'], 'incremental': False}
+[23:33:44] [WARNING] [freshness] 拒绝消费陈旧状态 logs/regret_weights.json: missing (age=None h, period=None)
+[23:33:44] [WARNING] [freshness] 拒绝消费陈旧状态 logs/regime_state.json: missing (age=None h, period=None)
+[23:33:44] [INFO] [OPERATION_START] PREDICTION | details={'feature_dim': 151, 'top_k': 10}
+[23:33:44] [INFO] 开始推理: 23:33:44
+[23:33:44] [WARNING] [短窗突变] state 已陈旧(792.1h > 36.0h, generated_at=2026-11-29T23:27:09.341830+08:00)，本轮不参与混合
+...
+114:[23:23:59] [INFO] [EnhancedPredictor V10] 训练特征维度: 151, 特征列数: 151
+16669:[23:33:44] [INFO] [EnhancedPredictor] Mamba模型训练完成
+16670:[23:33:44] [INFO] [EnhancedPredictor] iTransformer模型训练完成
+16673:[23:33:44] [INFO] [EnhancedPredictor V10] 基础模型训练完成
+16674:[23:33:44] [INFO] [EnhancedPredictor V10] V10模块训练完成
+24047:[23:34:43] [INFO] [EnhancedPredictor V10] 训练特征维度: 151, 特征列数: 151
+40602:[23:44:57] [INFO] [EnhancedPredictor] Mamba模型训练完成
+40603:[23:44:57] [INFO] [EnhancedPredictor] iTransformer模型训练完成
+40605:[23:44:57] [INFO] [EnhancedPredictor V10] 基础模型训练完成
+40606:[23:44:57] [INFO] [EnhancedPredictor V10] V10模块训练完成
+40611:[23:44:58] [INFO] [EnhancedPredictor V10] 模型已保存: /home/trae/pl5-run-20270101/repo/models/enhanced_predictor_v10.pkl | version=V10.0 | features=151 | checksum=2648e8a73b4c4e38
+40638:[23:44:59] [INFO] [OPERATION_SUCCESS] PREDICTION | duration=526.03ms | result={'positions': 5, 'top_k': 8, 'inference_time': 0.5260329246520996}
+
+--- [4] 全量训练关键行 ---
+3389:[23:24:09] [INFO] [心跳] 位置 wan 训练完成 (serial, 1/5)
+6664:[23:24:17] [INFO] [心跳] 位置 qian 训练完成 (serial, 2/5)
+10027:[23:24:25] [INFO] [心跳] 位置 bai 训练完成 (serial, 3/5)
+13302:[23:24:32] [INFO] [心跳] 位置 shi 训练完成 (serial, 4/5)
+16665:[23:24:40] [INFO] [心跳] 位置 ge 训练完成 (serial, 5/5)
+16667:[23:24:40] [INFO] [EnhancedPredictor] Copula模型训练完成
+16669:[23:33:44] [INFO] [EnhancedPredictor] Mamba模型训练完成
+16670:[23:33:44] [INFO] [EnhancedPredictor] iTransformer模型训练完成
+16673:[23:33:44] [INFO] [EnhancedPredictor V10] 基础模型训练完成
+16674:[23:33:44] [INFO] [EnhancedPredictor V10] V10模块训练完成
+27322:[23:34:53] [INFO] [心跳] 位置 wan 训练完成 (serial, 1/5)
+30685:[23:35:01] [INFO] [心跳] 位置 qian 训练完成 (serial, 2/5)
+33960:[23:35:08] [INFO] [心跳] 位置 bai 训练完成 (serial, 3/5)
+37323:[23:35:17] [INFO] [心跳] 位置 shi 训练完成 (serial, 4/5)
+40598:[23:35:26] [INFO] [心跳] 位置 ge 训练完成 (serial, 5/5)
+40600:[23:35:26] [INFO] [EnhancedPredictor] Copula模型训练完成
+40602:[23:44:57] [INFO] [EnhancedPredictor] Mamba模型训练完成
+40603:[23:44:57] [INFO] [EnhancedPredictor] iTransformer模型训练完成
+40605:[23:44:57] [INFO] [EnhancedPredictor V10] 基础模型训练完成
+40606:[23:44:57] [INFO] [EnhancedPredictor V10] V10模块训练完成
+40611:[23:44:58] [INFO] [EnhancedPredictor V10] 模型已保存: /home/trae/pl5-run-20270101/repo/models/enhanced_predictor_v10.pkl | version=V10.0 | features=151 | checksum=2648e8a73b4c4e38
+40754:        "sum_tail": {
+40776:      "sum_tail_constraint_model": {
+
+--- [5] 预测 / 报告 / manifest ---
+[23:44:58] [WARNING] [freshness] 拒绝消费陈旧状态 logs/conformal_state.json: missing (age=None h, period=None)
+[23:44:59] [INFO] 推理完成: 23:44:58, 耗时: 0.53 秒
+[23:44:59] [INFO] ✓ 推理延迟符合要求 (≤5秒)
+[23:44:59] [INFO] [OPERATION_SUCCESS] PREDICTION | duration=526.03ms | result={'positions': 5, 'top_k': 8, 'inference_time': 0.5260329246520996}
+
+[LightGBM] [Warning] No further splits with positive gain, best gain: -inf
+[LightGBM] [Warning] No further splits with positive gain, best gain: -inf
+[LightGBM] [Warning] No further splits with positive gain, best gain: -inf
+[LightGBM] [Warning] No further splits with positive gain, best gain: -inf
+[LightGBM] [Warning] No further splits with positive gain, best gain: -inf
+[LightGBM] [Warning] No further splits with positive gain, best gain: -inf
+[LightGBM] [Warning] No further splits with positive gain, best gain: -inf
+[LightGBM] [Warning] No further splits with positive gain, best gain: -inf
+[LightGBM] [Warning] No further splits with positive gain, best gain: -inf
+[LightGBM] [Warning] No further splits with positive gain, best gain: -inf
+[LightGBM] [Warning] Provided parameters constrain tree depth (max_depth=6) without explicitly setting 'num_leaves'. This can lead to underfitting. To resolve this warning, pass 'num_leaves' (<=64) in params. Alternatively, pass (max_depth=-1) and just use 'num_leaves' to constrain model complexity.
+[LightGBM] [Warning] No further splits with positive gain, best gain: -inf
+[LightGBM] [Warning] No further splits with positive gain, best gain: -inf
+[LightGBM] [Warning] No further splits with positive gain, best gain: -inf
+[LightGBM] [Warning] No further splits with positive gain, best gain: -inf
+[LightGBM] [Warning] No further splits with positive gain, best gain: -inf
+[LightGBM] [Warning] No further splits with positive gain, best gain: -inf
+[LightGBM] [Warning] No further splits with positive gain, best gain: -inf
+[LightGBM] [Warning] No further splits with positive gain, best gain: -inf
+[LightGBM] [Warning] No further splits with positive gain, best gain: -inf
+[LightGBM] [Warning] No further splits with positive gain, best gain: -inf
+
+--- [6] 告警/错误统计 ---
+WARNING 行数: 2584
+ERROR 行数: 0
+7:2027-01-01 23:21:41,887 - src.core.data.collector - WARNING - [OFFLINE] PL5_OFFLINE=1 → 跳过网络数据源，改用本地历史/备份
+107:[23:23:58] [WARNING] [enhanced_predictor] effective_config 读取失败，回退 scheduler: ModuleNotFoundError("No module named 'yaml'")
+16672:[23:33:44] [WARNING] PyTorch模块导入失败，将使用NumPy实现的RL优化器: No module named 'torch'
+16676:[23:33:44] [WARNING] [freshness] 拒绝消费陈旧状态 logs/regret_weights.json: missing (age=None h, period=None)
+16677:[23:33:44] [WARNING] [freshness] 拒绝消费陈旧状态 logs/regime_state.json: missing (age=None h, period=None)
+16682:[23:33:44] [WARNING] [O-23][COPULA-RAMP] copula top8 退化为单调斜坡: pos=wan dir=desc top8=[9, 8, 7, 6, 5, 4, 3, 2] amp=1.0351 l1_from_uniform=0.00811 hits=1/1 expected_steady_state=1
+16684:[23:33:45] [WARNING] [freshness] 拒绝消费陈旧状态 logs/conformal_state.json: missing (age=None h, period=None)
+16686:[23:33:45] [WARNING] [O-23][COPULA-RAMP] copula top8 退化为单调斜坡: pos=qian dir=desc top8=[9, 8, 7, 6, 5, 4, 3, 2] amp=1.0930 l1_from_uniform=0.02089 hits=2/2 expected_steady_state=1
+16688:[23:33:45] [WARNING] [freshness] 拒绝消费陈旧状态 logs/conformal_state.json: missing (age=None h, period=None)
+16690:[23:33:45] [WARNING] [O-23][COPULA-RAMP] copula top8 退化为单调斜坡: pos=bai dir=desc top8=[9, 8, 7, 6, 5, 4, 3, 2] amp=1.0280 l1_from_uniform=0.00648 hits=3/3 expected_steady_state=1
+16692:[23:33:45] [WARNING] [freshness] 拒绝消费陈旧状态 logs/conformal_state.json: missing (age=None h, period=None)
+16694:[23:33:45] [WARNING] [O-23][COPULA-RAMP] copula top8 退化为单调斜坡: pos=shi dir=desc top8=[9, 8, 7, 6, 5, 4, 3, 2] amp=1.0169 l1_from_uniform=0.00394 hits=4/4 expected_steady_state=1
+16696:[23:33:45] [WARNING] [freshness] 拒绝消费陈旧状态 logs/conformal_state.json: missing (age=None h, period=None)
+16698:[23:33:45] [WARNING] [O-23][COPULA-RAMP] copula top8 退化为单调斜坡: pos=ge dir=asc top8=[0, 1, 2, 3, 4, 5, 6, 7] amp=1.1086 l1_from_uniform=0.02421 hits=5/5 expected_steady_state=1
+16700:[23:33:45] [WARNING] [freshness] 拒绝消费陈旧状态 logs/conformal_state.json: missing (age=None h, period=None)
+16704:[23:33:45] [WARNING] [freshness] 拒绝消费陈旧状态 logs/regret_weights.json: missing (age=None h, period=None)
+16705:[23:33:45] [WARNING] [freshness] 拒绝消费陈旧状态 logs/regime_state.json: missing (age=None h, period=None)
+16711:[23:33:45] [WARNING] [freshness] 拒绝消费陈旧状态 logs/conformal_state.json: missing (age=None h, period=None)
+16714:[23:33:45] [WARNING] [freshness] 拒绝消费陈旧状态 logs/conformal_state.json: missing (age=None h, period=None)
+16717:[23:33:45] [WARNING] [freshness] 拒绝消费陈旧状态 logs/conformal_state.json: missing (age=None h, period=None)
+
+--- [7] 末尾 manifest ---
+[LightGBM] [Warning] No further splits with positive gain, best gain: -inf
+[LightGBM] [Warning] No further splits with positive gain, best gain: -inf
+[LightGBM] [Warning] No further splits with positive gain, best gain: -inf
+[LightGBM] [Warning] No further splits with positive gain, best gain: -inf
+[LightGBM] [Warning] No further splits with positive gain, best gain: -inf
+[LightGBM] [Warning] No further splits with positive gain, best gain: -inf
+[LightGBM] [Warning] No further splits with positive gain, best gain: -inf
+[LightGBM] [Warning] No further splits with positive gain, best gain: -inf
+[LightGBM] [Warning] No further splits with positive gain, best gain: -inf
+[LightGBM] [Warning] Provided parameters constrain tree depth (max_depth=6) without explicitly setting 'num_leaves'. This can lead to underfitting. To resolve this warning, pass 'num_leaves' (<=64) in params. Alternatively, pass (max_depth=-1) and just use 'num_leaves' to constrain model complexity.
+[LightGBM] [Warning] No further splits with positive gain, best gain: -inf
+[LightGBM] [Warning] No further splits with positive gain, best gain: -inf
+[LightGBM] [Warning] No further splits with positive gain, best gain: -inf
+[LightGBM] [Warning] No further splits with positive gain, best gain: -inf
+[LightGBM] [Warning] No further splits with positive gain, best gain: -inf
+[LightGBM] [Warning] No further splits with positive gain, best gain: -inf
+[LightGBM] [Warning] No further splits with positive gain, best gain: -inf
+[LightGBM] [Warning] No further splits with positive gain, best gain: -inf
+[LightGBM] [Warning] No further splits with positive gain, best gain: -inf
+[LightGBM] [Warning] No further splits with positive gain, best gain: -inf
+[daily_core] manifest -> /home/trae/pl5-run-20270101/repo/results/daily_run_20270101_232141.json
+{
+  "script": "scripts/run_daily_core.py",
+  "started_at": "2027-01-01T23:21:41+08:00",
+  "offline_mode": true,
+  "stages": {
+    "fetch": {
+      "status": "SUCCESS",
+      "rows": 7826,
+      "latest_period": "2026351",
+      "data_source": "local_offline",
+      "data_version": "20270101.232142",
+      "elapsed_sec": 0.5
+    },
+    "features": {
+      "status": "SUCCESS",
+      "matrix_shape": [
+        7826,
+        173
+      ],
+      "contract_cols": 151,
+      "meta": {
+        "feature_selection": {
+          "select_top": 171,
+          "feature_selection_method": "rfe"
+        },
+        "ridealong_dropped": 15,
+        "sum_tail": {
+          "enabled": false,
+          "added": []
+        }
+      },
+      "elapsed_sec": 134.3
+    },
+    "oos_validation": {
+      "status": "SUCCESS",
+      "path": "results/oos_validation_46a4a8758c2ec71d.json",
+      "fingerprint": "46a4a8758c2ec71d",
+      "reused": false,
+      "overall_top8_coverage": 0.805,
+      "verdict": "NO_EDGE",
+      "elapsed_sec": 645.8
+    },
+    "train": {
+      "status": "SUCCESS",
+      "feature_count": 151,
+      "fingerprint": "7fbd620c6d3afe89",
+      "reused": false,
+      "elapsed_sec": 615.7,
+      "sum_tail_constraint_model": {
+        "skill": "NO_SKILL",
+        "edge_detected": false,
+        "n_periods": 7826,
+        "oos": {
+          "n": 1565,
+          "nll_model": 2.307492,
+          "nll_uniform": 2.302585,
+          "delta_nll": 0.004907,
+          "top1_hit": 0.0971,
+          "top3_hit": 0.3016,
+          "top5_hit": 0.5112
+        }
+      }
+    },
+    "predict": {
+      "status": "SUCCESS",
+      "period": "2027001",
+      "path": "results/prediction_2027001.json",
+      "elapsed_sec": 0.7
+    },
+    "report": {
+      "status": "SUCCESS",
+      "path": "results/daily_report_2027001.md",
+      "email_status": "skipped:no_credentials_in_env",
+      "elapsed_sec": 0.0
+    }
+  },
+  "finished_at": "2027-01-01T23:44:59+08:00",
+  "total_elapsed_sec": 1397.2
+}

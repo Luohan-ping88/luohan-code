@@ -1,0 +1,12 @@
+{
+  "model_version": "V10.4",
+  "training_time": 615.7,
+  "feature_count": 151,
+  "data_count": 7826,
+  "latest_period": "2026351",
+  "training_status": "SUCCESS",
+  "runner": "scripts/run_daily_core.py",
+  "trained_at": "2027-01-01T23:44:58+08:00",
+  "data_fingerprint": "7fbd620c6d3afe89",
+  "reused": false
+}

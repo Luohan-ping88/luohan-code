@@ -1,0 +1,12 @@
+HTTP/1.1 200 OK
+date: Fri, 01 Jan 2027 15:22:28 GMT
+
+HTTP/2 200 
+date: Fri, 01 Jan 2027 15:22:28 GMT
+content-type: text/plain; charset=utf8
+content-length: 367328
+last-modified: Fri, 01 Jan 2027 15:20:02 GMT
+etag: "6b37c422-59ae0"
+cache-control: no-store, no-cache, must-revalidate, proxy-revalidate, max-age=0
+accept-ranges: bytes
+

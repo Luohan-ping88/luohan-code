@@ -1,0 +1,26 @@
+[A-a5] theory + audit done (0s)
+[A-a1] real M2 done (15s)
+[A-a1] real M3 done (27s)
+[A-a1] real min_inv M2=1113599 M3=3426485
+[A-a3] rep0 sigma=(0, 1, 2, 3, 4) best=(0, 1, 2, 3, 4) hit=True |S|=6 true_in_S=True (30s)
+[A-a3] rep1 sigma=(1, 0, 4, 2, 3) best=(1, 0, 2, 3, 4) hit=False |S|=6 true_in_S=True (34s)
+[A-a3] rep2 sigma=(1, 2, 0, 3, 4) best=(1, 2, 0, 3, 4) hit=True |S|=6 true_in_S=True (38s)
+[A-a3] rep3 sigma=(4, 1, 3, 2, 0) best=(4, 1, 0, 2, 3) hit=False |S|=6 true_in_S=True (42s)
+[A-a3] rep4 sigma=(4, 0, 2, 1, 3) best=(4, 0, 1, 2, 3) hit=False |S|=6 true_in_S=True (46s)
+[A-a3] rep5 sigma=(1, 3, 2, 4, 0) best=(1, 3, 0, 2, 4) hit=False |S|=6 true_in_S=True (50s)
+[A-a3] resolution probe step=1000: best=(0, 2, 4, 1, 3) |S|=7 (70s)
+[A-a2] real (step=10000) best A=0.0479 inv=2070747 (77s)
+[A-a2] null rep A_best=0.0699 (84s)
+[A-a2] null rep A_best=0.0541 (91s)
+[A-a2] null rep A_best=0.0544 (98s)
+[A-a2] null rep A_best=0.0419 (105s)
+[A-a2] null rep A_best=0.0503 (112s)
+[A-a2] null rep A_best=0.0491 (119s)
+[A-a2] null rep A_best=0.0404 (126s)
+[A-a2] null rep A_best=0.0504 (133s)
+[w1] wrote /workspace/luohan-code-vrad3rxt/deliverables/radical_eve_20270101/results/w1_order_search.json (133.5s)
+  PASS A-a1_real_120_orders_all_inv_positive
+  PASS A-a2_real_best_within_iid_null
+  FAIL A-a3_toy_identifiability_ge_5of6
+  PASS A-a4_wrong_order_loses_falsification
+  PASS A-a5_unique_monotone_order

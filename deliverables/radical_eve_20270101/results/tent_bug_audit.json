@@ -1,0 +1,8 @@
+{
+  "legacy_distinct_values": 4,
+  "fixed_tent_distinct_values": 51,
+  "logistic_distinct_values": 4000,
+  "legacy_last_value": -0.0,
+  "verdict": "旧实现把 y=peak 映到 slope>1 ⇒ clip 到 1 ⇒ 下一步 0 ⇒ 塌陷；且帐篷映射斜率由峰值唯一决定（peak=0.5 ⇒ 斜率 2），slope=1.999 本身不是帐篷映射。修正式在 float64 下仍因 53 位尾数在 ~53 步后落到 0（倍角映射的二进制耗竭），故 2027-01-01 轮起改用 logistic r=4 作为非退化混沌微状态对照。",
+  "impact": "12-31 轮 E5 故障曲线（w3_fault_bound）与 E7 的 tent 基线实为 4 值退化轨道，其 A 读数不能作为'确定性基线=1'的证据，P31 的实测证伪需在新轮重做。"
+}

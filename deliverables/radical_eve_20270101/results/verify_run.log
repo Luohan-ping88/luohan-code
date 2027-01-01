@@ -1,0 +1,9 @@
+[verify] wrote /workspace/luohan-code-vrad3rxt/deliverables/radical_eve_20270101/results/theory_checks_eve_20270101.json  8/8
+  PASS P33_unique_monotone_order
+  PASS fast_counter_faithful
+  PASS P34a_permutation_level
+  PASS P34b_resolution_law
+  PASS P35_joint_ville
+  PASS P37_rational_period
+  PASS P38_solver_positive_and_negative
+  PASS P39_threshold_transition

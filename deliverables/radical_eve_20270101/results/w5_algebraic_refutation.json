@@ -1,0 +1,183 @@
+{
+  "env": {
+    "python": "3.12.14",
+    "platform": "Linux-6.18.5-x86_64-with-glibc2.41",
+    "numpy": "2.5.3",
+    "seed": 20270101,
+    "data_sha256": "edd406b3f24f43f47b1d757b95bd0c45269544bd56d12bd86d8208b7b874b432",
+    "n_periods": 7826,
+    "period_range": [
+      "2004001",
+      "2026351"
+    ]
+  },
+  "prereg": "PREREGISTRATION_eve_20270101.md §E",
+  "mod": 100000,
+  "n": 7826,
+  "affine_real": {
+    "consistent": false,
+    "certificate": {
+      "p2": {
+        "index": 1,
+        "reason": "第 1 条约束与既有候选集矛盾（模 2^5）",
+        "x": 13,
+        "y": 24,
+        "p": 2
+      },
+      "p5": {
+        "index": 0,
+        "reason": "v_p(x)=1 > v_p(y)=0 ⇒ 无解",
+        "x": 2630,
+        "y": 941
+      }
+    },
+    "n_solutions": 0
+  },
+  "quad_real": {
+    "consistent": false,
+    "stage": "a",
+    "pool": "invertible_deltas",
+    "certificate": {
+      "p2": {
+        "index": 0,
+        "reason": "v_p(x)=2 > v_p(y)=1 ⇒ 无解",
+        "x": 12,
+        "y": 14
+      },
+      "p5": {
+        "index": 1,
+        "reason": "第 1 条约束与既有候选集矛盾（模 5^5）",
+        "x": 1138,
+        "y": 1517,
+        "p": 5
+      },
+      "n_pairs": 400
+    }
+  },
+  "collisions_order1": {
+    "contexts": 7539,
+    "repeats": 286,
+    "conflicts": 286,
+    "n_transitions": 7825,
+    "deterministic_class_refuted": true
+  },
+  "collisions_order2": {
+    "contexts": 7824,
+    "repeats": 0,
+    "conflicts": 0,
+    "n_transitions": 7824,
+    "deterministic_class_refuted": false
+  },
+  "control_affine": {
+    "params": {
+      "a": 37,
+      "b": 12345,
+      "x0": 54321
+    },
+    "result": {
+      "consistent": true,
+      "n_solutions": null,
+      "p2_candidates": [
+        [
+          5,
+          5
+        ]
+      ],
+      "p5_candidates": [
+        [
+          37,
+          5
+        ]
+      ]
+    },
+    "collisions": {
+      "contexts": 7825,
+      "repeats": 0,
+      "conflicts": 0,
+      "n_transitions": 7825,
+      "deterministic_class_refuted": false
+    }
+  },
+  "control_quad": {
+    "params": {
+      "a": 137,
+      "b": 911,
+      "c": 7,
+      "x0": 4242
+    },
+    "result": {
+      "consistent": true,
+      "a": 137,
+      "b": 911,
+      "c": 7,
+      "a_determined_mod": 10,
+      "pool": "all"
+    },
+    "collisions": {
+      "contexts": 251,
+      "repeats": 7574,
+      "conflicts": 0,
+      "n_transitions": 7825,
+      "deterministic_class_refuted": false
+    }
+  },
+  "verdicts": {
+    "E-e1_affine_exactly_refuted": true,
+    "E-e2_quadratic_exactly_refuted": true,
+    "E-e3_prereg_repeats_lt50_nonrefutable": false,
+    "E-e4_solver_positive_control": true
+  },
+  "summary": {
+    "affine_consistent": false,
+    "affine_certificate": {
+      "p2": {
+        "index": 1,
+        "reason": "第 1 条约束与既有候选集矛盾（模 2^5）",
+        "x": 13,
+        "y": 24,
+        "p": 2
+      },
+      "p5": {
+        "index": 0,
+        "reason": "v_p(x)=1 > v_p(y)=0 ⇒ 无解",
+        "x": 2630,
+        "y": 941
+      }
+    },
+    "quad_consistent": false,
+    "quad_certificate": {
+      "p2": {
+        "index": 0,
+        "reason": "v_p(x)=2 > v_p(y)=1 ⇒ 无解",
+        "x": 12,
+        "y": 14
+      },
+      "p5": {
+        "index": 1,
+        "reason": "第 1 条约束与既有候选集矛盾（模 5^5）",
+        "x": 1138,
+        "y": 1517,
+        "p": 5
+      },
+      "n_pairs": 400
+    },
+    "distinct_numbers": 7540,
+    "collisions_order1": {
+      "contexts": 7539,
+      "repeats": 286,
+      "conflicts": 286,
+      "n_transitions": 7825,
+      "deterministic_class_refuted": true
+    },
+    "collisions_order2": {
+      "contexts": 7824,
+      "repeats": 0,
+      "conflicts": 0,
+      "n_transitions": 7824,
+      "deterministic_class_refuted": false
+    },
+    "sqrt_2m": 447.21359549995793,
+    "order1_class_refuted": true,
+    "order2_class_refuted": false
+  }
+}

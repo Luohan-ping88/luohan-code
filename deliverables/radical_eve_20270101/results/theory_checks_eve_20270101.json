@@ -1,0 +1,102 @@
+{
+  "env": {
+    "python": "3.12.14",
+    "platform": "Linux-6.18.5-x86_64-with-glibc2.41",
+    "numpy": "2.5.3",
+    "seed": 20270101,
+    "data_sha256": "edd406b3f24f43f47b1d757b95bd0c45269544bd56d12bd86d8208b7b874b432",
+    "n_periods": 7826,
+    "period_range": [
+      "2004001",
+      "2026351"
+    ]
+  },
+  "prereg": "PREREGISTRATION_eve_20270101.md",
+  "P33": {
+    "J3_unique": true,
+    "J5_unique": true
+  },
+  "fast_equals_slow": {
+    "identical": true,
+    "max_rate_gap": 0
+  },
+  "P34_permutation_level": {
+    "reps": 200,
+    "alpha": 0.1,
+    "empirical_level": 0.1,
+    "ok": true
+  },
+  "P34_resolution_law": {
+    "J1_M2k2": {
+      "exponent": -0.6502444094146549,
+      "r2": 0.9825023115261392,
+      "ok": true
+    },
+    "J2_M2k2": {
+      "exponent": -0.41136720683108063,
+      "r2": 0.9000614655683354,
+      "ok": true
+    },
+    "J2_M3k2": {
+      "exponent": -0.5828914128143788,
+      "r2": 0.9523575562961722,
+      "ok": true
+    }
+  },
+  "P35_ville": {
+    "reps": 400,
+    "n": 4000,
+    "threshold_ln": 5.703782474656201,
+    "violation_rate": 0.035,
+    "ok": true
+  },
+  "P37_periods": {
+    "small_denominators": {
+      "1/3": 2,
+      "2/7": 3,
+      "5/31": 5,
+      "5/33": 10
+    },
+    "large_denominator_1e9+7_period_within_5000": null,
+    "irrational_proxy_no_period": true
+  },
+  "P38_solver": {
+    "affine_recovered_consistent": true,
+    "quad_consistent": true,
+    "broken_certified": true
+  },
+  "P39_threshold": {
+    "n=89": {
+      "factor": 0.2,
+      "refute_rate": 0.03333333333333333
+    },
+    "n=223": {
+      "factor": 0.5,
+      "refute_rate": 0.15
+    },
+    "n=447": {
+      "factor": 1.0,
+      "refute_rate": 0.6333333333333333
+    },
+    "n=894": {
+      "factor": 2.0,
+      "refute_rate": 0.9833333333333333
+    },
+    "n=1341": {
+      "factor": 3.0,
+      "refute_rate": 1.0
+    }
+  },
+  "checks": {
+    "P33_unique_monotone_order": true,
+    "fast_counter_faithful": true,
+    "P34a_permutation_level": true,
+    "P34b_resolution_law": true,
+    "P35_joint_ville": true,
+    "P37_rational_period": true,
+    "P38_solver_positive_and_negative": true,
+    "P39_threshold_transition": true
+  },
+  "n_pass": 8,
+  "n_total": 8
+}

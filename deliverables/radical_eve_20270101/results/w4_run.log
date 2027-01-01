@@ -1,0 +1,14 @@
+[D-d1] real z: {'bz2': 0.21, 'lzma': -0.37, 'zlib': 1.36}
+[D-d2] logistic0.314159 z: {'bz2': -8.15, 'lzma': -52.03, 'zlib': -23.9}
+[D-d2] logistic0.318310 z: {'bz2': -7.7, 'lzma': -51.46, 'zlib': -28.84}
+[D-d2] logistic0.271828 z: {'bz2': -13.74, 'lzma': -66.57, 'zlib': -29.25}
+[D-d2] local predictability: {'logistic': {'coverage_rate': 0.7274121405750799, 'mean_image_atoms': 2.5431819808306755}, 'real': {'coverage_rate': 0.0, 'mean_image_atoms': 1.9935727182109149}}
+[D-d3] period 2: {'bz2': -567.9, 'lzma': -183.7, 'zlib': -324.1}
+[D-d3] period 8: {'bz2': -490.0, 'lzma': -206.3, 'zlib': -755.5}
+[D-d3] period 100: {'bz2': -1124.9, 'lzma': -669.1, 'zlib': -802.5}
+[D-d3] period 1000: {'bz2': -557.9, 'lzma': -619.6, 'zlib': -700.1}
+[w4] wrote /workspace/luohan-code-vrad3rxt/deliverables/radical_eve_20270101/results/w4_incompressibility.json
+  PASS D-d1_real_indistinguishable_from_permutation(|z|<2)
+  FAIL D-d2_chaotic_microstate_no_power(|z|<3)
+  PASS D-d3_low_complexity_detected(z<-10)
+  PASS D-d4_rational_exact_period_and_detectable

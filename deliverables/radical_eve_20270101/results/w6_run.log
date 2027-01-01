@@ -1,0 +1,6 @@
+[F-f1] 2026350 cum_ln=0.2305 run=0.2305 top8=4/5
+[F-f1] 2026351 cum_ln=-0.9104 run=-0.6799 top8=4/5
+[F-f2] commitment sha256=2506812a12f110ea0dd626c307958930dbf2a6ce14442af71aaa0cab30b218b4
+[w6] wrote /workspace/luohan-code-vrad3rxt/deliverables/radical_eve_20270101/results/w6_forward_registry.json
+  PASS F-f1_cum_ln_below_ln20
+  PASS F-f2_commitment_written

@@ -1,0 +1,67 @@
+{
+  "run_id": "20270102_144107",
+  "spec_appendix_c": {
+    "1_extremes": {
+      "path": "/workspace/luohan-code-zhcrf8k9/results/hewei_chain/20270102_144107_extremes.json",
+      "bytes": 4639,
+      "sha256": "3906f09f3920f37aa773c769fc2968d46b7ffa1b240b3e4996bc317fde1498f8"
+    },
+    "2_chains": {
+      "path": "/workspace/luohan-code-zhcrf8k9/results/hewei_chain/20270102_144107_chains.jsonl",
+      "bytes": 20809916,
+      "sha256": "0169494fab7e6edb26399b3057afa2999579b7db203f0836c896383a99809ee6"
+    },
+    "3_backtest": {
+      "path": "/workspace/luohan-code-zhcrf8k9/results/hewei_chain/20270102_144107_backtest.json",
+      "bytes": 799137,
+      "sha256": "a59e341e70342b9076681f9cafa352f54800148b2f9ef9bc7d2b0d18eca6e911"
+    },
+    "4_control": {
+      "path": "/workspace/luohan-code-zhcrf8k9/results/hewei_chain/20270102_144107_control.json",
+      "bytes": 26762,
+      "sha256": "70a3d7deb058328bcc922bbbe54bfdb194e6224eedc71616a931277fb17cf2e9"
+    },
+    "5_resonance_in_report": {
+      "path": "/workspace/luohan-code-zhcrf8k9/results/hewei_chain/20270102_144107_report.json",
+      "bytes": 41929,
+      "sha256": "7b46a8fc4bcb8e70d05baec85bbec5442f0f970f759a43a4b7df70e7ffc71ee4"
+    },
+    "6_verdict_in_report": {
+      "path": "/workspace/luohan-code-zhcrf8k9/results/hewei_chain/20270102_144107_report.json",
+      "bytes": 41929,
+      "sha256": "7b46a8fc4bcb8e70d05baec85bbec5442f0f970f759a43a4b7df70e7ffc71ee4"
+    },
+    "latest": {
+      "path": "/workspace/luohan-code-zhcrf8k9/results/hewei_chain/latest.json",
+      "bytes": 4226,
+      "sha256": "da942fdcac02894c0a7a2885cc3c72e170b606a5551e3f7c48effd3aa9717f9c"
+    }
+  },
+  "committed_pack": {
+    "chains_summary.json": {
+      "bytes": 1996,
+      "sha256": "7c8f4e8729476adb6adcb1276df6571f3ee1d2553f8dc5937df09c06b78c5949"
+    },
+    "control.json": {
+      "bytes": 26762,
+      "sha256": "70a3d7deb058328bcc922bbbe54bfdb194e6224eedc71616a931277fb17cf2e9"
+    },
+    "extremes.json": {
+      "bytes": 4639,
+      "sha256": "3906f09f3920f37aa773c769fc2968d46b7ffa1b240b3e4996bc317fde1498f8"
+    },
+    "latest.json": {
+      "bytes": 4226,
+      "sha256": "da942fdcac02894c0a7a2885cc3c72e170b606a5551e3f7c48effd3aa9717f9c"
+    },
+    "triggered_periods.json": {
+      "bytes": 23272,
+      "sha256": "6d50a3815c2537ed368c0347b36cf6f04595f23e79dd2adb9476929ac3fb9ae8"
+    },
+    "verdict.json": {
+      "bytes": 11941,
+      "sha256": "16ee8497c3bd661008484dcc1a45ee0597ade941141f93cf849fe14b85737d02"
+    }
+  },
+  "note": "chains.jsonl 20MB 不入库；分支内以 chains_summary.json（峰值分布/分层统计）替代，全量逐链日志见 results/hewei_chain/<run_id>_chains.jsonl（本机运行产物）。"
+}

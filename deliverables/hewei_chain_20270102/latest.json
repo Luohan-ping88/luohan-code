@@ -1,0 +1,180 @@
+{
+  "generated_at": "2027-01-02T14:41:07.591335+08:00",
+  "run_id": "20270102_144107",
+  "spec_version": "v1.0",
+  "status": "OK",
+  "mode": "shadow",
+  "enabled": false,
+  "params_frozen": true,
+  "frozen_signature": "9d64a11376a93e59d391bc2a1ae7a8957d6dc36aa5e1434a8854350916def2c4",
+  "data": {
+    "n_periods": 7826,
+    "first_issue": 2004001,
+    "last_issue": 2026351,
+    "n_anomalies": 0,
+    "anomalies": [],
+    "missing_tail_count": 138
+  },
+  "split_issue": 2022190,
+  "conclusion": "未检出显著规律",
+  "conditions": [
+    {
+      "id": 1,
+      "name": "排除力度 ≥ 2（平均每位置排除数字个数）",
+      "basis": "active_periods",
+      "value": 0.6722222222222223,
+      "value_all_periods": 0.01545338441890166,
+      "value_active_periods": 0.6722222222222223,
+      "n_active_periods": 36,
+      "threshold": 2.0,
+      "passed": false
+    },
+    {
+      "id": 2,
+      "name": "剔错率显著低于随机对照组",
+      "value": 0.05785123966942149,
+      "control_mean": 0.09710743801652892,
+      "control_sd": 0.02841040567956875,
+      "z": -1.3817542343416236,
+      "z_crit": 1.6448536269514715,
+      "p_one_sided": 0.08352358780632263,
+      "passed": false
+    },
+    {
+      "id": 3,
+      "name": "所用极值均通过 4.4 稳健性验证",
+      "used_varieties": [
+        "P1+P2+P3+P4+P5同期|same|d1",
+        "P1+P2+P3+P4+P5同期|up|d1",
+        "P2+P4同期|down|d1",
+        "上上期P2+上期P3+本期P4|up|d1"
+      ],
+      "unreliable_varieties": [],
+      "passed": true
+    }
+  ],
+  "reasons": [
+    "条件1 未通过：平均每位置排除 0.672 个 < 2.0（口径 active_periods）",
+    "条件2 未通过：剔错率 0.0579 未显著低于随机对照（对照均值 0.09710743801652892，z=-1.3817542343416236）"
+  ],
+  "metrics": {
+    "n_periods": 1566,
+    "mean_excluded_per_position": 0.01545338441890166,
+    "wrong_exclusion_rate": 0.05785123966942149,
+    "excluded_total": 121,
+    "hit_total": 7
+  },
+  "control": {
+    "trials": 200,
+    "rate_mean": 0.09710743801652892,
+    "rate_sd": 0.02841040567956875
+  },
+  "extremes_summary": {
+    "n_varieties": 9,
+    "n_reliable": 8,
+    "used": [
+      "P1+P2+P3+P4+P5同期|same|d1",
+      "P1+P2+P3+P4+P5同期|up|d1",
+      "P2+P4同期|down|d1",
+      "上上期P2+上期P3+本期P4|up|d1"
+    ]
+  },
+  "chains": {
+    "active": 9,
+    "dead": 63632,
+    "dead_validation": 12747,
+    "max_peak_train": 5,
+    "reliable_varieties": [
+      "P1+P2+P3+P4+P5同期|down|d1",
+      "P1+P2+P3+P4+P5同期|same|d1",
+      "P1+P2+P3+P4+P5同期|up|d1",
+      "P2+P4同期|down|d1",
+      "P2+P4同期|same|d1",
+      "上上期P2+上期P3+本期P4|down|d1",
+      "上上期P2+上期P3+本期P4|same|d1",
+      "上上期P2+上期P3+本期P4|up|d1"
+    ]
+  },
+  "resonance": {
+    "per_value": {
+      "0": {
+        "periods": 454,
+        "mean": 3.154185022026432,
+        "max": 9
+      },
+      "1": {
+        "periods": 503,
+        "mean": 2.9502982107355864,
+        "max": 9
+      },
+      "2": {
+        "periods": 504,
+        "mean": 2.9623015873015874,
+        "max": 9
+      },
+      "3": {
+        "periods": 523,
+        "mean": 2.9980879541108987,
+        "max": 9
+      },
+      "4": {
+        "periods": 511,
+        "mean": 3.0136986301369864,
+        "max": 7
+      },
+      "5": {
+        "periods": 504,
+        "mean": 3.015873015873016,
+        "max": 9
+      },
+      "6": {
+        "periods": 508,
+        "mean": 2.956692913385827,
+        "max": 9
+      },
+      "7": {
+        "periods": 497,
+        "mean": 2.9577464788732395,
+        "max": 9
+      },
+      "8": {
+        "periods": 520,
+        "mean": 3.0519230769230767,
+        "max": 9
+      },
+      "9": {
+        "periods": 453,
+        "mean": 3.143487858719647,
+        "max": 9
+      }
+    },
+    "top": [
+      [
+        "0",
+        9
+      ],
+      [
+        "1",
+        9
+      ],
+      [
+        "2",
+        9
+      ],
+      [
+        "3",
+        9
+      ],
+      [
+        "5",
+        9
+      ]
+    ],
+    "latest": {
+      "0": 3,
+      "2": 3,
+      "9": 3
+    }
+  },
+  "note": "辅助信号：只做研究留痕与对照回测，不改变主预测概率，不构成投注建议。"
+}

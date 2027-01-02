@@ -1,0 +1,523 @@
+{
+  "run_id": "20270102_144107",
+  "generated_at": "2027-01-02T14:41:07.591335+08:00",
+  "spec_version": "v1.0",
+  "status": "OK",
+  "enabled": false,
+  "params_frozen": true,
+  "frozen_signature": "9d64a11376a93e59d391bc2a1ae7a8957d6dc36aa5e1434a8854350916def2c4",
+  "frozen_params": {
+    "combos": [
+      {
+        "combo_id": "上上期P2+上期P3+本期P4",
+        "terms": [
+          {
+            "offset": 2,
+            "positions": [
+              2
+            ]
+          },
+          {
+            "offset": 1,
+            "positions": [
+              3
+            ]
+          },
+          {
+            "offset": 0,
+            "positions": [
+              4
+            ]
+          }
+        ],
+        "covered_positions": [
+          2,
+          3,
+          4
+        ]
+      },
+      {
+        "combo_id": "P2+P4同期",
+        "terms": [
+          {
+            "offset": 0,
+            "positions": [
+              2,
+              4
+            ]
+          }
+        ],
+        "covered_positions": [
+          2,
+          4
+        ]
+      },
+      {
+        "combo_id": "P1+P2+P3+P4+P5同期",
+        "terms": [
+          {
+            "offset": 0,
+            "positions": [
+              1,
+              2,
+              3,
+              4,
+              5
+            ]
+          }
+        ],
+        "covered_positions": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
+      }
+    ],
+    "shapes": [
+      "same",
+      "up",
+      "down"
+    ],
+    "gap": 1,
+    "windows": [
+      50,
+      100,
+      200
+    ],
+    "threshold_mode": "ge_E_minus_1",
+    "threshold_ratio": 0.8,
+    "resample_times": 20,
+    "resample_z": 2.0,
+    "min_sample": 5,
+    "window_spread_tol": 0.25,
+    "train_ratio": 0.8,
+    "due_horizon": 1,
+    "max_exclude_per_position": 2,
+    "min_exclude_power": 2.0,
+    "exclude_power_basis": "active_periods",
+    "alpha": 0.05,
+    "control_trials": 200,
+    "control_seed": 20270102,
+    "resonance_min_members": 1,
+    "death_value_mismatch": true,
+    "death_gap_mismatch": true,
+    "n_positions": 5
+  },
+  "data": {
+    "n_periods": 7826,
+    "first_issue": 2004001,
+    "last_issue": 2026351,
+    "n_anomalies": 0,
+    "anomalies": 0,
+    "missing_tail_count": 138
+  },
+  "split_issue": 2022190,
+  "verdict": {
+    "conclusion": "未检出显著规律",
+    "conditions": [
+      {
+        "id": 1,
+        "name": "排除力度 ≥ 2（平均每位置排除数字个数）",
+        "basis": "active_periods",
+        "value": 0.6722222222222223,
+        "value_all_periods": 0.01545338441890166,
+        "value_active_periods": 0.6722222222222223,
+        "n_active_periods": 36,
+        "threshold": 2.0,
+        "passed": false
+      },
+      {
+        "id": 2,
+        "name": "剔错率显著低于随机对照组",
+        "value": 0.05785123966942149,
+        "control_mean": 0.09710743801652892,
+        "control_sd": 0.02841040567956875,
+        "z": -1.3817542343416236,
+        "z_crit": 1.6448536269514715,
+        "p_one_sided": 0.08352358780632263,
+        "passed": false
+      },
+      {
+        "id": 3,
+        "name": "所用极值均通过 4.4 稳健性验证",
+        "used_varieties": [
+          "P1+P2+P3+P4+P5同期|same|d1",
+          "P1+P2+P3+P4+P5同期|up|d1",
+          "P2+P4同期|down|d1",
+          "上上期P2+上期P3+本期P4|up|d1"
+        ],
+        "unreliable_varieties": [],
+        "passed": true
+      }
+    ],
+    "all_passed": false,
+    "reasons": [
+      "条件1 未通过：平均每位置排除 0.672 个 < 2.0（口径 active_periods）",
+      "条件2 未通过：剔错率 0.0579 未显著低于随机对照（对照均值 0.09710743801652892，z=-1.3817542343416236）"
+    ]
+  },
+  "metrics": {
+    "n_periods": 1566,
+    "n_positions": 5,
+    "n_active_periods": 36,
+    "excluded_total": 121,
+    "hit_total": 7,
+    "mean_excluded_per_position": 0.01545338441890166,
+    "mean_excluded_per_position_active": 0.6722222222222223,
+    "wrong_exclusion_rate": 0.05785123966942149,
+    "per_position": {
+      "P1": {
+        "excluded_total": 12,
+        "hit_total": 1,
+        "periods_with_exclusion": 12,
+        "mean_excluded": 0.007662835249042145,
+        "mean_excluded_active": 0.3333333333333333,
+        "wrong_exclusion_rate": 0.08333333333333333
+      },
+      "P2": {
+        "excluded_total": 36,
+        "hit_total": 2,
+        "periods_with_exclusion": 36,
+        "mean_excluded": 0.022988505747126436,
+        "mean_excluded_active": 1.0,
+        "wrong_exclusion_rate": 0.05555555555555555
+      },
+      "P3": {
+        "excluded_total": 25,
+        "hit_total": 0,
+        "periods_with_exclusion": 25,
+        "mean_excluded": 0.015964240102171137,
+        "mean_excluded_active": 0.6944444444444444,
+        "wrong_exclusion_rate": 0.0
+      },
+      "P4": {
+        "excluded_total": 36,
+        "hit_total": 3,
+        "periods_with_exclusion": 36,
+        "mean_excluded": 0.022988505747126436,
+        "mean_excluded_active": 1.0,
+        "wrong_exclusion_rate": 0.08333333333333333
+      },
+      "P5": {
+        "excluded_total": 12,
+        "hit_total": 1,
+        "periods_with_exclusion": 12,
+        "mean_excluded": 0.007662835249042145,
+        "mean_excluded_active": 0.3333333333333333,
+        "wrong_exclusion_rate": 0.08333333333333333
+      }
+    }
+  },
+  "control_summary": {
+    "trials": 200,
+    "mean": 0.09710743801652892,
+    "sd": 0.02841040567956875,
+    "min": 0.024793388429752067,
+    "p025": 0.049586776859504134,
+    "p500": 0.09917355371900827,
+    "p975": 0.1487603305785124,
+    "max": 0.18181818181818182,
+    "method_rate": 0.05785123966942149,
+    "empirical_p_lower_tail": 0.12,
+    "z": -1.3817542343416236,
+    "p_one_sided_normal": 0.08352358780632263
+  },
+  "power_analysis": {
+    "p0_control": 0.09710743801652892,
+    "p1_method": 0.05785123966942149,
+    "delta": 0.03925619834710743,
+    "alpha": 0.05,
+    "power": 0.8,
+    "exclusions_observed": 121,
+    "exclusions_needed_single_arm": 352,
+    "exclusions_needed_two_arm": 570,
+    "exclusions_per_period": 0.0772669220945083,
+    "validation_periods_needed": 4552,
+    "validation_periods_available": 1566,
+    "all_periods_available": 7826,
+    "total_history_periods": 7826,
+    "years_needed_at_365_per_year": 12.5
+  },
+  "chain_summary": {
+    "active": 9,
+    "dead": 63632,
+    "dead_validation": 12747,
+    "max_peak_train": 5,
+    "reliable_varieties": [
+      "P1+P2+P3+P4+P5同期|down|d1",
+      "P1+P2+P3+P4+P5同期|same|d1",
+      "P1+P2+P3+P4+P5同期|up|d1",
+      "P2+P4同期|down|d1",
+      "P2+P4同期|same|d1",
+      "上上期P2+上期P3+本期P4|down|d1",
+      "上上期P2+上期P3+本期P4|same|d1",
+      "上上期P2+上期P3+本期P4|up|d1"
+    ]
+  },
+  "resonance_summary": {
+    "per_value": {
+      "0": {
+        "periods": 454,
+        "mean": 3.154185022026432,
+        "max": 9
+      },
+      "1": {
+        "periods": 503,
+        "mean": 2.9502982107355864,
+        "max": 9
+      },
+      "2": {
+        "periods": 504,
+        "mean": 2.9623015873015874,
+        "max": 9
+      },
+      "3": {
+        "periods": 523,
+        "mean": 2.9980879541108987,
+        "max": 9
+      },
+      "4": {
+        "periods": 511,
+        "mean": 3.0136986301369864,
+        "max": 7
+      },
+      "5": {
+        "periods": 504,
+        "mean": 3.015873015873016,
+        "max": 9
+      },
+      "6": {
+        "periods": 508,
+        "mean": 2.956692913385827,
+        "max": 9
+      },
+      "7": {
+        "periods": 497,
+        "mean": 2.9577464788732395,
+        "max": 9
+      },
+      "8": {
+        "periods": 520,
+        "mean": 3.0519230769230767,
+        "max": 9
+      },
+      "9": {
+        "periods": 453,
+        "mean": 3.143487858719647,
+        "max": 9
+      }
+    },
+    "top": [
+      [
+        "0",
+        9
+      ],
+      [
+        "1",
+        9
+      ],
+      [
+        "2",
+        9
+      ],
+      [
+        "3",
+        9
+      ],
+      [
+        "5",
+        9
+      ]
+    ],
+    "latest": {
+      "0": 3,
+      "2": 3,
+      "9": 3
+    }
+  },
+  "extreme_table": {
+    "上上期P2+上期P3+本期P4|same|d1": {
+      "E": 5,
+      "reliable": true,
+      "sample_n": 169,
+      "E_by_window": {
+        "50": 2,
+        "100": 3,
+        "200": 3
+      },
+      "observed_max": 5,
+      "resample_mean": 4.4,
+      "resample_sd": 0.916515138991168,
+      "converged": true,
+      "notes": []
+    },
+    "上上期P2+上期P3+本期P4|up|d1": {
+      "E": 4,
+      "reliable": true,
+      "sample_n": 169,
+      "E_by_window": {
+        "50": 2,
+        "100": 2,
+        "200": 2
+      },
+      "observed_max": 4,
+      "resample_mean": 3.75,
+      "resample_sd": 0.5361902647381804,
+      "converged": true,
+      "notes": []
+    },
+    "上上期P2+上期P3+本期P4|down|d1": {
+      "E": 5,
+      "reliable": true,
+      "sample_n": 169,
+      "E_by_window": {
+        "50": 3,
+        "100": 3,
+        "200": 3
+      },
+      "observed_max": 5,
+      "resample_mean": 4.75,
+      "resample_sd": 0.6224949798994366,
+      "converged": true,
+      "notes": []
+    },
+    "P2+P4同期|same|d1": {
+      "E": 5,
+      "reliable": true,
+      "sample_n": 168,
+      "E_by_window": {
+        "50": 2,
+        "100": 3,
+        "200": 3
+      },
+      "observed_max": 5,
+      "resample_mean": 4.45,
+      "resample_sd": 0.49749371855331,
+      "converged": true,
+      "notes": []
+    },
+    "P2+P4同期|up|d1": {
+      "E": 4,
+      "reliable": false,
+      "sample_n": 176,
+      "E_by_window": {
+        "50": 1,
+        "100": 2,
+        "200": 3
+      },
+      "observed_max": 4,
+      "resample_mean": 3.85,
+      "resample_sd": 0.3570714214271425,
+      "converged": false,
+      "notes": [
+        "极值不稳定（多窗口交叉跳动），暂不可用"
+      ]
+    },
+    "P2+P4同期|down|d1": {
+      "E": 4,
+      "reliable": true,
+      "sample_n": 173,
+      "E_by_window": {
+        "50": 2,
+        "100": 2,
+        "200": 3
+      },
+      "observed_max": 4,
+      "resample_mean": 3.7,
+      "resample_sd": 0.458257569495584,
+      "converged": true,
+      "notes": []
+    },
+    "P1+P2+P3+P4+P5同期|same|d1": {
+      "E": 5,
+      "reliable": true,
+      "sample_n": 172,
+      "E_by_window": {
+        "50": 3,
+        "100": 3,
+        "200": 3
+      },
+      "observed_max": 5,
+      "resample_mean": 4.45,
+      "resample_sd": 0.6689544080129826,
+      "converged": true,
+      "notes": []
+    },
+    "P1+P2+P3+P4+P5同期|up|d1": {
+      "E": 4,
+      "reliable": true,
+      "sample_n": 167,
+      "E_by_window": {
+        "50": 3,
+        "100": 3,
+        "200": 3
+      },
+      "observed_max": 4,
+      "resample_mean": 4.0,
+      "resample_sd": 0.0,
+      "converged": true,
+      "notes": []
+    },
+    "P1+P2+P3+P4+P5同期|down|d1": {
+      "E": 5,
+      "reliable": true,
+      "sample_n": 176,
+      "E_by_window": {
+        "50": 2,
+        "100": 2,
+        "200": 2
+      },
+      "observed_max": 5,
+      "resample_mean": 3.15,
+      "resample_sd": 0.653834841531101,
+      "converged": true,
+      "notes": []
+    }
+  },
+  "per_variety_signal_contribution": {
+    "P2+P4同期|down|d1": {
+      "signals": 11,
+      "excluded_digits": 22,
+      "issues": [
+        2022215,
+        2022246,
+        2022254,
+        2024333,
+        2025085
+      ]
+    },
+    "上上期P2+上期P3+本期P4|up|d1": {
+      "signals": 13,
+      "excluded_digits": 39,
+      "issues": [
+        2022248,
+        2023056,
+        2023176,
+        2024022,
+        2024055
+      ]
+    },
+    "P1+P2+P3+P4+P5同期|up|d1": {
+      "signals": 9,
+      "excluded_digits": 45,
+      "issues": [
+        2022311,
+        2023049,
+        2023190,
+        2024183,
+        2024320
+      ]
+    },
+    "P1+P2+P3+P4+P5同期|same|d1": {
+      "signals": 3,
+      "excluded_digits": 15,
+      "issues": [
+        2024261,
+        2026087,
+        2026158
+      ]
+    }
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "files": {
+    "diagnostics_exclusion_mapping.json": {
+      "bytes": 9523,
+      "sha256": "60773e423a405df99d540d7ecb3dedf3bf3f188aeda885600faa92104c344f3d"
+    },
+    "verdict_v2_position_derived.json": {
+      "bytes": 57072,
+      "sha256": "481e6b3ec25c51a619df26989682eb652c16a87596cc751ccbc87735cac46af4"
+    }
+  },
+  "note": "诊断并列产物：不改冻结参数、不覆盖既有 latest.json；旧映射 run 仍为 20270102_144107。"
+}

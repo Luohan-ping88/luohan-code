@@ -1,0 +1,229 @@
+{
+  "上上期P2+上期P3+本期P4|same|d1": {
+    "sample_n": 169,
+    "sample_n_all": 5616,
+    "E_by_window": {
+      "50": 2,
+      "100": 3,
+      "200": 3
+    },
+    "primary_window": 200,
+    "observed_max": 5,
+    "resample": {
+      "times": 20,
+      "n_effective": 20,
+      "mean": 4.4,
+      "var": 0.84,
+      "sd": 0.916515138991168,
+      "max": 5
+    },
+    "converged": true,
+    "robust_upper": 5,
+    "E": 5,
+    "reliable": true,
+    "notes": [],
+    "variety": "上上期P2+上期P3+本期P4|same|d1"
+  },
+  "上上期P2+上期P3+本期P4|up|d1": {
+    "sample_n": 169,
+    "sample_n_all": 5614,
+    "E_by_window": {
+      "50": 2,
+      "100": 2,
+      "200": 2
+    },
+    "primary_window": 200,
+    "observed_max": 4,
+    "resample": {
+      "times": 20,
+      "n_effective": 20,
+      "mean": 3.75,
+      "var": 0.2875,
+      "sd": 0.5361902647381804,
+      "max": 4
+    },
+    "converged": true,
+    "robust_upper": 4,
+    "E": 4,
+    "reliable": true,
+    "notes": [],
+    "variety": "上上期P2+上期P3+本期P4|up|d1"
+  },
+  "上上期P2+上期P3+本期P4|down|d1": {
+    "sample_n": 169,
+    "sample_n_all": 5645,
+    "E_by_window": {
+      "50": 3,
+      "100": 3,
+      "200": 3
+    },
+    "primary_window": 200,
+    "observed_max": 5,
+    "resample": {
+      "times": 20,
+      "n_effective": 20,
+      "mean": 4.75,
+      "var": 0.3875,
+      "sd": 0.6224949798994366,
+      "max": 5
+    },
+    "converged": true,
+    "robust_upper": 5,
+    "E": 5,
+    "reliable": true,
+    "notes": [],
+    "variety": "上上期P2+上期P3+本期P4|down|d1"
+  },
+  "P2+P4同期|same|d1": {
+    "sample_n": 168,
+    "sample_n_all": 5600,
+    "E_by_window": {
+      "50": 2,
+      "100": 3,
+      "200": 3
+    },
+    "primary_window": 200,
+    "observed_max": 5,
+    "resample": {
+      "times": 20,
+      "n_effective": 20,
+      "mean": 4.45,
+      "var": 0.2475,
+      "sd": 0.49749371855331,
+      "max": 5
+    },
+    "converged": true,
+    "robust_upper": 5,
+    "E": 5,
+    "reliable": true,
+    "notes": [],
+    "variety": "P2+P4同期|same|d1"
+  },
+  "P2+P4同期|up|d1": {
+    "sample_n": 176,
+    "sample_n_all": 5682,
+    "E_by_window": {
+      "50": 1,
+      "100": 2,
+      "200": 3
+    },
+    "primary_window": 200,
+    "observed_max": 4,
+    "resample": {
+      "times": 20,
+      "n_effective": 20,
+      "mean": 3.85,
+      "var": 0.1275,
+      "sd": 0.3570714214271425,
+      "max": 4
+    },
+    "converged": false,
+    "robust_upper": 4,
+    "E": 4,
+    "reliable": false,
+    "notes": [
+      "极值不稳定（多窗口交叉跳动），暂不可用"
+    ],
+    "variety": "P2+P4同期|up|d1"
+  },
+  "P2+P4同期|down|d1": {
+    "sample_n": 173,
+    "sample_n_all": 5701,
+    "E_by_window": {
+      "50": 2,
+      "100": 2,
+      "200": 3
+    },
+    "primary_window": 200,
+    "observed_max": 4,
+    "resample": {
+      "times": 20,
+      "n_effective": 20,
+      "mean": 3.7,
+      "var": 0.21,
+      "sd": 0.458257569495584,
+      "max": 4
+    },
+    "converged": true,
+    "robust_upper": 4,
+    "E": 4,
+    "reliable": true,
+    "notes": [],
+    "variety": "P2+P4同期|down|d1"
+  },
+  "P1+P2+P3+P4+P5同期|same|d1": {
+    "sample_n": 172,
+    "sample_n_all": 5638,
+    "E_by_window": {
+      "50": 3,
+      "100": 3,
+      "200": 3
+    },
+    "primary_window": 200,
+    "observed_max": 5,
+    "resample": {
+      "times": 20,
+      "n_effective": 20,
+      "mean": 4.45,
+      "var": 0.4475,
+      "sd": 0.6689544080129826,
+      "max": 5
+    },
+    "converged": true,
+    "robust_upper": 5,
+    "E": 5,
+    "reliable": true,
+    "notes": [],
+    "variety": "P1+P2+P3+P4+P5同期|same|d1"
+  },
+  "P1+P2+P3+P4+P5同期|up|d1": {
+    "sample_n": 167,
+    "sample_n_all": 5691,
+    "E_by_window": {
+      "50": 3,
+      "100": 3,
+      "200": 3
+    },
+    "primary_window": 200,
+    "observed_max": 4,
+    "resample": {
+      "times": 20,
+      "n_effective": 20,
+      "mean": 4.0,
+      "var": 0,
+      "sd": 0.0,
+      "max": 4
+    },
+    "converged": true,
+    "robust_upper": 4,
+    "E": 4,
+    "reliable": true,
+    "notes": [],
+    "variety": "P1+P2+P3+P4+P5同期|up|d1"
+  },
+  "P1+P2+P3+P4+P5同期|down|d1": {
+    "sample_n": 176,
+    "sample_n_all": 5689,
+    "E_by_window": {
+      "50": 2,
+      "100": 2,
+      "200": 2
+    },
+    "primary_window": 200,
+    "observed_max": 5,
+    "resample": {
+      "times": 20,
+      "n_effective": 20,
+      "mean": 3.15,
+      "var": 0.4275,
+      "sd": 0.653834841531101,
+      "max": 5
+    },
+    "converged": true,
+    "robust_upper": 5,
+    "E": 5,
+    "reliable": true,
+    "notes": [],
+    "variety": "P1+P2+P3+P4+P5同期|down|d1"
+  }
+}

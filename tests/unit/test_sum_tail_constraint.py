@@ -370,3 +370,153 @@ def test_sum_tail_constraint_registered_in_archive():
     cls = pa.classify_producer_keys({"sum_tail_constraint", "top_k"})
     assert cls["unknown"] == []
     assert "sum_tail_constraint" in cls["metadata"]
+
+
+# ── 7) fail-open / 数据校验边界（畸形输入一律降级，不污染预测）──────────────
+
+
+def test_normalize_edge_cases():
+    # 维度不足 ⇒ 视作全零 ⇒ 无 fallback 时回退均匀
+    assert np.allclose(st._normalize([0.1, 0.2]), np.full(10, 0.1))
+    # 全零 + 合法 fallback ⇒ 用 fallback 的归一化
+    out = st._normalize([0.0] * 10, fallback=[0.5, 0.5] + [0.0] * 8)
+    assert np.isclose(out.sum(), 1.0) and out[0] == 0.5 and out[1] == 0.5
+    # 全零 + 非法 fallback ⇒ 均匀
+    assert np.allclose(st._normalize([0.0] * 10, fallback=[0.0] * 10), np.full(10, 0.1))
+
+
+def test_predict_tail_probs_fallbacks():
+    assert st.predict_tail_probs(None) == [0.1] * 10
+    # 非法 last_tail ⇒ 用 model.last_tail=0 的转移行 → argmax=(0+5)%10=5
+    p = st.predict_tail_probs(_signal_model(), None)
+    assert int(np.argmax(p)) == 5
+    # 无 transition ⇒ 回退边际
+    p2 = st.predict_tail_probs({"marginal": [0.0] * 5 + [1.0] + [0.0] * 4}, 3)
+    assert int(np.argmax(p2)) == 5
+    # 边际也畸形 ⇒ 均匀
+    assert st.predict_tail_probs({"marginal": [0.1, 0.2]}, 3) == [0.1] * 10
+
+
+def test_load_config_and_model_corruption(tmp_path):
+    assert st.load_config(tmp_path / "missing.json") == st._DEFAULT_CFG
+    bad = tmp_path / "bad.json"
+    bad.write_text("{not json", encoding="utf-8")
+    assert st.load_config(bad)["min_periods"] == st._DEFAULT_CFG["min_periods"]
+
+    mdir = tmp_path / "models"
+    (mdir / "sum_tail").mkdir(parents=True)
+    mfile = mdir / "sum_tail" / "model.json"
+    mfile.write_text("garbage", encoding="utf-8")
+    assert st.load_model(mdir) is None
+    mfile.write_text("[1, 2]", encoding="utf-8")
+    assert st.load_model(mdir) is None
+
+
+def test_fit_and_save_from_df_none_and_missing_columns():
+    assert st.fit_and_save_from_df(None) is None
+    assert st.fit_and_save_from_df(pd.DataFrame({"a": [1, 2]})) is None
+
+
+def test_fit_and_save_from_df_swallows_save_error(tmp_path, monkeypatch):
+    monkeypatch.setattr(
+        st, "save_model", lambda *a, **k: (_ for _ in ()).throw(OSError("disk full"))
+    )
+    model = st.fit_and_save_from_df(_mk_df([0, 1, 2, 3, 4] * 50), models_dir=tmp_path)
+    assert isinstance(model, dict), "落盘失败应降级为仅返回模型，不影响主链"
+
+
+def test_fit_and_save_from_csv_errors(tmp_path):
+    assert st.fit_and_save_from_csv(tmp_path / "nope.csv") is None
+    d = tmp_path / "dir.csv"
+    d.mkdir()
+    assert st.fit_and_save_from_csv(d) is None, "路径不可读应 fail-open"
+
+
+def test_last_tail_from_csv_missing(monkeypatch, tmp_path):
+    monkeypatch.setattr(st, "_CSV_PATH", tmp_path / "nope.csv")
+    assert st._last_tail_from_csv() is None
+
+
+def test_apply_uses_model_last_tail_when_arg_none(tmp_path, monkeypatch):
+    st.save_model(_signal_model(), tmp_path)
+    monkeypatch.setattr(st, "_last_tail_from_csv", lambda: None)
+    _, meta = st.apply_to_prediction(
+        _mk_prediction(), period=1, last_tail=None, config=_cfg(), models_dir=tmp_path
+    )
+    assert meta["last_tail"] == 0, "缺外部和尾时应回退 model.last_tail"
+    assert meta["applied"] is True
+
+
+def test_apply_reweight_error_is_fail_open(tmp_path, monkeypatch):
+    st.save_model(_signal_model(), tmp_path)
+    monkeypatch.setattr(
+        st, "reweight_positions", lambda *a, **k: (_ for _ in ()).throw(ValueError("boom"))
+    )
+    out, meta = st.apply_to_prediction(
+        _mk_prediction(), period=1, last_tail=0, config=_cfg(), models_dir=tmp_path
+    )
+    assert meta["applied"] is False and meta["reason"].startswith("error:")
+    assert "sum_tail_constraint" not in out["wan"]
+
+
+def test_apply_counts_changed_positions(tmp_path, monkeypatch):
+    st.save_model(_signal_model(), tmp_path)
+    # 强制重加权把各位置压成「9 独占」，top8 必然重排 → 覆盖 changed 计数分支
+    sharp = {p: [0.0] * 9 + [1.0] for p in POSITIONS}
+    monkeypatch.setattr(st, "reweight_positions", lambda *a, **k: sharp)
+    out, meta = st.apply_to_prediction(
+        _mk_prediction(), period=1, last_tail=0, config=_cfg(), models_dir=tmp_path
+    )
+    assert meta["applied"] is True
+    assert meta["positions_changed"] >= 1
+    assert out["wan"]["top_k"][0] == 9
+
+
+def test_record_prediction_to_ledger_guards(monkeypatch):
+    assert st.record_prediction_to_ledger(2027001, None) is False
+    assert st.record_prediction_to_ledger(2027001, {"tail_probs": [0.1] * 5}) is False
+    from src.core.learning import counterfactual_ledger as cl
+
+    monkeypatch.setattr(
+        cl, "record_sum_tail_prediction", lambda **k: (_ for _ in ()).throw(ValueError("x"))
+    )
+    assert st.record_prediction_to_ledger(2027001, {"tail_probs": [0.1] * 10}) is False
+
+
+def test_model_path_default_points_to_production():
+    assert st.model_path() == st._MODEL_PATH
+
+
+def _write_csv(path, rows):
+    path.write_text(
+        "period,wan,qian,bai,shi,ge\n"
+        + "\n".join(",".join(str(v) for v in r) for r in rows)
+        + "\n",
+        encoding="utf-8",
+    )
+
+
+def test_fit_and_save_from_csv_success(tmp_path):
+    csv = tmp_path / "pl5.csv"
+    _write_csv(csv, [[2027001 + i, i % 10, 0, 0, 0, 0] for i in range(8)])
+    model = st.fit_and_save_from_csv(csv, models_dir=tmp_path / "models")
+    assert isinstance(model, dict)
+    assert (tmp_path / "models" / "sum_tail" / "model.json").exists()
+
+
+def test_last_tail_from_csv_success(monkeypatch, tmp_path):
+    csv = tmp_path / "pl5.csv"
+    _write_csv(csv, [[2027001, 1, 2, 3, 4, 5]])  # 和尾 15%10=5
+    monkeypatch.setattr(st, "_CSV_PATH", csv)
+    assert st._last_tail_from_csv() == 5
+
+
+def test_apply_swallows_csv_tail_lookup_error(tmp_path, monkeypatch):
+    st.save_model(_signal_model(), tmp_path)
+    monkeypatch.setattr(
+        st, "_last_tail_from_csv", lambda: (_ for _ in ()).throw(ValueError("bad csv"))
+    )
+    _, meta = st.apply_to_prediction(
+        _mk_prediction(), period=1, last_tail=None, config=_cfg(), models_dir=tmp_path
+    )
+    assert meta["last_tail"] == 0  # 取和尾异常 ⇒ 回退 model.last_tail，不抛

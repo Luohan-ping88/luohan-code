@@ -70,6 +70,9 @@ TASK_REGISTRY: tuple[TaskSpec, ...] = (
     TaskSpec("param_bank", "任务26: 模型参数库(MoE稀疏启用)", "task_param_bank"),
     TaskSpec("supervisor_sweep", "任务28: 六维监督子系统", "task_supervisor_sweep"),
     TaskSpec("auto_action_sweep", "任务29: 闭环监督动作仲裁与执行", "task_auto_action_sweep"),
+    # 【2027-01-02 立项】和尾形态学链（专有模型·辅助信号）。默认关闭，
+    # 由 config/hewei_chain.yaml 的 enabled 决定是否挂链（见 _build_task_map）。
+    TaskSpec("hewei_chain", "任务30: 和尾形态学链(辅助信号)", "task_hewei_chain"),
 )
 
 REGISTRY_BY_KEY: dict[str, TaskSpec] = {spec.key: spec for spec in TASK_REGISTRY}
@@ -137,6 +140,8 @@ TASK_DEPS: dict[str, tuple[str, ...]] = {
     "observability_center_sweep": ("send_report", "supervisor_sweep", "auto_action_sweep"),
     "signal_pool": ("observability_center_sweep",),
     "param_bank": ("signal_pool",),
+    # 和尾形态学链：辅助信号，交付之后执行；失败不阻断邮件。
+    "hewei_chain": ("send_report",),
 }
 
 

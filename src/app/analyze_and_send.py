@@ -1575,6 +1575,30 @@ Kendall's tau: {analysis_data['copula']['max_tau']:.4f}
     except (OSError, ValueError, AttributeError, TypeError, KeyError) as _cse:  # 边界统一捕获异常并记录（含异常对象）
         logger.warning(f"[佐证共识·报告] 呈现失败(非阻断): {_cse}")
 
+    # 【2027-01-02 立项·和尾形态学链】辅助信号只读段落：读 results/hewei_chain/latest.json。
+    # 硬边界：只呈现，不参与主预测；默认关闭时该文件不存在 → 静默跳过（fail-open）。
+    try:
+        from src.core.hewei.report import build_email_section as _hw_build
+        from src.core.hewei.report import read_latest as _hw_read
+
+        _hw_latest = _hw_read(Path(__file__).resolve().parent.parent.parent / 'results')
+        if _hw_latest:
+            _hw_text = _hw_build(_hw_latest)
+            if _hw_text:
+                text_report += "\n【十二、和尾形态学链（辅助信号·只读）】\n" + _hw_text + "\n"
+                _safe_hw = (
+                    _hw_text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+                )
+                html_report = _inject_section_before_close(html_report, (
+                    f"<section style='margin-top:16px;border-top:1px solid #ddd;padding-top:12px'>"
+                    f"<h2 style='font-size:15px;margin:0 0 8px'>和尾形态学链（辅助信号·只读）</h2>"
+                    f"<pre style='white-space:pre-wrap;font-family:monospace;font-size:12px'>"
+                    f"{_safe_hw}</pre>"
+                    f"</section>"
+                ))
+    except (OSError, ValueError, AttributeError, TypeError, KeyError, ImportError) as _hwe:
+        logger.warning(f"[和尾链·报告] 呈现失败(非阻断): {_hwe}")
+
     # 【F-06 安全治理】凭据读取顺序（无新增第三方依赖，纯标准库）：
     #   1) 环境变量 PL5_AUTH_CODE / PL5_EMAIL / PL5_RECIPIENT（最高优先，CI/容器场景）
     #   2) config/email_config.prod.json（gitignored 显式生产密钥，绝不入库）

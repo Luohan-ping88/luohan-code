@@ -1952,3 +1952,92 @@ class TaskHandlersMixin:
                 f"生产开关以 config 为准(decorrelate_enabled={prod_enabled['decorrelate']}, "
                 f"cyclic_enabled={prod_enabled['cyclic']})"
             )
+
+    # ------------------------------------------------------------------
+    #  【任务30 · 2027-01-02 立项】和尾形态学链（专有模型 · 辅助信号）
+    # ------------------------------------------------------------------
+    def task_hewei_chain(self) -> bool:
+        """【任务30】和尾形态学链：形态学统计 + 向前滚动对照回测，只产辅助信号。
+
+        规格来源：``SPEC_v1.0.md``（和尾形态学量化分析引擎，客户规格，逐条实现不放宽）。
+        客户硬约束（本任务必须守住）：
+        - **独立阶段 · 辅助信号**：只写 ``results/hewei_chain/``，
+          **不改主预测概率、不改核心推理逻辑、不改 models/*.json**；
+        - **默认关闭**：``config/hewei_chain.yaml`` 的 ``enabled=false``；
+          且 ``params_frozen=false`` 时引擎拒绝进入冻结验证段（SPEC §7 步骤0 复述确认）；
+        - **fail-open**：任何异常仅告警并 ``return True``，不影响主预测与主链后续任务；
+        - **不改任务链语义**：本任务是叶子节点（依赖 send_report），交付之后才执行。
+        """
+        logger.info("=" * 80)
+        logger.info("【任务30】和尾形态学链（辅助信号 · 只读 · fail-open）")
+        logger.info("=" * 80)
+        self.log_status("和尾形态学链", "开始执行", 0)
+        task_name = "hewei_chain"
+        # 收窄异常类型（不新增宽泛 except）：本模块只做文件读写、统计与 JSON 落盘。
+        fail_open_errors = (
+            OSError,
+            ValueError,
+            KeyError,
+            TypeError,
+            RuntimeError,
+            ImportError,
+            ArithmeticError,
+            LookupError,
+            AttributeError,
+        )
+        if self.workflow_enabled and self.orchestrator:
+            try:
+                self.orchestrator.start_task(task_name)
+            except (RuntimeError, KeyError, ValueError) as _rt_e:
+                logger.debug(
+                    f"[SWALLOW] workflow start_task({task_name}) 失败(不影响主链): {_rt_e}"
+                )
+        try:
+            from src.core.hewei.engine import run_daily as _hewei_run
+
+            result = _hewei_run()
+            status = result.get("status")
+            report = result.get("report") or {}
+            decision = report.get("verdict") or {}
+            metrics = (report.get("backtest") or {}).get("metrics") or {}
+            logger.info(
+                f"  [和尾链] status={status} 裁决={decision.get('conclusion')}"
+                f" 参数冻结={report.get('params_frozen')}"
+            )
+            if metrics:
+                _power_all = metrics.get("mean_excluded_per_position")
+                _power_active = metrics.get("mean_excluded_per_position_active")
+                logger.info(
+                    f"  [和尾链] 排除力度 全期={_power_all}"
+                    f" 触发期={_power_active}"
+                    f" 剔错率={metrics.get('wrong_exclusion_rate')}"
+                    f" 触发期数={metrics.get('n_active_periods')}/{metrics.get('n_periods')}"
+                )
+            for _reason in decision.get("reasons") or []:
+                logger.info(f"  [和尾链] ▶ {_reason}")
+            _paths = result.get("paths") or {}
+            if _paths.get("latest"):
+                logger.info(f"  [和尾链] 产物: {_paths['latest']}")
+            if self.workflow_enabled and self.orchestrator:
+                try:
+                    self.orchestrator.complete_task(
+                        task_name,
+                        {
+                            "status": status,
+                            "conclusion": decision.get("conclusion"),
+                            "metrics": {
+                                "mean_excluded_per_position": metrics.get(
+                                    "mean_excluded_per_position"
+                                ),
+                                "wrong_exclusion_rate": metrics.get("wrong_exclusion_rate"),
+                            },
+                        },
+                    )
+                except (RuntimeError, KeyError, ValueError) as _ct_e:
+                    logger.debug(f"[SWALLOW] complete_task({task_name}) 失败: {_ct_e}")
+            self.log_status("和尾形态学链", f"完成(status={status})", 100)
+            return True
+        except fail_open_errors as e:
+            logger.warning(f"[和尾链] 异常(fail-open，不影响主预测与主链): {e!s}")
+            self.log_status("和尾形态学链", "异常(fail-open, 已跳过)", 100)
+            return True

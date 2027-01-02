@@ -717,6 +717,28 @@ class AutoSchedulerV8(TaskHandlersMixin):
             if "learning_artifact_sweep" in self.custom_tasks:
                 self.custom_tasks.remove("learning_artifact_sweep")
 
+        # ── 【和尾形态学链·2027-01-02 立项】专有模型·辅助信号（默认关闭）──
+        # 配置真源 = config/hewei_chain.yaml：enabled 默认 false（客户确认冻结参数后再开）。
+        # 独立阶段：只写 results/hewei_chain/，不改主预测概率、不动原有 29 项主链职责；
+        # 交付之后执行（不得阻塞邮件）。读不到配置/解析失败 → 视为关闭（fail-open）。
+        _hewei_on = False
+        try:
+            from src.core.hewei.params import hewei_enabled as _hewei_enabled
+
+            _hewei_on = _hewei_enabled()
+        except ImportError as _hw_imp_e:
+            logger.warning(f"[和尾链] 模块缺失，本周期不挂链(fail-open): {_hw_imp_e!r}")
+        if _hewei_on:
+            if "hewei_chain" not in self.custom_tasks:
+                self.custom_tasks.append("hewei_chain")
+                logger.info(
+                    "[和尾链] hewei_chain.enabled=true, 已挂主链"
+                    "(send_report 之后, 辅助信号 fail-open)"
+                )
+        else:
+            if "hewei_chain" in self.custom_tasks:
+                self.custom_tasks.remove("hewei_chain")
+
         # ── 【M1-06 2026-11-18】prospective 锁箱逐期同步 + 达标后自动评估 ──
         # 每周期必跑 sync（幂等，只追加新开奖期）；评估仅在期数达标时跑，
         # 避免每天往 results/ 落一份 NOT_READY 报告。纯观测、非阻断。

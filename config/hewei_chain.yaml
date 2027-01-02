@@ -1,0 +1,70 @@
+# 和尾形态学链（专有模型 · 辅助信号）冻结参数表
+# 规格来源：SPEC_v1.0.md（彩票「和尾形态学」量化分析引擎 · 完整脚本规则文档）
+# 边界：本引擎只做历史形态学统计与对照回测，属数据研究脚本，不构成任何投注建议。
+#
+# ⚠️ 当前状态：**已验证参数（已冻结）、尚未挂链**。
+#   - params_frozen=true   → 客户 2027-01-02 逐条确认默认参数后放开：允许跑冻结验证段
+#                             （SPEC §7 步骤0 复述确认已完成，见 docs/PROJECT_和尾形态学链_立项书_20270102.md §五）；
+#   - enabled=false        → 日循环仍不挂「任务30」，主链维持原 29 项（是否挂链按验证裁决决定）。
+# 客户已确认：3 条组合、shapes 三形态全跑、gap d=1、windows 50/100/200、threshold C≥E−1、
+#   min_sample 5、window_spread_tol 0.25、train_ratio 0.8、due_horizon 1、
+#   max_exclude_per_position 2、alpha 0.05、control_trials 200、中断判据两判皆判。
+
+spec_version: "v1.0"
+enabled: false
+mode: shadow  # shadow = 只产出信号与报告，不参与主预测
+params_frozen: true
+
+# ── SPEC §6.2 核心规则参数（客户须逐条确认）─────────────────────────────
+# 相加组合：offset=0 指链成员自身那一期（该期已开奖，属历史已知，不构成前视）；
+# offset>0 指往前推的期数。positions 为 1..5（万/千/百/十/个）。
+combos:
+  - id: "上上期P2+上期P3+本期P4"
+    terms:
+      - { offset: 2, positions: [2] }
+      - { offset: 1, positions: [3] }
+      - { offset: 0, positions: [4] }
+  - id: "P2+P4同期"
+    terms:
+      - { offset: 0, positions: [2, 4] }
+  - id: "P1+P2+P3+P4+P5同期"
+    terms:
+      - { offset: 0, positions: [1, 2, 3, 4, 5] }
+
+shapes: ["same", "up", "down"]  # 同值 / 自然递增 / 自然递减（不回绕）
+gap: 1                          # 间隔规律 d：连续 d=1；稀疏固定间隔 d≥1
+windows: [50, 100, 200]         # SPEC §4.4 多窗口交叉取样窗口 W
+threshold_mode: "ge_E_minus_1"  # 逼近阈值：ge_E / ge_E_minus_1 / ge_ratio
+threshold_ratio: 0.8            # threshold_mode=ge_ratio 时生效（C ≥ 0.8·E）
+death_value_mismatch: true      # 中断判据①值不符
+death_gap_mismatch: true        # 中断判据②间隔不符
+
+# ── SPEC §4.4 / §5 稳健性与防过拟合协议参数 ────────────────────────────
+resample_times: 20   # 训练段不同起点重复求极值次数
+resample_z: 2.0      # 稳健上界 = ceil(mean + z·sd)，并被「全样本实测最大」封顶
+min_sample: 5        # 样本置信：窗口内死链数 < 该值 → 极值样本不足、判定不可靠
+window_spread_tol: 0.25  # 多窗口收敛容差：max−min ≤ max(1, ceil(tol·max))
+train_ratio: 0.8     # 训练段 / 冻结验证段切分比例
+due_horizon: 1       # 仅对「到期期」出信号（1=仅目标期自身到期）
+max_exclude_per_position: 2  # 每位置最多排除的候选数字个数
+min_exclude_power: 2.0       # 裁决条件①：平均每位置排除数字 ≥ 2
+exclude_power_basis: "active_periods"  # 排除力度口径：active_periods（仅触发期）/ all_periods（全期）
+alpha: 0.05                  # 裁决条件②：单侧显著性水平
+control_trials: 200          # 随机对照组重复次数
+control_seed: 20270102       # 随机对照与重采样种子（可复现）
+resonance_min_members: 1     # 共振统计的最小链长（1 = SPEC §8.5 原始定义）
+n_positions: 5               # PL5 万/千/百/十/个
+
+# ── 客户已确认（2027-01-02）：本清单全部按默认值冻结，逐项留痕如下 ──────────
+pending_customer_confirmation:
+  - "combos：三条组合均保留（跨期 P2/P3/P4、P2+P4 同期、五位置全加）— 客户确认"
+  - "shapes：same / up / down 三形态全跑 — 客户确认"
+  - "gap：间隔规律 d=1（连续）— 客户确认"
+  - "windows：50 / 100 / 200 三档 — 客户确认"
+  - "threshold_mode：C ≥ E−1（ge_E_minus_1）— 客户确认"
+  - "min_sample=5 与 window_spread_tol=0.25 — 客户确认"
+  - "train_ratio=0.8：训练段/冻结验证段按 8:2 切分 — 客户确认"
+  - "due_horizon=1 与 max_exclude_per_position=2 — 客户确认"
+  - "exclude_power_basis=active_periods：排除力度按『仅触发期』平均 — 客户确认"
+  - "alpha=0.05 / control_trials=200 — 客户确认"
+  - "中断判据：值不符 + 间隔不符两判皆判 — 客户确认"

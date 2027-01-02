@@ -12,6 +12,7 @@ production_trees:
   - src.core.data
   - src.core.evaluation
   - src.core.features
+  - src.core.hewei
   - src.core.models
   - src.core.monitoring
   - src.core.observability

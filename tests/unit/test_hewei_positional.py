@@ -163,3 +163,95 @@ class TestStats:
         assert all(0 <= x <= 1 for x in adj)
         assert adj[3] <= adj[0] <= adj[2] <= adj[1]
         assert bh_adjust([]) == []
+
+
+class TestSamePeakEvidence:
+    """v4 客户追加口径：≥3 条不同组合必须**同 C**（峰值混合不算）。"""
+
+    @staticmethod
+    def _row_of(model):
+        return {(ci, shape): i for i, (ci, shape) in enumerate(model.varieties)}
+
+    @staticmethod
+    def _combo_index(model):
+        return {c.combo_id: i for i, c in enumerate(model.combos)}
+
+    def test_all_members_share_the_same_c(self, small_model):
+        """每条信号内所有链在决策点（N−1）的连续次数必须全部等于该信号的 C。"""
+        model, digits, issues, params, _split = small_model
+        roll = roll_forward_positional(
+            model, digits, issues, params, resonance_min=3, group_by_peak=True
+        )
+        trig = [r for r in roll["records"] if r["exclude_count"]]
+        assert trig, "同峰模式下合成数据仍应产生信号"
+        row_of = self._row_of(model)
+        combo_index = self._combo_index(model)
+        idx_of = {int(v): i for i, v in enumerate(issues)}
+        for rec in trig:
+            idx = idx_of[rec["issue"]]
+            for sig in rec["signals"]:
+                assert sig["C"] is not None
+                c_values = set()
+                for variety in sig["varieties"]:
+                    combo_id, shape = variety.split("|")
+                    row = row_of[(combo_index[combo_id], shape)]
+                    c_values.add(int(model.runs[shape][row, idx - 1]))
+                assert c_values == {sig["C"]}, f"{sig['position']}P{sig['digit']} 峰值不齐"
+
+    def test_stricter_than_v3(self, small_model):
+        """同峰是加严：每期排除位置数不多于 v3，且每项都仍落在 v3 的过线 cell 内。"""
+        model, digits, issues, params, _split = small_model
+        v3 = roll_forward_positional(model, digits, issues, params, resonance_min=3)
+        v4 = roll_forward_positional(
+            model, digits, issues, params, resonance_min=3, group_by_peak=True
+        )
+        assert len(v3["records"]) == len(v4["records"])
+        for a, b in zip(v3["records"], v4["records"]):
+            assert b["exclude_count"] <= a["exclude_count"]
+            cells_v3 = {(s["position"], s["digit"]) for s in a["signals"]}
+            for pos_key, vals in b["excluded"].items():
+                for d in vals:
+                    assert (int(pos_key[1:]), d) in cells_v3
+
+    def test_v4_no_lookahead(self, small_model):
+        model, digits, issues, params, split = small_model
+        cut = split + 20
+        base = roll_forward_positional(
+            model, digits, issues, params, resonance_min=3, group_by_peak=True
+        )
+        mutated = digits.copy()
+        mutated[cut:] = 2
+        other = roll_forward_positional(
+            model, mutated, issues, params, resonance_min=3, group_by_peak=True
+        )
+        keep = issues[cut - 1]
+        assert [r for r in base["records"] if r["issue"] <= keep] == [
+            r for r in other["records"] if r["issue"] <= keep
+        ]
+        assert base["records"] != other["records"]
+
+    def test_v3_default_path_unchanged(self, small_model):
+        """不传 group_by_peak 时必须完全保持 v3 口径（同参数 -> 同结果、无新字段）。"""
+        model, digits, issues, params, _split = small_model
+        default = roll_forward_positional(model, digits, issues, params, resonance_min=3)
+        explicit = roll_forward_positional(
+            model, digits, issues, params, resonance_min=3, group_by_peak=False
+        )
+        assert default["records"] == explicit["records"]
+        assert "same_peak_stats" not in default
+        assert all(not r["peak_by_position"] for r in default["records"])
+        v4 = roll_forward_positional(
+            model, digits, issues, params, resonance_min=3, group_by_peak=True
+        )
+        assert v4["group_by_peak"] is True
+        stats = v4["same_peak_stats"]
+        assert set(stats["over_line_periods_by_c"]) <= set(stats["cells_by_c"])
+        # 选中项的 C 与按 C 汇总的选中分布自洽
+        total_selected = sum(
+            item["periods"]
+            for entries in stats["selected_by_c"].values()
+            for item in entries
+        )
+        assert total_selected == sum(r["exclude_count"] for r in v4["records"])
+        assert sum(stats["over_line_periods_by_c"].values()) > 0
+

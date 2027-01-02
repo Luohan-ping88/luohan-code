@@ -357,8 +357,18 @@ def roll_forward_positional(
     params: HeWeiParams,
     *,
     resonance_min: int = RESONANCE_MIN,
+    group_by_peak: bool = False,
 ) -> dict:
-    """纯向前滚动：目标期 N 只用 ≤ N−1 的链状态与历史项，产出 (位置, 数字) 排除项。"""
+    """纯向前滚动：目标期 N 只用 ≤ N−1 的链状态与历史项，产出 (位置, 数字) 排除项。
+
+    ``group_by_peak=False``（v3 口径）：按「位置 + 数字」聚合，≥``resonance_min`` 条不同组合即发信号。
+    ``group_by_peak=True``（v4 口径）：按「位置 + 数字 + **峰值 C**」聚合，
+    同一组内 ≥``resonance_min`` 条不同组合**且峰值完全一致**才发信号（5/3/4 混合不算）。
+
+    关于"峰值"的等价说明：参与判定的都是**活跃链**（上期为链尾、未中断），
+    活跃链的 ``peak = max(C 历史) = 当前 C``（链自诞生以来只增不减、未发生中断），
+    故本实现直接用 ``C`` 分组与用 ``peak`` 分组**完全等价**；产物中同时给出 ``C`` 字段。
+    """
     n = digits.shape[0]
     n_positions = digits.shape[1]
     shape_of = np.array([s for _c, s in model.varieties])
@@ -373,9 +383,13 @@ def roll_forward_positional(
     records: list[dict] = []
     degree_hist: dict[int, dict[int, int]] = defaultdict(lambda: defaultdict(int))
     variety_use: dict[int, int] = defaultdict(int)
+    # 同峰佐证：每个 C 值下的过线期数 / 选中分布
+    over_line_by_c: dict[int, set[int]] = defaultdict(set)
+    selected_by_c: dict[int, dict[tuple[int, int], int]] = defaultdict(lambda: defaultdict(int))
+    cells_by_c: dict[int, int] = defaultdict(int)
     for idx in range(model.split_idx, n):
         issue = int(issues[idx])
-        groups: dict[tuple[int, int], set[tuple[int, str]]] = defaultdict(set)
+        groups: dict[tuple[int, int, int], set[tuple[int, str]]] = defaultdict(set)
         for shape in SHAPES:
             rows = np.flatnonzero(shape_of == shape)
             if rows.size == 0:
@@ -389,19 +403,27 @@ def roll_forward_positional(
             hist = model.history[sel, idx]
             valid = cont_ok & (hist >= 0)
             out_digits = (cont - hist) % 10
-            for row, d in zip(sel[valid], out_digits[valid]):
-                key = (int(target_pos[row]), int(d))
-                groups[key].add((int(combo_idx[row]), shape))
+            c_sel = c_prev[ok]
+            for row, d, c_val in zip(sel[valid], out_digits[valid], c_sel[valid]):
+                peak_key = int(c_val) if group_by_peak else -1
+                groups[(int(target_pos[row]), int(d), peak_key)].add((int(combo_idx[row]), shape))
 
-        best: dict[int, tuple[int, int]] = {}
+        best: dict[int, tuple[int, int, int]] = {}
         detail: list[dict] = []
-        for (pos, d), members in groups.items():
+        for (pos, d, peak_key), members in groups.items():
             combo_ids = {c for c, _s in members}
             deg = len(combo_ids)
             degree_hist[pos][deg] += 1
+            if peak_key >= 0:
+                cells_by_c[peak_key] += 1
             if deg >= resonance_min:
+                if peak_key >= 0:
+                    over_line_by_c[peak_key].add(issue)
                 detail.append({
-                    "position": pos, "digit": int(d), "resonance": deg,
+                    "position": pos,
+                    "digit": int(d),
+                    "resonance": deg,
+                    "C": None if peak_key < 0 else peak_key,
                     "shapes": sorted({s for _c, s in members}),
                     "varieties": sorted(
                         f"{model.combos[c].combo_id}|{s}" for c, s in members),
@@ -410,11 +432,17 @@ def roll_forward_positional(
                 for c in combo_ids:
                     variety_use[c] += 1
                 cur = best.get(pos)
-                if cur is None or (deg, -d) > (cur[0], -cur[1]):
-                    best[pos] = (deg, int(d))
+                rank = (deg, peak_key, -int(d))
+                if cur is None or rank > cur:
+                    best[pos] = rank
         per_position: dict[int, tuple[int, ...]] = {p: () for p in range(1, n_positions + 1)}
-        for pos, (_deg, d) in best.items():
+        selected_c: dict[int, int] = {}
+        for pos, rank in best.items():
+            d = -rank[2]
             per_position[pos] = (d,)
+            if group_by_peak and rank[1] >= 0:
+                selected_by_c[rank[1]][(pos, d)] += 1
+                selected_c[pos] = rank[1]
         ambiguous = len({item["position"] for item in detail}) - len(best) if detail else 0
         actual = digits[idx]
         hits = {p: tuple(d for d in v if actual[p - 1] == d) for p, v in per_position.items()}
@@ -425,16 +453,36 @@ def roll_forward_positional(
             "hits": {f"P{p}": list(v) for p, v in hits.items()},
             "exclude_count": sum(len(v) for v in per_position.values()),
             "hit_count": sum(len(v) for v in hits.values()),
-            "resonance_degree": {f"P{p}": int(best.get(p, (0, -1))[0]) for p in per_position},
+            "resonance_degree": {
+                f"P{p}": int(next((it["resonance"] for it in detail if it["position"] == p), 0))
+                for p in per_position
+            },
+            # 同峰模式下只记录**实际被选中**那条 cell 的 C（与 selected_by_c 一致），
+            # 避免按 detail 顺序取到未入选 cell 的 C。
+            "peak_by_position": {f"P{p}": selected_c.get(p) for p in per_position}
+            if group_by_peak else {},
             "signals": detail,
             "ambiguous_positions": max(0, ambiguous),
         })
-    return {
+    out = {
         "records": records,
         "n_periods": len(records),
         "degree_hist": {f"P{p}": dict(sorted(h.items())) for p, h in sorted(degree_hist.items())},
         "combo_usage": {model.combos[c].combo_id: v for c, v in sorted(variety_use.items())},
+        "group_by_peak": group_by_peak,
+        "resonance_min": resonance_min,
     }
+    if group_by_peak:
+        out["same_peak_stats"] = {
+            "cells_by_c": {str(c): n for c, n in sorted(cells_by_c.items())},
+            "over_line_periods_by_c": {str(c): len(v) for c, v in sorted(over_line_by_c.items())},
+            "selected_by_c": {
+                str(c): [{"position": f"P{pos}", "digit": d, "periods": n}
+                         for (pos, d), n in sorted(v.items(), key=lambda kv: (-kv[1], kv[0]))]
+                for c, v in sorted(selected_by_c.items())
+            },
+        }
+    return out
 
 
 def metrics_by_position(records: list[dict], n_positions: int = 5) -> dict:

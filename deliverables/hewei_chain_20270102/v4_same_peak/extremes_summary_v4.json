@@ -1,0 +1,41 @@
+{
+ "run_id": "20270102_v4_same_peak",
+ "grid": {
+  "ks": [
+   1,
+   2
+  ],
+  "offsets": [
+   1,
+   2,
+   3
+  ],
+  "positions": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "n_combos": 1200,
+  "n_varieties": 3600,
+  "combos_signature": "b29f5cbceeb8edd228595ce3716527702359231531a11907c9f4ca405e629678"
+ },
+ "extremes": {
+  "n_varieties": 3600,
+  "n_reliable": 3352,
+  "n_unreliable": 248,
+  "E_distribution": {
+   "2": 2,
+   "3": 81,
+   "4": 2936,
+   "5": 559,
+   "6": 20,
+   "7": 2
+  },
+  "note": "极值与本轮冻结指纹同 v3（同数据同切分同极值算法），未重算参数；逐形态明细见 v3_position_resonance/extremes_varieties_v3.json"
+ },
+ "v3_extremes_file": "v3_position_resonance/extremes_varieties_v3.json",
+ "v3_extremes_sha256": "2e339ce642e17ed61c64630b3642eada112f36e578f292b0e2e3480c50b42c73",
+ "note": "v4 只改「共振佐证条件」，不改组合池/间隔/窗口/阈值/极值算法；故极值逐形态与 v3 相同，不重复落 1.18MB 全量文件，以 sha256 指向 v3。"
+}

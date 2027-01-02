@@ -1,0 +1,717 @@
+{
+ "run_id": "20270102_v4_same_peak",
+ "method": "position_level_same_peak_v4",
+ "spec_version": "v1.0 + 客户 2027-01-02 口径变更（位置级 + 共振≥3 + 同峰佐证）",
+ "definition_change": "同一「位置+数字」被 ≥3 条不同组合指向时，这些链的峰值必须完全一致；活跃链 peak == 当前连续次数 C，故实现按 C 分组，与按 peak 分组等价。",
+ "conclusion": "未检出显著规律",
+ "conditions": [
+  {
+   "id": 1,
+   "name": "排除力度 ≥ 2",
+   "applicable": false,
+   "passed": null,
+   "value": 1.0,
+   "note": "客户口径每位置 1 个数字 → §9.2「平均每位置 ≥2 个」不适用"
+  },
+  {
+   "id": 2,
+   "name": "剔错率显著低于随机对照",
+   "applicable": true,
+   "passed": false,
+   "value": 0.10324483775811209,
+   "control_mean": 0.09956047197640118,
+   "z": 0.5327401284889544,
+   "p": 0.7028932580859596
+  },
+  {
+   "id": 3,
+   "name": "所用极值均通过 4.4 稳健性",
+   "applicable": true,
+   "passed": true,
+   "value": "2552 个形态，其中不可靠 0 个"
+  }
+ ],
+ "verdict_note": "条件①按客户口径标「不适用」（每位置 1 个数字，与 §9.2「每位置 ≥2」冲突）；裁决以②③为准，任一不满足即「未检出显著规律」。",
+ "meta": {
+  "run_id": "20270102_v4_same_peak",
+  "method": "position_level_same_peak_v4",
+  "resonance_min": 3,
+  "same_peak": true,
+  "data": {
+   "n_periods": 7826,
+   "first": 2004001,
+   "last": 2026351,
+   "anomalies": 0,
+   "train_periods": 6260,
+   "validation_periods": 1566,
+   "split_issue": 2022190
+  },
+  "params": {
+   "combos": [
+    {
+     "combo_id": "上上期P2+上期P3+本期P4",
+     "terms": [
+      {
+       "offset": 2,
+       "positions": [
+        2
+       ]
+      },
+      {
+       "offset": 1,
+       "positions": [
+        3
+       ]
+      },
+      {
+       "offset": 0,
+       "positions": [
+        4
+       ]
+      }
+     ],
+     "covered_positions": [
+      2,
+      3,
+      4
+     ]
+    },
+    {
+     "combo_id": "P2+P4同期",
+     "terms": [
+      {
+       "offset": 0,
+       "positions": [
+        2,
+        4
+       ]
+      }
+     ],
+     "covered_positions": [
+      2,
+      4
+     ]
+    },
+    {
+     "combo_id": "P1+P2+P3+P4+P5同期",
+     "terms": [
+      {
+       "offset": 0,
+       "positions": [
+        1,
+        2,
+        3,
+        4,
+        5
+       ]
+      }
+     ],
+     "covered_positions": [
+      1,
+      2,
+      3,
+      4,
+      5
+     ]
+    }
+   ],
+   "shapes": [
+    "same",
+    "up",
+    "down"
+   ],
+   "gap": 1,
+   "windows": [
+    50,
+    100,
+    200
+   ],
+   "threshold_mode": "ge_E_minus_1",
+   "threshold_ratio": 0.8,
+   "resample_times": 20,
+   "resample_z": 2.0,
+   "min_sample": 5,
+   "window_spread_tol": 0.25,
+   "train_ratio": 0.8,
+   "due_horizon": 1,
+   "max_exclude_per_position": 2,
+   "min_exclude_power": 2.0,
+   "exclude_power_basis": "active_periods",
+   "alpha": 0.05,
+   "control_trials": 200,
+   "control_seed": 20270102,
+   "resonance_min_members": 1,
+   "death_value_mismatch": true,
+   "death_gap_mismatch": true,
+   "n_positions": 5
+  },
+  "grid": {
+   "ks": [
+    1,
+    2
+   ],
+   "offsets": [
+    1,
+    2,
+    3
+   ],
+   "positions": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "n_combos": 1200,
+   "n_varieties": 3600,
+   "combos_signature": "b29f5cbceeb8edd228595ce3716527702359231531a11907c9f4ca405e629678"
+  },
+  "timing_s": {
+   "build_model": 1.4,
+   "v4_min3": 2.8,
+   "sens_min4": 1.9,
+   "sens_min5": 0.8,
+   "v3_baseline": 4.5,
+   "total": 13.3
+  },
+  "peak_equivalence": "活跃链的 peak = 当前连续次数 C（自诞生起只增不减、中断即销毁不复活），故按 C 分组与按历史 peak 分组对活跃链完全等价；实现取 C 并同时输出 C 字段。"
+ },
+ "counts": {
+  "n_periods": 1566,
+  "triggered_periods": 1098,
+  "trigger_rate": 0.7011494252873564,
+  "excluded_total": 1695,
+  "hit_total": 175,
+  "wrong_exclusion_rate": 0.10324483775811209,
+  "mean_excluded_active": 1.0,
+  "mean_excluded_all": 0.2164750957854406,
+  "n_used_combos": 1176,
+  "n_used_varieties": 2552
+ },
+ "coverage_vs_v3": {
+  "validation_periods": 1566,
+  "v3_triggered": 1433,
+  "v3_trigger_rate": 0.9150702426564495,
+  "v4_triggered": 1098,
+  "v4_trigger_rate": 0.7011494252873564,
+  "delta_rate_pp": -21.39208173690932,
+  "v3_excluded_total": 3016,
+  "v4_excluded_total": 1695,
+  "v3_hit_total": 314,
+  "v4_hit_total": 175
+ },
+ "per_position": {
+  "P1": {
+   "excluded_total": 320,
+   "hit_total": 33,
+   "n_active_periods": 320,
+   "wrong_exclusion_rate": 0.103125,
+   "mean_excluded_active": 1.0,
+   "mean_excluded_all": 0.20434227330779056,
+   "ci95": [
+    0.07437689509895455,
+    0.1412886936201735
+   ],
+   "control_mean": 0.10018750000000001,
+   "control_sd": 0.015868847232864774,
+   "z": 0.18511111468237887,
+   "p_one_sided": 0.5734290579950202,
+   "ctrl_advantage_pp": -0.2937499999999982,
+   "p_bh": 0.7523756875646694
+  },
+  "P2": {
+   "excluded_total": 317,
+   "hit_total": 33,
+   "n_active_periods": 317,
+   "wrong_exclusion_rate": 0.10410094637223975,
+   "mean_excluded_active": 1.0,
+   "mean_excluded_all": 0.20242656449553,
+   "ci95": [
+    0.07509014995333374,
+    0.14259200099068048
+   ],
+   "control_mean": 0.10279179810725551,
+   "control_sd": 0.016678354561282017,
+   "z": 0.0784938502280892,
+   "p_one_sided": 0.5312823890308935,
+   "ctrl_advantage_pp": -0.1309148264984239,
+   "p_bh": 0.7523756875646694
+  },
+  "P3": {
+   "excluded_total": 351,
+   "hit_total": 38,
+   "n_active_periods": 351,
+   "wrong_exclusion_rate": 0.10826210826210826,
+   "mean_excluded_active": 1.0,
+   "mean_excluded_all": 0.22413793103448276,
+   "ci95": [
+    0.07989736248516782,
+    0.14510864197950524
+   ],
+   "control_mean": 0.09844729344729344,
+   "control_sd": 0.014391546908863299,
+   "z": 0.6819847009476225,
+   "p_one_sided": 0.7523756875646694,
+   "ctrl_advantage_pp": -0.9814814814814818,
+   "p_bh": 0.7523756875646694
+  },
+  "P4": {
+   "excluded_total": 410,
+   "hit_total": 40,
+   "n_active_periods": 410,
+   "wrong_exclusion_rate": 0.0975609756097561,
+   "mean_excluded_active": 1.0,
+   "mean_excluded_all": 0.26181353767560667,
+   "ci95": [
+    0.07246592764211951,
+    0.13012725649157703
+   ],
+   "control_mean": 0.09887804878048781,
+   "control_sd": 0.015634203416812983,
+   "z": -0.08424306218987347,
+   "p_one_sided": 0.46643159058755423,
+   "ctrl_advantage_pp": 0.13170731707317085,
+   "p_bh": 0.7523756875646694
+  },
+  "P5": {
+   "excluded_total": 297,
+   "hit_total": 31,
+   "n_active_periods": 297,
+   "wrong_exclusion_rate": 0.10437710437710437,
+   "mean_excluded_active": 1.0,
+   "mean_excluded_all": 0.1896551724137931,
+   "ci95": [
+    0.07451174803735666,
+    0.14434591581699685
+   ],
+   "control_mean": 0.0976936026936027,
+   "control_sd": 0.017616467616963602,
+   "z": 0.37938943429645733,
+   "p_one_sided": 0.647800652317838,
+   "ctrl_advantage_pp": -0.668350168350168,
+   "p_bh": 0.7523756875646694
+  }
+ },
+ "degree_hist": {
+  "P1": {
+   "1": 3574,
+   "2": 2676,
+   "3": 161,
+   "4": 175,
+   "5": 11,
+   "6": 4,
+   "7": 1,
+   "8": 1
+  },
+  "P2": {
+   "1": 2271,
+   "2": 2771,
+   "3": 180,
+   "4": 172,
+   "5": 14,
+   "6": 5
+  },
+  "P3": {
+   "1": 2941,
+   "2": 2992,
+   "3": 185,
+   "4": 193,
+   "5": 10,
+   "6": 5,
+   "7": 2,
+   "8": 2
+  },
+  "P4": {
+   "1": 1558,
+   "2": 3131,
+   "3": 212,
+   "4": 229,
+   "5": 18,
+   "6": 12,
+   "7": 2
+  },
+  "P5": {
+   "1": 1989,
+   "2": 2506,
+   "3": 167,
+   "4": 133,
+   "5": 18,
+   "6": 2,
+   "7": 1
+  }
+ },
+ "extremes_summary": {
+  "n_varieties": 3600,
+  "n_reliable": 3352,
+  "n_unreliable": 248,
+  "E_distribution": {
+   "2": 2,
+   "3": 81,
+   "4": 2936,
+   "5": 559,
+   "6": 20,
+   "7": 2
+  },
+  "note": "极值与本轮冻结指纹同 v3（同数据同切分同极值算法），未重算参数；逐形态明细见 v3_position_resonance/extremes_varieties_v3.json"
+ },
+ "extremes_identity_proof": {
+  "same_frozen_fingerprint": true,
+  "combos_signature": "b29f5cbceeb8edd228595ce3716527702359231531a11907c9f4ca405e629678",
+  "v3_extremes_sha256": "2e339ce642e17ed61c64630b3642eada112f36e578f292b0e2e3480c50b42c73",
+  "note": "v4 未改动极值/阈值/组合池，极值与 v3 完全同源；逐形态明细见 v3_position_resonance/extremes_varieties_v3.json（sha256 如上）。"
+ },
+ "control_independent": {
+  "kind": "independent",
+  "trials": 200,
+  "rate_mean": 0.09956047197640118,
+  "rate_sd": 0.006915878088930753
+ },
+ "control_independent_per_position": {
+  "P1": {
+   "mean": 0.10018750000000001,
+   "sd": 0.015868847232864774
+  },
+  "P2": {
+   "mean": 0.10279179810725551,
+   "sd": 0.016678354561282017
+  },
+  "P3": {
+   "mean": 0.09844729344729344,
+   "sd": 0.014391546908863299
+  },
+  "P4": {
+   "mean": 0.09887804878048781,
+   "sd": 0.015634203416812983
+  },
+  "P5": {
+   "mean": 0.0976936026936027,
+   "sd": 0.017616467616963602
+  }
+ },
+ "control_timeshift": {
+  "kind": "timeshift",
+  "trials": 200,
+  "rate_mean": 0.09902064896755162,
+  "rate_sd": 0.007279251043751374
+ },
+ "significance": {
+  "z_vs_independent": 0.5327401284889544,
+  "p_vs_independent": 0.7028932580859596,
+  "z_vs_timeshift": 0.5803054140008785,
+  "p_vs_timeshift": 0.7191456614551339,
+  "alpha": 0.05,
+  "z_crit": 1.6448536269514715,
+  "required_sample": null
+ },
+ "required_sample": {
+  "observed_rate": 0.10324483775811209,
+  "control_mean": 0.09956047197640118,
+  "control_sd": 0.006915878088930753,
+  "direction": "观察剔错率高于对照均值（方向与假设相反）→ 任何样本量都不可能显著为负向优势",
+  "per_period_exclusions": 1.082375478927203,
+  "current_exclusions": 1695,
+  "reference_points": [
+   {
+    "assumed_rate": 0.0896,
+    "n_per_arm": 10673,
+    "periods_needed": 9861
+   },
+   {
+    "assumed_rate": 0.0796,
+    "n_per_arm": 2531,
+    "periods_needed": 2339
+   },
+   {
+    "assumed_rate": 0.06,
+    "n_per_arm": 579,
+    "periods_needed": 535
+   }
+  ]
+ },
+ "sensitivity_exploratory": {
+  "sens_min4": {
+   "config": {
+    "group_by_peak": true,
+    "resonance_min": 4
+   },
+   "summary": {
+    "n_periods": 1566,
+    "triggered_periods": 721,
+    "trigger_rate": 0.4604086845466156,
+    "excluded_total": 941,
+    "hit_total": 105,
+    "wrong_exclusion_rate": 0.11158342189160468,
+    "mean_excluded_active": 1.0,
+    "mean_excluded_all": 0.12017879948914431,
+    "n_used_combos": 1090,
+    "n_used_varieties": 2041,
+    "ambiguous_periods": 0
+   },
+   "per_position": {
+    "P1": {
+     "excluded_total": 182,
+     "hit_total": 24,
+     "n_active_periods": 182,
+     "wrong_exclusion_rate": 0.13186813186813187,
+     "mean_excluded_active": 1.0,
+     "mean_excluded_all": 0.11621966794380588,
+     "ci95": [
+      0.09024091733588635,
+      0.188714377103602
+     ],
+     "control_mean": 0.1,
+     "control_sd": 0.020344514924806174,
+     "z": 1.5664237749544416,
+     "p_one_sided": 0.941375279686022,
+     "ctrl_advantage_pp": -3.1868131868131866,
+     "p_bh": 0.941375279686022
+    },
+    "P2": {
+     "excluded_total": 175,
+     "hit_total": 18,
+     "n_active_periods": 175,
+     "wrong_exclusion_rate": 0.10285714285714286,
+     "mean_excluded_active": 1.0,
+     "mean_excluded_all": 0.11174968071519796,
+     "ci95": [
+      0.06605705558078773,
+      0.15671824009458651
+     ],
+     "control_mean": 0.10154285714285713,
+     "control_sd": 0.02432239247093517,
+     "z": 0.05403603760840034,
+     "p_one_sided": 0.5215467738438094,
+     "ctrl_advantage_pp": -0.13142857142857262,
+     "p_bh": 0.8575290635819094
+    },
+    "P3": {
+     "excluded_total": 197,
+     "hit_total": 22,
+     "n_active_periods": 197,
+     "wrong_exclusion_rate": 0.1116751269035533,
+     "mean_excluded_active": 1.0,
+     "mean_excluded_all": 0.12579821200510855,
+     "ci95": [
+      0.07491408890572601,
+      0.1632910065351107
+     ],
+     "control_mean": 0.10134517766497464,
+     "control_sd": 0.021316034838479703,
+     "z": 0.4846093242412533,
+     "p_one_sided": 0.6860232508655275,
+     "ctrl_advantage_pp": -1.0329949238578662,
+     "p_bh": 0.8575290635819094
+    },
+    "P4": {
+     "excluded_total": 236,
+     "hit_total": 25,
+     "n_active_periods": 236,
+     "wrong_exclusion_rate": 0.1059322033898305,
+     "mean_excluded_active": 1.0,
+     "mean_excluded_all": 0.15070242656449553,
+     "ci95": [
+      0.07278775254994396,
+      0.15169995333890146
+     ],
+     "control_mean": 0.09944915254237287,
+     "control_sd": 0.019305998029021484,
+     "z": 0.33580500928841267,
+     "p_one_sided": 0.6314910437738535,
+     "ctrl_advantage_pp": -0.6483050847457636,
+     "p_bh": 0.8575290635819094
+    },
+    "P5": {
+     "excluded_total": 151,
+     "hit_total": 16,
+     "n_active_periods": 151,
+     "wrong_exclusion_rate": 0.10596026490066225,
+     "mean_excluded_active": 1.0,
+     "mean_excluded_all": 0.09642401021711366,
+     "ci95": [
+      0.06628109813785388,
+      0.16519088062186998
+     ],
+     "control_mean": 0.09970198675496687,
+     "control_sd": 0.025132406704496683,
+     "z": 0.24901228996010355,
+     "p_one_sided": 0.5983243626072964,
+     "ctrl_advantage_pp": -0.6258278145695378,
+     "p_bh": 0.8575290635819094
+    }
+   },
+   "significance": {
+    "z_vs_independent": 1.1507043942799018,
+    "p_vs_independent": 0.875073065943125,
+    "z_vs_timeshift": 1.2628418268508954,
+    "p_vs_timeshift": 0.8966769851952188,
+    "alpha": 0.05,
+    "z_crit": 1.6448536269514715,
+    "required_sample": null
+   },
+   "control_independent": {
+    "kind": "independent",
+    "trials": 200,
+    "rate_mean": 0.10038257173219979,
+    "rate_sd": 0.009733907522282696
+   },
+   "control_timeshift": {
+    "kind": "timeshift",
+    "trials": 200,
+    "rate_mean": 0.09949521785334751,
+    "rate_sd": 0.009572223362605195
+   },
+   "verdict_inputs": {
+    "condition1_note": "客户口径每位置 1 个数字 → §9.2「平均每位置 ≥2 个」不适用",
+    "condition1_value_active": 1.0,
+    "condition2_passed": false,
+    "condition3_passed": true,
+    "condition3_used_unreliable": []
+   }
+  },
+  "sens_min5": {
+   "config": {
+    "group_by_peak": true,
+    "resonance_min": 5
+   },
+   "summary": {
+    "n_periods": 1566,
+    "triggered_periods": 97,
+    "trigger_rate": 0.06194125159642401,
+    "excluded_total": 108,
+    "hit_total": 13,
+    "wrong_exclusion_rate": 0.12037037037037036,
+    "mean_excluded_active": 1.0,
+    "mean_excluded_all": 0.013793103448275862,
+    "n_used_combos": 459,
+    "n_used_varieties": 526,
+    "ambiguous_periods": 0
+   },
+   "per_position": {
+    "P1": {
+     "excluded_total": 17,
+     "hit_total": 2,
+     "n_active_periods": 17,
+     "wrong_exclusion_rate": 0.11764705882352941,
+     "mean_excluded_active": 1.0,
+     "mean_excluded_all": 0.010855683269476373,
+     "ci95": [
+      0.032879773465990136,
+      0.3433635080603935
+     ],
+     "control_mean": 0.09617647058823531,
+     "control_sd": 0.06711491462190712,
+     "z": 0.3199078529153912,
+     "p_one_sided": 0.6254809076504608,
+     "ctrl_advantage_pp": -2.1470588235294104,
+     "p_bh": 0.7941271020467586
+    },
+    "P2": {
+     "excluded_total": 19,
+     "hit_total": 1,
+     "n_active_periods": 19,
+     "wrong_exclusion_rate": 0.05263157894736842,
+     "mean_excluded_active": 1.0,
+     "mean_excluded_all": 0.012132822477650063,
+     "ci95": [
+      0.009351993958601784,
+      0.24638731374732356
+     ],
+     "control_mean": 0.09552631578947368,
+     "control_sd": 0.06983905121629477,
+     "z": -0.6141941520548193,
+     "p_one_sided": 0.2695435186442192,
+     "ctrl_advantage_pp": 4.2894736842105265,
+     "p_bh": 0.7941271020467586
+    },
+    "P3": {
+     "excluded_total": 19,
+     "hit_total": 3,
+     "n_active_periods": 19,
+     "wrong_exclusion_rate": 0.15789473684210525,
+     "mean_excluded_active": 1.0,
+     "mean_excluded_all": 0.012132822477650063,
+     "ci95": [
+      0.055204715953508426,
+      0.3756547546451403
+     ],
+     "control_mean": 0.10236842105263158,
+     "control_sd": 0.06764693661387038,
+     "z": 0.8208252815115432,
+     "p_one_sided": 0.7941271020467586,
+     "ctrl_advantage_pp": -5.552631578947367,
+     "p_bh": 0.7941271020467586
+    },
+    "P4": {
+     "excluded_total": 32,
+     "hit_total": 4,
+     "n_active_periods": 32,
+     "wrong_exclusion_rate": 0.125,
+     "mean_excluded_active": 1.0,
+     "mean_excluded_all": 0.020434227330779056,
+     "ci95": [
+      0.04970134352905961,
+      0.2806830562944507
+     ],
+     "control_mean": 0.0959375,
+     "control_sd": 0.04544807304771017,
+     "z": 0.6394660554583024,
+     "p_one_sided": 0.738740105434645,
+     "ctrl_advantage_pp": -2.9062500000000004,
+     "p_bh": 0.7941271020467586
+    },
+    "P5": {
+     "excluded_total": 21,
+     "hit_total": 3,
+     "n_active_periods": 21,
+     "wrong_exclusion_rate": 0.14285714285714285,
+     "mean_excluded_active": 1.0,
+     "mean_excluded_all": 0.013409961685823755,
+     "ci95": [
+      0.04981012460790432,
+      0.34636060466862695
+     ],
+     "control_mean": 0.09976190476190475,
+     "control_sd": 0.06877573729751159,
+     "z": 0.6266052504652299,
+     "p_one_sided": 0.7345409871064204,
+     "ctrl_advantage_pp": -4.30952380952381,
+     "p_bh": 0.7941271020467586
+    }
+   },
+   "significance": {
+    "z_vs_independent": 0.8274086801329436,
+    "p_vs_independent": 0.7959972688157642,
+    "z_vs_timeshift": 0.6936386165106851,
+    "p_vs_timeshift": 0.7560455650158717,
+    "alpha": 0.05,
+    "z_crit": 1.6448536269514715,
+    "required_sample": null
+   },
+   "control_independent": {
+    "kind": "independent",
+    "trials": 200,
+    "rate_mean": 0.09777777777777777,
+    "rate_sd": 0.027305240004205103
+   },
+   "control_timeshift": {
+    "kind": "timeshift",
+    "trials": 200,
+    "rate_mean": 0.10046296296296298,
+    "rate_sd": 0.028699969888571975
+   },
+   "verdict_inputs": {
+    "condition1_note": "客户口径每位置 1 个数字 → §9.2「平均每位置 ≥2 个」不适用",
+    "condition1_value_active": 1.0,
+    "condition2_passed": false,
+    "condition3_passed": true,
+    "condition3_used_unreliable": []
+   }
+  }
+ },
+ "old_runs_untouched": [
+  "20270102_144107（v1）",
+  "20270102_144107_v2pos（v2）",
+  "20270102_v3_position_resonance（v3）"
+ ],
+ "note": "敏感性（同 C 佐证 ≥4 / ≥5）仅作探索展示，不参与裁决；裁决固定按客户口径 ≥3 同 C。全枚举 1200 组合 × 3 形态，未事后挑选。"
+}

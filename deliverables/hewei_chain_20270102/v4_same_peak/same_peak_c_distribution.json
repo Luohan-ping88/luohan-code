@@ -1,0 +1,752 @@
+{
+ "run_id": "20270102_v4_same_peak",
+ "definition": {
+  "C": "链的当前连续次数（活跃链 peak == C，见等价说明）",
+  "cells_by_c": "验证段逐期形成的「(位置, 数字, 同 C)」候选 cell 累计数（按期累加）",
+  "over_line_periods_by_c": "该 C 值下「≥resonance_min 条不同组合同指同 C」成立的**不同期数**；同一期可同时出现多个 C 的过线 cell，故按 C 求和 > 触发期数",
+  "selected_by_c": "该 C 值下最终被选中（进入排除）的「位置 × 数字」及期数",
+  "per_c_metrics": "该 C 值下实际排除数 / 命中数 / 剔错率 / Wilson CI（选中项按 C 归因）"
+ },
+ "cells_by_c": {
+  "1": 2591,
+  "2": 6764,
+  "3": 16839,
+  "4": 1922,
+  "5": 193,
+  "6": 14,
+  "7": 1
+ },
+ "over_line_periods_by_c": {
+  "2": 141,
+  "3": 1053,
+  "4": 24
+ },
+ "sum_over_line_by_c": 1218,
+ "triggered_periods": 1098,
+ "selected_by_c_full": {
+  "2": [
+   {
+    "position": "P2",
+    "digit": 0,
+    "periods": 6
+   },
+   {
+    "position": "P4",
+    "digit": 0,
+    "periods": 6
+   },
+   {
+    "position": "P3",
+    "digit": 6,
+    "periods": 5
+   },
+   {
+    "position": "P4",
+    "digit": 7,
+    "periods": 5
+   },
+   {
+    "position": "P2",
+    "digit": 7,
+    "periods": 4
+   },
+   {
+    "position": "P3",
+    "digit": 2,
+    "periods": 4
+   },
+   {
+    "position": "P4",
+    "digit": 5,
+    "periods": 4
+   },
+   {
+    "position": "P4",
+    "digit": 8,
+    "periods": 4
+   },
+   {
+    "position": "P1",
+    "digit": 0,
+    "periods": 3
+   },
+   {
+    "position": "P1",
+    "digit": 9,
+    "periods": 3
+   },
+   {
+    "position": "P2",
+    "digit": 3,
+    "periods": 3
+   },
+   {
+    "position": "P2",
+    "digit": 4,
+    "periods": 3
+   },
+   {
+    "position": "P2",
+    "digit": 9,
+    "periods": 3
+   },
+   {
+    "position": "P3",
+    "digit": 1,
+    "periods": 3
+   },
+   {
+    "position": "P3",
+    "digit": 7,
+    "periods": 3
+   },
+   {
+    "position": "P3",
+    "digit": 9,
+    "periods": 3
+   },
+   {
+    "position": "P4",
+    "digit": 3,
+    "periods": 3
+   },
+   {
+    "position": "P4",
+    "digit": 4,
+    "periods": 3
+   },
+   {
+    "position": "P4",
+    "digit": 6,
+    "periods": 3
+   },
+   {
+    "position": "P4",
+    "digit": 9,
+    "periods": 3
+   },
+   {
+    "position": "P5",
+    "digit": 4,
+    "periods": 3
+   },
+   {
+    "position": "P1",
+    "digit": 1,
+    "periods": 2
+   },
+   {
+    "position": "P1",
+    "digit": 2,
+    "periods": 2
+   },
+   {
+    "position": "P1",
+    "digit": 3,
+    "periods": 2
+   },
+   {
+    "position": "P1",
+    "digit": 8,
+    "periods": 2
+   },
+   {
+    "position": "P2",
+    "digit": 1,
+    "periods": 2
+   },
+   {
+    "position": "P2",
+    "digit": 8,
+    "periods": 2
+   },
+   {
+    "position": "P3",
+    "digit": 3,
+    "periods": 2
+   },
+   {
+    "position": "P3",
+    "digit": 4,
+    "periods": 2
+   },
+   {
+    "position": "P4",
+    "digit": 1,
+    "periods": 2
+   },
+   {
+    "position": "P4",
+    "digit": 2,
+    "periods": 2
+   },
+   {
+    "position": "P1",
+    "digit": 4,
+    "periods": 1
+   },
+   {
+    "position": "P1",
+    "digit": 5,
+    "periods": 1
+   },
+   {
+    "position": "P1",
+    "digit": 6,
+    "periods": 1
+   },
+   {
+    "position": "P1",
+    "digit": 7,
+    "periods": 1
+   },
+   {
+    "position": "P2",
+    "digit": 2,
+    "periods": 1
+   },
+   {
+    "position": "P2",
+    "digit": 5,
+    "periods": 1
+   },
+   {
+    "position": "P2",
+    "digit": 6,
+    "periods": 1
+   },
+   {
+    "position": "P3",
+    "digit": 5,
+    "periods": 1
+   },
+   {
+    "position": "P3",
+    "digit": 8,
+    "periods": 1
+   },
+   {
+    "position": "P5",
+    "digit": 1,
+    "periods": 1
+   },
+   {
+    "position": "P5",
+    "digit": 7,
+    "periods": 1
+   },
+   {
+    "position": "P5",
+    "digit": 8,
+    "periods": 1
+   }
+  ],
+  "3": [
+   {
+    "position": "P4",
+    "digit": 0,
+    "periods": 48
+   },
+   {
+    "position": "P3",
+    "digit": 0,
+    "periods": 44
+   },
+   {
+    "position": "P4",
+    "digit": 1,
+    "periods": 44
+   },
+   {
+    "position": "P3",
+    "digit": 1,
+    "periods": 41
+   },
+   {
+    "position": "P1",
+    "digit": 0,
+    "periods": 39
+   },
+   {
+    "position": "P4",
+    "digit": 6,
+    "periods": 39
+   },
+   {
+    "position": "P4",
+    "digit": 8,
+    "periods": 39
+   },
+   {
+    "position": "P5",
+    "digit": 8,
+    "periods": 38
+   },
+   {
+    "position": "P2",
+    "digit": 6,
+    "periods": 37
+   },
+   {
+    "position": "P4",
+    "digit": 2,
+    "periods": 37
+   },
+   {
+    "position": "P4",
+    "digit": 5,
+    "periods": 37
+   },
+   {
+    "position": "P1",
+    "digit": 6,
+    "periods": 36
+   },
+   {
+    "position": "P4",
+    "digit": 3,
+    "periods": 36
+   },
+   {
+    "position": "P4",
+    "digit": 7,
+    "periods": 36
+   },
+   {
+    "position": "P5",
+    "digit": 1,
+    "periods": 36
+   },
+   {
+    "position": "P1",
+    "digit": 5,
+    "periods": 35
+   },
+   {
+    "position": "P2",
+    "digit": 0,
+    "periods": 35
+   },
+   {
+    "position": "P3",
+    "digit": 4,
+    "periods": 33
+   },
+   {
+    "position": "P3",
+    "digit": 2,
+    "periods": 32
+   },
+   {
+    "position": "P3",
+    "digit": 6,
+    "periods": 32
+   },
+   {
+    "position": "P3",
+    "digit": 9,
+    "periods": 32
+   },
+   {
+    "position": "P1",
+    "digit": 8,
+    "periods": 31
+   },
+   {
+    "position": "P2",
+    "digit": 2,
+    "periods": 31
+   },
+   {
+    "position": "P4",
+    "digit": 4,
+    "periods": 31
+   },
+   {
+    "position": "P1",
+    "digit": 3,
+    "periods": 30
+   },
+   {
+    "position": "P3",
+    "digit": 3,
+    "periods": 30
+   },
+   {
+    "position": "P5",
+    "digit": 3,
+    "periods": 30
+   },
+   {
+    "position": "P5",
+    "digit": 6,
+    "periods": 30
+   },
+   {
+    "position": "P5",
+    "digit": 9,
+    "periods": 30
+   },
+   {
+    "position": "P1",
+    "digit": 2,
+    "periods": 29
+   },
+   {
+    "position": "P5",
+    "digit": 4,
+    "periods": 29
+   },
+   {
+    "position": "P1",
+    "digit": 7,
+    "periods": 28
+   },
+   {
+    "position": "P2",
+    "digit": 3,
+    "periods": 28
+   },
+   {
+    "position": "P3",
+    "digit": 5,
+    "periods": 28
+   },
+   {
+    "position": "P2",
+    "digit": 5,
+    "periods": 27
+   },
+   {
+    "position": "P2",
+    "digit": 9,
+    "periods": 27
+   },
+   {
+    "position": "P2",
+    "digit": 4,
+    "periods": 26
+   },
+   {
+    "position": "P2",
+    "digit": 7,
+    "periods": 26
+   },
+   {
+    "position": "P5",
+    "digit": 2,
+    "periods": 26
+   },
+   {
+    "position": "P5",
+    "digit": 7,
+    "periods": 26
+   },
+   {
+    "position": "P1",
+    "digit": 9,
+    "periods": 25
+   },
+   {
+    "position": "P2",
+    "digit": 8,
+    "periods": 25
+   },
+   {
+    "position": "P4",
+    "digit": 9,
+    "periods": 25
+   },
+   {
+    "position": "P2",
+    "digit": 1,
+    "periods": 24
+   },
+   {
+    "position": "P3",
+    "digit": 7,
+    "periods": 24
+   },
+   {
+    "position": "P5",
+    "digit": 0,
+    "periods": 24
+   },
+   {
+    "position": "P1",
+    "digit": 1,
+    "periods": 23
+   },
+   {
+    "position": "P3",
+    "digit": 8,
+    "periods": 23
+   },
+   {
+    "position": "P1",
+    "digit": 4,
+    "periods": 22
+   },
+   {
+    "position": "P5",
+    "digit": 5,
+    "periods": 20
+   }
+  ],
+  "4": [
+   {
+    "position": "P3",
+    "digit": 0,
+    "periods": 2
+   },
+   {
+    "position": "P3",
+    "digit": 7,
+    "periods": 2
+   },
+   {
+    "position": "P1",
+    "digit": 4,
+    "periods": 1
+   },
+   {
+    "position": "P1",
+    "digit": 5,
+    "periods": 1
+   },
+   {
+    "position": "P1",
+    "digit": 6,
+    "periods": 1
+   },
+   {
+    "position": "P1",
+    "digit": 9,
+    "periods": 1
+   },
+   {
+    "position": "P2",
+    "digit": 2,
+    "periods": 1
+   },
+   {
+    "position": "P2",
+    "digit": 3,
+    "periods": 1
+   },
+   {
+    "position": "P2",
+    "digit": 4,
+    "periods": 1
+   },
+   {
+    "position": "P2",
+    "digit": 8,
+    "periods": 1
+   },
+   {
+    "position": "P2",
+    "digit": 9,
+    "periods": 1
+   },
+   {
+    "position": "P3",
+    "digit": 1,
+    "periods": 1
+   },
+   {
+    "position": "P3",
+    "digit": 3,
+    "periods": 1
+   },
+   {
+    "position": "P3",
+    "digit": 4,
+    "periods": 1
+   },
+   {
+    "position": "P3",
+    "digit": 8,
+    "periods": 1
+   },
+   {
+    "position": "P4",
+    "digit": 1,
+    "periods": 1
+   },
+   {
+    "position": "P4",
+    "digit": 6,
+    "periods": 1
+   },
+   {
+    "position": "P4",
+    "digit": 9,
+    "periods": 1
+   },
+   {
+    "position": "P5",
+    "digit": 0,
+    "periods": 1
+   },
+   {
+    "position": "P5",
+    "digit": 9,
+    "periods": 1
+   }
+  ]
+ },
+ "selected_pairs_overall": {
+  "n_distinct": 113,
+  "min": 1,
+  "max": 48,
+  "top10": [
+   {
+    "position": "P4",
+    "digit": 0,
+    "C": 3,
+    "periods": 48
+   },
+   {
+    "position": "P4",
+    "digit": 1,
+    "C": 3,
+    "periods": 44
+   },
+   {
+    "position": "P3",
+    "digit": 0,
+    "C": 3,
+    "periods": 44
+   },
+   {
+    "position": "P3",
+    "digit": 1,
+    "C": 3,
+    "periods": 41
+   },
+   {
+    "position": "P4",
+    "digit": 8,
+    "C": 3,
+    "periods": 39
+   },
+   {
+    "position": "P1",
+    "digit": 0,
+    "C": 3,
+    "periods": 39
+   },
+   {
+    "position": "P4",
+    "digit": 6,
+    "C": 3,
+    "periods": 39
+   },
+   {
+    "position": "P5",
+    "digit": 8,
+    "C": 3,
+    "periods": 38
+   },
+   {
+    "position": "P2",
+    "digit": 6,
+    "C": 3,
+    "periods": 37
+   },
+   {
+    "position": "P4",
+    "digit": 2,
+    "C": 3,
+    "periods": 37
+   }
+  ]
+ },
+ "per_c_metrics": {
+  "2": {
+   "C": 2,
+   "periods_position_selected": 109,
+   "excluded": 109,
+   "hit": 9,
+   "wrong_exclusion_rate": 0.08256880733944955,
+   "ci95": [
+    0.04404671032669736,
+    0.14951210305475854
+   ],
+   "by_position": {
+    "P1": 18,
+    "P2": 26,
+    "P3": 24,
+    "P4": 35,
+    "P5": 6
+   },
+   "z_vs_control_binom": -0.5924864568365239,
+   "p_lower_one_sided": 0.2767624435321496,
+   "note": "探索性（按 C 分层的事后简单二项近似），不参与裁决"
+  },
+  "3": {
+   "C": 3,
+   "periods_position_selected": 1564,
+   "excluded": 1564,
+   "hit": 164,
+   "wrong_exclusion_rate": 0.10485933503836317,
+   "ci95": [
+    0.09063148665858814,
+    0.12102349733327242
+   ],
+   "by_position": {
+    "P1": 298,
+    "P2": 286,
+    "P3": 319,
+    "P4": 372,
+    "P5": 289
+   },
+   "z_vs_control_binom": 0.6998908589646795,
+   "p_lower_one_sided": 0.7580022667575674,
+   "note": "探索性（按 C 分层的事后简单二项近似），不参与裁决"
+  },
+  "4": {
+   "C": 4,
+   "periods_position_selected": 22,
+   "excluded": 22,
+   "hit": 2,
+   "wrong_exclusion_rate": 0.09090909090909091,
+   "ci95": [
+    0.025295428762322658,
+    0.278149470278251
+   ],
+   "by_position": {
+    "P1": 4,
+    "P2": 5,
+    "P3": 8,
+    "P4": 3,
+    "P5": 2
+   },
+   "z_vs_control_binom": -0.13552706491902455,
+   "p_lower_one_sided": 0.4460975834750995,
+   "note": "探索性（按 C 分层的事后简单二项近似），不参与裁决"
+  }
+ },
+ "multi_digit_same_position_periods": {
+  "v4": {
+   "periods": 178,
+   "by_n_positions": {
+    "1": 162,
+    "2": 15,
+    "3": 1
+   }
+  },
+  "v3": {
+   "periods": 525,
+   "by_n_positions": {
+    "1": 439,
+    "2": 78,
+    "3": 7,
+    "4": 1
+   }
+  }
+ },
+ "periods_with_mixed_C_across_positions": 83,
+ "note": "C=1 无过线期（冻结阈值 C≥E−1，E≥3 时门槛≥2）；C≥5 无过线或样本极少，如实列出。"
+}

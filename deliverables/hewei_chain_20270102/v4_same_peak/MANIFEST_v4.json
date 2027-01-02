@@ -1,0 +1,23 @@
+{
+ "files": {
+  "extremes_summary_v4.json": {
+   "bytes": 1015,
+   "sha256": "68a0ec21c7977d9676f68e5c468a5d2f7f3f3294d7e395b711af614662b364b8"
+  },
+  "same_peak_c_distribution.json": {
+   "bytes": 11255,
+   "sha256": "2336844228a44af70dca9ee7260a09f788344030e532317d672712a8e43af5e8"
+  },
+  "triggered_periods_v4.json": {
+   "bytes": 568346,
+   "sha256": "c627484b17fe04c8113c207f9f0a5c1e1d7001c6d153fd4357ca7172d7c46ac1"
+  },
+  "verdict_v4_same_peak.json": {
+   "bytes": 18255,
+   "sha256": "323349a84e103d528b9df59279f600e70d19699e2bcf3f0da34a20193627fcbc"
+  }
+ },
+ "note": "v4 同峰佐证（客户 2027-01-02 追加口径）：与 v1/v2/v3 并列留档，互不覆盖。",
+ "run_id": "20270102_v4_same_peak",
+ "branch": "feat/hewei-chain-20270102"
+}

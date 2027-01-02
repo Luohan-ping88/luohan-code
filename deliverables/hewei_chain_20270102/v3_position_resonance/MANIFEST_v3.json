@@ -1,0 +1,17 @@
+{
+ "files": {
+  "extremes_varieties_v3.json": {
+   "bytes": 1178813,
+   "sha256": "2e339ce642e17ed61c64630b3642eada112f36e578f292b0e2e3480c50b42c73"
+  },
+  "triggered_periods_v3.json": {
+   "bytes": 515313,
+   "sha256": "c6828de0589c99c6951b41d9dac37c11080af60cdeeba8da48dc5c64653304de"
+  },
+  "verdict_v3_position_resonance.json": {
+   "bytes": 15220,
+   "sha256": "b21c9d4019825a45020b79b7a7f493c15d91197678f6544fcbdac4651d129495"
+  }
+ },
+ "note": "v3 位置级共振（客户 2027-01-02 口径）：与 v1/v2 并列留档，互不覆盖；旧 run 20270102_144107 与 20270102_144107_v2pos 原样保留。"
+}
